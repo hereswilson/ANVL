@@ -60,3 +60,18 @@ runtime/interface freeze, specify may-parallel versus concurrency-required behav
 numeric/error/cancel rules and supported targets. Reopen on a demonstrated locality
 or scaling need. New runtime, permissions, dependencies or source semantics require
 approval; local witness results are neither Chapel execution nor new ANVL features.
+
+## 2026-10-12 check
+
+Version: Chapel 2.10.0 was released on 24 September 2026
+([releases](https://github.com/chapel-lang/chapel/releases)); the download page
+still named 2.9 on the day of this check. Corrections: first-class procedures
+are documented as a prototype that cannot capture non-module outer variables
+([technote](https://chapel-lang.org/docs/technotes/firstClassProcedures.html)),
+so the earlier "escaping closures unknown" is now "closures not available".
+User-declared interfaces, interface-constrained generics and implementing an
+interface for a type declared elsewhere are future work
+([interfaces technote](https://chapel-lang.org/docs/technotes/interfaces.html)).
+`throws` is a bare marker rather than a list of error types. Records get
+compiler-generated `==`, lexicographic ordering and (absent a user `==`) a default
+`hash`. No execution.

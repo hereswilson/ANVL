@@ -69,3 +69,11 @@ or a debugger. Reopen when a real dispatch or debugging workload exposes a gap;
 pin current implementations, receiver distributions, source-observation contract
 and budgets before comparing. Native live-state/architecture changes require
 approval. C1 is scoped; these historical studies do not close B4/B8/B10.
+
+## 2026-10-12 check
+
+No corrections. Self 2024.1 (August 2024) is still the latest release according to
+[selflanguage.org](https://selflanguage.org/); the 2024.1 language reference
+(3.1.7) still states that evaluating a block after its lexically enclosing
+activation has returned is an error (non-LIFO blocks), as summarized above. The
+matrix details add default-world collection and hash/equality-convention claims.

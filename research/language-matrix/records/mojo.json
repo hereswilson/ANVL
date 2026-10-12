@@ -1,8 +1,8 @@
 {
   "id": "mojo",
   "name": "Mojo",
-  "version_scope": "Official documentation served Mojo 1.1.0; current rolling docs are separate from inherited August access-model research.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Official documentation served Mojo 1.1.0 (released 2026-09-17; confirmed current stable 2026-10-12, nightly separate); current rolling docs are separate from inherited August access-model research. Since 2026-08-18 the compiler and tooling, not only the standard library, are open source (Apache 2.0 with LLVM exceptions). 2026-10-12 check: F03/F07 notes updated from control-flow and closures pages; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -87,6 +87,41 @@
       "url": "https://mojolang.org/docs/manual/metaprogramming/reflection/",
       "inspected": "Compile-time structural queries and generated code patterns.",
       "limits": "Compile-time reflection differs from runtime eval."
+    },
+    {
+      "id": "S13",
+      "title": "Closures",
+      "url": "https://mojolang.org/docs/manual/functions/closures/",
+      "inspected": "Read 2026-10-12 (Markdown rendering, manual 1.1.0): explicit capture lists {imm x, mut y, var z, var z^, ref w}; empty list forbids outer references; closure copyable only with {var^} and Copyable captures; callable-bound parameters such as G: def(String) -> None.",
+      "limits": "Manual page; does not state whether or how a closure may outlive its defining scope, or how closures are stored/returned. No execution."
+    },
+    {
+      "id": "S14",
+      "title": "Lambda expressions",
+      "url": "https://mojolang.org/docs/manual/functions/lambda/",
+      "inspected": "Read 2026-10-12 (Markdown rendering): single-expression lambda syntax, default imm captures, mut capture, stateless thin lambdas versus closures, runtime arguments accept both, closures not usable as compile-time function-pointer parameters.",
+      "limits": "Manual page; escape and storage rules not stated. No execution."
+    },
+    {
+      "id": "S15",
+      "title": "Control flow",
+      "url": "https://mojolang.org/docs/manual/control-flow/",
+      "inspected": "Read 2026-10-12, manual 1.1.0: states Mojo has no equivalent of a Python match or C switch statement; while/for else run on normal completion, not after break/return.",
+      "limits": "Manual page; no execution."
+    },
+    {
+      "id": "S16",
+      "title": "Mojo changelog and open-source announcement",
+      "url": "https://mojolang.org/docs/changelog/",
+      "inspected": "Read 2026-10-12: stable releases v1.1.0 (2026-09-17), v1.0.0 (2026-08-11), v1.0.0b2, v1.0.0b1, v0.26.2, v0.26.1; nightly 2026-10-09; open-source banner. Companion Modular post https://modular.com/blog/mojo-open-source (2026-08-18): compiler and tooling source released in github.com/modular/modular under Apache 2.0 with LLVM exceptions, after the earlier standard-library release; 1.0 promised source stability.",
+      "limits": "Release index and vendor announcement; build reproducibility of the published compiler source was not checked. No execution."
+    },
+    {
+      "id": "S17",
+      "title": "Mojo v24.6 release notes",
+      "url": "https://mojolang.org/releases/v0.24.6/",
+      "inspected": "Read 2026-10-12: Lifetime and related standard-library types renamed to Origin (AnyLifetime -> Origin); inout and borrowed argument conventions renamed mut and read.",
+      "limits": "Historical release note; current spelling of the ownership convention (var) taken from the current Ownership page (S2)."
     }
   ],
   "features": {
@@ -107,9 +142,10 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Structs/tuples; exhaustive algebraic matching unreviewed.",
+      "note": "Structs/tuples; the 1.1.0 manual states there is no match/switch statement.",
       "sources": [
-        "S11"
+        "S11",
+        "S15"
       ]
     },
     "F04": {
@@ -135,9 +171,11 @@
     },
     "F07": {
       "support": "partial",
-      "note": "Function values; closure lifecycle requires separate detail.",
+      "note": "Function values, lambdas and closures with explicit capture lists (imm/mut/var/var^/ref); escaping and storage rules undocumented.",
       "sources": [
-        "S9"
+        "S9",
+        "S13",
+        "S14"
       ]
     },
     "F08": {

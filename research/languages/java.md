@@ -75,3 +75,14 @@ its preview-concurrency/deployment limits. Synthetic resources do not qualify
 OS release reliability, cancellation, performance or ANVL source cleanup.
 The owning handoff recommends a bounded completion-record comparison under B5/B6,
 not Java exceptions or changed ResourceAbort guarantees.
+
+## 2026-10-12 check
+
+No corrections; the JDK 25 statements above remain scoped to JDK 25. Later
+releases have shipped: JDK 26 ([release notes](https://www.oracle.com/java/technologies/javase/26-relnote-issues.html),
+2026-03-17) and JDK 27 ([release notes](https://www.oracle.com/java/technologies/javase/27-relnote-issues.html),
+2026-09-15). StructuredTaskScope is still a preview API in both (sixth and seventh
+previews), so the "defer preview API transplantation" disposition stands.
+Scoped values were finalized in JDK 25 ([JEP 506](https://openjdk.org/jeps/506)).
+Value classes ([JEP 401](https://openjdk.org/jeps/401)) are not in JDK 26 or 27.
+No JDK was run for this check.

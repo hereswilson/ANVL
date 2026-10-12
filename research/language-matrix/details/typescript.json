@@ -1,8 +1,8 @@
 {
   "id": "typescript",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling official handbook/design/configuration pages inspected 2026-10-03, with TypeScript 2.0/2.7 introduction documentation for initialization checks. Inherited JavaScript follows the rolling ECMAScript draft displayed 2027; checker options, compiler version, emitted target and runtime support are distinct and unexecuted. F03/F04 checkpoint 003 adds rolling ECMAScript/official TS sections, Immutable.js v5 documentation, and upstream package manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0; source snapshots are not installed release qualification. F05/F06 checkpoint 004 uses fixed ECMAScript 2025 and ECMA-402 2025 editions; Node v24.10.0 TextDecoder docs and moving v24 Buffer docs displayed v24.21.0; provider docs/manifests report decimal.js 10.6.0, fraction.js 5.3.4, complex.js 2.4.3 and d3-array 3.2.4. Historical V8/WebAssembly sources qualify boundaries, not present deployment. Official TS checker/lib/target documentation is separate from shared runtime behavior. No runtime or package installation was executed.",
-  "coverage_note": "Inherited JavaScript mechanisms are named individually; erased checker features are not runtime validation. Checkpoint 002 reviews all 28 F01/F02 questions, including inherited cells; loop contracts remain investigated unknown. Receipt: experiments/process-018/js-ts-basics-review-002.json. Checkpoint 003 reviews all 40 F03/F04 questions per language, including inherited entries, with scoped library alternatives and explicit unresolved cells. No dependency is selected for ANVL. Receipt: experiments/process-018/js-ts-collections-review-003.json. Checkpoint 004 freshly reviews all 30 F05/F06 questions per language, including inherited cells. Checked arithmetic remains investigated unknown; partial labels retain data-version, scalar, saturation or SIMD limits. This documentary coverage is not runtime/provider qualification or an adoption request. Receipt: experiments/process-018/js-ts-text-numeric-review-004.json.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling official handbook/design/configuration pages inspected 2026-10-03, with TypeScript 2.0/2.7 introduction documentation for initialization checks. Inherited JavaScript follows the rolling ECMAScript draft displayed 2027; checker options, compiler version, emitted target and runtime support are distinct and unexecuted. F03/F04 checkpoint 003 adds rolling ECMAScript/official TS sections, Immutable.js v5 documentation, and upstream package manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0; source snapshots are not installed release qualification. F05/F06 checkpoint 004 uses fixed ECMAScript 2025 and ECMA-402 2025 editions; Node v24.10.0 TextDecoder docs and moving v24 Buffer docs displayed v24.21.0; provider docs/manifests report decimal.js 10.6.0, fraction.js 5.3.4, complex.js 2.4.3 and d3-array 3.2.4. Historical V8/WebAssembly sources qualify boundaries, not present deployment. Official TS checker/lib/target documentation is separate from shared runtime behavior. No runtime or package installation was executed. 2026-10-12 check: TypeScript 6.0 (2026-03-23) and native Go TypeScript 7.0 (2026-07-08) release posts inspected; ES5 target/downlevelIteration are deprecated in 6.0 and rejected by 7.0; strict is default from 6.0. Inherited ECMAScript draft still displays 2027. No compiler or package executed.",
+  "coverage_note": "Inherited JavaScript mechanisms are named individually; erased checker features are not runtime validation. Checkpoint 002 reviews all 28 F01/F02 questions, including inherited cells; loop contracts remain investigated unknown. Receipt: experiments/process-018/js-ts-basics-review-002.json. Checkpoint 003 reviews all 40 F03/F04 questions per language, including inherited entries, with scoped library alternatives and explicit unresolved cells. No dependency is selected for ANVL. Receipt: experiments/process-018/js-ts-collections-review-003.json. Checkpoint 004 freshly reviews all 30 F05/F06 questions per language, including inherited cells. Checked arithmetic remains investigated unknown; partial labels retain data-version, scalar, saturation or SIMD limits. This documentary coverage is not runtime/provider qualification or an adoption request. Receipt: experiments/process-018/js-ts-text-numeric-review-004.json. 2026-10-12 check: rechecked all F03/F04/F07/F12/F15/F23/F24 claims plus every absent/unknown claim and version statement; corrected 4 version-sensitive notes (F02.for_each, F05.scalar_iteration, F01.definite_initialization, F33.aot_native) for TypeScript 6.0/7.0; filled 29 previously missing priority questions (23 with support, 6 investigated unknowns) from D77-D92 and existing S sources; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -535,6 +535,118 @@
       "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-2.html",
       "inspected": "BigInt subsection: bigint/number assignment and mixed-arithmetic checks, explicit conversions, typeof narrowing and historical downleveling limitations.",
       "limits": "Historical TS 3.2 introduction; its then-ESNext target restriction is not transplanted into current compiler requirements. No current compiler execution."
+    },
+    {
+      "id": "D77",
+      "title": "TypeScript 7.0 native port release",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+      "inspected": "2026-07-08 post: Go native port, 6.0-compatible checking claim and exceptions, hard errors for ES5 target/downlevelIteration/alwaysStrict false, strict and other default changes, no API until 7.1.",
+      "limits": "Author-reported compatibility/speed; no compiler execution or parity test."
+    },
+    {
+      "id": "D78",
+      "title": "TypeScript 6.0 release and deprecations",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/",
+      "inspected": "2026-03-23 post: last JS-codebase release; strict default true; target es5, downlevelIteration, node10 resolution and alwaysStrict false deprecated; es2025 target/lib and Temporal declarations.",
+      "limits": "Release post, not a pinned compiler qualification."
+    },
+    {
+      "id": "D79",
+      "title": "TypeScript 4.7 variance annotations",
+      "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-7.html",
+      "inspected": "Optional Variance Annotations for Type Parameters: out/in/in out markers, checked against use, structural-model rationale and cycle/performance motivation; instantiation expressions.",
+      "limits": "Versioned introduction; current checker behaviour not executed."
+    },
+    {
+      "id": "D80",
+      "title": "TypeScript strictFunctionTypes option",
+      "url": "https://www.typescriptlang.org/tsconfig/strictFunctionTypes.html",
+      "inspected": "Function-syntax parameter checking example and explicit method-syntax exception motivated by unsafe existing hierarchies including DOM.",
+      "limits": "Rolling option page; default comes from strict (D78), not this page."
+    },
+    {
+      "id": "D81",
+      "title": "TypeScript useUnknownInCatchVariables option",
+      "url": "https://www.typescriptlang.org/tsconfig/useUnknownInCatchVariables.html",
+      "inspected": "Catch variable typed unknown instead of any (support since 4.0) because a thrown value cannot be guaranteed to be an Error.",
+      "limits": "Rolling option page; no compiler execution."
+    },
+    {
+      "id": "D82",
+      "title": "TypeScript throws-clause suggestion #13219",
+      "url": "https://github.com/microsoft/TypeScript/issues/13219",
+      "inspected": "Issue \"Suggestion: throws clause and typed catch clause\": closed and locked by the TypeScript team as concluded, not to be reopened; reconsideration criteria quoted by commenters.",
+      "limits": "Project issue tracker decision, not specification text; linked rationale comment was not itself rendered."
+    },
+    {
+      "id": "D83",
+      "title": "MDN closures guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+      "inspected": "Closure definition, creation at function creation, makeFunc outliving its caller, shared versus per-call environments, var/let loop capture and memory/performance note. Page modified 2025-11-04.",
+      "limits": "Secondary reference describing ECMAScript behaviour; engine closure representation not specified."
+    },
+    {
+      "id": "D84",
+      "title": "MDN Function.prototype.bind",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind",
+      "inspected": "Bound function return value, fixed this, prepended leading arguments (Partially applied functions), new ignores bound this, rebinding ignored. Page modified 2026-05-22.",
+      "limits": "Secondary reference; only leading arguments can be bound."
+    },
+    {
+      "id": "D85",
+      "title": "MDN Error cause",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause",
+      "inspected": "options.cause on Error construction, any-value cause, re-throw wrapping examples, property attributes; specification link InstallErrorCause in ECMAScript 2027 draft. Page modified 2026-01-21.",
+      "limits": "Secondary reference; presence depends on the wrapping code supplying a cause."
+    },
+    {
+      "id": "D86",
+      "title": "MDN Generator.prototype.next",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/next",
+      "inspected": "next(value) supplies the paused yield result, first value discarded, done:true after completion, TypeError if already running.",
+      "limits": "Secondary reference; no multi-shot or whole-stack continuation facility is described."
+    },
+    {
+      "id": "D87",
+      "title": "TypeScript declaration merging",
+      "url": "https://www.typescriptlang.org/docs/handbook/declaration-merging.html",
+      "inspected": "Interface merging rules (non-function conflicts, overload ordering), module augmentation with runtime prototype patch example, global augmentation, no new top-level declarations, default exports and class merging disallowed.",
+      "limits": "Rolling handbook; augmentations change checker declarations only, runtime patching is separate."
+    },
+    {
+      "id": "D88",
+      "title": "fast-check introduction",
+      "url": "https://fast-check.dev/docs/introduction/",
+      "inspected": "Property-based testing for JavaScript/TypeScript: generated inputs, property checked over hundreds of cases, shrinking to smallest failing input.",
+      "limits": "Third-party testing library; version and default run count not shown; checks samples, not proofs."
+    },
+    {
+      "id": "D89",
+      "title": "Node.js process termination APIs",
+      "url": "https://nodejs.org/api/process.html",
+      "inspected": "Node v26.11.1: process.abort immediate exit with core file, process.exit synchronous termination abandoning pending work, default uncaughtException print-and-exit-1 and unsafe-resume warning.",
+      "limits": "Host API for Node only; browsers and other hosts differ."
+    },
+    {
+      "id": "D90",
+      "title": "Effect type (Effect 4 documentation)",
+      "url": "https://effect.website/docs/v4/getting-started/the-effect-type",
+      "inspected": "Effect<Success, Error, Requirements> parameters, lazy immutable descriptions executed by the Effect runtime, Requirements as Context data.",
+      "limits": "Third-party library documentation; composition/accumulation rules and default services not covered by this page."
+    },
+    {
+      "id": "D91",
+      "title": "TypeScript classes: implements, abstract and structural class comparison",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/classes.html",
+      "inspected": "implements clause cautions, abstract members/classes with concrete printName example, Relationships Between Classes structural comparison.",
+      "limits": "Rolling handbook re-read 2026-10-12 for these sections; supplements S8."
+    },
+    {
+      "id": "D92",
+      "title": "TypeScript 3.7 assertion functions",
+      "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html",
+      "inspected": "Assertion Functions: asserts condition and asserts val is T signatures, throwing example bodies and narrowing after a returning call.",
+      "limits": "Versioned introduction; the checker relies on the declared signature, while the runtime check is ordinary user code."
     }
   ],
   "claims": [
@@ -605,13 +717,14 @@
         "F01.definite_initialization"
       ],
       "support": "partial",
-      "note": "With strictNullChecks, locals whose types exclude undefined need assignment on every preceding path; strictPropertyInitialization separately checks class fields. Definite-assignment ! can bypass analysis. Native JS temporal-dead-zone checks remain distinct; unchecked/downlevel execution is not guaranteed initialized.",
+      "note": "With strictNullChecks, locals whose types exclude undefined need assignment on every preceding path; strictPropertyInitialization separately checks class fields. Definite-assignment ! can bypass analysis. Native JS temporal-dead-zone checks remain distinct; unchecked/downlevel execution is not guaranteed initialized. 2026-10-12: strict, which enables these checks, is the default from TypeScript 6.0.",
       "sources": [
         "D3",
         "D10",
         "D11",
         "D15",
-        "S5"
+        "S5",
+        "D78"
       ]
     },
     {
@@ -742,11 +855,13 @@
         "F02.for_each"
       ],
       "support": "language",
-      "note": "for...of is a source form; native targets use JavaScript iteration, while ES5 emission depends on downlevelIteration and runtime Symbol.iterator. Without the protocol, index-based iteration can split surrogate pairs. for...in instead traverses property names.",
+      "note": "for...of is a source form; native targets use JavaScript iteration, while ES5 emission depends on downlevelIteration and runtime Symbol.iterator. Without the protocol, index-based iteration can split surrogate pairs. for...in instead traverses property names. 2026-10-12: TypeScript 6.0 deprecates target ES5 and downlevelIteration and 7.0 rejects them, so the ES5 emission route applies only to pre-7.0 compilers.",
       "sources": [
         "S6",
         "D12",
-        "D15"
+        "D15",
+        "D78",
+        "D77"
       ]
     },
     {
@@ -1356,12 +1471,14 @@
         "F05.scalar_iteration"
       ],
       "support": "partial",
-      "note": "String iteration combines a valid surrogate pair into one iteration result but also emits a lone surrogate unchanged. Thus it traverses code points/code-unit leftovers, not guaranteed Unicode scalar values, and does not segment grapheme clusters. Validation or repair must be an explicit upstream policy. Additionally, downlevel for-of can use UTF-16 index iteration unless downlevelIteration and a working Symbol.iterator route are present; checker acceptance alone does not preserve pair handling.",
+      "note": "String iteration combines a valid surrogate pair into one iteration result but also emits a lone surrogate unchanged. Thus it traverses code points/code-unit leftovers, not guaranteed Unicode scalar values, and does not segment grapheme clusters. Validation or repair must be an explicit upstream policy. Additionally, downlevel for-of can use UTF-16 index iteration unless downlevelIteration and a working Symbol.iterator route are present; checker acceptance alone does not preserve pair handling. 2026-10-12: that downlevel route is deprecated in 6.0 and removed in 7.0.",
       "sources": [
         "D53",
         "D52",
         "D12",
-        "D75"
+        "D75",
+        "D78",
+        "D77"
       ]
     },
     {
@@ -1938,10 +2055,293 @@
         "F33.aot_native"
       ],
       "support": "absent",
-      "note": "The TypeScript compiler's documented output is JavaScript, not native machine code; downstream runtimes are separate.",
+      "note": "The TypeScript compiler's documented output is JavaScript, not native machine code; downstream runtimes are separate. 2026-10-12: the 7.0 compiler implementation is itself a native Go port; that does not change its JavaScript output.",
       "sources": [
+        "S5",
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Emitted functions are JavaScript closures: each function is bundled with references to its definition-time lexical environment when created. Checking adds no different capture rule; captured bindings are referenced, not copied.",
+      "sources": [
+        "D83",
         "S5"
       ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Closures can update captured let/var bindings; functions created over one environment share its state, while each factory call creates a separate environment. var loop variables are shared by all closures, let/const give per-iteration bindings. JS agents run a closure on one thread; workers exchange messages, not closures.",
+      "sources": [
+        "D83",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "A returned inner function keeps access to outer bindings after its defining call returns; the environment is retained while reachable and reclaimed by the engine collector, with implementation-specific timing and a documented memory cost per closure.",
+      "sources": [
+        "D83",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "standard_library",
+      "note": "Function.prototype.bind returns a bound function with fixed this and prepended leading arguments; new ignores the bound this and rebinding cannot replace it. Only a leading prefix can be bound; arbitrary argument holes need an explicit wrapper lambda.",
+      "sources": [
+        "D84"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "unknown",
+      "note": "Function types in the inspected handbook describe parameters and results only; no invocation-count or consuming callable type was found. This is an investigated gap, not an absence claim.",
+      "sources": [
+        "S9",
+        "D80"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "Generators (and async functions) supply one-shot, frame-local suspension: next(value) resumes the paused yield with a value, re-entering a running generator throws TypeError, and a finished generator only reports done. The inspected sources describe no first-class multi-shot or whole-stack continuation capture.",
+      "sources": [
+        "D86",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "Interfaces are type-only: an implements clause only checks the class and does not change its type or methods. Reusable implementations come from base classes, including abstract classes whose concrete methods call abstract members; mixins are a separate pattern.",
+      "sources": [
+        "D91",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "Structural compatibility lets a preexisting class or object type satisfy an interface declared later without any declaration. Module/global augmentation can also add members to existing interface declarations as if declared in the original file; the runtime method must be patched separately. Augmentations cannot add top-level declarations or augment default exports, and global patches are unscoped.",
+      "sources": [
+        "S3",
+        "D91",
+        "D87"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "absent",
+      "note": "Types are erased and design non-goals exclude emitting different code from type-system results, so a constraint cannot select an implementation. Passing an explicit dictionary/strategy object is an ordinary constructible pattern, not constraint-selected evidence.",
+      "sources": [
+        "S5",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "not_applicable",
+      "note": "No implementation is selected from types (F12.type_classes), so there is no instance-uniqueness rule to enforce. Overlapping interfaces are each checked structurally; merged interface declarations reject conflicting non-function member types and order function members as overloads.",
+      "sources": [
+        "S5",
+        "S3",
+        "D87"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws"
+      ],
+      "support": "third_party",
+      "note": "Separately installed fast-check generates inputs, checks a stated property over many cases and shrinks failures to small counterexamples. This samples chosen laws; it is not a proof. The checker itself checks signatures, and soundness/provable correctness is a design non-goal.",
+      "sources": [
+        "D88",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "partial",
+      "note": "Local initializer and return types are inferred, and generic call arguments are inferred at call sites, but an unannotated parameter without contextual typing defaults to any (reported under noImplicitAny); parameter types are not inferred from later uses. No whole-program principal-type generalization is documented.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "partial",
+      "note": "Literal types (string, number, boolean literals and template-literal types) can be supplied as type arguments, giving compile-time value-indexed types; they are checker-only and do not provide arithmetic-checked or runtime-retained value parameters.",
+      "sources": [
+        "S1",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "language",
+      "note": "Generic types are compared structurally. With strictFunctionTypes (on under default strict from 6.0), function-syntax parameters are checked contravariantly, but method-syntax parameters stay bivariant for compatibility with existing hierarchies. TS 4.7 in/out/in out annotations are checked against actual use and can force invariance; they mainly document and speed variance computation.",
+      "sources": [
+        "D80",
+        "D79",
+        "D78",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "absent",
+      "note": "Generic functions erase to one emitted JavaScript function, and design non-goals exclude emitting different code from type results. Conditional types compute type-level results only; overload signatures choose a checker signature, not separate implementations.",
+      "sources": [
+        "S5",
+        "S19",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "There is no throws clause: catch variables are any or unknown because any value can be thrown, and the team closed and locked the throws-clause/typed-catch suggestion as concluded. Thrown failures are therefore not part of a checked signature.",
+      "sources": [
+        "D81",
+        "D82"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Thrown values propagate implicitly through JavaScript abrupt completion without types. Typed union results must be narrowed and returned explicitly; the inspected sources show no dedicated propagation operator. Library combinators (for example Effect) are separate.",
+      "sources": [
+        "S6",
+        "S2",
+        "D90"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "platform_api",
+      "note": "Language failures are ordinary catchable thrown values. On Node, process.abort exits immediately with a core file, process.exit terminates synchronously after exit listeners and abandons pending async work, and an uncaught exception by default prints and exits with code 1. Other hosts differ; the type system adds no distinction.",
+      "sources": [
+        "D89",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "absent",
+      "note": "ECMAScript throw creates an abrupt completion that unwinds to an enclosing try; catch runs after unwinding and cannot resume or select a continuation at the throw site. Generator throw/next injection is a different, cooperative protocol, not failure-site restarts.",
+      "sources": [
+        "S6",
+        "D7",
+        "D86"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "standard_library",
+      "note": "Error accepts options.cause (any value) for wrapping and re-throwing; SuppressedError relates disposal and body failures and AggregateError groups several errors. A cause exists only when the wrapper supplies it; lib/target must declare these APIs.",
+      "sources": [
+        "D85",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "Assertion functions (asserts condition / asserts val is T) let a user-written runtime check narrow types after a returning call; the checker trusts the declared signature. This is precondition-style narrowing, not checked postconditions or proof.",
+      "sources": [
+        "D92"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "constructible",
+      "note": "Class invariants can be maintained by #private runtime-private fields plus checks in constructors and methods; TypeScript private and readonly are checker-only views. No declared invariant clause was found in the inspected handbook.",
+      "sources": [
+        "S8",
+        "S15",
+        "D91"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "third_party",
+      "note": "Separately installed Effect types a lazy computation as Effect<Success, Error, Requirements>, tracking expected errors and required context, executed by the Effect runtime. Ordinary TypeScript function types are not constrained by it, so it is a library discipline, not a language effect system.",
+      "sources": [
+        "D90"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Closures and #private fields can hold authority so that only holders of a function/object can perform an operation, but imports and host globals remain ambient. Node permission flags restrict process-wide operations and are explicitly not a malicious-code sandbox.",
+      "sources": [
+        "D83",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism",
+        "F24.effect_handlers",
+        "F24.purity",
+        "F24.information_flow",
+        "F24.formal_verification"
+      ],
+      "support": "unknown",
+      "note": "Inspected TypeScript handbook, design goals and the Effect type page do not establish effect-row polymorphism, resumable effect handlers, enforced purity, information-flow labels or a maintained verifier for TypeScript. Investigated gap, not an absence claim.",
+      "sources": []
     }
   ]
 }

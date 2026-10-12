@@ -1,8 +1,8 @@
 {
   "id": "unison",
   "name": "Unison",
-  "version_scope": "Official rolling language/tooling docs inspected 2026-10-03; release 1.1.1 notes plus separately pinned development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f. The 2022 JIT article is retained as historical rationale, not current native-backend qualification.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Official rolling language/tooling docs re-read 2026-10-12. Latest stable release is release/1.3.0 (GitHub Releases 'Latest', dated 20 May, year not shown; 1.0 shipped in Nov 2025 per the official 1.0 page, release/1.0.0 dated 25 Nov). Release 1.1.1 notes and development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f remain the separately pinned evidence from the 2026-10-03 review. The 2022 JIT article is retained as historical rationale, not current native-backend qualification. 2026-10-12 check: corrected the current-release statement and F03 exhaustiveness/enum coverage; rechecked F03/F04/F07/F12/F15/F23/F24; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -129,6 +129,34 @@
       "url": "https://github.com/unisonweb/unison/releases",
       "inspected": "Release 1.1.1 entries for FFI null pointers, Integer/Natural serialization and sandboxed tests; distinguishes implementation updates from older FAQ roadmap statements.",
       "limits": "Release-specific notes, not evidence that all trunk FFI additions belong to that release."
+    },
+    {
+      "id": "S19",
+      "title": "Unison 1.0 announcement page",
+      "url": "https://www.unison-lang.org/unison-1-0/",
+      "inspected": "2026-10-12: timeline places the 1.0 release in Nov 2025; 1.0 marks a point where 'the language, distributed runtime, and developer workflow have stabilized'.",
+      "limits": "Announcement page; no formal compatibility guarantee is spelled out."
+    },
+    {
+      "id": "S20",
+      "title": "Unison GitHub releases",
+      "url": "https://github.com/unisonweb/unison/releases",
+      "inspected": "2026-10-12: release/1.3.0 marked Latest (20 May; ECDSA P-256 builtins, Bytes-literal patterns, reaping IO.process.start children, TLS ALPN), 1.2.0 (17 Apr), 1.1.1 (24 Feb), 1.1.0, 1.0.2, 1.0.1, 1.0.0 (25 Nov); trunk development build (07 Aug).",
+      "limits": "Release list without years on recent entries; individual binaries not run."
+    },
+    {
+      "id": "S21",
+      "title": "Pattern matching (fundamentals)",
+      "url": "https://www.unison-lang.org/docs/fundamentals/control-flow/pattern-matching",
+      "inspected": "2026-10-12: 'It's required to handle all possible values when pattern matching'; a non-exhaustive match 'will not typecheck' with 'Pattern match doesn't cover all possible cases'; `|` guards.",
+      "limits": "Tutorial page; the language-reference match page still says the no-match error occurs at runtime, which this page supersedes for current UCM."
+    },
+    {
+      "id": "S22",
+      "title": "Unique and structural types (fundamentals)",
+      "url": "https://www.unison-lang.org/docs/fundamentals/data-types/unique-and-structural-types/",
+      "inspected": "2026-10-12: 'A type is \"unique\" by default'; `structural` keyword for structurally identified types; payload-less constructors (Genre).",
+      "limits": "Tutorial page; equality/ordering of user values not covered."
     }
   ],
   "features": {
@@ -150,10 +178,12 @@
     },
     "F03": {
       "support": "language",
-      "note": "Parameterized variants, records, tuples and constructor/guard matching.",
+      "note": "Parameterized variants, payload-less unique types, records, tuples and constructor/guard matching; non-exhaustive matches are rejected by the typechecker.",
       "sources": [
         "S3",
-        "S4"
+        "S4",
+        "S21",
+        "S22"
       ]
     },
     "F04": {
@@ -218,8 +248,9 @@
     },
     "F12": {
       "support": "partial",
-      "note": "Ability- or record-passed interfaces possible; automatic Haskell-style type-class resolution not provided by inspected FAQ.",
+      "note": "No type classes 'or at least, not yet' (FAQ); abilities declare operations implemented by handlers, and records of functions can be passed explicitly.",
       "sources": [
+        "S2",
         "S5"
       ]
     },
@@ -405,7 +436,7 @@
     "anvl_action": "B8/B9 own F18/F31/F34: preserve ANVL accepted identity rules while testing source-bound evidence keys and guided repair. B6 owns effect comparison. Hash integrity must remain distinct from publisher authorization and runtime configuration. No codebase-storage redesign is approved. [S1][S6] Keep B5/B7/B10 resource lifetime, explicit FFI signatures and portable-artifact requirements separate from B8/B9 semantic identity; benchmark neither bytecode nor native backends by label alone.",
     "experiment": "Pending independent trial: freeze rename-only, changed dependency, same-type behavior change, incompatible schema, coexistence and revoked-permission cases. Compare text/lockfile baseline with structured identities; judge outputs with separately written application oracles and authority checks, counting stale acceptance and repair effort. Earlier finite ANVL identity trials are inherited, not a UCM benchmark. [S3][S6] Add interrupted bracketed IO, failing cleanup, wrong FFI signatures in an isolated harness, stale library visibility assumptions and bytecode-runtime version mismatches; lifetime/authority escapes or silently accepted stale results falsify transfer. These are proposed tests, not executed here.",
     "ai_native": "MCP provides actual structured query/typecheck tools, not just marketing. Test relevance/token/repair gains on isolated tasks while preserving approval boundaries and including wrong-but-well-typed changes; a model's successful tool invocation is not correctness. [S7]",
-    "open_questions": "The scoped documentary review now includes current pinned runtime/FFI/threading and deployment/hosting sources. Remaining qualifications: exact cancellation/masking behavior of the inaccessible bracket implementation, application-level structured lifetimes, source-level opacity (not inferred from hosting ACLs), full numeric overflow policy and native-backend parity. Selected FFI/GC evidence is not a whole-runtime security or performance audit; no new runtime or MCP runs occurred."
+    "open_questions": "The scoped documentary review now includes current pinned runtime/FFI/threading and deployment/hosting sources. Remaining qualifications: exact cancellation/masking behavior of the inaccessible bracket implementation, application-level structured lifetimes, source-level opacity (not inferred from hosting ACLs), full numeric overflow policy and native-backend parity. Selected FFI/GC evidence is not a whole-runtime security or performance audit; no new runtime or MCP runs occurred. 2026-10-12: current stable release is 1.3.0 (1.0 in Nov 2025) [S19,S20]; the language-reference match page still describes run-time match failure while the fundamentals page documents typechecker rejection [S21]; bounded polymorphism remains a FAQ design question [S5]."
   },
   "review_status": "documented_review",
   "executed": false

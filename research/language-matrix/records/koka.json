@@ -1,8 +1,8 @@
 {
   "id": "koka",
   "name": "Koka",
-  "version_scope": "Koka v3.2.8 rolling book; historical Perceus report kept distinct from current runtime",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Koka book (rolling docs) announcing v3.2.8 (2026-09-17) plus dev-branch tour/spec sources; the GitHub README and Releases sidebar still showed v3.2.3 (2026-03-17) as the latest published release when checked on 2026-10-12, so v3.2.8 is a documentation announcement, not a toolchain pin. Historical Perceus report kept distinct from current runtime. 2026-10-12 check: rechecked version and the F03/F04/F07/F12/F15/F23/F24 cells; refined F03/F04/F07/F12/F23/F24/F25 notes from the spec grammar, std/core/exn, std/core/vector, library index and implicits/named-handler papers; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -45,6 +45,55 @@
       "url": "https://arxiv.org/abs/1406.2061",
       "inspected": "Author abstract: inferred row effects, duplicate labels, state and exception reasoning.",
       "limits": "Abstract-level historical design context, not full proof audit."
+    },
+    {
+      "id": "S7",
+      "title": "Koka specification grammar (dev branch)",
+      "url": "https://github.com/koka-lang/koka/blob/dev/doc/spec/spec.kk.md",
+      "inspected": "2026-10-12: reserved-word list (interface/break/continue/unsafe marked future reserved), match rules with optional `|` guard, pattern productions, struct/type/effect declarations including `named` and `linear` effect modifiers, `with` statements.",
+      "limits": "Grammar source on the development branch; no parser run; semantics of named/linear effects are not given by the grammar."
+    },
+    {
+      "id": "S8",
+      "title": "Koka std/core/exn API",
+      "url": "https://koka-lang.github.io/koka/doc/std_core_exn.html",
+      "inspected": "2026-10-12: exn effect, exception struct (message + open exception-info), ExnPattern/error-pattern used for pattern-match failure, throw/try/untry, error<a> = result<a,exception>, on-exit, prepend.",
+      "limits": "Generated API documentation; no execution."
+    },
+    {
+      "id": "S9",
+      "title": "Koka library index",
+      "url": "https://koka-lang.github.io/koka/doc/toc.html",
+      "inspected": "2026-10-12: complete list of documented library modules (std/core, std/async/*, std/num/*, std/os/*, std/text/*, std/time/*); no map, set, deque or sort module is listed.",
+      "limits": "Lists the shipped documented library only; third-party packages not surveyed."
+    },
+    {
+      "id": "S10",
+      "title": "Syntactic Implicit Parameters with Static Overloading (PLDI 2026)",
+      "url": "https://pldi26.sigplan.org/details/pldi-2026-papers/93/Syntactic-Implicit-Parameters-with-Static-Overloading",
+      "inspected": "2026-10-12: abstract (Leijen, Whiting): syntactic implicit parameters plus static overloading, proved-coherent elaboration, sound and complete inference, fully implemented in Koka.",
+      "limits": "Abstract-level; proof and implementation not audited."
+    },
+    {
+      "id": "S11",
+      "title": "First-class Named Effect Handlers (MSR-TR-2021-10, HOPE'21)",
+      "url": "https://www.microsoft.com/en-us/research/publication/first-class-named-effect-handlers/",
+      "inspected": "2026-10-12: abstract (Xie, Cong, Leijen): handler names are first-class values bound by lambdas and kept from escaping by rank-2 polymorphism; implemented in Koka.",
+      "limits": "2021 design paper; Koka v3.1.0 later redesigned named effect typing and the book's named-handler section is TODO, so current surface details are not established."
+    },
+    {
+      "id": "S12",
+      "title": "Koka GitHub repository README",
+      "url": "https://github.com/koka-lang/koka",
+      "inspected": "2026-10-12: 'Latest release: v3.2.3, 2026-03-17' and research-language/not-quite-production-ready statement; Releases sidebar v3.2.3 (Mar 18, 2026).",
+      "limits": "Repository landing page; release binaries not downloaded."
+    },
+    {
+      "id": "S13",
+      "title": "Koka std/core/vector API",
+      "url": "https://koka-lang.github.io/koka/doc/std_core_vector.html",
+      "inspected": "2026-10-12: vector(n, default), vector-init (effectful f), vector-init-total, at (maybe; Nothing when out of bounds), length, map/foreach/foreach-while, list conversion.",
+      "limits": "Generated API documentation (13 functions); no update/sort/slice API documented here; no execution."
     }
   ],
   "features": {
@@ -64,16 +113,20 @@
     },
     "F03": {
       "support": "language",
-      "note": "ADTs, structs, tuples and match.",
+      "note": "ADTs, structs, tuples and match with optional guards; copy-constructor update p(field = v). Incomplete matches raise a pattern-match exception (ExnPattern) at run time; no documented static rejection, and the grammar has no or/view patterns.",
       "sources": [
-        "S2"
+        "S2",
+        "S7",
+        "S8"
       ]
     },
     "F04": {
       "support": "partial",
-      "note": "Lists and generic data; all collection implementations unreviewed.",
+      "note": "Immutable lists and fixed-length vectors (at returns maybe when out of range); string/byte slices. The library index lists no map, set, deque or sort module; third-party packages unreviewed.",
       "sources": [
-        "S2"
+        "S2",
+        "S9",
+        "S13"
       ]
     },
     "F05": {
@@ -92,8 +145,9 @@
     },
     "F07": {
       "support": "language",
-      "note": "Closures and higher-order functions.",
+      "note": "Closures, fn lambdas, trailing lambdas and underscore eta-expansion (v3.2.0). Local var cannot escape through a function expression (type error); heap refs carry st<h> effects.",
       "sources": [
+        "S1",
         "S2"
       ]
     },
@@ -127,9 +181,11 @@
     },
     "F12": {
       "support": "partial",
-      "note": "Static overloading/implicits; interface keyword remains future-reserved.",
+      "note": "Static overloading of qualified names plus compiler-resolved implicit parameters (e.g. ?cmp, ?(==)) that must have unique solutions; `interface` is still a future reserved word.",
       "sources": [
-        "S1"
+        "S1",
+        "S7",
+        "S10"
       ]
     },
     "F13": {
@@ -207,25 +263,29 @@
     },
     "F23": {
       "support": "language",
-      "note": "Typed exception effects with handlers.",
+      "note": "Typed exn effect with handlers; error<a> = result<a,exception> with try/untry conversion.",
       "sources": [
         "S3",
-        "S4"
+        "S4",
+        "S8"
       ]
     },
     "F24": {
       "support": "language",
-      "note": "Inferred row effects and handlers; effect labels alone are not security capabilities.",
+      "note": "Inferred row effects (<l|e>) and handlers; named handlers give first-class handler names kept from escaping by rank-2 typing. Book sections on linear and named/scoped handlers are TODO. Effect labels alone are not security capabilities.",
       "sources": [
+        "S2",
         "S3",
-        "S6"
+        "S6",
+        "S11"
       ]
     },
     "F25": {
       "support": "partial",
-      "note": "Initial async library announced; lifecycle/cancellation guarantees not audited.",
+      "note": "v3.2.8 adds an initial std/async module (index lists std/async, async, channel, interleave, os/file); lifecycle/cancellation guarantees not audited.",
       "sources": [
-        "S1"
+        "S1",
+        "S9"
       ]
     },
     "F26": {
@@ -301,7 +361,7 @@
     "anvl_action": "B6/F23-F24: retain effect inference as a prospective experiment; B5/F19-F21: compare reuse diagnostics separately. Package maturity is a B9 gate, not evidence against the core ideas [S1,S5].",
     "experiment": "Use one fixed parser pipeline with successful, failed, cancelled and abandoned continuations. Compare explicit Result+cleanup, Koka-style effects and lexical-capability handlers against an independently instrumented resource ledger; measure allocations, errors caught, diagnostic clarity and agent repair cost. No implementation trial run in this pass [S4].",
     "ai_native": "Structured effect obligations can constrain generated calls, but handler installation and FFI must not grant ambient authority. Pin diagnostics and source/API versions before agent comparisons [S3,S4].",
-    "open_questions": "Initial async semantics, current cycle handling and ecosystem packaging need pinned follow-up. No universal performance, soundness or AI advantage is claimed."
+    "open_questions": "Initial async semantics, current cycle handling and ecosystem packaging need pinned follow-up. No universal performance, soundness or AI advantage is claimed. 2026-10-12: the book announces v3.2.8 while the repository still lists v3.2.3 as the latest release; the book's linear-effect and named/scoped-handler sections remain TODO; no map/set/sort modules appear in the library index [S9,S12]."
   },
   "review_status": "documented_review",
   "executed": false

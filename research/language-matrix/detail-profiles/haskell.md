@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/haskell.md) · [Detail owner](../details/haskell.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Haskell 2010 plus selected GHC 9.12.2, base 4.21, containers 0.7 and async 2.2.5 contracts.
+Reviewed: 2026-10-12 UTC. Scope: Haskell 2010 Report kept distinct from GHC extensions. GHC 9.14.1 (first LTS series, 2025-12-19) and 9.12.4 (2026-03-27) are current releases (10.0.1-alpha1 is pre-release); GHC2021 remains the default edition, GHC2024 recommended. base 4.22.0.0, containers 0.8.1/readthedocs, transformers 0.6.3.0, hashable 1.5.1.0, unordered-containers 0.2.21 inspected 2026-10-12; earlier GHC 9.12.2/base 4.21/containers 0.7/async 2.2.5 sources retained.
 
-Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.
+Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked 15 existing claims (all F03/F04/F07/F12/F15/F23/F24 claims plus the absent F01 claim), corrected 2 (F03.pattern_guards partial -> language; F12.behavioral_laws absent -> third_party) refreshed F17.linear_types/F07.once_callable and split F28.derivation from the Template Haskell group and F04.set from F04.ordered_map, filled 27 priority-family questions from D2-D29 sources; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -56,12 +56,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Algebraic constructors, fields, tuples and recursive patterns define structured values. | [S1](../profiles/haskell.md#source-s1), [S2](../profiles/haskell.md#source-s2) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Algebraic constructors, fields, tuples and recursive patterns define structured values. | [S1](../profiles/haskell.md#source-s1), [S2](../profiles/haskell.md#source-s2) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Algebraic constructors, fields, tuples and recursive patterns define structured values. | [S1](../profiles/haskell.md#source-s1), [S2](../profiles/haskell.md#source-s2) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | partial | Haskell 2010 guards test boolean conditions; pattern-guard extensions are separate. | [S1](../profiles/haskell.md#source-s1) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | Report: when no case alternative matches the result is bottom at run time (3.13), not a static error. GHC 9.14.1 -Wincomplete-patterns warns (in -W/-Wall, not on by default); uni-pattern, record-update and record-selector incompleteness warnings are -Wall only. Warnings, not rejection. | [S1](../profiles/haskell.md#source-s1), [D9](#source-d9) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | Haskell 2010 guards include boolean, pattern (pat <- e) and let guards (Report 3.13). 2026-10-12 correction: the earlier note treated pattern guards as extensions only. | [S1](../profiles/haskell.md#source-s1) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Algebraic constructors, fields, tuples and recursive patterns define structured values. | [S1](../profiles/haskell.md#source-s1), [S2](../profiles/haskell.md#source-s2) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Report 3.15.3 record update e { f = v } copies a value with named fields replaced; labels must belong to one datatype and an execution error occurs if the value's constructor lacks a label. GHC -Wincomplete-record-updates (in -Wall) warns. | [S1](../profiles/haskell.md#source-s1), [D9](#source-d9) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | partial | GHC OrPatterns (since 9.12.1; not in Haskell 2010, GHC2021 or GHC2024) combine alternatives in one pattern, but or-patterns may not bind variables, so alternatives with compatible bindings are not supported. | [D7](#source-d7), [D4](#source-d4) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | language | GHC ViewPatterns (expr -> pat, since 6.10.1) apply a function during matching; GHC extension outside Haskell 2010 and not in GHC2021/GHC2024. | [D8](#source-d8), [D4](#source-d4) |
 
 ## F04
 
@@ -75,26 +75,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | language | Lists use immutable Nil/Cons head-tail structure; lazy tails can be infinite. | [S4](../profiles/haskell.md#source-s4) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | third_party | containers Map/Set use ordered balanced trees; arbitrary Ord law violations remain caller faults. | [S15](../profiles/haskell.md#source-s15), [S16](../profiles/haskell.md#source-s16) |
-| [F04.set](../detail-features/f04.md#f04set) Sets | third_party | containers Map/Set use ordered balanced trees; arbitrary Ord law violations remain caller faults. | [S15](../profiles/haskell.md#source-s15), [S16](../profiles/haskell.md#source-s16) |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | third_party | unordered-containers provides hashing-based maps over hashable's Hashable class (both outside base). The package states it has no HashDoS defence and recommends Data.Map/Data.Set for untrusted keys; Hashable values are not stable across machines or versions. | [D26](#source-d26), [D27](#source-d27) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | third_party | containers (outside base) Data.Map is an immutable Ord-keyed balanced-tree map whose toList/toAscList return ascending key order; Data.Map.Strict forces values only to WHNF; arbitrary Ord law violations remain caller faults. 2026-10-12: F04.set split out. | [S15](../profiles/haskell.md#source-s15), [D23](#source-d23) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | third_party | containers Data.Set is an immutable set over Eq/Ord elements: uniqueness follows the Ord comparison, insert replaces an existing equal element, and toList/toAscList are ascending. | [S16](../profiles/haskell.md#source-s16), [D24](#source-d24) |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | third_party | containers Data.Sequence (outside base) gives constant-time amortized access at both ends and logarithmic split/index on size-annotated finger trees; bounds hold persistently. index throws out of range while lookup/!? return Nothing. | [D22](#source-d22), [D25](#source-d25) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | partial | Outside-range indices fail; missing or duplicate associations have separate undefined-element rules. | [D1](#source-d1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | Data.List.sort 'implements a stable sorting algorithm' and returns a new list; lists are immutable, so the input is unchanged. sortBy is the comparison-function version. Allocation cost is not stated. | [D3](#source-d3) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | Data.List.sort 'implements a stable sorting algorithm' and returns a new list; lists are immutable, so the input is unchanged. sortBy is the comparison-function version. Allocation cost is not stated. | [D3](#source-d3) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | standard_library | base 4.22 Data.List exports sortOn :: Ord b => (a -> b) -> [a] -> [a] and Data.Ord exports comparing for sortBy; how often sortOn evaluates the key was not verified in today's fetch (page truncated). | [D29](#source-d29), [D20](#source-d20) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | sortBy/insertBy take an Ordering-returning function that is 'assumed to define a total ordering'; behaviour for invalid comparators is not specified, and the Report does not define NaN comparison behaviour. | [D3](#source-d3), [S4](../profiles/haskell.md#source-s4) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | find/findIndex/elemIndex return the first matching element or index, or Nothing if none; lookup searches association lists. | [D3](#source-d3) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | partition returns the pair of lists of elements that do and do not satisfy the predicate; it builds new immutable lists (no in-place form). The inspected text does not separately state relative-order preservation. | [D3](#source-d3) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | nub removes duplicates globally by Eq in O(n^2), keeping only the first occurrence; group splits a list into adjacent runs of equal elements; nubBy assumes an equivalence relation. | [D3](#source-d3) |
 
 ## F05
 
@@ -143,12 +143,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Curried functions and lexical lambdas are first-class values. | [S1](../profiles/haskell.md#source-s1) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Curried functions and lexical lambdas are first-class values. | [S1](../profiles/haskell.md#source-s1) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Curried functions and lexical lambdas are first-class values. | [S1](../profiles/haskell.md#source-s1) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | standard_library | Closures capture immutable bindings; shared mutable state is captured as an IORef whose reads/writes are IO actions. IORef operations may appear reordered to other threads; atomicModifyIORef/atomicWriteIORef act as barriers and MVar is recommended for more complex sharing. | [S1](../profiles/haskell.md#source-s1), [D17](#source-d17) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Curried functions and lexical lambdas are first-class values. | [S1](../profiles/haskell.md#source-s1) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Curried functions and lexical lambdas are first-class values. | [S1](../profiles/haskell.md#source-s1) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Curried functions and lexical lambdas are first-class values. | [S1](../profiles/haskell.md#source-s1) |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | partial | Experimental linear arrows constrain consumption when results are consumed once. | [S9](../profiles/haskell.md#source-s9) |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | partial | Experimental linear arrows (still experimental in GHC 9.14.1) constrain consumption when results are consumed once; multiplicities are declared, never inferred; not a call-at-most-once guarantee for arbitrary callables. | [S9](../profiles/haskell.md#source-s9), [D10](#source-d10) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | third_party | transformers ContT (outside base) supplies callCC escape continuations and delimited shift/reset inside the continuation monad; not a native language construct in the inspected sources, and multiplicity limits are not stated. | [D21](#source-d21) |
 
 ## F08
 
@@ -205,12 +205,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Typeclasses supply constrained operations/defaults; signatures do not enforce instance laws. | [S2](../profiles/haskell.md#source-s2), [S4](../profiles/haskell.md#source-s4) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | absent | A type becomes a class instance only through an instance declaration or a deriving clause (Report 4.3.2, ch.11); having matching operations does not create an instance. | [S2](../profiles/haskell.md#source-s2), [D2](#source-d2) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Typeclasses supply constrained operations/defaults; signatures do not enforce instance laws. | [S2](../profiles/haskell.md#source-s2), [S4](../profiles/haskell.md#source-s4) |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | An instance of an existing class for an existing type may be declared in a third module (an orphan instance; GHC -Worphans warns only under -Wall). The Report allows at most one such instance per class and type in the whole program. | [S2](../profiles/haskell.md#source-s2), [D9](#source-d9) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | language | Typeclasses supply constrained operations/defaults; signatures do not enforce instance laws. | [S2](../profiles/haskell.md#source-s2), [S4](../profiles/haskell.md#source-s4) |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | absent | Prelude class laws are documented obligations, not automatically checked proofs. | [S4](../profiles/haskell.md#source-s4) |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | language | Haskell 2010 allows at most one instance of a class for a type in a program, and instance heads must be a type constructor applied to distinct type variables (not a synonym), so Report instances cannot overlap. GHC overlap/incoherence extensions were not reviewed. | [S2](../profiles/haskell.md#source-s2) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | third_party | Prelude/base class laws are documented obligations, not checked proofs (base Data.Eq: laws 'encouraged'; Data.Ord: properties 'expected'). Third-party LiquidHaskell (GHC plugin) can prove selected properties such as ++ associativity. 2026-10-12 correction: was absent, which ignored the third-party prover. | [S4](../profiles/haskell.md#source-s4), [D19](#source-d19), [D20](#source-d20), [D28](#source-d28) |
 
 ## F13
 
@@ -243,9 +243,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Parametric declarations and generalization operate subject to Haskell inference restrictions. | [S2](../profiles/haskell.md#source-s2) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | language | Parametric declarations and generalization operate subject to Haskell inference restrictions. | [S2](../profiles/haskell.md#source-s2) |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Typeclasses supply constrained operations/defaults; signatures do not enforce instance laws. | [S2](../profiles/haskell.md#source-s2), [S4](../profiles/haskell.md#source-s4) |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | GHC DataKinds (in GHC2024, not Haskell 2010) gives type-level Natural/Symbol/Char literals; KnownNat/natVal recover values. Type-level arithmetic reduces only on concrete arguments and knows no algebraic laws. | [D11](#source-d11), [D4](#source-d4) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | language | GHC SPECIALIZE pragmas create dictionary-free copies with rewrite rules; -O specializes overloaded functions within a module and INLINABLE lets importing modules specialize. Pragmas are GHC-specific; no guarantee for every call site is stated. | [D12](#source-d12) |
 
 ## F16
 
@@ -271,7 +271,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F17.dependent_types](../detail-features/f17.md#f17dependent_types) Dependent types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.refinement_types](../detail-features/f17.md#f17refinement_types) Refinement types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.type_level_functions](../detail-features/f17.md#f17type_level_functions) Type level computation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F17.linear_types](../detail-features/f17.md#f17linear_types) Linear use checking | partial | Experimental linear arrows constrain consumption when results are consumed once. | [S9](../profiles/haskell.md#source-s9) |
+| [F17.linear_types](../detail-features/f17.md#f17linear_types) Linear use checking | partial | Experimental linear arrows (still experimental in GHC 9.14.1) constrain consumption when results are consumed once; multiplicities are declared, never inferred; not a call-at-most-once guarantee for arbitrary callables. | [S9](../profiles/haskell.md#source-s9), [D10](#source-d10) |
 | [F17.proof_terms](../detail-features/f17.md#f17proof_terms) Program proof terms | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.termination_checking](../detail-features/f17.md#f17termination_checking) Termination checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.session_types](../detail-features/f17.md#f17session_types) Session and protocol types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -347,25 +347,25 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Maybe/Either encode explicit alternatives, not implicit null pointers. | [S4](../profiles/haskell.md#source-s4) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | Maybe/Either encode explicit alternatives, not implicit null pointers. | [S4](../profiles/haskell.md#source-s4) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | standard_library | Control.Exception distinguishes synchronous/asynchronous exceptions and pure failure. | [S10](../profiles/haskell.md#source-s10) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | Exception types appear only as Exception class constraints (throw :: Exception e => e -> a) and pure code may throw imprecise exceptions, so signatures do not declare propagated exception families. | [S10](../profiles/haskell.md#source-s10), [D18](#source-d18) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | do-notation (Report 3.14) desugars to >>=, and the Report's Maybe Monad instance (6.1.8) forwards Nothing; there is no dedicated ? operator. The 2010 Report lists no Monad instance for Either. | [S1](../profiles/haskell.md#source-s1), [S4](../profiles/haskell.md#source-s4) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | Report 3.1: errors (bottom, error, undefined) are indistinguishable from nontermination and 'cannot be caught by the user'. GHC's Control.Exception nevertheless catches ErrorCall and assertion failures in IO, so the Report and GHC differ and no separate abort/recoverable contract exists. | [S1](../profiles/haskell.md#source-s1), [D13](#source-d13), [D18](#source-d18) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | base 4.22 exports ExceptionContext, ExceptionWithContext, WhileHandling, addExceptionContext and annotateIO for attaching context and backtraces; converting to SomeException drops attached context. Full cause-chain semantics were not inspected. | [D18](#source-d18) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | No declarative pre/postconditions in Haskell 2010 or GHC. Control.Exception.assert is a runtime check that GHC removes under -O or -fignore-asserts; third-party LiquidHaskell refinement types can state and statically check input/output contracts. | [D13](#source-d13), [D28](#source-d28) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | partial | IO separates external interactions; unsafe/foreign boundaries are outside this guarantee. | [S5](../profiles/haskell.md#source-s5), [S6](../profiles/haskell.md#source-s6) |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | constructible | Functions constrained by the Monad class (6.3.6) run in whatever monad the caller supplies, abstracting over the monad type rather than an effect set or row; effect-row libraries were not reviewed. | [S4](../profiles/haskell.md#source-s4) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | IO separates external interactions; unsafe/foreign boundaries are outside this guarantee. | [S5](../profiles/haskell.md#source-s5), [S6](../profiles/haskell.md#source-s6) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | third_party | LiquidHaskell, a third-party GHC plugin, refines types with logical predicates and checks totality, termination and functional correctness; not part of GHC or base. | [D28](#source-d28) |
 
 ## F25
 
@@ -414,9 +414,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.const_evaluation](../detail-features/f28.md#f28const_evaluation) Compile time evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | language | Derived instances and Template Haskell have phase/declaration-group constraints. | [S2](../profiles/haskell.md#source-s2), [S14](../profiles/haskell.md#source-s14) |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | Derived instances and Template Haskell have phase/declaration-group constraints. | [S2](../profiles/haskell.md#source-s2), [S14](../profiles/haskell.md#source-s14) |
-| [F28.staging](../detail-features/f28.md#f28staging) Typed staging | language | Derived instances and Template Haskell have phase/declaration-group constraints. | [S2](../profiles/haskell.md#source-s2), [S14](../profiles/haskell.md#source-s14) |
+| [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | language | Template Haskell quotations/splices have phase and declaration-group constraints. 2026-10-12: F28.derivation split out with Report/GHC deriving sources. | [S14](../profiles/haskell.md#source-s14) |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | Haskell 2010 generates Eq, Ord, Enum, Bounded, Show and Read instances only when a deriving clause names them, and only if every constituent type already has the instance (so a function-typed field blocks derived Eq/Ord). Derived Eq/Ord compare constructors in declaration order, then fields left to right, strictly. GHC adds stock deriving of Functor/Foldable/Traversable/Generic/Data/Lift and newtype/anyclass/via strategies (DerivingStrategies in GHC2024; DerivingVia and DeriveAnyClass in neither edition). The Report's derivable classes include no hashing class; Hashable comes from the third-party hashable package. | [S2](../profiles/haskell.md#source-s2), [S4](../profiles/haskell.md#source-s4), [D2](#source-d2), [D4](#source-d4), [D5](#source-d5), [D6](#source-d6), [D27](#source-d27) |
+| [F28.staging](../detail-features/f28.md#f28staging) Typed staging | language | Template Haskell quotations/splices have phase and declaration-group constraints. 2026-10-12: F28.derivation split out with Report/GHC deriving sources. | [S14](../profiles/haskell.md#source-s14) |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.conditional_compilation](../detail-features/f28.md#f28conditional_compilation) Conditional compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -550,3 +550,227 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Immutable arrays, index ranges, update and undefined element boundaries.
 
 Limits: Documentary semantics only; no comparator execution, benchmark or production qualification.
+
+## Source D2
+
+[Haskell 2010 Report ch.11 derived instances](https://www.haskell.org/onlinereport/haskell2010/haskellch11.html)
+
+Inspected: Derivable classes (Eq, Ord, Enum, Bounded, Show, Read), constituent-type instance requirement, generation only with a deriving clause, constructor-declaration order and left-to-right lexicographic Eq/Ord, strictness of derived Eq/Ord in both arguments.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D3
+
+[Haskell 2010 Report ch.20 Data.List](https://www.haskell.org/onlinereport/haskell2010/haskellch20.html)
+
+Inspected: Stable sort/sortBy, insert, partition, nub (O(n^2), first occurrence kept), group, find/findIndex/elemIndex/lookup, (!!), and the By-function equivalence/total-ordering assumptions.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D4
+
+[GHC 9.14.1 User's Guide: controlling extensions and language editions](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/control.html)
+
+Inspected: GHC2021 used by default when no edition is requested; GHC2024 recommended for new code; extension membership lists for GHC2021 and GHC2024 (e.g. DerivingStrategies, LambdaCase, GADTs, DataKinds in GHC2024 only; DerivingVia, DeriveAnyClass, LinearTypes, ViewPatterns, OrPatterns in neither).
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D5
+
+[GHC 9.14.1 User's Guide: deriving strategies](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/deriving_strategies.html)
+
+Inspected: stock, newtype, anyclass and via strategies; default strategy resolution for newtypes and non-stock classes; DerivingStrategies since 8.2.1 and in GHC2024.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D6
+
+[GHC 9.14.1 User's Guide: deriving instances of extra classes](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/deriving_extra.html)
+
+Inspected: Stock deriving of Functor, Foldable, Traversable, Generic/Generic1, Data and Lift with their enabling extensions; Typeable derivations ignored.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D7
+
+[GHC 9.14.1 User's Guide: OrPatterns](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/or_patterns.html)
+
+Inspected: Or-pattern syntax (p1; ...; pn), since 9.12.1; or-patterns may not bind variables or constraints.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D8
+
+[GHC 9.14.1 User's Guide: ViewPatterns](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/view_patterns.html)
+
+Inspected: View pattern form (expression -> pattern), since 6.10.1, application of the view function to the scrutinee and use of earlier bound variables.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D9
+
+[GHC 9.14.1 User's Guide: warnings](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/using-warnings.html)
+
+Inspected: Default, -W and -Wall groups; -Wincomplete-patterns (in -W), -Wincomplete-uni-patterns, -Wincomplete-record-updates, -Wincomplete-record-selectors and -Worphans (in -Wall only); -Wmissing-methods on by default.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D10
+
+[GHC 9.14.1 User's Guide: LinearTypes](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/linear_types.html)
+
+Inspected: Experimental status, definition of linearity (argument consumed exactly once when result consumed exactly once), multiplicities declared never inferred, let-binding and record-field limits.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D11
+
+[GHC 9.14.1 User's Guide: type-level literals](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/type_literals.html)
+
+Inspected: Natural/Symbol/Char type-level literals under DataKinds, natVal/symbolVal, type-level arithmetic and comparison families evaluated only on concrete arguments.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D12
+
+[GHC 9.14.1 User's Guide: pragmas (SPECIALIZE, INLINABLE)](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/pragmas.html)
+
+Inspected: SPECIALIZE copies plus rewrite rules, -O specialisation within a module, INLINABLE-enabled cross-module specialisation, SPECIALIZE instance.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D13
+
+[GHC 9.14.1 User's Guide: assertions](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/assert.html)
+
+Inspected: Control.Exception.assert rewriting with source location, catchable assertion failures, removal under -O or -fignore-asserts.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D14
+
+[GHC 9.14.1 release notes](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/9.14.1-notes.html)
+
+Inspected: LinearTypes non-linear record fields, RequiredTypeArguments in constructors, SPECIALISE expression syntax, -Wincomplete-record-selectors added to -Wall.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D15
+
+[GHC LTS releases announcement (2025-07-07)](https://blog.haskell.org/ghc-lts-releases/)
+
+Inspected: States that GHC 9.14 is the first LTS series with at least two (target three) years of updates.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D16
+
+[GHC download directory index](https://downloads.haskell.org/ghc/)
+
+Inspected: Release directories: 9.14.1 (2025-12-19), 9.12.4 (2026-03-27), 9.12.5 and 9.14.2 release candidates, 10.0.1-alpha1 (2026-09-18). Directory listing only, not release notes for each version.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D17
+
+[base 4.22.0.0 Data.IORef](https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-IORef.html)
+
+Inspected: IORef as mutable variable in IO, atomicModifyIORef, memory-model reordering note and barrier operations.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D18
+
+[base 4.22.0.0 Control.Exception](https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Control-Exception.html)
+
+Inspected: throw/throwIO signatures with Exception constraints, imprecise exceptions from pure code, ExceptionContext/ExceptionWithContext/WhileHandling/annotateIO exports, SomeException context dropping, ErrorCall and assert signatures.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D19
+
+[base 4.22.0.0 Data.Eq](https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Eq.html)
+
+Inspected: Report defines no Eq laws; reflexivity/symmetry/transitivity/extensionality/negation are encouraged properties without an enforcement mechanism.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D20
+
+[base 4.22.0.0 Data.Ord](https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Ord.html)
+
+Inspected: Ord described as a total order with expected properties; comparing, Down and clamp signatures.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D21
+
+[transformers 0.6.3.0 Control.Monad.Trans.Cont](https://hackage-content.haskell.org/package/transformers/docs/Control-Monad-Trans-Cont.html)
+
+Inspected: Continuation monad transformer: callCC escape continuations, reset/shift delimited continuations, ContT lifting limitation.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D22
+
+[containers documentation: Sequence](https://haskell-containers.readthedocs.io/en/latest/sequence.html)
+
+Inspected: Fast access at both ends and concatenation; lookup/!? return Nothing out of bounds while index throws a runtime error.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D23
+
+[containers documentation: Map](https://haskell-containers.readthedocs.io/en/latest/map.html)
+
+Inspected: Ord/Eq key requirement, ascending-key toList/toAscList, immutable maps, strict versus lazy variants.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D24
+
+[containers documentation: Set](https://haskell-containers.readthedocs.io/en/latest/set.html)
+
+Inspected: Ord/Eq element requirement, ascending toList, immutability, insert replacing an existing equal element.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D25
+
+[containers 0.8.1 Data.Sequence API](https://hackage-content.haskell.org/package/containers-0.8.1/docs/Data-Sequence.html)
+
+Inspected: Module description: size-annotated 2-3 finger trees, constant-time ends and logarithmic split/index with amortized bounds that hold persistently, unchecked maxBound size limit; sort/unstableSort signatures only (page text truncated before their prose).
+
+Limits: Fetched page text was truncated before per-function prose; module description only. No execution.
+
+## Source D26
+
+[unordered-containers 0.2.21 package description](https://hackage-content.haskell.org/package/unordered-containers)
+
+Inspected: Hashing-based containers, declared worst-case/amortized costs, explicit lack of HashDoS defences and recommendation of Data.Map/Data.Set for untrusted keys.
+
+Limits: Third-party package/project description fetched 2026-10-12; not a full API or soundness audit; no execution.
+
+## Source D27
+
+[hashable 1.5.1.0 package description](https://hackage-content.haskell.org/package/hashable)
+
+Inspected: Hashable class for in-memory hashing-based structures; hash values not stable across machines or versions; random-initial-seed flag is not a security feature.
+
+Limits: Third-party package/project description fetched 2026-10-12; not a full API or soundness audit; no execution.
+
+## Source D28
+
+[LiquidHaskell project site](https://ucsd-progsys.github.io/liquidhaskell/)
+
+Inspected: Refinement types as a GHC plugin; totality, termination and functional-correctness checking; proving properties such as ++ associativity.
+
+Limits: Third-party package/project description fetched 2026-10-12; not a full API or soundness audit; no execution.
+
+## Source D29
+
+[base 4.22.0.0 Data.List](https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-List.html)
+
+Inspected: Exported signatures including sortOn :: Ord b => (a -> b) -> [a] -> [a], (!?) returning Maybe, HasCallStack on (!!) and head; singly-linked list note.
+
+Limits: Fetched page text was truncated before function prose; only signatures and the list-type note were inspected. No execution.

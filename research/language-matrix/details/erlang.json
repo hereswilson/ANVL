@@ -1,8 +1,8 @@
 {
   "id": "erlang",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Erlang/OTP 29.1.1, erts 17.1, stdlib 8.1; native records experimental.",
-  "coverage_note": "Core terms, OTP libraries and type-analysis annotations are kept distinct. Functional arrays are not silently called contiguous vectors.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Erlang/OTP 29.1.1 (latest on the downloads page 2026-10-12), erts 17.1, stdlib 8.1; native records experimental.",
+  "coverage_note": "Core terms, OTP libraries and type-analysis annotations are kept distinct. Functional arrays are not silently called contiguous vectors. 2026-10-12 check: rechecked 28 claims against OTP 29.1.1 docs; F03.records note extended with native-record visibility and OTP 30 compatibility caveat (support unchanged); answered 24 more priority-family questions from D2-D13 and S1/S3/S7/S8 (S8 typespec claims rely on its earlier inspection; the page could not be refetched because of a rate limit); no execution.",
   "sources": [
     {
       "id": "D1",
@@ -10,6 +10,90 @@
       "url": "https://www.erlang.org/doc/apps/stdlib/array.html",
       "inspected": "Fixed/extendable zero-index arrays, unset defaults, growth and explicit resize.",
       "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Erlang/OTP downloads",
+      "url": "https://www.erlang.org/downloads",
+      "inspected": "Release list fetched 2026-10-12: latest Erlang/OTP 29.1.1; 28.x line continues with 28.5.0.x patches.",
+      "limits": "Version list only; dates not shown on the page."
+    },
+    {
+      "id": "D3",
+      "title": "Records reference",
+      "url": "https://www.erlang.org/doc/system/ref_man_records.html",
+      "inspected": "OTP 29.1.1: tuple-based records, defaults (undefined), Expr#Name.Field access, Expr#Name{...} copy update, guard use, translation to tuples.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D4",
+      "title": "Native records reference",
+      "url": "https://www.erlang.org/doc/system/ref_man_native_records.html",
+      "inspected": "OTP 29.1.1: native records are a distinct experimental type; -record #Name{...}, export_record/import_record visibility, construction/access/update/matching rules.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D5",
+      "title": "Maps efficiency guide",
+      "url": "https://www.erlang.org/doc/system/maps.html",
+      "inspected": "OTP 29.1.1: flatmap with sorted key tuple up to 32 keys; HAMT above 32 keys; no ordering guarantee for large maps.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D6",
+      "title": "lists module",
+      "url": "https://www.erlang.org/doc/apps/stdlib/lists.html",
+      "inspected": "stdlib 8.1: sort/1 and keysort/2 stable, sort/2 ordering fun contract, usort, uniq/1,2 (OTP 25), partition, search, duplicate, member (=:=), keyfind.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D7",
+      "title": "queue module",
+      "url": "https://www.erlang.org/doc/apps/stdlib/queue.html",
+      "inspected": "stdlib 8.1: double-ended FIFO, amortized O(1) operations, O(n) len, opaque representation.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D8",
+      "title": "sets module",
+      "url": "https://www.erlang.org/doc/apps/stdlib/sets.html",
+      "inspected": "stdlib 8.1: version-2 representation default since OTP 28; =:= element equality versus == in ordsets/gb_sets; undefined to_list order.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D9",
+      "title": "gb_trees module",
+      "url": "https://www.erlang.org/doc/apps/stdlib/gb_trees.html",
+      "inspected": "stdlib 8.1: general balanced trees, == key equality, sorted keys/to_list, ordered/reversed iterators, smallest/largest.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D10",
+      "title": "Funs",
+      "url": "https://www.erlang.org/doc/system/funs.html",
+      "inspected": "OTP 29.1.1: outer variables keep their values inside funs, variables cannot be exported from a fun, funs returning funs, lists:map/foldl.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D11",
+      "title": "Errors and error handling",
+      "url": "https://www.erlang.org/doc/system/errors.html",
+      "inspected": "OTP 29.1.1: error/exit/throw classes, try versus catch, stack traces for debugging only, error_info via error/3, standard exit reasons.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D12",
+      "title": "OTP design principles: behaviours",
+      "url": "https://www.erlang.org/doc/system/design_principles.html",
+      "inspected": "OTP 29.1.1: generic behaviour module plus callback module exporting predefined callbacks; -behaviour lets the compiler warn about undefined callbacks.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D13",
+      "title": "Modules reference",
+      "url": "https://www.erlang.org/doc/system/modules.html",
+      "inspected": "OTP 29.1.1: -behaviour, -callback preferred for tool-visible types, -export/-import, -feature directive.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
     }
   ],
   "claims": [
@@ -89,9 +173,11 @@
         "F03.records"
       ],
       "support": "partial",
-      "note": "Traditional records expand to tuples; OTP 29 native records are explicitly experimental.",
+      "note": "Traditional records give named fields, defaults and Expr#Name.Field access but compile to tagged tuples. OTP 29 native records are a distinct term type with module-private fields unless exported; the docs mark them experimental, with incompatible changes possible in OTP 30.",
       "sources": [
-        "S1"
+        "S1",
+        "D3",
+        "D4"
       ]
     },
     {
@@ -321,6 +407,227 @@
       "note": "Module compilation/loading targets the BEAM runtime with versioned code generations.",
       "sources": [
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Expr#Name{Field=Value} returns a copy with the named fields replaced; native records use the same form (or #_{...}) and fail if a field is absent from the captured definition.",
+      "sources": [
+        "D3",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "tooling",
+      "note": "A finite atom set can be named only in type notation (for example a union of singleton atoms in -type) for documentation and Dialyzer; atoms themselves need no declaration and nothing is enforced at runtime.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "tooling",
+      "note": "Runtime alternatives are tagged tuples/atoms; type notation can describe their unions for tools, but there is no declared closed variant family and no runtime enforcement.",
+      "sources": [
+        "S8",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "language",
+      "note": "Maps are built-in terms; maps with more than 32 keys are hash array mapped tries, while smaller maps store a sorted key tuple. Large-map iteration order is not guaranteed.",
+      "sources": [
+        "D5",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "gb_trees keeps keys in sorted order (keys equal under ==) with sorted keys/to_list and ordered or reversed iterators; orddict is a list-based alternative.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "sets (version 2 by default since OTP 28) treat elements as equal only under =:=, with undefined to_list order; ordsets and gb_sets use == (so 1 and 1.0 coincide) and keep order.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "queue is a double-ended FIFO with amortized O(1) operations at both ends (in_r/out_r); len and several scans are O(n).",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "lists:sort/1 and lists:keysort/2 return new sorted lists and are documented stable. The stability of lists:sort/2 is not stated.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "lists:sort/2 takes a fun that returns true when A compares less than or equal to B; behaviour for an inconsistent fun is not documented. Without a fun, sorting uses the total term order across all types (number < atom < ... < bit string).",
+      "sources": [
+        "D6",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "lists:keysort/2 sorts tuples stably by the Nth element; arbitrary computed keys need an ordering fun, evaluated per comparison.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "lists:uniq/1 (OTP 25) keeps the first occurrence and preserves order; uniq/2 deduplicates by a computed key; usort sorts and keeps the first of each group of equal elements.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "lists:search/2 returns {value, V} for the first match or false; member/2 tests =:= membership; keyfind/3 returns the first tuple with a matching key or false.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "lists:partition/2 builds two new lists for predicate true and false; the text does not state order preservation, though its examples keep input order.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "lists:duplicate(N, Elem) returns N copies of one immutable term.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Outer variables used in a fun body keep the values they had where the fun was created; funs can be returned (the Adder example) and passed to lists:map/foldl.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "Variables are single-assignment and cannot be exported from a fun, so calls cannot update captured bindings; evolving state is passed explicitly or held by a process.",
+      "sources": [
+        "D10",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "A behaviour module declares required callbacks with -callback; a callback module states -behaviour and the compiler warns about undefined callback functions. Conformance is not checked at runtime.",
+      "sources": [
+        "D12",
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "The maybe expression (OTP 25; enabled by default since OTP 27) chains ?= conditional matches: the first non-matching value skips the rest of the block and becomes its result, or is matched against else clauses (an else_clause error if none match). Plain = inside the block still raises badmatch.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "An exception carries class, reason and stack trace; error/3 can attach an error_info map used for formatting. Stack traces are for debugging only and there is no standard cause chain.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Run-time errors are exceptions of class error, while exit and throw are generated classes; try distinguishes classes and processes may catch errors or let them terminate the process for monitors and supervisors. No separate non-recoverable panic class was established.",
+      "sources": [
+        "D11",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "partial",
+      "note": "Fallible calls conventionally return tagged tuples such as {ok, Value} versus error or {error, Reason}, and maybe/?= is built to chain them; nothing declares or checks a result type beyond typespec notation for tools.",
+      "sources": [
+        "S7",
+        "S8"
       ]
     }
   ]

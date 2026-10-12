@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/java.md) · [Detail owner](../details/java.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Java SE/JDK 25; StructuredTaskScope is preview; Akka is a separately versioned third-party framework.
+Reviewed: 2026-10-12 UTC. Scope: Java SE/JDK 25; StructuredTaskScope is preview; Akka is a separately versioned third-party framework. 2026-10-12 check: JDK 25 remains the claim scope; JDK 26/27 release notes and JEP 506/218/401 pages inspected (D233-D237) for later preview/final status.
 
-Language, java.base collections and selected frameworks are distinguished. Unknown cells do not mean impossibility or ecosystem absence.
+Language, java.base collections and selected frameworks are distinguished. Unknown cells do not mean impossibility or ecosystem absence. 2026-10-12 check: rechecked all 81 priority-family claims, every absent claim and preview/final statements against JDK 26/27 release notes and JEP 506/218/401; corrected F15.specialization (unknown to absent, D236); refreshed F25.structured_tasks, F25.async_context, F06.simd, F03.pattern_matching and F10.value_semantics notes; remaining priority unknowns (F04.intrusive_list, F07.once_callable, F23.conditions_restarts) left without a qualifying source. No execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -55,7 +55,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | JLS25 sealed class hierarchies restrict permitted direct subclasses, whose fields/constructors can carry different payloads; record subclasses can implement a sealed interface. Non-sealed permitted branches reopen the family; these are reference objects, not an inline union layout. | [S2](../profiles/java.md#source-s2), [S3](../profiles/java.md#source-s3) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | JLS25 8.9 declares a finite set of enum constants. Plain constants require no user payload; enum classes can additionally declare fields, constructors and constant-specific bodies. | [S2](../profiles/java.md#source-s2) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | JLS25 record patterns bind recursively matched components in instanceof and switch contexts. This is pattern decomposition, not a general tuple-assignment/declaration syntax. | [S3](../profiles/java.md#source-s3) |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | JLS25 type/record patterns select by runtime type and record structure; nested component patterns are supported. Null does not match an ordinary record pattern; accessor failure can produce MatchException. | [S3](../profiles/java.md#source-s3) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | JLS25 type/record patterns select by runtime type and record structure; nested component patterns are supported. Null does not match an ordinary record pattern; accessor failure can produce MatchException. 2026-10-12: primitive type patterns remain preview through JDK 27 (fifth preview, JEP 532), so they are not credited here. | [S3](../profiles/java.md#source-s3), [D233](#source-d233) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | JLS25 requires exhaustive switch expressions and enhanced switch statements, with enum/sealed/record coverage rules. Legacy non-enhanced statements need not be exhaustive; separate class evolution and abrupt matching can still fail at runtime. | [S3](../profiles/java.md#source-s3) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | JLS25 case patterns may have a when Boolean guard, evaluated after the pattern applies. A nonconstant guard does not establish complete type coverage; guard exceptions propagate. | [S3](../profiles/java.md#source-s3) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Java reference fields may refer to their own class/family; record components may likewise hold recursive references. JLS25's class/reference model separates finite object storage from recursively linked graphs; null/cycles remain possible. | [S1](../profiles/java.md#source-s1), [S2](../profiles/java.md#source-s2) |
@@ -131,7 +131,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F06.decimal](../detail-features/f06.md#f06decimal) Decimal arithmetic | standard_library | BigDecimal uses an arbitrary-precision unscaled integer and32-bit scale. MathContext selects precision and rounding mode; precision0 requests exact arithmetic, and nonterminating exact division (1/3) throws ArithmeticException. Scale/resource limits persist; constructing from double preserves its binary approximation, not an intended decimal literal. | [D43](#source-d43) |
 | [F06.rational](../detail-features/f06.md#f06rational) Exact rational numbers | third_party | Apache Commons Numbers1.3 BigFraction constructs exact BigInteger numerator/nonzero-denominator values and reduces them; zero denominator fails with ArithmeticException. Finite rational value is preserved, not necessarily the original unreduced pair. BigInteger storage/operation costs apply; approximation-from-double constructors are a separate contract. | [D49](#source-d49), [D42](#source-d42) |
 | [F06.complex](../detail-features/f06.md#f06complex) Complex numbers | third_party | Apache Commons Math3.6.1 Complex provides double real/imaginary values and arithmetic, powers/roots and transcendental operations. Precision is floating, not exact rational/real; its documented NaN/infinity rules include complex division by zero producing NaN rather than an integer exception. | [D50](#source-d50) |
-| [F06.simd](../detail-features/f06.md#f06simd) SIMD vector operations | partial | JDK25 jdk.incubator.vector exposes typed lanes, species, masks and vector operations, with species/target choices affecting shape and acceleration. It remains an incubating module rather than a stable portable JavaSE SIMD contract; an operation's presence does not prove a native instruction or speedup. | [D51](#source-d51) |
+| [F06.simd](../detail-features/f06.md#f06simd) SIMD vector operations | partial | JDK25 jdk.incubator.vector exposes typed lanes, species, masks and vector operations, with species/target choices affecting shape and acceleration. It remains an incubating module rather than a stable portable JavaSE SIMD contract; an operation's presence does not prove a native instruction or speedup. 2026-10-12: still incubating in JDK 27 (twelfth incubator, JEP 537). | [D51](#source-d51), [D233](#source-d233) |
 | [F06.shifts](../detail-features/f06.md#f06shifts) Bitwise operations and shifts | language | JLS25 int shifts mask the count to low5 bits and long shifts to low6, including negative/excessive counts. >> sign-extends signed operands; >>> zero-fills. Small integer operands promote before shifting; these are masked-count semantics, not count-range errors. | [D5](#source-d5) |
 | [F06.math_functions](../detail-features/f06.md#f06math_functions) Mathematical functions | standard_library | Math supplies sqrt/pow/log/trig with per-method accuracy and special-value rules, not a universal correctly-rounded transcendental promise. For example log/cos have ulp bounds, log(0) is negative infinity, negative log inputs are NaN and infinite trig inputs are NaN. Consumer reproducibility needs the exact chosen method/contract. | [D41](#source-d41) |
 | [F06.statistics](../detail-features/f06.md#f06statistics) Descriptive statistics | standard_library | DoubleSummaryStatistics supplies count, mean, sum and extrema: empty mean is0 and extrema are opposite infinities; NaNs propagate. Summation order is unspecified and compensation is permitted, not guaranteed, so rounding/overflow and input order matter. This establishes a descriptive mean, not a sample/population variance or quantile convention. | [D52](#source-d52) |
@@ -184,7 +184,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F10.constructors](../detail-features/f10.md#f10constructors) Construction protocols | language | JLS25 constructor chaining, field/instance initializers and constructor prologue/epilogue control initialization. Abrupt completion propagates and stops later steps; construction is not transactional rollback of earlier effects. Overridden methods can run before initialization finishes. | [S2](../profiles/java.md#source-s2), [D63](#source-d63) |
 | [F10.field_visibility](../detail-features/f10.md#f10field_visibility) Field visibility | language | private fields are inaccessible to ordinary client source outside the enclosing top-level type; package/protected/public and module accessibility add distinct boundaries. This is access control, not deep immutability. | [D3](#source-d3), [S2](../profiles/java.md#source-s2) |
 | [F10.opaque_types](../detail-features/f10.md#f10opaque_types) Opaque abstract types | language | Private representation fields/constructors and an accessible interface let clients use abstract operations without direct representation construction. ServiceLoader documents encapsulated provider modules. Reflection/open-module authority is a separate boundary. | [D3](#source-d3), [S2](../profiles/java.md#source-s2), [D70](#source-d70) |
-| [F10.value_semantics](../detail-features/f10.md#f10value_semantics) Value semantics | partial | Primitive assignment/passing copies independent primitive values; copying a class/array reference preserves aliases, not an independent object. Records remain reference objects: final components do not deep-copy their referents. | [S1](../profiles/java.md#source-s1), [D12](#source-d12) |
+| [F10.value_semantics](../detail-features/f10.md#f10value_semantics) Value semantics | partial | Primitive assignment/passing copies independent primitive values; copying a class/array reference preserves aliases, not an independent object. Records remain reference objects: final components do not deep-copy their referents. 2026-10-12: JEP 401 value classes (identity-free objects whose == compares fields) are a preview proposal not included in JDK 26 or 27. | [S1](../profiles/java.md#source-s1), [D12](#source-d12), [D237](#source-d237), [D233](#source-d233) |
 | [F10.object_identity](../detail-features/f10.md#f10object_identity) Reference identity | language | Reference == tests the same object or two nulls; equals may implement content equality. Equal contents therefore need not imply identity; primitive == is value comparison. | [S1](../profiles/java.md#source-s1), [D5](#source-d5) |
 | [F10.composition](../detail-features/f10.md#f10composition) Component composition | language | Fields can contain primitive values or references to other objects/arrays, without inheriting their classes. Referenced components can be shared; containment alone imposes neither exclusive ownership nor deep copying. | [S1](../profiles/java.md#source-s1), [S2](../profiles/java.md#source-s2) |
 
@@ -245,7 +245,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Type-variable bounds constrain available members through a class/type-variable bound and additional interfaces; these are type relations, not behavioral-law proofs. | [S1](../profiles/java.md#source-s1) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | absent | JLS25 generic arguments are reference types or wildcards, not values; array length is not a type argument. | [S1](../profiles/java.md#source-s1) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | language | Generic instantiations are invariant; extends/super wildcards provide use-site containment/subtyping, not declaration-site in/out variance. | [S1](../profiles/java.md#source-s1) |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | JLS25 erasure/shared runtime classes do not establish generic code-specialization guarantees. OpenJDK JEP218/Valhalla routes were inaccessible; qualifying a concrete JIT/AOT implementation remains open. | [S2](../profiles/java.md#source-s2) |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | absent | 2026-10-12 correction (was unknown because the JEP routes were inaccessible): JLS 25 erasure shares one runtime class per generic declaration, and JEP 218 (specialization over primitive types) is still a Candidate with no release. JIT inlining or type profiling is an unguaranteed implementation optimization, not a language specialization contract. | [S1](../profiles/java.md#source-s1), [S2](../profiles/java.md#source-s2), [D236](#source-d236) |
 
 ## F16
 
@@ -373,10 +373,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F25.async_await](../detail-features/f25.md#f25async_await) Async and await | tooling | Tascalate Async/Await's inspected1.5.0 dependency example supplies @async and await(CompletionStage) through bytecode/continuation transformation. These are documented Java-source library/tooling constructs, not JLS async keywords or an automatic cancellation/rollback guarantee. | [D59](#source-d59) |
 | [F25.futures](../detail-features/f25.md#f25futures) Futures or promises | standard_library | JDK 25 Future and CompletableFuture represent pending, successful, exceptional or cancelled outcomes. CompletionStage composition can arrange dependent work; a future value alone creates no parent-owned task scope or guarantee that the underlying computation stops. | [D90](#source-d90), [D109](#source-d109) |
-| [F25.structured_tasks](../detail-features/f25.md#f25structured_tasks) Structured task lifetimes | partial | JDK 25 preview StructuredTaskScope binds forked threads to an owner scope: join is required and close waits for unfinished children. Default joining cancels siblings on failure; alternative joiners change policy. Preview enablement is required, and an uncooperative child can prevent close from finishing. | [S5](../profiles/java.md#source-s5) |
+| [F25.structured_tasks](../detail-features/f25.md#f25structured_tasks) Structured task lifetimes | partial | JDK 25 preview StructuredTaskScope binds forked threads to an owner scope: join is required and close waits for unfinished children. Default joining cancels siblings on failure; alternative joiners change policy. Preview enablement is required, and an uncooperative child can prevent close from finishing. 2026-10-12: StructuredTaskScope remains preview in JDK 26 (sixth) and JDK 27 (seventh preview, JEP 533). | [S5](../profiles/java.md#source-s5), [D234](#source-d234), [D233](#source-d233) |
 | [F25.cancellation](../detail-features/f25.md#f25cancellation) Task cancellation | standard_library | Future.cancel may attempt interruption; CompletableFuture.cancel instead completes exceptionally and its mayInterruptIfRunning argument has no effect. Structured scopes request child cancellation via interruption. Observation is cooperative, not forced cleanup completion or reversal of committed effects. | [D90](#source-d90), [D109](#source-d109), [S5](../profiles/java.md#source-s5) |
 | [F25.deadlines](../detail-features/f25.md#f25deadlines) Timeouts and deadlines | standard_library | JDK 25 Future timed get bounds the wait, not the computation. Preview StructuredTaskScope timeout cancels the scope and makes join fail, but subsequent close still waits for children to finish. Thus a deadline is not a hard bound on resource-scope exit. | [D90](#source-d90), [S5](../profiles/java.md#source-s5) |
-| [F25.async_context](../detail-features/f25.md#f25async_context) Task local context | standard_library | JDK 25 ScopedValue provides dynamically scoped bindings inherited by structured child threads. Cross-thread values must be immutable or externally synchronized; binding isolation does not deep-copy a mutable referent. Arbitrary executor submissions are not thereby guaranteed structured-context inheritance. | [D110](#source-d110), [S5](../profiles/java.md#source-s5) |
+| [F25.async_context](../detail-features/f25.md#f25async_context) Task local context | standard_library | JDK 25 ScopedValue provides dynamically scoped bindings inherited by structured child threads. Cross-thread values must be immutable or externally synchronized; binding isolation does not deep-copy a mutable referent. Arbitrary executor submissions are not thereby guaranteed structured-context inheritance. 2026-10-12: JEP 506 confirms ScopedValue was finalized in JDK 25. | [D110](#source-d110), [S5](../profiles/java.md#source-s5), [D235](#source-d235) |
 | [F25.coroutines](../detail-features/f25.md#f25coroutines) General coroutines | tooling | Tascalate Javaflow suspends/resumes separately represented computations and preserves instrumented stack state; single-shot and copied multi-shot forms differ. Heap objects remain shared, and uninstrumented frames are not a general capture guarantee. This is a provider continuation mechanism, not JVM language coroutines. | [D57](#source-d57), [D58](#source-d58) |
 | [F25.backpressure](../detail-features/f25.md#f25backpressure) Asynchronous backpressure | standard_library | JDK 25 Flow.Subscription.request controls additional onNext demand; nonpositive requests signal error. A bounded BlockingQueue.put waits for space instead of accepting unlimited items. Backpressure depends on using those contracts, not merely returning a Future or choosing an unbounded queue. | [D111](#source-d111), [D113](#source-d113) |
 
@@ -2398,3 +2398,43 @@ Limits: Primary selected sections inspected 2026-10-03; rolling documentation/so
 Inspected: Sections5.1/5.2,6.1/6.4/6.5: pinned model configurations, Java resolved rates, token/cost tables and nondeterministic-test exclusions.
 
 Limits: Historical v1 reported study, no local reproduction, human-productivity inference or proof of language causality.
+
+## Source D233
+
+[JDK 27 release notes](https://www.oracle.com/java/technologies/javase/27-relnote-issues.html)
+
+Inspected: 2026-09-15 notes: JEP 532 primitive patterns fifth preview, 531 lazy constants third preview, 533 structured concurrency seventh preview, 537 Vector API twelfth incubator; no JEP 401 entry.
+
+Limits: Release notes list; claims remain scoped to JDK 25 unless stated.
+
+## Source D234
+
+[JDK 26 release notes](https://www.oracle.com/java/technologies/javase/26-relnote-issues.html)
+
+Inspected: 2026-03-17 notes: JEP 530 primitive patterns fourth preview, 526 lazy constants second preview, 525 structured concurrency sixth preview, 529 Vector API eleventh incubator.
+
+Limits: Release notes list only.
+
+## Source D235
+
+[JEP 506 Scoped Values](https://openjdk.org/jeps/506)
+
+Inspected: Status Closed/Delivered, Release 25: finalizes the scoped-values API after four previews.
+
+Limits: JEP page; API details in the JDK 25 documentation.
+
+## Source D236
+
+[JEP 218 Generics over Primitive Types](https://openjdk.org/jeps/218)
+
+Inspected: Status Candidate (created 2014, updated 2017), no release; proposes specializing generic classes/interfaces over primitive types; full reification a non-goal; design details open.
+
+Limits: Candidate proposal, not delivered behaviour.
+
+## Source D237
+
+[JEP 401 Value Classes and Objects](https://openjdk.org/jeps/401)
+
+Inspected: Page as fetched: Status Submitted, no release, preview feature behind --enable-preview; value-object == compares field values, equals remains domain equality.
+
+Limits: Fetched page showed an update date of 2025-09-08 and may lag later targeting; it is not in the JDK 26 or 27 release notes (D233, D234).

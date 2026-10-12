@@ -74,3 +74,13 @@ B8 owns replay/retry, stale authority and non-rollback acceptance before extendi
 automatic recovery; ordinary Result/manual recovery remains the baseline.
 This completes the scoped B6 handoff, not B8 review, a Lisp execution or adoption
 of first-class restarts. Historical C1 no-execution/coverage limits still apply.
+
+## 2026-10-12 check
+
+No corrections to the statements above. Version context: the standard is ANSI
+Common Lisp (X3.226-1994) as rendered by the HyperSpec; the implementation
+cited in the matrix is SBCL 2.6.9, released 2026-09-26 ([SBCL news](https://sbcl.org/news.html)).
+The matrix details add HyperSpec-backed claims on DEFSTRUCT/EQUALP, sorting,
+traversal side effects, closures, DEFMETHOD extension and condition slots; these
+were read through a Harlequin-edition HyperSpec mirror because the LispWorks host
+could not be fetched that day. No Lisp execution.

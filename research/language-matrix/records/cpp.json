@@ -1,8 +1,8 @@
 {
   "id": "cpp",
   "name": "C++",
-  "version_scope": "Established C++20/23 mechanisms; rolling working-draft pages may contain later proposals. Earlier executable evidence G++ 13.3 C++20 is inherited.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Established C++20/23 mechanisms; rolling working-draft pages may contain later proposals. Earlier executable evidence G++ 13.3 C++20 is inherited. 2026-10-12 check: support levels stay C++23-scoped (ISO/IEC 14882:2024). C++26 technical work was completed in March 2026 and sent for its international approval ballot [S20]; ISO publication was not verified today. C++26 additions (contracts, reflection, erroneous behaviour, std::execution, hardened library, inplace_vector) are noted per cell [S21,S22]; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -136,6 +136,27 @@
       "url": "https://cmake.org/cmake/help/latest/guide/tutorial/index.html",
       "inspected": "Build/test/install/package workflow.",
       "limits": "External tooling, not one universal C++ dependency resolver."
+    },
+    {
+      "id": "S20",
+      "title": "Sutter: C++26 is done! (March 2026 trip report)",
+      "url": "https://herbsutter.com/2026/03/29/c26-is-done-trip-report-march-2026-iso-c-standards-meeting-london-croydon-uk/",
+      "inspected": "2026-10-12: committee completed C++26 technical work at the London (Croydon) meeting and is producing the final document for its international approval ballot; language contracts (pre/postconditions), reflection, std::execution, hardened standard library, no UB for uninitialized local reads.",
+      "limits": "Participant trip report written before the ballot; not the ISO text or a publication record."
+    },
+    {
+      "id": "S21",
+      "title": "cppreference C++26 compiler support",
+      "url": "https://en.cppreference.com/w/cpp/compiler_support/26",
+      "inspected": "2026-10-12: full table; papers for contracts P2900R14, reflection P2996R13, erroneous behaviour P2795R5/P3684R1, structured binding packs P1061R10 and conditions P0963R3, std::execution P2300R10, inplace_vector P0843R14, hive P0447R28, hardened library P3471R4, function_ref P0792R14, copyable_function P2548R6, NTTP bind_front P2714R1; no pattern-matching or trivial-relocatability row.",
+      "limits": "Community-maintained reference and support table, not normative wording; absence from the table is evidence, not the ISO text."
+    },
+    {
+      "id": "S22",
+      "title": "isocpp.org: GCC 16.1 released",
+      "url": "https://isocpp.org/blog/2026/04/gcc-16.1",
+      "inspected": "2026-10-12: GCC 16.1 implements P2996R13 reflection (-std=c++26 -freflection) with annotations, function-parameter reflection and expansion statements, P2900R14 contracts and P2795R5 erroneous behaviour; experimental std::inplace_vector.",
+      "limits": "Compiler release announcement; no installed compiler or execution."
     }
   ],
   "features": {
@@ -156,9 +177,10 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Struct/union records; variant/matching library details unreviewed.",
+      "note": "Struct/union records plus std::tuple/std::variant; no core pattern matching, which is also absent from the C++26 feature list [S21].",
       "sources": [
-        "S1"
+        "S1",
+        "S21"
       ]
     },
     "F04": {
@@ -314,17 +336,21 @@
     },
     "F24": {
       "support": "partial",
-      "note": "Constraints are type predicates, not effect/authority proofs.",
+      "note": "Constraints are type predicates, not effect/authority proofs. C++26 adds language contract assertions (P2900R14) [S20,S21].",
       "sources": [
-        "S6"
+        "S6",
+        "S20",
+        "S21"
       ]
     },
     "F25": {
       "support": "partial",
-      "note": "Coroutines plus jthread stop/join; universal scheduler absent.",
+      "note": "Coroutines plus jthread stop/join; universal scheduler absent in C++23. C++26 adds std::execution (P2300R10) [S20,S21].",
       "sources": [
         "S2",
-        "S15"
+        "S15",
+        "S20",
+        "S21"
       ]
     },
     "F26": {
@@ -349,10 +375,13 @@
     },
     "F29": {
       "support": "partial",
-      "note": "RTTI/type traits; broader reflection only later rolling draft.",
+      "note": "RTTI/type traits in C++23; C++26 adds compile-time reflection (P2996R13), implemented in GCC 16.1 behind -freflection [S20,S21,S22].",
       "sources": [
         "S16",
-        "S17"
+        "S17",
+        "S20",
+        "S21",
+        "S22"
       ]
     },
     "F30": {
@@ -400,7 +429,7 @@
     "anvl_action": "B3/B4/B5/B6 own F07/F12/F15/F19/F20/F23/F28 before public callable/resource APIs; B7 contains foreign unwinding. Retain accepted ANVL contracts pending evidence [S9].",
     "experiment": "B6 resource consumer: independent acquire/release history with partial initialization, callback escape, failed release and supported cancellation; B10 measures code/build/runtime costs only for matching behavior [S9].",
     "ai_native": "B8: diagnostic specificity and visible resource contracts can help repair, but an agent must not infer safety from valid templates or hide specialization cost [S6,S7]. No comparative AI study here.",
-    "open_questions": "Narrow container pages resolved full-page fetch failure. Scoped core/library/tooling coverage is documented. Contracts and later reflection need version/compiler gates; complete package ABI compatibility, recovery and agent productivity remain consumer-specific validation [S10,S17,S19]."
+    "open_questions": "Narrow container pages resolved full-page fetch failure. Scoped core/library/tooling coverage is documented. Contracts and later reflection need version/compiler gates; complete package ABI compatibility, recovery and agent productivity remain consumer-specific validation [S10,S17,S19]. C++26 technical work was completed in March 2026 [S20] and GCC 16.1 implements reflection and contracts [S22]; ISO publication and other compilers' support were not verified on 2026-10-12."
   },
   "review_status": "documented_review",
   "executed": false

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/julia.md) · [Detail owner](../details/julia.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Julia v1 documentation and separately versioned DataStructures.jl documentation.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Julia v1 documentation generated with Julia 1.13.0 (current stable v1.13.1, LTS v1.10.12) and separately versioned DataStructures.jl documentation.
 
-Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.
+Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked the version scope and the priority-family claims (F03/F04/F07/F15/F23 entries), corrected 0, filled 19 priority-family questions (F04 sort/search/selection/deduplication, F12 interfaces/structural/default/retroactive/coherence, F15 constraints/variance/specialization, F23.option) from S1-S3 and new S13-S17 record sources plus D1; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -83,18 +83,18 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | partial | Collection mutation safety is API-specific; Dict explicitly warns about mutated keys. | [D1](#source-d1) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | sort! mutates the vector into sorted order; algorithm choice determines in-place versus scratch use (MergeSort is not in-place). | [S15](../profiles/julia.md#source-s15) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | sort constructs a sorted copy and leaves its input unchanged. | [S15](../profiles/julia.md#source-s15) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | The default sort algorithms are guaranteed stable since Julia 1.9; InsertionSort and MergeSort are documented stable; sortperm results list equal elements in ascending index order. | [S15](../profiles/julia.md#source-s15) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | partial | QuickSort and PartialQuickSort are named unstable in-place algorithms selectable via alg=; the page gives no big-O time bound for them. | [S15](../profiles/julia.md#source-s15) |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | standard_library | by= transforms elements before comparison; the current implementation applies by before each comparison, so a key may be computed many times per element. | [S15](../profiles/julia.md#source-s15) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | lt= must be a strict weak order; violating it is undefined behavior. < on Float64 is invalid because of NaN; the default isless orders NaN last. | [S15](../profiles/julia.md#source-s15), [S16](../profiles/julia.md#source-s16) |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | standard_library | searchsorted requires sorted input under the same keywords and returns the range of equivalent elements, or an empty range at the insertion point when absent; binary search in general. | [S15](../profiles/julia.md#source-s15) |
+| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | standard_library | searchsortedfirst returns the first index not ordered before x (or lastindex+1); searchsortedlast the last index not ordered after x (or firstindex-1); duplicates bound the equal run. | [S15](../profiles/julia.md#source-s15) |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | partial | partialsort!/partialsortperm place the k-th element(s) as in a full sort without necessarily fully sorting; no complexity guarantee is documented. | [S15](../profiles/julia.md#source-s15) |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | unique keeps one element per isequal/hash class in order of first appearance (global uniqueness); unique! works in place and is faster on sorted input. | [D1](#source-d1) |
 
 ## F05
 
@@ -204,12 +204,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | partial | Interfaces such as iteration and AbstractArray are informal: the manual lists required and optional methods, but there is no interface declaration and conformance is not checked. | [S14](../profiles/julia.md#source-s14) |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | partial | A type joins an informal interface just by defining the listed methods (e.g. iterate), with no declaration; missing methods surface as MethodError when called. | [S14](../profiles/julia.md#source-s14) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Optional interface methods have generic fallbacks (IteratorSize defaults to HasLength, length to prod(size(A))) that concrete types inherit through dispatch; these are ordinary methods, not interface-declared defaults. | [S14](../profiles/julia.md#source-s14) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | New methods can be added to another module's function for existing types once the function is imported or module-qualified. This does not by itself add a coherence check; ambiguity is diagnosed at call time. | [S1](../profiles/julia.md#source-s1) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | partial | Dispatch picks the most specific applicable method; when none is uniquely most specific Julia raises MethodError instead of choosing arbitrarily. New methods are visible only in later world ages. No global overlap check at definition. | [S1](../profiles/julia.md#source-s1) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -242,10 +242,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Parametric types/methods include supported value parameters; type stability is a performance property, not required static typing. | [S2](../profiles/julia.md#source-s2), [S3](../profiles/julia.md#source-s3) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Parametric types/methods include supported value parameters; type stability is a performance property, not required static typing. | [S2](../profiles/julia.md#source-s2), [S3](../profiles/julia.md#source-s3) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Type parameters can be bounded by subtype relations (e.g. Pointy{T<:Real}, where {T<:Number}); bounds express type relations, not required-operation contracts. | [S2](../profiles/julia.md#source-s2), [S1](../profiles/julia.md#source-s1) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Parametric types/methods include supported value parameters; type stability is a performance property, not required static typing. | [S2](../profiles/julia.md#source-s2), [S3](../profiles/julia.md#source-s3) |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | language | Parametric types are invariant (Point{Float64} is not a subtype of Point{Real}); Tuple types are covariant in their parameters. | [S2](../profiles/julia.md#source-s2) |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | language | More specific methods override generic ones by dispatch (most specific applicable method), and the compiler specializes code for concrete argument types under its own heuristics. | [S1](../profiles/julia.md#source-s1), [S3](../profiles/julia.md#source-s3) |
 
 ## F16
 
@@ -344,7 +344,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | Union{T, Nothing} is documented as Julia's Nullable/Option/Maybe equivalent; handling absence is checked by dispatch/runtime type tests, not statically enforced. | [S2](../profiles/julia.md#source-s2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | try/catch/finally defines exception cleanup; abrupt process failure remains outside the guarantee. | [S8](../profiles/julia.md#source-s8) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

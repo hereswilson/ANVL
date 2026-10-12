@@ -1,8 +1,8 @@
 {
   "id": "cobol",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "GnuCOBOL 3.2 scope, with separately labeled historical RM/COBOL and Micro Focus/Visual COBOL dialects.",
-  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "GnuCOBOL 3.2 scope (current release, 28 Jul 2023; 3.1 RC-1 HTML guide for table/declarative facts), with separately labeled historical RM/COBOL and Micro Focus/Visual COBOL dialects; ISO/IEC 1989:2023 is the current standard but is not the implementation scope.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked version scope and the priority-family claims (F03/F04/F07/F12 entries) against current GnuCOBOL/ISO pages, corrected 0, filled 5 priority-family questions (F04.linear_search, F04.binary_search, F04.sort_in_place, F04.bounds_checking, F23.exceptions) from S1/S2; GnuCOBOL 3.2 PDF guide (S7) could not be refetched (robots disallowed); no execution.",
   "sources": [],
   "claims": [
     {
@@ -231,6 +231,56 @@
       "note": "Visual COBOL 4.0 JVM compilation is a separate vendor/version pathway.",
       "sources": [
         "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL guide 2.1.9: SEARCH searches a table sequentially. AT END/first-WHEN detail (7.8.37) was not re-read in this pass, so not-found behavior is not restated here.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL guide 2.1.9: SEARCH ALL uses a binary search over a keyed table. Key-order preconditions and duplicate/not-found behavior (7.8.38) were not re-read.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL supports a table form of the SORT statement (guide 1.3, 2.1.10). Stability, DUPLICATES and auxiliary-storage contract (7.8.40.2) were not re-read.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "tooling",
+      "note": "Compiler manual: --debug enables run-time checks such as subscript boundary checks (implies -fec=EC-ALL); -fec/-fno-ec toggle individual checks. Behavior without those checks was not established here.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "partial",
+      "note": "DECLARATIVES sections trap particular run-time events and statements carry ON EXCEPTION/ON SIZE ERROR phrases. ISO 2002-style RAISE/EXCEPTION-OBJECT propagation was not established for GnuCOBOL.",
+      "sources": [
+        "S1"
       ]
     }
   ]

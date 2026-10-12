@@ -1,8 +1,8 @@
 {
   "id": "cobol",
   "name": "COBOL",
-  "version_scope": "GnuCOBOL 3.2-Final guide revised 2026-09-08 (3.3/4.0 material explicitly tentative), older 3.1 guide and compiler manual; separate RM/COBOL 12.17 May2020 arithmetic, historical Micro Focus ISO2002 OO, and Visual COBOL 4.0 JVM examples in a 2021 vendor book. Dialects are not one composite implementation; IBM arithmetic is not qualified.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "GnuCOBOL 3.2-Final guide revised 2026-09-08 (3.3/4.0 material explicitly tentative), older 3.1 guide and compiler manual; separate RM/COBOL 12.17 May2020 arithmetic, historical Micro Focus ISO2002 OO, and Visual COBOL 4.0 JVM examples in a 2021 vendor book. Dialects are not one composite implementation; IBM arithmetic is not qualified. 2026-10-12 check: ISO/IEC 1989:2023 (edition 3, published 2023-01, marked to be revised) is the current standard, but GnuCOBOL 3.2 (28 Jul 2023) is still the current release and claims only selected COBOL 2014/2023 items, not 2023 conformance [S9,S10,S11]; added table search/sort, bounds-check and declaratives evidence; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -59,6 +59,27 @@
       "url": "https://www.microfocus.com/media/documentation/visual-cobol-new-application-modernization-tools-for-the-java-developer-documentation.pdf",
       "inspected": "2021 book: Visual COBOL 4.0 scope, JVM compilation, managed metadata/GC, iterator lowering, Java interoperation and Maven packaging.",
       "limits": "Selected chapters; historical vendor/version, not current product qualification or GnuCOBOL facilities."
+    },
+    {
+      "id": "S9",
+      "title": "ISO/IEC 1989:2023 catalogue entry",
+      "url": "https://www.iso.org/standard/74527.html",
+      "inspected": "Fetched 2026-10-12: edition 3 published 2023-01, replaces ISO/IEC 1989:2014, stage 90.92 \"to be revised\" with a DIS 1989 expected; abstract scope and exclusions.",
+      "limits": "Catalogue abstract only; the standard text was not read and no implementation conformance follows."
+    },
+    {
+      "id": "S10",
+      "title": "GnuCOBOL project home page",
+      "url": "https://gnucobol.sourceforge.io/",
+      "inspected": "Fetched 2026-10-12: current release 3.2 (released 28 July 2023) recommended for all users; NIST COBOL 85 test claim; COBOL 2014 compiler-directing feature set; LINE SEQUENTIAL file I/O changes \"per COBOL2023\".",
+      "limits": "Project self-description; no claim of COBOL 2014 or COBOL 2023 conformance and no conformance certification."
+    },
+    {
+      "id": "S11",
+      "title": "GnuCOBOL release folders",
+      "url": "https://sourceforge.net/projects/gnucobol/files/gnucobol/",
+      "inspected": "Fetched 2026-10-12: release folders up to 3.2 (2023-07-28); no 3.3 folder; nightly_snapshots folder modified 2025-12-15.",
+      "limits": "Folder listing only; snapshot contents and tentative 3.3/4.0 features not qualified."
     }
   ],
   "features": {
@@ -85,9 +106,10 @@
     },
     "F04": {
       "support": "partial",
-      "note": "OCCURS tables; map/set suite unreviewed.",
+      "note": "OCCURS tables with sequential SEARCH, binary SEARCH ALL and a table form of SORT; subscript checks depend on --debug/-fec options; no standard map/set suite established.",
       "sources": [
-        "S1"
+        "S1",
+        "S2"
       ]
     },
     "F05": {
@@ -313,7 +335,7 @@
     "anvl_action": "F03/F05/F06/F22/P05/P07 route B2/B6/B7/B9. Prefer library/interop and versioned migrations; new native decimal semantics remain gated [S4]. B2/B6 compare checked decimal transactions against per-receiver partial update; B4 records OO as a dialect facility instead of reimplementing another object family [S5,S6].",
     "experiment": "B2/B9 freeze decimal strings and record versions, then inject overflow, encoding errors and partial updates [S4,S5]. B7 tests short JSON output into a formerly longer buffer and rejects an unavailable parser before cost measurements [S7].",
     "ai_native": "Agent-generated copybook adapters cannot infer business rounding or encoding from names. P05 requires version-specific mapping and independent value/byte oracles [S4].",
-    "open_questions": "Documented within the named dialect/version scope, not all COBOL products. IBM precision remains unqualified because its page body was inaccessible; RM12.17 is an explicit alternate, not a substitute [S3,S5]. Advanced type computation, structured concurrency, distributed recovery and agent advantage remain unestablished. Current vendor releases require refreshed sources before selection [S8]."
+    "open_questions": "Documented within the named dialect/version scope, not all COBOL products. IBM precision remains unqualified because its page body was inaccessible; RM12.17 is an explicit alternate, not a substitute [S3,S5]. Advanced type computation, structured concurrency, distributed recovery and agent advantage remain unestablished. Current vendor releases require refreshed sources before selection [S8]. ISO/IEC 1989:2023 is the current standard, yet the current GnuCOBOL release predates it and claims only selected 2014/2023 items; standard-level claims must not be read as GnuCOBOL behavior [S9,S10]."
   },
   "review_status": "documented_review",
   "executed": false

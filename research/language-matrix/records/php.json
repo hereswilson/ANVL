@@ -1,8 +1,8 @@
 {
   "id": "php",
   "name": "PHP",
-  "version_scope": "Rolling multi-version official PHP manual; features annotated from PHP 8.x where stated, not one pinned interpreter/framework release.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling multi-version official PHP manual; current release line PHP 8.5 (released 2025-11-20), with PHP 8.6.0 RC3 in testing on 2026-10-12 [S21]. Features annotated from PHP 8.x where stated, not one pinned interpreter/framework release. 2026-10-12 check: version updated; enum/match/clone-with, sorting/search/dedup and property-hook evidence added; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -143,6 +143,69 @@
       "url": "https://www.php.net/manual/en/functions.anonymous.php",
       "inspected": "Closure values and explicit use capture by value versus reference.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S21",
+      "title": "PHP 8.5 release page",
+      "url": "https://www.php.net/releases/8.5/en.php",
+      "inspected": "Fetched 2026-10-12: PHP 8.5 released 2025-11-20; pipe operator, clone with property updates, URI extension, #[\\NoDiscard], closures in constant expressions, array_first/array_last, deprecations. Header banner: PHP 8.6.0 RC3 available for testing.",
+      "limits": "Release overview; detailed semantics live in RFCs/manual pages. Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S22",
+      "title": "Sorting arrays",
+      "url": "https://www.php.net/manual/en/array.sorting.php",
+      "inspected": "All sort functions act in place on the array variable; stable since PHP 8.0.0; key-preserving and user-comparison variants.",
+      "limits": "No comparator-obligation or NaN statement on this page. Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S23",
+      "title": "Enumerations basics",
+      "url": "https://www.php.net/manual/en/language.enumerations.basics.php",
+      "inspected": "Pure cases backed by singleton objects, identity comparison, < and > always false; backed enums linked.",
+      "limits": "Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S24",
+      "title": "match expression",
+      "url": "https://www.php.net/manual/en/control-structures.match.php",
+      "inspected": "Strict === comparison, comma-separated conditions per arm, default arm, UnhandledMatchError when no arm matches, match(true) idiom; available since 8.0.0.",
+      "limits": "Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S25",
+      "title": "Property hooks",
+      "url": "https://www.php.net/manual/en/language.oop5.property-hooks.php",
+      "inspected": "get/set hooks introduced in PHP 8.4, virtual properties, incompatibility with readonly, inheritance of hooks.",
+      "limits": "Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S26",
+      "title": "array_unique",
+      "url": "https://www.php.net/manual/en/function.array-unique.php",
+      "inspected": "First equal element retained with its key, SORT_STRING default comparison, SORT_REGULAR caveat, not for multidimensional arrays.",
+      "limits": "Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S27",
+      "title": "array_search",
+      "url": "https://www.php.net/manual/en/function.array-search.php",
+      "inspected": "Returns first matching key or false; false-versus-0 warning; strict identical comparison option.",
+      "limits": "Selected documentary review, no runtime execution; user notes excluded."
+    },
+    {
+      "id": "S28",
+      "title": "Compile time generics: yay or nay? (The PHP Foundation)",
+      "url": "https://thephp.foundation/blog/2025/08/05/compile-generics/",
+      "inspected": "Fetched 2026-10-12: experimental compile-time generics limited to interfaces/abstract classes, no RFC yet, runtime generics (new Repository<T>()) not planned and described as an order of magnitude harder.",
+      "limits": "Dated 2025-08-05 foundation post; later RFC activity was not checked."
+    },
+    {
+      "id": "S29",
+      "title": "Object interfaces",
+      "url": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+      "inspected": "Interfaces declare required public methods (and, since 8.4, properties) without bodies; classes opt in with implements; missing methods are a fatal error; compatible signatures required; interfaces extend several interfaces; constants.",
+      "limits": "Selected documentary review, no runtime execution; user notes excluded."
     }
   ],
   "features": {
@@ -163,16 +226,20 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Arrays, objects, enums and matching; not a uniform exhaustive ADT system.",
+      "note": "Arrays, objects, pure/backed enums and strict-identity match expressions (an unhandled case throws at run time); 8.5 clone-with copies objects with replaced properties. Not a payload-variant ADT system with static exhaustiveness.",
       "sources": [
-        "S6"
+        "S6",
+        "S21",
+        "S23",
+        "S24"
       ]
     },
     "F04": {
       "support": "partial",
-      "note": "Arrays are ordered maps serving list/dictionary roles; numeric-string, float and boolean keys can coerce to the same integer key and overwrite.",
+      "note": "Arrays are ordered maps serving list/dictionary roles; numeric-string, float and boolean keys can coerce to the same integer key and overwrite. Sort functions work in place and are stable since 8.0.",
       "sources": [
-        "S18"
+        "S18",
+        "S22"
       ]
     },
     "F05": {
@@ -191,9 +258,10 @@
     },
     "F07": {
       "support": "language",
-      "note": "Closure values support higher-order callables; use captures explicitly by value or reference, with different later-mutation behavior.",
+      "note": "Closure values support higher-order callables; use captures explicitly by value or reference, with different later-mutation behavior. PHP 8.5 adds the |> pipe operator over callables.",
       "sources": [
-        "S20"
+        "S20",
+        "S21"
       ]
     },
     "F08": {
@@ -220,9 +288,10 @@
     },
     "F11": {
       "support": "language",
-      "note": "Instance methods use the receiver through this; non-static methods cannot be called statically in PHP 8. Property/extension policies are version-specific.",
+      "note": "Instance methods use the receiver through this; non-static methods cannot be called statically in PHP 8. Property get/set hooks exist since 8.4 and cannot be combined with readonly.",
       "sources": [
-        "S19"
+        "S19",
+        "S25"
       ]
     },
     "F12": {
@@ -231,7 +300,8 @@
       "sources": [
         "S1",
         "S2",
-        "S10"
+        "S10",
+        "S29"
       ]
     },
     "F13": {
@@ -251,9 +321,10 @@
     },
     "F15": {
       "support": "tooling",
-      "note": "PHPStan PHPDoc templates express bounds, inference and generic call relationships; analyzer assumptions do not add native runtime generics.",
+      "note": "No native generics: a 2025 PHP Foundation post describes compile-time generics for interfaces/abstract classes as experimental without an RFC. PHPStan PHPDoc templates express bounds, inference and generic call relationships for analysis only.",
       "sources": [
-        "S10"
+        "S10",
+        "S28"
       ]
     },
     "F16": {

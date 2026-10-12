@@ -1,9 +1,45 @@
 {
   "id": "wuffs",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling official Wuffs documents and separately scoped stable generated C v0.3; no compilation.",
-  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling official Wuffs documents and separately scoped stable generated C v0.3; no compilation. 2026-10-12 check: README/release README still name v0.3 (April 2023) as latest stable; doc notes re-read on main.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked 24 existing claims against README, hermeticity, coroutines, facts and memory-safety notes; corrected 1 (F04.bounds_checking tooling -> language, D1/S1); split F24.purity from F24.capabilities (capabilities stays unknown); filled 11 priority-family questions from D1-D5 and S3/S4 (F04.multidimensional_array, F07.higher_order, F07.continuations, F23.exceptions/panic_abort/result/error_causes/error_propagation, F24.purity/effect_types/formal_verification); no compilation.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Bounds checking note",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/bounds-checking.md",
+      "inspected": "Index expressions are invalid unless there is a compile-time proof that the index is in bounds; no runtime fallback described.",
+      "limits": "Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation."
+    },
+    {
+      "id": "D2",
+      "title": "Effects note",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/effects.md",
+      "inspected": "Pure (unmarked), impure (!) and coroutine (?) functions; marks at definitions and call sites; sub-expressions must be pure; only the outermost call may carry a mark; pure methods cannot assign this fields.",
+      "limits": "Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation. The note states the rules but not the checker's implementation."
+    },
+    {
+      "id": "D3",
+      "title": "Statuses note",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/statuses.md",
+      "inspected": "ok, notes (@), suspensions ($) and errors (#) by first byte; errors permanent for the receiver ('#disabled by previous error'); suspensions retryable; statuses carry no payload or source context.",
+      "limits": "Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation."
+    },
+    {
+      "id": "D4",
+      "title": "Slices, arrays and tables note",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/slices-arrays-and-tables.md",
+      "inspected": "Arrays (length in type, copy on assignment), slices (pointer+length, s[i .. j] subslicing without copying), tables (pointer/width/height/stride 2-D views, aliasing sub-tables), bounds-checked element and sub-slice access.",
+      "limits": "Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation."
+    },
+    {
+      "id": "D5",
+      "title": "Assertions note",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/assertions.md",
+      "inspected": "assert introduces compile-time facts, fails to compile unless proven, has no run-time effect; via invokes named axioms that the toolchain assumes rather than proves; asserted expressions must be pure.",
+      "limits": "Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation."
+    }
+  ],
   "claims": [
     {
       "ids": [
@@ -101,9 +137,11 @@
       "ids": [
         "F04.bounds_checking"
       ],
-      "support": "tooling",
-      "note": "Compiler facts justify accesses and reject unsupported proofs; this is not independent verification of every compiler rule.",
+      "support": "language",
+      "note": "Correction 2026-10-12 (was tooling): bounds checking is a language rule enforced by the compiler. An index expression is invalid unless a compile-time proof shows it in bounds, and the README says such checks are done at compile time, not run time. There is no unchecked alternative in Wuffs source; compiler bugs and host C misuse remain outside the guarantee.",
       "sources": [
+        "D1",
+        "S1",
         "S5"
       ]
     },
@@ -212,8 +250,7 @@
     },
     {
       "ids": [
-        "F24.capabilities",
-        "F24.purity"
+        "F24.capabilities"
       ],
       "support": "unknown",
       "note": "Hermetic restrictions alone do not establish a capability-authority or general checked-purity contract; effect annotations need separate qualification.",
@@ -271,6 +308,121 @@
       "note": "Wuffs generates C that a host C compiler can compile; the target/toolchain remains a separate qualification.",
       "sources": [
         "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Functions are pure unless marked ! (impure) or ? (coroutine) at both definition and call site; pure methods cannot change observable state such as this fields, and sub-expressions must be pure. No unsafe escape exists in Wuffs source (hermeticity); hand-written host C and helpers are outside the rule.",
+      "sources": [
+        "D2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "language",
+      "note": "Signatures carry a three-way effect: pure, ! impure or ? coroutine (may suspend). Call sites repeat the mark and only the outermost call in an expression may carry one. This constrains mutation and suspension, not I/O, which hermeticity already excludes.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.formal_verification"
+      ],
+      "support": "partial",
+      "note": "assert statements fail to compile unless the compiler can prove them, and they have no run-time effect; via axioms are assumed, not proved, by the toolchain. Proved properties are the compiler's arithmetic/bounds facts, not general functional specifications, and the README acknowledges compiler bugs.",
+      "sources": [
+        "D5",
+        "S5",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Tables are the two-dimensional analog of slices: pointer, width, height and stride, with sub-tables that may alias. Higher ranks are not described.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "absent",
+      "note": "Hermetic Wuffs code cannot invoke user-supplied callbacks, so APIs cannot consume caller callables; generated interface vtables are a separate closed mechanism (F13).",
+      "sources": [
+        "S3",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "A coroutine (?) method's state is kept in its receiver; on suspension the host calls the same method again to resume. Coroutines can call coroutines but not recursively, and no first-class continuation value exists.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "The hermeticity note lists no panicking or throwing exceptions (including for out-of-memory) among Wuffs' restrictions; failures are returned statuses.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Wuffs code cannot panic; failure is a status. Errors are permanent for that receiver (later calls return '#disabled by previous error'), suspensions are retryable and notes report non-typical success. Aborting the process is a host decision.",
+      "sources": [
+        "S3",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "partial",
+      "note": "Methods return a status whose first byte selects note (@), suspension ($) or error (#); ok is the only success value. Results flow through receiver state and caller buffers; the status is not a typed generic Result payload.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "absent",
+      "note": "Statuses carry no payload: just a message string, which does not contain additional context such as a source filename. No cause chain is attached.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "When a called coroutine suspends, the caller also suspends by default unless the status is captured with =?. The inspected note does not describe error-status forwarding separately, so typed failure propagation is not fully established.",
+      "sources": [
+        "S4"
       ]
     }
   ]

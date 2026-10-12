@@ -1,19 +1,20 @@
 {
   "id": "kaikai",
-  "reviewed_on": "2026-10-05",
-  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun.",
-  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. Still partial: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution.",
+  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 10 existing claims against re-read S1, S2, S4, S5 and the companion book (S3 not re-read, HTTP 429); corrected 7 keys: 6 partial->language (F21.reference_counting, F24.effect_types/effect_handlers, F25.structured_tasks/cancellation, F26.isolation) and F33.aot_native partial->tooling; added 138 questions (44 in F03/F04/F07/F12/F15/F23/F24) from book sources S6-S22; no execution.",
   "sources": [],
   "claims": [
     {
       "ids": [
         "F21.reference_counting"
       ],
-      "support": "partial",
-      "note": "Perceus-style optimized counting described; no retention/cycle audit.",
+      "support": "language",
+      "note": "Perceus inserts decrements at last use, frees at zero and reuses same-shaped memory in place; counting is per fiber without synchronization. No retention/cycle audit. Corrected 2026-10-12 from partial.",
       "sources": [
         "S1",
-        "S5"
+        "S5",
+        "S18"
       ]
     },
     {
@@ -21,11 +22,12 @@
         "F24.effect_types",
         "F24.effect_handlers"
       ],
-      "support": "partial",
-      "note": "Effect rows, handlers and child-task handler restrictions documented; no complete solver/runtime audit.",
+      "support": "language",
+      "note": "Effect rows after / are declared and enforced; handle ... with supports tail and non-tail one-shot resume (a second resume on one path is a compile error) with multi-shot under resume_multishot; child fibers do not inherit handlers. No complete solver/runtime audit. Corrected 2026-10-12 from partial.",
       "sources": [
         "S1",
-        "S3"
+        "S3",
+        "S17"
       ]
     },
     {
@@ -33,10 +35,11 @@
         "F25.structured_tasks",
         "F25.cancellation"
       ],
-      "support": "partial",
-      "note": "Nursery joins and cooperative cancellation specified with documented brand-tracking limits.",
+      "support": "language",
+      "note": "Nurseries join every child at the closing brace; cancellation is cooperative at explicit yield points and a crashed child cancels its siblings. Brand tracking for opaque flows may only warn [S3]. Corrected 2026-10-12 from partial.",
       "sources": [
-        "S3"
+        "S3",
+        "S18"
       ]
     },
     {
@@ -44,9 +47,11 @@
         "F25.deadlines"
       ],
       "support": "partial",
-      "note": "Timer/select mechanisms described, but example wrappers carry explicit non-typechecking caveats; cancellation is not preemption.",
+      "note": "No built-in timeout: the book leaves with_timeout as an exercise over select and a sleeping fiber; actors have receive_timeout. Example wrappers carry non-typechecking caveats [S3]; cancellation is not preemption.",
       "sources": [
-        "S3"
+        "S3",
+        "S18",
+        "S19"
       ]
     },
     {
@@ -54,19 +59,22 @@
         "F25.async_context"
       ],
       "support": "partial",
-      "note": "Children do not inherit user handler evidence; specified runtime/fiber-local effects cross under separate rules.",
+      "note": "Children do not inherit user handlers (install them inside the spawned body); specified runtime/fiber-local effects cross under separate rules.",
       "sources": [
-        "S3"
+        "S3",
+        "S18",
+        "S19"
       ]
     },
     {
       "ids": [
         "F26.isolation"
       ],
-      "support": "partial",
-      "note": "Cross-thread message/thunk copying and per-fiber counting described; no independently established race freedom.",
+      "support": "language",
+      "note": "Each fiber has its own heap and no two fibers can hold a pointer to the same object; values crossing are copied or moved by Perceus. Race freedom is author-stated, not independently established. Corrected 2026-10-12 from partial.",
       "sources": [
-        "S3"
+        "S3",
+        "S18"
       ]
     },
     {
@@ -74,19 +82,21 @@
         "F32.structured_diagnostics"
       ],
       "support": "tooling",
-      "note": "Documented typed-hole JSON schema reports types, local scope and candidates.",
+      "note": "Typed-hole JSON reports types, local scope and candidates; --diags-json reports severity/file/line/col/message/related with a status field, and --effects-json one entry per function. Schema stability is not separately promised.",
       "sources": [
-        "S2"
+        "S2",
+        "S21"
       ]
     },
     {
       "ids": [
         "F33.aot_native"
       ],
-      "support": "partial",
-      "note": "README describes default in-process LLVM and C bootstrap/parity backend; not built here.",
+      "support": "tooling",
+      "note": "Default native backend lowers through libLLVM in process; the C backend emits C linked with cc; not built here. Corrected 2026-10-12 from partial.",
       "sources": [
-        "S1"
+        "S1",
+        "S21"
       ]
     },
     {
@@ -96,7 +106,8 @@
       "support": "partial",
       "note": "Local-first scope with omitted-count and optional full expansion; candidates at most one application deep. Not a hard total token/byte limit.",
       "sources": [
-        "S2"
+        "S2",
+        "S20"
       ]
     },
     {
@@ -107,6 +118,1198 @@
       "note": "Two small historical JSON/text comparisons reported; weak/confounded and not reproduced. No general advantage established.",
       "sources": [
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "let binds a name that cannot be reassigned later.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "var cells are declared and written with := and read by bare name; local var is sugar over the State effect and adds no signature effect.",
+      "sources": [
+        "S8",
+        "S9",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Rebinding in the same scope is an error ('name already defined in this scope'); an inner-scope binding may shadow and ends with its scope.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "if is an expression with else if chains; both branches must share a type and if without else has type Unit.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "fn declarations with mandatory parameter types, return types and a body after =.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "partial",
+      "note": "There is no return keyword (the block value is the result), but postfix ! returns early from the function on None/Err.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Self and mutual recursion; tail calls compile to loops, with mutual recursion limited to cycles sharing one signature.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "partial",
+      "note": "while is a stdlib function that reads like a keyword, not a statement.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "absent",
+      "note": "The tour states there is no for statement; numeric iteration uses recursion, ranges and pipelines.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "partial",
+      "note": "No for form; list.foreach and pipelines traverse lists.",
+      "sources": [
+        "S7",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "language",
+      "note": "Every recursive call in tail position compiles to a loop; a tail call that closes no cycle keeps its frame and non-tail recursion is not warned about.",
+      "sources": [
+        "S7",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "type declarations with braces define immutable nominal records with . field access; fields are public unless marked priv.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Spread construction ...p copies a record and the following named initializers replace fields.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Tuples of arity 2-4 (sugar for Pair/Triple/Quad); no 1-tuples and a fifth element is a parse error.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "type T = A | B(...) sums whose constructors may carry positional payloads, omit parentheses when payload-free, and mention the type itself recursively.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring",
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "match arms use literal, constructor, record, list ([h, ...t]), wildcard, variable, constant and nested patterns.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Non-exhaustive matches and unreachable arms after a catch-all are compile errors; guards are excluded from the check.",
+      "sources": [
+        "S8",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "match arms take if guards and multi-clause functions take when guards.",
+      "sources": [
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "language",
+      "note": "A list is an immutable linked sequence; [h, ...t] patterns and construction emit cons cells and indexing is O(n).",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "Vec[T] is a contiguous value whose push/set return new vectors, mutating in place when uniquely owned; v[2..4] slices share the buffer without copying elements.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "HashMap[k, v] and HashSet[a] mutate in place under the Mutable effect, m[key] returns Option and traversal order is not promised.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "Map is an AVL-tree ordered structure with content-based equality.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "list.nth returns Option and xs[i] on a list is a type error; Vec out-of-bounds behaviour is not described.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "Lists are immutable, so list.sort and list.sort_by(xs, cmp) return sorted lists; comparators are passed explicitly. Stability and invalid-comparator behaviour are not stated.",
+      "sources": [
+        "S5",
+        "S10",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "String is Unicode text with a closed escape set and \\u{...} escapes encoded as UTF-8; Char is a distinct Unicode character type.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "slice counts codepoints and byte_slice counts bytes, both returning Option.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation"
+      ],
+      "support": "language",
+      "note": "#{...} embeds any expression, converted to String automatically.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F05.formatting"
+      ],
+      "support": "partial",
+      "note": "Interpolation and triple-quoted strings only; width, precision and padding specifiers are not described.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion"
+      ],
+      "support": "partial",
+      "note": "Explicit conversion functions such as int_to_real and int_to_int32; a general string-to-number parser is not described.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer"
+      ],
+      "support": "language",
+      "note": "Int is a signed 64-bit integer; Int32 and Int128 are fixed-width types.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer"
+      ],
+      "support": "language",
+      "note": "UInt32 and UInt64 fixed-width unsigned types (a u8 literal suffix also appears).",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "partial",
+      "note": "Int32 wraps in two's complement; overflow of the default Int is not specified.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "standard_library",
+      "note": "Opt-in BigInt is an arbitrary-precision integer that never overflows.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.decimal",
+        "F06.rational"
+      ],
+      "support": "partial",
+      "note": "Decimal, DecimalBig and Rational are named stdlib types; rounding and precision contracts are not described.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Real is an IEEE 754 double; / truncates toward zero for integers and % takes the dividend's sign.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lambdas ((x) => x * x, placeholder .) are first-class values with function types such as (a) -> a, passed to and returned from functions.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "Closures capture from their creation context and returned closures keep the captured values; mutable-capture rules are not specified.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "language",
+      "note": "A handler's resume is a value; resumption is one-shot per path by default and multi-shot resume_multishot copies the fiber's frames.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "partial",
+      "note": "Calling resume twice on one execution path is a compile error; ordinary callable types carry no use restriction.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F08.map",
+        "F08.filter",
+        "F08.fold"
+      ],
+      "support": "standard_library",
+      "note": "xs | f, xs |? p and xs || f desugar to eager list.map/filter/flat_map, each materializing a new list; list.foldl and reduce accumulate.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "standard_library",
+      "note": "The stream module defers map/filter until a sink such as foldl, to_list, count or each forces it, in constant memory.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators"
+      ],
+      "support": "language",
+      "note": "Effect-based generators (gen) let a producer yield values that a consumer steps through a kept resume.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F09.multiple_returns"
+      ],
+      "support": "partial",
+      "note": "Several results travel as a 2-4 element tuple; there is no separate multiple-return form.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "absent",
+      "note": "The contracts chapter states kaikai has no classes.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Declarations are module-private unless pub, and priv hides an individual record field from other modules.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "language",
+      "note": "Records, lists and strings are immutable and Vec behaves like a value through copy-on-write; Array, Ref, HashMap and HashSet are the mutable exceptions under Mutable.",
+      "sources": [
+        "S10",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F11.operator_overloading"
+      ],
+      "support": "language",
+      "note": "Operators map to protocols (== Eq, < Ord, + Add, ++ Concat), implemented with impl ... for.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "A protocol declares operations over Self, implemented with impl P for T.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "One impl per (protocol, type) pair, duplicates rejected; an orphan rule requires the module to declare the protocol, the type or a protocol argument type.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "partial",
+      "note": "Existing types can gain impls only under the orphan rule; impl Show for Int outside its module does not compile, so builtins are wrapped.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "language",
+      "note": "Protocols play the role of Rust traits: [T: P] bounds select the single impl statically per monomorphized call. Bounds do not propagate to callees and comparators are passed explicitly; conditional impls were not reviewed. Raised partial → language in the 2026-10-12 independent check, matching how this corpus rates trait bounds.",
+      "sources": [
+        "S7",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F13.checked_downcast"
+      ],
+      "support": "partial",
+      "note": "A union match arm ie : IdentityError tests and binds a value at a narrower member type.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "kaikai has no classes, so there is no implementation inheritance.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "Types and functions take bracketed type parameters (Option[a], Result[a, e], fn twice[a]).",
+      "sources": [
+        "S8",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "[T: Show + Eq] bounds per type parameter; bounds document requirements but do not pass on to called functions.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "Generic calls are monomorphized to the concrete type, which also fixes the protocol impl.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "partial",
+      "note": "let types are inferred; parameter types are mandatory and public return types required.",
+      "sources": [
+        "S9",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing"
+      ],
+      "support": "language",
+      "note": "Two records with identical fields are distinct types.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F16.union_types"
+      ],
+      "support": "language",
+      "note": "A type whose right-hand names are existing types forms a union, and member values fit by implicit upcast; primitive unions are not shown.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "standard_library",
+      "note": "Option[a] = None | Some(a) replaces null.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F16.flow_narrowing"
+      ],
+      "support": "partial",
+      "note": "Type-test match arms narrow a union value; flow-sensitive narrowing after conditions is not described.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F17.refinement_types"
+      ],
+      "support": "language",
+      "note": "type NonNeg = Int where self >= 0 checks literals statically and other values at run time wherever they enter the type, panicking on violation; predicates are scalar-scoped and not enforced inside generic types.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F17.higher_kinded"
+      ],
+      "support": "absent",
+      "note": "protocol Functor[F[_]] does not parse; protocol type parameters are first-order.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "One file per module named by path; import supports selective {a, b} and aliased forms, items are used qualified, and contested bare names are errors.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "pub marks exports and declarations are private by default.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.lifetimes"
+      ],
+      "support": "absent",
+      "note": "kaikai states it has no borrow checker and no lifetime annotations; safety rests on immutability, reference counting and per-fiber heaps.",
+      "sources": [
+        "S5",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F19.regions"
+      ],
+      "support": "partial",
+      "note": "Opt-in region blocks allocate in an arena freed wholesale without counters; detailed rules are deferred to another chapter.",
+      "sources": [
+        "S5",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "partial",
+      "note": "Values crossing fibers are copied unless Perceus can move them; Vec copies only when shared.",
+      "sources": [
+        "S10",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Fibers cannot hold pointers to the same object, while Array/Ref writes are observable through every alias and require Mutable.",
+      "sources": [
+        "S10",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally"
+      ],
+      "support": "language",
+      "note": "A handler finally { } clause runs when the scope unwinds on normal return, abandoned resume or cooperative cancellation, but not on panic.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F20.cancellation_cleanup"
+      ],
+      "support": "language",
+      "note": "Cancellation delivers Cancel.raise() at a yield point; finally clauses and user Cancel handlers run before unwinding continues.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup"
+      ],
+      "support": "partial",
+      "note": "panic aborts the process without unwinding, so finally does not run; Process.exit also skips stdio flushing and Cancel handlers.",
+      "sources": [
+        "S17",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "absent",
+      "note": "kaikai states it has no garbage collector; memory uses Perceus reference counting.",
+      "sources": [
+        "S5",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "language",
+      "note": "extern \"C\" fn declarations (optionally renamed) with exact C widths; callers carry the Ffi effect; [native] in kai.toml declares sources and libs.",
+      "sources": [
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi_callbacks"
+      ],
+      "support": "absent",
+      "note": "Function-typed extern parameters are rejected because kaikai closures are boxed captures, not C function pointers.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F22.explicit_layout"
+      ],
+      "support": "partial",
+      "note": "extern \"C\" type records cross as C structs with fixed-width or nested extern fields; unions, bitfields and non-fixed-width fields are rejected.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "The Ffi effect marks every caller of C code; there is no separate unsafe keyword and the compiler cannot verify C behaviour.",
+      "sources": [
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Core Option[a] = None | Some(a) and Result[a, e] = Ok(a) | Err(e), implicitly imported.",
+      "sources": [
+        "S8",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "Postfix ! unwraps Some/Ok and returns None/Err from the current function; whether it converts error types is not stated.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "The book states invisible exceptions do not exist; non-local control uses declared effects, and there is no stdlib Fail effect.",
+      "sources": [
+        "S8",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "panic aborts the process (failed contracts or refinements, reached holes, todo!) separately from Result values.",
+      "sources": [
+        "S16",
+        "S17",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "language",
+      "note": "requires/ensures (result names the return value) are proved by a small interval evaluator where cheap and otherwise compiled as runtime asserts that stay on in --release; violations panic.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "partial",
+      "note": "Generator types thread a variable e for the producer's remaining effects; a general row-variable mechanism is not described and row aliases must be closed.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "partial",
+      "note": "Every effectful function must declare its effects, but no checked 'pure' category exists and local var State is hidden from signatures.",
+      "sources": [
+        "S8",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Named handler instances are second-class capability values that can be passed down but not stored, returned or captured past their handle; default handlers still supply stdlib effects.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "absent",
+      "note": "The concurrency chapter states there is no async fn, no Future and no function colouring.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "partial",
+      "note": "spawn returns a Fiber[T] awaited with spawn.await, but it is not a movable value outside its nursery.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "language",
+      "note": "Fibers and effect handlers with kept resume values give independently suspended computations.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F25.backpressure"
+      ],
+      "support": "standard_library",
+      "note": "Bounded actor mailboxes with BlockSender make producers wait; DropOldest/DropNewest drop without notifying.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors"
+      ],
+      "support": "standard_library",
+      "note": "Actor[Msg] effect with typed Pid mailboxes, spawn_actor/with_mailbox, send and receive.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "language",
+      "note": "Fibers share no memory, so races are prevented by construction according to the book; not independently verified.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads"
+      ],
+      "support": "partial",
+      "note": "Fibers run on OS threads under an M:N scheduler, but programs get no shared-memory threads.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F27.supervision"
+      ],
+      "support": "partial",
+      "note": "Links, monitors and trap-exit let user code implement supervision; no supervisor trees or restart policies are provided.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "#[derive(...)] generates Show/Eq/Ord/Hash/Serialize impls for records whose fields implement them; #[derive(Json)] works on records but not sum types.",
+      "sources": [
+        "S7",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F29.typed_holes"
+      ],
+      "support": "language",
+      "note": "? and ?name holes report expected type, local bindings and at most eight one-application candidates, compile with a warning and panic when reached unless --strict-holes.",
+      "sources": [
+        "S2",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "File effect with whole-file read/write and chunked handle I/O whose capabilities are part of the handle type.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F30.processes",
+        "F30.subprocess_pipes"
+      ],
+      "support": "standard_library",
+      "note": "Process effect starts, waits, kills and exits, with piped I/O and process groups; kill reaches only the direct child.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F30.sockets",
+        "F30.tcp",
+        "F30.udp",
+        "F30.dns"
+      ],
+      "support": "standard_library",
+      "note": "NetTcp, NetUnix, NetUdp and NetDns effects for connections, listeners, datagrams and resolution over byte arrays.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F30.time",
+        "F30.monotonic_clock"
+      ],
+      "support": "standard_library",
+      "note": "Clock distinguishes wall_now (can jump) from monotonic_now and sleep_ns parks the fiber.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F30.randomness",
+        "F30.secure_random"
+      ],
+      "support": "standard_library",
+      "note": "Random is a PRNG not for cryptography; SecureRandom draws from the OS CSPRNG and is kept separate so test stubs cannot weaken it.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F30.logging"
+      ],
+      "support": "standard_library",
+      "note": "Log effect with leveled output to stderr by default and Trace with no default handler.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F30.json"
+      ],
+      "support": "standard_library",
+      "note": "encoding.json module and #[derive(Json)] for records.",
+      "sources": [
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F30.configuration",
+        "F30.cli_arguments"
+      ],
+      "support": "partial",
+      "note": "Env effect exposes command-line arguments and environment variables; no option parser or typed validation is described.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "kai init/add/fetch/update/install with git or local path dependencies and no central registry.",
+      "sources": [
+        "S14",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "kai.lock pins each dependency to an exact commit SHA and is regenerated by kai update.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F31.reproducible_build"
+      ],
+      "support": "partial",
+      "note": "kai.lock and per-package editions pin dependency commits and language contract; compiler and environment inputs are not specified.",
+      "sources": [
+        "S14",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter"
+      ],
+      "support": "tooling",
+      "note": "kai fmt is the canonical formatter with width configurable by flag or kai.toml.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F32.linter"
+      ],
+      "support": "tooling",
+      "note": "kai lint is opt-in and warning-only.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "kai test runs test blocks, discovers *_test.kai files and emits NDJSON with --json; files run sequentially.",
+      "sources": [
+        "S13",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F32.property_testing"
+      ],
+      "support": "partial",
+      "note": "check blocks run 100 generated inputs by default and print the failing value; shrinking is not described.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server"
+      ],
+      "support": "tooling",
+      "note": "kai lsp provides hover types, goto-definition, symbols, completion, signature help and live diagnostics.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "--debug builds at -O0 with DWARF so lldb/gdb can break on .kai lines.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F33.static_binary"
+      ],
+      "support": "partial",
+      "note": "Binaries are essentially static, depending only on the system libc.",
+      "sources": [
+        "S21"
       ]
     }
   ]

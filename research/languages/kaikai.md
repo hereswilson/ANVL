@@ -4,7 +4,7 @@ Added 2026-10-05 at owner request. **Partial documentary screening; no compiler,
 runtime or agent experiment executed locally.** The
 [source record](../language-matrix/records/kaikai.json) owns scope/version limits;
 [exact questions](../language-matrix/details/kaikai.json) classify twelve
-subfeatures, not the whole language. See the [generated profile](../language-matrix/profiles/kaikai.md).
+subfeatures on 2026-10-05 (150 after the 2026-10-12 check), not the whole language. See the [generated profile](../language-matrix/profiles/kaikai.md).
 No ANVL support, accepted semantics or LOG-005 prerequisite changes.
 
 ## Findings and counterevidence
@@ -61,3 +61,33 @@ the [feature audit](../feature-design-evidence-audit-2026.md) and
 [AI-native contract](../../experiments/process-018/ai-native-contract.md).
 Disposition: **retain the comparator and contrary evidence; do not import its
 safety defaults or claim an ANVL productivity result**. Frozen checkpoint 021 is unchanged.
+
+## 2026-10-12 check
+
+Re-read the README, VERSION, homepage, typed-holes document and authorship
+baseline, and read the companion book's source on GitHub (chapters 1-9, 11-16
+and appendix D; validated against 0.139.6, Hanga Roa edition). No execution.
+The repository now reads **0.141.0**, and its main branch page shows a single
+commit, so the earlier v0.130.0 pin may no longer be browsable.
+
+Not read (HTTP 429 from the fetch proxy): the kaikai-lang.org book pages
+(`/en/book/ch03`-`ch06`), `llms.txt`, and the repository reference docs
+`docs/design.md`, `docs/effects.md` and `docs/structured-concurrency.md` (S3).
+The record therefore stays a **partial review**: every broad cell now has a
+classification, but it rests on a book that calls itself "a reading book, not a
+reference manual", in an edition the README calls unstable.
+
+- Corrections: Perceus reference counting, effect rows/handlers, nursery
+  joining with cooperative cancellation, and per-fiber isolation moved from
+  partial to `language` (the book documents them); native compilation moved to
+  `tooling`.
+- Newly established, with sources: no classes or inheritance; no `for`/`while`
+  statements (recursion with a tail-call guarantee); exhaustiveness is a compile
+  error; `Option`/`Result` with postfix `!` and no exceptions; protocols with an
+  orphan rule, `#[derive]` and no higher-kinded parameters; contracts use an
+  interval evaluator plus runtime asserts (no SMT solver); no borrow checker or
+  garbage collector; `extern "C"` behind an `Ffi` effect without callbacks;
+  handler `finally` clauses that do not run on panic; no async/await.
+- Book points to confirm against the reference: the tour's "no `var`" wording
+  versus `var` cells with `:=`; default `Int` overflow; `Vec` bounds; whether
+  `and`/`or` short-circuit; cycle handling under Perceus.

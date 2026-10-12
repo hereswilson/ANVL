@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/perl.md) · [Detail owner](../details/perl.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Perl 5 manuals (5.44-era) and separate Carton tooling; native class syntax remains experimental.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Perl 5 manuals (5.44.0 latest, released 2026-07-15) and separate Carton tooling; native class syntax remains experimental.
 
-Fresh control-flow review plus source-qualified library/runtime records. Scalar/list contexts, foreach aliasing, traditional blessed objects and experimental native classes are kept distinct; uninspected linked representations stay unknown.
+Fresh control-flow review plus source-qualified library/runtime records. Scalar/list contexts, foreach aliasing, traditional blessed objects and experimental native classes are kept distinct; uninspected linked representations stay unknown. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0; filled 9 priority-family questions (F04 stable/copy/comparator/key/linear search/deduplication, F07 lambdas/escaping closures, F23.exceptions) from S3, S8, S14, S17, S18; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -84,17 +84,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | partial | foreach aliases the iterated lvalue; modifying an array's length during iteration is specifically discouraged, not a stable-iterator contract. | [S1](../profiles/perl.md#source-s1) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | language | sort LIST returns a sorted list without reordering the input array, but the returned elements are aliases into the original list, so modifying them modifies the originals. | [S17](../profiles/perl.md#source-s17) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | language | sort retains the relative order of equal elements and has been stable since 5.8.0; the current implementation is mergesort. | [S17](../profiles/perl.md#source-s17) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | constructible | There is no key-extraction parameter; the comparator recomputes keys per comparison unless the caller precomputes them (map-sort-map examples). | [S17](../profiles/perl.md#source-s17) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | language | A comparator block or sub supplies the order and is required to behave consistently; inconsistent results are not well-defined. <=> returns undef for NaN, so NaNs should be filtered first. | [S17](../profiles/perl.md#source-s17) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | List::Util first returns the first element for which the block is true, or undef when none matches (indistinguishable from a matching undef element). | [S18](../profiles/perl.md#source-s18) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | List::Util uniq/uniqnum/uniqstr remove duplicates globally, keep the first occurrence and preserve order, under string-ish, numeric or string equality respectively. | [S18](../profiles/perl.md#source-s18) |
 
 ## F05
 
@@ -141,10 +141,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Anonymous subs capture lexicals; closures can share mutable captured state. Calling conventions can alias arguments. | [S3](../profiles/perl.md#source-s3) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | sub {...} creates anonymous subroutines; closures keep their captured lexicals alive after the defining scope exits (reference-counted). | [S3](../profiles/perl.md#source-s3), [S8](../profiles/perl.md#source-s8) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Anonymous subs capture lexicals; closures can share mutable captured state. Calling conventions can alias arguments. | [S3](../profiles/perl.md#source-s3) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Anonymous subs capture lexicals; closures can share mutable captured state. Calling conventions can alias arguments. | [S3](../profiles/perl.md#source-s3) |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | sub {...} creates anonymous subroutines; closures keep their captured lexicals alive after the defining scope exits (reference-counted). | [S3](../profiles/perl.md#source-s3), [S8](../profiles/perl.md#source-s8) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Anonymous subs capture lexicals; closures can share mutable captured state. Calling conventions can alias arguments. | [S3](../profiles/perl.md#source-s3) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -346,7 +346,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | die raises an exception caught by eval or by try/catch, which is accepted since 5.40 when no finally block is used; finally blocks remain experimental. | [S3](../profiles/perl.md#source-s3), [S14](../profiles/perl.md#source-s14) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

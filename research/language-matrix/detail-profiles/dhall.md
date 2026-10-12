@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/dhall.md) · [Detail owner](../details/dhall.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Dhall standard/tutorial and Haskell integration docs, retrieved 2026-10-03; implementation parity unqualified.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Dhall standard (latest tagged v23.1.0), tutorial and Haskell integration docs; safety guarantees rechecked 2026-10-12 from the repository source; implementation parity unqualified.
 
-Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.
+Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: rechecked version scope and the priority-family claims (totality, no recursion and integrity-hash claims confirmed from S12), corrected 0; filled 2 priority-family questions (F23.exceptions, F07.mutable_capture); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -12,7 +12,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F01.mutable_binding](../detail-features/f01.md#f01mutable_binding) Mutable variables | absent | Core excludes assignment and unrestricted recursive definitions; total folds remain available. | [S2](../profiles/dhall.md#source-s2), [S3](../profiles/dhall.md#source-s3) |
+| [F01.mutable_binding](../detail-features/f01.md#f01mutable_binding) Mutable variables | absent | Core excludes assignment and unrestricted recursive definitions; total folds remain available. | [S2](../profiles/dhall.md#source-s2), [S3](../profiles/dhall.md#source-s3), [S12](../profiles/dhall.md#source-s12) |
 | [F01.immutable_binding](../detail-features/f01.md#f01immutable_binding) Immutable bindings | language | Typed LET/lambda/IF expressions compose lexically scoped immutable values. | [S2](../profiles/dhall.md#source-s2) |
 | [F01.lexical_scope](../detail-features/f01.md#f01lexical_scope) Lexical scope | language | Typed LET/lambda/IF expressions compose lexically scoped immutable values. | [S2](../profiles/dhall.md#source-s2) |
 | [F01.dynamic_scope](../detail-features/f01.md#f01dynamic_scope) Dynamic scope | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -23,7 +23,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F01.short_circuit](../detail-features/f01.md#f01short_circuit) Short circuit boolean evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.direct_functions](../detail-features/f01.md#f01direct_functions) Named direct functions | language | Typed LET/lambda/IF expressions compose lexically scoped immutable values. | [S2](../profiles/dhall.md#source-s2) |
 | [F01.early_return](../detail-features/f01.md#f01early_return) Early function return | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.recursion](../detail-features/f01.md#f01recursion) Recursion | absent | Core excludes assignment and unrestricted recursive definitions; total folds remain available. | [S2](../profiles/dhall.md#source-s2), [S3](../profiles/dhall.md#source-s3) |
+| [F01.recursion](../detail-features/f01.md#f01recursion) Recursion | absent | Core excludes assignment and unrestricted recursive definitions; total folds remain available. | [S2](../profiles/dhall.md#source-s2), [S3](../profiles/dhall.md#source-s3), [S12](../profiles/dhall.md#source-s12) |
 | [F01.assignment_expression](../detail-features/f01.md#f01assignment_expression) Assignment expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.evaluation_order](../detail-features/f01.md#f01evaluation_order) Specified evaluation order | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -31,11 +31,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F02.while](../detail-features/f02.md#f02while) While loops | absent | Unrestricted statement loops are not part of the total configuration calculus. | [S3](../profiles/dhall.md#source-s3) |
+| [F02.while](../detail-features/f02.md#f02while) While loops | absent | Unrestricted statement loops are not part of the total configuration calculus. | [S3](../profiles/dhall.md#source-s3), [S12](../profiles/dhall.md#source-s12) |
 | [F02.do_while](../detail-features/f02.md#f02do_while) Postcondition loops | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.for_counted](../detail-features/f02.md#f02for_counted) Counted or range for loops | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.for_each](../detail-features/f02.md#f02for_each) Collection for loops | partial | List/fold performs finite traversal rather than source FOR statements. | [S4](../profiles/dhall.md#source-s4) |
-| [F02.infinite_loop](../detail-features/f02.md#f02infinite_loop) Unconditional loops | absent | Unrestricted statement loops are not part of the total configuration calculus. | [S3](../profiles/dhall.md#source-s3) |
+| [F02.infinite_loop](../detail-features/f02.md#f02infinite_loop) Unconditional loops | absent | Unrestricted statement loops are not part of the total configuration calculus. | [S3](../profiles/dhall.md#source-s3), [S12](../profiles/dhall.md#source-s12) |
 | [F02.break](../detail-features/f02.md#f02break) Loop break | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.continue](../detail-features/f02.md#f02continue) Loop continue | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.labeled_exit](../detail-features/f02.md#f02labeled_exit) Labeled or multilevel loop exits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -143,7 +143,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Typed lambda expressions are first-class and support curried application. | [S2](../profiles/dhall.md#source-s2) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Typed lambda expressions are first-class and support curried application. | [S2](../profiles/dhall.md#source-s2) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Typed lambda expressions are first-class and support curried application. | [S2](../profiles/dhall.md#source-s2) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | The calculus has no assignment, so a function cannot update the bindings it captured. | [S2](../profiles/dhall.md#source-s2), [S3](../profiles/dhall.md#source-s3) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Typed lambda expressions are first-class and support curried application. | [S2](../profiles/dhall.md#source-s2) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Typed lambda expressions are first-class and support curried application. | [S2](../profiles/dhall.md#source-s2) |
@@ -346,7 +346,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | language | Structural records/unions and Optional make absence explicit. | [S2](../profiles/dhall.md#source-s2), [S4](../profiles/dhall.md#source-s4) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | constructible | Union alternatives model success/failure data; not host exception catching. | [S2](../profiles/dhall.md#source-s2), [S4](../profiles/dhall.md#source-s4) |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | absent | The safety guarantees state that a well-typed Dhall file should never throw an exception, crash or segfault; there is no throw/catch construct. | [S12](../profiles/dhall.md#source-s12) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

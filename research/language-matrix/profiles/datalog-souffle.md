@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/datalog-souffle.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Souffle rolling documentation generated July 2026; dedicated Types page takes precedence over older tutorial limitations
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Souffle rolling documentation generated July 2026; dedicated Types page takes precedence over older tutorial limitations. 2026-10-12 check: latest GitHub release Souffle 2.5; Types/Components/Aggregates/Relations/Functors/Subsumption sources re-read on GitHub; no record corrections.
 
 [Source record](../records/datalog-souffle.json)
 

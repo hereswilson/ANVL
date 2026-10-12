@@ -1,8 +1,8 @@
 {
   "id": "fsharp",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling F#/.NET language guides; F# list representation and .NET API specifics are documentary, not executed.",
-  "coverage_note": "Pure/value-oriented and mutable/CLR features are itemized separately. Advanced unselected libraries remain unknown.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling F#/.NET guides; current language F# 10 shipping with .NET 10 (what's-new page 2025-11-11), FSharp.Core reference docs and net-10.0 .NET API views inspected 2026-10-12; documentary only, not executed.",
+  "coverage_note": "Pure/value-oriented and mutable/CLR features are itemized separately. Advanced unselected libraries remain unknown. 2026-10-12 check: rechecked 9 existing priority-family claims (no contradictions found; the FS0025 exhaustiveness warning was not re-verified), filled F28.derivation from unknown, added 28 subfeature answers (27 priority-family plus F16.nullability) from D6-D27 and the re-inspected tour (S13); no execution.",
   "sources": [
     {
       "id": "D3",
@@ -38,6 +38,160 @@
       "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.linkedlist-1?view=net-10.0",
       "inspected": "Doubly linked CLR collection; separate from F# list.",
       "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D6",
+      "title": "F# pattern matching",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/pattern-matching",
+      "inspected": "Pattern kinds table (OR, AND, cons, list, array, tuple, record, type test, null, nameof), OR-pattern type compatibility, active-pattern pointer, F# 9 Null/NonNull patterns; page footer 2025-10-17.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D7",
+      "title": "F# match expressions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/match-expressions",
+      "inspected": "Patterns should cover all inputs; when guards evaluated only after the pattern matches; a guard after an or-pattern applies to all alternatives (A a | B a binds a in both).",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D8",
+      "title": "F# active patterns",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/active-patterns",
+      "inspected": "Complete active patterns (up to seven partitions), partial patterns returning option or (F# 9) bool, parameterized single-case patterns, struct partial patterns.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D9",
+      "title": "FSharp.Core StructuralEqualityAttribute",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-structuralequalityattribute.html",
+      "inspected": "Attribute on a record, union or struct type confirms automatic generation of Equals(obj) and GetHashCode() overrides.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D10",
+      "title": "FSharp.Core CustomEqualityAttribute",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-customequalityattribute.html",
+      "inspected": "Attribute marking a type with a user-defined equality implementation.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D11",
+      "title": "FSharp.Core Operators",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-operators.html",
+      "inspected": "hash returns equal hashes for values equal by =; generic compare; structural (=) and (<); failwith and invalidArg.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D12",
+      "title": "F# constraints",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/generics/constraints",
+      "inspected": "equality and comparison constraints (NoEquality/NoComparison exclusions, IComparable/array rules), explicit member constraints satisfied only by intrinsic members, struct/not struct, null/not null, unmanaged.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D13",
+      "title": "FSharp.Core List module",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-listmodule.html",
+      "inspected": "distinct/distinctBy by generic hash and equality discarding later occurrences, find raising KeyNotFoundException, findIndex raising ArgumentException, contains.",
+      "limits": "Fetched page text was truncated alphabetically before the sort/partition entries; only the listed functions were inspected. No execution."
+    },
+    {
+      "id": "D14",
+      "title": "F# lists",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/lists",
+      "inspected": "Sort operations using generic comparison (IComparable, culture-independent strings), sortBy/sortWith, find/tryFind/tryFindIndex, immutability and O(n) element access.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D15",
+      "title": "F# arrays",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/arrays",
+      "inspected": "Array.create/init/zeroCreate, slices creating new copies, sort/sortBy/sortWith returning new arrays versus sortInPlace variants, array2D and Array2D/3D/4D modules.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D16",
+      "title": "What's new in F# 9",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-9",
+      "inspected": "Nullable reference types (string | null) with nullability warnings, .Is* union properties, bool-returning partial active patterns, empty-bodied computation expressions.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D17",
+      "title": "What's new in F# 10",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-10",
+      "inspected": "F# 10 ships with .NET 10 and Visual Studio 2026; scoped #nowarn/#warnon, optional ReturnFromFinal/YieldFromFinal tail calls in computation expressions, and! in task expressions.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D18",
+      "title": "F# values",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/values/",
+      "inspected": "Immutable let by default; mutable values captured by closures may be promoted to 'a ref, with opt-in warning 3180.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D19",
+      "title": "F# Result type",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/results",
+      "inspected": "Result<'T,'TError> struct union carrying StructuralEquality and StructuralComparison attributes; Result.bind railway-style chaining; no builder documented on the page.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D20",
+      "title": "F# type extensions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/type-extensions",
+      "inspected": "Intrinsic versus optional extensions, F#-only optional extension scope, no virtual/abstract/override members, SRTP and constructor limitations, extension-method resolution.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D21",
+      "title": "F# interfaces",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/interfaces",
+      "inspected": "Abstract-only F# interfaces, class and object-expression implementations, no F#-defined default interface methods, consumption/override of C# default interface methods, upcast to call, interface inheritance.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D22",
+      "title": "F# automatic generalization",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/generics/automatic-generalization",
+      "inspected": "Generalization of complete function definitions and simple immutable values, value restriction and four workarounds.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D23",
+      "title": "F# statically resolved type parameters",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/generics/statically-resolved-type-parameters",
+      "inspected": "Compile-time resolution restricted to inline functions/members, member constraints, one instantiation per needed type versus a single run-time generic.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D24",
+      "title": "FSharp.Core Map",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-fsharpmap-2.html",
+      "inspected": "Immutable binary-tree maps ordered by F# generic comparison or IComparable; key-ordered Keys/Values; comparison requirement on keys.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D25",
+      "title": "FSharp.Core Set",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-fsharpset-1.html",
+      "inspected": "Immutable binary-tree sets ordered by F# generic comparison or IComparable; comparison requirement on elements.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D26",
+      "title": ".NET Dictionary<TKey,TValue>",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0",
+      "inspected": "Hash-table implementation, near O(1) retrieval depending on hash quality, equality comparer and key-hash stability requirements, undefined enumeration order.",
+      "limits": ".NET platform API documentation (net-10.0 view) usable from F#; not an F#-specific guarantee; no execution."
+    },
+    {
+      "id": "D27",
+      "title": ".NET Exception.InnerException",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.exception.innerexception?view=net-10.0",
+      "inspected": "InnerException holds the exception that caused the current one, set through the Exception(String, Exception) constructor; F# property signature.",
+      "limits": ".NET platform API documentation (net-10.0 view) usable from F#; not an F#-specific guarantee; no execution."
     }
   ],
   "claims": [
@@ -335,9 +489,14 @@
       "ids": [
         "F28.derivation"
       ],
-      "support": "unknown",
-      "note": "Type providers generate types from external data; deriving implementations from a type declaration was not established by those sources.",
-      "sources": []
+      "support": "language",
+      "note": "Records, unions and structs receive compiler-generated Equals/GetHashCode overrides (StructuralEqualityAttribute 'confirms' this; Result carries StructuralEquality/StructuralComparison); CustomEquality marks user-defined equality. Type providers separately generate types from external data; no user-extensible deriving mechanism was found. 2026-10-12: filled from unknown.",
+      "sources": [
+        "D9",
+        "D10",
+        "D19",
+        "S13"
+      ]
     },
     {
       "ids": [
@@ -360,6 +519,278 @@
       "note": "Native AOT includes a CLR runtime closure with trimming/dynamic-code restrictions; F# library compatibility must be qualified.",
       "sources": [
         "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Copy-and-update record expressions build a new record copying all fields except those named (tour re-inspected 2026-10-12).",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Discriminated unions support recursive definitions such as trees.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "A when guard is evaluated only after its pattern matches; after an or-pattern the guard applies to all alternatives.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "OR patterns combine alternatives whose sides have compatible types; the documented A a | B a example binds the same identifier in both alternatives.",
+      "sources": [
+        "D6",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "language",
+      "note": "Active patterns define named partitions used in matching: complete (up to seven cases), partial (option or, since F# 9, bool result) and parameterized single-case forms, without exposing representation.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "Array slice notation creates a new copy; non-copying views (for example .NET Span/ArraySegment) were not reviewed.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Rectangular array types ('T[,], 'T[,,]) with array2D and the Array2D/Array3D/Array4D modules; higher ranks via System.Array; no multidimensional literal syntax.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Array.create sets every element to the provided value, Array.init calls a function per index and Array.zeroCreate uses the zero value; aliasing of a shared reference value is not stated on the page.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "Array.sortInPlace, sortInPlaceBy and sortInPlaceWith modify the existing array; stability and auxiliary allocation are not stated in the inspected pages.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "Array.sort/sortBy/sortWith return a new sorted array; list sorts return new lists because lists are immutable.",
+      "sources": [
+        "D14",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "List.sortBy/Array.sortBy take a function returning the sort key; how often the key function runs is not stated.",
+      "sources": [
+        "D14",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "Default sorts use F# generic comparison (IComparable where implemented, culture-independent strings); sortWith takes a comparison function. Ordering obligations and NaN behaviour are not stated in the inspected pages.",
+      "sources": [
+        "D14",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "List.find returns the first match or raises KeyNotFoundException; tryFind/tryFindIndex return option; findIndex raises ArgumentException when nothing matches.",
+      "sources": [
+        "D13",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "List.distinct/distinctBy remove duplicates by generic hash and equality across the whole list, discarding later occurrences so the first survives.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "FSharp.Core Map and Set are immutable binary trees ordered by F# generic (structural) comparison or IComparable; keys/elements require comparison and Map enumerates in key order.",
+      "sources": [
+        "D24",
+        "D25"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "platform_api",
+      "note": ".NET Dictionary<'K,'V> is a hash table with near O(1) lookup depending on hash quality, uses EqualityComparer.Default unless a comparer is supplied, requires key hashes not to change and leaves enumeration order undefined.",
+      "sources": [
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Closures capture let-bound values; a captured let mutable local may be promoted automatically to an 'a ref cell (opt-in warning 3180), so updates are shared through the heap cell. Synchronization is not provided.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "language",
+      "note": "Inline functions with statically resolved type parameters accept any type that has a member matching an explicit member constraint, without an interface declaration; only intrinsic members count and ordinary generics cannot use member constraints.",
+      "sources": [
+        "D12",
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "F# cannot define default implementations on its interfaces; it can consume and override C# default interface methods, and abstract base classes can supply default members.",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "partial",
+      "note": "Optional type extensions add members to existing types (F#-only, in scope when opened) but cannot add virtual, abstract or override members and do not satisfy SRTP member constraints; adding an interface implementation to an existing type is not documented.",
+      "sources": [
+        "D20",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "language",
+      "note": "Automatic generalization infers generic types for complete function definitions with explicit arguments and simple immutable values; other values hit the value restriction and need annotations or rewriting.",
+      "sources": [
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Generic parameters can require equality, comparison, interfaces, explicit members (SRTP only), struct/not struct, null/not null or unmanaged types; NoEquality/NoComparison types fail the corresponding constraint.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "Statically resolved type parameters in inline code produce one instantiation per needed type at compile time; ordinary generics compile to a single .NET generic definition instantiated at run time.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "partial",
+      "note": "F# 9 adds nullable reference types written T | null with nullability warnings (not errors in the examples) and a not null constraint; option types remain the F#-native absence form.",
+      "sources": [
+        "D16",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "Result.bind chains steps and passes Error through; no FSharp.Core result builder is documented on the Result page, but user-defined computation-expression builders can supply let!-style propagation.",
+      "sources": [
+        "D19",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "platform_api",
+      "note": ".NET Exception.InnerException records the exception that caused the current one when passed to the Exception(String, Exception) constructor.",
+      "sources": [
+        "D27"
       ]
     }
   ]

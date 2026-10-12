@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/go.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling specification headed go1.27; memory-model heading 2022; GC implementation guide and historical 2014 pipeline article are independently scoped.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling specification headed go1.27; memory-model heading 2022; GC implementation guide and historical 2014 pipeline article are independently scoped. 2026-10-12 check: spec heading 'Language version go1.27 (May 26, 2026)'; current release go1.27.2 (2026-10-08; go1.27.0 2026-08-19) per release history [S11]; Go 1.27 adds generic methods [S12]; no execution.
 
 [Source record](../records/go.json)
 
@@ -66,13 +66,13 @@ Scoped language, GC, memory, foreign and tooling mechanisms are documented. Indi
 | [F12](../features/f12.md) | language | Structural interfaces/type-set constraints. | [S1](#source-s1) |
 | [F13](../features/f13.md) | partial | Interface dispatch; plugin lifecycle unreviewed. | [S1](#source-s1) |
 | [F14](../features/f14.md) | partial | Embedding/delegation, not class inheritance. | [S1](#source-s1) |
-| [F15](../features/f15.md) | language | Generic types/functions and inference. | [S1](#source-s1) |
+| [F15](../features/f15.md) | language | Generic types/functions, generic methods since Go 1.27 (not on interfaces) and inference [S12]. | [S1](#source-s1), [S12](#source-s12) |
 | [F16](../features/f16.md) | partial | Interfaces/type switches/nil; typed-nil caveats remain. | [S1](#source-s1) |
 | [F17](../features/f17.md) | partial | Type sets; GADTs/dependent types unestablished. | [S1](#source-s1) |
 | [F18](../features/f18.md) | language | Packages/imports/export rules. | [S1](#source-s1) |
 | [F19](../features/f19.md) | partial | Pointers with cgo restrictions; no general borrow checker. | [S6](#source-s6) |
 | [F20](../features/f20.md) | language | Function-scoped defer; not arbitrary process-exit guarantee. | [S1](#source-s1) |
-| [F21](../features/f21.md) | language | Tracing garbage collection; policy implementation-specific. | [S3](#source-s3) |
+| [F21](../features/f21.md) | language | Tracing garbage collection; policy implementation-specific; Green Tea collector default since Go 1.26 [S13]. | [S3](#source-s3), [S13](#source-s13) |
 | [F22](../features/f22.md) | partial | cgo and atomics; pointer/target restrictions remain. | [S2](#source-s2), [S6](#source-s6) |
 | [F23](../features/f23.md) | partial | Error values/panic/recover; typed result variants unestablished. | [S1](#source-s1) |
 | [F24](../features/f24.md) | partial | Synchronization obligations; static effects/authority unestablished. | [S2](#source-s2) |
@@ -166,3 +166,27 @@ Limits: Reflection operations can panic on invalid kinds; not dynamic source eva
 Inspected: Language-server analysis/navigation/diagnostics and editor integration.
 
 Limits: Tool availability not agent correctness.
+
+## Source S11
+
+[Go release history](https://go.dev/doc/devel/release)
+
+Inspected: 2026-10-12: go1.27.0 2026-08-19, go1.27.1 2026-09-01, go1.27.2 2026-10-08; go1.26.0 2026-02-10 through go1.26.9 2026-10-08.
+
+Limits: Release identity and fix summaries only.
+
+## Source S12
+
+[Go 1.27 release notes](https://go.dev/doc/go1.27)
+
+Inspected: 2026-10-12: generic methods (interface methods may not declare type parameters nor be implemented by generic methods), field-selector struct literal keys, generalized function type inference, GOEXPERIMENT=simd, encoding/json/v2.
+
+Limits: Release summary; the specification remains the normative text.
+
+## Source S13
+
+[Go 1.26 release notes](https://go.dev/doc/go1.26)
+
+Inspected: 2026-10-12: new(expr), self-referential generic type constraints, errors.AsType, reflect iterators, Green Tea collector enabled by default (GOEXPERIMENT=nogreenteagc opt-out).
+
+Limits: Release summary; no execution or benchmark.

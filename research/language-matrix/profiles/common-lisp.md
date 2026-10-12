@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/common-lisp.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: ANSI HyperSpec plus SBCL 2.6.9 documentation; implementation extensions distinguished.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: ANSI Common Lisp (X3.226-1994) through the HyperSpec plus SBCL 2.6.9 documentation (SBCL 2.6.9 released 2026-09-26, rechecked 2026-10-12); implementation extensions distinguished. 2026-10-12 check: version confirmed, no record cell changed; granular collection/closure/CLOS/condition claims added in the details; no execution.
 
 [Source record](../records/common-lisp.json)
 
@@ -278,3 +278,11 @@ Limits: Compiler checking policy remains implementation-specific.
 Inspected: Parameterized derived-type expansion, compile-time availability and termination requirements.
 
 Limits: Derived runtime type specifiers are not dependent proof terms.
+
+## Source S25
+
+[SBCL news](https://sbcl.org/news.html)
+
+Inspected: Latest releases SBCL 2.6.9 (2026-09-26) and 2.6.8 (2026-08-28).
+
+Limits: Release list only; the GitHub mirror NEWS file read the same day still began at 2.6.6, so the project site is treated as authoritative for the current version.

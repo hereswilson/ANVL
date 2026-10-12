@@ -1,8 +1,8 @@
 {
   "id": "pony",
   "name": "Pony",
-  "version_scope": "Rolling official tutorial/runtime docs reviewed 2026-10-03; some tutorial pages have older publication metadata.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling official tutorial/runtime docs; current ponyc release 0.75.0 (2026-10-11) [S18]; some tutorial pages have older publication metadata. 2026-10-12 check: F03 exhaustiveness now reviewed, equality boundary added, F20 unknown -> partial (try/then cleanup, S11).",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -108,6 +108,27 @@
       "url": "https://tutorial.ponylang.io/expressions/object-literals",
       "inspected": "Anonymous types, trait/interface fulfillment, explicit and free-variable captures, object/reference capabilities, lambdas as apply methods and capture-rebinding example.",
       "limits": "Tutorial semantics; no closure allocation/capture cost measurements executed."
+    },
+    {
+      "id": "S16",
+      "title": "Match expressions",
+      "url": "https://tutorial.ponylang.io/pattern-matching/match.html",
+      "inspected": "Type/value patterns, guards, implicit else None and the \\exhaustive\\ annotation.",
+      "limits": "Tutorial semantics; no compiler execution."
+    },
+    {
+      "id": "S17",
+      "title": "Equality in Pony",
+      "url": "https://tutorial.ponylang.io/expressions/equality.html",
+      "inspected": "is identity versus == via eq; default eq is identity.",
+      "limits": "Tutorial semantics; no compiler execution."
+    },
+    {
+      "id": "S18",
+      "title": "ponyc releases",
+      "url": "https://github.com/ponylang/ponyc/releases",
+      "inspected": "0.75.0 (2026-10-11) marked latest when fetched 2026-10-12.",
+      "limits": "Release list only."
     }
   ],
   "features": {
@@ -128,10 +149,11 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Tuples/classes/union types; exhaustiveness unreviewed.",
+      "note": "Tuples/classes/union types with match; a match is exhaustive only when type-only patterns cover the operand type, otherwise a used result gets an implicit else None unless annotated \\exhaustive\\.",
       "sources": [
         "S5",
-        "S8"
+        "S8",
+        "S16"
       ]
     },
     "F04": {
@@ -252,9 +274,11 @@
       ]
     },
     "F20": {
-      "support": "unknown",
-      "note": "Deterministic resource-cleanup protocol unreviewed.",
-      "sources": []
+      "support": "language",
+      "note": "try ... then runs its then-block on every exit (normal, error and return), and with-blocks call dispose() on their resources whether the body succeeds or raises an error: a language acquire/release scope. No general destructor protocol was reviewed. Corrected partial → language in the 2026-10-12 independent check.",
+      "sources": [
+        "S11"
+      ]
     },
     "F21": {
       "support": "language",
@@ -355,7 +379,7 @@
     "implementation": "Actor-local object collection and inter-actor collection cooperate with asynchronous messages. Behaviors are not preempted; backpressure can mute sending actors [S2,S3,S6].",
     "strengths": "A type-level sharing vocabulary addresses data races without forbidding every shared reference; structural interfaces and constrained generics support API abstraction [S1,S7,S9].",
     "tradeoffs": "Capability reasoning increases type/API complexity. Long-running behavior or blocking FFI can monopolize a scheduler thread; backpressure is not a hard byte budget or proof of progress [S2,S3].",
-    "boundary": "Worked case: box gives this reference read-only access, not global immutability; val supplies the stronger shared guarantee. Sending work to an actor whose behavior blocks in C can still stall progress despite well-typed sharing [S1,S2,S4]. A captured numeric count is a separate field: count = count + 1 inside the lambda does not rebind the outer count; mutation through a captured object reference is a different operation [S15].",
+    "boundary": "Worked case: box gives this reference read-only access, not global immutability; val supplies the stronger shared guarantee. Sending work to an actor whose behavior blocks in C can still stall progress despite well-typed sharing [S1,S2,S4]. A captured numeric count is a separate field: count = count + 1 inside the lambda does not rebind the outer count; mutation through a captured object reference is a different operation [S15]. Equality is opt-in: == calls eq, whose default is identity (is), so two distinct objects with equal fields are unequal until the class defines eq; collections offer Map/Set (eq/hash) and MapIs/SetIs (identity) variants. [S17]",
     "alternatives": "Compare owned-message queues, actor capabilities and structured task libraries. Erlang-style supervision and Pony memory safety address different failure dimensions [S14].",
     "anvl_action": "F19/F21/F24/F25/F26 route B5/B6/B7; B4 owns constrained interfaces. Keep recovery, scheduling and authority obligations separate within the existing concurrency portfolio [S14].",
     "experiment": "Proposed B5/B7: transfer/reuse rejection, immutable sharing, busy actor, blocking FFI, overload and shutdown. Check operation histories before measuring scheduler fairness, retained memory and latency [S1,S2,S3,S14].",

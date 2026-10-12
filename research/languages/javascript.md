@@ -56,3 +56,16 @@ there are four distinct observations, not seven. Old-space and timeout bounds
 are recorded with their limits; no process-memory benchmark or ANVL feature
 implementation. Engine histories and browser/server compatibility remain outside
 this screening. A rolling draft is not a release-wide support guarantee.
+
+## 2026-10-12 check
+
+No corrections to the observations above. Proposal status rechecked against the
+[TC39 finished-proposal list](https://github.com/tc39/proposals/blob/main/finished-proposals.md):
+explicit resource management (`using`/`await using`) reached full Stage 4 at the
+2026-05 meeting (conditional Stage 4 came in 2025-05) and Temporal is also listed for ES2027; ES2026 adds upsert,
+iterator sequencing, `Error.isError`, `Array.fromAsync`, Uint8Array base64 and
+`Math.sumPrecise`. The value-equality
+[Record & Tuple proposal](https://github.com/tc39/proposal-record-tuple) is
+withdrawn, pattern matching remains Stage 1 and decorators are listed at
+Stage 2.7. The record's F20 cell now credits Stage-4 scoped disposal alongside
+iterator closure; engine support still has to be pinned. No new runtime trace.

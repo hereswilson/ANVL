@@ -147,3 +147,17 @@ contract, while per-query full-snapshot evidence is costly in whole analysis.
 Retain the bounded worklist; reuse explicit invalidation/binding lessons and
 measure total setup, update, explanation and retention before persistent-query
 adoption. No rustc implementation audit or production incremental cache follows.
+
+## 2026-10-12 check
+
+No corrections to the statements above. Rust 1.99.0 (released 2026-10-01; std
+build b940084d7 2026-09-28) is the current stable release; the 2026-09-29 remark
+that rolling std docs then showed 1.98.1 was correct for that date and is kept.
+The 1.95-1.99 [release announcements](https://blog.rust-lang.org/releases/) add
+if-let match guards and `cfg_select!` (1.95), C-ABI variadic function
+definitions (1.99) and no language changes in 1.97/1.98; the never type,
+`generic_const_exprs` and specialization remain unstable. The current
+[closure chapter](https://doc.rust-lang.org/reference/types/closure.html) still
+separates capture mode from call trait (a `move` closure can implement `Fn`),
+and also documents `AsyncFn`/`AsyncFnMut`/`AsyncFnOnce` for async closures.
+Matrix record/details carry the corresponding claim updates; no execution.

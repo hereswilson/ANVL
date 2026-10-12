@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/futhark.md) · [Detail owner](../details/futhark.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Stable documentation identifying Futhark 0.27.0, with dated design corrections kept separate.
+Reviewed: 2026-10-12 UTC. Scope: Futhark 0.28.1 versioned reference and release archive (2026-10-11), with the 0.27.0 "stable" manual and dated design posts kept separate.
 
-Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.
+Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked version scope and the priority-family claims; corrected F01.recursion (absent -> language, self-recursion in the 0.27.1/0.28.1 references) and F15.generic_constraints (language -> partial, split from its group: type parameters carry only lifting kinds); filled 9 priority-family questions (F03.exhaustiveness, F12 interfaces/structural conformance, F15 inference/global inference, F23 option/result, F24.contracts, F04.partition) from new record sources S9-S14; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -23,7 +23,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F01.short_circuit](../detail-features/f01.md#f01short_circuit) Short circuit boolean evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.direct_functions](../detail-features/f01.md#f01direct_functions) Named direct functions | language | let binds immutable values; shadowing and if expressions preserve functional semantics. | [S1](../profiles/futhark.md#source-s1) |
 | [F01.early_return](../detail-features/f01.md#f01early_return) Early function return | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.recursion](../detail-features/f01.md#f01recursion) Recursion | absent | The source language uses loop expressions instead of unrestricted recursive functions. | [S1](../profiles/futhark.md#source-s1) |
+| [F01.recursion](../detail-features/f01.md#f01recursion) Recursion | language | Corrected 2026-10-12: the 0.27.1 and 0.28.1 references say functions may be recursive. Only self-recursion is allowed (no mutual recursion), recursive functions cannot return functions, and recursive higher-order calls must pass the same function arguments. The 0.27.0 "stable" text still forbids recursion. | [S10](../profiles/futhark.md#source-s10), [S11](../profiles/futhark.md#source-s11) |
 | [F01.assignment_expression](../detail-features/f01.md#f01assignment_expression) Assignment expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.evaluation_order](../detail-features/f01.md#f01evaluation_order) Specified evaluation order | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -56,7 +56,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Records/tuples and sum types support structural matching and updates. | [S1](../profiles/futhark.md#source-s1) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Records/tuples and sum types support structural matching and updates. | [S1](../profiles/futhark.md#source-s1) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Records/tuples and sum types support structural matching and updates. | [S1](../profiles/futhark.md#source-s1) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | match must have a case for every possible value of its scrutinee; a missing case is a type error. | [S10](../profiles/futhark.md#source-s10) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Records/tuples and sum types support structural matching and updates. | [S1](../profiles/futhark.md#source-s1) |
@@ -92,7 +92,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | partial | Prelude partition splits an array by a predicate into two new arrays with filter-like work/span; whether relative order is preserved is not stated. | [S14](../profiles/futhark.md#source-s14) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -204,8 +204,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Module types (signatures) declare required types and values separately from the modules that implement them; parametric modules take module-typed arguments. | [S10](../profiles/futhark.md#source-s10) |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | Ascription verifies that a module implements a module type and exposes only the specified part; the module does not pre-declare which module types it satisfies. | [S10](../profiles/futhark.md#source-s10) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -240,9 +240,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Type/size polymorphism describes supported array shapes and generic code, not arbitrary dependent programs. | [S1](../profiles/futhark.md#source-s1) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Type/size polymorphism describes supported array shapes and generic code, not arbitrary dependent programs. | [S1](../profiles/futhark.md#source-s1) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Type/size polymorphism describes supported array shapes and generic code, not arbitrary dependent programs. | [S1](../profiles/futhark.md#source-s1) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Hindley-Milner-style inference lets most annotations be omitted, but consumed parameters must be annotated and top-level function types must be fully inferred at their definition. | [S10](../profiles/futhark.md#source-s10) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | partial | Inference is Hindley-Milner-style, but local let bindings generalize only when syntactically functions, and recursion may be size-polymorphic but not polymorphic in type parameters. | [S10](../profiles/futhark.md#source-s10), [S11](../profiles/futhark.md#source-s11) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | partial | Corrected 2026-10-12 (was grouped as language): Type parameters carry only lifting restrictions ('t, '~t, '^t); required operations come from parametric modules over module types. User-defined overloaded operators are not allowed. | [S10](../profiles/futhark.md#source-s10) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Type/size polymorphism describes supported array shapes and generic code, not arbitrary dependent programs. | [S1](../profiles/futhark.md#source-s1) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,8 +344,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | C API status/error retrieval does not establish a source typed-failure alternative contract. | [S4](../profiles/futhark.md#source-s4) |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | constructible | Absence can be modeled with anonymous sum types (e.g. #some/#none constructors); no built-in Option type is documented on the reference page. | [S10](../profiles/futhark.md#source-s10) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | constructible | User sum types can carry a failure alternative; the reference documents no built-in Result. C API status/error retrieval is a separate host contract. | [S10](../profiles/futhark.md#source-s10), [S4](../profiles/futhark.md#source-s4) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -357,7 +357,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | assert stops execution with an error when its condition is false, but dead-code elimination may remove it unless its result is used; there are no pre/postcondition declarations. | [S10](../profiles/futhark.md#source-s10) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

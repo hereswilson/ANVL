@@ -1,8 +1,8 @@
 {
   "id": "mercury",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Current Mercury release documentation plus rolling standard list implementation; grade-specific runtime distinctions retained.",
-  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Mercury 22.01.9 (current stable per download index) doc-release reference and library read 2026-10-12, plus rolling master list/array sources; ROTD 2026-10-11 not reviewed; grade-specific runtime distinctions retained.",
+  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution. 2026-10-12 check: rechecked 9 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions; S5 one-mode closure statement reconfirmed), corrected 0, extended F04.bounds_checking with array access rules (D12); filled 20 priority-family questions and F28.derivation from D5-D14; hash_table page fetch failed, so hash maps stay unknown; no execution.",
   "sources": [
     {
       "id": "D2",
@@ -17,6 +17,90 @@
       "url": "https://raw.githubusercontent.com/Mercury-Language/mercury/master/library/list.m",
       "inspected": "Recursive nil/cons declaration, head/tail, indexing, map/fold and mode-specific APIs.",
       "limits": "Selected declaration/API sections, not a complete backend representation audit."
+    },
+    {
+      "id": "D3",
+      "title": "Mercury downloads index",
+      "url": "http://dl.mercurylang.org/index.html",
+      "inspected": "22.01.9 listed as current stable release; latest ROTD mercury-srcdist-rotd-2026-10-11.",
+      "limits": "Download index read 2026-10-12; no release date shown for 22.01.9; nothing installed."
+    },
+    {
+      "id": "D4",
+      "title": "Mercury library reference index",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/index.html",
+      "inspected": "Module list for 22.01.9 (array, array2d, hash_table, list, map, maybe, exception, pqueue, queue, set variants, version_array, thread.*).",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ. A module name alone is not a contract."
+    },
+    {
+      "id": "D5",
+      "title": "Mercury reference: instance declarations",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Instance-declarations.html",
+      "inspected": "Instance type restrictions, at most one applicable instance per class, explicit declaration required, every method must be defined, implementation-section placement.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D6",
+      "title": "Mercury reference: user-defined equality and comparison",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/User_002ddefined-equality-and-comparison.html",
+      "inspected": "where equality/comparison overrides, generated equality from comparison, throwing generated comparison, unchecked equivalence/total-order obligations.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D7",
+      "title": "Mercury library: builtin",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/builtin.html",
+      "inspected": "compare/3 in the standard ordering for any T, unify/2, comparison_result, unsafe_promise_unique warning.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ. The page does not define the standard ordering's constructor/argument rules."
+    },
+    {
+      "id": "D8",
+      "title": "Mercury library: exception",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/exception.html",
+      "inspected": "throw (erroneous), try/try_io (cc_multi) with exception_result, finally/6 rethrow rule, software_error, no exceptions across the C interface.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D9",
+      "title": "Mercury library: maybe",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/maybe.html",
+      "inspected": "maybe(T), maybe_error(T, E), maybe_errors(T, E) and helpers.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D10",
+      "title": "Mercury reference: determinism checking and inference",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Determinism-checking-and-inference.html",
+      "inspected": "Switch definition, non-covering switches can fail, declared-versus-inferred determinism error rule.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D11",
+      "title": "Mercury library: list",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/list.html",
+      "inspected": "sort/2 and stable sort/3, sort_and_remove_dups, remove_dups, remove_adjacent_dups, merge, find_first_match, find_index_of_match, member, index0/det_index0, filter/4, take/drop, duplicate/3.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D12",
+      "title": "Mercury library: array",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/array.html",
+      "inspected": "Non-unique arrays caveat, checked/semidet/unsafe lookup and set, init/3, resize, fetch_items, unstable sort, binary_search and approx_binary_search.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D13",
+      "title": "Mercury library: map",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/map.html",
+      "inspected": "2-3-4 tree implementation, sorted_keys and in-order folds, search fails versus lookup throws, lower/upper bound searches.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ."
+    },
+    {
+      "id": "D14",
+      "title": "Mercury library: pqueue",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/pqueue.html",
+      "inspected": "Priority queue insert/remove of the lowest key; insertion/removal not guaranteed stable.",
+      "limits": "doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ. No complexity statement."
     }
   ],
   "claims": [
@@ -105,9 +189,10 @@
         "F04.bounds_checking"
       ],
       "support": "standard_library",
-      "note": "List indexing distinguishes semidet failure and det-error APIs; this is not unchecked array indexing.",
+      "note": "List indexing distinguishes semidet failure and det-error APIs; this is not unchecked array indexing. 2026-10-12 addition: array lookup/set throw index_out_of_bounds, semidet_lookup fails, and unsafe_lookup/unsafe_set perform no check (out-of-range use is an error).",
       "sources": [
-        "D1"
+        "D1",
+        "D12"
       ]
     },
     {
@@ -260,6 +345,220 @@
       "note": "Declarative debugging asks an intended-interpretation oracle; it does not infer requirements from the implementation.",
       "sources": [
         "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "\"A switch can fail if the various arms of the switch do not cover all the function symbols\"; if the declared determinism (e.g. det) is greater than or not comparable to the inferred one, it is an error. Coverage is enforced through determinism declarations rather than a separate match check.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "array.fetch_items copies an inclusive index range into a new list (throwing on out-of-range bounds); no non-copying slice view was found in the array module.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "array.init(Size, Init) creates bounds 0..Size-1 with every element initialised to the one value Init (throws if Size < 0); list.duplicate(Count, Elem) builds Count copies. No per-element reevaluation is involved.",
+      "sources": [
+        "D12",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "map is implemented by balanced 2-3-4 trees; sorted_keys returns keys in sorted order and foldl is an in-order (ascending key) traversal, while plain keys/member state no order.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "pqueue removes the item with the lowest key and fails when empty; insertion/removal is not guaranteed stable and no complexity is documented.",
+      "sources": [
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "list.sort/2 (standard ordering) and sort/3 (comparison predicate) are pure and return a new sorted list; the input list is unchanged.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "list.sort/3 states that equivalent elements keep their input order (\"the sort is stable\"); the sort/2 comment does not mention stability.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "standard_library",
+      "note": "array.sort is documented as \"not stable\"; the algorithm, time and memory contract are not stated.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "list.sort/3, merge/4 and sort_and_remove_dups/3 take a comparison_pred; the docs speak of \"the ordering\" defined by it but state no total-order obligation or behaviour for inconsistent comparisons.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "find_first_match returns the first element satisfying a semidet closure and fails if none; find_index_of_match returns the first matching index; member/2 is semidet in (in, in) and nondet in (out, in).",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "standard_library",
+      "note": "array.binary_search requires ascending order (builtin ordering or a supplied comparison), allows duplicates with an unspecified matching index, and fails when the element is absent.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "map lower_bound_search/upper_bound_search return the nearest lower/higher key when the key is absent (semidet; *_lookup variants throw); array.approx_binary_search returns the largest smaller element's index when the value is absent.",
+      "sources": [
+        "D13",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "list.filter/4 puts each element in TrueList iff the semidet predicate succeeds and in FalseList otherwise, returning new lists; no in-place variant.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "remove_dups deletes second and later occurrences anywhere (first occurrence survives); remove_adjacent_dups collapses runs; sort_and_remove_dups keeps the first of equivalent elements.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "absent",
+      "note": "\"A type is an instance only if it has an explicit instance declaration, even when the class has no methods.\"",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "absent",
+      "note": "Each instance must define every method of its typeclass; the reference provides no default method implementations.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "For each typeclass at most one instance declaration may apply to any type; instance types must be type constructors applied to distinct type variables (list(T), not list(int) or T), and supertype instances do not extend to subtypes.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "maybe(T) ---> no ; yes(T) represents absence explicitly; semidet predicates offer the alternative of logical failure.",
+      "sources": [
+        "D9",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "maybe_error(T, E) ---> ok(T) ; error(E) and maybe_errors(T, E) (with a list of further errors) carry typed failures as values.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "standard_library",
+      "note": "throw/1 (determinism erroneous) unwinds to exception.try/try_io, which return succeeded/failed/exception(univ) and are cc_multi; finally/6 rethrows after cleanup. Exceptions cannot cross the C interface.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "builtin compare/3 and unify/2 work at every type using the standard ordering without declarations; discriminated-union or foreign types can override with where equality/comparison. Given only a comparison the compiler generates equality; given only equality, the generated comparison throws software_error. Equivalence/total-order obligations are not checked.",
+      "sources": [
+        "D7",
+        "D6"
       ]
     }
   ]

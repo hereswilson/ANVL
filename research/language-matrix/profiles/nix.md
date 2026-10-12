@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/nix.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Nix 2.34.9 reference; flake commands remain explicitly experimental in these documents.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Nix 2.34.9 reference for the original cells; the current CppNix line is 2.35 (2.35.0 released 2026-06-22, manual 2.35.2), whose builtins and flake pages were rechecked; nix flake is still marked experimental [S9,S10,S11]. Lix, an independent variant claiming compatibility with Nix expressions, is not covered [S12]. 2026-10-12 check: no corrections; sorting, partition, ordered attribute names and abort/throw evidence added; no execution.
 
 [Source record](../records/nix.json)
 
@@ -55,7 +55,7 @@ Scoped documentary review now covers evaluation, memory controls and cache trust
 | [F01](../features/f01.md) | language | Let/functions/arithmetic/conditionals, with immutable bindings. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | partial | Recursive functions and mapping replace statement loops. | [S2](#source-s2) |
 | [F03](../features/f03.md) | partial | Attribute sets and destructuring; no statically exhaustive variants. | [S2](#source-s2) |
-| [F04](../features/f04.md) | language | Lists and attribute sets provide immutable aggregate data. | [S1](#source-s1), [S2](#source-s2) |
+| [F04](../features/f04.md) | language | Lists and attribute sets provide immutable aggregate data; attrNames is alphabetically sorted, and builtins.sort is stable under a strict-weak-order comparator. | [S1](#source-s1), [S2](#source-s2), [S10](#source-s10) |
 | [F05](../features/f05.md) | partial | Interpolation plus built-in match/split/replaceStrings; string context carries dependencies, not arbitrary binary/Unicode processing. | [S1](#source-s1), [S8](#source-s8) |
 | [F06](../features/f06.md) | partial | 64-bit signed integers and floats, not full numeric domains. | [S2](#source-s2) |
 | [F07](../features/f07.md) | language | First-class curried functions and closures. | [S1](#source-s1), [S2](#source-s2) |
@@ -74,7 +74,7 @@ Scoped documentary review now covers evaluation, memory controls and cache trust
 | [F20](../features/f20.md) | not_applicable | Configuration expressions do not own ordinary application resource handles; builders are separate programs. | [S1](#source-s1), [S3](#source-s3) |
 | [F21](../features/f21.md) | partial | Configured evaluators can use Boehm GC; initial heap tuning trades memory for collection work. Store garbage collection is a separate subsystem. | [S7](#source-s7), [S4](#source-s4) |
 | [F22](../features/f22.md) | not_applicable | Raw-pointer/freestanding code belongs to described builders, not this configuration language. | [S1](#source-s1), [S3](#source-s3) |
-| [F23](../features/f23.md) | partial | Null/defaults and shallow tryEval results; deepSeq forces nested evaluation. This is not typed application failure or catch-all recovery. | [S1](#source-s1), [S2](#source-s2), [S8](#source-s8) |
+| [F23](../features/f23.md) | partial | Null/defaults and shallow tryEval results; tryEval catches only throw/assert errors, never abort, and deepSeq forces nested evaluation. This is not typed application failure or catch-all recovery. | [S1](#source-s1), [S2](#source-s2), [S8](#source-s8), [S10](#source-s10) |
 | [F24](../features/f24.md) | partial | Pure values and controlled build sandbox configuration; sandbox exceptions/defaults matter. | [S1](#source-s1), [S4](#source-s4) |
 | [F25](../features/f25.md) | not_applicable | These application runtime contracts belong to builders/services, not Nix expression evaluation. | [S1](#source-s1), [S3](#source-s3) |
 | [F26](../features/f26.md) | not_applicable | These application runtime contracts belong to builders/services, not Nix expression evaluation. | [S1](#source-s1), [S3](#source-s3) |
@@ -82,7 +82,7 @@ Scoped documentary review now covers evaluation, memory controls and cache trust
 | [F28](../features/f28.md) | partial | Expressions generate build descriptions/text; not hygienic target-language AST macros. | [S1](#source-s1), [S3](#source-s3) |
 | [F29](../features/f29.md) | partial | typeOf, isAttrs and attrNames inspect values; dynamic callable sets remain unchecked by a static shape system. | [S2](#source-s2), [S8](#source-s8) |
 | [F30](../features/f30.md) | partial | Store/file/build operations; general host APIs run in builder tools. | [S1](#source-s1), [S3](#source-s3) |
-| [F31](../features/f31.md) | tooling | Flakes lock input graphs; non-content-addressed cache objects normally require trusted signatures. Trust overrides and content-address exceptions are distinct. | [S5](#source-s5), [S4](#source-s4) |
+| [F31](../features/f31.md) | tooling | Flakes (still marked experimental in 2.35.2) lock input graphs with narHash; non-content-addressed cache objects normally require trusted signatures. Trust overrides and content-address exceptions are distinct. | [S5](#source-s5), [S4](#source-s4), [S11](#source-s11) |
 | [F32](../features/f32.md) | partial | REPL/checks, assertion traces and allocation/call profiling; third-party editor/formatter behavior is not qualified. | [S2](#source-s2), [S5](#source-s5), [S7](#source-s7) |
 | [F33](../features/f33.md) | tooling | Derivations select target system and builder/output closure; portability depends on those dependencies. | [S3](#source-s3) |
 | [F34](../features/f34.md) | partial | Inspectable immutable inputs support reproducible tool environments; not autonomous repair correctness. | [S3](#source-s3), [S5](#source-s5) |
@@ -150,3 +150,35 @@ Limits: Documents configured builds; it does not establish this machine's build 
 Inspected: Text/regex operations, type/attribute inspection, fold/map, tryEval/deepSeq and import/input operations.
 
 Limits: Selected built-ins, not every Nixpkgs library or third-party editor.
+
+## Source S9
+
+[Nix 2.35 release notes](https://nix.dev/manual/nix/latest/release-notes/rl-2.35.html)
+
+Inspected: Fetched 2026-10-12: 2.35.0 released 2026-06-22 (manual 2.35.2); getFlake path values, lazier fetchers, primop complexity docs, content-addressed build-trace and socket changes.
+
+Limits: Release notes do not state the stability tier of flakes; no execution.
+
+## Source S10
+
+[Built-in functions, Nix 2.35.2 manual](https://nix.dev/manual/nix/latest/language/builtins.html)
+
+Inspected: abort versus throw, tryEval scope (throw/assert only, shallow), sort (stable, strict weak ordering, unspecified reordering on violation), partition, attrNames ordering, elem, genList, groupBy, listToAttrs duplicates, any/all short-circuit, deepSeq, addErrorContext.
+
+Limits: CppNix rolling "latest" manual (2.35.2); no evaluator run.
+
+## Source S11
+
+[nix flake command, Nix 2.35.2 manual](https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-flake.html)
+
+Inspected: Experimental-program warning for nix flake; flake.lock dependency graph with narHash per locked input.
+
+Limits: Command reference; no lock replay executed.
+
+## Source S12
+
+[Lix home page](https://lix.systems/)
+
+Inspected: Lix described as an independent variant of the Nix package manager, "fully compatible with existing Nix expressions".
+
+Limits: Self-description; Lix behavior is not covered by this record.

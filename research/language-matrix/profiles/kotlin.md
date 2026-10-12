@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/kotlin.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Kotlin guides; Native GC and kotlinx.coroutines are separate implementation/library contracts. JVM/JS/Native parity was not assumed.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Kotlin guides; Native GC and kotlinx.coroutines are separate implementation/library contracts. JVM/JS/Native parity was not assumed. 2026-10-12 check: current stable release is Kotlin 2.4.21 (2026-10-08; 2.4.0 language release 2026-06-03) [S17]. Feature-status page: context parameters stable since 2.4.0 (explicit context arguments and callable references remain Experimental), when guards/non-local break-continue/multi-dollar interpolation stable since 2.2, data-flow exhaustiveness stable since 2.3, explicit backing fields stable since 2.4, name-based destructuring and collection literals Experimental, rich errors only in KEEP discussion [S18,S19]. kotlin.contracts remain experimental. No cell changed; no compiler executed.
 
 [Source record](../records/kotlin.json)
 
@@ -214,3 +214,27 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Overflow/narrowing, IEEE floating behavior versus generic equality and JVM boxing.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S17
+
+[Kotlin releases](https://kotlinlang.org/docs/releases.html)
+
+Inspected: Release table: 2.4.21 (2026-10-08), 2.4.20, 2.4.10, 2.4.0 (2026-06-03), 2.3.x and 2.2.x dates and release types.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution.
+
+## Source S18
+
+[Kotlin language features and proposals](https://kotlinlang.org/docs/kotlin-language-features-and-proposals.html)
+
+Inspected: Status table: context parameters Stable since 2.4.0; context receivers Revoked; rich errors KEEP discussion; guards, non-local break/continue, multi-dollar interpolation Stable since 2.2.0; explicit backing fields Stable 2.4.0; nested type aliases and data-flow exhaustiveness Stable 2.3.0; name-based destructuring (2.3.20), collection literals (2.4.0) and unused-return checker (2.3.0) in preview.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Status labels are rolling.
+
+## Source S19
+
+[What is new in Kotlin 2.4.0](https://kotlinlang.org/docs/whatsnew24.html)
+
+Inspected: Language feature stability table (context parameters stable except context arguments and callable references; explicit context arguments, collection literals, improved constants and returnsResultOf contract Experimental); stdlib Uuid stable; Wasm incremental compilation stable.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution.

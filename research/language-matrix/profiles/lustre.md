@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/lustre.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Lustre V4 tutorial (2002/revised 2007), V6 reference v6.112.1 (2025 cover), and Vélus selected verified subset; not interchangeable implementations.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Lustre V4 tutorial (2002/revised 2007), V6 reference v6.112.1 (2025 cover), and Vélus selected verified subset; not interchangeable implementations. 2026-10-12 check: V6 manual cover still v6.112.1 (01-10-25); dialect scopes unchanged (Scade not reviewed); no record corrections.
 
 [Source record](../records/lustre.json)
 

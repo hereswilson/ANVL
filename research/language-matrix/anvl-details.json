@@ -10,7 +10,7 @@
       "id": "A2",
       "path": "crates/anvl-elaborate/src/lib.rs",
       "kind": "implementation",
-      "inspected": "Source lowering, supported scalar/record/array/while forms and explicit unsupported branches including guarded_match, affine_match and tuple."
+      "inspected": "Source lowering, supported scalar/record/array/while forms and explicit unsupported branches including guarded_match, affine_match and tuple. 2026-10-12 recheck at a7f55af (feat/enums, unmerged): the tuple rejection is gone; lowering now also covers loop/break/continue/return, signed and u16 scalars, bitwise operators, record field assignment, Copy tuples, Copy enum/Option/Result constructors, tuple/variant/bool/integer/char patterns, ? propagation and text::byte_len/scalar_count/scalar_at. guarded_match, affine_match, generic_or_contract, generic_record, public_enum_interface, let-pattern destructuring (pattern), else-if chains (if_shape) and float literals remain rejected. The signature check admits Copy parameters/results other than generic records, read text parameters and text/unit results, and only the panic effect (io only for the trusted log stream), so alloc functions (box, text::concat) and take parameters are rejected; record patterns have no lowering fact (match_pattern)."
     },
     {
       "id": "A3",
@@ -34,7 +34,7 @@
       "id": "A6",
       "path": "crates/anvl-elaborate/tests/source_unsigned.rs",
       "kind": "test",
-      "inspected": "u32/u64 counter widths, checked overflow, literal/type rejection and inout calls; this suite does not establish u16 source support."
+      "inspected": "u32/u64 counter widths, checked overflow, literal/type rejection and inout calls; this suite does not establish u16 source support. 2026-10-12 recheck at a7f55af: after c8c84bdc the suite also covers u16 (maximum, overflow and loop counter); the u16 caveat above is superseded."
     },
     {
       "id": "A7",
@@ -46,7 +46,7 @@
       "id": "A8",
       "path": "crates/anvl-elaborate/tests/source_elaboration.rs",
       "kind": "test",
-      "inspected": "Direct calls, branch-local scope and scalar source outcomes; explicit unsupported source-return controls. Its helper is W64; wider logical-width witnesses are separate suites."
+      "inspected": "Direct calls, branch-local scope and scalar source outcomes; explicit unsupported source-return controls. Its helper is W64; wider logical-width witnesses are separate suites. 2026-10-12 recheck at a7f55af: the excluded-forms test no longer lists source return; it now rejects let-tuple destructuring, affine tuple results, contracts, take parameters and generic functions."
     },
     {
       "id": "A9",
@@ -208,7 +208,7 @@
       "id": "A35",
       "path": "crates/anvl-elaborate/tests/log_stream_execution.rs",
       "kind": "test",
-      "inspected": "Authenticated Copy stream-enum source match, payload binding, nesting and arm-local mutation with literal outcomes on reference/SSA W32/W64; escaping bindings, guards and literal-pattern negatives."
+      "inspected": "Authenticated Copy stream-enum source match, payload binding, nesting and arm-local mutation with literal outcomes on reference/SSA W32/W64; escaping bindings, guards and literal-pattern negatives. 2026-10-12 recheck at a7f55af: the literal-pattern case is now a positive bool-literal execution (true=>1, _=>2) after fe1c79a6; the escaping-binder N2001, guarded_match and unqualified T3021 negatives remain."
     },
     {
       "id": "A36",
@@ -532,7 +532,7 @@
       "id": "A89",
       "path": "crates/anvl-host/Cargo.toml",
       "kind": "implementation",
-      "inspected": "Named engine dependencies include Wasmtime 48.0.1 with runtime/cranelift and wasmi 2.0.0 with explicit validation features; manifest review is not fresh engine or target qualification."
+      "inspected": "Named engine dependencies include Wasmtime 48.0.1 with runtime/cranelift and wasmi 2.0.0 with explicit validation features; manifest review is not fresh engine or target qualification. 2026-10-12 recheck at a7f55af: the manifest now pins wasmtime =48.0.5 (UPGRADE-002, a01af772); the 48.0.1 statement above is superseded. No engine requalification here."
     },
     {
       "id": "A90",
@@ -556,7 +556,7 @@
       "id": "A93",
       "path": "crates/anvl-elaborate/src/bin/anvl.rs",
       "kind": "implementation",
-      "inspected": "Current CLI accepts check/run with explicit admission budget and scalar arguments; this command surface is not an interactive REPL, debugger or source test framework."
+      "inspected": "Current CLI accepts check/run with explicit admission budget and scalar arguments; this command surface is not an interactive REPL, debugger or source test framework. 2026-10-12 recheck at a7f55af: check/run need no flags (admission default 100000000,10000000,256; --admission-budget and per-dimension machine-limit overrides), source errors print file:line:column, code and message (CLI0001 for unsupported execution), and results use the owner-approved provisional aggregate display. Entry arguments remain decimal u8 and true/false only."
     },
     {
       "id": "A94",
@@ -581,6 +581,126 @@
       "path": "crates/anvl-semantic/src/lib.rs",
       "kind": "implementation",
       "inspected": "hash_node and definition/component transcript construction bind checked semantic facts and exact symbol identity while retaining provenance separately; reviewed with identity-negative tests, not rerun."
+    },
+    {
+      "id": "A98",
+      "path": "crates/anvl-elaborate/tests/source_tuples.rs",
+      "kind": "test",
+      "inspected": "Copy tuples on reference/SSA W32/W64: unit, singleton and nested shapes, tuple results, tuple match patterns, elements evaluated once left to right, arity/element-type T3001 rejections; Unicode char literals (escapes, non-BMP, U+10FFFF) in returns, equality and tuple/char patterns, with exact-type rejection. Affine tuples and let destructuring are not covered."
+    },
+    {
+      "id": "A99",
+      "path": "crates/anvl-elaborate/tests/source_variants.rs",
+      "kind": "test",
+      "inspected": "Copy enum construction and exhaustive explicit-constructor matching on reference/SSA W32/W64: unit (Option::None constructed; a user unit variant only as a match arm), empty, single, multiple and nested tuple payloads, copied values, a user generic enum at E<bool>, Option/Result nested payloads and None/Err cases, constructor arguments once in order; pub enum rejected as public_enum_interface. Affine enums are not covered."
+    },
+    {
+      "id": "A100",
+      "path": "crates/anvl-elaborate/tests/source_propagation.rs",
+      "kind": "test",
+      "inspected": "Option/Result ? on reference/SSA W32/W64: Some/Ok continue, None/Err return before a later inout mutation, chained ?? on nested Option, call results and different success types with the same error type; wrong family, wrong error type and use in a non-Option/Result function reject with T3001."
+    },
+    {
+      "id": "A101",
+      "path": "crates/anvl-elaborate/tests/source_text_queries.rs",
+      "kind": "test",
+      "inspected": "Prelude text::byte_len/scalar_count/scalar_at on reference/SSA W32/W64: UTF-8 bytes 7 versus scalars 3 for a non-BMP string, exact Some/None at each scalar index, empty text and a u32::MAX index, text-before-index evaluation once, repeated reads without consuming text, and T3001/T3003 argument-type rejections."
+    },
+    {
+      "id": "A102",
+      "path": "crates/anvl-elaborate/tests/source_control.rs",
+      "kind": "test",
+      "inspected": "Source loop/break/continue/return on reference/SSA W32/W64 with literal results: break and continue inside match arms, nested loop/while combinations, loop break values, return from unit and value functions, return out of nested loops, completed inout updates kept, later panics skipped, overflow panics, and rejected incompatible break types, while break values and missing loop targets."
+    },
+    {
+      "id": "A103",
+      "path": "crates/anvl-elaborate/tests/source_signed.rs",
+      "kind": "test",
+      "inspected": "Signed i8/i16/i32/i64/i128 source parameters and results on reference/SSA W32/W64: MAX literals and MIN computed as 0-MAX-1, unary negation, checked +/- overflow, truncating division and remainder signs, MIN/-1 and MIN%-1 overflow panics, and divide-by-zero panics."
+    },
+    {
+      "id": "A104",
+      "path": "crates/anvl-elaborate/tests/source_fields.rs",
+      "kind": "test",
+      "inspected": "Copy record field assignment on reference/SSA W32/W64: siblings and earlier copies unchanged, nested fields, writes through inout, RHS evaluated before the write, completed inout writes kept when a later field RHS panics; rejected let targets, wrong types and unknown fields; &, |, ^ and ~ with precedence on u32, plus & on i8 and ~ on i128."
+    },
+    {
+      "id": "A105",
+      "path": "crates/anvl-type/src/pattern.rs",
+      "kind": "implementation",
+      "inspected": "check_match and the usefulness algorithm over bool, tuple, record, enum and generic-payload constructors: missing-case witnesses (T3020), unreachable arms (T3021), guards excluded from coverage, open integer domains needing a catch-all, and finite pattern limits. variant_constructor rejects path construction of record-payload variants with T3001."
+    },
+    {
+      "id": "A106",
+      "path": "crates/anvl-type/tests/pattern_usefulness.rs",
+      "kind": "test",
+      "inspected": "Checker-layer exhaustiveness: missing nested witness T3020, unreachable arm T3021, guard-only coverage rejected, exact record/tuple/variant/generic payload shapes, prelude Option/Result arms, empty enums and never, pattern-limit T3007, and never-first match arms (return/break/continue) that do not constrain later arm types while an explicit never result still requires diverging arms."
+    },
+    {
+      "id": "A107",
+      "path": "crates/anvl-ssa/src/lib.rs",
+      "kind": "implementation",
+      "inspected": "SSA lowering of Match emits a PatternTest for a refutable final arm (jumping directly only for an unguarded irrefutable final arm) and lowers Propagate for Option/Result families; graph-level IR mechanism, not a source-language rule."
+    },
+    {
+      "id": "A108",
+      "path": "crates/anvl-ssa/tests/ssa_execution.rs",
+      "kind": "test",
+      "inspected": "a_refutable_final_arm_is_tested_and_missing_matches_fail_closed: a graph-built one-arm literal match returns 7 when matched and reports TypeMismatch on both engines when unmatched. Graph fixture, not source exhaustiveness."
+    },
+    {
+      "id": "A109",
+      "path": "crates/anvl-type/tests/type_checking.rs",
+      "kind": "test",
+      "inspected": "generic_calls_infer_from_later_arguments_before_contextual_constructors: unwrap_or(Option::None, x) accepts a later literal, call result, arithmetic, unsuffixed literal or Some argument, rejects conflicting evidence with T3001 and absent evidence with T3004; variant_constructors_keep_payload_arity_types_and_inference_errors checks constructor arity/type and T3004 cases. Checker layer only; generic function execution is separate."
+    },
+    {
+      "id": "A110",
+      "path": "crates/anvl-elaborate/tests/reference_call_snapshots.rs",
+      "kind": "test",
+      "inspected": "shared_recursive_parameter_restores_its_caller_version: a source function calls itself once with a different array and the caller's own values are restored (literal 18) on reference and SSA at W32/W64."
+    },
+    {
+      "id": "A111",
+      "path": "crates/anvl-elaborate/tests/reference_inout_return.rs",
+      "kind": "test",
+      "inspected": "recursive_permuted_copyback_preserves_both_callers_on_all_exits: a source function calls itself with swapped inout arrays; literal copyback for normal, child-panic, outer-panic and transition-limit exits on W32/W64."
+    },
+    {
+      "id": "A112",
+      "path": "crates/anvl-elaborate/tests/array_access.rs",
+      "kind": "test",
+      "inspected": "ElementChargeV2 flat copy-on-write arrays: hand-derived element counters, an independent always-copy model over seeded sequences, copies/parameters/inout/nested places keeping value semantics, zero storage copies for a million-element write loop, and stopped or recursive inout calls. Accounting evidence, not new array features."
+    },
+    {
+      "id": "A113",
+      "path": "crates/anvl-elaborate/tests/cli.rs",
+      "kind": "test",
+      "inspected": "CLI readable errors with file:line:column for type (T3001), parse (P1101) and unsupported execution (CLI0001 for a 1.0_f32 literal and for a guarded match), flagless defaults, configurable machine limits and limit-stop messages."
+    },
+    {
+      "id": "A114",
+      "path": "examples/basics/expected.json",
+      "kind": "test",
+      "inspected": "53 basics probes with independent expected values, panics or rejections, provisional flags and observations dated 2026-10-10 and at 7056dd8 (22 of 45 settled cases passing). Later passes (33 of 45 at a7f55af per its commit message) are not recorded in this file and were not rerun here."
+    },
+    {
+      "id": "A115",
+      "path": "examples/basics/programs/expected.json",
+      "kind": "test",
+      "inspected": "Eleven programs with independent Python-derived answers and needs lists; observations to 7056dd8 (3 of 11). Commit messages report 9 of 11 at a7f55af, including 07_word_count (905), 08_bank_state_machine (5430002) and 09_calculator (1711); 10 needs affine recursive enums and Box, 11 needs generic execution. Not rerun here."
+    },
+    {
+      "id": "A116",
+      "path": "crates/anvl-runtime/src/lib.rs",
+      "kind": "implementation",
+      "inspected": "TextQuery evaluation: ByteLen and ScalarCount return usize counts and ScalarAt returns Option<char> Some/None by scalar index over UTF-8 text. Both engines share evaluate_text_query; ScalarAt walks scalars from the start (chars().nth), so its cost grows with the index. Runtime IR mechanism; the prelude specifies no cost."
+    },
+    {
+      "id": "A117",
+      "path": "conformance/cases/type/pattern-witness-64.json",
+      "kind": "test",
+      "inspected": "Source-text conformance case: a match on Maybe<bool> missing Maybe::Some(false) is build-rejected with T3020 and that exact witness at W64. Checker-stage evidence; no execution."
     }
   ],
   "claims": [
@@ -1497,12 +1617,15 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Bounded scalar if/else and direct forward-call programs execute in inspected witnesses; nested else-if lowering and wider function signatures remain separate boundaries.",
+      "note": "Bounded scalar if/else and direct forward-call programs execute in inspected witnesses. At a7f55af (feat/enums, unmerged) the signature check admits Copy parameter/result types other than generic records, read text parameters and text results, so signed, char, tuple and Copy enum parameters/results run; functions with the alloc effect or take parameters are still rejected (signature), and else-if chains are rejected as if_shape.",
       "sources": [
         "A2",
-        "A8"
+        "A8",
+        "A103",
+        "A98",
+        "A99"
       ],
-      "remaining": "Qualify each broader source shape, callable form and backend before expanding the claim."
+      "remaining": "Qualify else-if chains, each broader source shape, callable form and backend before expanding the claim; merge/requalify feat/enums on main."
     },
     {
       "ids": [
@@ -1510,12 +1633,16 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Call preparation, array index/RHS and record field ordering have specific side-effect/failure witnesses; no claim that every expression combination is covered.",
+      "note": "Call preparation, array index/RHS and record field ordering have specific side-effect/failure witnesses. At a7f55af (feat/enums, unmerged) tuple elements, variant constructor arguments, text-before-index query arguments and field-assignment RHS also have once-in-order witnesses. No claim that every expression combination is covered.",
       "sources": [
         "A2",
         "A4",
         "A5",
-        "A9"
+        "A9",
+        "A98",
+        "A99",
+        "A101",
+        "A104"
       ],
       "remaining": "Carry the accepted order through new operations and test early failure independently."
     },
@@ -1550,16 +1677,16 @@
       "ids": [
         "F01.early_return"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Return is accepted in the grammar, but this source lowering explicitly rejects return statements. Raw-IR Return seed tests are a separate layer, not executable source-return evidence.",
+      "note": "Return is in the grammar; the cc2e1dfe lowering rejected it. At a7f55af (feat/enums, unmerged) unit and value returns execute on reference/SSA W32/W64: return skips later work including a following panic, keeps completed inout updates, exits nested loops, and wrong return types are rejected. Raw-IR Return seeds remain a separate layer.",
       "sources": [
         "A1",
         "A2",
-        "A7",
-        "A8"
+        "A102",
+        "A7"
       ],
-      "remaining": "Implement and qualify source return, effects, ownership and target behavior before marking this subfeature bounded."
+      "remaining": "Merge/requalify on main; qualify return across affine locals/drops, contract-bearing functions (still rejected) and backends beyond reference/SSA."
     },
     {
       "ids": [
@@ -1581,12 +1708,13 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Source while checks its condition before each iteration; zero, one, repeated and nested cases preserve mutation and reject invalid conditions on reference/SSA W32/W64 witnesses.",
+      "note": "Source while checks its condition before each iteration; zero, one, repeated and nested cases preserve mutation and reject invalid conditions on reference/SSA W32/W64 witnesses. At a7f55af (feat/enums, unmerged) nested while/loop combinations with inner break/continue also have literal witnesses.",
       "sources": [
         "A2",
-        "A3"
+        "A3",
+        "A102"
       ],
-      "remaining": "Qualify interactions with newly added early exits, ownership and backend paths."
+      "remaining": "Qualify interactions with ownership, affine locals and backend paths beyond reference/SSA."
     },
     {
       "ids": [
@@ -1595,17 +1723,18 @@
         "F02.continue",
         "F02.loop_value"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "loop, value-bearing break and continue are specified with checker flow evidence, but this source lowering does not admit them. Raw-IR terminal-flow tests and executable while do not establish source loop exits.",
+      "note": "loop, break, continue and value-bearing break are specified; the cc2e1dfe lowering rejected them. At a7f55af (feat/enums, unmerged) they execute on reference/SSA W32/W64 with literal results, including break/continue inside match arms, nested loops, loop break values and overflow inside a loop; break values in while, mismatched break types and missing loop targets are rejected. Never-first match arms type-check after fe1c79a6.",
       "sources": [
         "A1",
         "A2",
-        "A7",
-        "A13",
+        "A102",
+        "A106",
+        "A114",
         "A33"
       ],
-      "remaining": "Attach independent source-to-execution tests, including exit values and nested failure/ownership paths."
+      "remaining": "Merge/requalify on main; qualify loop exits with affine locals/drops and other backends. Labels remain deferred."
     },
     {
       "ids": [
@@ -1650,21 +1779,38 @@
     {
       "ids": [
         "F03.variants",
-        "F03.enums",
-        "F03.exhaustiveness"
+        "F03.enums"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "General variant construction and exhaustive matching retain checker/packed-IR admission evidence. The separate authenticated Copy stream-enum execution slice does not establish arbitrary source variants; its SSA path still requires a final irrefutable arm rather than an exhaustive final explicit constructor.",
+      "note": "At a7f55af (feat/enums, unmerged) Copy enums execute from source on reference/SSA W32/W64: unit, empty, single, multiple and nested tuple payloads, copied values, a user generic enum at a concrete type and the prelude Option/Result, with constructor arguments evaluated once in order. Affine enum values (affine_match) and public enums (public_enum_interface) are not executed, and source construction of record-payload variants is rejected by the checker (T3001); packed-IR and stream-enum evidence remain separate.",
       "sources": [
         "A1",
         "A2",
+        "A99",
+        "A107",
         "A10",
-        "A11",
-        "A35",
-        "A36"
+        "A105"
       ],
-      "remaining": "Close exact source-construction, matching and ownership combinations with independent complete/missing-case witnesses."
+      "remaining": "Merge/requalify on main; qualify affine and recursive (Box) enums, record-payload variants and public enum interfaces through actual source execution."
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "current": "bounded",
+      "intent": "retain",
+      "note": "The checker computes usefulness over bool, tuple, record, enum and generic-payload constructors: a missing case is T3020 with a witness, an unreachable arm T3021, guards never add coverage and open integer domains need a catch-all. At a7f55af (feat/enums, unmerged) an exhaustive match whose final arm is an explicit constructor executes from source; SSA tests a refutable final arm and fails closed when unmatched, superseding the earlier final-catch-all limit. A source-text conformance case is build-rejected with T3020 and witness Maybe::Some(false).",
+      "sources": [
+        "A105",
+        "A106",
+        "A2",
+        "A99",
+        "A107",
+        "A108",
+        "A117"
+      ],
+      "remaining": "Qualify exhaustiveness for record, guarded and affine matches once those lower; keep missing-case and unreachable-arm rejections alongside the new execution witnesses."
     },
     {
       "ids": [
@@ -1673,13 +1819,17 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Non-consuming Copy matches over authenticated fixed log-stream enums have literal reference/SSA W32/W64 witnesses for payload bindings, nested matches, wildcard/catchall and arm-local mutation. This is not general tuple/record/literal/generic/affine/guarded matching or let destructuring.",
+      "note": "Match executes on Copy scrutinees on reference/SSA W32/W64: authenticated stream enums, and at a7f55af (feat/enums, unmerged) Copy tuples, enums, Option/Result, nested payload bindings, wildcards and bool/integer/char literal patterns, including never-first arms. Let-pattern destructuring (pattern), record patterns, guards (guarded_match) and affine scrutinees (affine_match) remain rejected.",
       "sources": [
         "A2",
         "A35",
-        "A36"
+        "A36",
+        "A98",
+        "A99",
+        "A102",
+        "A107"
       ],
-      "remaining": "Keep the restricted nominal set and final-catchall requirement explicit; qualify wider patterns, construction, ownership and backends separately. No fresh execution was performed by the comparative audit."
+      "remaining": "Qualify let destructuring, record patterns, guards and affine/moving matches separately; no fresh execution was performed by this documentary pass."
     },
     {
       "ids": [
@@ -1687,10 +1837,11 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "TYP-004 requires storage cycles to cross Box; Option/Result alone do not add indirection. Checker tests accept boxed recursion and reject direct, aliased, mutual and nested nonindirected cycles with T3006.",
+      "note": "TYP-004 requires storage cycles to cross Box; Option/Result alone do not add indirection. Checker tests accept boxed recursion and reject direct, aliased, mutual and nested nonindirected cycles with T3006. At a7f55af programs/10_binary_tree still needs affine recursive enums and box/unbox execution.",
       "sources": [
         "A33",
-        "A34"
+        "A34",
+        "A115"
       ],
       "remaining": "Qualify source allocation, traversal, ownership and runtime behavior separately; storage/checker evidence does not establish an executable linked-data library."
     },
@@ -1700,12 +1851,13 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Explicit full-literal reconstruction of non-generic Copy records after copying/changing array fields has a source witness checking all twelve original/sibling components independently. There is no claim of dedicated update/spread syntax, direct field assignment, or generic/affine reconstruction.",
+      "note": "Non-generic Copy records can be reconstructed by full literal (A7 checks all twelve original/sibling components) and, at a7f55af (feat/enums, unmerged), updated by direct field assignment on var bindings, nested fields and inout parameters, leaving earlier copies and siblings unchanged (A104). There is no dedicated update/spread expression and no generic/affine record update.",
       "sources": [
         "A2",
-        "A7"
+        "A7",
+        "A104"
       ],
-      "remaining": "Preserve whole-record reconstruction as the scoped mechanism; require consumer evidence and separate qualification for richer update forms."
+      "remaining": "Keep field assignment and reconstruction as the scoped mechanisms; require consumer evidence before update/spread syntax; qualify generic/affine records separately."
     },
     {
       "ids": [
@@ -1713,10 +1865,12 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "Guard syntax is accepted, but source lowering explicitly rejects guarded_match pending state/ownership join qualification.",
+      "note": "Guard syntax is accepted and the checker excludes guards from coverage, but source lowering still rejects guarded_match at a7f55af; the CLI reports it as CLI0001 at the match location.",
       "sources": [
         "A1",
-        "A2"
+        "A2",
+        "A106",
+        "A113"
       ],
       "remaining": "Implement and qualify guard evaluation, effects and ownership joins before claiming executable support."
     },
@@ -1724,14 +1878,16 @@
       "ids": [
         "F03.tuples"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Tuple types/expressions are in grammar; source lowering explicitly rejects comma-bearing TupleOrGroup in this inspected path.",
+      "note": "At a7f55af (feat/enums, unmerged) Copy tuples execute from source on reference/SSA W32/W64: unit, singleton and nested tuples, tuple results, tuple match patterns, elements evaluated once in order, and arity/element-type T3001 rejections. Affine tuples and let-tuple destructuring remain rejected.",
       "sources": [
         "A1",
-        "A2"
+        "A2",
+        "A98",
+        "A114"
       ],
-      "remaining": "Qualify tuple construction, destructuring and ownership through actual source execution."
+      "remaining": "Merge/requalify on main; qualify affine tuples, let destructuring and backends beyond reference/SSA."
     },
     {
       "ids": [
@@ -1740,10 +1896,11 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Fixed Copy arrays support literals, usize indexing and writes with bounds-failure and root-array inout copyback witnesses on reference/SSA logical widths. Indexed inout argument places remain rejected; the ignored probe is not executable support.",
+      "note": "Fixed Copy arrays support literals, usize indexing and writes with bounds-failure and root-array inout copyback witnesses on reference/SSA logical widths. At a7f55af (feat/enums, unmerged) the CLI default ElementChargeV2 policy uses flat copy-on-write storage; A112 checks the same value semantics against an independent always-copy model. Indexed inout argument places remain rejected; the ignored LR12 probe is not executable support.",
       "sources": [
         "A2",
-        "A4"
+        "A4",
+        "A112"
       ],
       "remaining": "Keep dynamic allocation, slices, affine elements, indexed inout and target parity separate."
     },
@@ -1812,12 +1969,14 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Decoded UTF-8 text literals, escapes, equality and explicit moves have bounded source witnesses; Unicode storage does not imply normalization or grapheme APIs.",
+      "note": "Decoded UTF-8 text literals, escapes, equality and explicit moves have bounded source witnesses. At a7f55af (feat/enums, unmerged) Unicode char literals/patterns and prelude text::byte_len/scalar_count/scalar_at also execute (UTF-8 byte versus scalar counts, non-BMP scalars). Unicode storage does not imply normalization or grapheme APIs.",
       "sources": [
         "A2",
-        "A5"
+        "A5",
+        "A98",
+        "A101"
       ],
-      "remaining": "Qualify program-facing text traversal/processing separately from literal decoding."
+      "remaining": "Qualify program-facing text processing (slicing, search, building) separately from literal decoding and scalar queries."
     },
     {
       "ids": [
@@ -1836,34 +1995,64 @@
     },
     {
       "ids": [
-        "F06.unsigned_integer",
-        "F06.checked_arithmetic"
+        "F06.unsigned_integer"
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Selected u32/u64 source counter operations have literal expected values and overflow/type negatives, alongside the smaller scalar baseline; not every width/operator/backend combination is qualified. Removing the unsupported u16 witness attribution is not a language-wide absence claim.",
+      "note": "u8/u16/u32/u64/usize source values have literal expected values and overflow/type negatives (u16 added at a7f55af, feat/enums, unmerged); bitwise &, |, ^ and ~ run on u32 at a7f55af. Not every width/operator/backend combination is qualified.",
       "sources": [
         "A2",
         "A6",
-        "A11"
+        "A11",
+        "A104"
       ],
       "remaining": "Attach exact additional operator and target evidence rather than extrapolating from counter widths."
     },
     {
       "ids": [
-        "F06.signed_integer",
+        "F06.checked_arithmetic"
+      ],
+      "current": "bounded",
+      "intent": "retain",
+      "note": "Unsigned counter overflow panics in the original witnesses; at a7f55af (feat/enums, unmerged) signed i8-i128 add/subtract/negate overflow, MIN/-1 and MIN%-1 panic as Overflow and division by zero as DivideByZero, matching INT-001/INT-002.",
+      "sources": [
+        "A2",
+        "A6",
+        "A103",
+        "A11"
+      ],
+      "remaining": "Qualify multiplication edge cases per signed width, release-mode policy (an open owner question) and other backends."
+    },
+    {
+      "ids": [
+        "F06.signed_integer"
+      ],
+      "current": "bounded",
+      "intent": "retain",
+      "note": "At a7f55af (feat/enums, unmerged) i8/i16/i32/i64/i128 source parameters, results, literals and unary negation execute on reference/SSA W32/W64 with MIN/MAX boundaries, truncating division/remainder signs and checked overflow; & on i8 and ~ on i128 also run. Signed shifts, |, ^ and multiplication overflow are not witnessed.",
+      "sources": [
+        "A2",
+        "A103",
+        "A104",
+        "A39"
+      ],
+      "remaining": "Merge/requalify on main; qualify signed shifts, conversions (no API yet) and backends beyond reference/SSA."
+    },
+    {
+      "ids": [
         "F06.binary_float"
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "The runtime has signed fixed-width values and Float32/Float64 arithmetic, including canonical NaN results. The current source elaborator's supported_copy_type admits u8/u32/u64/usize/bool/unit, not signed or float parameters; its integer-literal path is unsigned. IR implementation therefore does not qualify the broader source families.",
+      "note": "The runtime has Float32/Float64 arithmetic, including canonical NaN results. At a7f55af Copy float types pass the source signature filter, but float literals are not lowered (the CLI reports CLI0001 for 1.0_f32 and basics probe 17 still fails), so there is no source float execution witness.",
       "sources": [
         "A1",
         "A2",
         "A11",
-        "A39"
+        "A39",
+        "A113"
       ],
-      "remaining": "Add approved source lowering and independent per-width/format edge witnesses before promoting source support; preserve rounding, NaN and overflow boundaries across backends."
+      "remaining": "Add approved source lowering and independent per-format edge witnesses before promoting source support; preserve rounding and NaN boundaries; non-finite display is pending owner choice."
     },
     {
       "ids": [
@@ -1911,19 +2100,35 @@
     {
       "ids": [
         "F05.byte_string",
-        "F05.scalar_iteration",
         "F05.text_slicing"
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Inspected fixed u8 arrays and application-local UTF-8 scalar/span routines, with literal malformed-input tests. These do not establish dedicated byte-string, general Text scalar-iterator or text-slice APIs and their ownership/indexing contracts.",
+      "note": "Inspected fixed u8 arrays and application-local UTF-8 scalar/span routines, with literal malformed-input tests. text::byte_len (a7f55af) reports a byte count and text::scalar_at returns one scalar; neither gives a byte view or a text slice. No dedicated byte-string or text-slice API and ownership/indexing contract is established.",
       "sources": [
         "A2",
         "A4",
         "A40",
-        "A41"
+        "A41",
+        "A101"
       ],
       "remaining": "At the text/library consumer, distinguish arbitrary bytes from valid text and byte/scalar/grapheme offsets; reuse existing boundary fixtures without presenting application helpers as standard-library support."
+    },
+    {
+      "ids": [
+        "F05.scalar_iteration"
+      ],
+      "current": "bounded",
+      "intent": "unselected",
+      "note": "The prelude specifies text::scalar_count and text::scalar_at(read text, usize) -> Option<char>. At a7f55af (feat/enums, unmerged) they execute on reference/SSA W32/W64 with exact Some/None per scalar index, and programs/07_word_count traverses text with a scalar-index loop (reported passing at a7f55af, not rerun). This is indexed access, not an iterator protocol: both engines walk from the first scalar on each scalar_at call, so a scalar-index loop is quadratic in text length, and the prelude specifies no cost.",
+      "sources": [
+        "A78",
+        "A2",
+        "A116",
+        "A101",
+        "A115"
+      ],
+      "remaining": "Measure or specify scalar_at cost for traversal; an iterator/cursor API remains unselected and would need exhaustion, mutation and allocation contracts."
     },
     {
       "ids": [
@@ -1952,13 +2157,14 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Literal text lowering/equality and LOG decimal/JSON rendering were inspected; neither proves general interpolation, width/precision formatting, substring search or split/join interfaces.",
+      "note": "Literal text lowering/equality and LOG decimal/JSON rendering were inspected; neither proves general interpolation, width/precision formatting, substring search or split/join interfaces. The a7f55af CLI display of entry results (records, arrays, enums, escaped text) is a provisional tooling format, not a source formatting API.",
       "sources": [
         "A1",
         "A2",
         "A5",
         "A40",
-        "A42"
+        "A42",
+        "A93"
       ],
       "remaining": "Define the actual consumer contract, including not-found results, empty delimiters, index units and allocation/error behavior; do not expand source syntax merely to mirror another language."
     },
@@ -2191,14 +2397,15 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Grammar permits a single result type, including tuple notation; source lowering rejects tuple values/types outside its supported subset. Existing record-valued application results bundle fields, but do not establish a general multiple-result or tuple-return convention and ABI.",
+      "note": "Grammar permits a single result type, including tuple notation. At a7f55af (feat/enums, unmerged) Copy tuple results execute and are matched by tuple patterns, but no documented multiple-result convention or ABI exists, let destructuring is rejected and affine tuples are excluded. Record-valued results also bundle fields.",
       "sources": [
         "A1",
         "A2",
         "A40",
-        "A43"
+        "A43",
+        "A98"
       ],
-      "remaining": "B3/B4 must distinguish one record/tuple result from multiple result slots, qualify destructuring/lowering and ownership before a public multi-result convention; reuse explicit records where already supported."
+      "remaining": "B3/B4 must decide whether tuples are the documented convention, then qualify let destructuring, ownership and ABI; reuse explicit records where already supported."
     },
     {
       "ids": [
@@ -2264,12 +2471,14 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Nested Copy arrays and records containing Copy arrays have literal independent-value witnesses: mutating extracted copies and rebuilding one sibling leaves others unchanged. Whole-record reconstruction is used because source field assignment is unsupported; this does not grant deep copying of affine text or arbitrary owning members.",
+      "note": "Nested Copy arrays and records containing Copy arrays have literal independent-value witnesses. At a7f55af (feat/enums, unmerged) direct field assignment leaves an earlier copy unchanged (A104) and copy-on-write arrays keep copies independent (A112). This does not grant deep copying of affine text or arbitrary owning members.",
       "sources": [
         "A2",
         "A4",
         "A7",
-        "A50"
+        "A50",
+        "A104",
+        "A112"
       ],
       "remaining": "For every new aggregate/member kind preserve original/sibling independence and failure copyback; no whole-language alias-freedom or zero-cost copying claim."
     },
@@ -2698,17 +2907,19 @@
       "ids": [
         "F15.generic_types"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Explicit type parameters and nominal arguments are accepted by the grammar/checker; Pair<T> field substitution has a checker witness. Source lowering remains narrower, and validated generic identities do not establish generic construction/execution.",
+      "note": "Explicit type parameters are accepted by grammar/checker, and Pair<T> field substitution has a checker witness. At a7f55af (feat/enums, unmerged) Copy generic enums execute at concrete instantiations: a user enum E<T> at E<bool> and prelude Option/Result at several argument types (A99, A100, A101). Generic records are still rejected (generic_record and the signature shortcut) and generic functions do not execute.",
       "sources": [
         "A1",
-        "A52",
-        "A34",
+        "A2",
         "A54",
-        "A56"
+        "A56",
+        "A99",
+        "A52",
+        "A34"
       ],
-      "remaining": "B4: reuse one actual source container at two concrete types; reject wrong arity and substituted fields, then qualify lowering/admission/backend rather than only CanonicalType creation."
+      "remaining": "Execute generic records (programs/11) and one container at two concrete types with misuse cases; the compilation strategy for generics is an open owner question."
     },
     {
       "ids": [
@@ -2716,15 +2927,16 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "Explicit universal binders, bounded call-local substitution and argument/expected-result inference exist in the checker. Source elaboration preflight rejects generic_or_contract; this is not an executable polymorphic library.",
+      "note": "Explicit universal binders, bounded call-local substitution and argument/expected-result inference exist in the checker; after e0d74ad9 evidence from later complete arguments is gathered before contextual constructors (unwrap_or(Option::None, 40_u64) type-checks). Source elaboration still rejects generic_or_contract, so basics probe 27 and programs/11 do not run.",
       "sources": [
         "A1",
         "A2",
         "A34",
         "A54",
-        "A55"
+        "A55",
+        "A109"
       ],
-      "remaining": "B4: execute one consumer algorithm at two concrete types against literal expected results and misuse cases; measure code size/check time before selecting specialization or sharing."
+      "remaining": "B4: execute one consumer algorithm at two concrete types against literal expected results and misuse cases; the owner must choose specialization or sharing first."
     },
     {
       "ids": [
@@ -2732,16 +2944,17 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Monomorphic local inference is witnessed by the existing source_elaboration exact graph/result test (literal u8 42, W64 helper); checker tests separately use concrete arguments and expected results for call-local generic inference. No fresh execution or whole-program generalization claim.",
+      "note": "Monomorphic local inference is witnessed by the source_elaboration exact graph/result test (literal u8 42, W64 helper). Checker tests use concrete arguments and expected results for call-local generic inference; at a7f55af later arguments supply evidence, with T3001 for conflicts and T3004 for absent evidence. No fresh execution or whole-program generalization claim.",
       "sources": [
         "A2",
         "A52",
         "A8",
         "A34",
         "A54",
-        "A55"
+        "A55",
+        "A109"
       ],
-      "remaining": "B4/B10: retain wrong-result T3003 and conflicting generic-evidence T3001 controls; broader generic execution and target/backend qualification remain separate."
+      "remaining": "B4/B10: retain wrong-result T3003, conflicting T3001 and absent T3004 controls; mutually incomplete constructor arguments still need a complete evidence source; generic execution and backends remain separate."
     },
     {
       "ids": [
@@ -2832,11 +3045,12 @@
       ],
       "current": "specified",
       "intent": "candidate",
-      "note": "TYP003 treats tuples, arrays and functions structurally while structs/enums remain nominal. CanonicalType/check_call compare tuple elements and array length/element shape. This corrects an inherited underclaim; it is not structural record/trait conformance or arbitrary duck typing.",
+      "note": "TYP003 treats tuples, arrays and functions structurally while structs/enums remain nominal. CanonicalType/check_call compare tuple elements and array length/element shape. This corrects an inherited underclaim; it is not structural record/trait conformance or arbitrary duck typing. At a7f55af (feat/enums, unmerged) Copy tuple values also execute across function boundaries with arity/element-type T3001 rejections (A98); function types still do not execute, so the status is unchanged.",
       "sources": [
         "A54",
         "A52",
-        "A34"
+        "A34",
+        "A98"
       ],
       "remaining": "B4/B7: distinguish equality of existing structural types from proposed width/subtype relations; external JSON adapters still need validation and negative field/type fixtures."
     },
@@ -2871,16 +3085,18 @@
       "ids": [
         "F16.nullability"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "TYP001 specifies non-null types with absence represented by Option<T>; accepted closed-variant and ownership foundations support that design. This is not blanket source propagation or foreign-data validation coverage.",
+      "note": "TYP001 specifies non-null types with absence as Option<T>. At a7f55af (feat/enums, unmerged) Option::Some/None construction, matching and ? propagation execute for Copy payloads on reference/SSA W32/W64, and text::scalar_at reports absence as None. This is not foreign-data validation or affine-payload coverage.",
       "sources": [
         "A54",
         "A1",
-        "A13",
-        "A16"
+        "A2",
+        "A99",
+        "A100",
+        "A101"
       ],
-      "remaining": "B6/B7: qualify present/absent source recovery paths and reject malformed foreign values independently; retain distinct panic/resource outcomes."
+      "remaining": "B6/B7: qualify affine payloads and reject malformed foreign values independently; retain distinct panic/resource outcomes."
     },
     {
       "ids": [
@@ -3212,11 +3428,13 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "Core-0 read is a nonescaping second-class parameter/projection access. Checker accepts overlapping reads and holds Copy-place read reservations for the full call; not a constructible reference value.",
+      "note": "Core-0 read is a nonescaping second-class parameter/projection access. Checker accepts overlapping reads and holds Copy-place read reservations for the full call; not a constructible reference value. At a7f55af (feat/enums, unmerged) read text parameters execute: a text is read twice through text::scalar_at without being consumed and stays alive through later arguments (A101). This is source evidence for one access shape; status unchanged.",
       "sources": [
         "A14",
         "A57",
-        "A58"
+        "A58",
+        "A2",
+        "A101"
       ],
       "remaining": "At B5 qualify source/backend call-duration behavior and retained-view pressure; first-class borrowing remains separately gated."
     },
@@ -3268,7 +3486,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Scalar and nested Copy array/record source witnesses preserve independent values; structural derivation excludes affine text and Box-bearing aggregates. Copy take does not invalidate the source.",
+      "note": "Scalar, Copy array/record and, at a7f55af (feat/enums, unmerged), Copy tuple/enum source witnesses preserve independent values (a copied enum matches the same payload as its source). Structural derivation excludes affine text and Box-bearing aggregates; Copy take does not invalidate the source.",
       "sources": [
         "A2",
         "A4",
@@ -3276,7 +3494,8 @@
         "A7",
         "A13",
         "A57",
-        "A58"
+        "A58",
+        "A99"
       ],
       "remaining": "Require independent value/alias expectations for each new stored member kind; physical copy elimination must preserve these observations."
     },
@@ -3286,15 +3505,16 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Explicit source calls have scalar/array mutation and copyback witnesses, including earlier preparation effects, no callee entry after preparation failure and completed updates after entered-call panic.",
+      "note": "Explicit source calls have scalar/array mutation and copyback witnesses, including earlier preparation effects, no callee entry after preparation failure and completed updates after entered-call panic. At a7f55af (feat/enums, unmerged) record field writes through inout parameters also keep completed writes when a later field RHS panics.",
       "sources": [
         "A2",
         "A4",
         "A6",
         "A9",
-        "A57"
+        "A57",
+        "A104"
       ],
-      "remaining": "Extend observation-order and access rejection tests for richer values/backends without inventing general borrowed pointer semantics."
+      "remaining": "Extend observation-order and access rejection tests for richer values/backends without inventing general borrowed pointer semantics; indexed inout places remain rejected."
     },
     {
       "ids": [
@@ -3631,29 +3851,33 @@
       "ids": [
         "F23.option"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "ERR001 fixes Some/None without implicit lifting. Checker and IR foundations exist; this is not blanket source construction/matching/propagation qualification for arbitrary Option payloads.",
+      "note": "ERR001 fixes Some/None without implicit lifting. At a7f55af (feat/enums, unmerged) source Option::Some/None construction, nested payloads and matching execute for Copy payloads on reference/SSA W32/W64. Affine payloads are not executed.",
       "sources": [
         "A66",
-        "A13",
-        "A74"
+        "A2",
+        "A99",
+        "A101",
+        "A13"
       ],
-      "remaining": "Qualify source Some/None construction and consumption with independent success, absence and ownership oracles."
+      "remaining": "Merge/requalify on main; qualify affine payloads, generic helper functions and backends beyond reference/SSA."
     },
     {
       "ids": [
         "F23.result"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "ERR002 fixes Ok/Err for recoverable failures. Error types remain explicit; runtime IR failure values and fallible allocation are not a general source error-library implementation.",
+      "note": "ERR002 fixes Ok/Err for recoverable failures with explicit error types. At a7f55af (feat/enums, unmerged) source Result::Ok/Err construction, nested error payloads and matching execute for Copy payloads on reference/SSA W32/W64. Fallible allocation results and affine payloads are not source-executed.",
       "sources": [
         "A66",
-        "A68",
-        "A59"
+        "A2",
+        "A99",
+        "A100",
+        "A68"
       ],
-      "remaining": "Qualify source success/error construction, payload ownership and multi-step recovery before claiming general usability."
+      "remaining": "Qualify affine payloads, try_box/AllocError results and multi-step recovery before claiming general usability."
     },
     {
       "ids": [
@@ -3687,17 +3911,18 @@
       "ids": [
         "F23.error_propagation"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "ERR003/005 defines consuming ? for matching Option/Result families and unchanged error type. Checker tests reject missing affine take and mismatched errors; inspected runtime test returns the original Err. General source lowering is not established.",
+      "note": "ERR003/005 define consuming ? for matching Option/Result families with an unchanged error type. At a7f55af (feat/enums, unmerged) source ? executes on reference/SSA W32/W64: success continues, None/Err return before later mutation, chained ?? and differing success types work, and wrong family/error type is rejected with T3001. Affine payload propagation is not executed.",
       "sources": [
         "A66",
-        "A13",
-        "A68",
+        "A2",
+        "A100",
+        "A107",
         "A74",
-        "A2"
+        "A13"
       ],
-      "remaining": "Add source Ok/Err/Some/None and early-return/drop/order witnesses under the existing elaboration gate."
+      "remaining": "Qualify affine-payload propagation with drops, generic functions and other backends; merge/requalify on main."
     },
     {
       "ids": [
@@ -4261,15 +4486,17 @@
       "ids": [
         "F01.recursion"
       ],
-      "current": "unassessed",
+      "current": "bounded",
       "intent": "unselected",
-      "note": "Direct-call lowering indexes collected functions, and the reference machine uses bounded explicit call frames. This inspection has not located a dedicated source self/mutual-recursion execution witness; it does not establish a tail-space guarantee.",
+      "note": "Direct-call lowering indexes collected functions and the reference machine uses bounded explicit frames. Self-recursive source calls have witnesses with literal results and copyback on W32/W64 (A110 on reference/SSA; A111 across normal, panic and transition-limit exits, compared with SSA when complete); basics probe 02 fib(20)=6765 passes since the corpus baseline. Mutual recursion (factor/expr/term) is witnessed only by programs/09_calculator, reported passing at a7f55af (feat/enums, unmerged) and not rerun. No tail-space guarantee.",
       "sources": [
         "A2",
-        "A39",
-        "A68"
+        "A110",
+        "A111",
+        "A114",
+        "A115"
       ],
-      "remaining": "At B1, qualify self and mutual recursion with independent outcomes, frame exhaustion and cleanup/alias boundaries on each claimed backend."
+      "remaining": "Add a crate-level mutual-recursion witness and frame-exhaustion/cleanup cases on each claimed backend; intent stays unselected pending an owner decision."
     },
     {
       "ids": [
@@ -4277,13 +4504,14 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "The Core-0 grammar supplies while and loop, not a postcondition-loop syntax. A user construction is possible only within actually executable early-exit forms; no source do-while contract is selected.",
+      "note": "The Core-0 grammar supplies while and loop, not a postcondition-loop syntax. At a7f55af (feat/enums, unmerged) the construction loop { body; if done { break; } } executes (A102), but no source do-while contract or syntax is selected.",
       "sources": [
         "A1",
         "A3",
-        "A12"
+        "A12",
+        "A102"
       ],
-      "remaining": "At B1, compare a documented construction and proposed syntax with zero/one-iteration, continue and abrupt-exit witnesses."
+      "remaining": "At B1, compare the documented loop/break construction and proposed syntax with zero/one-iteration, continue and abrupt-exit witnesses."
     },
     {
       "ids": [
@@ -4865,10 +5093,12 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Versioned structured diagnostic/report/repair envelopes have causal and completeness-boundary witnesses; this does not guarantee perfect diagnostics or human usability.",
+      "note": "Versioned structured diagnostic/report/repair envelopes have causal and completeness-boundary witnesses; this does not guarantee perfect diagnostics or human usability. At a7f55af (feat/enums, unmerged) the CLI also prints source errors as file:line:column, code and message (T3001, P1101, CLI0001 for unsupported execution); this is human-readable output, not a new structured envelope.",
       "sources": [
         "A29",
-        "A30"
+        "A30",
+        "A93",
+        "A113"
       ],
       "remaining": "Qualify diagnostic meaning, locations and repair claims in actual consumer workflows."
     },
@@ -4878,13 +5108,14 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Compiler and workload tests run through repository tooling, largely in Rust. That is not an ANVL source-level test declaration, discovery and execution framework.",
+      "note": "Compiler and workload tests run through repository tooling, largely in Rust. That is not an ANVL source-level test declaration, discovery and execution framework. The examples/basics Python runner (from 476bef0a; a7f55af, feat/enums, unmerged) runs whole ANVL programs through the CLI against expected.json values, panics or rejections; it is a repository scoreboard, not in-language test declarations.",
       "sources": [
         "A85",
         "A22",
         "A93",
         "A11",
-        "A96"
+        "A96",
+        "A114"
       ],
       "remaining": "At the developer workflow consumer, run user ANVL tests with isolated failures, deterministic discovery, filtering and machine-readable results."
     },
@@ -4975,13 +5206,19 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The source elaborator lowers tested scalar, while and array workloads for reference/SSA execution; named witnesses do not qualify every accepted grammar form.",
+      "note": "The source elaborator lowers tested scalar, while and array workloads for reference/SSA execution; at a7f55af (feat/enums, unmerged) also loop exits/return, signed scalars, Copy tuples/enums/Option/Result, ? and text queries, with configurable finite CLI limits. Named witnesses do not qualify every accepted grammar form.",
       "sources": [
         "A2",
         "A3",
-        "A4"
+        "A4",
+        "A98",
+        "A99",
+        "A100",
+        "A102",
+        "A103",
+        "A113"
       ],
-      "remaining": "Expand executable coverage through independent source witnesses and backend comparisons."
+      "remaining": "Expand executable coverage through independent source witnesses and backend comparisons; generics, guards, affine aggregates and floats remain outside source execution."
     },
     {
       "ids": [
@@ -4989,7 +5226,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The restricted Wasm host invokes Wasmtime's module compilation with Cranelift enabled. This is engine-backed execution of the admitted Wasm subset, not an ANVL source-native JIT or Component runtime.",
+      "note": "The restricted Wasm host invokes Wasmtime's module compilation with Cranelift enabled. This is engine-backed execution of the admitted Wasm subset, not an ANVL source-native JIT or Component runtime. a01af772 moved the pinned Wasmtime from 48.0.1 to =48.0.5 and reports the Rust suites passing; that is not a separate engine requalification.",
       "sources": [
         "A88",
         "A89",

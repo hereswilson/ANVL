@@ -80,3 +80,13 @@ ignoring cancellation, lost acknowledgement after commit and payload release.
 These execute the distinctions, not Kotlin's dispatcher or continuation behavior.
 Generated/typed APIs must still expose ownership between acquisition and delivery;
 source suspension and new cancellation guarantees keep their existing gates.
+
+## 2026-10-12 check
+
+No corrections. Current stable Kotlin is 2.4.21 (2026-10-08; 2.4.0 language
+release 2026-06-03) per the [releases page](https://kotlinlang.org/docs/releases.html).
+The [feature-status page](https://kotlinlang.org/docs/kotlin-language-features-and-proposals.html)
+lists context parameters as Stable since 2.4.0 (explicit context arguments still
+Experimental), when guards as Stable since 2.2.0 and rich errors only as KEEP
+discussion. kotlinx.coroutines and multiplatform parity statements above were not
+re-run; the cancellation guide was not re-fetched in this check.

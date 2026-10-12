@@ -1,8 +1,8 @@
 {
   "id": "dafny",
   "name": "Dafny",
-  "version_scope": "Dafny 4 language family; rolling reference/stdlib inspected 2026-10-03, with explicitly dated 2023 architecture rationale and version-limited integration examples. No compiler/solver/backend version newly executed.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Dafny 4 language family; rolling reference/stdlib inspected 2026-10-03, with explicitly dated 2023 architecture rationale and version-limited integration examples. No compiler/solver/backend version newly executed. 2026-10-12 check: latest GitHub release Dafny 4.11.0 (25 Aug, after 4.10.0 of 04 Feb; nightlies continue to 2026-10-05); reference still says Dafny 4.0 (Feb 2023) is the latest major language version; no record corrections.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",

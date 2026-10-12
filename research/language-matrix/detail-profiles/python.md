@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/python.md) · [Detail owner](../details/python.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Python 3.14.8 reference/stdlib; CPython 3.14 implementation details, mypy 2.4.0, NumPy 2.5, more-itertools 11.1.0, Pyrsistent v0.20.0 and regex 2026.9.29 are separately scoped and not runtime-qualified.
+Reviewed: 2026-10-12 UTC. Scope: Python 3.14.8 reference/stdlib; CPython 3.14 implementation details, mypy 2.4.0, NumPy 2.5, more-itertools 11.1.0, Pyrsistent v0.20.0 and regex 2026.9.29 are separately scoped and not runtime-qualified. 2026-10-12 check: Python 3.15.0 released 2026-10-09 (D60); 3.15 What is New, execution model, functools and abc pages inspected as D59-D63 (some 3.15 pages still displayed rc headers); existing claims remain scoped to 3.14.8 documentation unless noted. No interpreter executed.
 
-Explicit subfeature review, not broad-row inheritance. The 2026-10-03 pilot's twelve F01/F02 claims are preserved; checkpoint 003 freshly reviews the other sixteen F01/F02 plus all forty F03/F04 questions. Intrusive ownership/lifetime remains an investigated unknown, alongside the pilot's loop-contract unknown. Documentation is not execution or whole-language completion. Checkpoint 004 freshly reviews all thirty F05/F06 questions, including seven inherited cells; saturation and exposed SIMD lanes remain investigated unknowns, and locale collation is host/data-version partial.
+Explicit subfeature review, not broad-row inheritance. The 2026-10-03 pilot's twelve F01/F02 claims are preserved; checkpoint 003 freshly reviews the other sixteen F01/F02 plus all forty F03/F04 questions. Intrusive ownership/lifetime remains an investigated unknown, alongside the pilot's loop-contract unknown. Documentation is not execution or whole-language completion. Checkpoint 004 freshly reviews all thirty F05/F06 questions, including seven inherited cells; saturation and exposed SIMD lanes remain investigated unknowns, and locale collation is host/data-version partial. 2026-10-12 check: rechecked all priority-family claims plus absent/unknown and version statements against Python 3.15 release material; corrected F12.interfaces (tooling to standard_library, split from its Protocol group, D63); added 3.15 notes to F04.ordered_map and F05.encoding_conversion; filled 30 previously missing priority questions (16 with support, 14 investigated unknowns) from D59-D63 and existing sources. Several targeted pages (typing spec/docs, exceptions, mypy, Hypothesis, PEP 695) were rate-limited and are listed as gaps. No execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -76,7 +76,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | Inspected ctypes embedded next-pointer cells and keepalive metadata, plus CPython deque blocks. Neither establishes a complete user-element intrusive container ownership/unlink/lifetime contract here. Broad search produced no qualifying primary contract; no absence inferred. Next inspect a named adapter's ownership and removal guarantees for an actual consumer. | [D24](#source-d24), [D26](#source-d26) |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | third_party | Pyrsistent v0.20.0 PVector updates retain old versions; its evolver documentation describes shared structure. Pure-Python/C-extension providers differ, and nested mutable values are not automatically frozen. Python 3.14 compatibility was not executed. | [D34](#source-d34) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | language | CPython dict is documented as a resizable hash table. Keys require consistent hashing/equality; portable mapping semantics do not fix collision costs or table layout. | [D25](#source-d25), [S1](../profiles/python.md#source-s1), [D16](#source-d16) |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | language | dict guarantees insertion order since 3.7, not sorted order; updating preserves position, deleting/reinserting moves the key last. | [D16](#source-d16) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | language | dict guarantees insertion order since 3.7, not sorted order; updating preserves position, deleting/reinserting moves the key last. 2026-10-12: Python 3.15 adds built-in frozendict, which keeps insertion order but compares and hashes order-insensitively (hashable only when keys and values are). | [D16](#source-d16), [D59](#source-d59) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | language | set/frozenset store unique hashable objects under equality/hashing, not insertion order; immutable membership does not imply deep immutability. | [D16](#source-d16), [S1](../profiles/python.md#source-s1) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | collections.deque appends/pops at either end; empty pops fail. maxlen evicts from the opposite end on append; middle indexing is linear. | [D2](#source-d2) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | standard_library | heapq maintains a list-backed min-heap using <; heappop removes the minimum and raises IndexError when empty. Max-heap APIs arrived in 3.14; arbitrary payloads may need explicit tie keys. | [D27](#source-d27) |
@@ -114,7 +114,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F05.split_join](../detail-features/f05.md#f05split_join) Text splitting and joining | standard_library | str.split returns a list: explicit separators preserve empty fields; whitespace mode collapses runs and drops edge empties. str.join returns text and rejects non-str elements with TypeError. This materializes results, not a borrowed-view API; exact allocations are unqualified. The docs recommend join/StringIO over repeated immutable concatenation. | [D16](#source-d16) |
 | [F05.numeric_conversion](../detail-features/f05.md#f05numeric_conversion) Number parsing and formatting | standard_library | int parses base 2..36 or prefix-detecting base 0, with documented signs/underscores/Unicode decimal digits; invalid integer text raises ValueError. float's grammar accepts decimal, inf and nan, not locale commas; numeric overflow conversion can raise OverflowError. CPython bounds non-power-of-two int/text digit conversion (default 4300), also affecting output. format's n is locale-aware, precision-limited formatting is not lossless; finite float repr and hex/fromhex have documented round-trip roles. Decimal(string) and Decimal(float) have different exact inputs. | [D41](#source-d41), [D58](#source-d58), [D16](#source-d16), [D38](#source-d38), [D45](#source-d45), [S10](../profiles/python.md#source-s10) |
 | [F05.locale_collation](../detail-features/f05.md#f05locale_collation) Locale aware text ordering | partial | locale.setlocale(LC_COLLATE, name), strcoll and strxfrm supply host-locale ordering through the C/POSIX locale implementation, separate from code-point comparison. Names/availability vary by platform; unsupported selection raises locale.Error, and setlocale is usually not thread-safe. No portable collation-data version is pinned by this API/documentary packet; reproducible ordering needs the host/data version recorded. | [D42](#source-d42) |
-| [F05.encoding_conversion](../detail-features/f05.md#f05encoding_conversion) Text encoding conversion | standard_library | str.encode, bytes.decode and codecs name encodings and error policies: strict raises Unicode errors; ignore/replace are lossy; surrogateescape/pass have special round-trip/invalid-scalar implications. Codec lookup can fail and registered error handlers execute callbacks. Incremental decoders retain incomplete input and require final=True to flush or report terminal errors. Whole-buffer conversion and streaming state have different memory/lifecycle costs; no automatic normalization. | [D36](#source-d36), [D55](#source-d55) |
+| [F05.encoding_conversion](../detail-features/f05.md#f05encoding_conversion) Text encoding conversion | standard_library | str.encode, bytes.decode and codecs name encodings and error policies: strict raises Unicode errors; ignore/replace are lossy; surrogateescape/pass have special round-trip/invalid-scalar implications. Codec lookup can fail and registered error handlers execute callbacks. Incremental decoders retain incomplete input and require final=True to flush or report terminal errors. Whole-buffer conversion and streaming state have different memory/lifecycle costs; no automatic normalization. 2026-10-12: from Python 3.15, open() and similar text I/O without an encoding use UTF-8 instead of the locale encoding (PEP 686), revertible with PYTHONUTF8=0. | [D36](#source-d36), [D55](#source-d55), [D59](#source-d59) |
 | [F05.base_encoding](../detail-features/f05.md#f05base_encoding) Base encoding of binary data | standard_library | base64 supplies Base16/32/64/85 variants. b64decode defaults to discarding non-alphabet input before checking padding; validate=True rejects it, and bad padding raises binascii.Error. URL-safe Base64 changes two alphabet characters but may retain '='. Base16 lowercase acceptance is opt-in via casefold. Encoding produces bytes, not encrypted or authenticated data; select the exact variant and strictness. | [D43](#source-d43) |
 
 ## F06
@@ -143,12 +143,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Callables are values; function bodies retain lexical references, not snapshots of every referenced value. | [S1](../profiles/python.md#source-s1), [D1](#source-d1) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Callables are values; function bodies retain lexical references, not snapshots of every referenced value. | [S1](../profiles/python.md#source-s1), [D1](#source-d1) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Callables are values; function bodies retain lexical references, not snapshots of every referenced value. | [S1](../profiles/python.md#source-s1), [D1](#source-d1) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | A nested function can rebind a variable of the nearest enclosing function scope with nonlocal; without it, assignment creates a local. Free variables are resolved at run time, so closures observe later rebinding (late binding) rather than a snapshot. No synchronization is implied; shared mutation across threads needs locks. | [D61](#source-d61), [D1](#source-d1), [D3](#source-d3) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | A nested function object can be returned or stored and still resolve its enclosing-function bindings after the outer call returns; the function retains them through its closure cells. Retention lasts while the function object is reachable; CPython frees via reference counting/cycle collection. | [D61](#source-d61), [S1](../profiles/python.md#source-s1) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Callables are values; function bodies retain lexical references, not snapshots of every referenced value. | [S1](../profiles/python.md#source-s1), [D1](#source-d1) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | standard_library | functools.partial freezes positional and keyword arguments and returns a callable; extra call arguments append and keywords extend/override. Since 3.14 the Placeholder sentinel reserves positional slots, and calling with unfilled placeholders raises TypeError. | [D62](#source-d62) |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | partial | Generators and coroutines suspend one frame at yield/await and resume once per step; there is no first-class multi-shot or whole-stack continuation capture in the inspected reference. | [S1](../profiles/python.md#source-s1), [S2](../profiles/python.md#source-s2) |
 
 ## F08
 
@@ -204,13 +204,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | tooling | typing Protocol, type parameters, bounds and unions describe checker contracts; runtime validation is separate. | [S3](../profiles/python.md#source-s3) |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | standard_library | 2026-10-12 correction (was tooling in a Protocol-only group): abc ABCs declare abstract methods/properties separately from implementations, and a subclass cannot be instantiated until all are overridden. typing.Protocol separately declares checker-only structural interfaces; runtime_checkable tests attribute presence only. | [D63](#source-d63), [S3](../profiles/python.md#source-s3) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | tooling | typing Protocol, type parameters, bounds and unions describe checker contracts; runtime validation is separate. | [S3](../profiles/python.md#source-s3) |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | standard_library | abc ABCs can supply concrete methods inherited by subclasses, and an abstract method may itself carry an implementation reachable through super(). Subclasses cannot be instantiated until all abstract members are overridden. | [D63](#source-d63) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | standard_library | ABCMeta.register makes a preexisting class a virtual subclass of a preexisting ABC (issubclass/isinstance become true) without checking any methods, without entering its MRO and without enforcing abstract methods. typing.Protocol additionally gives checker-only structural conformance. | [D63](#source-d63), [S3](../profiles/python.md#source-s3) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | partial | functools.singledispatch selects an implementation from a registry keyed by the runtime type of the first argument, including types registered against ABCs. This is runtime dynamic dispatch, not static constraint-selected evidence. | [D62](#source-d62) |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | partial | Ordinary method lookup follows one method-resolution order; singledispatch falls back along the argument type's MRO to a more generic registered implementation. ABC registration performs no conformance check, so a registered class can lack required methods. Ambiguity between several matching registered ABCs is not covered by the inspected excerpt. | [D62](#source-d62), [D63](#source-d63), [S1](../profiles/python.md#source-s1) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
 
 ## F13
 
@@ -240,12 +240,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | tooling | typing Protocol, type parameters, bounds and unions describe checker contracts; runtime validation is separate. | [S3](../profiles/python.md#source-s3) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | tooling | typing Protocol, type parameters, bounds and unions describe checker contracts; runtime validation is separate. | [S3](../profiles/python.md#source-s3) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | tooling | typing Protocol, type parameters, bounds and unions describe checker contracts; runtime validation is separate. | [S3](../profiles/python.md#source-s3) |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | partial | There is no static generic specialization. functools.singledispatch lets a generic function register explicit per-type implementations chosen at run time by the first argument's type (MRO fallback); singledispatchmethod dispatches on the first argument after self/cls. | [D62](#source-d62), [S3](../profiles/python.md#source-s3) |
 
 ## F16
 
@@ -344,28 +344,28 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | tooling | None is an ordinary value; Optional[T] / T \| None annotations make absence an explicit alternative that static checkers enforce, with no runtime enforcement. 3.15 adds a sentinel builtin for distinct markers usable with \| in type expressions. | [S3](../profiles/python.md#source-s3), [D59](#source-d59) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | constructible | Success and failure can be modelled as separate classes (for example dataclasses) in a union and selected with match class patterns; nothing forces callers to inspect the result, and exceptions remain the standard failure route. | [D22](#source-d22), [S3](../profiles/python.md#source-s3), [D19](#source-d19) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | finally/with participate in unwinding; cleanup can suppress or replace failure while preserving exception context. | [S2](../profiles/python.md#source-s2) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | Function definitions have no exception-specification clause, and an unhandled exception simply propagates to callers; propagated exception families are not part of a checked call contract. | [S2](../profiles/python.md#source-s2), [D61](#source-d61) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | partial | Exceptions propagate implicitly to enclosing handlers and can be re-raised with preserved context; typed failure values have no dedicated forwarding operator in the inspected reference and must be returned explicitly. | [D61](#source-d61), [S2](../profiles/python.md#source-s2) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence. | unreviewed |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | absent | The reference states that Python uses the termination model of error handling: a handler can find out what happened and continue at an outer level, but cannot repair the cause and retry the failing operation except by re-entering the code from the top. | [D61](#source-d61) |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | language | finally/with participate in unwinding; cleanup can suppress or replace failure while preserving exception context. | [S2](../profiles/python.md#source-s2) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | assert statements check conditions at run time in debug mode and are omitted under -O; there are no pre/postcondition clauses or proof in the language reference. | [D4](#source-d4) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | constructible | Dataclass __post_init__ validation runs at construction (and again for replace), and frozen dataclasses block ordinary attribute assignment; this emulated discipline does not check invariants after arbitrary mutation of referenced objects. | [D19](#source-d19) |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
+| [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
+| [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
+| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence. | unreviewed |
 
 ## F25
 
@@ -1006,3 +1006,43 @@ Limits: Historical design rationale; aspirational accuracy/performance/binary-si
 Inspected: 2026-10-03 UTC; Python 3.14.8: 8.3 Handling Exceptions, documented int(input) and file-text conversion ValueError handlers.
 
 Limits: Illustrative failure handling, not a run in this packet.
+
+## Source D59
+
+[What is new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html)
+
+Inspected: Lazy imports, comprehension unpacking, UTF-8 default (PEP 686), unary plus literal patterns, frozendict (PEP 814: not a dict subclass, order-insensitive equality, hashable when contents are), sentinel builtin (PEP 661, usable with | in type expressions), abi3t free-threaded stable ABI.
+
+Limits: Release summary; typing PEPs 728/747/800 only named.
+
+## Source D60
+
+[Python 3.15.0 release page and schedule](https://www.python.org/downloads/release/python-3150/)
+
+Inspected: Stable release 3.15.0 dated 2026-10-09; PEP 790 schedule lists final 2026-10-09.
+
+Limits: Release metadata only.
+
+## Source D61
+
+[Python 3.15 execution model](https://docs.python.org/3.15/reference/executionmodel.html)
+
+Inspected: Header 3.15.0: binding/name resolution, free variables resolved at runtime (late-binding example), nonlocal rebinding of nearest enclosing function scope, class-scope exclusion, and 4.3 Exceptions termination model (handler cannot repair and retry the failing operation).
+
+Limits: Language reference; CPython cell representation not described.
+
+## Source D62
+
+[Python functools (3.15 documentation)](https://docs.python.org/3.15/library/functools.html)
+
+Inspected: partial (frozen positional/keyword arguments; Placeholder sentinel since 3.14), singledispatch generic functions dispatching on the first argument type with MRO fallback and ABC registration, singledispatchmethod.
+
+Limits: Fetched page displayed a 3.15.0rc1 header; ambiguity handling between registered ABCs not covered by the fetched excerpt.
+
+## Source D63
+
+[Python abc (3.15 documentation)](https://docs.python.org/3.15/library/abc.html)
+
+Inspected: ABCMeta.register virtual subclasses (isinstance/issubclass true, not in MRO, no method check, abstractmethod not enforced), abstract methods with callable implementations via super(), non-instantiation until abstract members are overridden.
+
+Limits: Fetched page displayed a 3.15.0rc2 header.

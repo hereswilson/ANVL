@@ -1,8 +1,8 @@
 {
   "id": "common-lisp",
   "name": "Common Lisp",
-  "version_scope": "ANSI HyperSpec plus SBCL 2.6.9 documentation; implementation extensions distinguished.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "ANSI Common Lisp (X3.226-1994) through the HyperSpec plus SBCL 2.6.9 documentation (SBCL 2.6.9 released 2026-09-26, rechecked 2026-10-12); implementation extensions distinguished. 2026-10-12 check: version confirmed, no record cell changed; granular collection/closure/CLOS/condition claims added in the details; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -53,30 +53,140 @@
       "inspected": "Method selection/combination and inheritance routing; standard ordering elaborated separately below.",
       "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
     },
-    {"id":"S8","title":"HyperSpec MAKE-ARRAY","url":"https://www.lispworks.com/documentation/HyperSpec/Body/f_mk_ar.htm","inspected":"Adjustable/displaced arrays, element-type upgrading, initialization and aliasing.","limits":"ANSI contract; not measured layout or bounds-check optimization."},
-    {"id":"S9","title":"HyperSpec MAKE-HASH-TABLE","url":"https://www.lispworks.com/documentation/HyperSpec/Body/f_mk_has.htm","inspected":"Equality policies and implementation-dependent growth hints.","limits":"No promise of deterministic order or exact capacity."},
-    {"id":"S10","title":"HyperSpec STRING","url":"https://www.lispworks.com/documentation/HyperSpec/Body/t_string.htm","inspected":"Character-vector representation and size type.","limits":"Unicode/version details depend on implementation."},
-    {"id":"S11","title":"HyperSpec READ-BYTE","url":"https://www.lispworks.com/documentation/HyperSpec/Body/f_rd_by.htm","inspected":"Binary stream element, EOF value/error and stream-type requirements.","limits":"Not a portable wire-format or encoding package."},
-    {"id":"S12","title":"HyperSpec INTEGER","url":"https://www.lispworks.com/documentation/HyperSpec/Body/t_intege.htm","inspected":"Unbounded mathematical integers, fixnum/bignum partition and range types.","limits":"Finite machine resources still apply."},
-    {"id":"S13","title":"HyperSpec NUMBER","url":"https://www.lispworks.com/documentation/HyperSpec/Body/t_number.htm","inspected":"Real/complex distinction and numerical versus representation-sensitive equality.","limits":"Floating-point portability needs a selected implementation."},
-    {"id":"S14","title":"HyperSpec MAP","url":"https://www.lispworks.com/documentation/HyperSpec/Body/f_map.htm","inspected":"Sequence traversal order, shortest-input length and result-type restrictions.","limits":"This eager map is not a lazy-generator guarantee."},
-    {"id":"S15","title":"HyperSpec standard method combination","url":"https://www.lispworks.com/documentation/HyperSpec/Body/07_ffb.htm","inspected":"Primary, before, after and around ordering with call-next-method.","limits":"Custom method combinations remain separate contracts."},
-    {"id":"S16","title":"HyperSpec packages","url":"https://www.lispworks.com/documentation/HyperSpec/Body/11_aa.htm","inspected":"Symbol namespaces, import/export/shadow and current-package selection.","limits":"Namespaces are not package acquisition or a security sandbox."},
-    {"id":"S17","title":"HyperSpec DEFMACRO","url":"https://www.lispworks.com/documentation/HyperSpec/Body/m_defmac.htm","inspected":"Form/environment expansion, compile-time availability, destructuring and termination obligations.","limits":"Source-to-source capability is not a purity or hygiene guarantee."},
-    {"id":"S18","title":"HyperSpec GENSYM","url":"https://www.lispworks.com/documentation/HyperSpec/Body/f_gensym.htm","inspected":"Fresh uninterned symbols independent of equal printed names.","limits":"Fresh names alone do not establish hygienic expansion."},
-    {"id":"S19","title":"ASDF introduction","url":"https://asdf.common-lisp.dev/asdf/Introduction.html","inspected":"Build/load/test orchestration distinguished from Quicklisp-style installation.","limits":"Rolling manual; package acquisition/lock policy not qualified."},
-    {"id":"S20","title":"ASDF nontrivial system definition","url":"https://asdf.common-lisp.dev/asdf/A-more-involved-example.html","inspected":"Declared component dependencies, input/output files and executable custom operations.","limits":"Build descriptions can execute code; this is not hermetic-build evidence."},
-    {"id":"S21","title":"HyperSpec DO and DO*","url":"https://www.lispworks.com/documentation/HyperSpec/Body/m_do_do.htm","inspected":"Parallel versus sequential variable stepping, end tests, block return and tagbody control.","limits":"Parallel binding here does not mean multithreaded execution."},
-    {"id":"S22","title":"HyperSpec IF","url":"https://www.lispworks.com/documentation/HyperSpec/Body/s_if.htm","inspected":"Evaluate the test then only the selected branch; result values and omitted else.","limits":"Not a static Boolean-only condition rule."},
-    {"id":"S23","title":"HyperSpec LET and LET*","url":"https://www.lispworks.com/documentation/HyperSpec/Body/s_let_l.htm","inspected":"Lexical versus special bindings, initializer order and default-nil type-declaration pitfall.","limits":"Compiler checking policy remains implementation-specific."},
-    {"id":"S24","title":"HyperSpec DEFTYPE","url":"https://www.lispworks.com/documentation/HyperSpec/Body/m_deftp.htm","inspected":"Parameterized derived-type expansion, compile-time availability and termination requirements.","limits":"Derived runtime type specifiers are not dependent proof terms."}
+    {
+      "id": "S8",
+      "title": "HyperSpec MAKE-ARRAY",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/f_mk_ar.htm",
+      "inspected": "Adjustable/displaced arrays, element-type upgrading, initialization and aliasing.",
+      "limits": "ANSI contract; not measured layout or bounds-check optimization."
+    },
+    {
+      "id": "S9",
+      "title": "HyperSpec MAKE-HASH-TABLE",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/f_mk_has.htm",
+      "inspected": "Equality policies and implementation-dependent growth hints.",
+      "limits": "No promise of deterministic order or exact capacity."
+    },
+    {
+      "id": "S10",
+      "title": "HyperSpec STRING",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/t_string.htm",
+      "inspected": "Character-vector representation and size type.",
+      "limits": "Unicode/version details depend on implementation."
+    },
+    {
+      "id": "S11",
+      "title": "HyperSpec READ-BYTE",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/f_rd_by.htm",
+      "inspected": "Binary stream element, EOF value/error and stream-type requirements.",
+      "limits": "Not a portable wire-format or encoding package."
+    },
+    {
+      "id": "S12",
+      "title": "HyperSpec INTEGER",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/t_intege.htm",
+      "inspected": "Unbounded mathematical integers, fixnum/bignum partition and range types.",
+      "limits": "Finite machine resources still apply."
+    },
+    {
+      "id": "S13",
+      "title": "HyperSpec NUMBER",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/t_number.htm",
+      "inspected": "Real/complex distinction and numerical versus representation-sensitive equality.",
+      "limits": "Floating-point portability needs a selected implementation."
+    },
+    {
+      "id": "S14",
+      "title": "HyperSpec MAP",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/f_map.htm",
+      "inspected": "Sequence traversal order, shortest-input length and result-type restrictions.",
+      "limits": "This eager map is not a lazy-generator guarantee."
+    },
+    {
+      "id": "S15",
+      "title": "HyperSpec standard method combination",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/07_ffb.htm",
+      "inspected": "Primary, before, after and around ordering with call-next-method.",
+      "limits": "Custom method combinations remain separate contracts."
+    },
+    {
+      "id": "S16",
+      "title": "HyperSpec packages",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/11_aa.htm",
+      "inspected": "Symbol namespaces, import/export/shadow and current-package selection.",
+      "limits": "Namespaces are not package acquisition or a security sandbox."
+    },
+    {
+      "id": "S17",
+      "title": "HyperSpec DEFMACRO",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_defmac.htm",
+      "inspected": "Form/environment expansion, compile-time availability, destructuring and termination obligations.",
+      "limits": "Source-to-source capability is not a purity or hygiene guarantee."
+    },
+    {
+      "id": "S18",
+      "title": "HyperSpec GENSYM",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/f_gensym.htm",
+      "inspected": "Fresh uninterned symbols independent of equal printed names.",
+      "limits": "Fresh names alone do not establish hygienic expansion."
+    },
+    {
+      "id": "S19",
+      "title": "ASDF introduction",
+      "url": "https://asdf.common-lisp.dev/asdf/Introduction.html",
+      "inspected": "Build/load/test orchestration distinguished from Quicklisp-style installation.",
+      "limits": "Rolling manual; package acquisition/lock policy not qualified."
+    },
+    {
+      "id": "S20",
+      "title": "ASDF nontrivial system definition",
+      "url": "https://asdf.common-lisp.dev/asdf/A-more-involved-example.html",
+      "inspected": "Declared component dependencies, input/output files and executable custom operations.",
+      "limits": "Build descriptions can execute code; this is not hermetic-build evidence."
+    },
+    {
+      "id": "S21",
+      "title": "HyperSpec DO and DO*",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_do_do.htm",
+      "inspected": "Parallel versus sequential variable stepping, end tests, block return and tagbody control.",
+      "limits": "Parallel binding here does not mean multithreaded execution."
+    },
+    {
+      "id": "S22",
+      "title": "HyperSpec IF",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_if.htm",
+      "inspected": "Evaluate the test then only the selected branch; result values and omitted else.",
+      "limits": "Not a static Boolean-only condition rule."
+    },
+    {
+      "id": "S23",
+      "title": "HyperSpec LET and LET*",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_let_l.htm",
+      "inspected": "Lexical versus special bindings, initializer order and default-nil type-declaration pitfall.",
+      "limits": "Compiler checking policy remains implementation-specific."
+    },
+    {
+      "id": "S24",
+      "title": "HyperSpec DEFTYPE",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_deftp.htm",
+      "inspected": "Parameterized derived-type expansion, compile-time availability and termination requirements.",
+      "limits": "Derived runtime type specifiers are not dependent proof terms."
+    },
+    {
+      "id": "S25",
+      "title": "SBCL news",
+      "url": "https://sbcl.org/news.html",
+      "inspected": "Latest releases SBCL 2.6.9 (2026-09-26) and 2.6.8 (2026-08-28).",
+      "limits": "Release list only; the GitHub mirror NEWS file read the same day still began at 2.6.6, so the project site is treated as authoritative for the current version."
+    }
   ],
   "features": {
     "F01": {
       "support": "language",
       "note": "Lexical/special bindings and conditional values; let initializers precede bindings whereas let* makes earlier bindings visible. Omitted initializers produce nil even with an incompatible declared type.",
       "sources": [
-        "S22", "S23"
+        "S22",
+        "S23"
       ]
     },
     "F02": {
@@ -97,18 +207,26 @@
       "support": "partial",
       "note": "Lists, adjustable/displaced arrays and hash tables; equality choices and growth hints differ from fixed capacity. Array element-type upgrading and shared displacement require explicit assumptions.",
       "sources": [
-        "S8", "S9", "S14"
+        "S8",
+        "S9",
+        "S14"
       ]
     },
     "F05": {
       "support": "library",
       "note": "Strings are character vectors; binary streams expose read-byte with explicit EOF policy. Portable core types do not freeze every Unicode/encoding behavior.",
-      "sources": ["S10", "S11"]
+      "sources": [
+        "S10",
+        "S11"
+      ]
     },
     "F06": {
       "support": "language",
       "note": "Unbounded Integer with fixnum/bignum representations; Number includes real/complex alternatives. Numeric equality differs from eql/eq identity tests; machine resources still bound computations.",
-      "sources": ["S12", "S13"]
+      "sources": [
+        "S12",
+        "S13"
+      ]
     },
     "F07": {
       "support": "language",
@@ -121,7 +239,10 @@
     "F08": {
       "support": "partial",
       "note": "Eager map traverses in index order and stops at the shortest sequence; SBCL extends sequence iteration. This does not establish a standard lazy-generator/cancellation protocol.",
-      "sources": ["S14", "S6"]
+      "sources": [
+        "S14",
+        "S6"
+      ]
     },
     "F09": {
       "support": "language",
@@ -156,7 +277,8 @@
       "support": "language",
       "note": "Runtime generic dispatch plus before/primary/after/around combinations; around methods can choose whether to call the next method.",
       "sources": [
-        "S7", "S15"
+        "S7",
+        "S15"
       ]
     },
     "F14": {
@@ -183,19 +305,25 @@
     "F17": {
       "support": "partial",
       "note": "deftype computes parameterized derived type specifiers; expansion must terminate and be available when compiled. This does not provide general dependent proofs or GADT exhaustiveness.",
-      "sources": ["S24"]
+      "sources": [
+        "S24"
+      ]
     },
     "F18": {
       "support": "partial",
       "note": "Packages map names to symbols and provide import/export/shadow operations. Symbol organization is distinct from dependency installation and permission enforcement.",
       "sources": [
-        "S16", "S19"
+        "S16",
+        "S19"
       ]
     },
     "F19": {
       "support": "partial",
       "note": "Displaced arrays deliberately alias another array; SBCL dynamic-extent declarations can enable stack allocation but impose non-escape obligations, not borrow checking.",
-      "sources": ["S8", "S6"]
+      "sources": [
+        "S8",
+        "S6"
+      ]
     },
     "F20": {
       "support": "language",
@@ -237,12 +365,16 @@
     "F25": {
       "support": "partial",
       "note": "SBCL has event-loop IO, deadlines and asynchronous interruption. Terminating arbitrary code is not generally safe even when it uses unwind-protect.",
-      "sources": ["S6"]
+      "sources": [
+        "S6"
+      ]
     },
     "F26": {
       "support": "library",
       "note": "SBCL native threads, atomics, mutexes, semaphores and waitqueues are extensions; child threads do not inherit the parent's dynamic special-variable bindings.",
-      "sources": ["S6"]
+      "sources": [
+        "S6"
+      ]
     },
     "F27": {
       "support": "partial",
@@ -255,7 +387,8 @@
       "support": "partial",
       "note": "defmacro transforms forms with environment information and compile-time execution. gensym provides fresh symbols; expansion termination and capture discipline remain author obligations.",
       "sources": [
-        "S17", "S18"
+        "S17",
+        "S18"
       ]
     },
     "F29": {
@@ -269,13 +402,17 @@
       "support": "partial",
       "note": "ANSI character/binary streams; SBCL adds sockets, POSIX access and external processes. Other implementations and third-party protocol/crypto libraries have separate support boundaries.",
       "sources": [
-        "S11", "S6"
+        "S11",
+        "S6"
       ]
     },
     "F31": {
       "support": "tooling",
       "note": "ASDF orchestrates declared component compile/load/test operations; installation is separate. Custom build actions execute Lisp, so dependency descriptions alone do not prove hermeticity.",
-      "sources": ["S19", "S20"]
+      "sources": [
+        "S19",
+        "S20"
+      ]
     },
     "F32": {
       "support": "partial",

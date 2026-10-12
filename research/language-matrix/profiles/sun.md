@@ -4,13 +4,13 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/sun.md) · [Research method](../README.md)
 
-State: **partial_review**. Reviewed: 2026-10-05 UTC. Scope: Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision.
+State: **partial_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision. 2026-10-12 check: re-read S1-S8 and every remaining documentation page except Examples, Semantic Analysis and Code Generation (S9-S27); the repository shows no releases (Debian package sun_0.dev, 706 commits on main). Still partial: no language specification or versioned release binds the docs to a compiler; pages contradict each other on class copy-versus-move semantics, explicit lifetimes, interface inheritance status and scoped threads; contracts/effects, advanced type features and recovery are undocumented (F17, F24, F27 unknown). No execution.
 
 [Source record](../records/sun.json)
 
 ## Design
 
-Systems/robotics language aiming for readable ownership, explicit compound moves/allocation and familiar classes. The homepage marks its headline properties as goals, not verified capability claims [S1](#source-s1), [S2](#source-s2), [S8](#source-s8).
+Systems/robotics language aiming for readable ownership, explicit compound moves/allocation and familiar classes. The homepage marks its headline properties as goals, not verified capability claims [S1](#source-s1), [S2](#source-s2), [S8](#source-s8). The full documentation set now shows a class/interface language with explicit unsafe and C boundaries, Result-and-try errors after removing exceptions, and wrapping-or-trapping integer arithmetic [S9](#source-s9), [S13](#source-s13), [S14](#source-s14), [S15](#source-s15), [S17](#source-s17), [S20](#source-s20).
 
 ## Implementation
 
@@ -22,7 +22,7 @@ Concrete examples for conservative borrowing, exact compiled dependency identity
 
 ## Tradeoffs
 
-Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Exact artifact identity and bundled native archives create rebuild/version/linker obligations [S2](#source-s2), [S3](#source-s3), [S4](#source-s4), [S7](#source-s7).
+Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Exact artifact identity and bundled native archives create rebuild/version/linker obligations [S2](#source-s2), [S3](#source-s3), [S4](#source-s4), [S7](#source-s7). Fixed arrays are not bounds-checked at run time, unmatched integer matches fall through silently, traps skip cleanup and only acquire/release atomics are offered [S9](#source-s9), [S12](#source-s12), [S17](#source-s17), [S21](#source-s21).
 
 ## Worked boundary
 
@@ -46,45 +46,45 @@ Readable conventions, small dependency surfaces and inspectable lowering are hyp
 
 ## Open questions
 
-Partial documentary review only: full compiler semantics/soundness, scheduler/cancellation/races, ABI/cache integrity, complete library coverage and current performance remain open. Resolve contradictory lifetime/type-annotation/scoped-thread wording against a pinned implementation before using it as a contract. A changed relevant release or activated ANVL consumer triggers a bounded recheck, not repeated blanket surveys [S1](#source-s1), [S2](#source-s2), [S3](#source-s3), [S4](#source-s4), [S7](#source-s7), [S8](#source-s8).
+Partial documentary review: the 2026-10-12 pass read the whole documentation site except Examples and the two architecture subpages, but no specification, release or pinned compiler binds it. Resolve against a pinned implementation: class copy versus move (S14 versus S2), explicit lifetimes 'never needed' versus named lifetimes, interface inheritance (implemented in S15, planned in S23), and scoped threads versus movable capture-free handles. Contracts/effects (F24), advanced type features (F17) and recovery (F27) are undocumented; scheduler/cancellation/races, ABI/cache integrity and current performance remain open. A changed relevant release or activated ANVL consumer triggers a bounded recheck [S2](#source-s2), [S3](#source-s3), [S14](#source-s14), [S15](#source-s15), [S23](#source-s23).
 
 ## Feature detail
 
 | Feature | Availability | Scope and limits | Sources |
 | --- | --- | --- | --- |
-| [F01](../features/f01.md) | partial | Bindings, primitive operations and direct functions documented; full evaluation/initialization rules outside the inspected scope. | [S8](#source-s8), [S2](#source-s2) |
-| [F02](../features/f02.md) | partial | While and counted-for examples occur in threading/ownership documentation; all loop/exit contracts not reviewed. | [S2](#source-s2), [S3](#source-s3) |
-| [F03](../features/f03.md) | partial | Value classes and moved payload enums appear in ownership rules; complete pattern/variant semantics unreviewed. | [S2](#source-s2) |
-| [F04](../features/f04.md) | partial | Library Matrix/MatrixView and selected Vec ownership operations documented; not a complete collections inventory. | [S2](#source-s2), [S5](#source-s5) |
-| [F05](../features/f05.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F06](../features/f06.md) | partial | Fixed integer/float types listed; advanced arithmetic, numeric safety and accelerator arithmetic equivalence unqualified. | [S8](#source-s8), [S6](#source-s6) |
-| [F07](../features/f07.md) | partial | Functions and explicit closure captures described, with owned versus borrowed capture and escape distinctions. | [S2](#source-s2), [S3](#source-s3) |
-| [F08](../features/f08.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F09](../features/f09.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F10](../features/f10.md) | partial | Value classes, construction and field replacement described; complete encapsulation/object model unreviewed. | [S2](#source-s2) |
-| [F11](../features/f11.md) | partial | Methods and explicit library indexing hooks documented; broader property/extension semantics unreviewed. | [S5](#source-s5), [S8](#source-s8) |
-| [F12](../features/f12.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F13](../features/f13.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F14](../features/f14.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F15](../features/f15.md) | partial | Generic Matrix/Shared and callable spawn signatures documented; no solver, specialization or complexity audit. | [S3](#source-s3), [S5](#source-s5) |
-| [F16](../features/f16.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F17](../features/f17.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F18](../features/f18.md) | partial | Source manifests, modules and exact bundle-qualified exported identities documented; full module semantics unreviewed. | [S4](#source-s4) |
+| [F01](../features/f01.md) | language | var variables, const values never assigned or changed in place, if/else and match, function declarations with explicit returns on every path and self recursion; short-circuit and evaluation order are not documented. | [S2](#source-s2), [S8](#source-s8), [S10](#source-s10), [S11](#source-s11), [S12](#source-s12) |
+| [F02](../features/f02.md) | language | while, C-style for, for-in over IIterator/IIterable, for(;;), break and continue on the innermost loop; labeled break is 'Not yet' and loops are not expressions. | [S11](#source-s11) |
+| [F03](../features/f03.md) | language | Classes as named-field value types, payload enums as tagged unions, payload-free enums with discriminants, match with enum exhaustiveness; guards, range and nested patterns are planned, and unmatched integer matches fall through silently. | [S12](#source-s12), [S13](#source-s13), [S14](#source-s14) |
+| [F04](../features/f04.md) | language | Fixed array<T, N> (size in the type, moved, not bounds-checked at run time) and unsized array<T> views behind ref; library Vec, hash Map (i32/i64/String keys), LinkedList, Matrix/MatrixView and StringView. Sets, deques, priority queues and sorting/searching APIs are not documented. | [S2](#source-s2), [S5](#source-s5), [S9](#source-s9), [S19](#source-s19) |
+| [F05](../features/f05.md) | library | UTF-8 String indexed by byte (invalid bytes decode as U+FFFD), char as one Unicode scalar, Chars iteration, find/split/join/trim/replace/parse, StringView slices and backtick interpolation; graphemes, normalization and regex are not documented. | [S9](#source-s9), [S19](#source-s19) |
+| [F06](../features/f06.md) | language | i8-i64, u8-u64, f32/f64; + - * wrap, / and % trap on zero or MIN/-1 with checked_div/checked_rem results, shifts mask their count; library BigUint and std.simd. Accelerator arithmetic equivalence remains unqualified. | [S6](#source-s6), [S8](#source-s8), [S9](#source-s9), [S19](#source-s19), [S25](#source-s25) |
+| [F07](../features/f07.md) | language | Function pointers, lambdas and higher-order functions; captures are by value (read-only copy) or explicit ref/const ref borrows. Capture-list lambdas cannot be returned and anonymous callbacks cannot be stored without named lifetimes. | [S2](#source-s2), [S3](#source-s3), [S10](#source-s10) |
+| [F08](../features/f08.md) | partial | for-in drives IIterator/IIterable whose next returns Option<T>; generators, lazy sequences and map/filter/fold adaptors are not documented. Partial (2026-10-12 independent check): the roadmap lists iterator adapters and ranges-as-iterables as planned. | [S11](#source-s11), [S19](#source-s19), [S23](#source-s23) |
+| [F09](../features/f09.md) | partial | Overloads selected by expected function-pointer type and per-type print/assert overloads; generic trailing parameter packs and extern-only C variadics. Named, default and multiple-return forms are not documented. | [S10](#source-s10), [S16](#source-s16), [S19](#source-s19), [S20](#source-s20) |
+| [F10](../features/f10.md) | language | Classes with private-by-default fields, init and fallible init, composition through class-typed fields and deinit. Copy-versus-move wording for class values conflicts between pages. | [S2](#source-s2), [S14](#source-s14) |
+| [F11](../features/f11.md) | language | method receivers with this, partial class extension methods, __add__/__multiply__ and __index__/__setindex__ hooks, overloads; other arithmetic operators are not overloadable yet. | [S5](#source-s5), [S10](#source-s10), [S14](#source-s14) |
+| [F12](../features/f12.md) | language | Interfaces with required and default methods, explicit implements, interface bounds on generics; conflicting defaults need an explicit implementation and multiple parents are rejected. | [S15](#source-s15), [S16](#source-s16) |
+| [F13](../features/f13.md) | partial | Borrowed ref/const ref Interface values dispatch through per-class static tables; owning interface values were removed and parent-to-child downcasts are unsupported. Dynamic code loading is not documented. | [S12](#source-s12), [S15](#source-s15) |
+| [F14](../features/f14.md) | partial | An interface can extend one parent and inherit defaults, and classes override defaults; class implementation inheritance is not documented, and the roadmap still lists interface inheritance as planned. | [S14](#source-s14), [S15](#source-s15), [S23](#source-s23) |
+| [F15](../features/f15.md) | language | Generic functions, classes, interfaces and enums with trait/interface bounds checked at use sites, type-argument inference from parameters and monomorphization; generic value parameters are planned. | [S13](#source-s13), [S16](#source-s16), [S23](#source-s23) |
+| [F16](../features/f16.md) | partial | Nominal classes/enums (an enum with a u8 storage type stays distinct from u8) and library Option<T> for absence; structural, union, flow-narrowing and gradual typing are not documented. | [S13](#source-s13), [S15](#source-s15), [S19](#source-s19) |
+| [F17](../features/f17.md) | unknown | The inspected docs do not describe associated types, GADTs, higher-kinded, dependent or refinement types; lifetime parameters exist but are not type parameters, and generic value parameters are only planned. Documentation silence, not established absence. | [S16](#source-s16), [S23](#source-s23) |
+| [F18](../features/f18.md) | language | Nested modules with qualified names, per-file using, public as the only visibility modifier, entrypoint manifests and separately compiled .moon bundles, with exact binary-hash pinning described as coming soon. | [S4](#source-s4), [S24](#source-s24) |
 | [F19](../features/f19.md) | partial | Move ownership and scoped/inferred access with optional named lifetime relationships; conservative exclusions and scalar-owner mutation require independent assessment. | [S2](#source-s2) |
-| [F20](../features/f20.md) | partial | Field replacement, deinit, path-dependent drop flags and owned thread/guard cleanup described; all abort/cancellation paths unqualified. | [S2](#source-s2), [S3](#source-s3) |
-| [F21](../features/f21.md) | partial | Shared uses an atomic owner count plus a mutex; no general cycles/weak-reference/GC claims. | [S3](#source-s3) |
-| [F22](../features/f22.md) | partial | Explicit unsafe pointer/atomic and native-linkage boundaries described, not audited general FFI/ABI/freestanding support. | [S2](#source-s2), [S3](#source-s3), [S1](#source-s1) |
-| [F23](../features/f23.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F24](../features/f24.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F25](../features/f25.md) | partial | Owned thread handles join on drop and borrowed captures restrict escape; not general async, cancellation or deadline support. | [S3](#source-s3) |
-| [F26](../features/f26.md) | partial | OS threads, Mutex and guarded Shared storage documented; no demonstrated data-race freedom or lightweight-task scaling. | [S3](#source-s3) |
-| [F27](../features/f27.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F28](../features/f28.md) | partial | Overview explicitly excludes macros; ordinary constant evaluation is mentioned but no complete staging review. | [S8](#source-s8), [S2](#source-s2) |
-| [F29](../features/f29.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F30](../features/f30.md) | unknown | Not established in this bounded Sun screening; unknown is not absence. | unverified |
-| [F31](../features/f31.md) | partial | Config-owned dependencies and SHA256-pinned target bundles documented; future Moon manager and full sandbox/offline/reproducibility scope unqualified. | [S4](#source-s4) |
-| [F32](../features/f32.md) | partial | Run/build/test, installed LSP and AST/scope/IR inspection documented; cached unchanged builds are not a complete incremental compiler. | [S1](#source-s1) |
-| [F33](../features/f33.md) | partial | Documented JIT/native output, target configuration, conditional static linkage and optional CUDA; no local cross-target/hardware execution. | [S1](#source-s1), [S4](#source-s4), [S6](#source-s6) |
+| [F20](../features/f20.md) | language | deinit with drop flags for conditional moves, Unique/SharedGuard scope cleanup, owned thread handles join on drop and try drops live owners on failure; traps terminate without running cleanup, and defer/finally are not documented. | [S2](#source-s2), [S3](#source-s3), [S14](#source-s14), [S17](#source-s17), [S19](#source-s19) |
+| [F21](../features/f21.md) | library | Ownership frees values at scope exit; library Unique<T> and Shared<T> (atomic owner count plus mutex). No tracing GC, weak references or cycle handling is documented. | [S2](#source-s2), [S3](#source-s3), [S19](#source-s19) |
+| [F22](../features/f22.md) | language | raw_ptr/static_ptr, unsafe blocks and methods, extern "C" calls, packed_class and C layout assertions, acquire/release atomic intrinsics and _target_is; borrow checking does not follow pointers into C. | [S2](#source-s2), [S8](#source-s8), [S20](#source-s20), [S21](#source-s21) |
+| [F23](../features/f23.md) | language | Builtin _Result<T, E> and library Result types with IError errors and prefix try propagation; throws/throw/try-catch are rejected, and arithmetic traps terminate without cleanup. | [S9](#source-s9), [S13](#source-s13), [S17](#source-s17) |
+| [F24](../features/f24.md) | unknown | The inspected docs describe unsafe boundaries and test assertions but no pre/postconditions, invariants, effect typing or capability model. Documentation silence, not established absence. | [S2](#source-s2), [S18](#source-s18) |
+| [F25](../features/f25.md) | partial | Owned thread handles join on drop and borrowed captures restrict escape; std.io event loops/pollers exist. No async/await, cancellation or deadline mechanism is documented. | [S3](#source-s3), [S19](#source-s19) |
+| [F26](../features/f26.md) | partial | OS threads with 8MiB stacks, Mutex, AtomicBool, Shared/SharedGuard and futex intrinsics; mutable captures are exclusive, but the testing docs call unsynchronized writes to a shared module variable a data race, so no blanket race freedom is claimed. | [S3](#source-s3), [S18](#source-s18), [S19](#source-s19), [S21](#source-s21) |
+| [F27](../features/f27.md) | unknown | No supervision, durable-workflow or replay facility is documented; custom DDS middleware is a roadmap item. Documentation silence, not established absence. | [S1](#source-s1), [S23](#source-s23) |
+| [F28](../features/f28.md) | partial | No macros; compile-time integer constants for array sizes, _target_is and manifest target blocks for conditional compilation, and compiler-synthesized protobuf classes. General compile-time evaluation and limits are not documented. | [S8](#source-s8), [S9](#source-s9), [S21](#source-s21), [S27](#source-s27) |
+| [F29](../features/f29.md) | partial | Compile-time type queries (_is<T>, _sizeof, _return_type_of) only; protobuf support explicitly avoids runtime reflection, and runtime reflection, annotations and eval are not documented. | [S21](#source-s21), [S27](#source-s27) |
+| [F30](../features/f30.md) | library | std.io files/directories/streams/event loops, Command/Child processes, env/args, monotonic and wall clocks, TCP/UDP (IPv4 only), single-connection HTTP/1.1 server, JSON, optional tls.moon HTTPS client and built-in proto3 support. | [S19](#source-s19), [S26](#source-s26), [S27](#source-s27) |
+| [F31](../features/f31.md) | partial | Config-owned dependencies and SHA256-pinned target bundles documented; future Moon manager and full sandbox/offline/reproducibility scope unqualified. 2026-10-12: Moon is still described as a package manager 'coming soon'; no lockfile is described. | [S4](#source-s4) |
+| [F32](../features/f32.md) | tooling | sun test runner, sun fmt formatter, the sun-lsp language server, --debug AST/scope/IR artifacts and input hashing to skip unchanged builds; lldb stepping is a roadmap item and machine-readable diagnostics are not documented. | [S1](#source-s1), [S4](#source-s4), [S18](#source-s18), [S22](#source-s22), [S23](#source-s23) |
+| [F33](../features/f33.md) | tooling | Documented JIT and native output sharing one frontend, --target configuration, static musl linkage on Linux and optional CUDA; WebAssembly is a roadmap item. No local cross-target/hardware execution. | [S1](#source-s1), [S4](#source-s4), [S6](#source-s6), [S23](#source-s23), [S24](#source-s24) |
 | [F34](../features/f34.md) | partial | Human/agent intelligibility is a stated goal, not a measured agent advantage; application feedback offers version-bound counterevidence. | [S1](#source-s1), [S7](#source-s7) |
 
 ## Source S1
@@ -93,7 +93,7 @@ Partial documentary review only: full compiler semantics/soundness, scheduler/ca
 
 Inspected: Introduction, explicit goals disclaimer, JIT/native commands, compiler inspection artifacts, source manifests, target settings, cached builds and bundled-library distribution.
 
-Limits: Rolling documentation read 2026-10-05, recovered through direct public HTTP after web-tool failures. No compiler execution, measured build speed, full platform support or safety claim verified.
+Limits: Rolling documentation read 2026-10-05, recovered through direct public HTTP after web-tool failures. No compiler execution, measured build speed, full platform support or safety claim verified. Re-read 2026-10-12; inspected claims still present.
 
 ## Source S2
 
@@ -101,7 +101,7 @@ Limits: Rolling documentation read 2026-10-05, recovered through direct public H
 
 Inspected: Moves, primitive copies, field replacement and partial moves, scoped borrows, conservative returned-reference input relationships, ref-storing objects, named signature lifetimes and unsafe boundaries.
 
-Limits: Selected sections, not a compiler audit or complete soundness model. Legacy comparison text says explicit lifetimes are never needed, while the named-lifetime section documents them. Scalar-owner writes during borrows differ from Rust-like exclusivity expectations; thread safety needs separate checks.
+Limits: Selected sections, not a compiler audit or complete soundness model. Legacy comparison text says explicit lifetimes are never needed, while the named-lifetime section documents them. Scalar-owner writes during borrows differ from Rust-like exclusivity expectations; thread safety needs separate checks. Re-read 2026-10-12; inspected claims still present. The comparison table still marks explicit lifetimes 'Never needed'.
 
 ## Source S3
 
@@ -109,7 +109,7 @@ Limits: Selected sections, not a compiler audit or complete soundness model. Leg
 
 Inspected: OS-thread spawn, typed arguments/results, owned handles joining on drop, captured-frame restrictions versus moved arguments, 8MiB stacks, Shared/SharedGuard and mutex/atomic descriptions.
 
-Limits: Documentation only. Scoped lifetime, data-race freedom, cancellation and progress are separate. Introductory all-threads-scoped wording is qualified by later movable capture-free handles; no throughput, deadlock or reclamation test run.
+Limits: Documentation only. Scoped lifetime, data-race freedom, cancellation and progress are separate. Introductory all-threads-scoped wording is qualified by later movable capture-free handles; no throughput, deadlock or reclamation test run. Re-read 2026-10-12; inspected claims still present. The 'Threads Are Scoped' section still says a thread never outlives the spawning scope.
 
 ## Source S4
 
@@ -117,7 +117,7 @@ Limits: Documentation only. Scoped lifetime, data-race freedom, cancellation and
 
 Inspected: Manifest/path-resolution and compilation pipeline; precompiled code/type information, exact bundle identities, version aliases, compiler-format rebuild requirement and beginning of SHA256-pinned target-specific downloaded dependency section.
 
-Limits: Partial page review, not full download/cache/archive validation, package-manager qualification or proof of portable binaries. The proposed safety-critical Moon package manager is not established as shipped.
+Limits: Partial page review, not full download/cache/archive validation, package-manager qualification or proof of portable binaries. The proposed safety-critical Moon package manager is not established as shipped. Re-read 2026-10-12; inspected claims still present.
 
 ## Source S5
 
@@ -125,7 +125,7 @@ Limits: Partial page review, not full download/cache/archive validation, package
 
 Inspected: Matrix allocator/shape API, contiguous storage, indexing, views with shape/strides, library indexing hooks and explicit owner-lifetime requirement.
 
-Limits: Full documentation page, no runtime or bounds/alias audit. A non-owning element view need not allocate zero metadata and lifetime prose is not enforcement evidence.
+Limits: Full documentation page, no runtime or bounds/alias audit. A non-owning element view need not allocate zero metadata and lifetime prose is not enforcement evidence. Re-read 2026-10-12; inspected claims still present.
 
 ## Source S6
 
@@ -133,7 +133,7 @@ Limits: Full documentation page, no runtime or bounds/alias audit. A non-owning 
 
 Inspected: Build/platform requirements, optional cuda.moon, explicit upload/allocation/copy APIs, synchronous operations, context retention, allocating versus into arithmetic forms and hardware-test caveats.
 
-Limits: Selected first sections only. NVIDIA libraries/drivers remain external; documented first version excludes static/musl/cross-compiled GPU programs. No hardware run or performance comparison.
+Limits: Selected first sections only. NVIDIA libraries/drivers remain external; documented first version excludes static/musl/cross-compiled GPU programs. No hardware run or performance comparison. Re-read 2026-10-12; inspected claims still present.
 
 ## Source S7
 
@@ -141,7 +141,7 @@ Limits: Selected first sections only. NVIDIA libraries/drivers remain external; 
 
 Inspected: Full report retrieved from raw main: initial b70da5b9a992 observations and fda0b191180f migration verified by its authors on 2026-09-25; borrow-induced copying, checked-access workaround, platform FFI gaps, blocked-pipe tests and macOS linker-version boundary.
 
-Limits: Author-reported application evidence at named builds, not independently reproduced or proof that every issue remains in current Sun. Its exception-era APIs differ from current Result-oriented documentation; do not merge versions.
+Limits: Author-reported application evidence at named builds, not independently reproduced or proof that every issue remains in current Sun. Its exception-era APIs differ from current Result-oriented documentation; do not merge versions. Re-read 2026-10-12; inspected claims still present.
 
 ## Source S8
 
@@ -149,4 +149,164 @@ Limits: Author-reported application evidence at named builds, not independently 
 
 Inspected: Primitive types, binding/declaration forms, explicit arithmetic hooks, no-macro positioning and examples of captures/unsafe/packed classes.
 
-Limits: Overview only, not full grammar or implementation qualification. Prose requiring explicit binding types conflicts with inferred-binding examples; no broad type-inference claim.
+Limits: Overview only, not full grammar or implementation qualification. Prose requiring explicit binding types conflicts with inferred-binding examples; no broad type-inference claim. Re-read 2026-10-12; inspected claims still present.
+
+## Source S9
+
+[Sun builtin types](https://namo-robotics.github.io/sun/builtin-types/)
+
+Inspected: Integer/float/bool/char types, wrapping + - *, trapping / and %, checked_div/checked_rem, masked shifts, literal range errors, UTF-8 byte-indexed String, char_of/_convert, fixed array<T, N> moves, unsized array<T> views behind ref, no run-time array bounds checks, pointer kinds.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S10
+
+[Sun functions and lambdas](https://namo-robotics.github.io/sun/functions/)
+
+Inspected: function/method declarations, ref/const ref parameters, no implicit returns, overload selection by expected pointer type, lambdas, by-value/ref/const ref captures, escape restrictions and named lifetimes, function-pointer types, generic-function limits.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S11
+
+[Sun control flow](https://namo-robotics.github.io/sun/control-flow/)
+
+Inspected: if/else if, while, C-style for, for-in over IIterator/IIterable returning Option, for(;;), break/continue on the innermost loop, comparison table marking labeled break 'Not yet' and loop expressions unsupported.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S12
+
+[Sun match expressions](https://namo-robotics.github.io/sun/match/)
+
+Inspected: match as expression and statement, literal/enum/payload/typed-binding patterns, enum exhaustiveness, silent fall-through for unmatched integers, unreachable-arm warnings, planned ranges/guards/nested destructuring.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S13
+
+[Sun enums](https://namo-robotics.github.io/sun/enums/)
+
+Inspected: Payload-free and payload enums, explicit discriminants and storage types, _enum_from_int, generic Option<T>, builtin _Result<T, E>, moves and exactly-once payload drop, rejected recursive payloads without indirection, no == on payload enums.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S14
+
+[Sun classes](https://namo-robotics.github.io/sun/classes/)
+
+Inspected: Fields, private-by-default members, init and fallible init with try, methods and this, __add__/__multiply__ and index hooks, deinit, packed_class, generic classes, partial class extension, 'Classes are value types' copy wording.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S15
+
+[Sun interfaces](https://namo-robotics.github.io/sun/interfaces/)
+
+Inspected: Required/default methods, explicit implements, borrowed ref Interface values with per-class dispatch tables, generic interfaces and bounds, single-parent interface extension, rejected downcasts, removed owning interface values.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S16
+
+[Sun generics](https://namo-robotics.github.io/sun/generics/)
+
+Inspected: Generic functions/classes, trait and interface bounds checked at use sites, type-argument inference from parameters, monomorphization, parameter packs and stated limitations.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S17
+
+[Sun error handling](https://namo-robotics.github.io/sun/errors/)
+
+Inspected: Builtin _Result<T, E>, library Result types, IError, prefix try propagation and owner drops, removed throws/throw/try-catch, traps that terminate without cleanup, error types.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S18
+
+[Sun testing](https://namo-robotics.github.io/sun/testing/)
+
+Inspected: test_function, inline and test_files discovery, sun test parallel threads per test, --test-sequential, filters, assertions and exit codes, shared mutable globals described as data races.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S19
+
+[Sun standard library](https://namo-robotics.github.io/sun/stdlib/)
+
+Inspected: Allocators, Unique/Shared, Vec, Map, Matrix, LinkedList, String/StringView/Chars, Option and result types, iterators, safe_convert, BigUint, byte order, threads/Mutex/AtomicBool, std.io files/streams/directories/event loops, signals, terminal, env/args, Command/Child, time, TCP/UDP/IPv4, HttpServer, JSON, std.test, print functions and backtick interpolation.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S20
+
+[Sun C FFI](https://namo-robotics.github.io/sun/c-ffi/)
+
+Inspected: extern "C" declarations, unsafe calls, bindgen scope, type mapping, C layout and _assert_c_layout, callbacks from named functions only, no lifetime tracking across C, static/dynamic linking, extern-only C variadics, supported ABIs.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S21
+
+[Sun compiler intrinsics](https://namo-robotics.github.io/sun/intrinsics/)
+
+Inspected: Memory, pointer, conversion, thread, acquire/release atomics (no relaxed/seq_cst), bit, futex, file/socket syscall wrappers, SIMD and _target_is conditional compilation intrinsics.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S22
+
+[Sun source formatter](https://namo-robotics.github.io/sun/formatting/)
+
+Inspected: sun fmt in-place/--check, no configuration, unparsable files untouched, LSP Format Document.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S23
+
+[Sun roadmap](https://namo-robotics.github.io/sun/roadmap/)
+
+Inspected: Planned items: remote .moon fetch client, lldb stepping and payload-enum debug info, WebAssembly, DDS, LLVM Offload, interface inheritance, constraint-only generic overloads, generic value parameters, nested patterns.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S24
+
+[Sun compiler architecture](https://namo-robotics.github.io/sun/architecture/)
+
+Inspected: Loading/parsing, semantic analysis, borrow checking and LLVM code generation boundaries; JIT and AOT share the frontend; moon bundles carry code, metadata, generic templates and stable declaration identities.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S25
+
+[Sun SIMD](https://namo-robotics.github.io/sun/simd/)
+
+Inspected: F32x4/F32x8 inline classes, add/sub/mul/fma/mul_add, checked load/store with AccessResult, no runtime CPU dispatch, no double/mask/shuffle/reduction support.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S26
+
+[Sun TLS and HTTPS](https://namo-robotics.github.io/sun/tls/)
+
+Inspected: Optional tls.moon embedding static OpenSSL, mandatory certificate/hostname verification, system CA store and overrides, HttpsClient get/post, one connection per request, no redirects/reuse/compressed bodies, IPv4 only.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S27
+
+[Sun protobuf](https://namo-robotics.github.io/sun/protobuf/)
+
+Inspected: Compiler-synthesized proto3 message classes, encode/encode_delimited and M_decode functions with ProtoResult, preserved unknown fields, no proto2/groups/extensions.
+
+Limits: Rolling documentation read 2026-10-12 through a summarizing fetch; not bound to a compiler revision; no compiler execution.
+
+## Source S28
+
+[Sun repository](https://github.com/namo-robotics/sun)
+
+Inspected: Repository landing page 2026-10-12: MIT license, 706 commits on main, no published releases, top-level src/stdlib/tests/docs/extensions directories and CMake build.
+
+Limits: Landing page only; no commit pinned or source audited.

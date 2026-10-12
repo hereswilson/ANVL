@@ -53,3 +53,15 @@ not success if the requirement was weakened.
 - Reopen on changed assumptions, proof strategy or implementation mapping.
   Decision 0037 amendment remains required for expanded formal scope; no new
   proof run is authorized by this language record.
+
+## 2026-10-12 check
+
+No corrections. The GitHub releases page marks Dafny 4.11.0 as the latest
+release (nightlies continue); the rendered reference is labelled "Development
+version" and still names Dafny 4.0 (February 2023) as the latest major language
+version. The matrix detail record now also cites the reference sources for
+`T(==)` equality support and variance annotations, the statements chapter for
+`:-` propagation, `expect` halting and the absence of try/catch, `Std.Wrappers`
+and the quick reference for implicit datatype discriminators, destructors and
+structural equality. Two GitHub documentation fetches were rate-limited, so
+datatype update, lambda capture and standard-library sorting were not rechecked.

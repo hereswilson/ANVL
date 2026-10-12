@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/pony.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling official tutorial/runtime docs reviewed 2026-10-03; some tutorial pages have older publication metadata.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling official tutorial/runtime docs; current ponyc release 0.75.0 (2026-10-11) [S18]; some tutorial pages have older publication metadata. 2026-10-12 check: F03 exhaustiveness now reviewed, equality boundary added, F20 unknown -> partial (try/then cleanup, S11).
 
 [Source record](../records/pony.json)
 
@@ -26,7 +26,7 @@ Capability reasoning increases type/API complexity. Long-running behavior or blo
 
 ## Worked boundary
 
-Worked case: box gives this reference read-only access, not global immutability; val supplies the stronger shared guarantee. Sending work to an actor whose behavior blocks in C can still stall progress despite well-typed sharing [S1](#source-s1), [S2](#source-s2), [S4](#source-s4). A captured numeric count is a separate field: count = count + 1 inside the lambda does not rebind the outer count; mutation through a captured object reference is a different operation [S15](#source-s15).
+Worked case: box gives this reference read-only access, not global immutability; val supplies the stronger shared guarantee. Sending work to an actor whose behavior blocks in C can still stall progress despite well-typed sharing [S1](#source-s1), [S2](#source-s2), [S4](#source-s4). A captured numeric count is a separate field: count = count + 1 inside the lambda does not rebind the outer count; mutation through a captured object reference is a different operation [S15](#source-s15). Equality is opt-in: == calls eq, whose default is identity (is), so two distinct objects with equal fields are unequal until the class defines eq; collections offer Map/Set (eq/hash) and MapIs/SetIs (identity) variants. [S17](#source-s17)
 
 ## Alternatives
 
@@ -54,7 +54,7 @@ Deterministic external-resource cleanup, dependency lock policy, durable recover
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, expressions and methods. | [S5](#source-s5), [S10](#source-s10) |
 | [F02](../features/f02.md) | language | Loops and early exits. | [S10](#source-s10) |
-| [F03](../features/f03.md) | partial | Tuples/classes/union types; exhaustiveness unreviewed. | [S5](#source-s5), [S8](#source-s8) |
+| [F03](../features/f03.md) | partial | Tuples/classes/union types with match; a match is exhaustive only when type-only patterns cover the operand type, otherwise a used result gets an implicit else None unless annotated \exhaustive\. | [S5](#source-s5), [S8](#source-s8), [S16](#source-s16) |
 | [F04](../features/f04.md) | library | Standard collections; details remain API-specific. | [S12](#source-s12) |
 | [F05](../features/f05.md) | partial | String/byte APIs; full Unicode contract unreviewed. | [S12](#source-s12) |
 | [F06](../features/f06.md) | partial | Fixed numeric primitives; decimal/bigints unreviewed. | [S8](#source-s8), [S12](#source-s12) |
@@ -71,7 +71,7 @@ Deterministic external-resource cleanup, dependency lock policy, durable recover
 | [F17](../features/f17.md) | partial | Capability viewpoint types; GADTs unestablished. | [S1](#source-s1), [S7](#source-s7) |
 | [F18](../features/f18.md) | partial | Packages/use workflow; complete visibility unreviewed. | [S12](#source-s12) |
 | [F19](../features/f19.md) | language | Reference capabilities and consume/recovery discipline. | [S1](#source-s1) |
-| [F20](../features/f20.md) | unknown | Deterministic resource-cleanup protocol unreviewed. | unverified |
+| [F20](../features/f20.md) | language | try ... then runs its then-block on every exit (normal, error and return), and with-blocks call dispose() on their resources whether the body succeeds or raises an error: a language acquire/release scope. No general destructor protocol was reviewed. Corrected partial → language in the 2026-10-12 independent check. | [S11](#source-s11) |
 | [F21](../features/f21.md) | language | Actor-local GC and inter-actor collection. | [S6](#source-s6) |
 | [F22](../features/f22.md) | partial | C FFI; native trust boundary. | [S4](#source-s4) |
 | [F23](../features/f23.md) | language | Partial functions/try with checked call markers. | [S11](#source-s11) |
@@ -206,3 +206,27 @@ Limits: Inherited documentary evidence only.
 Inspected: Anonymous types, trait/interface fulfillment, explicit and free-variable captures, object/reference capabilities, lambdas as apply methods and capture-rebinding example.
 
 Limits: Tutorial semantics; no closure allocation/capture cost measurements executed.
+
+## Source S16
+
+[Match expressions](https://tutorial.ponylang.io/pattern-matching/match.html)
+
+Inspected: Type/value patterns, guards, implicit else None and the \exhaustive\ annotation.
+
+Limits: Tutorial semantics; no compiler execution.
+
+## Source S17
+
+[Equality in Pony](https://tutorial.ponylang.io/expressions/equality.html)
+
+Inspected: is identity versus == via eq; default eq is identity.
+
+Limits: Tutorial semantics; no compiler execution.
+
+## Source S18
+
+[ponyc releases](https://github.com/ponylang/ponyc/releases)
+
+Inspected: 0.75.0 (2026-10-11) marked latest when fetched 2026-10-12.
+
+Limits: Release list only.

@@ -1,8 +1,8 @@
 {
   "id": "mercury",
   "name": "Mercury",
-  "version_scope": "Official doc-release reference and library, fetched 2026-10-03; runtime grade/backend distinctions retained",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Official doc-release reference and library, fetched 2026-10-03; runtime grade/backend distinctions retained. 2026-10-12 check: doc-release library labelled 22.01.9, the download index's current stable release (latest ROTD 2026-10-11 not reviewed); no record corrections.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/forth.md) · [Detail owner](../details/forth.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Forth standard core/exception words plus explicitly named Gforth library facilities.
+Reviewed: 2026-10-12 UTC. Scope: Forth 2012 standard core/exception words plus explicitly named Gforth facilities (manual labelled 0.7.9_20180815; latest release 0.7.3).
 
-Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.
+Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: pinned Forth 2012 and Gforth version labels; filled 17 priority-family questions from D9-D14 and S1/S4 (closure facts are Gforth-only); no corrections; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -80,7 +80,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | absent | Standard Forth supplies no indexed array type; arrays are built from address arithmetic and memory access words, which perform no index checking (an invalid address is the programmer's ambiguous condition). | [D9](#source-d9), [S1](../profiles/forth.md#source-s1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -141,13 +141,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Execution tokens can be passed/invoked; closure capture is not thereby established. | [S1](../profiles/forth.md#source-s1), [S2](../profiles/forth.md#source-s2) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | :NONAME (CORE EXT) compiles a nameless definition and leaves its execution token for EXECUTE or a DEFER word; Gforth additionally supplies [: ... ;] quotations inside definitions. | [D11](#source-d11), [D14](#source-d14) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | Standard Forth execution tokens capture nothing. Gforth closures copy the declared locals' values from the stack into the closure when it is created; this is explicit capture by value of named locals, not implicit lexical capture. | [D13](#source-d13), [D11](#source-d11) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | partial | In Gforth closures, modifications of the closure's locals are not persistent between calls; shared mutable state must be placed in explicit home locations (memory addressed by the closure). No synchronization rule is supplied. | [D13](#source-d13) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | partial | Gforth dictionary- and heap-allocated closures are designed to outlive their parent definition (heap ones freed with free-closure), while locals-stack closures are scoped; lifetime is manual, not collected. Not Standard Forth. | [D13](#source-d13) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | partial | Execution tokens can be passed/invoked; closure capture is not thereby established. | [S1](../profiles/forth.md#source-s1), [S2](../profiles/forth.md#source-s2) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | partial | Gforth one-shot heap closures are deallocated after their first execution. Nothing checks or prevents a second call, so this is a manual-lifetime convention, not a consumption-checked callable type. | [D13](#source-d13) |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F08
@@ -238,14 +238,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | absent | The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation. | [S1](../profiles/forth.md#source-s1), [S4](../profiles/forth.md#source-s4) |
 
 ## F16
 
@@ -347,9 +347,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | standard_library | Optional CATCH/THROW restore stack depths, not necessarily previous slot contents. | [S2](../profiles/forth.md#source-s2), [S3](../profiles/forth.md#source-s3) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | Throw codes are plain cells and the standard does not require type checking, so propagated exception codes are not part of any checked word contract. | [S1](../profiles/forth.md#source-s1), [D10](#source-d10) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | In the optional exception word set, THROW with a nonzero code transfers to the nearest CATCH, so a returned error code can be forwarded by passing it to THROW; the reference implementation treats 0 THROW as a no-op, though the normative text is silent on zero. | [D10](#source-d10) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | With the exception word set, ABORT performs -1 THROW and an uncaught nonzero THROW ends in ABORT, so abort is an ordinary catchable code rather than a separately unrecoverable failure class. | [D12](#source-d12), [D10](#source-d10) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -359,7 +359,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | Stack-effect comments document contracts; the standard does not type-check them. | [S4](../profiles/forth.md#source-s4) |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | Stack-effect comments document contracts; the standard does not type-check them. Rechecked 2026-10-12 against usage 3.1/3.4.4: type checking is not required by the standard. | [S4](../profiles/forth.md#source-s4), [S1](../profiles/forth.md#source-s1) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -614,3 +614,43 @@ Limits: Documentation reviewed, not executed; no performance or target qualifica
 Inspected: LEAVE versus EXIT, multiple WHILE exits.
 
 Limits: Documentation reviewed, not executed; no performance or target qualification.
+
+## Source D10
+
+[Forth 2012 THROW](https://forth-standard.org/standard/exception/THROW)
+
+Inspected: Nonzero n pops the exception frame, restores stack depths and input source and resumes after CATCH; -1/-2 without a frame perform ABORT/ABORT"; rationale on arbitrarily modified restored slots; reference code comments 0 THROW as a no-op while the normative text is silent on zero.
+
+Limits: Optional exception word set; page comments are not normative.
+
+## Source D11
+
+[Forth 2012 :NONAME](https://forth-standard.org/standard/core/ColonNONAME)
+
+Inspected: CORE EXT word creating an execution token for a nameless definition, executed with EXECUTE or assigned to a DEFER word; RECURSE allowed.
+
+Limits: Core extension word; availability depends on the system providing it.
+
+## Source D12
+
+[Forth 2012 exception ABORT](https://forth-standard.org/standard/exception/ABORT)
+
+Inspected: Exception word set ABORT performs the function of -1 THROW.
+
+Limits: Optional exception word set; core ABORT not re-read.
+
+## Source D13
+
+[Gforth closures](https://gforth.org/manual/Closures.html)
+
+Inspected: [{: ... :}d/h ... ;] closures copy values into their local frame at creation; locals-stack, dictionary, heap or caller allocation; one-shot heap closures deallocated after first execution; free-closure; modifications of closure locals are not persistent; home locations for shared state.
+
+Limits: Gforth-specific manual page (online manual labelled version 0.7.9_20180815; latest numbered release 0.7.3); not Standard Forth and not executed.
+
+## Source D14
+
+[Gforth quotations](https://gforth.org/manual/Quotations.html)
+
+Inspected: [: ... ;] anonymous colon definition inside another definition producing an xt at run time.
+
+Limits: Gforth-specific manual page (online manual labelled version 0.7.9_20180815; latest numbered release 0.7.3); not Standard Forth and not executed. Access to enclosing locals not stated.

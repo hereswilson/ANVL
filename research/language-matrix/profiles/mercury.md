@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/mercury.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Official doc-release reference and library, fetched 2026-10-03; runtime grade/backend distinctions retained
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Official doc-release reference and library, fetched 2026-10-03; runtime grade/backend distinctions retained. 2026-10-12 check: doc-release library labelled 22.01.9, the download index's current stable release (latest ROTD 2026-10-11 not reviewed); no record corrections.
 
 [Source record](../records/mercury.json)
 

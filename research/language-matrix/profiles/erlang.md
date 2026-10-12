@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/erlang.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: OTP 29.1.1 / erts 17.1 primary docs; historical actor findings dated 2026-09-29 retained. Native records explicitly experimental in OTP 29.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: OTP 29.1.1 / erts 17.1 / stdlib 8.1 primary docs (29.1.1 is the latest release on erlang.org/downloads, 2026-10-12); historical actor findings dated 2026-09-29 retained. Native records explicitly experimental in OTP 29. 2026-10-12 check: versions confirmed, F03 note extended, no support changes.
 
 [Source record](../records/erlang.json)
 
@@ -54,7 +54,7 @@ OTP 29 native records and modern nominal types need exact compiler qualification
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Single-assignment terms and function clauses support expression-based computation with pattern/guard selection. | [S1](#source-s1), [S9](#source-s9) |
 | [F02](../features/f02.md) | language | Tail recursion and receive-driven loops replace conventional imperative repetition; comprehensions cover collection traversal. | [S7](#source-s7), [S9](#source-s9) |
-| [F03](../features/f03.md) | partial | Tuples/tagged terms and traditional records; OTP29 native records experimental. | [S1](#source-s1) |
+| [F03](../features/f03.md) | partial | Tuples/tagged terms and traditional (tuple-based) records; OTP 29 native records are a distinct experimental type with module-private fields unless exported. | [S1](#source-s1), [S12](#source-s12) |
 | [F04](../features/f04.md) | language | Lists, maps and tuples provide structural containers; binaries/bitstrings carry separate representation contracts. | [S1](#source-s1) |
 | [F05](../features/f05.md) | partial | Character lists and UTF-8 binaries are distinct representations; encoding-specific construction is explicit. | [S1](#source-s1) |
 | [F06](../features/f06.md) | partial | Integer and floating-point terms have distinct arithmetic behavior; decimal/vector facilities are library-specific. | [S1](#source-s1) |
@@ -174,3 +174,11 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Default TCP versus inet_tls, certificate/CA options and bootstrap limitations.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S12
+
+[Native records reference](https://www.erlang.org/doc/system/ref_man_native_records.html)
+
+Inspected: OTP 29.1.1 native record declaration, visibility, construction, access, update and matching rules; experimental status.
+
+Limits: Experimental feature documentation; no compiler execution in this pass.

@@ -55,3 +55,16 @@ and a pinned replay before selecting it as an oracle. No Perl program executed;
 no new class-system or unsafe-pointer capability is inferred. Adoption causes
 remain unknown. B2's current host/ANVL comparison need not wait for a foreign
 installation to test representation/consumption tradeoffs.
+
+## 2026-10-12 check
+
+No corrections to the claims above. Version status: perldoc marks
+**5.44.0** (released 15 July 2026) as the latest release. According to
+[perlexperiment](https://perldoc.perl.org/perlexperiment):
+- `class` syntax, `any`/`all` and named signature parameters (new in 5.44) are
+  still experimental.
+- try/catch has been accepted since 5.40 when no `finally` block is used.
+- Signatures have been stable since 5.36.
+
+Added sort (stable mergesort since 5.8.0), List::Util search/dedup and exception
+evidence. No execution.

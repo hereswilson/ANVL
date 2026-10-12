@@ -1,8 +1,8 @@
 {
   "id": "chapel",
   "name": "Chapel",
-  "version_scope": "Official rolling specification pages label 2.9 or 2.10; not a single pinned compiler.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Chapel 2.10.0 is the latest release (24 Sep 2026, GitHub releases; the download page still said 2.9 on 2026-10-12) [S12]. Official rolling docs carry mixed 2.8/2.9/2.10 labels or none; not a single pinned compiler. 2026-10-12 check: F07 filled from the first-class-procedure technote, interfaces/records/unions/sort evidence added; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -80,6 +80,69 @@
       "url": "https://chapel-lang.org/docs/modules/standard/Reflection.html",
       "inspected": "Field/type and call-resolution query interfaces.",
       "limits": "Page served 2.8; not a unified version pin."
+    },
+    {
+      "id": "S12",
+      "title": "Chapel GitHub releases",
+      "url": "https://github.com/chapel-lang/chapel/releases",
+      "inspected": "Fetched 2026-10-12: 2.10.0 (Fall 2026, 24 Sep, marked Latest), 2.9.0 (18 Jun), 2.8.0 (12 Mar). The download page still named 2.9 as latest the same day.",
+      "limits": "Release listing; years inferred from season labels; no build."
+    },
+    {
+      "id": "S13",
+      "title": "First-class procedures technote",
+      "url": "https://chapel-lang.org/docs/technotes/firstClassProcedures.html",
+      "inspected": "proc() anonymous procedures and procedure types since 1.31, deprecated lambda keyword, prototype status, capture restrictions (no outer non-module variables, no methods/generic/overloaded procedures).",
+      "limits": "Prototype feature; restrictions may change. Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S14",
+      "title": "Interfaces in the standard library technote",
+      "url": "https://chapel-lang.org/docs/technotes/interfaces.html",
+      "inspected": "hashable, contextManager and serializable interfaces declared in record/class headers; compiler checks requirements; future work: user interface syntax, constrained generic arguments, implementing an interface for a type declared elsewhere.",
+      "limits": "Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S15",
+      "title": "Records specification",
+      "url": "https://chapel-lang.org/docs/language/spec/records.html",
+      "inspected": "Value semantics, compiler-generated == / != and lexicographic < <= > >= by field order, default hash unless == is user-defined, record methods resolved statically, generic records.",
+      "limits": "Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S16",
+      "title": "Generics specification",
+      "url": "https://chapel-lang.org/docs/language/spec/generics.html",
+      "inspected": "type/param/queried formals, per-type instantiation, where clauses limiting generic functions, preference for concrete over generic overloads, generic records/classes.",
+      "limits": "Does not state which expressions where clauses may test or any variance rule. Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S17",
+      "title": "Tuples specification",
+      "url": "https://chapel-lang.org/docs/language/spec/tuples.html",
+      "inspected": "Heterogeneous and homogeneous tuples, destructuring in declarations, assignments and formals, pairwise == and lexicographic < / <=.",
+      "limits": "Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S18",
+      "title": "Unions specification",
+      "url": "https://chapel-lang.org/docs/language/spec/unions.html",
+      "inspected": "One active field at a time; access to a field without data is a runtime error; generic unions unsupported.",
+      "limits": "No construct for selecting on the active field was documented on this page. Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S19",
+      "title": "Types specification",
+      "url": "https://chapel-lang.org/docs/language/spec/types.html",
+      "inspected": "Abstract, concrete and semi-concrete enumerated types; nilable (C?) versus non-nilable class types.",
+      "limits": "The ! nil-check operator was not described on this page. Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S20",
+      "title": "Sort standard module",
+      "url": "https://chapel-lang.org/docs/modules/standard/Sort.html",
+      "inspected": "In-place sort for arrays/lists, stable flag (default false; TimSort for stable non-distributed sorts), key/relative/keyPart comparators, sorted iterator, isSorted, unstable region overload.",
+      "limits": "No complexity or auxiliary-memory bounds stated; comparator interfaces marked not yet stable. Rolling documentation without a visible version label; documentary review, no execution."
     }
   ],
   "features": {
@@ -99,9 +162,12 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Classes/records; variant completeness unreviewed.",
+      "note": "Records (value semantics, compiler-generated ==, ordering and hash), heterogeneous tuples with destructuring, enums and runtime-checked unions; no structural pattern matching or exhaustiveness checking established.",
       "sources": [
-        "S4"
+        "S15",
+        "S17",
+        "S18",
+        "S19"
       ]
     },
     "F04": {
@@ -130,9 +196,11 @@
       ]
     },
     "F07": {
-      "support": "unknown",
-      "note": "Escaping closure support not established.",
-      "sources": []
+      "support": "partial",
+      "note": "First-class and anonymous procedures (proc()) exist as a prototype; capturing non-module outer variables is not supported yet, so closures are not available.",
+      "sources": [
+        "S13"
+      ]
     },
     "F08": {
       "support": "partial",
@@ -164,8 +232,9 @@
     },
     "F12": {
       "support": "partial",
-      "note": "Generic constraints; interface coverage unreviewed.",
+      "note": "Standard interfaces (hashable, contextManager, serializable) are compiler-checked when declared in a record/class header; user interface syntax, interface-constrained generics and retroactive implementation are future work.",
       "sources": [
+        "S14",
         "S5"
       ]
     },
@@ -334,7 +403,7 @@
     "anvl_action": "F04/F08/F19/F25/F26/F33 belong to B2/B3/B5/B7/B10; reuse the shared array comparison. Do not introduce a second parallelism experiment merely for Chapel [S7].",
     "experiment": "Proposed: overlap, duplicate scatter, skewed chunks and tiny remote operations; require scalar-answer equivalence before measuring transfers, tasks, memory and elapsed time [S7].",
     "ai_native": "B8 should expose a checked placement/access summary and explain serial fallback. Source brevity alone cannot show an agent that a capture races or a slice communicates [S1,S3,S7].",
-    "open_questions": "Bounded language/runtime/library/tooling review includes task errors, cleanup and reflection. Mixed 2.8/2.9/2.10 source labels are explicit; escaping closures, full cancellation, physical scaling and AI outcomes require their own gates [S3,S8,S11]."
+    "open_questions": "Bounded language/runtime/library/tooling review includes task errors, cleanup and reflection. Mixed 2.8/2.9/2.10 source labels are explicit; closures (first-class procedures remain a capture-free prototype [S13]), full cancellation, physical scaling and AI outcomes require their own gates [S3,S8,S11]."
   },
   "review_status": "documented_review",
   "executed": false

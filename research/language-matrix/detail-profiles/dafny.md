@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/dafny.md) · [Detail owner](../details/dafny.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Dafny 4 reference/tutorials; backend-specific capabilities and standard-library version coupling retained.
+Reviewed: 2026-10-12 UTC. Scope: Dafny 4.11.0 (latest GitHub release) plus rolling Development-version reference/tutorials and master standard-library sources read 2026-10-12; backend-specific capabilities and standard-library version coupling retained.
 
-Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.
+Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution. 2026-10-12 check: rechecked 16 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions), corrected 0, extended F04.set with the equality-supporting requirement (D2); filled 7 priority-family questions and F28.derivation from S1/S6 and D2-D5. Two further GitHub doc fetches were rate-limited, so datatype update, closure capture and Std sorting/search remain unknown; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -68,7 +68,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | Heap arrays have fixed allocated extent and supported ranks; contents may mutate. | [S1](../profiles/dafny.md#source-s1) |
-| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | Std.DynamicArray is described as "an array that can grow and shrink" (standard-libraries option); its growth policy and reference-invalidation contract were not reviewed. | [S6](../profiles/dafny.md#source-s6) |
 | [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | Sequence slices and array-to-sequence slices create immutable values/snapshots, not guaranteed zero-copy borrowed views. | [D1](#source-d1) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | language | Heap arrays have fixed allocated extent and supported ranks; contents may mutate. | [S1](../profiles/dafny.md#source-s1) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -77,7 +77,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | Immutable seq semantics do not establish a particular persistent storage/sharing representation across backends. | [D1](#source-d1) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | Mathematical map values do not promise hash or sorted-tree representation. | [S3](../profiles/dafny.md#source-s3) |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | Mathematical map values do not promise hash or sorted-tree representation. | [S3](../profiles/dafny.md#source-s3) |
-| [F04.set](../detail-features/f04.md#f04set) Sets | language | Finite sets/multisets have mathematical value semantics, distinct from heap object identity. | [S3](../profiles/dafny.md#source-s3) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | language | Finite sets/multisets have mathematical value semantics, distinct from heap object identity. 2026-10-12 addition: membership uses equality in T, so set<T> (and map<T,U> keys) are usable in compiled code only when T is equality-supporting. | [S3](../profiles/dafny.md#source-s3), [D2](#source-d2) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | language | Verification requires valid array/sequence indices; unchecked extern assumptions remain outside this guarantee. | [S1](../profiles/dafny.md#source-s1), [D1](#source-d1) |
@@ -240,11 +240,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Type parameters carry characteristics needed for equality, initialization and compilation. | [S1](../profiles/dafny.md#source-s1) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Type parameters carry characteristics needed for equality, initialization and compilation. | [S1](../profiles/dafny.md#source-s1) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Omitted generic instantiations are filled by type inference ("type inference will try to fill these in"); local variable types are also inferred. Specifications are not inferred. | [D2](#source-d2), [S1](../profiles/dafny.md#source-s1) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Type parameters carry characteristics needed for equality, initialization and compilation. | [S1](../profiles/dafny.md#source-s1) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | language | Type parameters take variance annotations: none (non-variant, the default), + and * co-variant, - contra-variant, ! non-variant; only the default and + are marked cardinality-preserving. Co-variance means U subtype of V gives A<U> subtype of A<V>. | [D2](#source-d2) |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F16
@@ -344,12 +344,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Std.Wrappers Option<+T> = None \| Some(value: T) is failure-compatible (IsFailure = None?), so :- can propagate absence. | [D4](#source-d4) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | language | Failure-compatible types and assign-or-return propagate declared failure values. | [S1](../profiles/dafny.md#source-s1) |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | absent | The statements chapter defines no throw/try/catch; it calls :- "somewhat analogous to exceptions" but that is an early return of a failure value to the immediate caller. Exceptions raised by extern host code are outside the Dafny model. | [D3](#source-d3) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | not_applicable | With no exception mechanism, failure families appear as ordinary typed out-parameters (Result<R, E>, Outcome<E>) checked like any other value. | [D3](#source-d3), [D4](#source-d4) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | Failure-compatible types and assign-or-return propagate declared failure values. | [S1](../profiles/dafny.md#source-s1) |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | expect E halts execution immediately at run time when E is false and acts as assume for the verifier; assert is proved statically and ignored by the compiler; :- failures are ordinary returns. | [D3](#source-d3) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -357,8 +357,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | tooling | Boogie/Z3 verifies declared pre/postconditions, frames and invariants; proof success depends on assumptions and specification adequacy. | [S2](../profiles/dafny.md#source-s2), [S4](../profiles/dafny.md#source-s4), [S5](../profiles/dafny.md#source-s5) |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | tooling | Boogie/Z3 verifies declared pre/postconditions, frames and invariants; proof success depends on assumptions and specification adequacy. | [S2](../profiles/dafny.md#source-s2), [S4](../profiles/dafny.md#source-s4), [S5](../profiles/dafny.md#source-s5) |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | language | requires/ensures clauses are part of the Dafny language and are statically verified by the Dafny verifier (Boogie/Z3); proof success depends on assumptions and specification adequacy. Split from the tooling group 2026-10-12 to match the record's F24 cell. | [S1](../profiles/dafny.md#source-s1), [S2](../profiles/dafny.md#source-s2) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | language | Loop invariants and subset-type constraints are language syntax checked by the Dafny verifier; object invariants are conventionally Valid() predicates used in contracts rather than a dedicated declaration form. Proof success depends on assumptions. Split from the tooling group 2026-10-12. | [S1](../profiles/dafny.md#source-s1), [S2](../profiles/dafny.md#source-s2) |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | tooling | Boogie/Z3 verifies declared pre/postconditions, frames and invariants; proof success depends on assumptions and specification adequacy. | [S2](../profiles/dafny.md#source-s2), [S4](../profiles/dafny.md#source-s4), [S5](../profiles/dafny.md#source-s5) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | Datatype declarations implicitly provide Ct? discriminators, named destructors and structural equality (same constructor, same arguments). Compiled == exists only for equality-supporting types: codatatypes, arrow types and datatypes with ghost parameters are excluded. No user-extensible deriving mechanism was found. | [D5](#source-d5), [D2](#source-d2) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | Verified source and .doo artifacts do not establish sandboxed compiler/plugin execution. | [S1](../profiles/dafny.md#source-s1) |
@@ -550,3 +550,43 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Immutable sequence values, update expressions, slicing and array snapshots.
 
 Limits: Targeted documentary review; no new execution.
+
+## Source D2
+
+[Dafny reference source: Types chapter](https://raw.githubusercontent.com/dafny-lang/dafny/master/docs/DafnyRef/Types.md)
+
+Inspected: Type characteristics T(==)/T(0)/T(00)/T(!new), type-parameter variance table, generic instantiation inference, sets/maps equality requirement, arrow types ->, -->, ~>.
+
+Limits: Rolling master reference source read 2026-10-12 (the rendered reference is labelled 'Development version' and may run ahead of release 4.11.0); no execution. The fetched view ended in section 5.9 (traits); datatype, array and iterator sections were not reached.
+
+## Source D3
+
+[Dafny reference source: Statements chapter](https://raw.githubusercontent.com/dafny-lang/dafny/master/docs/DafnyRef/Statements.md)
+
+Inspected: Update-with-failure :- (IsFailure/PropagateFailure/Extract, immediate caller return), expect halting run-time checks versus assert, exhaustive match cases, no try/catch statement.
+
+Limits: Rolling master reference source read 2026-10-12 (the rendered reference is labelled 'Development version' and may run ahead of release 4.11.0); no execution.
+
+## Source D4
+
+[Dafny standard library: Std.Wrappers](https://raw.githubusercontent.com/dafny-lang/dafny/master/Source/DafnyStandardLibraries/src/Std/Wrappers.dfy)
+
+Inspected: Failure-compatible Option, Result, Outcome and OutcomeResult datatypes and their IsFailure/PropagateFailure/Extract members.
+
+Limits: Rolling master library source read 2026-10-12; requires the standard-libraries option; no execution.
+
+## Source D5
+
+[Dafny quick reference](https://dafny.org/dafny/QuickReference)
+
+Inspected: Datatype constructors, implicit discriminators and destructors, constructor-and-argument equality, requires/ensures/reads/modifies/decreases, ghost methods, generic methods.
+
+Limits: Short official summary read 2026-10-12; older and less precise than the reference; no execution.
+
+## Source D6
+
+[Dafny GitHub releases](https://github.com/dafny-lang/dafny/releases)
+
+Inspected: Dafny 4.11.0 marked Latest (25 Aug; page omits year) after 4.10.0 (04 Feb); automated nightlies continue (tag nightly-2026-10-05).
+
+Limits: Release list and 4.11.0 notes summary read 2026-10-12 (new Std.Actions/Frames/Ordinal/Termination libraries; some UTF functions now return Result); not audited in full.

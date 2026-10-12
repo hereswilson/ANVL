@@ -1,8 +1,8 @@
 {
   "id": "php",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling official PHP 8.x manual plus Composer, PHPStan, PHPUnit and parallel extension; version-sensitive APIs retain individual source scope.",
-  "coverage_note": "Fresh variable, loop and SPL collection review supplements existing runtime/API evidence. PHP array is an ordered map, SPL containers are library facilities, and external static analysis is not built-in generic typing.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling official PHP 8.x manual (current release 8.5, 8.6 in RC) plus Composer, PHPStan, PHPUnit and parallel extension; version-sensitive APIs retain individual source scope.",
+  "coverage_note": "Fresh variable, loop and SPL collection review supplements existing runtime/API evidence. PHP array is an ordered map, SPL containers are library facilities, and external static analysis is not built-in generic typing. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0; filled 14 priority-family questions (F03 enums/pattern matching/exhaustiveness/or-patterns/record update, F04 sort in place/stable/comparator/linear search/dedup, F07.higher_order, F12 interfaces/structural conformance/default methods) from new record sources S21-S29; native generics remain absent from the runtime (PHPStan tooling only); no execution.",
   "sources": [
     {
       "id": "D8",
@@ -329,9 +329,10 @@
         "F15.variance"
       ],
       "support": "tooling",
-      "note": "PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates.",
+      "note": "PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates, and native compile-time generics remained an experimental proposal without an RFC in the 2025 foundation post.",
       "sources": [
-        "S10"
+        "S10",
+        "S28"
       ]
     },
     {
@@ -462,6 +463,148 @@
       "support": "unknown",
       "note": "Typed declarations and dependency locks do not establish an agent permission boundary.",
       "sources": []
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Pure enum cases are singleton objects with no related data, compared by identity; < and > comparisons on enum values always return false. Backed enums attach a scalar value.",
+      "sources": [
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "match selects an arm by strict === comparison of ordinary expressions (match(true) for conditions); it does not destructure arrays or objects.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "match must handle its subject at run time: an unhandled value throws UnhandledMatchError. No static exhaustiveness check is documented.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "A match arm may list several comma-separated conditions as a logical OR; arms bind no variables.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Since 8.5, clone($obj, [...]) updates the named properties while cloning, supporting with-er methods for readonly classes.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "All array sort functions act directly on the array variable rather than returning a new sorted array; some variants preserve key association.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "Since PHP 8.0.0, elements that compare equal keep their original order; earlier versions were unstable.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "partial",
+      "note": "usort/uasort/uksort accept user comparison callbacks; the sorting page states no comparator obligations or invalid-comparator behavior.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "array_search returns the first matching key or false (which can be confused with key 0 unless tested with ===); strict=true compares identically.",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "array_unique keeps the key and value of the first equal element (global, keys preserved); default SORT_STRING equality, while SORT_REGULAR may leave duplicates.",
+      "sources": [
+        "S26"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Closures and first-class callables (f(...)) are passed to and returned from functions; PHP 8.5 adds |> to chain callables left to right.",
+      "sources": [
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Interfaces declare required public methods (and since 8.4 properties) without implementations; an implementing class missing a method is a fatal error, and signatures must be compatible.",
+      "sources": [
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "absent",
+      "note": "A class satisfies an interface only by declaring implements; matching method names alone do not make it conform.",
+      "sources": [
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "Interface methods have no bodies; reusable implementations come from traits, which are composed separately with explicit conflict resolution.",
+      "sources": [
+        "S29",
+        "S2"
+      ]
     }
   ]
 }

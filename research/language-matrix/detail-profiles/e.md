@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/e.md) · [Detail owner](../details/e.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Historical E 0.8.14 documentation and separately pinned E-on-Java mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373, not a current release qualification.
+Reviewed: 2026-10-12 UTC. Scope: Historical E 0.8.14 documentation and separately pinned E-on-Java mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373, not a current release qualification. Historical design anchored additionally by the 2006 Miller dissertation (S12).
 
-Fresh search-retrieved primary historical pages supplement existing pinned source review; repeated direct-page timeouts remain a source-access limitation. Lexical authority and eventual sends receive precise entries; collection representation and modern build tooling stay open.
+Fresh search-retrieved primary historical pages supplement existing pinned source review; repeated direct-page timeouts remain a source-access limitation. Lexical authority and eventual sends receive precise entries; collection representation and modern build tooling stay open. 2026-10-12 check: rechecked historical scope and the priority-family claims; corrected F23.error_causes (split from F23.exceptions, language -> partial: broken promises carry the breaking problem, no cause-chain facility established); strengthened F24.capabilities, F25.futures and F26.actors with the 2006 dissertation (S12); erights.org pages refused automated fetches; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -351,7 +351,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | language | Thrown problems and broken references distinguish synchronous failure from promise/delivery failure. | [S3](../profiles/e.md#source-s3), [S4](../profiles/e.md#source-s4) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | Split 2026-10-12 from the exceptions claim: a promise broken by a throwing turn carries that failure to dependents, but no general structured cause-chain facility was established. | [S4](../profiles/e.md#source-s4), [S12](../profiles/e.md#source-s12) |
 
 ## F24
 
@@ -362,7 +362,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | language | Object references carry authority; the design restricts ambient mutable authority. This is a model claim, not certification of every implementation. | [S2](../profiles/e.md#source-s2) |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | language | Object references carry authority: an object affects the world only by messaging references it holds, and connectivity arises only through initial conditions, parenthood, endowment and introduction. This is a model claim, not certification of every implementation. | [S2](../profiles/e.md#source-s2), [S12](../profiles/e.md#source-s12) |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | Auditor mechanisms are not by themselves evidence that arbitrary semantic laws or implementation correctness are proved. | unreviewed |
@@ -372,7 +372,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F25.async_await](../detail-features/f25.md#f25async_await) Async and await | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F25.futures](../detail-features/f25.md#f25futures) Futures or promises | language | Eventual sends produce promises resolved or broken later; far references and partition behavior differ from near calls. | [S1](../profiles/e.md#source-s1), [S4](../profiles/e.md#source-s4) |
+| [F25.futures](../detail-features/f25.md#f25futures) Futures or promises | language | Eventual sends (<-) never block the sender and return promises that resolve later or break when the receiving turn throws; promise pipelining avoids round trips. Far references and partition behavior differ from near calls. | [S1](../profiles/e.md#source-s1), [S4](../profiles/e.md#source-s4), [S12](../profiles/e.md#source-s12) |
 | [F25.structured_tasks](../detail-features/f25.md#f25structured_tasks) Structured task lifetimes | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F25.cancellation](../detail-features/f25.md#f25cancellation) Task cancellation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F25.deadlines](../detail-features/f25.md#f25deadlines) Timeouts and deadlines | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -386,13 +386,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F26.threads](../detail-features/f26.md#f26threads) Shared memory threads | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F26.channels](../detail-features/f26.md#f26channels) Typed or checked channels | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F26.actors](../detail-features/f26.md#f26actors) Actors and mailboxes | language | Vats and asynchronous messages organize concurrent and remote object interaction. | [S1](../profiles/e.md#source-s1), [S4](../profiles/e.md#source-s4) |
+| [F26.actors](../detail-features/f26.md#f26actors) Actors and mailboxes | language | Vats and asynchronous messages organize concurrent and remote object interaction. | [S1](../profiles/e.md#source-s1), [S4](../profiles/e.md#source-s4), [S12](../profiles/e.md#source-s12) |
 | [F26.isolation](../detail-features/f26.md#f26isolation) Enforced concurrent isolation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F26.mutex](../detail-features/f26.md#f26mutex) Locks and condition variables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F26.data_race_checking](../detail-features/f26.md#f26data_race_checking) Data race prevention | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F26.stm](../detail-features/f26.md#f26stm) Software transactional memory | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F26.parallel_collections](../detail-features/f26.md#f26parallel_collections) Parallel collection operations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F26.distributed_execution](../detail-features/f26.md#f26distributed_execution) Distributed execution primitives | language | Vats and asynchronous messages organize concurrent and remote object interaction. | [S1](../profiles/e.md#source-s1), [S4](../profiles/e.md#source-s4) |
+| [F26.distributed_execution](../detail-features/f26.md#f26distributed_execution) Distributed execution primitives | language | Vats and asynchronous messages organize concurrent and remote object interaction. | [S1](../profiles/e.md#source-s1), [S4](../profiles/e.md#source-s4), [S12](../profiles/e.md#source-s12) |
 
 ## F27
 

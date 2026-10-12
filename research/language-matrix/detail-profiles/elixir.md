@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/elixir.md) · [Detail owner](../details/elixir.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Elixir 1.20.4 docs; comprehension page retrieved as 1.20.1; BEAM/OTP separately versioned.
+Reviewed: 2026-10-12 UTC. Scope: Elixir 1.20.4 docs (v1.20.4 released 2026-08-28 per changelog); comprehension page retrieved as 1.20.1; BEAM/OTP separately versioned (OTP 29.1.1 docs for inherited map/queue/gb_trees facts).
 
-Rebinding is distinguished from mutable cells; comprehension traversal is not a C-style loop. No unsupported linked-list variants inferred.
+Rebinding is distinguished from mutable cells; comprehension traversal is not a C-style loop. No unsupported linked-list variants inferred. 2026-10-12 check: rechecked the type-system, protocol, function and collection claims against v1.20.4 docs (no corrections), answered 27 more priority-family questions from D6-D18 and S3/S4/S15 and recorded 2 explained unknowns (F03.exhaustiveness, F12.type_classes); Enum page text was truncated, so sort stability, sort_by key evaluation and uniq survivor remain unverified; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,16 +50,16 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | defstruct declares named fields with defaults on top of maps; only declared keys may exist and unknown keys raise KeyError. Structs are maps tagged by __struct__ and implement neither Access nor Enumerable by default. | [D8](#source-d8) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Tuples are fixed-size heterogeneous values; put_elem returns a new tuple. | [D1](#source-d1) |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | partial | Alternatives are conventionally tagged tuples such as {:ok, result} and {:error, reason}; there is no declaration of a closed variant family. Typed structs and set-theoretic signatures are later type-system milestones. | [D10](#source-d10), [S3](../profiles/elixir.md#source-s3) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Matches bind names; pin ^ requests the previously bound value instead of rebinding. | [D2](#source-d2) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Matches bind names; pin ^ requests the previously bound value instead of rebinding. | [D2](#source-d2) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | case raises at runtime when no clause matches. v1.20 adds occurrence typing and redundant-clause warnings, but the inspected pages document no missing-clause (exhaustiveness) diagnostic. | [D11](#source-d11), [D7](#source-d7), [D6](#source-d6) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | Function clauses select on patterns/guards; recursion performs repetition. | [S14](../profiles/elixir.md#source-s14), [D4](#source-d4) |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Terms nest freely: lists are next-linked cells and maps/tuples/structs can contain values of their own kind. No recursive type declarations exist yet; recursive types are listed as open type-system work. | [D1](#source-d1), [D6](#source-d6) |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | %{value \| field: new} returns an updated copy and raises KeyError when the key is absent; struct!/2 also rejects invalid fields. | [D8](#source-d8), [D16](#source-d16) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -75,12 +75,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | language | Lists retain each value and next link; updates create new lists and preserve old data. | [D1](#source-d1) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | language | Maps are built-in key-value terms with keys compared by ===, logarithmic key lookup and no key order. On the BEAM, maps above 32 keys are hash array mapped tries; smaller ones keep a sorted key tuple. | [D16](#source-d16), [D17](#source-d17) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | platform_api | Elixir maps follow no order. Erlang gb_trees, callable from Elixir, keeps keys sorted (keys equal under ==) and offers ordered and reversed iterators. | [D16](#source-d16), [D19](#source-d19) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | MapSet holds unique elements of any kind compared with === (1 and 1.0 differ), in no particular order, on top of Erlang :sets v2 with logarithmic operations. | [D15](#source-d15) |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | platform_api | Erlang :queue is a double-ended FIFO with amortized O(1) operations at both ends and O(n) length; it is OTP library code, not an Elixir module. | [D18](#source-d18) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | Enum.at returns a default (nil) when the index is out of range, counts negative indexes from the end and is linear for lists; Map.fetch!/2 and the map update syntax raise KeyError for missing keys. | [D12](#source-d12), [D13](#source-d13), [D16](#source-d16) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -88,13 +88,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | Enum.sort/2 accepts :asc, :desc, a module exporting compare/2 (the cheatsheet recommends a module sorter for structs) or a function. Behavior for invalid comparators and the stability contract were not in the inspected text. | [D13](#source-d13), [D12](#source-d12) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | Enum.find returns the first element for which the function is truthy, or a supplied default (nil); find_index returns a zero-based index or nil. | [D12](#source-d12), [D13](#source-d13) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | Enum.split_with splits the whole collection into matching and non-matching lists (unlike split_while, it does not stop at the first non-match). Order preservation is not stated in the inspected text. | [D13](#source-d13) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | Enum.uniq removes duplicates across the whole collection and uniq_by uses a computed key; Enum.dedup collapses only consecutive duplicates compared with ===. Which uniq occurrence survives is not stated in the inspected text. | [D12](#source-d12), [D13](#source-d13) |
 
 ## F05
 
@@ -141,12 +141,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Callable values are supplied to stream/process APIs; consumer contract determines when they run. | [S9](../profiles/elixir.md#source-s9), [S15](../profiles/elixir.md#source-s15) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | fn ... end creates anonymous functions that can access variables in scope where they are defined. | [D9](#source-d9) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | fn ... end creates anonymous functions that can access variables in scope where they are defined. | [D9](#source-d9) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | A variable assigned inside a function does not affect its surrounding environment; captured bindings cannot be updated by calls. Shared mutable state lives in processes or ETS. | [D9](#source-d9), [S15](../profiles/elixir.md#source-s15) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | A function value can outlive its defining call, for example the function passed to spawn runs in a new process while the caller continues. | [S15](../profiles/elixir.md#source-s15), [D9](#source-d9) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Callable values are supplied to stream/process APIs; consumer contract determines when they run. | [S9](../profiles/elixir.md#source-s9), [S15](../profiles/elixir.md#source-s15) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | The capture operator & builds functions from named functions (&String.length/1) or expressions with &1 placeholders, fixing the other arguments. Functions are identified by name and arity. | [D9](#source-d9) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -205,10 +205,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Protocols dispatch implementations by data type; remote process destinations are a different abstraction. | [S4](../profiles/elixir.md#source-s4) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | partial | Protocols are nominal: satisfied only by defimpl, an opted-in Any fallback or derive, and a missing implementation raises Protocol.UndefinedError. Behaviours are not enforced at use sites: any module exporting matching functions can be passed where a behaviour's callbacks are expected, and a module declaring @behaviour without a callback only gets a compile-time warning. Corrected absent → partial in the 2026-10-12 independent check. | [S4](../profiles/elixir.md#source-s4), [D14](#source-d14), [D20](#source-d20) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | partial | Protocol functions are declared without bodies. Opt-in @fallback_to_any routes types without an implementation to an Any implementation, and @derive reuses it for structs; this is a fallback implementation, not per-function defaults in the protocol. | [S4](../profiles/elixir.md#source-s4), [D14](#source-d14) |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | Protocols dispatch implementations by data type; remote process destinations are a different abstraction. | [S4](../profiles/elixir.md#source-s4) |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | Protocols dispatch on the runtime data type of the first argument and are consolidated by default; no constraint-selected implementation evidence (signatures are not yet user-writable) was established. | [D14](#source-d14), [S3](../profiles/elixir.md#source-s3) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -240,8 +240,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | tooling | Parameterized typespecs describe relationships for analysis; not runtime validation. | [S2](../profiles/elixir.md#source-s2) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | tooling | Parameterized typespecs describe relationships for analysis; not runtime validation. | [S2](../profiles/elixir.md#source-s2) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Since v1.20 the compiler infers types for all language constructs without annotations and reports violations only when supplied and accepted types are disjoint; user-written type signatures are not yet available. | [S3](../profiles/elixir.md#source-s3), [D6](#source-d6) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | partial | v1.20 infers across clauses and across applications, but dynamic() ranges and best-effort inference mean this is not principal polymorphic inference; parametric and recursive types are listed as unsolved prerequisites for signatures. | [D7](#source-d7), [D6](#source-d6), [S3](../profiles/elixir.md#source-s3) |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,12 +344,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | Absence is signalled by nil or a caller-supplied default (Map.get, Enum.find, Enum.at); there is no checked option type. | [D16](#source-d16), [D12](#source-d12) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | partial | Expected failures conventionally return {:ok, result} or {:error, reason} (File.read) while bang variants raise (File.read!); this is a naming/return convention, not a declared or checked Result type. | [D10](#source-d10) |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | raise/rescue handles errors, throw/catch handles thrown values and exits are a separate class; after runs on success or failure as a soft guarantee (it may not run if a linked process exits). | [D10](#source-d10) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | with chains pattern <- expression clauses; the first non-matching value (for example {:error, reason}) is returned unchanged, an else block can rewrite it, and an unmatched else raises WithClauseError. v1.20 applies occurrence typing to with. | [D11](#source-d11), [D7](#source-d7) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | Guides separate expected failures (tagged tuples) from exceptional ones (raise), and recommend letting unexpected failures crash so supervisors restart isolated processes. The guide's three mechanisms are errors, throws and exits; none is described as a separate non-recoverable panic class. | [D10](#source-d10) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -582,3 +582,123 @@ Limits: Selected documentary review; no execution or benchmark.
 Inspected: Explicit lack of imperative loop constructs and recursive clauses.
 
 Limits: Selected documentary review; no execution or benchmark.
+
+## Source D6
+
+[Elixir v1.20.0 release announcement](https://elixir-lang.org/blog/2026/06/03/elixir-v1-20-0-released/)
+
+Inspected: 2026-06-03 post: every program gradually type checked by inference; dynamic() as a range; user signatures after recursive/parametric type work.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D7
+
+[Elixir v1.20 changelog](https://github.com/elixir-lang/elixir/blob/v1.20/CHANGELOG.md)
+
+Inspected: Version headings v1.20.0 (2026-06-03) to v1.20.4 (2026-08-28); 1.20.0 type-system enhancements (inference across clauses/applications, occurrence typing for case/cond/with, redundant-clause warnings).
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D8
+
+[Structs](https://elixir.hexdocs.pm/structs.html)
+
+Inspected: v1.20.4: defstruct fields/defaults, compile-time key checks, update syntax KeyError, structs as maps, no Access/Enumerable by default.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D9
+
+[Anonymous functions](https://elixir.hexdocs.pm/anonymous-functions.html)
+
+Inspected: v1.20.4: closures over scope, local assignment does not affect outer scope, capture operator & with &1, name/arity identity.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D10
+
+[try, catch, and rescue](https://elixir.hexdocs.pm/try-catch-and-rescue.html)
+
+Inspected: v1.20.4: errors/throws/exits, {:ok, _}/{:error, _} versus bang functions, fail-fast with supervisors, after/else, reraise.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D11
+
+[Kernel.SpecialForms](https://elixir.hexdocs.pm/Kernel.SpecialForms.html)
+
+Inspected: v1.20.4: with (abort on non-match, else, WithClauseError), for generators/filters, case raising when no clause matches.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D12
+
+[Enum](https://elixir.hexdocs.pm/Enum.html)
+
+Inspected: v1.20.4 page text up to reduce/2 only (fetch truncated): at/3, dedup, find/find_index, max/min tie rules, uniq summary.
+
+Limits: Fetched text truncated before sort/sort_by/split_with details; no execution.
+
+## Source D13
+
+[Enum cheatsheet](https://elixir.hexdocs.pm/enum-cheat.html)
+
+Inspected: v1.20.4: sort with :asc/:desc/module sorters, uniq versus dedup, split_with, find defaults, at defaults, slicing.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D14
+
+[Protocol](https://elixir.hexdocs.pm/Protocol.html)
+
+Inspected: v1.20.4: first-argument dispatch, built-in implementation targets, fallback_to_any/derive, default consolidation, protocol t type.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D15
+
+[MapSet](https://elixir.hexdocs.pm/MapSet.html)
+
+Inspected: v1.20.4: unique elements of any kind, === comparison (1 versus 1.0), no order, built on :sets v2, logarithmic operations.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D16
+
+[Map](https://elixir.hexdocs.pm/Map.html)
+
+Inspected: v1.20.4: === key comparison, no key order, logarithmic key lookup, get default nil, fetch!/update syntax KeyError.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D17
+
+[Erlang maps efficiency guide](https://www.erlang.org/doc/system/maps.html)
+
+Inspected: OTP 29.1.1: maps with at most 32 keys use a sorted-key flatmap; larger maps are hash array mapped tries with no ordering guarantee.
+
+Limits: Inherited BEAM implementation evidence, not an Elixir-specific guarantee.
+
+## Source D18
+
+[Erlang queue module](https://www.erlang.org/doc/apps/stdlib/queue.html)
+
+Inspected: stdlib 8.1 / OTP 29.1.1: double-ended FIFO, amortized O(1) operations, O(n) len.
+
+Limits: Erlang/OTP library callable from Elixir; not an Elixir module.
+
+## Source D19
+
+[Erlang gb_trees module](https://www.erlang.org/doc/apps/stdlib/gb_trees.html)
+
+Inspected: stdlib 8.1 / OTP 29.1.1: general balanced trees, keys equal under ==, sorted to_list/keys and ordered/reversed iterators.
+
+Limits: Erlang/OTP library callable from Elixir; not an Elixir module.
+
+## Source D20
+
+[Elixir typespecs and behaviours](https://hexdocs.pm/elixir/typespecs.html)
+
+Inspected: Behaviours section: a behaviour declares callbacks; a module using @behaviour gets compile-time warnings for missing callbacks; dynamic dispatch on a module does not require a behaviour.
+
+Limits: Read 2026-10-12 in an independent check; documentary only.

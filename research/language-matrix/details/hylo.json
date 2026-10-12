@@ -1,8 +1,8 @@
 {
   "id": "hylo",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Historical specification/tours plus current hylo-new implementation-design notes; not implementation-qualified.",
-  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Historical specification/tours plus current hylo-new implementation-design notes; not implementation-qualified. 2026-10-12: tour pages and standard-library index read; hylo-new README unchanged (Swift 6.3.2+, LLVM 23).",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked the existing claims whose sources were re-read today (D1, S3, S7, S8; S9/S10 not re-read) with no corrections (the specification still self-describes as quite outdated and the ABI note still leaves closure representation TODO); filled 14 priority-family questions as partial (F03.variants, F04.dynamic_array, F04.multidimensional_array, F04.array_repetition, F07.function_values, F07.lambdas, F07.lexical_capture, F07.mutable_capture, F07.higher_order, F12.default_methods, F12.coherence, F15.generic_types, F15.type_inference, F23.option) plus recorded investigated unknowns for F03.pattern_matching, F23.exceptions, F23.checked_exceptions and F23.panic_abort, from record S3/S8/S11/S13 and D1; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -191,6 +191,179 @@
       "sources": [
         "S7"
       ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "sources": [
+        "S11"
+      ],
+      "note": "The tour forms sum types as Union<A, B>, a supertype of its element types, so a value can hold differently typed alternatives (e.g. Int or String). Alternatives are identified by type rather than named cases, and the tour does not show how a union value is inspected or narrowed; compiler delivery is not qualified."
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "unknown",
+      "sources": [
+        "D1",
+        "S11"
+      ],
+      "note": "Investigated 2026-10-12: the outdated specification reserves match and mentions pattern matching in for-heads and selection conditions, but its pattern and match sections are headings only; the basic-types tour shows tuple destructuring but no structural selection. Current semantics remain unqualified."
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "sources": [
+        "S11"
+      ],
+      "note": "The tour describes Array as a buffer that can be resized dynamically, e.g. Array<Point>() followed by &points.append(...). Growth policy, reallocation cost and reference/projection invalidation are not stated."
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "partial",
+      "sources": [
+        "S11"
+      ],
+      "note": "Buffers nest: the tour's Matrix3 stores Float64[3][3], so shape is encoded by nested fixed extents. No runtime rank/shape-aware array API is documented."
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "partial",
+      "sources": [
+        "S11"
+      ],
+      "note": "A buffer can be initialized from a closure over the index, e.g. Point[3](fun(i) { ... }), computing each element rather than copying one value. Evaluation order and failure behavior are not stated."
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "partial",
+      "sources": [
+        "S3"
+      ],
+      "note": "The functions tour states that functions are first-class: they can be assigned to bindings, passed as arguments and returned; a function used as a value is a closure. The active ABI still leaves closure representation TODO, so compiled delivery is not qualified."
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "partial",
+      "sources": [
+        "S3"
+      ],
+      "note": "Closure expressions resemble unnamed function declarations; parameter and return types may be omitted when inferable from context. Tour-level evidence only."
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "partial",
+      "sources": [
+        "S3"
+      ],
+      "note": "A closure that refers to outer bindings captures them as let (immutable access), inout (mutable access) or sink (the closure takes the value at its declaration). let/inout captures arise implicitly when the body reads or mutates the binding; sink captures must be written in an explicit capture list, e.g. fun[var i = 0]() inout -> Int."
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "partial",
+      "sources": [
+        "S3"
+      ],
+      "note": "An inout capture lets a closure mutate an outer binding (the tour's for_each summation). A closure owning sink-captured state that it mutates is declared inout and called with &, e.g. &counter(). Aliasing rules for such calls follow Hylo's access conventions; escape/retention of inout captures is not described."
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "partial",
+      "sources": [
+        "S3"
+      ],
+      "note": "Standard algorithms such as reduce(into:_:), map and for_each accept closures, and an operator such as Int.infix+= can be passed where a combining function of the same type is expected. Tour-level evidence; dispatch and representation are not qualified."
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "sources": [
+        "D1"
+      ],
+      "note": "The outdated specification allows a method requirement to have one or more default implementations, including ones declared in a trait extension. Current hylo-new delivery is not qualified."
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "partial",
+      "sources": [
+        "S8"
+      ],
+      "note": "The hylo-new generics note states that Hylo places no restriction on conformance declarations: conflicts are detected at the point of use, implicit resolution picks the smallest witness term, and a conformance can be named to resolve a conflict explicitly. This contrasts with global-uniqueness rules in Swift/Rust/Haskell; it is a design note, not a coherence proof."
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "partial",
+      "sources": [
+        "S8"
+      ],
+      "note": "Generic type definitions exist, but the hylo-new generics note says their type parameters cannot currently be constrained. Witness/layout delivery for generic types is not qualified."
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "partial",
+      "sources": [
+        "S3"
+      ],
+      "note": "Only closure-level inference was established: closure parameter and result types can be omitted when context determines them. Broader inference rules were not inspected."
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "sources": [
+        "S11"
+      ],
+      "note": "Optional<T> is a typealias for Union<T, Nil<T>>, where Nil is an empty marker structure, so absence is an explicit alternative in the type. How a caller must check it before use is not described in the tour."
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions"
+      ],
+      "support": "unknown",
+      "sources": [
+        "D1"
+      ],
+      "note": "Investigated 2026-10-12: the outdated specification reserves try and catch as keywords but defines no throwing, handler or propagation semantics. No current error-transfer contract was established."
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "unknown",
+      "sources": [
+        "S13",
+        "D1"
+      ],
+      "note": "Investigated 2026-10-12: the standard library index lists fatal_error, precondition, trap and halt, but no documented recoverable-error mechanism was found to contrast them with. Termination behavior and cleanup are not specified in the inspected pages."
     }
   ]
 }

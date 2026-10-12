@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/mojo.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Official documentation served Mojo 1.1.0; current rolling docs are separate from inherited August access-model research.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Official documentation served Mojo 1.1.0 (released 2026-09-17; confirmed current stable 2026-10-12, nightly separate); current rolling docs are separate from inherited August access-model research. Since 2026-08-18 the compiler and tooling, not only the standard library, are open source (Apache 2.0 with LLVM exceptions). 2026-10-12 check: F03/F07 notes updated from control-flow and closures pages; no execution.
 
 [Source record](../records/mojo.json)
 
@@ -54,11 +54,11 @@ Concurrency/supervision and complete service-library contracts remain unknown he
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, arithmetic, control and functions. | [S1](#source-s1), [S9](#source-s9) |
 | [F02](../features/f02.md) | language | Loops and early return. | [S1](#source-s1) |
-| [F03](../features/f03.md) | partial | Structs/tuples; exhaustive algebraic matching unreviewed. | [S11](#source-s11) |
+| [F03](../features/f03.md) | partial | Structs/tuples; the 1.1.0 manual states there is no match/switch statement. | [S11](#source-s11), [S15](#source-s15) |
 | [F04](../features/f04.md) | partial | Containers in basics; full collection semantics unreviewed. | [S1](#source-s1) |
 | [F05](../features/f05.md) | partial | Strings/bytes; Unicode/regex contract unreviewed. | [S1](#source-s1) |
 | [F06](../features/f06.md) | partial | Scalar/SIMD-oriented numerics; decimal/bigints unreviewed. | [S1](#source-s1) |
-| [F07](../features/f07.md) | partial | Function values; closure lifecycle requires separate detail. | [S9](#source-s9) |
+| [F07](../features/f07.md) | partial | Function values, lambdas and closures with explicit capture lists (imm/mut/var/var^/ref); escaping and storage rules undocumented. | [S9](#source-s9), [S13](#source-s13), [S14](#source-s14) |
 | [F08](../features/f08.md) | unknown | General generator/lazy-sequence contract unreviewed. | unverified |
 | [F09](../features/f09.md) | language | Keyword/default/variadic calls. | [S9](#source-s9) |
 | [F10](../features/f10.md) | language | Value structs and constructors. | [S11](#source-s11) |
@@ -182,3 +182,43 @@ Limits: Struct design not class inheritance compatibility.
 Inspected: Compile-time structural queries and generated code patterns.
 
 Limits: Compile-time reflection differs from runtime eval.
+
+## Source S13
+
+[Closures](https://mojolang.org/docs/manual/functions/closures/)
+
+Inspected: Read 2026-10-12 (Markdown rendering, manual 1.1.0): explicit capture lists {imm x, mut y, var z, var z^, ref w}; empty list forbids outer references; closure copyable only with {var^} and Copyable captures; callable-bound parameters such as G: def(String) -> None.
+
+Limits: Manual page; does not state whether or how a closure may outlive its defining scope, or how closures are stored/returned. No execution.
+
+## Source S14
+
+[Lambda expressions](https://mojolang.org/docs/manual/functions/lambda/)
+
+Inspected: Read 2026-10-12 (Markdown rendering): single-expression lambda syntax, default imm captures, mut capture, stateless thin lambdas versus closures, runtime arguments accept both, closures not usable as compile-time function-pointer parameters.
+
+Limits: Manual page; escape and storage rules not stated. No execution.
+
+## Source S15
+
+[Control flow](https://mojolang.org/docs/manual/control-flow/)
+
+Inspected: Read 2026-10-12, manual 1.1.0: states Mojo has no equivalent of a Python match or C switch statement; while/for else run on normal completion, not after break/return.
+
+Limits: Manual page; no execution.
+
+## Source S16
+
+[Mojo changelog and open-source announcement](https://mojolang.org/docs/changelog/)
+
+Inspected: Read 2026-10-12: stable releases v1.1.0 (2026-09-17), v1.0.0 (2026-08-11), v1.0.0b2, v1.0.0b1, v0.26.2, v0.26.1; nightly 2026-10-09; open-source banner. Companion Modular post https://modular.com/blog/mojo-open-source (2026-08-18): compiler and tooling source released in github.com/modular/modular under Apache 2.0 with LLVM exceptions, after the earlier standard-library release; 1.0 promised source stability.
+
+Limits: Release index and vendor announcement; build reproducibility of the published compiler source was not checked. No execution.
+
+## Source S17
+
+[Mojo v24.6 release notes](https://mojolang.org/releases/v0.24.6/)
+
+Inspected: Read 2026-10-12: Lifetime and related standard-library types renamed to Origin (AnyLifetime -> Origin); inout and borrowed argument conventions renamed mut and read.
+
+Limits: Historical release note; current spelling of the ownership convention (var) taken from the current Ownership page (S2).

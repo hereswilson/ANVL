@@ -1,8 +1,8 @@
 {
   "id": "dhall",
   "name": "Dhall",
-  "version_scope": "Rolling Dhall standard/tutorial/safety material and Haskell implementation documentation; GHC 9.12.2 runtime reference is a selected host example, not every interpreter. Rolling standard additions are not certified across released implementations. No implementation executed.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Dhall standard/tutorial/safety material and Haskell implementation documentation; GHC 9.12.2 runtime reference is a selected host example, not every interpreter. Rolling standard additions are not certified across released implementations. No implementation executed. 2026-10-12 check: latest tagged standard release is v23.1.0 (year not shown on the releases page) [S11]; docs.dhall-lang.org could not be fetched (provenance approval timed out), so safety claims were rechecked from the repository source [S12]; no corrections.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -73,6 +73,20 @@
       "url": "https://docs.dhall-lang.org/howtos/How-to-integrate-Dhall.html",
       "inspected": "Native bindings versus external format converters versus pure text rendering; higher-order functions need native integration.",
       "limits": "Documents alternatives, not equal maturity or security of all host bindings."
+    },
+    {
+      "id": "S11",
+      "title": "dhall-lang standard releases",
+      "url": "https://github.com/dhall-lang/dhall-lang/releases",
+      "inspected": "Fetched 2026-10-12: latest tagged standard v23.1.0 (dated 16 Jan; binary Natural/Integer literals, Prelude.Function.composeList, grammar fixes), preceded by v23.0.0, v22.0.0, v21.1.0.",
+      "limits": "The releases page shows day and month but not the year; implementation adoption of each standard version is not qualified."
+    },
+    {
+      "id": "S12",
+      "title": "Safety guarantees (repository source)",
+      "url": "https://github.com/dhall-lang/dhall-lang/blob/master/docs/discussions/Safety-guarantees.md",
+      "inspected": "Fetched 2026-10-12 as the source of S3: not Turing-complete, type-checking and evaluation of well-typed expressions finish, finite is not fast, no language support for recursion, imports as the only outside interaction, normal-form integrity hashes, remote/CORS import limits, well-typed files should never throw or crash.",
+      "limits": "Design guarantees as documented; no implementation conformance or resource-bound test."
     }
   ],
   "features": {
@@ -234,7 +248,11 @@
     "F21": {
       "support": "partial",
       "note": "Haskell implementation uses its GHC runtime's managed heap; collector configuration varies. Other interpreters need separate accounting.",
-      "sources": ["S8", "S9", "S10"]
+      "sources": [
+        "S8",
+        "S9",
+        "S10"
+      ]
     },
     "F22": {
       "support": "not_applicable",
@@ -246,17 +264,19 @@
     },
     "F23": {
       "support": "partial",
-      "note": "Optional/union modeling and import alternatives; valid pure evaluation differs from recoverable host runtime failures.",
+      "note": "Optional/union modeling and import alternatives; well-typed expressions are documented never to throw or crash, so there is no exception mechanism. Recoverable host runtime failures are separate.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S12"
       ]
     },
     "F24": {
       "support": "partial",
       "note": "Restricted effects and checked schemas; importer authority and resource budgets still matter.",
       "sources": [
-        "S3"
+        "S3",
+        "S12"
       ]
     },
     "F25": {

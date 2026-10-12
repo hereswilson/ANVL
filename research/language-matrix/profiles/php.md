@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/php.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling multi-version official PHP manual; features annotated from PHP 8.x where stated, not one pinned interpreter/framework release.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling multi-version official PHP manual; current release line PHP 8.5 (released 2025-11-20), with PHP 8.6.0 RC3 in testing on 2026-10-12 [S21]. Features annotated from PHP 8.x where stated, not one pinned interpreter/framework release. 2026-10-12 check: version updated; enum/match/clone-with, sorting/search/dedup and property-hook evidence added; no execution.
 
 [Source record](../records/php.json)
 
@@ -54,19 +54,19 @@ Durable supervision and advanced type-level mechanisms remain unverified. PHPUni
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Dynamic bindings, arithmetic and function declarations support ordinary computation. | [S6](#source-s6) |
 | [F02](../features/f02.md) | language | Conditional and loop statements support application control flow; fiber suspension is a separate mechanism. | [S4](#source-s4), [S6](#source-s6) |
-| [F03](../features/f03.md) | partial | Arrays, objects, enums and matching; not a uniform exhaustive ADT system. | [S6](#source-s6) |
-| [F04](../features/f04.md) | partial | Arrays are ordered maps serving list/dictionary roles; numeric-string, float and boolean keys can coerce to the same integer key and overwrite. | [S18](#source-s18) |
+| [F03](../features/f03.md) | partial | Arrays, objects, pure/backed enums and strict-identity match expressions (an unhandled case throws at run time); 8.5 clone-with copies objects with replaced properties. Not a payload-variant ADT system with static exhaustiveness. | [S6](#source-s6), [S21](#source-s21), [S23](#source-s23), [S24](#source-s24) |
+| [F04](../features/f04.md) | partial | Arrays are ordered maps serving list/dictionary roles; numeric-string, float and boolean keys can coerce to the same integer key and overwrite. Sort functions work in place and are stable since 8.0. | [S18](#source-s18), [S22](#source-s22) |
 | [F05](../features/f05.md) | partial | Strings are byte sequences; indexing is not Unicode-character indexing. Unicode processing requires chosen mbstring/intl or appropriate regex modes. | [S14](#source-s14) |
 | [F06](../features/f06.md) | partial | Signed integers have platform-dependent width and overflow to float; intdiv supplies integer division. Arbitrary precision/decimal require separate extensions. | [S13](#source-s13) |
-| [F07](../features/f07.md) | language | Closure values support higher-order callables; use captures explicitly by value or reference, with different later-mutation behavior. | [S20](#source-s20) |
+| [F07](../features/f07.md) | language | Closure values support higher-order callables; use captures explicitly by value or reference, with different later-mutation behavior. PHP 8.5 adds the \|> pipe operator over callables. | [S20](#source-s20), [S21](#source-s21) |
 | [F08](../features/f08.md) | language | Generator functions yield into foreach through forward-only Iterator objects without constructing the complete result array. | [S17](#source-s17) |
 | [F09](../features/f09.md) | language | Named, default, variadic and unpacked calls exist. Defaults apply to omission, not explicit null; arguments are evaluated left to right. | [S16](#source-s16) |
 | [F10](../features/f10.md) | language | Classes group properties and methods; readonly classes restrict property mutation/declaration but do not establish ownership of referenced objects. | [S19](#source-s19), [S1](#source-s1) |
-| [F11](../features/f11.md) | language | Instance methods use the receiver through this; non-static methods cannot be called statically in PHP 8. Property/extension policies are version-specific. | [S19](#source-s19) |
-| [F12](../features/f12.md) | language | Interfaces specify callable contracts and traits reuse methods with explicit conflict resolution; generic bounds are analyzer tooling, not native generics. | [S1](#source-s1), [S2](#source-s2), [S10](#source-s10) |
+| [F11](../features/f11.md) | language | Instance methods use the receiver through this; non-static methods cannot be called statically in PHP 8. Property get/set hooks exist since 8.4 and cannot be combined with readonly. | [S19](#source-s19), [S25](#source-s25) |
+| [F12](../features/f12.md) | language | Interfaces specify callable contracts and traits reuse methods with explicit conflict resolution; generic bounds are analyzer tooling, not native generics. | [S1](#source-s1), [S2](#source-s2), [S10](#source-s10), [S29](#source-s29) |
 | [F13](../features/f13.md) | language | Receiver-based overridden methods enable heterogeneous object APIs; signature compatibility is checked, but renamed parameters can still break named callers. | [S19](#source-s19) |
 | [F14](../features/f14.md) | language | Single class inheritance permits overrides unless final; traits supply additional composition with explicit collision rules. | [S19](#source-s19), [S2](#source-s2) |
-| [F15](../features/f15.md) | tooling | PHPStan PHPDoc templates express bounds, inference and generic call relationships; analyzer assumptions do not add native runtime generics. | [S10](#source-s10) |
+| [F15](../features/f15.md) | tooling | No native generics: a 2025 PHP Foundation post describes compile-time generics for interfaces/abstract classes as experimental without an RFC. PHPStan PHPDoc templates express bounds, inference and generic call relationships for analysis only. | [S10](#source-s10), [S28](#source-s28) |
 | [F16](../features/f16.md) | partial | Nullable/union/intersection declarations; not general structural/dependent typing. | [S1](#source-s1) |
 | [F17](../features/f17.md) | unknown | The reviewed native declarations/PHPDoc templates do not establish associated types, GADTs or general type computation; those advanced mechanisms remain unverified. | unverified |
 | [F18](../features/f18.md) | partial | Namespaces and visibility exist; dependency resolution is tooling. | [S6](#source-s6) |
@@ -246,3 +246,75 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Closure values and explicit use capture by value versus reference.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S21
+
+[PHP 8.5 release page](https://www.php.net/releases/8.5/en.php)
+
+Inspected: Fetched 2026-10-12: PHP 8.5 released 2025-11-20; pipe operator, clone with property updates, URI extension, #[\NoDiscard], closures in constant expressions, array_first/array_last, deprecations. Header banner: PHP 8.6.0 RC3 available for testing.
+
+Limits: Release overview; detailed semantics live in RFCs/manual pages. Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S22
+
+[Sorting arrays](https://www.php.net/manual/en/array.sorting.php)
+
+Inspected: All sort functions act in place on the array variable; stable since PHP 8.0.0; key-preserving and user-comparison variants.
+
+Limits: No comparator-obligation or NaN statement on this page. Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S23
+
+[Enumerations basics](https://www.php.net/manual/en/language.enumerations.basics.php)
+
+Inspected: Pure cases backed by singleton objects, identity comparison, < and > always false; backed enums linked.
+
+Limits: Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S24
+
+[match expression](https://www.php.net/manual/en/control-structures.match.php)
+
+Inspected: Strict === comparison, comma-separated conditions per arm, default arm, UnhandledMatchError when no arm matches, match(true) idiom; available since 8.0.0.
+
+Limits: Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S25
+
+[Property hooks](https://www.php.net/manual/en/language.oop5.property-hooks.php)
+
+Inspected: get/set hooks introduced in PHP 8.4, virtual properties, incompatibility with readonly, inheritance of hooks.
+
+Limits: Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S26
+
+[array_unique](https://www.php.net/manual/en/function.array-unique.php)
+
+Inspected: First equal element retained with its key, SORT_STRING default comparison, SORT_REGULAR caveat, not for multidimensional arrays.
+
+Limits: Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S27
+
+[array_search](https://www.php.net/manual/en/function.array-search.php)
+
+Inspected: Returns first matching key or false; false-versus-0 warning; strict identical comparison option.
+
+Limits: Selected documentary review, no runtime execution; user notes excluded.
+
+## Source S28
+
+[Compile time generics: yay or nay? (The PHP Foundation)](https://thephp.foundation/blog/2025/08/05/compile-generics/)
+
+Inspected: Fetched 2026-10-12: experimental compile-time generics limited to interfaces/abstract classes, no RFC yet, runtime generics (new Repository<T>()) not planned and described as an order of magnitude harder.
+
+Limits: Dated 2025-08-05 foundation post; later RFC activity was not checked.
+
+## Source S29
+
+[Object interfaces](https://www.php.net/manual/en/language.oop5.interfaces.php)
+
+Inspected: Interfaces declare required public methods (and, since 8.4, properties) without bodies; classes opt in with implements; missing methods are a fatal error; compatible signatures required; interfaces extend several interfaces; constants.
+
+Limits: Selected documentary review, no runtime execution; user notes excluded.

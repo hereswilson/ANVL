@@ -1,8 +1,8 @@
 {
   "id": "scala",
   "name": "Scala",
-  "version_scope": "Scala 3 rolling reference displayed 3.9.0; Native page displayed snapshot 0.5.12-20260520-67dadf2. Experimental features stay explicitly separate.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Scala 3 rolling reference displayed 3.9.0; Native page displayed snapshot 0.5.12-20260520-67dadf2. Experimental features stay explicitly separate. 2026-10-12 check: Scala 3.10.0 released 2026-10-12 and 3.9.0 is the current LTS line (S18); reference pages now display 3.10.0; capture and separation checking remain experimental; F19/F23 notes updated; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -101,6 +101,34 @@
       "url": "https://docs.scala-lang.org/scala3/book/domain-modeling-oop.html",
       "inspected": "Private instance state, abstract/concrete trait members, bounded abstract types, mixin composition and subtype views.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "Scala 3 experimental separation checking",
+      "url": "https://scala-lang.org/api/3.x/docs/experimental/capture-checking/separation-checking.html",
+      "inspected": "Separation checking as an experimental, separately imported extension of capture checking enforcing un-aliased capability access; page shows 3.10.0.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "S16",
+      "title": "Scala 3 reference: CanThrow capabilities",
+      "url": "https://docs.scala-lang.org/scala3/reference/experimental/canthrow.html",
+      "inspected": "Exceptions not reflected in types by default; experimental saferExceptions CanThrow/throws checking; page shows 3.10.0.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "S17",
+      "title": "Scala 3 book: functional error handling",
+      "url": "https://docs.scala-lang.org/scala3/book/fp-functional-error-handling.html",
+      "inspected": "Option, Try and Either as standard error/absence values and for-expression chaining.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "S18",
+      "title": "Scala all-versions download page",
+      "url": "https://www.scala-lang.org/download/all.html",
+      "inspected": "3.10.0 released 2026-10-12; 3.9.0 current 3.9.x LTS; 3.3.8 current 3.3.x LTS.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
     }
   ],
   "features": {
@@ -240,9 +268,10 @@
     },
     "F19": {
       "support": "partial",
-      "note": "Experimental capture checking addresses reference capture; it is not a stable universal ownership guarantee.",
+      "note": "Experimental capture checking, plus separately imported and 'less mature' separation checking for un-aliased capability access, address reference capture; neither is a stable universal ownership guarantee.",
       "sources": [
-        "S1"
+        "S1",
+        "S15"
       ]
     },
     "F20": {
@@ -268,10 +297,12 @@
       ]
     },
     "F23": {
-      "support": "partial",
-      "note": "Future failure and synchronous exceptions interact with execution contexts; typed error libraries remain separate.",
+      "support": "language",
+      "note": "Exceptions (not reflected in types by default; CanThrow checking is experimental) plus standard Option/Try/Either values chained with for-expressions; Future failure interacts with execution contexts. 2026-10-12: raised from partial because Option/Try/Either are standard, not separate libraries.",
       "sources": [
-        "S5"
+        "S5",
+        "S16",
+        "S17"
       ]
     },
     "F24": {

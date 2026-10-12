@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/eiffel.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: EiffelStudio 25.12-tagged rolling tutorials; contract semantics distinguished from optional runtime checking
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: EiffelStudio 25.12-tagged rolling tutorials; contract semantics distinguished from optional runtime checking; 2026-10-12 check: EiffelStudio 25.12 still the latest stable release; ECMA-367 2nd edition (2006) still current; no record corrections.
 
 [Source record](../records/eiffel.json)
 

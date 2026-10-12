@@ -62,3 +62,14 @@ It does not execute Julia's multiple dispatch/world-age semantics. The port's
 second client operation is derivable from an existing lookup primitive; general
 independent extension, intersection selection and invalidation remain B4/B8/B9
 consumer gates. Measured query costs do not establish a Julia/ANVL winner.
+
+## 2026-10-12 check
+
+No corrections. The current stable release is v1.13.1 (25 September 2026), and
+the LTS release is v1.10.12 ([downloads](https://julialang.org/downloads/manual-downloads/)).
+The rolling v1 manual pages read today were generated with Julia 1.13.0. Added
+evidence: informal (unchecked) interfaces, invariant parametric types, the
+sorting/searchsorted contracts (default stable since 1.9; `by` may run per
+comparison; an invalid `lt` is undefined behavior) and the documented equality
+contract (`isequal` must imply equal `hash`; `==` follows IEEE for NaN/-0.0 and
+returns `missing` for missing). No execution.

@@ -75,3 +75,15 @@ clients, reinforcing the distinction between interface shape and substitutabilit
 No Eiffel execution, mutable-history theorem, inheritance choice or measured API-view
 benefit follows. B4/B6 still require a genuine hierarchy/cleanup consumer before
 those stronger decisions; composition is a baseline, not universal OOP equivalence.
+
+## 2026-10-12 check
+
+No corrections to this note. EiffelStudio 25.12 is still the latest stable
+release on the download channel, and ECMA-367 2nd edition (June 2006, ISO/IEC
+25436) is still the current standard. The eiffel.org `/doc/` pages returned
+navigation only to the fetch tool today, so the tutorial claims above were not
+re-read and stay as dated 2026-09-29 statements. In the matrix detail record,
+`F24.contracts` and `F24.invariants` moved from partial to language on the
+strength of ECMA-367 7.5 (contracts and invariants are language constructs
+with configurable run-time monitoring, not static proof); behavioral laws stay
+partial.

@@ -1,8 +1,8 @@
 {
   "id": "erlang",
   "name": "Erlang",
-  "version_scope": "OTP 29.1.1 / erts 17.1 primary docs; historical actor findings dated 2026-09-29 retained. Native records explicitly experimental in OTP 29.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "OTP 29.1.1 / erts 17.1 / stdlib 8.1 primary docs (29.1.1 is the latest release on erlang.org/downloads, 2026-10-12); historical actor findings dated 2026-09-29 retained. Native records explicitly experimental in OTP 29. 2026-10-12 check: versions confirmed, F03 note extended, no support changes.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -80,6 +80,13 @@
       "url": "https://www.erlang.org/doc/apps/ssl/ssl_distribution.html",
       "inspected": "Default TCP versus inet_tls, certificate/CA options and bootstrap limitations.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "Native records reference",
+      "url": "https://www.erlang.org/doc/system/ref_man_native_records.html",
+      "inspected": "OTP 29.1.1 native record declaration, visibility, construction, access, update and matching rules; experimental status.",
+      "limits": "Experimental feature documentation; no compiler execution in this pass."
     }
   ],
   "features": {
@@ -101,9 +108,10 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Tuples/tagged terms and traditional records; OTP29 native records experimental.",
+      "note": "Tuples/tagged terms and traditional (tuple-based) records; OTP 29 native records are a distinct experimental type with module-private fields unless exported.",
       "sources": [
-        "S1"
+        "S1",
+        "S12"
       ]
     },
     "F04": {

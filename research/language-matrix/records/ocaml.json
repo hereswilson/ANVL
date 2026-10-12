@@ -1,8 +1,8 @@
 {
   "id": "ocaml",
   "name": "OCaml",
-  "version_scope": "OCaml 5.4 manual; selected broad language and runtime chapters, not all packages.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "OCaml 5.4 manual; selected broad language and runtime chapters, not all packages. 2026-10-12 check: current release is OCaml 5.5.1 (2026-09-05); 5.5 adds module-dependent functions (F12 note updated); effects remain untyped with deep-handler syntax since 5.3; other cells unchanged; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -115,6 +115,20 @@
       "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/stdlib/obj.mli",
       "inspected": "Unsafe representation casts, block/tag/field operations, immutable-block mutation warning, extension-constructor metadata and ephemeron interfaces.",
       "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S17",
+      "title": "OCaml 5.5.0 release changelog",
+      "url": "https://ocaml.org/changelog/2026-06-19-ocaml-550",
+      "inspected": "Module-dependent functions (modular explicits) with explicitly passed, statically known modules; polymorphic function parameters; selected standard-library additions.",
+      "limits": "Release summary fetched 2026-10-12; not the full Changes file; no compiler execution."
+    },
+    {
+      "id": "S18",
+      "title": "ppx_deriving package page",
+      "url": "https://ocaml.org/p/ppx_deriving/latest",
+      "inspected": "Separate opam package for type-driven code generation (show, eq, ord, enum, iter, map, fold, make plugins).",
+      "limits": "Third-party package description fetched 2026-10-12; no execution."
     }
   ],
   "features": {
@@ -201,10 +215,11 @@
     },
     "F12": {
       "support": "partial",
-      "note": "Signatures/functors and object constraints; not identical to coherent typeclasses.",
+      "note": "Signatures/functors and object constraints; OCaml 5.5 module-dependent functions (modular explicits) pass modules explicitly. No implicit typeclass-style resolution, so not identical to coherent typeclasses.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S17"
       ]
     },
     "F13": {
@@ -321,10 +336,11 @@
     },
     "F28": {
       "support": "tooling",
-      "note": "Attributes and extension points feed PPX rewriters, including show derivation; tool-generated code is not automatically semantically verified.",
+      "note": "Attributes and extension points feed PPX rewriters, including show derivation; derivers such as ppx_deriving are a separate third-party opam package, and tool-generated code is not automatically semantically verified.",
       "sources": [
         "S1",
-        "S9"
+        "S9",
+        "S18"
       ]
     },
     "F29": {

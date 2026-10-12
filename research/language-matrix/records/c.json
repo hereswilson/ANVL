@@ -1,8 +1,8 @@
 {
   "id": "c",
   "name": "C",
-  "version_scope": "C11 N1570 and C23 N3096 selected committee-draft clauses; GCC/Clang rolling implementation documentation. Drafts are not final ISO texts.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "C11 N1570 and C23 N3096 selected committee-draft clauses; GCC/Clang rolling implementation documentation. Drafts are not final ISO texts. 2026-10-12 check: support levels stay C23-scoped (published as ISO/IEC 9899:2024). C2y working drafts N3435/N3550/N3685 add named loops, if declarations, case ranges and _Countof [S8,S9,S10]; defer is a separate Technical Specification project, ISO/IEC AWI TS 25755, still at stage 20.00 [S11]; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -52,6 +52,34 @@
       "url": "https://cmake.org/cmake/help/latest/guide/tutorial/index.html",
       "inspected": "C/C++ build configuration, testing, installation and packaging workflow.",
       "limits": "External tool, not one universal C package ecosystem."
+    },
+    {
+      "id": "S8",
+      "title": "WG14 N3436 Editor's Report, 2024 Final",
+      "url": "https://open-std.org/JTC1/SC22/WG14/www/docs/n3436.htm",
+      "inspected": "2026-10-12: accompanies C2y working draft N3435; integrated N3355 Named/Labeled Loops (follow-up N3377 on label placement not integrated), N3356 if Declarations, N3369 _Lengthof, N3370 Case Ranges, N3353 octal changes.",
+      "limits": "Editor's integration list, not the draft text; C2y is not a published standard."
+    },
+    {
+      "id": "S9",
+      "title": "WG14 N3551 Editor's Report, post-February 2025",
+      "url": "https://open-std.org/JTC1/SC22/WG14/www/docs/n3551.htm",
+      "inspected": "2026-10-12: accompanies working draft N3550 (2025-05-02); N3469 rewrites _Lengthof to _Countof and adds <stdcountof.h>.",
+      "limits": "Editor's integration list, not the draft text."
+    },
+    {
+      "id": "S10",
+      "title": "WG14 N3686 Editor's Report, post-August 2025",
+      "url": "https://open-std.org/JTC1/SC22/WG14/www/docs/n3686.htm",
+      "inspected": "2026-10-12: accompanies working draft N3685 (generated 2025-09-23); integrated list (e.g. N3457 __COUNTER__, N3517 array subscripting without decay) contains no defer paper.",
+      "limits": "Later 2026 drafts were not inspected."
+    },
+    {
+      "id": "S11",
+      "title": "ISO/IEC AWI TS 25755 defer project",
+      "url": "https://www.iso.org/standard/91402.html",
+      "inspected": "2026-10-12: 'Programming languages - C - Defer, a mechanism for general purpose, lexical scope-based undo'; under development, stage 20.00, approved and registered 2025-06-25.",
+      "limits": "ISO project metadata; the TS draft text was not read and is not part of C23 or the C2y drafts inspected."
     }
   ],
   "features": {
@@ -64,9 +92,10 @@
     },
     "F02": {
       "support": "language",
-      "note": "Loops, break, continue and return.",
+      "note": "Loops, break, continue and return. C2y draft adds named loops (N3355), not in C23 [S8].",
       "sources": [
-        "S1"
+        "S1",
+        "S8"
       ]
     },
     "F03": {
@@ -78,9 +107,10 @@
     },
     "F04": {
       "support": "partial",
-      "note": "Arrays/pointers; dynamic containers require libraries.",
+      "note": "Arrays/pointers; dynamic containers require libraries. C2y draft adds _Countof/<stdcountof.h>, not in C23 [S9].",
       "sources": [
-        "S1"
+        "S1",
+        "S9"
       ]
     },
     "F05": {
@@ -194,9 +224,10 @@
     },
     "F20": {
       "support": "partial",
-      "note": "Manual release/exit handlers; not scope-bound automatic cleanup.",
+      "note": "Manual release/exit handlers; not scope-bound automatic cleanup. defer exists only as the draft ISO/IEC TS 25755 project [S11].",
       "sources": [
-        "S1"
+        "S1",
+        "S11"
       ]
     },
     "F21": {

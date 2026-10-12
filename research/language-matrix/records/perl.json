@@ -1,8 +1,8 @@
 {
   "id": "perl",
   "name": "Perl",
-  "version_scope": "Rolling Perl 5 manuals inspected 2026-10-03; feature flags/signature evolution are version-sensitive and no installed interpreter was qualified.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Perl 5 manuals; perldoc marks 5.44.0 (released 2026-07-15) as latest [S14,S16]. Class syntax, any/all and named signature parameters remain experimental; try/catch is accepted since 5.40 without finally; signatures are stable since 5.36. No installed interpreter was qualified. 2026-10-12 check: version and feature status refreshed; sort/search/dedup and exception evidence added; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -94,6 +94,41 @@
       "url": "https://metacpan.org/pod/Carton",
       "inspected": "Author-maintained POD: cpanfile snapshot, deployment mode, cached bundle, interpreter/core-module compatibility boundaries.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S14",
+      "title": "perlexperiment (5.44.0 listing)",
+      "url": "https://perldoc.perl.org/perlexperiment",
+      "inspected": "Fetched 2026-10-12 with 5.44.0 marked Latest: class syntax experimental since 5.37.9; try/catch accepted in 5.40 without finally, finally still experimental; signatures accepted in 5.36; any/all experimental since 5.41.7; named signature parameters experimental since 5.43.5.",
+      "limits": "Status catalogue, not full semantics; no interpreter run."
+    },
+    {
+      "id": "S15",
+      "title": "perl5440delta",
+      "url": "https://www.mankier.com/1/perl5440delta",
+      "inspected": "Fetched 2026-10-12: 5.44.0 core enhancements (experimental named signature parameters, multi-variable foreach with reference aliases, enhanced_xx), class fixes, incompatible changes and deprecations.",
+      "limits": "Third-party man-page mirror of the core perldelta; the class feature status is taken from perlexperiment instead."
+    },
+    {
+      "id": "S16",
+      "title": "perl5440delta on MetaCPAN (version list)",
+      "url": "https://metacpan.org/release/BOOK/perl-5.45.3/view/pod/perl5440delta.pod",
+      "inspected": "Version list: 5.44.0 released by LEONT on 2026-07-15 (RCs 2026-06-23 and 2026-07-08); development 5.45.3 on 2026-09-24.",
+      "limits": "Page body did not render; used only for release dates."
+    },
+    {
+      "id": "S17",
+      "title": "perlfunc sort",
+      "url": "https://perldoc.perl.org/functions/sort",
+      "inspected": "Stable mergesort since 5.8.0, returned aliases into the original list, comparator obligation and ill-defined results for inconsistent comparators, NaN with <=>, precomputed-key examples.",
+      "limits": "Rolling 5.44-era perldoc; no complexity bound stated; no execution."
+    },
+    {
+      "id": "S18",
+      "title": "List::Util",
+      "url": "https://perldoc.perl.org/List::Util",
+      "inspected": "List::Util 1.70 as shipped in perldoc: first (undef when none), uniq/uniqnum/uniqstr keep first occurrences in order, any/all, reductions.",
+      "limits": "Module documentation; the page does not itself state core-inclusion history."
     }
   ],
   "features": {
@@ -122,9 +157,11 @@
     },
     "F04": {
       "support": "language",
-      "note": "Arrays/hashes and reference-based structures.",
+      "note": "Arrays/hashes and reference-based structures; sort is a stable mergesort since 5.8.0, and List::Util adds first/uniq/any/all.",
       "sources": [
-        "S2"
+        "S2",
+        "S17",
+        "S18"
       ]
     },
     "F05": {
@@ -157,10 +194,12 @@
     },
     "F09": {
       "support": "partial",
-      "note": "Signatures provide defaults/slurpy parameters; prototypes are different compile-time rules. Experimental class param fields offer named constructor arguments.",
+      "note": "Signatures (stable since 5.36) provide defaults/slurpy parameters; 5.44 adds experimental named signature parameters. Prototypes are different compile-time rules; experimental class param fields offer named constructor arguments.",
       "sources": [
         "S3",
-        "S12"
+        "S12",
+        "S14",
+        "S15"
       ]
     },
     "F10": {
@@ -254,10 +293,11 @@
     },
     "F23": {
       "support": "partial",
-      "note": "die/eval and destruction failure treatment; complete typed recovery absent from this review.",
+      "note": "die with eval or the try/catch feature (accepted in 5.40 when no finally block is used; finally remains experimental); DESTROY failures are treated separately. No typed checked recovery.",
       "sources": [
         "S3",
-        "S4"
+        "S4",
+        "S14"
       ]
     },
     "F24": {

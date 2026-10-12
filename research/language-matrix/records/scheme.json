@@ -1,8 +1,8 @@
 {
   "id": "scheme",
   "name": "Scheme",
-  "version_scope": "R7RS-small report (2021 edition) with Chez Scheme 10.0 implementation extensions; not all dialects.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "R7RS-small (completed 2013; official PDF title page dated February 13, 2021, which earlier text called the 2021 edition) with Chez Scheme 10.0 implementation extensions; current Chez release is 10.4.1 (May 2026) but extension claims remain scoped to the cited 10.0 guide. R6RS and R7RS-large are separate documents: R7RS-large is still in development (Foundations fascicle public drafts only). Not all dialects. 2026-10-12 check: version wording corrected, F12 set from unknown to absent for the report scope; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -38,6 +38,20 @@
       "url": "https://cisco.github.io/ChezScheme/csug10.0/debug.html",
       "inspected": "Condition, continuation and object inspection.",
       "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "R7RS-small table of contents (reading copy)",
+      "url": "https://macon.codeberg.page/",
+      "inspected": "Chapter 6 sections 6.1-6.14 and Appendix A library list (base, case-lambda, char, complex, cxr, eval, file, inexact, lazy, load, process-context, read, repl, time, write, r5rs).",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "S7",
+      "title": "R7RS project status page",
+      "url": "https://r7rs.org/",
+      "inspected": "States the small language was completed in 2013 and that development of the large language is ongoing; links official PDF, errata and drafts.",
+      "limits": "Status page, not report text."
     }
   ],
   "features": {
@@ -117,9 +131,12 @@
       "sources": []
     },
     "F12": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the complete constrained polymorphism family in the inspected scope.",
-      "sources": []
+      "support": "absent",
+      "note": "R7RS-small attaches types to values and defines no interface, protocol, trait or generic-function declaration in its chapters or Appendix A libraries; implementation object systems (and other dialects) are outside this cell.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
     },
     "F13": {
       "support": "unknown",

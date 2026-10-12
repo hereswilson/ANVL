@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/prolog.md) · [Detail owner](../details/prolog.json)
 
-Reviewed: 2026-10-03 UTC. Scope: SWI-Prolog 10.1.16 rolling manual; optional XPCE objects are not ISO Prolog core.
+Reviewed: 2026-10-12 UTC. Scope: SWI-Prolog rolling manual (10.1.16 at the 2026-10-03 review; not re-read 2026-10-12) plus master library sources (VERSION 10.1.18) read 2026-10-12; optional XPCE objects are not ISO Prolog core; ISO/IEC 13211-1:1995 (confirmed 2024) is the separate standard.
 
-Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.
+Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: www.swi-prolog.org pages required an unanswered permission prompt, so the 15 existing claims citing them were not re-read and were left unchanged; corrected 0; filled 7 priority-family questions from SWI library sources D5-D8 (SWI-specific, not ISO); recorded ISO/IEC 13211-1 status (D9); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -88,13 +88,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | predsort/3 sorts "similar to sort/2" using Compare(-Delta, +E1, +E2), which must unify Delta with <, > or =; using compare/3 reproduces sort/2. The documentation does not state how = results are treated. | [D6](#source-d6) |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | library(apply) partition/4 splits a list by a predicate into included and excluded lists, and partition/5 splits three ways; results are new lists. | [D7](#source-d7) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | list_to_set/2 keeps the left-most copy of duplicates, comparing with ==/2 (before 6.3.11 it used =/2 with N**2 cost). SWI library, not ISO. | [D5](#source-d5) |
 
 ## F05
 
@@ -140,13 +140,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Callable terms (atoms or compounds naming a predicate) are ordinary data passed to meta-predicates and called with extra arguments appended; they are goals, not function values with their own type. | [D7](#source-d7) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | standard_library | SWI library(yall) (Logtalk syntax, not ISO) provides {Free}/[Params]>>Goal lambdas; loaded code may be goal-expanded into auxiliary predicates, otherwise the lambda is copied at each call. | [D8](#source-d8) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | A yall lambda shares only the variables declared in {Free} (or bound via Free/Lambda) with its context; other variables are renamed by copying at call time, so capture is explicit rather than automatic. | [D8](#source-d8) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | partial | Meta-predicates accept callable goals with module context; escaping lexical closures unreviewed. | [S7](../profiles/prolog.md#source-s7) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | standard_library | library(apply): "All predicates support partial application in the Goal argument"; a goal such as plus(1) receives the remaining arguments at call time (call(G, X1, ...)). | [D7](#source-d7) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -566,3 +566,51 @@ Limits: Selected documentary contract only; no implementation execution or secur
 Inspected: List traversal, proper/partial lists and predicate-specific mode/termination requirements.
 
 Limits: Selected documentary contract only; no implementation execution or security/performance qualification.
+
+## Source D4
+
+[SWI-Prolog swipl-devel VERSION file](https://github.com/SWI-Prolog/swipl-devel/blob/master/VERSION)
+
+Inspected: Master branch version string 10.1.18 (development series).
+
+Limits: Read 2026-10-12; a repository version string is not a stable-release statement or the served manual's version.
+
+## Source D5
+
+[SWI-Prolog library(lists) source](https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/lists.pl)
+
+Inspected: list_to_set/2 (left-most copy kept, == equality), max_member/2, nth0/3, last/2 and the portability note.
+
+Limits: SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution.
+
+## Source D6
+
+[SWI-Prolog library(sort) source](https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/sort.pl)
+
+Inspected: predsort/3 comparison contract and locale_sort/2.
+
+Limits: SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution.
+
+## Source D7
+
+[SWI-Prolog library(apply) source](https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/apply.pl)
+
+Inspected: Meta-predicates maplist, foldl, include/exclude, partition/4-5; partial application in Goal arguments.
+
+Limits: SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution.
+
+## Source D8
+
+[SWI-Prolog library(yall) source](https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/yall.pl)
+
+Inspected: Logtalk-style lambdas {Free}/[Params]>>Goal, explicit sharing, copy at call time, optional goal-expansion compilation.
+
+Limits: SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution.
+
+## Source D9
+
+[ISO/IEC 13211-1:1995 catalogue page](https://www.iso.org/standard/21413.html)
+
+Inspected: Prolog Part 1: General core; edition 1 (1995), confirmed 2024; corrigenda Cor 1:2007, Cor 2:2012, Cor 3:2017.
+
+Limits: Catalogue metadata only, read 2026-10-12; the standard text itself was not read.

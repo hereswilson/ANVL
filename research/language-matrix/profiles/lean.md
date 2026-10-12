@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/lean.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Lean 4 rolling official reference inspected 2026-10-03; existing ANVL test-only Lean 4.33.1 pin is not upgraded
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Lean 4 rolling official reference inspected 2026-10-03; existing ANVL test-only Lean 4.33.1 pin is not upgraded; 2026-10-12 check: latest stable v4.34.1 (2026-09-24), v4.35.0-rc4 pre-release (2026-10-06); rolling reference re-read; F04 raised from partial to library after Std map/set review [S18].
 
 [Source record](../records/lean.json)
 
@@ -55,7 +55,7 @@ The scoped documentary review now covers macros, instance selection, IO, concurr
 | [F01](../features/f01.md) | language | Typed definitions, expressions, branching and recursive functions. | [S4](#source-s4) |
 | [F02](../features/f02.md) | language | Recursion plus do-notation iteration, local mutation and early return, including pure Id computations. | [S4](#source-s4), [S13](#source-s13) |
 | [F03](../features/f03.md) | language | Structures and inductive datatypes provide products, sums and pattern matching. | [S4](#source-s4) |
-| [F04](../features/f04.md) | partial | Lists, arrays and copy-on-write operations; complete map/set API not inspected. | [S2](#source-s2), [S4](#source-s4) |
+| [F04](../features/f04.md) | library | Lists, arrays/subarrays with copy-on-write updates, and Std hash/tree maps and sets; hash containers need lawful BEq/Hashable and should be used linearly to avoid copies. No measured collection-cost claim. | [S2](#source-s2), [S4](#source-s4), [S18](#source-s18) |
 | [F05](../features/f05.md) | partial | Strings and character updates inspected; regex and complete Unicode APIs not audited. | [S2](#source-s2) |
 | [F06](../features/f06.md) | partial | Nat/Int, fixed-width UInt, Float and FFI representations; decimal/vector family not inspected. | [S3](#source-s3), [S4](#source-s4) |
 | [F07](../features/f07.md) | language | Functions support partial application and typed higher-order use. | [S4](#source-s4) |
@@ -222,3 +222,11 @@ Limits: Selected inductive/structure sections, not every recursion/elimination r
 Inspected: Module-header opt-in, public/private name and definition visibility, expose, import all and meta phases.
 
 Limits: Rolling module system, not asserted for every historic Lean version or the unchanged repository tool pin.
+
+## Source S18
+
+[Lean maps and sets](https://lean-lang.org/doc/reference/latest/Basic-Types/Maps-and-Sets/)
+
+Inspected: Std HashMap/DHashMap/ExtHashMap, TreeMap/DTreeMap, HashSet/TreeSet/ExtHashSet; BEq/Hashable lawfulness requirements, ordered traversal and sharing/copy costs.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.

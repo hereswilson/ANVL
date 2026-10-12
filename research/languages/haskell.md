@@ -55,3 +55,13 @@ No Haskell execution or memory profile was produced. Source/worked cases remain
 unrun, including the distinction between seq and deeper evaluation. C3 can
 compare current-host loop/pull designs now; a GHC replay requires a pinned
 compiler and profiling configuration. Existing numeric/effect authority stays put.
+
+## 2026-10-12 check
+
+No corrections to this note. Rechecked against the 2010 Report chapter 6: the
+mutually defined Eq defaults do loop when neither `==` nor `/=` is supplied.
+Version context only: the current GHC releases are 9.14.1 (the first LTS series)
+and 9.12.4. GHC2021 is still the default edition, and GHC2024 is recommended.
+The 9.12.2 profiling statement above was not re-fetched. Detail-level
+corrections (pattern guards are in Haskell 2010; class laws can be proved by
+third-party LiquidHaskell) are recorded in `language-matrix/details/haskell.json`.

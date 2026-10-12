@@ -69,3 +69,17 @@ renaming, unlike Unison's names-as-metadata model; that accepted difference is
 preserved. Six current component replays separately check package/source/authority
 boundaries. Staged upgrades remain a useful workflow hypothesis, not a measured
 UCM comparison, integrated package transaction or automatic compatibility claim.
+
+## 2026-10-12 check
+
+Version context corrected in the record: Unison 1.0 shipped in Nov 2025
+(official 1.0 page; `release/1.0.0` dated 25 Nov), and the GitHub Releases
+page now marks `release/1.3.0` (20 May) as Latest; the earlier 1.1.1 notes stay
+as a pinned historical source. New detail claims: non-exhaustive matches are
+rejected by the typechecker (fundamentals page; trunk Lower-Your-Guards
+coverage checker), although the language-reference match page still says the
+failure happens at run time; types are unique by default; the FAQ still answers
+"not yet" for type classes / bounded polymorphism. The statements above in this
+note need no correction. Unison Share API pages (for `Universal` equality and
+ordering, List/Map details) were rate-limited during this check and were not
+read. No execution.

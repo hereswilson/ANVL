@@ -61,3 +61,14 @@ No Idris compiler/proof run. Rolling tutorial and API snapshots disagree in deta
 with some older simplified signatures; pin the source before replay. A function
 marked total is not automatically a trustworthy theorem, resource-release proof
 or finite memory/time budget. General adoption causes remain unknown.
+
+## 2026-10-12 check
+
+No corrections. Rechecked against the
+[GitHub releases page](https://github.com/idris-lang/Idris2/releases) (latest
+v0.8.0, 2025-10-31), the README (`Type : Type` cumulativity warning still listed
+under "Things still missing"), the multiplicities tutorial (0 erased, 1 exactly
+once, unannotated unrestricted) and the 0.8.0-b6cbc25d5 Builtin API
+(`believe_me` and `assert_total` still labelled total). The detail record now
+also cites Control.App's typed error lists, `DecEq` proofs, base `Deriving.*`
+(Show/Functor/Foldable/Traversable only) and Data.List search/sort/dedup APIs.

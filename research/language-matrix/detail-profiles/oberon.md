@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/oberon.md) · [Detail owner](../details/oberon.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Oberon-07 report plus Project Oberon system/compiler; not Oberon-2 or later dialect unions.
+Reviewed: 2026-10-12 UTC. Scope: Oberon-07 report plus Project Oberon system/compiler; not Oberon-2 or later dialect unions. 2026-10-12 check: report revision 1.10.2013 / 3.5.2016 reconfirmed.
 
-Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.
+Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked 19 existing claims against the Oberon-07 report (revision 1.10.2013 / 3.5.2016), no corrections; filled 37 priority-family questions from S1 (35 classified plus 2 investigated unknowns: F03.exhaustiveness, F04.bounds_checking); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -51,17 +51,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | Records and pointer-mediated recursive structures are supported. | [S1](../profiles/oberon.md#source-s1) |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | absent | The report's complete type grammar is type = qualident \| ArrayType \| RecordType \| PointerType \| ProcedureType, with a fixed set of basic types; there is no enumeration, tuple or destructuring declaration. Named integer CONSTs are the usual substitute. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | partial | Record extension gives open alternatives: an extension adds fields to a base record, and IS tests, type guards (abort on mismatch) and type CASE recover the extension. The family is open and has no closed set of alternatives. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | absent | The report's complete type grammar is type = qualident \| ArrayType \| RecordType \| PointerType \| ProcedureType, with a fixed set of basic types; there is no enumeration, tuple or destructuring declaration. Named integer CONSTs are the usual substitute. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | absent | The report's complete type grammar is type = qualident \| ArrayType \| RecordType \| PointerType \| ProcedureType, with a fixed set of basic types; there is no enumeration, tuple or destructuring declaration. Named integer CONSTs are the usual substitute. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | partial | CASE selects on INTEGER/CHAR labels and ranges, or on the dynamic type of a record/pointer case variable; in an arm labelled Ti the case variable is considered of type Ti. No structural decomposition of fields. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | The CASE grammar has no ELSE, but the report does not say what happens when no label matches and describes no static coverage check. Compiler/run-time behavior (Project Oberon) was not inspected. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | absent | The complete CASE grammar has labels and ranges only, with no guard clause, ELSE or extractor/view protocol; further tests are ordinary IF statements inside an arm. | [S1](../profiles/oberon.md#source-s1) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Records and pointer-mediated recursive structures are supported. | [S1](../profiles/oberon.md#source-s1) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Record assignment copies a record value (the source may be an extension of the destination type, which assigns only the destination's fields), after which individual fields can be assigned. There is no with/update expression. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | partial | A case label list combines several labels and ranges (CaseLabelList = LabelRange {',' LabelRange}) for one arm; there are no binding patterns to reconcile. | [S1](../profiles/oberon.md#source-s1) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | absent | The complete CASE grammar has labels and ranges only, with no guard clause, ELSE or extractor/view protocol; further tests are ordinary IF statements inside an arm. | [S1](../profiles/oberon.md#source-s1) |
 
 ## F04
 
@@ -80,7 +80,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.set](../detail-features/f04.md#f04set) Sets | language | SET represents a bounded integer universe, not an arbitrary generic hash set. | [S1](../profiles/oberon.md#source-s1) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | The report says array elements are designated by indices between 0 and length minus 1 but does not state the effect of an out-of-range index; it names only type guards and ASSERT as aborting checks. Compiler traps were not inspected. | [S1](../profiles/oberon.md#source-s1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -141,14 +141,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Procedure variables accept compatible nonlocal procedures. | [S1](../profiles/oberon.md#source-s1) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | absent | The complete Oberon-07 grammar declares procedures only by name; procedure variables hold a global (non-local) procedure or NIL. There is no procedure literal, argument binding, once-only procedure type or continuation capture. | [S1](../profiles/oberon.md#source-s1) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | absent | Procedure values do not capture a nested procedure's local environment. | [S1](../profiles/oberon.md#source-s1) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | Procedure values capture no environment (nested local procedures cannot be assigned), so there is no captured state to mutate; shared state is a global or a VAR/pointer parameter. | [S1](../profiles/oberon.md#source-s1) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | Procedure values do not capture a nested procedure's local environment. | [S1](../profiles/oberon.md#source-s1) |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Procedure types (e.g. PROCEDURE (x: INTEGER): INTEGER) can type parameters and variables, so procedures can be passed to other procedures; only non-local, non-standard procedures are assignable and results cannot be records or arrays. | [S1](../profiles/oberon.md#source-s1) |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | absent | The complete Oberon-07 grammar declares procedures only by name; procedure variables hold a global (non-local) procedure or NIL. There is no procedure literal, argument binding, once-only procedure type or continuation capture. | [S1](../profiles/oberon.md#source-s1) |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | absent | The complete Oberon-07 grammar declares procedures only by name; procedure variables hold a global (non-local) procedure or NIL. There is no procedure literal, argument binding, once-only procedure type or continuation capture. | [S1](../profiles/oberon.md#source-s1) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | absent | The complete Oberon-07 grammar declares procedures only by name; procedure variables hold a global (non-local) procedure or NIL. There is no procedure literal, argument binding, once-only procedure type or continuation capture. | [S1](../profiles/oberon.md#source-s1) |
 
 ## F08
 
@@ -204,11 +204,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | constructible | There is no interface declaration, but record fields may have procedure types (FieldList = IdentList ':' type), so a record of procedure variables can name required operations that extensions or clients fill. Nothing checks that every field is set. | [S1](../profiles/oberon.md#source-s1) |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | absent | Oberon-07 has no interface, trait or constraint declarations and no generics, so conformance is either record extension (nominal, declared) or manual assignment of procedure fields. | [S1](../profiles/oberon.md#source-s1) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | absent | Oberon-07 has no interface, trait or constraint declarations and no generics, so conformance is either record extension (nominal, declared) or manual assignment of procedure fields. | [S1](../profiles/oberon.md#source-s1) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | Oberon-07 has no interface, trait or constraint declarations and no generics, so conformance is either record extension (nominal, declared) or manual assignment of procedure fields. | [S1](../profiles/oberon.md#source-s1) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -239,13 +239,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | absent | Oberon-07 grammar lacks type-bound method and generic-type declarations. | [S1](../profiles/oberon.md#source-s1) |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | absent | The complete procedure and type grammar has no type or constant parameters, so there are no generic functions, constraints, value parameters, generalized inference or specialization. | [S1](../profiles/oberon.md#source-s1) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | absent | The complete procedure and type grammar has no type or constant parameters, so there are no generic functions, constraints, value parameters, generalized inference or specialization. | [S1](../profiles/oberon.md#source-s1) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | The complete procedure and type grammar has no type or constant parameters, so there are no generic functions, constraints, value parameters, generalized inference or specialization. | [S1](../profiles/oberon.md#source-s1) |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | absent | The complete procedure and type grammar has no type or constant parameters, so there are no generic functions, constraints, value parameters, generalized inference or specialization. | [S1](../profiles/oberon.md#source-s1) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | absent | The complete procedure and type grammar has no type or constant parameters, so there are no generic functions, constraints, value parameters, generalized inference or specialization. | [S1](../profiles/oberon.md#source-s1) |
 
 ## F16
 
@@ -346,24 +346,24 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | absent | The complete statement grammar has no raise/try/handler or propagation construct; failed type guards and ASSERT abort, and recoverable failure must be returned explicitly (BOOLEAN results or VAR parameters). | [S1](../profiles/oberon.md#source-s1) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | The complete statement grammar has no raise/try/handler or propagation construct; failed type guards and ASSERT abort, and recoverable failure must be returned explicitly (BOOLEAN results or VAR parameters). | [S1](../profiles/oberon.md#source-s1) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | absent | The complete statement grammar has no raise/try/handler or propagation construct; failed type guards and ASSERT abort, and recoverable failure must be returned explicitly (BOOLEAN results or VAR parameters). | [S1](../profiles/oberon.md#source-s1) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | ASSERT(b) aborts if b is false and a failed type guard aborts program execution; NEW yields NIL on allocation failure. There is no recoverable error type, so the distinction is between abort and explicitly returned status. | [S1](../profiles/oberon.md#source-s1) |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | absent | The complete statement grammar has no raise/try/handler or propagation construct; failed type guards and ASSERT abort, and recoverable failure must be returned explicitly (BOOLEAN results or VAR parameters). | [S1](../profiles/oberon.md#source-s1) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | absent | The complete statement grammar has no raise/try/handler or propagation construct; failed type guards and ASSERT abort, and recoverable failure must be returned explicitly (BOOLEAN results or VAR parameters). | [S1](../profiles/oberon.md#source-s1) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | ASSERT(b) aborts when b is false, so pre- and postconditions can be checked at run time by convention. There is no declaration-level contract syntax or proof. | [S1](../profiles/oberon.md#source-s1) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | Procedure headings carry only parameters (value or VAR) and a result type; the report has no effect annotations, effect handlers or enforced pure procedures. Function procedures may have side effects. | [S1](../profiles/oberon.md#source-s1) |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | absent | Procedure headings carry only parameters (value or VAR) and a result type; the report has no effect annotations, effect handlers or enforced pure procedures. Function procedures may have side effects. | [S1](../profiles/oberon.md#source-s1) |
+| [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | absent | Procedure headings carry only parameters (value or VAR) and a result type; the report has no effect annotations, effect handlers or enforced pure procedures. Function procedures may have side effects. | [S1](../profiles/oberon.md#source-s1) |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | absent | Procedure headings carry only parameters (value or VAR) and a result type; the report has no effect annotations, effect handlers or enforced pure procedures. Function procedures may have side effects. | [S1](../profiles/oberon.md#source-s1) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 

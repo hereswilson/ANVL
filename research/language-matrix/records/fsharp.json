@@ -1,8 +1,8 @@
 {
   "id": "fsharp",
   "name": "F#",
-  "version_scope": "Rolling Microsoft F# language guides on .NET; docs include historical publication dates, not a pinned compiler trial.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Microsoft F# language guides on .NET; docs include historical publication dates, not a pinned compiler trial. 2026-10-12 check: current language is F# 10 on .NET 10; F16 (F# 9 nullness) and F28 (generated structural equality) notes updated; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -115,6 +115,27 @@
       "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/",
       "inspected": "Runtime inclusion, dynamic-load/code-generation restrictions, trimming and generic-code-size constraints.",
       "limits": "Host-platform guidance, not proof that every F# library/type provider is NativeAOT-compatible."
+    },
+    {
+      "id": "S17",
+      "title": "What's new in F# 9",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-9",
+      "inspected": "Nullable reference types (string | null) with nullability warnings and other F# 9 language changes.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "S18",
+      "title": "FSharp.Core StructuralEqualityAttribute",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-structuralequalityattribute.html",
+      "inspected": "Automatic Equals/GetHashCode override generation for record, union and struct types.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "S19",
+      "title": "What's new in F# 10",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-10",
+      "inspected": "F# 10 ships with .NET 10; scoped warnings, computation-expression tail calls, and! in task expressions.",
+      "limits": "Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution."
     }
   ],
   "features": {
@@ -233,9 +254,10 @@
     },
     "F16": {
       "support": "partial",
-      "note": "Discriminated unions/options support explicit alternatives; host null interop remains separate.",
+      "note": "Discriminated unions/options support explicit alternatives; F# 9 adds T | null reference types with nullability warnings for .NET interop rather than a separate runtime representation.",
       "sources": [
-        "S1"
+        "S1",
+        "S17"
       ]
     },
     "F17": {
@@ -318,9 +340,10 @@
     },
     "F28": {
       "support": "partial",
-      "note": "Type providers generate API types; staging trust/cache policy still needs review.",
+      "note": "Type providers generate API types, and the compiler generates structural Equals/GetHashCode for records, unions and structs; provider staging trust/cache policy still needs review.",
       "sources": [
-        "S3"
+        "S3",
+        "S18"
       ]
     },
     "F29": {

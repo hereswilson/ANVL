@@ -1,8 +1,8 @@
 {
   "id": "nix",
   "name": "Nix",
-  "version_scope": "Nix 2.34.9 reference; flake commands remain explicitly experimental in these documents.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Nix 2.34.9 reference for the original cells; the current CppNix line is 2.35 (2.35.0 released 2026-06-22, manual 2.35.2), whose builtins and flake pages were rechecked; nix flake is still marked experimental [S9,S10,S11]. Lix, an independent variant claiming compatibility with Nix expressions, is not covered [S12]. 2026-10-12 check: no corrections; sorting, partition, ordered attribute names and abort/throw evidence added; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -59,6 +59,34 @@
       "url": "https://nix.dev/manual/nix/2.34/language/builtins.html",
       "inspected": "Text/regex operations, type/attribute inspection, fold/map, tryEval/deepSeq and import/input operations.",
       "limits": "Selected built-ins, not every Nixpkgs library or third-party editor."
+    },
+    {
+      "id": "S9",
+      "title": "Nix 2.35 release notes",
+      "url": "https://nix.dev/manual/nix/latest/release-notes/rl-2.35.html",
+      "inspected": "Fetched 2026-10-12: 2.35.0 released 2026-06-22 (manual 2.35.2); getFlake path values, lazier fetchers, primop complexity docs, content-addressed build-trace and socket changes.",
+      "limits": "Release notes do not state the stability tier of flakes; no execution."
+    },
+    {
+      "id": "S10",
+      "title": "Built-in functions, Nix 2.35.2 manual",
+      "url": "https://nix.dev/manual/nix/latest/language/builtins.html",
+      "inspected": "abort versus throw, tryEval scope (throw/assert only, shallow), sort (stable, strict weak ordering, unspecified reordering on violation), partition, attrNames ordering, elem, genList, groupBy, listToAttrs duplicates, any/all short-circuit, deepSeq, addErrorContext.",
+      "limits": "CppNix rolling \"latest\" manual (2.35.2); no evaluator run."
+    },
+    {
+      "id": "S11",
+      "title": "nix flake command, Nix 2.35.2 manual",
+      "url": "https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-flake.html",
+      "inspected": "Experimental-program warning for nix flake; flake.lock dependency graph with narHash per locked input.",
+      "limits": "Command reference; no lock replay executed."
+    },
+    {
+      "id": "S12",
+      "title": "Lix home page",
+      "url": "https://lix.systems/",
+      "inspected": "Lix described as an independent variant of the Nix package manager, \"fully compatible with existing Nix expressions\".",
+      "limits": "Self-description; Lix behavior is not covered by this record."
     }
   ],
   "features": {
@@ -86,10 +114,11 @@
     },
     "F04": {
       "support": "language",
-      "note": "Lists and attribute sets provide immutable aggregate data.",
+      "note": "Lists and attribute sets provide immutable aggregate data; attrNames is alphabetically sorted, and builtins.sort is stable under a strict-weak-order comparator.",
       "sources": [
         "S1",
-        "S2"
+        "S2",
+        "S10"
       ]
     },
     "F05": {
@@ -215,7 +244,10 @@
     "F21": {
       "support": "partial",
       "note": "Configured evaluators can use Boehm GC; initial heap tuning trades memory for collection work. Store garbage collection is a separate subsystem.",
-      "sources": ["S7", "S4"]
+      "sources": [
+        "S7",
+        "S4"
+      ]
     },
     "F22": {
       "support": "not_applicable",
@@ -227,11 +259,12 @@
     },
     "F23": {
       "support": "partial",
-      "note": "Null/defaults and shallow tryEval results; deepSeq forces nested evaluation. This is not typed application failure or catch-all recovery.",
+      "note": "Null/defaults and shallow tryEval results; tryEval catches only throw/assert errors, never abort, and deepSeq forces nested evaluation. This is not typed application failure or catch-all recovery.",
       "sources": [
         "S1",
         "S2",
-        "S8"
+        "S8",
+        "S10"
       ]
     },
     "F24": {
@@ -292,10 +325,11 @@
     },
     "F31": {
       "support": "tooling",
-      "note": "Flakes lock input graphs; non-content-addressed cache objects normally require trusted signatures. Trust overrides and content-address exceptions are distinct.",
+      "note": "Flakes (still marked experimental in 2.35.2) lock input graphs with narHash; non-content-addressed cache objects normally require trusted signatures. Trust overrides and content-address exceptions are distinct.",
       "sources": [
         "S5",
-        "S4"
+        "S4",
+        "S11"
       ]
     },
     "F32": {

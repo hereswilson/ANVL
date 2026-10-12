@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/self.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Handbook 2024.1 with historical 1991/1992 optimization papers; stale embedded VM examples distinguished.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Handbook 2024.1 with historical 1991/1992 optimization papers; stale embedded VM examples distinguished. Self 2024.1 (August 2024) is still the latest release per selflanguage.org on 2026-10-12. 2026-10-12 check: release status confirmed, block extent rule re-read (langref 3.1.7); no record cell changed; no execution.
 
 [Source record](../records/self.json)
 
@@ -134,3 +134,11 @@ Limits: Primary documentation reviewed; no compiler execution or performance qua
 Inspected: Library organization, collections, mirrors, processes and foreign objects.
 
 Limits: The unavailable objects.html link was corrected on 2026-10-03 to the official Self World chapter map, selfwrld.html. Narrow linked control/collection pages are cited in the granular record; this map alone is not proof of every subfeature. No compiler execution or performance qualification.
+
+## Source S7
+
+[Self project home page](https://selflanguage.org/)
+
+Inspected: States the latest version is Self 2024.1, released August 2024, with the 2024.1 handbook.
+
+Limits: Project status page only.

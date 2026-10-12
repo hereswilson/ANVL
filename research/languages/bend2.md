@@ -53,3 +53,21 @@ AI can propose proofs; it cannot silently own the requirement being proved.
 tests failure attribution and concrete-observation quality using the unchanged
 ANVL model and current graph interpreters. It supports protecting requirements
 and binding evidence, not Bend execution, a new proof scope or erased-runtime gain.
+
+## 2026-10-12 check
+
+Identity: "Bend 2" is the [bendlang/bend](https://github.com/bendlang/bend)
+repository ("Bend 2: a fast language that blocks AI mistakes via proof"). It is
+a new language, separate from [HigherOrderCO/Bend](https://github.com/HigherOrderCO/Bend)
+(Bend 1, powered by HVM2), whose README does not mention Bend 2. Its README says
+Bend 1 programs and HVM do not carry over. The CHANGELOG lists 2.0.0 (17
+September 2026) through 2.0.25 (21 September 2026), and no GitHub release object
+exists. The earlier CLI 2.0.34 / website 2.0.32 observation does not appear in
+that changelog and remains unexplained.
+
+Correction: packages are content hashes only. The README says the hub has no
+names, versions, accounts or search yet. Also recorded from the README: no type
+classes or traits; nothing is inferred; the compiler (not the kernel) is 99%
+AI-written and not fully audited; the Lean formalization and bend.ts mismatch.
+The guide could not be refetched today (client error, then rate limit), so
+guide-only statements were not re-verified. No execution.

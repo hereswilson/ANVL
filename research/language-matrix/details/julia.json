@@ -1,8 +1,8 @@
 {
   "id": "julia",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Julia v1 documentation and separately versioned DataStructures.jl documentation.",
-  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Julia v1 documentation generated with Julia 1.13.0 (current stable v1.13.1, LTS v1.10.12) and separately versioned DataStructures.jl documentation.",
+  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked the version scope and the priority-family claims (F03/F04/F07/F15/F23 entries), corrected 0, filled 19 priority-family questions (F04 sort/search/selection/deduplication, F12 interfaces/structural/default/retroactive/coherence, F15 constraints/variance/specialization, F23.option) from S1-S3 and new S13-S17 record sources plus D1; no execution.",
   "sources": [
     {
       "id": "D4",
@@ -350,6 +350,199 @@
       "note": "Project AI guidance is not a controlled productivity/correctness study.",
       "sources": [
         "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "Interfaces such as iteration and AbstractArray are informal: the manual lists required and optional methods, but there is no interface declaration and conformance is not checked.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "partial",
+      "note": "A type joins an informal interface just by defining the listed methods (e.g. iterate), with no declaration; missing methods surface as MethodError when called.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "language",
+      "note": "Optional interface methods have generic fallbacks (IteratorSize defaults to HasLength, length to prod(size(A))) that concrete types inherit through dispatch; these are ordinary methods, not interface-declared defaults.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "New methods can be added to another module's function for existing types once the function is imported or module-qualified. This does not by itself add a coherence check; ambiguity is diagnosed at call time.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "partial",
+      "note": "Dispatch picks the most specific applicable method; when none is uniquely most specific Julia raises MethodError instead of choosing arbitrarily. New methods are visible only in later world ages. No global overlap check at definition.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Type parameters can be bounded by subtype relations (e.g. Pointy{T<:Real}, where {T<:Number}); bounds express type relations, not required-operation contracts.",
+      "sources": [
+        "S2",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "language",
+      "note": "Parametric types are invariant (Point{Float64} is not a subtype of Point{Real}); Tuple types are covariant in their parameters.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "More specific methods override generic ones by dispatch (most specific applicable method), and the compiler specializes code for concrete argument types under its own heuristics.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "sort! mutates the vector into sorted order; algorithm choice determines in-place versus scratch use (MergeSort is not in-place).",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "sort constructs a sorted copy and leaves its input unchanged.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "The default sort algorithms are guaranteed stable since Julia 1.9; InsertionSort and MergeSort are documented stable; sortperm results list equal elements in ascending index order.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "partial",
+      "note": "QuickSort and PartialQuickSort are named unstable in-place algorithms selectable via alg=; the page gives no big-O time bound for them.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "by= transforms elements before comparison; the current implementation applies by before each comparison, so a key may be computed many times per element.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "lt= must be a strict weak order; violating it is undefined behavior. < on Float64 is invalid because of NaN; the default isless orders NaN last.",
+      "sources": [
+        "S15",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "standard_library",
+      "note": "searchsorted requires sorted input under the same keywords and returns the range of equivalent elements, or an empty range at the insertion point when absent; binary search in general.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "searchsortedfirst returns the first index not ordered before x (or lastindex+1); searchsortedlast the last index not ordered after x (or firstindex-1); duplicates bound the equal run.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.selection"
+      ],
+      "support": "partial",
+      "note": "partialsort!/partialsortperm place the k-th element(s) as in a full sort without necessarily fully sorting; no complexity guarantee is documented.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "unique keeps one element per isequal/hash class in order of first appearance (global uniqueness); unique! works in place and is faster on sorted input.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "Union{T, Nothing} is documented as Julia's Nullable/Option/Maybe equivalent; handling absence is checked by dispatch/runtime type tests, not statically enforced.",
+      "sources": [
+        "S2"
       ]
     }
   ]

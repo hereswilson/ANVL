@@ -1,14 +1,44 @@
 {
   "id": "forth",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Forth standard core/exception words plus explicitly named Gforth library facilities.",
-  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Forth 2012 standard core/exception words plus explicitly named Gforth facilities (manual labelled 0.7.9_20180815; latest release 0.7.3).",
+  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: pinned Forth 2012 and Gforth version labels; filled 17 priority-family questions from D9-D14 and S1/S4 (closure facts are Gforth-only); no corrections; no execution.",
   "sources": [
-    {"id":"D5","title":"Forth IF","url":"https://forth-standard.org/standard/core/IF","inspected":"Compiled IF/ELSE/THEN tests zero versus nonzero flags; standalone interpretation is undefined.","limits":"Core specification inspected, not executed; no general interpreter claim."},
-    {"id":"D6","title":"Forth RECURSE","url":"https://forth-standard.org/standard/core/RECURSE","inspected":"Recursion execution semantics and factorial example.","limits":"No tail-call or runtime resource guarantee inferred."},
-    {"id":"D7","title":"Forth CONSTANT","url":"https://forth-standard.org/standard/core/CONSTANT","inspected":"Named constant definition pushes a captured cell value.","limits":"Not a general immutable lexical variable or deep-freeze mechanism."},
-    {"id":"D8","title":"Gforth local visibility","url":"https://gforth.org/manual/Where-are-locals-visible-by-name_003f.html","inspected":"Control-flow-dominated local visibility, SCOPE/ENDSCOPE and unusual-jump limitations.","limits":"Gforth-specific semantics; not a universal Forth guarantee."},
-    {"id":"D9","title":"Gforth array construction","url":"https://gforth.org/manual/Arrays-and-Records-Tutorial.html","inspected":"No standard array defining words; documented address-arithmetic construction.","limits":"Construction guidance, not supplied checked array API or runtime execution."},
+    {
+      "id": "D5",
+      "title": "Forth IF",
+      "url": "https://forth-standard.org/standard/core/IF",
+      "inspected": "Compiled IF/ELSE/THEN tests zero versus nonzero flags; standalone interpretation is undefined.",
+      "limits": "Core specification inspected, not executed; no general interpreter claim."
+    },
+    {
+      "id": "D6",
+      "title": "Forth RECURSE",
+      "url": "https://forth-standard.org/standard/core/RECURSE",
+      "inspected": "Recursion execution semantics and factorial example.",
+      "limits": "No tail-call or runtime resource guarantee inferred."
+    },
+    {
+      "id": "D7",
+      "title": "Forth CONSTANT",
+      "url": "https://forth-standard.org/standard/core/CONSTANT",
+      "inspected": "Named constant definition pushes a captured cell value.",
+      "limits": "Not a general immutable lexical variable or deep-freeze mechanism."
+    },
+    {
+      "id": "D8",
+      "title": "Gforth local visibility",
+      "url": "https://gforth.org/manual/Where-are-locals-visible-by-name_003f.html",
+      "inspected": "Control-flow-dominated local visibility, SCOPE/ENDSCOPE and unusual-jump limitations.",
+      "limits": "Gforth-specific semantics; not a universal Forth guarantee."
+    },
+    {
+      "id": "D9",
+      "title": "Gforth array construction",
+      "url": "https://gforth.org/manual/Arrays-and-Records-Tutorial.html",
+      "inspected": "No standard array defining words; documented address-arithmetic construction.",
+      "limits": "Construction guidance, not supplied checked array API or runtime execution."
+    },
     {
       "id": "D1",
       "title": "Forth VARIABLE",
@@ -36,16 +66,115 @@
       "url": "https://gforth.org/manual/BEGIN-loops-with-multiple-exits.html",
       "inspected": "LEAVE versus EXIT, multiple WHILE exits.",
       "limits": "Documentation reviewed, not executed; no performance or target qualification."
+    },
+    {
+      "id": "D10",
+      "title": "Forth 2012 THROW",
+      "url": "https://forth-standard.org/standard/exception/THROW",
+      "inspected": "Nonzero n pops the exception frame, restores stack depths and input source and resumes after CATCH; -1/-2 without a frame perform ABORT/ABORT\"; rationale on arbitrarily modified restored slots; reference code comments 0 THROW as a no-op while the normative text is silent on zero.",
+      "limits": "Optional exception word set; page comments are not normative."
+    },
+    {
+      "id": "D11",
+      "title": "Forth 2012 :NONAME",
+      "url": "https://forth-standard.org/standard/core/ColonNONAME",
+      "inspected": "CORE EXT word creating an execution token for a nameless definition, executed with EXECUTE or assigned to a DEFER word; RECURSE allowed.",
+      "limits": "Core extension word; availability depends on the system providing it."
+    },
+    {
+      "id": "D12",
+      "title": "Forth 2012 exception ABORT",
+      "url": "https://forth-standard.org/standard/exception/ABORT",
+      "inspected": "Exception word set ABORT performs the function of -1 THROW.",
+      "limits": "Optional exception word set; core ABORT not re-read."
+    },
+    {
+      "id": "D13",
+      "title": "Gforth closures",
+      "url": "https://gforth.org/manual/Closures.html",
+      "inspected": "[{: ... :}d/h ... ;] closures copy values into their local frame at creation; locals-stack, dictionary, heap or caller allocation; one-shot heap closures deallocated after first execution; free-closure; modifications of closure locals are not persistent; home locations for shared state.",
+      "limits": "Gforth-specific manual page (online manual labelled version 0.7.9_20180815; latest numbered release 0.7.3); not Standard Forth and not executed."
+    },
+    {
+      "id": "D14",
+      "title": "Gforth quotations",
+      "url": "https://gforth.org/manual/Quotations.html",
+      "inspected": "[: ... ;] anonymous colon definition inside another definition producing an xt at run time.",
+      "limits": "Gforth-specific manual page (online manual labelled version 0.7.9_20180815; latest numbered release 0.7.3); not Standard Forth and not executed. Access to enclosing locals not stated."
     }
   ],
   "claims": [
-    {"ids":["F01.conditionals"],"support":"language","note":"Compiled IF/ELSE/THEN selects code using a zero/nonzero flag; IF has no defined standalone interpretation semantics.","sources":["D5"]},
-    {"ids":["F01.recursion"],"support":"language","note":"RECURSE invokes the current definition; its use after DOES> is an ambiguous condition in the standard.","sources":["D6"]},
-    {"ids":["F01.immutable_binding"],"support":"partial","note":"CONSTANT creates a word returning its fixed cell value, not a general immutable lexical binding or deep-immutability guarantee.","sources":["D7"]},
-    {"ids":["F01.lexical_scope"],"support":"partial","note":"Gforth locals have compiler-determined control-flow visibility, restrictable with SCOPE/ENDSCOPE; unusual jumps differ from simple textual nesting.","sources":["D8"]},
-    {"ids":["F04.fixed_array"],"support":"constructible","note":"Gforth documents array construction through address arithmetic and defining words; no standard array API, checked indexing or type-level extent follows.","sources":["D9"]},
-{"ids":["F01.early_return"],"support":"language","note":"EXIT leaves the enclosing colon definition, not merely its nearest loop.","sources":["D4"]},
-{"ids":["F32.repl","F33.interpreter"],"support":"tooling","note":"Forth distinguishes interactive interpretation, compilation and execution states.","sources":["S1"]},
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Compiled IF/ELSE/THEN selects code using a zero/nonzero flag; IF has no defined standalone interpretation semantics.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "RECURSE invokes the current definition; its use after DOES> is an ambiguous condition in the standard.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "CONSTANT creates a word returning its fixed cell value, not a general immutable lexical binding or deep-immutability guarantee.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "partial",
+      "note": "Gforth locals have compiler-determined control-flow visibility, restrictable with SCOPE/ENDSCOPE; unusual jumps differ from simple textual nesting.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "constructible",
+      "note": "Gforth documents array construction through address arithmetic and defining words; no standard array API, checked indexing or type-level extent follows.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "EXIT leaves the enclosing colon definition, not merely its nearest loop.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl",
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "Forth distinguishes interactive interpretation, compilation and execution states.",
+      "sources": [
+        "S1"
+      ]
+    },
     {
       "ids": [
         "F01.mutable_binding"
@@ -296,9 +425,10 @@
         "F24.effect_types"
       ],
       "support": "absent",
-      "note": "Stack-effect comments document contracts; the standard does not type-check them.",
+      "note": "Stack-effect comments document contracts; the standard does not type-check them. Rechecked 2026-10-12 against usage 3.1/3.4.4: type checking is not required by the standard.",
       "sources": [
-        "S4"
+        "S4",
+        "S1"
       ]
     },
     {
@@ -355,6 +485,119 @@
       "note": "Portable engine sources alone do not qualify a cross-compilation workflow.",
       "sources": [
         "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "note": ":NONAME (CORE EXT) compiles a nameless definition and leaves its execution token for EXECUTE or a DEFER word; Gforth additionally supplies [: ... ;] quotations inside definitions.",
+      "sources": [
+        "D11",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "partial",
+      "note": "Standard Forth execution tokens capture nothing. Gforth closures copy the declared locals' values from the stack into the closure when it is created; this is explicit capture by value of named locals, not implicit lexical capture.",
+      "sources": [
+        "D13",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "partial",
+      "note": "In Gforth closures, modifications of the closure's locals are not persistent between calls; shared mutable state must be placed in explicit home locations (memory addressed by the closure). No synchronization rule is supplied.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "partial",
+      "note": "Gforth dictionary- and heap-allocated closures are designed to outlive their parent definition (heap ones freed with free-closure), while locals-stack closures are scoped; lifetime is manual, not collected. Not Standard Forth.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "partial",
+      "note": "Gforth one-shot heap closures are deallocated after their first execution. Nothing checks or prevents a second call, so this is a manual-lifetime convention, not a consumption-checked callable type.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "In the optional exception word set, THROW with a nonzero code transfers to the nearest CATCH, so a returned error code can be forwarded by passing it to THROW; the reference implementation treats 0 THROW as a no-op, though the normative text is silent on zero.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "With the exception word set, ABORT performs -1 THROW and an uncaught nonzero THROW ends in ABORT, so abort is an ordinary catchable code rather than a separately unrecoverable failure class.",
+      "sources": [
+        "D12",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Throw codes are plain cells and the standard does not require type checking, so propagated exception codes are not part of any checked word contract.",
+      "sources": [
+        "S1",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "absent",
+      "note": "Standard Forth supplies no indexed array type; arrays are built from address arithmetic and memory access words, which perform no index checking (an invalid address is the programmer's ambiguous condition).",
+      "sources": [
+        "D9",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.global_inference",
+        "F15.generic_constraints",
+        "F15.value_parameters",
+        "F15.variance",
+        "F15.specialization"
+      ],
+      "support": "absent",
+      "note": "The standard defines a data type as a set of permissible values, not a property of a storage location or stack position, and does not require type checking (an incorrectly typed object is an ambiguous condition). Words carry no declared types or type parameters, so there are no static generics, inference, constraints, variance or specialization rules; stack-effect comments are documentation.",
+      "sources": [
+        "S1",
+        "S4"
       ]
     }
   ]

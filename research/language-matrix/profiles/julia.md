@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/julia.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling v1 documentation (some generated with Julia 1.13), separate from inherited 1.11.1 measurements advice.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling v1 documentation generated with Julia 1.13.0 (pages dated 2026-09-09); current stable release v1.13.1 (2026-09-25) and LTS v1.10.12 [S13]. Separate from inherited 1.11.1 measurement advice. 2026-10-12 check: version updated; interface, sorting and equality/hash contracts added; no execution.
 
 [Source record](../records/julia.json)
 
@@ -55,7 +55,7 @@ Production deployment/latency, complete standard-library behavior and agent succ
 | [F01](../features/f01.md) | language | Bindings, expressions and functions. | [S7](#source-s7) |
 | [F02](../features/f02.md) | language | Loops, break/continue and return. | [S8](#source-s8) |
 | [F03](../features/f03.md) | partial | Structs/tuples; exhaustive ADT matching unestablished. | [S2](#source-s2) |
-| [F04](../features/f04.md) | partial | Arrays and broadcast; maps/sets not separately reviewed. | [S3](#source-s3), [S7](#source-s7) |
+| [F04](../features/f04.md) | partial | Arrays/broadcast plus Base Dict/Set (isequal/hash) and sorting/searchsorted APIs; linked lists, deques and sorted maps come from DataStructures.jl. | [S3](#source-s3), [S7](#source-s7), [S15](#source-s15) |
 | [F05](../features/f05.md) | partial | Strings shown in APIs; complete Unicode/regex unreviewed. | [S7](#source-s7) |
 | [F06](../features/f06.md) | partial | Extensible numeric types; decimal contracts unreviewed. | [S2](#source-s2), [S3](#source-s3) |
 | [F07](../features/f07.md) | language | Functions, closures and higher-order calls. | [S7](#source-s7) |
@@ -63,7 +63,7 @@ Production deployment/latency, complete standard-library behavior and agent succ
 | [F09](../features/f09.md) | language | Keyword/default/variadic arguments. | [S7](#source-s7) |
 | [F10](../features/f10.md) | partial | Composite constructors; encapsulation conventions differ. | [S2](#source-s2) |
 | [F11](../features/f11.md) | partial | Generic methods; receiver/property details unreviewed. | [S1](#source-s1) |
-| [F12](../features/f12.md) | partial | Abstract/parametric protocols via dispatch, not declared interfaces. | [S1](#source-s1), [S2](#source-s2) |
+| [F12](../features/f12.md) | partial | Informal interfaces: documented required/optional methods with fallbacks on abstract types, satisfied by defining methods; no declaration or conformance check. Ambiguity raises MethodError at call. | [S1](#source-s1), [S2](#source-s2), [S14](#source-s14) |
 | [F13](../features/f13.md) | language | Runtime multiple dispatch. | [S1](#source-s1) |
 | [F14](../features/f14.md) | partial | Abstract subtyping; no concrete-type inheritance. | [S2](#source-s2) |
 | [F15](../features/f15.md) | language | Parametric types, inference and specialization. | [S2](#source-s2), [S3](#source-s3) |
@@ -182,3 +182,43 @@ Limits: Environment examples not current universal Codex claims or productivity 
 Inspected: 2026-09-29 dispatch/fusion rationale and shared comparison routes.
 
 Limits: Rust witnesses were not Julia execution.
+
+## Source S13
+
+[Julia manual downloads](https://julialang.org/downloads/manual-downloads/)
+
+Inspected: Fetched 2026-10-12: current stable v1.13.1 (25 Sep 2026); long-term support v1.10.12 (16 Aug 2026).
+
+Limits: Release listing only; no binary installed or executed.
+
+## Source S14
+
+[Interfaces manual](https://docs.julialang.org/en/v1/manual/interfaces/)
+
+Inspected: Iteration and AbstractArray informal interfaces: required methods, optional methods with fallback definitions, MethodError and incorrect-implementation warnings.
+
+Limits: Rolling v1 manual; documents informal conventions, not a checked conformance mechanism.
+
+## Source S15
+
+[Sorting and related functions](https://docs.julialang.org/en/v1/base/sort/)
+
+Inspected: sort!/sort, default stability since 1.9, named algorithms, by= key timing, lt= strict-weak-order obligation, NaN, searchsorted family, partialsort!/partialsortperm. Page generated with Julia 1.13.0.
+
+Limits: Documentary review; no complexity bounds are stated for most algorithms and nothing was executed.
+
+## Source S16
+
+[Essentials: isequal and isless](https://docs.julialang.org/en/v1/base/base/)
+
+Inspected: isequal as an equivalence relation that must imply equal hash, NaN/-0.0 treatment, default fallback to ==, and the isless total-order obligation.
+
+Limits: The page fetch did not reach the hash docstring itself; only the isequal/isless obligations were read.
+
+## Source S17
+
+[Mathematical operators: ==](https://docs.julialang.org/en/v1/base/math/)
+
+Inspected: == docstring: fallback to ===, IEEE NaN/-0.0 behavior, three-valued missing, and the obligation to define hash consistently with a custom == or isequal.
+
+Limits: Documentary obligation; nothing enforces the hash/equality contract.

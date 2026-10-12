@@ -362,3 +362,20 @@ disposition; new public semantics and cross-project writes retain their approval
 gates. Activate at a real consumer or before its API freezes, not as another alpha
 prerequisite. Reopen for a measured coordination cost, isolation escape, stale
 result, duplicate effect or failed recovery, rather than marketing claims alone.
+
+## 2026-10-12 check
+
+No corrections to the statements above. Version context added: TypeScript 6.0
+([announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/),
+2026-03-23) is the last JavaScript-codebase compiler and turns `strict` on by
+default; TypeScript 7.0
+([announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/),
+2026-07-08) is the native Go port, announced as 6.0-compatible checking except
+for stated cases (template-literal code-point inference, reworked JavaScript-file
+checking, removed ES5/downlevelIteration and other options) and shipping no
+compiler API until 7.1. This is release-post evidence, not an executed parity
+check; the `strictFunctionTypes` source above still describes method-syntax
+bivariance. The cited [Effect 4.0 post](https://effect.website/blog/releases/effect/40)
+was re-read: release dated September 30, 2026, zero-runtime-dependency core,
+some modules still unstable, and a 4.x support policy. No compiler or library was
+run.

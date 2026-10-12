@@ -1,8 +1,8 @@
 {
   "id": "hylo",
   "name": "Hylo",
-  "version_scope": "Rolling Hylo specification/tour, 2022 mutable-value-semantics paper, former compiler and active hylo-new README/generics/ABI/projection notes retrieved 2026-10-03. Specification, implementation design and experimentally verified delivery remain separate.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Hylo specification/tour, 2022 mutable-value-semantics paper, former compiler and active hylo-new README/generics/ABI/projection notes retrieved 2026-10-03. Specification, implementation design and experimentally verified delivery remain separate. 2026-10-12 check: hylo-lang.org still says the compiler and standard library are in early stages and marks the specification \"quite outdated\"; hylo-new README still requires Swift 6.3.2+ and LLVM 23 (634 commits on main; latest commit date not retrievable), and the former hylo repository README still directs work to hylo-new (its latest listed release v-old-0.0.42 is dated 2026-05-14). F03/F04/F23 notes extended from tour pages; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -73,6 +73,27 @@
       "url": "https://raw.githubusercontent.com/hylo-lang/hylo-new/main/Docs/SubscriptDecomposition.md",
       "inspected": "Complete document: ramp/slide/plateau transformation, dominance/reachability regions, LLVM lowering and stack environments/capture filtering.",
       "limits": "Recovered by approved direct public HTTP read after web fetch failures. Explicit implementation strategy, not specification; illustrative high-level transformation is illegal Hylo. Slide-return example/text differ, so pin and verify source before ABI claims."
+    },
+    {
+      "id": "S11",
+      "title": "Hylo language tour: basic types",
+      "url": "https://hylo-lang.org/docs/user/language-tour/basic-types/",
+      "inspected": "Read 2026-10-12: labeled tuples and destructuring, structures, Buffer T[n]/Buffer<T, n> with per-index initializer closure, nested buffers, resizable Array with append, range slicing, Union<...> sum types (a union is a supertype of its element types), Optional<T> = Union<T, Nil<T>>.",
+      "limits": "Tour examples, not tested compiler behavior; union inspection/narrowing and collection costs are not described."
+    },
+    {
+      "id": "S12",
+      "title": "Hylo language tour: subscripts",
+      "url": "https://hylo-lang.org/docs/user/language-tour/subscripts/",
+      "inspected": "Read 2026-10-12: subscripts yield (project) values with exactly one yield per path; let/inout/set/sink variants; yielded parameters; sink variant returns a value and can be synthesized from let.",
+      "limits": "Tour text; projection non-escape is implied by examples rather than stated as a general rule; no execution."
+    },
+    {
+      "id": "S13",
+      "title": "Hylo standard library documentation index",
+      "url": "https://hylodoc.web.app/Sources/index.html",
+      "inspected": "Read 2026-10-12: lists Optional (typealias), None, Hashable, Comparable, Copyable, Deinitializable, MutableCollection traits and fatal_error/precondition/trap/halt functions, among others.",
+      "limits": "Generated index of the current standard library; retrieved page appeared truncated, so absence of a name is not evidence of absence. No execution."
     }
   ],
   "features": {
@@ -92,16 +113,18 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Products/tuples/patterns; exhaustive delivery unverified.",
+      "note": "Products/labeled tuples/destructuring and Union<...> sum types; match/narrowing semantics unspecified (outdated spec).",
       "sources": [
-        "S2"
+        "S2",
+        "S11"
       ]
     },
     "F04": {
       "support": "partial",
-      "note": "Buffer/array and map literals specified; implementation and collection-library breadth unresolved.",
+      "note": "Buffer T[n], resizable Array and range slicing in tour; map literals specified; costs, invalidation and library breadth unresolved.",
       "sources": [
-        "S2"
+        "S2",
+        "S11"
       ]
     },
     "F05": {
@@ -235,9 +258,12 @@
       ]
     },
     "F23": {
-      "support": "unknown",
-      "note": "Complete failure/unwinding semantics not established.",
-      "sources": []
+      "support": "partial",
+      "note": "Optional<T> is Union<T, Nil<T>>; stdlib has fatal_error/precondition/trap; recoverable error/unwinding semantics unspecified.",
+      "sources": [
+        "S11",
+        "S13"
+      ]
     },
     "F24": {
       "support": "partial",

@@ -1,8 +1,8 @@
 {
   "id": "zig",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Pinned Zig 0.15.2 language and standard library; not a claim about subsequent releases.",
-  "coverage_note": "Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Pinned Zig 0.15.2 language and standard library; not a claim about subsequent releases. 2026-10-12 check: 0.17.0 (2026-10-01) is current; 0.16.0/0.17.0 deltas are stated in the affected claims from release notes and the 0.17.0 reference (read through Vectors).",
+  "coverage_note": "Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees. 2026-10-12 check: rechecked 20 existing claims against 0.15.2 sources, the 0.17.0 reference (through Vectors) and 0.16.0/0.17.0 release notes; corrected 2 (F04.array_repetition split out for the 0.17.0 removal of **; F25.async_await note now records std.Io delivery in 0.16.0); filled 28 priority-family questions from D1, D3-D19, S2 and S11; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -17,6 +17,125 @@
       "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/SinglyLinkedList.zig",
       "inspected": "Embedded next Node, insertion/removal and caller-owned elements.",
       "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D3",
+      "title": "std.sort source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/sort.zig",
+      "inspected": "insertion/heap doc comments (stability, complexity, O(1) memory), comptime lessThanFn with context, insertionContext method requirements, binarySearch/lowerBound/upperBound/equalRange/partitionPoint contracts.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
+    },
+    {
+      "id": "D4",
+      "title": "std.sort.block source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/sort/block.zig",
+      "inspected": "block: stable in-place, O(n) best/O(n log n) worst, O(1) memory, comparison must be less-than or greater-than.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
+    },
+    {
+      "id": "D5",
+      "title": "std.sort.pdq source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/sort/pdq.zig",
+      "inspected": "pdq/pdqContext: unstable in-place, n log n worst/average, O(log n) memory, no allocator.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
+    },
+    {
+      "id": "D6",
+      "title": "std.mem source (sort entry points)",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/mem.zig",
+      "inspected": "mem.sort calls std.sort.block; mem.sortUnstable calls std.sort.pdq; mem.eql element equality.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable). Page view truncated after lenSliceTo; later functions not read."
+    },
+    {
+      "id": "D7",
+      "title": "std.hash_map source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/hash_map.zig",
+      "inspected": "Open addressing/linear probing with tombstones, context hash/eql, no order guarantee, modification invalidates live iterators, rehash pointer invalidation, pointer-stability assertion mode, managed vs unmanaged allocator.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
+    },
+    {
+      "id": "D8",
+      "title": "std.array_hash_map source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/array_hash_map.zig",
+      "inspected": "Insertion order preserved, swapRemove O(1) vs orderedRemove O(N), sort rebuilds index, entry-pointer and iterator invalidation on modification.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
+    },
+    {
+      "id": "D9",
+      "title": "std.mem.Allocator interface source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/mem/Allocator.zig",
+      "inspected": "'The standard memory allocation interface': type-erased ptr plus *const VTable of alloc/resize/remap/free function pointers with documented caller obligations.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
+    },
+    {
+      "id": "D10",
+      "title": "Language reference example: switch",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/doc/langref/test_switch.zig",
+      "inspected": "Comma-combined items, inclusive ranges, comptime-known item expressions, no fallthrough, 'Else branches are mandatory unless the entire range of values is handled.'",
+      "limits": "0.15.2 langref example file (prose sections of langref.html.in were truncated by the fetcher); no execution."
+    },
+    {
+      "id": "D11",
+      "title": "Language reference example: tagged union switch",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/doc/langref/test_tagged_union.zig",
+      "inspected": "union(enum tag) declaration, switch prong payload capture |value|, std.meta.Tag.",
+      "limits": "0.15.2 langref example file; no execution."
+    },
+    {
+      "id": "D12",
+      "title": "Language reference example: functions",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/doc/langref/test_functions.zig",
+      "inspected": "Function declarations, export/extern/callconv/inline, 'Function pointers are prefixed with *const', doOp taking a function-pointer argument.",
+      "limits": "0.15.2 langref example file; no execution."
+    },
+    {
+      "id": "D13",
+      "title": "Language reference example: inferred error sets",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/doc/langref/test_inferred_error_sets.zig",
+      "inspected": "Inferred !T versus explicit Error!T return types; if/else |err| switch over error values.",
+      "limits": "0.15.2 langref example file; no execution."
+    },
+    {
+      "id": "D14",
+      "title": "0.15.2 language reference source (pointers to enum literals)",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/doc/langref.html.in",
+      "inspected": "Characters ~75,000-90,840 as served: Pointers/Slices (bounds-checked slices, pointer+length), struct default field values, anonymous struct literals, Tuples and Destructuring Tuples.",
+      "limits": "Fetcher served only the first ~90,840 characters; sections from Enum Literals onward (switch, functions, errors, comptime) were not readable this way."
+    },
+    {
+      "id": "D15",
+      "title": "Zig 0.17.0 language reference (through Vectors)",
+      "url": "https://ziglang.org/documentation/0.17.0/",
+      "inspected": "2026-10-12: table of contents; Variables ('Variables are never allowed to shadow Identifiers from an outer scope'); Arrays (++ concatenation for comptime lengths, @splat repeated initialization including nested @splat).",
+      "limits": "Fetcher truncated the page after the Vectors section; later 0.17.0 sections were not read."
+    },
+    {
+      "id": "D16",
+      "title": "Upstream issue 1717: function definitions as expressions",
+      "url": "https://github.com/ziglang/zig/issues/1717",
+      "inspected": "2026-10-12: closed; Andrew Kelley rejected the proposal (and a related one); RFC listed closures as a non-goal.",
+      "limits": "Issue-tracker design record (repository moved to Codeberg), not reference text."
+    },
+    {
+      "id": "D17",
+      "title": "Zig PEG grammar (zig-spec, archived)",
+      "url": "https://raw.githubusercontent.com/ziglang/zig-spec/master/grammar/grammar.peg",
+      "inspected": "2026-10-12: SwitchExpr/SwitchProng/SwitchCase/SwitchItem (no guard), PtrIndexPayload capture, FnProto (function bodies only in Decl), ContainerField.",
+      "limits": "Repository archived 2025-11-23 and unpinned to a release; 0.17.0 notes say the in-tree grammar is now formally specified, which was not read."
+    },
+    {
+      "id": "D18",
+      "title": "std.PriorityQueue source",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/lib/std/priority_queue.zig",
+      "inspected": "compareFn: fn(context, a, b) Order (lt pops a first, eq equal priority, gt pops b first); add maintains priority; remove/removeOrNull pop the highest-priority element; peek.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable). No complexity statement in the doc comments."
+    },
+    {
+      "id": "D19",
+      "title": "std.BufSet source",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/lib/std/buf_set.zig",
+      "inspected": "Set of strings backed by StringHashMap(void); duplicates inserted strings, owns copies, frees keys on remove/deinit; allocator used for storage and duplication.",
+      "limits": "Fixed 0.15.2 tag source/doc comments read 2026-10-12; no execution, no 0.16/0.17 source (moved to Codeberg, not fetchable)."
     }
   ],
   "claims": [
@@ -113,8 +232,7 @@
       "ids": [
         "F04.fixed_array",
         "F04.slice",
-        "F04.multidimensional_array",
-        "F04.array_repetition"
+        "F04.multidimensional_array"
       ],
       "support": "language",
       "note": "Arrays, nested arrays, slices and repetition have explicit extents; slices do not own backing storage.",
@@ -235,9 +353,10 @@
         "F25.async_await"
       ],
       "support": "absent",
-      "note": "The old async/await language implementation was removed; proposed std.Io work is not its delivery.",
+      "note": "In 0.15.x the async/await/suspend/resume keywords were removed and the notes settle that no async/await keywords will return, so 0.15.2 has no source-level suspension construct. Correction 2026-10-12: std.Io is no longer only proposed; 0.16.0 (outside this pinned scope) delivered library io.async/io.concurrent returning a Future with await/cancel. Whether a call suspends depends on the Io implementation.",
       "sources": [
-        "S6"
+        "S6",
+        "S8"
       ]
     },
     {
@@ -258,6 +377,297 @@
       "note": "The build graph coordinates artifacts and dependencies; not a sandbox guarantee.",
       "sources": [
         "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "0.15.2: the ** operator repeats an array whose lengths are comptime-known (operator table). 0.17.0 removed array multiplication; @splat(value) copies one value into every element, nested @splat fills multidimensional arrays (0.17.0 reference Arrays). Neither form reevaluates an expression per element.",
+      "sources": [
+        "S1",
+        "S9",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Tuples can be destructured into separate bindings, including multiple values returned from blocks, functions and builtins (0.15.2 reference, Destructuring Tuples). This is declaration/assignment destructuring, not nested pattern binding inside switch prongs.",
+      "sources": [
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "switch selects on integers, enums and tagged unions with comma-combined items and inclusive ranges; a tagged-union prong can capture the active payload (|value|, or by pointer). Items are comptime-known values, not nested destructuring patterns, so selection is shallow.",
+      "sources": [
+        "D10",
+        "D11",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "absent",
+      "note": "The SwitchProng/SwitchCase/SwitchItem grammar has items, ranges, else and an optional payload capture but no guard clause; an if inside the prong body is ordinary control flow after selection. Scoped to the archived grammar plus 0.15.2 examples.",
+      "sources": [
+        "D17",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "Several items (and ranges) can share one prong separated by commas. The inspected sources do not state the payload-capture compatibility rule when several tagged-union tags share a prong, so this is combined value selection, not a checked or-pattern binding rule.",
+      "sources": [
+        "D10",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "absent",
+      "note": "Switch items are comptime-known expressions or ranges compared with the operand; the grammar has no extractor or view protocol. Calling an accessor and switching on its result is ordinary code.",
+      "sources": [
+        "D17",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "ArrayHashMap preserves insertion order; orderedRemove (O(N)) keeps it while swapRemove (O(1)) moves the last entry into the gap; sort(ctx) reorders entries and rebuilds the index. This is insertion or explicitly sorted order, not a self-sorting tree; Treap was not inspected.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "standard_library",
+      "note": "HashMap: no order is guaranteed and any modification invalidates live iterators; rehash invalidates key/value pointers; a pointer-stability mode turns invalidating calls into assertion failures. ArrayHashMap entry pointers become invalid on modification unless capacity was reserved. These are documented library contracts and optional runtime assertions, not compile-time borrow enforcement.",
+      "sources": [
+        "D7",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "std.mem.sort delegates to std.sort.block (stable, O(1) memory, no allocator) and sortUnstable to std.sort.pdq (unstable, O(log n) memory, no allocator), so in-place sorting cannot fail on allocation. Rollback after a panicking comparator is not documented.",
+      "sources": [
+        "D6",
+        "D4",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "std.sort.block is documented 'Stable in-place sort', O(n log n) worst case, O(1) memory; insertion is also stable but O(n^2) worst case. block's note requires a strict less-than or greater-than comparison.",
+      "sources": [
+        "D4",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "standard_library",
+      "note": "std.sort.pdq is an unstable in-place sort with n log n worst/average time and O(log n) memory; std.sort.heap is unstable with O(n log n) in all cases and O(1) memory. Neither needs an allocator.",
+      "sources": [
+        "D5",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "Sorts take a context value and a comptime lessThanFn: fn(@TypeOf(context), lhs, rhs) bool; ascending order follows it, and asc/desc generate comparators. block requires strict less-than/greater-than. No diagnostic or result guarantee for inconsistent comparators or NaN ordering is documented.",
+      "sources": [
+        "D3",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "constructible",
+      "note": "No key-projection sort API appears in std.sort; a lessThanFn (with its context) can derive keys inside each comparison, so extraction may repeat per comparison and is not cached.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "standard_library",
+      "note": "std.sort.binarySearch requires items sorted ascending with respect to compareFn (returning std.math.Order), is documented O(log n) and returns ?usize (null when absent). Which of several equal elements is returned is not specified.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "lowerBound returns the first index whose element is >= the context, upperBound the first >, equalRange both bounds, and partitionPoint the predicate boundary; all documented O(log n) and none asserts presence.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Function pointer types are written *const fn(...) and can be stored and passed; the reference's doOp takes a function-pointer argument and calls it. Library APIs also take comptime function parameters (std.sort lessThanFn). Pointers carry no captured environment.",
+      "sources": [
+        "D12",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "absent",
+      "note": "Function bodies attach only to named declarations in the grammar (FnProto in expression position is a function type), and the proposal to make function definitions expressions was rejected upstream. A helper needs a named fn, possibly inside an anonymous struct.",
+      "sources": [
+        "D17",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "partial",
+      "note": "Implicit capture of runtime state was rejected (issue 229: function literals should not implicitly capture any state; pass state explicitly). A function returning a type can generate code that uses its comptime parameters (the overview's generic data structure), which is comptime staging, not capture of runtime locals.",
+      "sources": [
+        "S11",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "absent",
+      "note": "With no implicit capture, a function pointer has no environment to update or retain; mutable or long-lived state is an explicit context argument whose lifetime the programmer manages.",
+      "sources": [
+        "S11",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "constructible",
+      "note": "std.mem.Allocator, 'the standard memory allocation interface', is a type-erased ptr plus a *const VTable of alloc/resize/remap/free function pointers with documented obligations. This is a library convention; Zig has no interface declaration form.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "language",
+      "note": "anytype parameters accept any type whose use compiles; e.g. insertionContext documents that context 'must have methods swap and lessThan'. Requirements live in prose and in the generic body, not in a declared interface.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "language",
+      "note": "Types are comptime values, and 'a generic data structure is simply a function that returns a type' (overview).",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "The overview states Zig has no hidden control flow and names throw/catch exceptions in C++, D and Go as such hidden flow; Zig errors are values handled with catch or forwarded with try (catch |err| return err).",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "std.PriorityQueue takes a context and compareFn returning std.math.Order: lt means the first argument pops first, so std.math.order gives min-first and an inverted order max-first. remove/removeOrNull pop the highest-priority element and peek inspects it. Equal-priority order and operation complexity are not documented in the inspected comments.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "std.BufSet is a set of strings backed by StringHashMap(void), so membership uses the string hash/eql context (D7); it copies inserted strings and owns the copies. For other key types a HashMap(K, void) with a hash/eql context is the general route; EnumSet and bit sets are exported but were not inspected.",
+      "sources": [
+        "D19",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "Zig has no exceptions (F23.exceptions), but a function's error set, explicit (Error!T) or inferred (!T), is part of its return type: the reference example switches on a caught error covering only error.Overflow without else, which compiles because else is mandatory only when not all values are handled. This checks returned error families, not unwinding exceptions; try-forwarding coercion rules were not inspected.",
+      "sources": [
+        "D13",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "A struct may refer to its own type through pointers: DoublyLinkedList.Node is struct { prev: ?*Node = null, next: ?*Node = null } (re-read 2026-10-12). Allocation, ownership and cycle handling stay with the caller.",
+      "sources": [
+        "D1"
       ]
     }
   ]

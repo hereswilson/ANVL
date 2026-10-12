@@ -1,8 +1,8 @@
 {
   "id": "kotlin",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Kotlin 2.4-era documentation; Kotlin/Native, JVM and JS plus kotlinx.coroutines are distinct profiles. F01/F02 checkpoint005 separates formal specification 1.9-rfc+0.1, rolling handbook, core API 2.4 and kotlinx.coroutines 1.11.0 JVM. F03/F04 checkpoint006 separately identifies formal 1.9, stable 2.2 guard syntax, rolling handbook, API pages labeled 2.4, rolling master implementations, kotlinx.collections.immutable 0.4.0, and Java 21 JVM-only APIs. F05/F06 checkpoint007 distinguishes rolling handbook, API 2.4/common contracts, JDK 21 JVM-only providers, Commons Numbers Fraction API 1.3 and Complex master. F07/F08/F09 checkpoint008 separates rolling handbook, formal specification 1.9-rfc+0.1, core API labeled 2.4, rolling common implementations and separately supplied kotlinx.coroutines 1.11.0. F10-F14 checkpoint009 separates formal Kotlin 1.9-rfc+0.1 rules, rolling handbook/API 2.4 pages, Kotest 6.2 and JVM21 platform contracts.",
-  "coverage_note": "Common-library collections do not establish every target representation. JVM Java LinkedList availability is not silently promoted to common Kotlin. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Kotlin 2.4-era documentation; Kotlin/Native, JVM and JS plus kotlinx.coroutines are distinct profiles. F01/F02 checkpoint005 separates formal specification 1.9-rfc+0.1, rolling handbook, core API 2.4 and kotlinx.coroutines 1.11.0 JVM. F03/F04 checkpoint006 separately identifies formal 1.9, stable 2.2 guard syntax, rolling handbook, API pages labeled 2.4, rolling master implementations, kotlinx.collections.immutable 0.4.0, and Java 21 JVM-only APIs. F05/F06 checkpoint007 distinguishes rolling handbook, API 2.4/common contracts, JDK 21 JVM-only providers, Commons Numbers Fraction API 1.3 and Complex master. F07/F08/F09 checkpoint008 separates rolling handbook, formal specification 1.9-rfc+0.1, core API labeled 2.4, rolling common implementations and separately supplied kotlinx.coroutines 1.11.0. F10-F14 checkpoint009 separates formal Kotlin 1.9-rfc+0.1 rules, rolling handbook/API 2.4 pages, Kotest 6.2 and JVM21 platform contracts. 2026-10-12 check: current stable Kotlin 2.4.21 (2026-10-08); rolling feature-status page, What is new in 2.4.0 and kotlinx.collections.immutable README (0.5.2) inspected as D241-D244.",
+  "coverage_note": "Common-library collections do not establish every target representation. JVM Java LinkedList availability is not silently promoted to common Kotlin. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only. 2026-10-12 check: rechecked all 81 F03/F04/F07/F12/F15/F23/F24 claims, every absent claim and version/stability statements against Kotlin 2.4.21-era release, feature-status and What is new pages; no support value changed; refreshed 6 notes (F04.persistent_sequence 0.4.0 to current 0.5.2 README, F03.exhaustiveness, F12.type_classes, F24.capabilities, F23.result, F16.union_types) from D241-D244. Remaining priority unknowns (F04.intrusive_list, unstable_sort, selection, F07.once_callable, F15.value_parameters, F23.conditions_restarts, F24.purity) were left: no primary source today establishes them. No execution.",
   "sources": [
     {
       "id": "D1",
@@ -1669,6 +1669,34 @@
       "url": "https://arxiv.org/html/2405.19250v1",
       "inspected": "Section IV: manually reviewed Kotlin HumanEval, generation/token limits, compilation/pass/runtime/15-second timeout rates. Timeout threshold is not measured generation cost.",
       "limits": "Selected primary sections inspected 2026-10-04; documentary evidence only, no installed-tool or target execution qualification."
+    },
+    {
+      "id": "D241",
+      "title": "Kotlin language features and proposals",
+      "url": "https://kotlinlang.org/docs/kotlin-language-features-and-proposals.html",
+      "inspected": "Status table inspected 2026-10-12: context parameters Stable since 2.4.0, context receivers Revoked, rich errors KEEP discussion, guard conditions Stable since 2.2.0, data-flow-based exhaustiveness Stable since 2.3.0, name-based destructuring and collection literals Experimental.",
+      "limits": "Rolling status page; KEEP discussion is not a released feature."
+    },
+    {
+      "id": "D242",
+      "title": "What is new in Kotlin 2.4.0",
+      "url": "https://kotlinlang.org/docs/whatsnew24.html",
+      "inspected": "Language feature stability: context parameters stable except context arguments and callable references; explicit context arguments, collection literals and returnsResultOf contract Experimental.",
+      "limits": "Release-scoped page; 2.4.21 bug-fix status from the releases page."
+    },
+    {
+      "id": "D243",
+      "title": "kotlinx.collections.immutable README",
+      "url": "https://github.com/Kotlin/kotlinx.collections.immutable",
+      "inspected": "Current README dependency coordinates 0.5.2 and statement that the library is experimental with an API subject to change; Alpha badge.",
+      "limits": "Only version and stability statements re-read 2026-10-12; 0.5.2 API contract not re-qualified."
+    },
+    {
+      "id": "D244",
+      "title": "Kotlin releases",
+      "url": "https://kotlinlang.org/docs/releases.html",
+      "inspected": "Release table: 2.4.21 (2026-10-08) latest stable; 2.4.0 language release 2026-06-03.",
+      "limits": "Release dates only."
     }
   ],
   "claims": [
@@ -2054,10 +2082,11 @@
         "F03.exhaustiveness"
       ],
       "support": "language",
-      "note": "Value-producing when expressions require exhaustive coverage, with rules for Boolean, enums, sealed alternatives and nullable cases. Arbitrary predicates are not coverage proofs; common expect-sealed hierarchies can require else.",
+      "note": "Value-producing when expressions require exhaustive coverage, with rules for Boolean, enums, sealed alternatives and nullable cases. Arbitrary predicates are not coverage proofs; common expect-sealed hierarchies can require else. 2026-10-12: data-flow-based exhaustiveness checking is listed as Stable since 2.3.0.",
       "sources": [
         "D6",
-        "D17"
+        "D17",
+        "D241"
       ]
     },
     {
@@ -2193,9 +2222,10 @@
         "F04.persistent_sequence"
       ],
       "support": "partial",
-      "note": "Separate JetBrains kotlinx.collections.immutable 0.4.0 supplies experimental PersistentList and persistent updates/builders that can share storage. Its documented platform/dependency scope applies; old structure preservation does not freeze mutable element referents.",
+      "note": "Separate JetBrains kotlinx.collections.immutable 0.4.0 supplies experimental PersistentList and persistent updates/builders that can share storage. Its documented platform/dependency scope applies; old structure preservation does not freeze mutable element referents. 2026-10-12: the current README shows 0.5.2 and still calls the library experimental with a changing API; the 0.4.0 contract above was not re-qualified for 0.5.2.",
       "sources": [
-        "D25"
+        "D25",
+        "D243"
       ]
     },
     {
@@ -2415,7 +2445,7 @@
         "F05.byte_string"
       ],
       "support": "standard_library",
-      "note": "ByteArray stores arbitrary 8-bit patterns separately from String; signed Byte interpretation does not reduce its bit patterns. UTF-8 conversion is explicit and may allocate a new array/string. UByteArray is a separate experimental unsigned-array surface, not required for raw bytes.",
+      "note": "ByteArray stores arbitrary 8-bit patterns separately from String; signed Byte interpretation does not reduce its bit patterns. UTF-8 conversion is explicit and may allocate a new array/string. UByteArray is a separate unsigned-array surface in Beta (opt-in via @ExperimentalUnsignedTypes), not required for raw bytes.",
       "sources": [
         "D3",
         "D43",
@@ -3207,9 +3237,11 @@
         "F12.type_classes"
       ],
       "support": "partial",
-      "note": "The current context-parameter construction supplies interface-typed evidence from call-site scope; matching is type-based and ambiguous peers are rejected. This is scoped dictionary-like dependency passing, not global coherent type-class instances; explicit context arguments remain separately Experimental.",
+      "note": "The current context-parameter construction supplies interface-typed evidence from call-site scope; matching is type-based and ambiguous peers are rejected. This is scoped dictionary-like dependency passing, not global coherent type-class instances; explicit context arguments remain separately Experimental. 2026-10-12: context parameters are Stable since 2.4.0; explicit context arguments and callable references remain Experimental.",
       "sources": [
-        "D95"
+        "D95",
+        "D241",
+        "D242"
       ]
     },
     {
@@ -3472,9 +3504,10 @@
         "F16.union_types"
       ],
       "support": "absent",
-      "note": "The current guide explicitly says union types are unsupported. Disjunctive smart casts approximate alternatives by a common supertype; specification-internal union reasoning and sealed hierarchies are not source-denotable untagged unions.",
+      "note": "The current guide explicitly says union types are unsupported. Disjunctive smart casts approximate alternatives by a common supertype; specification-internal union reasoning and sealed hierarchies are not source-denotable untagged unions. 2026-10-12: rich errors remain KEEP discussion, so no released union-error type changes this absence.",
       "sources": [
-        "D91"
+        "D91",
+        "D241"
       ]
     },
     {
@@ -4136,10 +4169,11 @@
         "F23.result"
       ],
       "support": "standard_library",
-      "note": "Kotlin 2.4 Result<T> (since 1.3) is success T or failure Throwable, with fold/getOrThrow/recover. Its error type is not a separate generic parameter; Arrow Either<E,A> supplies a more precise external alternative. Returning Result does not force the caller to inspect failure.",
+      "note": "Kotlin 2.4 Result<T> (since 1.3) is success T or failure Throwable, with fold/getOrThrow/recover. Its error type is not a separate generic parameter; Arrow Either<E,A> supplies a more precise external alternative. Returning Result does not force the caller to inspect failure. 2026-10-12: rich errors (error/union types) are listed only as KEEP discussion, not a released feature.",
       "sources": [
         "D131",
-        "D132"
+        "D132",
+        "D241"
       ]
     },
     {
@@ -4147,9 +4181,10 @@
         "F24.capabilities"
       ],
       "support": "partial",
-      "note": "The official context-parameter UserService example requires a service value for logging/user lookup; call-site resolution must find a compatible value and rejects ambiguity. Possession controls this typed access path, not all logging/network access: implementations and ambient APIs remain available. Explicit context arguments have a separate experimental opt-in.",
+      "note": "The official context-parameter UserService example requires a service value for logging/user lookup; call-site resolution must find a compatible value and rejects ambiguity. Possession controls this typed access path, not all logging/network access: implementations and ambient APIs remain available. Explicit context arguments have a separate experimental opt-in. 2026-10-12: context parameters themselves are Stable since 2.4.0.",
       "sources": [
-        "D95"
+        "D95",
+        "D241"
       ]
     },
     {

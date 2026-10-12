@@ -1,8 +1,8 @@
 {
   "id": "gleam",
   "name": "Gleam",
-  "version_scope": "Rolling language tour/CLI; gleam_stdlib 1.0.5 and gleam_otp 1.3.0 documents, not a pinned compiler trial.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Gleam v1.19.0 (2026-10-05) with rolling tour/CLI docs; gleam_stdlib 1.0.5 and gleam_otp 1.3.0 documents, not a pinned compiler trial. 2026-10-12 check: version updated, review implementation note corrected for the abstract-forms backend, no support changes.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -108,6 +108,20 @@
       "url": "https://gleam.run/writing-gleam/",
       "inspected": "Manifest locking, dependency-vs-library publication distinction, host helpers, tests and escript deployment.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S16",
+      "title": "Gleam v1.19.0 release post",
+      "url": "https://gleam.run/news/gleam-doesnt-compile-to-erlang-source-anymore/",
+      "inspected": "BEAM target now emits Erlang abstract forms rather than Erlang source; no language changes described.",
+      "limits": "Release announcement; no compiler execution in this pass."
+    },
+    {
+      "id": "S17",
+      "title": "Gleam for Elm users",
+      "url": "https://gleam.run/cheatsheets/gleam-for-elm-users/",
+      "inspected": "Optional annotations, Int-only < and Float <., no exceptions, functions may perform effects directly.",
+      "limits": "Comparison cheatsheet; selected rows only."
     }
   ],
   "features": {
@@ -367,10 +381,10 @@
   },
   "review": {
     "design": "Small typed functional core: nominal variants, exhaustive cases, opaque construction and explicit results favor regularity over many interchangeable abstractions. [S1,S2,S4,S6,S14]",
-    "implementation": "Compiler targets Erlang/JavaScript representations. Externals are trusted signatures; decoding is the checked alternative for genuinely unknown input. Actor behavior is a library/backend capability. [S9,S10,S11]",
+    "implementation": "Compiler targets Erlang/JavaScript representations; since v1.19.0 the BEAM target emits Erlang abstract forms rather than Erlang source (Erlang source remains a teaching/testing target). Externals are trusted signatures; decoding is the checked alternative for genuinely unknown input. Actor behavior is a library/backend capability. [S9,S10,S11,S14,S16]",
     "strengths": "A narrow core plus package-interface JSON and generated decoders gives ANVL a concrete semantic-tooling baseline rather than an AI-native slogan. [S9,S12,S14]",
     "tradeoffs": "Continuation-style use can obscure control flow when overused. Foreign calls and target-specific binary representations complicate portable guarantees despite shared source. [S5,S8,S11]",
-    "boundary": "A JavaScript array and an Erlang list can reach different decoder paths. Core integer division by zero returns zero whereas int.divide returns Error; API similarity does not imply identical failure policy. A checked source package does not typecheck an in-flight Erlang upgrade, and a library's manifest does not freeze downstream consumers. [S9,S13,S14,S15]",
+    "boundary": "A JavaScript array and an Erlang list can reach different decoder paths. Core integer division by zero returns zero whereas int.divide returns Error; API similarity does not imply identical failure policy. A checked source package does not typecheck an in-flight Erlang upgrade, and a library's manifest does not freeze downstream consumers. [S9,S13,S14,S15] Ordering is never implicit: < is Int-only, <. is Float-only, and sorting takes an explicit comparator, while == is structural for every type. [S17]",
     "alternatives": "Compare explicit callback/Result composition with richer traits/effects and handwritten validators. Preserve a simple-language baseline rather than assume more features improve repair.",
     "anvl_action": "B2/B3/B6/B8: compare regular variant/decoder interfaces, labelled calls and compiler-produced semantic JSON under existing F03/F09/F23/F34. Do not import zero-division policy without approval.",
     "experiment": "Unrun proposal: freeze malformed records, unknown variant tags, duplicate labels and binary boundary fixtures; independently specify accepted values and exact error paths. Cross-target acceptance drift or unsafe decoder generation falsifies portability/tooling hypotheses.",

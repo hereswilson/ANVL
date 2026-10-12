@@ -1,8 +1,8 @@
 {
   "id": "go",
   "name": "Go",
-  "version_scope": "Rolling specification headed go1.27; memory-model heading 2022; GC implementation guide and historical 2014 pipeline article are independently scoped.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling specification headed go1.27; memory-model heading 2022; GC implementation guide and historical 2014 pipeline article are independently scoped. 2026-10-12 check: spec heading 'Language version go1.27 (May 26, 2026)'; current release go1.27.2 (2026-10-08; go1.27.0 2026-08-19) per release history [S11]; Go 1.27 adds generic methods [S12]; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -73,6 +73,27 @@
       "url": "https://go.dev/gopls/",
       "inspected": "Language-server analysis/navigation/diagnostics and editor integration.",
       "limits": "Tool availability not agent correctness."
+    },
+    {
+      "id": "S11",
+      "title": "Go release history",
+      "url": "https://go.dev/doc/devel/release",
+      "inspected": "2026-10-12: go1.27.0 2026-08-19, go1.27.1 2026-09-01, go1.27.2 2026-10-08; go1.26.0 2026-02-10 through go1.26.9 2026-10-08.",
+      "limits": "Release identity and fix summaries only."
+    },
+    {
+      "id": "S12",
+      "title": "Go 1.27 release notes",
+      "url": "https://go.dev/doc/go1.27",
+      "inspected": "2026-10-12: generic methods (interface methods may not declare type parameters nor be implemented by generic methods), field-selector struct literal keys, generalized function type inference, GOEXPERIMENT=simd, encoding/json/v2.",
+      "limits": "Release summary; the specification remains the normative text."
+    },
+    {
+      "id": "S13",
+      "title": "Go 1.26 release notes",
+      "url": "https://go.dev/doc/go1.26",
+      "inspected": "2026-10-12: new(expr), self-referential generic type constraints, errors.AsType, reflect iterators, Green Tea collector enabled by default (GOEXPERIMENT=nogreenteagc opt-out).",
+      "limits": "Release summary; no execution or benchmark."
     }
   ],
   "features": {
@@ -177,9 +198,10 @@
     },
     "F15": {
       "support": "language",
-      "note": "Generic types/functions and inference.",
+      "note": "Generic types/functions, generic methods since Go 1.27 (not on interfaces) and inference [S12].",
       "sources": [
-        "S1"
+        "S1",
+        "S12"
       ]
     },
     "F16": {
@@ -219,9 +241,10 @@
     },
     "F21": {
       "support": "language",
-      "note": "Tracing garbage collection; policy implementation-specific.",
+      "note": "Tracing garbage collection; policy implementation-specific; Green Tea collector default since Go 1.26 [S13].",
       "sources": [
-        "S3"
+        "S3",
+        "S13"
       ]
     },
     "F22": {

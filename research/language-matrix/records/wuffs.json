@@ -1,8 +1,8 @@
 {
   "id": "wuffs",
   "name": "Wuffs",
-  "version_scope": "Current official repository docs; stable library v0.3 noted by project, not a pinned compiler revision.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Current official repository docs; stable library v0.3 noted by project, not a pinned compiler revision. 2026-10-12 check: README (updated November 2023) and release/c README still name v0.3 (April 2023) as latest stable; the GitHub page lists no releases; docs re-read, no compilation.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -99,8 +99,9 @@
     },
     "F04": {
       "support": "partial",
-      "note": "Fixed arrays/slices; dynamic allocation excluded.",
+      "note": "Fixed arrays/slices and 2-D tables; dynamic allocation excluded; indexing must be proved in bounds at compile time [S1].",
       "sources": [
+        "S1",
         "S2",
         "S6"
       ]
@@ -239,9 +240,10 @@
     },
     "F23": {
       "support": "partial",
-      "note": "Statuses including suspension/error.",
+      "note": "Statuses (ok/note/suspension/error, no payload); no panics or exceptions [S3].",
       "sources": [
         "S2",
+        "S3",
         "S4"
       ]
     },

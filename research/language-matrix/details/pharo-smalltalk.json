@@ -1,11 +1,56 @@
 {
   "id": "pharo-smalltalk",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Pharo 9 book/source chapters, 2020 uFFI, 2021 concurrency, 2023 deep reference; pharo-12 VM and 2026 study are separate scopes.",
-  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Pharo 9 book/source chapters, 2020 uFFI, 2021 concurrency, 2023 deep reference (exceptions chapter also read through its LibreTexts copy); pharo-12 VM and 2026 study are separate scopes. Current stable release is Pharo 13.1; Pharo 14 unreleased as of 2026-10-12.",
+  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct. 2026-10-12 check: recorded current release context (Pharo 13.1 stable, 14 unreleased); split F23.conditions_restarts from F23.exceptions and lowered it to partial (no failure-site restarts); filled 10 previously unknown priority-family questions from D1-D5; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Pharo 9 by Example: Syntax in a nutshell (raw chapter source)",
+      "url": "https://raw.githubusercontent.com/SquareBracketAssociates/NewPharoByExample9/master/Chapters/SyntaxNutshell/SyntaxNutshell.pillar",
+      "inspected": "Locals declared by name between bars with no type annotations; six pseudo-variables; blocks are BlockClosure objects evaluated with value/value:; ^ inside a block.",
+      "limits": "Pharo 9 book source; does not state how far ^ exits."
+    },
+    {
+      "id": "D2",
+      "title": "Pharo 9 by Example: Collections (raw chapter source)",
+      "url": "https://raw.githubusercontent.com/SquareBracketAssociates/NewPharoByExample9/master/Chapters/Collections/Collections.md",
+      "inspected": "Fixed-size Array/Interval, growable OrderedCollection (add:/addFirst:/addLast:), Set/Dictionary needing = and hash, IdentityDictionary, SortedCollection sortBlock, Bag, LinkedList, detect:/detect:ifNone:, no removal while iterating, new: fills nil.",
+      "limits": "Pharo 9 book source; removal at both ends, sort:/sorted: and bounds errors not covered by the inspected text."
+    },
+    {
+      "id": "D3",
+      "title": "Deep into Pharo 12.9: Handling exceptions",
+      "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Book%3A_Deep_into_Pharo_(Bergel_Cassou_Ducasse_and_Laval)/12%3A_Handling_Exceptions/12.09%3A_Handling_Exceptions",
+      "inspected": "Handler actions: abandon, return:, retry/retryUsing:, resume: for resumable exceptions, pass to the next handler, resignalAs:.",
+      "limits": "LibreTexts copy of Deep into Pharo (Bergel, Cassou, Ducasse, Laval), the same book as S14; examples are dated Pharo-era text, not current-release qualification."
+    },
+    {
+      "id": "D4",
+      "title": "Deep into Pharo 12.10: Comparing outer with pass",
+      "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Book%3A_Deep_into_Pharo_(Bergel_Cassou_Ducasse_and_Laval)/12%3A_Handling_Exceptions/12.10%3A_Comparing_outer_With_pass",
+      "inspected": "outer and pass both run the enclosing handler; a resume returns to the original signal point after pass but to the outer send point after outer.",
+      "limits": "LibreTexts copy of Deep into Pharo (Bergel, Cassou, Ducasse, Laval), the same book as S14; examples are dated Pharo-era text, not current-release qualification."
+    },
+    {
+      "id": "D5",
+      "title": "Deep into Pharo 12.18: Chapter summary",
+      "url": "https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Book%3A_Deep_into_Pharo_(Bergel_Cassou_Ducasse_and_Laval)/12%3A_Handling_Exceptions/12.18%3A_Chapter_Summary",
+      "inspected": "signal/signal:, stack search for a handler by exception class or subclass, on:do:, ensure:, ifCurtailed:, return:, retry, retryUsing:, resumable notifications and Halt.",
+      "limits": "LibreTexts copy of Deep into Pharo (Bergel, Cassou, Ducasse, Laval), the same book as S14; examples are dated Pharo-era text, not current-release qualification."
+    }
+  ],
   "claims": [
-    {"ids":["F01.direct_functions"],"support":"partial","note":"Named methods accept parameters and return values through message sends; this is receiver-based dispatch, not a separate free-function declaration/call form.","sources":["S10"]},
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "partial",
+      "note": "Named methods accept parameters and return values through message sends; this is receiver-based dispatch, not a separate free-function declaration/call form.",
+      "sources": [
+        "S10"
+      ]
+    },
     {
       "ids": [
         "F01.mutable_binding",
@@ -258,9 +303,10 @@
         "F17.dependent_types"
       ],
       "support": "absent",
-      "note": "Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible.",
+      "note": "Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. Rechecked 2026-10-12: Pharo 9 syntax declares locals by name with no type annotations (D1).",
       "sources": [
-        "S11"
+        "S11",
+        "D1"
       ]
     },
     {
@@ -334,13 +380,14 @@
     },
     {
       "ids": [
-        "F23.exceptions",
-        "F23.conditions_restarts"
+        "F23.exceptions"
       ],
       "support": "language",
-      "note": "Handlers may resume/pass/return before eventual unwind; not only unwind-and-catch behavior.",
+      "note": "signal/signal: searches the stack for an on:do: handler matching the exception class or a subclass; handlers may return:, retry, resume (resumable exceptions), pass or outer before eventual unwind, so this is not only unwind-and-catch behavior.",
       "sources": [
-        "S14"
+        "S14",
+        "D3",
+        "D5"
       ]
     },
     {
@@ -434,6 +481,75 @@
       "note": "2026 completion study separates executable method tests from repository similarity metrics.",
       "sources": [
         "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "partial",
+      "note": "A handler chooses among fixed protocol actions on the exception object: resume: (only for resumable exceptions) returns a value at the signal point, retry/retryUsing: re-run the protected block, return: ends it. The signaling site does not publish named recovery choices as Common Lisp restarts do. 2026-10-12: split from F23.exceptions and lowered from language to partial for that reason.",
+      "sources": [
+        "D3",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "Inside a handler, pass forwards the exception to the next applicable handler, outer does so but returns to the outer send point on resumption, and resignalAs: replaces it with another exception. Unhandled exceptions propagate implicitly; there is no Result-forwarding shorthand.",
+      "sources": [
+        "D3",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "Absence is conventionally nil (tested with ifNil:) or handled by an alternative block such as detect:ifNone:, which evaluates its second block when no element matches. No checked option type.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Methods declare untyped arguments and temporaries and no signaled exception classes; handlers select by class at run time, so propagated exception families are not part of a checked call contract.",
+      "sources": [
+        "D1",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "detect: returns the first element satisfying the block; detect:ifNone: evaluates its second block when nothing matches, making the not-found path explicit.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.global_inference",
+        "F15.generic_constraints",
+        "F15.value_parameters",
+        "F15.variance"
+      ],
+      "support": "absent",
+      "note": "Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim.",
+      "sources": [
+        "D1",
+        "S11"
       ]
     }
   ]

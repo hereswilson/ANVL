@@ -1,8 +1,8 @@
 {
   "id": "typescript",
   "name": "TypeScript",
-  "version_scope": "Rolling official handbook/design wiki inspected 2026-10-03; checker configuration and compiler version must be pinned for execution. JavaScript host features are inherited, not owned by TypeScript.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling official handbook/design wiki inspected 2026-10-03; checker configuration and compiler version must be pinned for execution. JavaScript host features are inherited, not owned by TypeScript. 2026-10-12 check: current releases are TypeScript 6.0 (2026-03-23; last JavaScript-codebase compiler, strict on by default, ES5 target and downlevelIteration deprecated) and TypeScript 7.0 (2026-07-08; native Go port announced as 6.0-compatible checking with stated exceptions, no compiler API until 7.1) [S21,S22]; no compiler executed. Cells unchanged except F33/F16 notes; review implementation/open_questions updated for the shipped native port.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -143,6 +143,20 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html",
       "inspected": "Key iteration, readonly/optional modifier addition/removal, as key remapping and never filtering.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S21",
+      "title": "TypeScript 7.0 announcement",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+      "inspected": "2026-07-08 release post: native Go port, 6.0-compatible checking claim and exceptions (template-literal code-point inference, reworked JS checking), removed options, changed defaults, no API until 7.1.",
+      "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Speed figures are author-reported; compatibility claims are not executed parity evidence."
+    },
+    {
+      "id": "S22",
+      "title": "TypeScript 6.0 announcement",
+      "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/",
+      "inspected": "2026-03-23 release post: last JavaScript-codebase release, es2025 target/lib, Temporal and Map upsert declarations, strict default, deprecations (ES5 target, downlevelIteration, node10 resolution, alwaysStrict false).",
+      "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Deprecations can be silenced in 6.0 only; 7.0 rejects them."
     }
   ],
   "features": {
@@ -260,10 +274,11 @@
     },
     "F16": {
       "support": "language",
-      "note": "Unions, narrowing and optional/null types with configuration-sensitive checking.",
+      "note": "Unions, narrowing and optional/null types with configuration-sensitive checking; strict checking is the default from 6.0.",
       "sources": [
         "S1",
-        "S2"
+        "S2",
+        "S22"
       ]
     },
     "F17": {
@@ -389,9 +404,10 @@
     },
     "F33": {
       "support": "partial",
-      "note": "Emits JS for chosen runtime; does not itself establish native/embedded support.",
+      "note": "Emits JS for chosen runtime; does not itself establish native/embedded support. The 7.0 compiler is itself a native Go port, but its output remains JavaScript.",
       "sources": [
-        "S5"
+        "S5",
+        "S21"
       ]
     },
     "F34": {
@@ -405,7 +421,7 @@
   },
   "review": {
     "design": "An erasable structural checker deliberately fits JavaScript patterns and compatibility constraints. This is a valuable gradual-adoption strategy, not a claim of universally sound or runtime-validated types [S5].",
-    "implementation": "Mapped and conditional types extend the checker; runtime semantics remain JavaScript. Options and type escape hatches matter. No compiler was run or performance inference made from the planned/native compiler port. [S5,S19,S20]",
+    "implementation": "Mapped and conditional types extend the checker; runtime semantics remain JavaScript. Options and type escape hatches matter. No compiler was run or performance inference made from the native compiler port, which shipped as TypeScript 7.0 on 2026-07-08 [S21]. [S5,S19,S20]",
     "strengths": "Expressive descriptions of existing APIs, local inference and flow refinement can expose mistakes without requiring a new application runtime. [S1,S2,S9]",
     "tradeoffs": "Complex type expressions can impose diagnostic and maintenance costs. Structural compatibility admits deliberate unsound cases; any disables useful checking. A declaration file is not an input decoder. [S1,S3,S5]",
     "boundary": "A truthiness guard can discard valid empty strings. A structurally accepted value or asserted type can still violate live input expectations; Node permissions also do not become a hostile-code sandbox. ToArray<string | number> can produce string[] | number[], while a tuple-wrapped test produces (string | number)[]. infer over overloads observes the last signature rather than resolving a call. [S2,S3,S7,S19]",
@@ -413,7 +429,7 @@
     "anvl_action": "B2/B4/B7 retain actual input validation; B8 measures repair cost and type-computation diagnostics; B9 pins schema/config identities. Transfer ergonomic lessons only when they preserve approved ANVL invariants.",
     "experiment": "Unrun: missing/null/empty/zero/false/wrong-kind corpus, changed schema, incompatible callback and unchecked index. Freeze checker options and independent input oracle; accepting forbidden input or rejecting valid false-like input falsifies equivalence before measuring tokens/checker time. B4 adds union-distribution, overloaded-return and renamed-key fixtures with independently expected accepted/rejected clients.",
     "ai_native": "Hypothesis: machine-readable API types improve agent context. Require independently correct runtime results and stale-schema negatives; optional Effect-like libraries remain libraries, not language-wide effect/authority proofs. [S1,S5]",
-    "open_questions": "Runtime/declaration/schema versions and compiler options must be pinned; current native-compiler parity and durable supervision remain uninspected. Existing Effect/Convex research is separate evidence, not TypeScript-wide semantics."
+    "open_questions": "Runtime/declaration/schema versions and compiler options must be pinned; TypeScript 7.0 announces 6.0-compatible checking with stated exceptions (template-literal inference, removed options) [S21], but parity was not executed; durable supervision remains uninspected. Existing Effect/Convex research is separate evidence, not TypeScript-wide semantics."
   },
   "review_status": "documented_review",
   "executed": false

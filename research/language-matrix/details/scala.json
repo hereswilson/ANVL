@@ -1,8 +1,8 @@
 {
   "id": "scala",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Scala 3 rolling reference (displayed 3.9.0); JVM, Scala Native and third-party Akka are separated.",
-  "coverage_note": "Stable core features are not conflated with experimental capture/effect features. List/Vector/ArrayBuffer representations stay distinct.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Scala 3.10.0 is the current release (2026-10-12) and 3.9.0 the current LTS line; Scala 3 reference/book pages displaying 3.10.0, the Scala 3.4 specification, and Scala 2.13.16 standard-library API pages inspected 2026-10-12; JVM, Scala Native and third-party Akka remain separated.",
+  "coverage_note": "Stable core features are not conflated with experimental capture/effect features. List/Vector/ArrayBuffer representations stay distinct. 2026-10-12 check: rechecked 9 existing priority-family claims, corrected F12.type_classes (constructible -> language, D8), split F19.alias_control from F24.effect_types with experimental-status sources, filled 30 priority-family questions from D7-D23; no execution. Also filled F28.derivation (D9, D10).",
   "sources": [
     {
       "id": "D4",
@@ -45,6 +45,125 @@
       "url": "https://docs.scala-lang.org/scala3/reference/new-types/match-types.html",
       "inspected": "Reduction, disjointness and recursive static type computations.",
       "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D7",
+      "title": "Scala all-versions download page",
+      "url": "https://www.scala-lang.org/download/all.html",
+      "inspected": "Current Scala 3 lines: 3.10.0 (released 2026-10-12), 3.9.0 current 3.9.x LTS (2026-09-03), 3.3.8 current 3.3.x LTS (2026-06-10).",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D8",
+      "title": "Scala 3 book: type classes",
+      "url": "https://docs.scala-lang.org/scala3/book/ca-type-classes.html",
+      "inspected": "Type classes as parameterized traits with given instances, extension methods, context bounds, instances for types the programmer does not own.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D9",
+      "title": "Scala 3 book: multiversal equality",
+      "url": "https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html",
+      "inspected": "Default universal ==, strictEquality with CanEqual instances, derives CanEqual and CanEqual.derived, == implemented through equals.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D10",
+      "title": "Scala 3 book: domain modeling tools",
+      "url": "https://docs.scala-lang.org/scala3/book/domain-modeling-tools.html",
+      "inspected": "Case classes generating unapply, copy, structural equals/hashCode and toString; immutable public fields; simple and parameterized enums; case objects.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D11",
+      "title": "Scala 3.4 specification ch.8 pattern matching",
+      "url": "https://www.scala-lang.org/files/archive/spec/3.4/08-pattern-matching.html",
+      "inspected": "Pattern alternatives that may not bind variables, extractor (unapply/unapplySeq) patterns, guards evaluated only after a match, possible non-exhaustiveness warnings for sealed/union/Java-record selectors, MatchError, erased typed patterns.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D12",
+      "title": "Scala collections overview: sequence traits",
+      "url": "https://docs.scala-lang.org/overviews/collections-2.13/seqs.html",
+      "inspected": "sorted/sortWith/sortBy returning new sequences, sortBy mapping f over both compared elements, search on sorted sequences, indexOf/indexWhere, distinct/distinctBy, updated/patch copies, LinearSeq versus IndexedSeq costs.",
+      "limits": "Collections overview written for the 2.13 collections library; not a per-method API audit. Documentary only; no execution."
+    },
+    {
+      "id": "D13",
+      "title": "Scala 2.13.16 scala.util.Sorting",
+      "url": "https://www.scala-lang.org/api/2.13.16/scala/util/Sorting$.html",
+      "inspected": "Wrappers for java.util.Arrays.sort, in-place quickSort (no extra memory beyond boxing), stableSort 'preserving the original ordering where possible'.",
+      "limits": "Scala 2.13 standard-library API page; Scala 3's own Predef/Sorting pages were not separately inspected. Documentary only; no execution."
+    },
+    {
+      "id": "D14",
+      "title": "Scala 3 experimental: separation checking",
+      "url": "https://scala-lang.org/api/3.x/docs/experimental/capture-checking/separation-checking.html",
+      "inspected": "Experimental extension of capture checking enforcing un-aliased access to capabilities (consume parameters, fresh results, SharedCapability exemption), separate import because 'less mature'; page shows 3.10.0.",
+      "limits": "Experimental feature documentation fetched 2026-10-12; not stable language semantics; no execution."
+    },
+    {
+      "id": "D15",
+      "title": "Scala 3 experimental: using capture checking",
+      "url": "https://scala-lang.org/api/3.x/docs/experimental/capture-checking/how-to-use.html",
+      "inspected": "Enabling via import language.experimental.captureChecking or -language flag, nightly compiler recommended, separationChecking import; page shows 3.10.0.",
+      "limits": "Experimental feature documentation fetched 2026-10-12; not stable language semantics; no execution."
+    },
+    {
+      "id": "D16",
+      "title": "Scala 3 reference: CanThrow capabilities",
+      "url": "https://docs.scala-lang.org/scala3/reference/experimental/canthrow.html",
+      "inspected": "Exceptions not reflected in types by default; experimental saferExceptions with CanThrow[E] capabilities and throws clauses for checked (non-RuntimeException) exceptions; limitations; page shows 3.10.0.",
+      "limits": "Experimental feature documentation fetched 2026-10-12; not stable language semantics; no execution."
+    },
+    {
+      "id": "D17",
+      "title": "Scala 3 book: functional error handling",
+      "url": "https://docs.scala-lang.org/scala3/book/fp-functional-error-handling.html",
+      "inspected": "Option/Some/None replacing null, Try/Success/Failure and Either, for-expressions chaining Option values.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D18",
+      "title": "Scala 2.13.16 Predef",
+      "url": "https://www.scala-lang.org/api/2.13.16/scala/Predef$.html",
+      "inspected": "Assertions section: assert/assume/require/ensuring, require and ensuring as design-by-contract pre/postconditions, assert elision via -Xdisable-assertions/-Xelide-below, AssertionError.",
+      "limits": "Scala 2.13 standard-library API page; Scala 3's own Predef/Sorting pages were not separately inspected. Documentary only; no execution."
+    },
+    {
+      "id": "D19",
+      "title": "Scala collections overview: concrete mutable classes",
+      "url": "https://docs.scala-lang.org/overviews/collections-2.13/concrete-mutable-collection-classes.html",
+      "inspected": "ArrayBuffer amortized constant append, ListBuffer, ArrayDeque efficient at both ends, Queue/Stack, hash tables with unspecified iteration order, WeakHashMap, BitSet.",
+      "limits": "Collections overview written for the 2.13 collections library; not a per-method API audit. Documentary only; no execution."
+    },
+    {
+      "id": "D20",
+      "title": "Scala collections overview: concrete immutable classes",
+      "url": "https://docs.scala-lang.org/overviews/collections-2.13/concrete-immutable-collection-classes.html",
+      "inspected": "Vector path-copying updates, immutable Queue, CHAMP HashMap/HashSet, red-black TreeMap/TreeSet iterating in sorted order, VectorMap/ListMap.",
+      "limits": "Collections overview written for the 2.13 collections library; not a per-method API audit. Documentary only; no execution."
+    },
+    {
+      "id": "D21",
+      "title": "Scala 3 book: variance",
+      "url": "https://docs.scala-lang.org/scala3/book/types-variance.html",
+      "inspected": "Invariant default, covariant +T and contravariant -T parameters, Function[-A, +B], compiler checking of variance positions.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D22",
+      "title": "Scala 3 reference: changes in implicit resolution",
+      "url": "https://docs.scala-lang.org/scala3/reference/changed-features/implicit-resolution.html",
+      "inspected": "Nesting preference, package-prefix scope change, ambiguity propagated as an error, most-general-given rule since 3.5, NotGiven; page shows 3.10.0.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
+    },
+    {
+      "id": "D23",
+      "title": "Scala 3 reference: programmatic structural types",
+      "url": "https://docs.scala-lang.org/scala3/reference/changed-features/structural-types.html",
+      "inspected": "Refinement types accessed through Selectable selectDynamic/applyDynamic, reflectiveSelectable runtime reflection for unrelated classes, cost and typing limits; page shows 3.10.0.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark."
     }
   ],
   "claims": [
@@ -266,11 +385,12 @@
       "ids": [
         "F12.type_classes"
       ],
-      "support": "constructible",
-      "note": "Traits plus given instances encode dictionary-style type classes; implicit selection/coherence requires explicit design.",
+      "support": "language",
+      "note": "Type classes are parameterized traits whose instances are given definitions selected by using clauses/context bounds; implicit selection follows the resolution rules, so coherence still needs explicit design. 2026-10-12 correction: was constructible, but the Scala 3 book presents given/using as the language's type-class mechanism.",
       "sources": [
         "S3",
-        "S14"
+        "S14",
+        "D8"
       ]
     },
     {
@@ -333,13 +453,14 @@
     },
     {
       "ids": [
-        "F19.alias_control",
-        "F24.effect_types"
+        "F19.alias_control"
       ],
       "support": "partial",
-      "note": "Capture checking and CanThrow-related directions are experimental, not universal stable ownership/effect safety.",
+      "note": "Experimental separation checking (an extension of experimental capture checking, enabled by its own language import) enforces un-aliased access to capabilities; not stable or on by default. 2026-10-12: split from F24.effect_types.",
       "sources": [
-        "S1"
+        "S1",
+        "D14",
+        "D15"
       ]
     },
     {
@@ -437,6 +558,279 @@
       "note": "Scala Native supplies an AOT profile with target/interop restrictions; JVM remains a separate deployment.",
       "sources": [
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "Capture checking and saferExceptions (CanThrow/throws) are experimental opt-in imports; by default exceptions and effects are not reflected in types. 2026-10-12: split from F19.alias_control.",
+      "sources": [
+        "S1",
+        "D15",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Case classes have public immutable fields and generate unapply, copy (update-as-you-copy, original unchanged), structural equals/hashCode and toString.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring",
+        "F03.view_patterns"
+      ],
+      "support": "language",
+      "note": "Patterns decompose values, and extractor patterns call a user-defined unapply/unapplySeq so matching can use a computed view without exposing representation; an extractor never matches null.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "For sealed classes, union types and Java records the compiler 'can emit warnings' for non-exhaustive matches; a failing match throws scala.MatchError at run time. Erased typed patterns give unchecked warnings.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "A guard is evaluated only if its pattern matches; a false guard makes the case non-matching and matching continues.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "Pattern alternatives combine alternatives but may not bind variables other than wildcards.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "mutable.ArrayDeque is a resizable-array sequence with efficient adds at both front and end; immutable Queue is FIFO with constant-time enqueue/dequeue.",
+      "sources": [
+        "D19",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "Immutable TreeMap/TreeSet are red-black trees with logarithmic operations that iterate in sorted order; hash maps iterate in no particular order and VectorMap keeps insertion order.",
+      "sources": [
+        "D20",
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.sort_key",
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "sorted, sortWith(lt) and sortBy(f) return new sequences; sortBy compares by mapping f over both elements, so keys may be recomputed per comparison; sortWith uses lt as the comparison. Ordering obligations and stability are not stated on this page.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "scala.util.Sorting.quickSort sorts an array in place without extra memory beyond boxing; Sorting.stableSort is a merge sort 'preserving the original ordering where possible' (array overloads return Unit; Seq overloads return a new array).",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "partial",
+      "note": "search tests whether a sorted sequence contains an element, 'possibly in a more efficient way than contains'; complexity, result shape and unsorted-input behaviour were not verified in today's fetch.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "indexOf/indexWhere return the index of the first element equal to x or satisfying p; the not-found value was not quoted in the inspected overview.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "distinct and distinctBy(f) return a subsequence with no duplicated elements (by == after applying f); which occurrence survives is not stated in the inspected pages.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "A given instance can make a type the programmer does not own (standard or third-party) satisfy a type-class trait.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "partial",
+      "note": "No global uniqueness rule is documented; candidate givens are ranked by nesting, specificity and (since 3.5) a most-general-given rule, and remaining ambiguity is reported as an error propagated to the caller.",
+      "sources": [
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "language",
+      "note": "Structural refinement types are satisfied by values whose members match without a declared supertype; access goes through Selectable, and for ordinary classes through reflectiveSelectable runtime reflection, which is slow and only as safe as the declared type.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "language",
+      "note": "Type parameters are invariant by default or declared covariant (+T) or contravariant (-T); the compiler checks that annotated parameters appear only in compatible positions; Function[-A, +B].",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Type parameters can carry bounds (as in bounded abstract type members) and context bounds such as [A: Showable] that require a given type-class instance.",
+      "sources": [
+        "D8",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "partial",
+      "note": "Scala infers local types and method result types in specified cases, but recursive methods need declared result types; no global Hindley-Milner-style generalization is claimed in the inspected definitions chapter.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Option/Some/None represents absence instead of null; Try/Success/Failure and Either represent recoverable failures as values.",
+      "sources": [
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "throw/try/catch exceptions exist and by default are 'not reflected in the type system'.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "Not checked by default; experimental saferExceptions requires a CanThrow[E] capability (often via a throws clause) for checked Exception subtypes that are not RuntimeException; documented escape hatches and scope limitations remain.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "for-expressions over Option (and other monadic types such as Either/Try) chain steps and stop at None without a dedicated ? operator.",
+      "sources": [
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "standard_library",
+      "note": "Predef require and ensuring express design-by-contract pre/postconditions checked at run time; assert throws AssertionError and can be elided at compile time (-Xdisable-assertions/-Xelide-below).",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Experimental CanThrow[E] capabilities gate throwing, and experimental capture/separation checking track capabilities in types; not enabled by default and ambient authority is not removed.",
+      "sources": [
+        "D14",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "Case classes automatically generate structural equals/hashCode, toString, copy and unapply; derives clauses request type-class instances such as derives CanEqual (equivalent to given CanEqual[T, T] = CanEqual.derived). Under default universal equality == calls equals; strictEquality makes CanEqual instances required.",
+      "sources": [
+        "D9",
+        "D10"
       ]
     }
   ]

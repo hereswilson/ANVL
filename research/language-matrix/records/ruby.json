@@ -1,8 +1,8 @@
 {
   "id": "ruby",
   "name": "Ruby",
-  "version_scope": "Ruby 3.4 documentation, intentionally versioned; no claim this is newest or all alternate VM behavior.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Ruby 3.4 documentation, intentionally versioned; no claim this is newest or all alternate VM behavior. 2026-10-12 check: Ruby 4.0.0 (released 2025-12-25) is the current release line [S14]; 4.0 docs were used for pattern matching, Data, Exception and Array, and 4.0 NEWS records Ractor::Port (Ractor still experimental), core Set and RBS 3.10.0 [S13]; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -87,6 +87,48 @@
       "url": "https://github.com/ruby/debug",
       "inspected": "README rdbg launch, breakpoint and interactive debugging.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "NEWS for Ruby 4.0.0",
+      "url": "https://docs.ruby-lang.org/en/4.0/NEWS_md.html",
+      "inspected": "Fetched 2026-10-12: Ractor::Port replaces Ractor.yield/Ractor#take, Ractor#join/value, shareable_proc; Ractors \"closer to leaving experimental status\"; experimental Ruby::Box; Set is a core class; experimental ZJIT; Array#rfind/find; SortedSet no longer autoloaded; RBS 3.10.0 bundled.",
+      "limits": "Change summary, not full API semantics. Ruby 4.0 documentation; selected documentary review, no execution."
+    },
+    {
+      "id": "S14",
+      "title": "Ruby 4.0.0 Released (announcement)",
+      "url": "https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/",
+      "inspected": "Search-result title and dated URL (2025-12-25) for the 4.0.0 release announcement.",
+      "limits": "Page body could not be fetched on 2026-10-12 (proxy rate limit); used only for the release date."
+    },
+    {
+      "id": "S15",
+      "title": "Pattern matching (Ruby 4.0)",
+      "url": "https://docs.ruby-lang.org/en/4.0/syntax/pattern_matching_rdoc.html",
+      "inspected": "case/in, array/hash/find patterns, | alternatives without bindings, if/unless guards, deconstruct/deconstruct_keys, NoMatchingPatternError, pin operator, => and in one-line forms.",
+      "limits": "Ruby 4.0 documentation; selected documentary review, no execution."
+    },
+    {
+      "id": "S16",
+      "title": "Data (Ruby 4.0)",
+      "url": "https://docs.ruby-lang.org/en/4.0/Data.html",
+      "inspected": "Data.define value objects: positional/keyword construction with required members, #with copies, == by class and values, eql?/hash, deconstruct hooks, no writers and frozen instances.",
+      "limits": "Introduction version not stated on the page. Ruby 4.0 documentation; selected documentary review, no execution."
+    },
+    {
+      "id": "S17",
+      "title": "Exception (Ruby 4.0)",
+      "url": "https://docs.ruby-lang.org/en/4.0/Exception.html",
+      "inspected": "Exception#cause returns the previous $! (nested rescue example), detailed_message/full_message, hierarchy with StandardError.",
+      "limits": "Ruby 4.0 documentation; selected documentary review, no execution."
+    },
+    {
+      "id": "S18",
+      "title": "Array (Ruby 4.0)",
+      "url": "https://docs.ruby-lang.org/en/4.0/Array.html",
+      "inspected": "Method summaries: sort/sort!, sort_by!, bsearch/bsearch_index (nil when no element found), uniq/uniq! example keeping first occurrences, fetch IndexError, find_index.",
+      "limits": "Fetcher only reached the method summaries and the detailed docs through cycle; sort stability and bsearch modes were not read. Ruby 4.0 documentation; selected documentary review, no execution."
     }
   ],
   "features": {
@@ -108,17 +150,20 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Structural pattern matching; not statically exhaustive algebraic matching.",
+      "note": "Structural pattern matching (array/hash/find patterns, guards, | alternatives, deconstruct hooks) with a run-time NoMatchingPatternError; Data.define value objects with #with copies. No static exhaustiveness.",
       "sources": [
-        "S1"
+        "S1",
+        "S15",
+        "S16"
       ]
     },
     "F04": {
       "support": "partial",
-      "note": "Array and Hash provide sequence/keyed storage; library operations choose mutation versus returned collections.",
+      "note": "Array and Hash provide sequence/keyed storage, and Set is a core class since 4.0; library operations choose mutation versus returned collections.",
       "sources": [
         "S1",
-        "S11"
+        "S11",
+        "S13"
       ]
     },
     "F05": {
@@ -255,10 +300,11 @@
     },
     "F23": {
       "support": "language",
-      "note": "Exceptions and callable return/break rules propagate different completions; non-lambda return can lack a live target.",
+      "note": "Exceptions with Exception#cause chaining and callable return/break rules propagate different completions; non-lambda return can lack a live target.",
       "sources": [
         "S1",
-        "S2"
+        "S2",
+        "S17"
       ]
     },
     "F24": {
@@ -278,10 +324,11 @@
     },
     "F26": {
       "support": "partial",
-      "note": "Experimental Ractor isolates concurrent state and restricts sharing; foreign extensions must uphold that isolation.",
+      "note": "Experimental Ractor isolates concurrent state and restricts sharing; Ruby 4.0 replaced Ractor.yield/take with Ractor::Port. Foreign extensions must uphold that isolation.",
       "sources": [
         "S4",
-        "S10"
+        "S10",
+        "S13"
       ]
     },
     "F27": {
@@ -356,7 +403,7 @@
     "anvl_action": "B3/B4/B6 retain invocation/escape and lookup identity in any convenient syntax; B5 gates isolation; B8/B9 require explanation of selected method/provider. No implicit Ruby-style dynamic authority.",
     "experiment": "Unrun: wrong arity, zero/two callback calls, escaped return and a predeclared wrapper with colliding methods. Independent literal traces and selected-provider IDs must agree; only survivors get readability/repair/retention measurements.",
     "ai_native": "Hypothesis: concise DSLs help agent output but hidden lookup/control can hinder review. Compare complete tasks, not token counts; model-produced metaprogramming does not satisfy independent validation. [S2,S3,S8,S12]",
-    "open_questions": "Advanced associated/GADT-style tooling and a durable-supervision framework are not established. Ruby 3.4 runtime versus master 4.1 native guidance/RBS 4.0 support must be pinned in future experiments; no execution or quantitative AI benefit claimed."
+    "open_questions": "Advanced associated/GADT-style tooling and a durable-supervision framework are not established. Ruby 3.4 runtime versus master 4.1 native guidance/RBS 4.0 support must be pinned in future experiments; no execution or quantitative AI benefit claimed. Ruby 4.0.0 is now current; its Ractor API differs from the 3.4 pages (Ractor::Port) and it bundles RBS 3.10.0 [S13,S14]."
   },
   "review_status": "documented_review",
   "executed": false

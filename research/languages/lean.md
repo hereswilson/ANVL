@@ -60,3 +60,16 @@ T03's Boolean commitment label can miss an incorrect value; exact finite checks
 catch it. This complements the unchanged theorem rather than strengthening it.
 Diagnostic maintenance failures are retained. The broader implementation-linked
 numeric/checker trial still needs the existing approval and correspondence gates.
+
+## 2026-10-12 check
+
+No corrections; the verification-companion role and the ANVL 4.33.1 test-only
+pin are unchanged. The [release notes index](https://lean-lang.org/doc/reference/latest/releases/)
+lists 4.34.1 (2026-09-24) as the latest stable release and 4.35.0-rc4
+(2026-10-06) as a pre-release, so the pin is one minor release behind; this is
+recorded, not acted on. The matrix detail record now also cites the rolling
+reference for `deriving` handlers (BEq, DecidableEq, Hashable, Ord, Repr,
+LawfulBEq, ReflBEq and others), Std hash/tree maps and sets, Array
+sorting/searching, stable `List.mergeSort`, `Subtype` invariants, `EIO`/`BaseIO`
+error typing and `partial`/`unsafe` definitions. The broad record's F04 cell
+moved from partial to library on the strength of the Std map/set reference.

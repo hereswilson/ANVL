@@ -1,9 +1,17 @@
 {
   "id": "clu",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Portable CLU 3.7 reference and historical designer/compiler accounts; source grammar rechecked 2026-10-03.",
-  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Portable CLU 3.7 reference (CLU-DOC) and historical designer/compiler accounts; source grammar rechecked 2026-10-03; manual sections on exceptions, parameters, tagcase and arrays re-read 2026-10-12.",
+  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: re-read S2 exception, parameter, tagcase and array sections and the designer history (D1); no corrections (F07 closure absence reconfirmed); filled 11 priority-family questions; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "A History of CLU (course-archive copy)",
+      "url": "https://www.cs.tufts.edu/~nr/cs257/archive/barbara-liskov/clu-history.pdf",
+      "inspected": "Liskov, April 1992: procedures have no free variables and are not nested (except local procedures in a cluster), so no closures are needed; closure mechanism listed as missing; iterators limited to nesting for a single stack; termination-model exceptions with resumption rejected; unhandled exceptions become failure; where clauses.",
+      "limits": "Copy of the MIT LCS report hosted in a Tufts course archive, used because the MIT host required a permission prompt that was not answered on 2026-10-12; retrospective account, not the reference manual."
+    }
+  ],
   "claims": [
     {
       "ids": [
@@ -218,9 +226,10 @@
         "F07.escaping_closure"
       ],
       "support": "absent",
-      "note": "Designer account distinguishes procedure values from omitted captured closures.",
+      "note": "Designer account: CLU procedures have no free variables and are not nested (except local procedures within a cluster), so no closures are created and no callable can carry a defining environment beyond its call; a closure mechanism is named as missing. Own variables are per-routine state, not captured environments. Rechecked 2026-10-12.",
       "sources": [
-        "S1"
+        "S1",
+        "D1"
       ]
     },
     {
@@ -455,6 +464,120 @@
       "sources": [
         "S3",
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "With no free variables there is no captured state for a callable to update; shared mutable state must be passed explicitly as objects or kept in own variables.",
+      "sources": [
+        "D1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "absent",
+      "note": "The reference grammar defines procedures and iterators only as named module definitions, and the designer notes procedures are not nested; there is no anonymous procedure expression.",
+      "sources": [
+        "S2",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "A tagcase arm may list several tag names with one optional binding (tag_arm ::= tag name, ... [(idn: type_spec)] : body); each tag may appear only once across the statement.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "language",
+      "note": "Arrays grow and shrink at both ends: addh/addl extend the high or low end, remh/reml remove and return the high or low element, and trim cuts a range. Out-of-range indexes signal bounds.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "array$fill builds an array of a given size with the same elem object in every slot, while fill_copy stores a distinct t$copy of elem in each slot, making shared versus copied initialization explicit.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "partial",
+      "note": "Sequences are immutable with low bound 1, so a sequence value's extent is fixed; arrays are mutable and resizable. Neither has a type-level extent.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "language",
+      "note": "A where clause lists the operations and signatures a type parameter must have; any actual type providing them qualifies without declaring conformance, and the body may use only those operations.",
+      "sources": [
+        "S2",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "language",
+      "note": "A routine heading's signals clause names its exceptions and their result types, and SIGNAL may raise only those (or failure); callers handle them with except/when arms, so typed failure alternatives are part of the routine's interface.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Any procedure may also terminate in failure, which is not declared; each routine body has an implicit handler that propagates failure and turns other unhandled exceptions into failure(\"unhandled exception: name\"). This separates undeclared failure from declared signals but is still catchable.",
+      "sources": [
+        "S2",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "absent",
+      "note": "CLU uses the termination model: the designers considered and rejected the resumption model, so a handler cannot resume or select a recovery point at the signaling site.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "Converted failures carry only a string naming the unhandled exception (failure(\"unhandled exception: name\")); declared signals may carry typed results, but there is no structured cause chain.",
+      "sources": [
+        "S2"
       ]
     }
   ]

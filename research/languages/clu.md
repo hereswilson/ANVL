@@ -61,3 +61,17 @@ and approved representative ANVL callable support. Reopen on a real consumer tha
 cannot use the accepted baseline, not because historical syntax looks attractive.
 New semantics retain owner approval. These scoped answers satisfy C1 screening;
 B3/B4/B6 deep reviews and integration remain open.
+
+## 2026-10-12 check
+
+No corrections. Re-read the Portable CLU reference text (CLU-DOC: signals
+clauses, resignal, failure conversion, where clauses, tagcase, arrays) and a
+course-archive copy of Liskov's *A History of CLU*
+([copy](https://www.cs.tufts.edu/~nr/cs257/archive/barbara-liskov/clu-history.pdf);
+the MIT host needed a permission prompt that went unanswered). Both confirm the
+statements above: procedures have no free variables and no closures, iterators
+are nested-only, exceptions use the termination model (resumption was considered
+and rejected) and unhandled exceptions become `failure`. Additional reference facts
+now in the matrix: where clauses accept any type that has the listed operations
+(structural), arrays grow and shrink at both ends (addh/addl/remh/reml), and
+`array$fill` shares one element object while `fill_copy` copies it per slot.

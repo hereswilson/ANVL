@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/cobol.md) · [Detail owner](../details/cobol.json)
 
-Reviewed: 2026-10-03 UTC. Scope: GnuCOBOL 3.2 scope, with separately labeled historical RM/COBOL and Micro Focus/Visual COBOL dialects.
+Reviewed: 2026-10-12 UTC. Scope: GnuCOBOL 3.2 scope (current release, 28 Jul 2023; 3.1 RC-1 HTML guide for table/declarative facts), with separately labeled historical RM/COBOL and Micro Focus/Visual COBOL dialects; ISO/IEC 1989:2023 is the current standard but is not the implementation scope.
 
-Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.
+Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked version scope and the priority-family claims (F03/F04/F07/F12 entries) against current GnuCOBOL/ISO pages, corrected 0, filled 5 priority-family questions (F04.linear_search, F04.binary_search, F04.sort_in_place, F04.bounds_checking, F23.exceptions) from S1/S2; GnuCOBOL 3.2 PDF guide (S7) could not be refetched (robots disallowed); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -80,17 +80,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | tooling | Compiler manual: --debug enables run-time checks such as subscript boundary checks (implies -fec=EC-ALL); -fec/-fno-ec toggle individual checks. Behavior without those checks was not established here. | [S2](../profiles/cobol.md#source-s2) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | language | GnuCOBOL supports a table form of the SORT statement (guide 1.3, 2.1.10). Stability, DUPLICATES and auxiliary-storage contract (7.8.40.2) were not re-read. | [S1](../profiles/cobol.md#source-s1) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | language | GnuCOBOL guide 2.1.9: SEARCH searches a table sequentially. AT END/first-WHEN detail (7.8.37) was not re-read in this pass, so not-found behavior is not restated here. | [S1](../profiles/cobol.md#source-s1) |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | language | GnuCOBOL guide 2.1.9: SEARCH ALL uses a binary search over a keyed table. Key-order preconditions and duplicate/not-found behavior (7.8.38) were not re-read. | [S1](../profiles/cobol.md#source-s1) |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -346,7 +346,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | partial | DECLARATIVES sections trap particular run-time events and statements carry ON EXCEPTION/ON SIZE ERROR phrases. ISO 2002-style RAISE/EXCEPTION-OBJECT propagation was not established for GnuCOBOL. | [S1](../profiles/cobol.md#source-s1) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

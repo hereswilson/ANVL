@@ -835,7 +835,7 @@
         "Equations are externally side-effect-free",
         "Grammar remains an appropriate organizing structure"
       ],
-      "anvl_fit": "A candidate for generated local semantic facts and incremental dependencies, compared with ANVL's demand-driven semantic graph.",
+      "anvl_fit": "A candidate for generated local semantic facts and incremental dependencies, compared with ANVL's planned demand-driven semantic graph and with the current full recomputation per snapshot.",
       "failure_modes": [
         "Unjustified cyclic convergence or stale cached facts",
         "Non-local analyses become awkward",
@@ -852,7 +852,8 @@
         "HC-S28"
       ],
       "reviewed_on": "2026-10-03",
-      "review_scope": "Documentary mechanism/counterexample review only; no new implementation or adoption. Circularity itself is not a defect when convergence assumptions hold."
+      "review_scope": "Documentary mechanism/counterexample review only; no new implementation or adoption. Circularity itself is not a defect when convergence assumptions hold.",
+      "status_check_2026_10_12": "anvl_fit corrected. It said 'compared with ANVL's demand-driven semantic graph', which reads as current capability. In the guide, the demand-driven query graph is a direction (the compiler service 'should evolve toward' it). At a7f55af, the service's compile_document (crates/anvl-service/src/lib.rs) lexes, parses, resolves and checks anew. experiments/semantic-transaction-001/controlled-comparisons.json takes complete bounded recomputation as the invalidation baseline and lists the demand-driven dependency graph as an alternative. The evidence_test's 'demand-driven baseline' should be read the same way. The 34 commits after the research snapshot add indexing but no incremental cache. Disposition unchanged."
     },
     {
       "id": "HC-DECLARATIVE-FIXPOINTS",
@@ -1142,5 +1143,15 @@
     ],
     "core_0_changes": []
   },
-  "claim_boundary": "The audit records fit and testable hypotheses. It does not establish that an adopted concept is implemented everywhere, that an experiment will win, or that historical importance predicts ANVL product success."
+  "claim_boundary": "The audit records fit and testable hypotheses. It does not establish that an adopted concept is implemented everywhere, that an experiment will win, or that historical importance predicts ANVL product success.",
+  "check_2026_10_12": {
+    "scope": "Post-freeze check of bibliographic identities, source URLs and ANVL current-status statements. Concept ids, decisions, owners and the disposition summary are unchanged; all 19 concepts and 36 sources are retained.",
+    "corrections": [
+      "HC-ATTRIBUTE-GRAMMARS anvl_fit: 'ANVL's demand-driven semantic graph' corrected to a planned graph plus current full recomputation (see its status_check_2026_10_12)."
+    ],
+    "anvl_status": "current_boundary, anvl_fit and evidence_test statements were checked against the 34 commits after the research snapshot (through a7f55af) and the code at that commit. Those commits cover source execution, CLI limits, copy-on-write arrays, the Rust 1.99.0/Wasmtime 48.0.5 pins and compile-time indexing. They do not change the service approval path (approval_scope_valid still requires parent none and attenuation_depth 0), compile_document, slice_output, patch_apply, Decisions 0045/0046, the finite effect worklist, or the cited receipt experiments/process-018/historical-assurance-review-003.json. Apart from the correction above, no statement was found stale.",
+    "bibliography": "Search results on 2026-10-12 list records matching these identities (title-level evidence, not page reads): HC-S01 (Dijkstra, CACM November 1974), HC-S03 (Saltzer/Reed/Clark, ACM TOCS 1984), HC-S04 (Milner, Logic for Computable Functions report), HC-S05 (Doyle's author publication index is indexed again at https://www.csc2.ncsu.edu/faculty/jdoyle2/publications), HC-S24 (NSDI '26 Pilot Execution; full paper also at https://www.usenix.org/system/files/nsdi26-li-zhenyu.pdf), HC-S28 (JastAdd2 2.3.3 release notes) and HC-S36 (Erlang/OTP 29 system documentation). Search confirms that a Microsoft Research record titled 'On Self-stabilizing Systems' (HC-S02) exists, but not its 1974 year. No author, title or year contradiction was found.",
+    "url_limits": "WebFetch was rate-limited by the fetch proxy (HTTP 429) during this check, so source URLs were not re-fetched live today. The HC-S01, HC-S02, HC-S03, HC-S04, HC-S06, HC-S07, HC-S08 and HC-S09 attempts were refused. URLs are retained unchanged; none was replaced without a verified new location.",
+    "execution": "No code or experiment was executed."
+  }
 }

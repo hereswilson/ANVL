@@ -1,8 +1,8 @@
 {
   "id": "bend2",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Bend 2 repository/guide, explicitly not Bend 1 or HVM; no compiler/proof execution.",
-  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Bend 2 repository (bendlang/bend; CHANGELOG 2.0.0-2.0.25, September 2026), explicitly not Bend 1 or HVM; no compiler/proof execution.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked version scope and the priority-family claims against README/CHANGELOG/base.bend; corrected record F31 (named packages -> hash-only hub); filled 5 priority-family questions (F12.type_classes, F15.type_inference, F23.option, F23.result, F04.linear_search) from S2/S7/S8; GUIDE.md refetch failed (client error, then HTTP 429), so guide-only claims (e.g. power-of-two arrays) were not re-verified; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -104,7 +104,7 @@
         "F04.ordered_map"
       ],
       "support": "unknown",
-      "note": "Base's Map name alone does not establish hashing or sorted traversal guarantees.",
+      "note": "Base Map is a String-keyed tree (MTip/MLeaf/MNode with a Nat position), not a documented hashing implementation; sorted traversal is not established.",
       "sources": [
         "S2"
       ]
@@ -287,6 +287,57 @@
       "sources": [
         "S5",
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "absent",
+      "note": "The README limitation list states there are no type classes and no traits.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "absent",
+      "note": "The README states that everything is annotated and nothing is inferred; the changelog says operator types come only from the surrounding annotation.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Base declares Maybe with None and Some constructors.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Base declares Result with Fail{error} and Done{value} constructors, plus Either; this is data, not an exception mechanism.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "partial",
+      "note": "Base defines List.find and List.contains over the linked List; their not-found result shape was not re-read.",
+      "sources": [
+        "S2"
       ]
     }
   ]

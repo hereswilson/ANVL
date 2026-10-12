@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/racket.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Racket 9.3-labelled rolling Guide/Reference and selected Typed Racket dialect docs retrieved 2026-10-03; CS/BC implementation distinctions, no executable release pin.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Racket 9.3 (August 2026 release; download page and 9.3-labelled rolling Guide/Reference rechecked 2026-10-12) and selected Typed Racket dialect docs; Racket CS is the only distributed implementation since 8.18, BC distinctions retained for documentation/embedding; no executable release pin. 2026-10-12 check: version and implementation status updated, F26/implementation text extended for 8.18.0.2+ parallel thread pools; no execution.
 
 [Source record](../records/racket.json)
 
@@ -14,7 +14,7 @@ Racket combines lexical procedures, rich dynamic data, class/interface/mixin com
 
 ## Implementation
 
-The default CS implementation uses Chez Scheme; BC uses a different runtime/JIT, and cached compiled forms may be machine-specific. Both ordinary variants use generational GC; IDE instrumentation can distort measurements [S15](#source-s15). Threads, futures and places differ in isolation/parallelism [S5](#source-s5), [S6](#source-s6). FFI declarations are unsafe: movable objects retained by C, allocation mode and callback/thread behavior need explicit ownership handling [S10](#source-s10).
+The default CS implementation uses Chez Scheme; BC uses a different runtime/JIT, and cached compiled forms may be machine-specific. Both ordinary variants use generational GC; IDE instrumentation can distort measurements [S15](#source-s15). Threads, futures and places differ in isolation/parallelism [S5](#source-s5), [S6](#source-s6); since 8.18.0.2 threads can also be placed in parallel thread pools on CS [S21](#source-s21). As of 8.18 the website distributes only Racket CS bundles, so BC is a source/embedding variant rather than a downloadable default [S22](#source-s22). FFI declarations are unsafe: movable objects retained by C, allocation mode and callback/thread behavior need explicit ownership handling [S10](#source-s10).
 
 ## Strengths
 
@@ -77,7 +77,7 @@ Broad documentary review now covers core data/control/objects, phases, contracts
 | [F23](../features/f23.md) | partial | Exceptions in sandbox and contract violations; full failure surface unreviewed. | [S2](#source-s2), [S7](#source-s7) |
 | [F24](../features/f24.md) | partial | Contracts and sandbox controls; Typed Racket Deep/Shallow/Optional enforce different boundaries, not identical static authority guarantees. | [S2](#source-s2), [S7](#source-s7), [S18](#source-s18) |
 | [F25](../features/f25.md) | partial | Threads/custodians; structured cancellation policy requires library-specific review. | [S5](#source-s5) |
-| [F26](../features/f26.md) | library | Channels, synchronizable events and places. | [S5](#source-s5), [S6](#source-s6) |
+| [F26](../features/f26.md) | library | Channels, synchronizable events and places; since base 8.18.0.2 (Racket 9.0 announcement) threads may join parallel thread pools on CS, while BC runs them as coroutine threads. Shared memory still needs explicit synchronization. | [S5](#source-s5), [S6](#source-s6), [S21](#source-s21), [S22](#source-s22) |
 | [F27](../features/f27.md) | unknown | No sufficient fresh evidence for the complete distributed recovery family in the inspected scope. | unverified |
 | [F28](../features/f28.md) | language | Macros with phase-specific bindings and expansion. | [S3](#source-s3) |
 | [F29](../features/f29.md) | partial | Class adaptation and impersonator/custom behavior; full reflection unreviewed. | [S4](#source-s4), [S7](#source-s7) |
@@ -238,3 +238,27 @@ Limits: Primary documentary source; no Racket execution, benchmark reproduction 
 Inspected: Independent expected-value checks, failure locations, test cases and per-case early stop. Examples are documentation, not this pass executing tests.
 
 Limits: Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit.
+
+## Source S20
+
+[Racket download page](https://download.racket-lang.org/)
+
+Inspected: Current release heading Version 9.3 (August 2026); installer names are CS builds.
+
+Limits: Download index, not a feature reference; CS-default reading of file names is an inference backed by S22.
+
+## Source S21
+
+[Racket threads reference](https://docs.racket-lang.org/reference/threads.html)
+
+Inspected: thread #:pool (coroutine thread when #f; parallel thread pools from make-parallel-thread-pool), added in base 8.18.0.2; BC runs parallel threads as coroutine threads.
+
+Limits: Rolling 9.3-labelled reference; no measured parallel speedup or race-freedom claim.
+
+## Source S22
+
+[Racket blog release announcements](https://blog.racket-lang.org/)
+
+Inspected: v8.18 (20 Aug 2025: website no longer distributes Racket BC bundles), v9.0 (22 Nov 2025: parallel threads), v9.1 (Feb 2026), v9.2 (27 May 2026: match checks repeated ...-variables for equal values) and v9.3 (13 Aug 2026).
+
+Limits: Release-note summaries; detailed semantics come from the reference pages.

@@ -58,3 +58,14 @@ New source isolation, scheduler, memory semantics or dependencies need approval.
 Reopen on a concrete actor/closure consumer, invariant failure, cycle retention
 or measured benefit. AI may suggest revalidation but must not invent permission,
 retry side effects, or treat data-race freedom as application-level atomicity.
+
+## 2026-10-12 check
+
+No corrections to the statements above. [Swift 6.4](https://www.swift.org/blog/swift-6.4-released/)
+(released 2026-09-15) is the current release and the book main declares 6.4.
+Relevant later additions not covered by this note's selected questions: async
+calls in `defer` (SE-0493), task cancellation shields (SE-0504), noncopyable
+`UniqueArray`/`UniqueBox` and noncopyable `Equatable`/`Comparable`/`Hashable`
+(SE-0527, SE-0517, SE-0499). They do not change the actor-reentrancy,
+cooperative-cancellation or ARC-cycle findings; matrix details record them.
+No Swift execution.

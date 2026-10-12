@@ -93,3 +93,20 @@ restrictions. We have not measured ANVL improvements or reviewed the entire comp
 Next active proposal follows the [evidence workflow](README.md#evidence-and-disposition).
 Record sources, competing designs and stop criteria before testing. Changing
 syntax, runtime behavior or dependencies still requires the existing approval gates.
+
+## 2026-10-12 check
+
+Current compiler: Gleam v1.19.0 ([release post, 2026-10-05](https://gleam.run/news/gleam-doesnt-compile-to-erlang-source-anymore/)).
+Its BEAM backend now emits Erlang abstract forms instead of Erlang source; the
+post describes no syntax or semantic change. gleam_stdlib is 1.0.5. The
+`hexdocs.pm/gleam_stdlib/...` links above now redirect to
+`gleam-stdlib.hexdocs.pm`, so they still resolve.
+
+No corrections to the statements above. The [FAQ](https://gleam.run/frequently-asked-questions/)
+still lists exceptions, mutation, type classes/traits, optional arguments and
+linear/affine types as not planned. The language tour still warns against
+overusing `use`. New matrix detail: `==` is structural for every type and the
+two operands must have the same type. Ordering is never implicit: `<` works only
+on Int, `<.` only on Float, and sorting takes an explicit `fn(a, a) -> Order`.
+The recursion page (loop absence) and the gleam_otp actor page could not be
+refetched today because of rate limits. Their earlier wording is kept.

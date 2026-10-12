@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/perl.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Perl 5 manuals inspected 2026-10-03; feature flags/signature evolution are version-sensitive and no installed interpreter was qualified.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Perl 5 manuals; perldoc marks 5.44.0 (released 2026-07-15) as latest [S14,S16]. Class syntax, any/all and named signature parameters remain experimental; try/catch is accepted since 5.40 without finally; signatures are stable since 5.36. No installed interpreter was qualified. 2026-10-12 check: version and feature status refreshed; sort/search/dedup and exception evidence added; no execution.
 
 [Source record](../records/perl.json)
 
@@ -55,12 +55,12 @@ Advanced optional static type tooling and a durable-supervision framework are no
 | [F01](../features/f01.md) | language | Lexical bindings and context-sensitive scalar/list operations support direct imperative functions. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | language | Loops support explicit exits; foreach aliases the selected element, so writing its loop variable can mutate the source. | [S1](#source-s1) |
 | [F03](../features/f03.md) | partial | Lists/hashes and object representations; no static exhaustive variants established. | [S2](#source-s2), [S4](#source-s4) |
-| [F04](../features/f04.md) | language | Arrays/hashes and reference-based structures. | [S2](#source-s2) |
+| [F04](../features/f04.md) | language | Arrays/hashes and reference-based structures; sort is a stable mergesort since 5.8.0, and List::Util adds first/uniq/any/all. | [S2](#source-s2), [S17](#source-s17), [S18](#source-s18) |
 | [F05](../features/f05.md) | library | Pack/unpack describes binary fields; text operations remain context/encoding sensitive. | [S5](#source-s5) |
 | [F06](../features/f06.md) | partial | Scalar numeric behavior; full decimal/vector precision requires library-specific review. | [S2](#source-s2) |
 | [F07](../features/f07.md) | language | Subroutine references and closures. | [S3](#source-s3) |
 | [F08](../features/f08.md) | partial | List operations/stream reads exist; context can eagerly consume all input. | [S2](#source-s2) |
-| [F09](../features/f09.md) | partial | Signatures provide defaults/slurpy parameters; prototypes are different compile-time rules. Experimental class param fields offer named constructor arguments. | [S3](#source-s3), [S12](#source-s12) |
+| [F09](../features/f09.md) | partial | Signatures (stable since 5.36) provide defaults/slurpy parameters; 5.44 adds experimental named signature parameters. Prototypes are different compile-time rules; experimental class param fields offer named constructor arguments. | [S3](#source-s3), [S12](#source-s12), [S14](#source-s14), [S15](#source-s15) |
 | [F10](../features/f10.md) | partial | Traditional blessed references coexist with experimental native classes whose lexical fields are private and initialized per instance. | [S4](#source-s4), [S12](#source-s12) |
 | [F11](../features/f11.md) | partial | Package methods use conventional receivers; experimental native methods have implicit self and generated reader/writer facilities. | [S4](#source-s4), [S12](#source-s12) |
 | [F12](../features/f12.md) | partial | Objects dispatch through packages and method conventions; dynamic protocol reuse is not checked interface/trait constraints. | [S4](#source-s4) |
@@ -74,7 +74,7 @@ Advanced optional static type tooling and a durable-supervision framework are no
 | [F20](../features/f20.md) | partial | DESTROY exists; global destruction ordering and cleanup error policy limit guarantees. | [S4](#source-s4) |
 | [F21](../features/f21.md) | partial | Reference counting reclaims zero-count objects; strong cycles need explicit weakening/breaking and weak references can become undef. | [S8](#source-s8) |
 | [F22](../features/f22.md) | partial | C embedding exposes interpreter allocation, initialization and teardown; multiple interpreters require correct current context and trusted native integration. | [S10](#source-s10) |
-| [F23](../features/f23.md) | partial | die/eval and destruction failure treatment; complete typed recovery absent from this review. | [S3](#source-s3), [S4](#source-s4) |
+| [F23](../features/f23.md) | partial | die with eval or the try/catch feature (accepted in 5.40 when no finally block is used; finally remains experimental); DESTROY failures are treated separately. No typed checked recovery. | [S3](#source-s3), [S4](#source-s4), [S14](#source-s14) |
 | [F24](../features/f24.md) | partial | Taint tracks selected untrusted flows; not a complete authority/effect system. | [S7](#source-s7) |
 | [F25](../features/f25.md) | partial | Ithreads create independently scheduled interpreters; they do not imply structured cancellation/lifetime. | [S6](#source-s6) |
 | [F26](../features/f26.md) | library | Interpreter threads isolate ordinary state and require explicit sharing/synchronization for shared values. | [S6](#source-s6) |
@@ -190,3 +190,43 @@ Limits: Rolling Perl 5.44-era documentation; not a stability promise or executed
 Inspected: Author-maintained POD: cpanfile snapshot, deployment mode, cached bundle, interpreter/core-module compatibility boundaries.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S14
+
+[perlexperiment (5.44.0 listing)](https://perldoc.perl.org/perlexperiment)
+
+Inspected: Fetched 2026-10-12 with 5.44.0 marked Latest: class syntax experimental since 5.37.9; try/catch accepted in 5.40 without finally, finally still experimental; signatures accepted in 5.36; any/all experimental since 5.41.7; named signature parameters experimental since 5.43.5.
+
+Limits: Status catalogue, not full semantics; no interpreter run.
+
+## Source S15
+
+[perl5440delta](https://www.mankier.com/1/perl5440delta)
+
+Inspected: Fetched 2026-10-12: 5.44.0 core enhancements (experimental named signature parameters, multi-variable foreach with reference aliases, enhanced_xx), class fixes, incompatible changes and deprecations.
+
+Limits: Third-party man-page mirror of the core perldelta; the class feature status is taken from perlexperiment instead.
+
+## Source S16
+
+[perl5440delta on MetaCPAN (version list)](https://metacpan.org/release/BOOK/perl-5.45.3/view/pod/perl5440delta.pod)
+
+Inspected: Version list: 5.44.0 released by LEONT on 2026-07-15 (RCs 2026-06-23 and 2026-07-08); development 5.45.3 on 2026-09-24.
+
+Limits: Page body did not render; used only for release dates.
+
+## Source S17
+
+[perlfunc sort](https://perldoc.perl.org/functions/sort)
+
+Inspected: Stable mergesort since 5.8.0, returned aliases into the original list, comparator obligation and ill-defined results for inconsistent comparators, NaN with <=>, precomputed-key examples.
+
+Limits: Rolling 5.44-era perldoc; no complexity bound stated; no execution.
+
+## Source S18
+
+[List::Util](https://perldoc.perl.org/List::Util)
+
+Inspected: List::Util 1.70 as shipped in perldoc: first (undef when none), uniq/uniqnum/uniqstr keep first occurrences in order, any/all, reductions.
+
+Limits: Module documentation; the page does not itself state core-inclusion history.

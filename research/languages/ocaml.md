@@ -101,3 +101,17 @@ boundaries: unhandled effects, at-most versus at-least-once continuation use,
 and crossing C callbacks. No OCaml execution or measured cost result follows.
 B3/B5/B6 retains a zero/one/repeated/abandoned-resumption comparison against explicit
 state/callbacks before any ANVL handler or continuation-layout approval.
+
+## 2026-10-12 check
+
+No corrections to the statements above; they remain dated 5.4 findings. Version
+context: OCaml 5.5.1 (2026-09-05) is the current release. OCaml 5.5.0 added
+module-dependent functions ("modular explicits"). They take modules as explicit
+arguments, and only statically known ones; the release notes do not mention
+implicit resolution. Deep-handler `match ... with effect` syntax has existed
+since 5.3. The 5.5 manual still says the compiler does not statically ensure
+that effects are handled. Polymorphic `compare`/`=` are now documented as
+aliases of the `Repr` module (since 5.4). They raise `Invalid_argument` on
+functional values, `compare` orders `nan` below all other floats, and `=` treats
+`nan` as unequal to itself. Detail claims are in
+`language-matrix/details/ocaml.json`.

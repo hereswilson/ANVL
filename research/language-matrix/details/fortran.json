@@ -1,8 +1,8 @@
 {
   "id": "fortran",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Fortran 2023 draft plus scoped Flang/GNU documentation and fpm; no new execution.",
-  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Fortran 2023 (ISO/IEC 1539-1:2023, published November 2023) via the J3/23-007r1 draft and WG5 feature summaries for 2003/2008/2023, plus scoped Flang/GNU/fpm/stdlib documentation; Fortran 202Y work items are plans only; no new execution.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: corrected publication-status wording (Fortran 2023 is published, the cited 23-007r1 is its draft), recorded the 202Y template work item, and filled 23 priority-family questions from D2-D11; no existing claim contradicted; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -10,6 +10,76 @@
       "url": "https://fortran-lang.org/learn/quickstart/arrays_strings/",
       "inspected": "Fixed and allocatable arrays, ranks, slices/strides, column-major layout, allocatable characters and scope cleanup.",
       "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "WG5 Fortran 2023 page",
+      "url": "https://wg5-fortran.org/f2023.html",
+      "inspected": "Fortran 2023, ISO/IEC 1539-1:2023, current standard published November 2023; Corrigendum 1 N2244.",
+      "limits": "Status page; normative ISO text not read."
+    },
+    {
+      "id": "D3",
+      "title": "WG5 N2261 Fortran 202Y work item list (June 2026)",
+      "url": "https://wg5-fortran.org/N2251-N2300/N2261.txt",
+      "inspected": "US17 generic programming templates including strong requirements ACCEPTED; JP01 generic subprograms; US09/US14 enumeration I/O and scoped access; US15 immutable pointer targets; removed items.",
+      "limits": "Planned work items, not standardized semantics."
+    },
+    {
+      "id": "D4",
+      "title": "The new features of Fortran 2023 (WG5 N2212)",
+      "url": "https://wg5-fortran.org/N2201-N2250/N2212.pdf",
+      "inspected": "Enumeration types and NEXT/PREVIOUS, BIND(C) enum types, conditional expressions/arguments with .nil., SIMPLE procedures, TYPEOF/CLASSOF, rank-independent features, @ subscripts.",
+      "limits": "Unofficial WG5 summary by John Reid (states it is not approved by WG5/J3); feature overview, not normative clause text."
+    },
+    {
+      "id": "D5",
+      "title": "The new features of Fortran 2003 (WG5 N1648)",
+      "url": "https://wg5-fortran.org/N1601-N1650/N1648.pdf",
+      "inspected": "Type extension, abstract types with deferred bindings, abstract interfaces, NON_OVERRIDABLE, GENERIC type-bound procedures, CLASS/CLASS(*), SELECT TYPE, procedure pointers, parameterized derived types, ASSOCIATE.",
+      "limits": "Unofficial WG5 summary by John Reid (states it is not approved by WG5/J3); feature overview, not normative clause text."
+    },
+    {
+      "id": "D6",
+      "title": "The new features of Fortran 2008 (WG5 N1891)",
+      "url": "https://wg5-fortran.org/N1851-N1900/N1891.pdf",
+      "inspected": "Internal procedures as actual arguments/procedure-pointer targets, recursive allocatable components, FINDLOC, BLOCK, IMPURE elemental, DO CONCURRENT restrictions.",
+      "limits": "Unofficial WG5 summary by John Reid (states it is not approved by WG5/J3); feature overview, not normative clause text. Does not state what happens to an internal-procedure pointer after its host returns."
+    },
+    {
+      "id": "D7",
+      "title": "Fortran stdlib sorting specification",
+      "url": "https://stdlib.fortran-lang.org/page/specs/stdlib_sorting.html",
+      "inspected": "Experimental ord_sort (stable, work >= size/2), sort (unstable, O(N log N), O(log N) memory), radix_sort, sort_index/sort_adjoint (stable), undefined order with NaN.",
+      "limits": "Community stdlib, experimental API; not part of the ISO standard."
+    },
+    {
+      "id": "D8",
+      "title": "Fortran stdlib hashmaps specification",
+      "url": "https://stdlib.fortran-lang.org/page/specs/stdlib_hashmaps.html",
+      "inspected": "Experimental chaining and open-addressing hash maps over int8/int32/character keys with selectable hashers; no iteration-order or complexity guarantee.",
+      "limits": "Community stdlib, experimental API; not part of the ISO standard."
+    },
+    {
+      "id": "D9",
+      "title": "GNU Fortran FINDLOC",
+      "url": "https://gcc.gnu.org/onlinedocs/gfortran/FINDLOC.html",
+      "inspected": "Fortran 2008 intrinsic: first match in array element order, last with BACK, zero result for zero-size array or all-false MASK, DIM/KIND arguments.",
+      "limits": "Implementation manual describing a standard intrinsic; not the normative clause."
+    },
+    {
+      "id": "D10",
+      "title": "GNU Fortran code generation options",
+      "url": "https://gcc.gnu.org/onlinedocs/gfortran/Code-Gen-Options.html",
+      "inspected": "-fcheck=bounds generates run-time subscript checks against declared and actual bounds when enabled.",
+      "limits": "gfortran-specific option; not a standard requirement."
+    },
+    {
+      "id": "D11",
+      "title": "fortran-lang quickstart: organising code",
+      "url": "https://fortran-lang.org/learn/quickstart/organising_code/",
+      "inspected": "intent attribute, optional arguments tested with PRESENT and not accessible when absent, module-private defaults.",
+      "limits": "Community tutorial; not normative text."
     }
   ],
   "claims": [
@@ -252,6 +322,247 @@
       "note": "fpm manages Fortran packages and build/test workflows.",
       "sources": [
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Fortran 2023 enumeration types declare named constants without associated data, with type(int) constructors, elemental NEXT/PREVIOUS and SELECT CASE by position; they are not C-interoperable. BIND(C) enum types instead interoperate with a C integer and may hold values naming no enumerator.",
+      "sources": [
+        "D4",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "Type extension plus CLASS/CLASS(*) objects let alternatives carry different component payloads, distinguished at run time by SELECT TYPE. There is no closed payload-carrying sum type, so the alternative set is open.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "SELECT TYPE selects TYPE IS, CLASS IS or CLASS DEFAULT blocks on the dynamic type of a polymorphic selector, and SELECT CASE selects on scalar values or enumerator positions. No structural pattern matching over components.",
+      "sources": [
+        "D5",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Since Fortran 2008 a type may have allocatable components of its own type (the stack example uses type(entry), allocatable :: next); pointer components also allow linked structures.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "No list type is supplied; recursive allocatable or pointer components let programs build singly linked lists such as the documented stack example.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "third_party",
+      "note": "Not an intrinsic facility. The experimental fortran-lang stdlib supplies chaining and open-addressing hash maps with selectable hashers; iteration order and complexity are not specified.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "third_party",
+      "note": "No intrinsic sort. Experimental stdlib sort, ord_sort and radix_sort reorder the given array; ord_sort uses a work array of at least half the size (allocated internally if absent), sort needs O(log N) memory. No rollback contract.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "third_party",
+      "note": "Experimental stdlib ord_sort, sort_index and sort_adjoint are documented as stable; ordering is undefined when NaN values are present.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "third_party",
+      "note": "Experimental stdlib sort is documented as unstable, O(N log N) for all inputs with O(log N) memory; radix_sort is O(N). Behavior is undefined with NaN elements.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "The Fortran 2008 FINDLOC intrinsic returns the location of the first element equal to a value in array element order, or the last with BACK=.true.; MASK restricts candidates and a zero result is returned for a zero-size array or all-false mask.",
+      "sources": [
+        "D9",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "Run-time subscript checking is a processor option: gfortran generates bounds checks against declared and allocated bounds only with -fcheck=bounds. The normative clause on out-of-bounds subscripts was not re-read in this pass.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "language",
+      "note": "Procedure pointers (Fortran 2003) can be stored in variables or components, passed and returned, and dummy procedures accept procedures as arguments; abstract interfaces describe their signatures. There are no anonymous procedure values.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "partial",
+      "note": "An internal procedure accesses its host's variables by host association, and since Fortran 2008 it may be passed as an actual argument or be a procedure-pointer target (the integrate example uses host data). Lifetime after the host returns is not established here.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Dummy procedures and procedure pointers with explicit or abstract interfaces let procedures consume or return typed callables; interface conformance is checked from the declared interface.",
+      "sources": [
+        "D5",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "An abstract derived type can declare DEFERRED type-bound procedures with required interfaces; non-abstract extensions must supply implementations. Conformance is nominal through EXTENDS.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "language",
+      "note": "Non-deferred type-bound procedures of a parent (including an abstract parent) are inherited by extensions and may be overridden unless declared NON_OVERRIDABLE.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "partial",
+      "note": "Parameterized derived types take KIND and LEN value parameters only; type-parameterized templates are an accepted Fortran 202Y work item (US17), not Fortran 2023.",
+      "sources": [
+        "D5",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions"
+      ],
+      "support": "partial",
+      "note": "Generic interfaces and GENERIC type-bound procedures give one name to several specific procedures resolved at compile time; there are no type parameters on procedures in Fortran 2023. Templates and generic subprograms (US17, JP01) are accepted 202Y work items.",
+      "sources": [
+        "D5",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "absent",
+      "note": "Fortran 2023 has no type parameters to constrain (only kind/length parameters and overload sets); template requirements are an accepted 202Y work item, not current standard semantics.",
+      "sources": [
+        "D3",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "partial",
+      "note": "ASSOCIATE and SELECT TYPE associate names take their type from the selector expression, and Fortran 2023 TYPEOF/CLASSOF declare entities with another entity's type. Other declarations remain explicit (implicit typing is a naming rule, not inference).",
+      "sources": [
+        "D5",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "OPTIONAL dummy arguments are tested with PRESENT and must not be accessed when absent; Fortran 2023 conditional arguments can pass .nil. to specify absence. This is argument absence, not a general checked option value.",
+      "sources": [
+        "D11",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "partial",
+      "note": "PURE procedures and Fortran 2023 SIMPLE procedures restrict effects; a simple procedure is pure and additionally may not reference outside variables through use or host association or common blocks. IMPURE ELEMENTAL is an explicit opt-out. The full constraint list and escape hatches were not re-read.",
+      "sources": [
+        "D4",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "PURE, SIMPLE and IMPURE prefixes are part of a procedure's declared characteristics and constrain its observable effects; there is no general effect signature beyond these fixed classes.",
+      "sources": [
+        "D4",
+        "D6"
       ]
     }
   ]

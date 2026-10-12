@@ -1,8 +1,8 @@
 {
   "id": "lua",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Lua 5.4 manual and 5.4.9 collector; linked-list example is explicitly historical Programming in Lua first edition.",
-  "coverage_note": "Selected manual sections and a concrete linked-list construction were inspected. Lua tables, LuaRocks tooling and native embedding are separate facilities; no LuaJIT or arbitrary typed-collection parity is inferred.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Lua 5.4 manual and 5.4.9 collector for existing claims; Lua 5.5.1 is current (5.5 released 2025-12-22); new 2026-10-12 claims cite the 5.5 manual. Linked-list example is historical Programming in Lua first edition.",
+  "coverage_note": "Selected manual sections and a concrete linked-list construction were inspected. Lua tables, LuaRocks tooling and native embedding are separate facilities; no LuaJIT or arbitrary typed-collection parity is inferred. 2026-10-12 check: Lua 5.5 is now current, so 5.4-sourced claims stay 5.4-scoped; rechecked bindings, const/close, integer wraparound, closure and error claims against the 5.5 manual (consistent; 5.5 adds global declarations and read-only for-loop variables); answered 15 more priority-family questions from D2-D4; table.sort and the library chapter were not readable (truncated fetch, rate-limited source page); no execution.",
   "sources": [
     {
       "id": "D1",
@@ -10,6 +10,27 @@
       "url": "https://www.lua.org/pil/11.3.html",
       "inspected": "Full historical chapter: next/value table nodes and traversal; broader doubly/circular possibilities are mentioned but not implemented.",
       "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Lua 5.5 reference manual",
+      "url": "https://www.lua.org/manual/5.5/manual.html",
+      "inspected": "Sections 2-4 as fetched 2026-10-12 (text truncated in 4.6): dynamic typing and no type definitions, tables, _ENV environments, coroutines, global declarations, const/close attributes, read-only for-loop variables, relational operators, closures/upvalues, named vararg tables, error objects/pcall/xpcall, C panic/abort.",
+      "limits": "Fetched text ended in section 4.6; library chapter (including table.sort) not read; no execution."
+    },
+    {
+      "id": "D3",
+      "title": "Lua versions",
+      "url": "https://www.lua.org/versions.html",
+      "inspected": "Lua 5.5 released 2025-12-22, current 5.5.1 (2026-08-03); 5.4.9 (2026-08-25) is the last 5.4 release.",
+      "limits": "Version history page only."
+    },
+    {
+      "id": "D4",
+      "title": "Lua 5.5 readme",
+      "url": "https://www.lua.org/manual/5.5/readme.html",
+      "inspected": "Main changes since 5.4: global declarations, named vararg tables, read-only for-loop variables, table.create, incremental major collections, compact arrays.",
+      "limits": "Change list only; incompatibility section of the manual not read."
     }
   ],
   "claims": [
@@ -338,6 +359,103 @@
       "support": "standard_library",
       "note": "string.pack/unpack use explicit binary field formats.",
       "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "Inner functions access enclosing locals as upvalues; each execution of a local statement creates fresh variables, so closures stored from a loop keep per-iteration locals while sharing outer ones after the loop ends.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "Coroutines give collaborative multithreading: a coroutine suspends only by explicitly yielding and is continued with coroutine.resume. The inspected sections describe only this resume/yield transfer; capturing a continuation as a copyable or multi-shot value was not established.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "absent",
+      "note": "Lua is dynamically typed and has no type definitions, so no declaration can list required operations. Metatable metamethods (__index, __eq, __lt, __close and others) are runtime hooks attached to values, not declared interfaces.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.value_parameters"
+      ],
+      "support": "absent",
+      "note": "Lua is dynamically typed and there are no type definitions in the language, so nothing can be parameterized or constrained at the type level; functions simply accept values of any type.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference",
+        "F15.global_inference",
+        "F15.variance",
+        "F15.specialization"
+      ],
+      "support": "not_applicable",
+      "note": "Without static types there is no inference, subtyping-variance or generic-specialization contract to describe.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "absent",
+      "note": "Absence is the dynamic nil value; with no type definitions there is no checked option alternative.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "Errors raised under pcall/xpcall are recoverable; an error outside any protected environment makes the C API call the panic function and then abort, exiting the host unless the panic function never returns. Warnings never affect execution.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "Error objects may be any value (Lua itself only raises strings), and an xpcall message handler receives the original error object and returns a new one before unwinding; there is no standard cause-chain field.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Global names are fields of the _ENV upvalue, and load/loadfile can supply a different environment table, so a chunk only reaches the globals placed there. Host-registered functions and metatables still carry whatever authority they wrap.",
+      "sources": [
+        "D2",
         "S1"
       ]
     }

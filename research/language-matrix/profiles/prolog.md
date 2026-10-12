@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/prolog.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: SWI-Prolog rolling 10.1.16 manual; optional XPCE library documented separately from ISO/core Prolog (XPCE guide includes 2005 baseline and later maintained pages).
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: SWI-Prolog rolling 10.1.16 manual; optional XPCE library documented separately from ISO/core Prolog (XPCE guide includes 2005 baseline and later maintained pages). 2026-10-12 check: swipl-devel master VERSION reads 10.1.18 (development series); the swi-prolog.org manual could not be re-read (permission prompt unanswered); ISO/IEC 13211-1:1995 confirmed 2024 with Cor 1-3; no record corrections.
 
 [Source record](../records/prolog.json)
 

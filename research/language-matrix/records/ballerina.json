@@ -1,8 +1,8 @@
 {
   "id": "ballerina",
   "name": "Ballerina",
-  "version_scope": "Rolling Swan Lake guides; old master spec identifies itself as 2022R4 preview; LLM natural expressions tutorial requires experimental 2201.13.0-m3+.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Swan Lake guides; current line is Swan Lake Update 13 (2201.13.0 release notes, 2201.13.6 newest patch listed) [S15]; old master spec identifies itself as 2022R4 preview; the LLM natural expressions tutorial was written for experimental 2201.13.0-m3+ milestones, and natural expressions shipped in 2201.13.0 but remain experimental behind --experimental. 2026-10-12 check: F04 note gained map insertion order; F34 note updated; no support changes.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -101,6 +101,13 @@
       "url": "https://docs.oracle.com/en/java/javase/25/gctuning/introduction-garbage-collection-tuning.html",
       "inspected": "Inherited JVM dynamic allocation/reachability/reclamation model.",
       "limits": "Host-runtime evidence only; no Ballerina-specific collector audit."
+    },
+    {
+      "id": "S15",
+      "title": "Swan Lake Update 13 (2201.13.0) release notes",
+      "url": "https://ballerina.io/downloads/swan-lake-release-notes/swan-lake-2201.13.0/",
+      "inspected": "Update 13 release; natural expressions and compile-time code generation are experimental behind --experimental; navigation lists 2201.13.6.",
+      "limits": "Release note; no date shown; no execution."
     }
   ],
   "features": {
@@ -130,9 +137,10 @@
     },
     "F04": {
       "support": "language",
-      "note": "Arrays/maps and keyed tables with structural keys.",
+      "note": "Arrays/maps and keyed tables with structural keys; map iteration follows field-insertion order and tables keep member order.",
       "sources": [
-        "S3"
+        "S3",
+        "S1"
       ]
     },
     "F05": {
@@ -349,9 +357,10 @@
     },
     "F34": {
       "support": "partial",
-      "note": "Experimental natural expressions return typed data or error; correctness, prompt safety and repair gains unproven.",
+      "note": "Natural expressions (released in 2201.13.0 but still experimental behind --experimental) return typed data or error; correctness, prompt safety and repair gains unproven.",
       "sources": [
-        "S10"
+        "S10",
+        "S15"
       ]
     }
   },

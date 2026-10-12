@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/nix.md) · [Detail owner](../details/nix.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Nix 2.34.9 language/runtime; experimental flake tooling remains marked experimental.
+Reviewed: 2026-10-12 UTC. Scope: Nix 2.34.9 language/runtime with 2.35.2 builtins/flake pages rechecked; experimental flake tooling remains marked experimental; Lix not covered.
 
-Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.
+Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0 (F23.exceptions note narrowed to throw/assert); filled 9 priority-family questions (F04 ordered map/sort copy/stable/comparator/linear search/partition/repetition, F23 panic/abort and error context) from S10 (Nix 2.35.2 builtins); the F15-F17 absent claims were re-read against the 2.35.2 language overview ("dynamically typed": type errors only detected at evaluation); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -76,23 +76,23 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | partial | List values are immutable; documented lazy values do not establish linked representation. | [S1](../profiles/nix.md#source-s1), [S2](../profiles/nix.md#source-s2) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | Attribute-set semantics do not establish a hashing implementation contract in these references. | [S2](../profiles/nix.md#source-s2) |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | attrNames returns attribute names in alphabetical order, so attribute-set keys can be traversed in sorted name order. | [S10](../profiles/nix.md#source-s10) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | elemAt checks bounds and fails outside the list; traversal representation remains unqualified. | [S8](../profiles/nix.md#source-s8) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | builtins.genList builds a list of a given length whose element i is the generator applied to i. | [S10](../profiles/nix.md#source-s10) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | builtins.sort returns a sorted list (list values are immutable) and is stable: elements the comparator deems equal keep their relative order. | [S10](../profiles/nix.md#source-s10) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | builtins.sort returns a sorted list (list values are immutable) and is stable: elements the comparator deems equal keep their relative order. | [S10](../profiles/nix.md#source-s10) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | The comparator returns true when its first argument is less and must impose a strict weak ordering; a violating comparator reorders elements in an unspecified manner. | [S10](../profiles/nix.md#source-s10) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | partial | builtins.elem returns only a boolean and stops at the first equal element; no built-in returns the first matching index or element. | [S10](../profiles/nix.md#source-s10) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | builtins.partition returns {right, wrong} lists for predicate-true and -false elements; the documented example keeps input order, though order is not stated as a rule. | [S10](../profiles/nix.md#source-s10) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -346,12 +346,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | NULL is a dynamic value, not statically checked Optional. | [S1](../profiles/nix.md#source-s1), [S2](../profiles/nix.md#source-s2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | partial | tryEval catches selected shallow evaluation failures; deepSeq forces nested values first. | [S8](../profiles/nix.md#source-s8) |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | partial | tryEval catches only throw/assert errors raised during shallow evaluation (not abort); deepSeq forces nested values first. | [S8](../profiles/nix.md#source-s8), [S10](../profiles/nix.md#source-s10) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | abort stops evaluation and cannot be caught by tryEval, whereas throw and assert errors can be; nix-env -qa skips throwing derivations but not aborting ones. | [S10](../profiles/nix.md#source-s10) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | addErrorContext appends textual context to errors raised while evaluating a value; it is not a structured cause object. | [S10](../profiles/nix.md#source-s10) |
 
 ## F24
 

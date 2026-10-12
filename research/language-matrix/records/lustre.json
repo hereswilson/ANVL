@@ -1,8 +1,8 @@
 {
   "id": "lustre",
   "name": "Lustre",
-  "version_scope": "Lustre V4 tutorial (2002/revised 2007), V6 reference v6.112.1 (2025 cover), and Vélus selected verified subset; not interchangeable implementations.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Lustre V4 tutorial (2002/revised 2007), V6 reference v6.112.1 (2025 cover), and Vélus selected verified subset; not interchangeable implementations. 2026-10-12 check: V6 manual cover still v6.112.1 (01-10-25); dialect scopes unchanged (Scade not reviewed); no record corrections.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",

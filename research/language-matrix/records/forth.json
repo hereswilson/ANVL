@@ -1,8 +1,8 @@
 {
   "id": "forth",
   "name": "Forth",
-  "version_scope": "Online Forth standard core/optional word sets; rolling Gforth implementation manual. Vendor extensions not treated as portable core.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Forth 2012 standard as published on forth-standard.org (the official Forth 2012 / Forth200x committee site); later Forth200x drafts (e.g. forth19-1) are not a newer published standard. Gforth: latest numbered release 0.7.3 per gforth.org, online manual labelled 0.7.9_20180815; vendor extensions not treated as portable core. 2026-10-12 check: standard/implementation versions pinned; no record cell changed; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -115,6 +115,20 @@
       "url": "https://gforth.org/manual/Memory-Tutorial.html",
       "inspected": "Dictionary stack allocation, manual heap and optional GC mention.",
       "limits": "GC availability only; collector behavior not investigated."
+    },
+    {
+      "id": "S17",
+      "title": "Forth standard home page",
+      "url": "https://forth-standard.org/",
+      "inspected": "Describes itself as the official website of the Forth 2012 Standard and the Forth200x committee; links forth-2012.pdf.",
+      "limits": "Status/landing page; no newer published standard is announced there."
+    },
+    {
+      "id": "S18",
+      "title": "Gforth home page and manual front page",
+      "url": "https://gforth.org/",
+      "inspected": "Lists 0.7.3 as the latest release; the online manual (gforth.org/manual/) states it documents version 0.7.9_20180815.",
+      "limits": "Release labels only; the snapshot date and current development state were not otherwise verified."
     }
   ],
   "features": {

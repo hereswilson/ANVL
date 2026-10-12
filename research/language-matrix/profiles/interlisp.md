@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/interlisp.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Historical Medley/Interlisp-D semantics from the 1993 reference, LOOPS v1.2 documentation July 2024, and current restoration/VM guidance. Historical guarantees are not silently attributed to today's VM.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Historical Medley/Interlisp-D semantics from the 1993 reference, LOOPS v1.2 documentation July 2024, and current restoration/VM guidance. Historical guarantees are not silently attributed to today's VM. Current state rechecked 2026-10-12: the Medley Interlisp Project publishes rolling GitHub releases (latest medley-260810-634d092e_260319-9259716e, 12 Aug 2026) and its 2024 annual report describes Medley Online, automated installers, an experimental WASM build, LOOPS revival work and an initial Common Lisp LOOP macro, with TCP/IP and older-release images still unfinished. Historical manual guarantees remain attributed to the 1993 reference, not to these builds. 2026-10-12 check: status/version only; no record cell changed; no execution.
 
 [Source record](../records/interlisp.json)
 
@@ -142,3 +142,19 @@ Limits: Project-published maintained restoration manual; selected design chapter
 Inspected: README bytecode architecture, display/filesystem/network host connection, native C build and platform configuration; SDL3 declared unimplemented despite selectable option.
 
 Limits: README and implementation structure, not a collector line-by-line audit or executed build.
+
+## Source S8
+
+[Medley releases](https://github.com/Interlisp/medley/releases)
+
+Inspected: Release tags June-August 2026; latest medley-260810-634d092e_260319-9259716e dated 12 Aug 2026.
+
+Limits: Release index only; no build executed or release notes audited.
+
+## Source S9
+
+[2024 Medley Interlisp Annual Report](https://interlisp.org/project/status/2024medleyannualreport/)
+
+Inspected: Medley Online, automated release/installer production, experimental Emscripten/WASM build, documentation PDFs, LOOPS revival, initial CL LOOP macro, early TCP/IP rework, unfinished Medley 2.0-compatible images.
+
+Limits: Project self-report for 2024; later progress and component completeness not verified.

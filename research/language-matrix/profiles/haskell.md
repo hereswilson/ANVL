@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/haskell.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Haskell 2010 semantics; GHC 9.12.2 selected extensions/profiling; base 4.21.0.0, async 2.2.5, containers 0.7; Cabal stable 3.18.1 documentation inspected 2026-10-03.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Haskell 2010 semantics; GHC 9.12.2 selected extensions/profiling; base 4.21.0.0, async 2.2.5, containers 0.7; Cabal stable 3.18.1 documentation inspected 2026-10-03. 2026-10-12 check: current GHC releases are 9.14.1 (LTS series) and 9.12.4; GHC2021 is still the default edition (GHC2024 recommended); LinearTypes still experimental; record cells unchanged, detail-level corrections only; no execution.
 
 [Source record](../records/haskell.json)
 

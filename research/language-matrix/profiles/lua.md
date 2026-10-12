@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/lua.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Lua 5.4 manual/readme; 5.4.9 lgc.c inspected; Programming in Lua chapter is historical and not a current API specification.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Lua 5.4 manual/readme; 5.4.9 lgc.c inspected; Programming in Lua chapter is historical and not a current API specification. 2026-10-12 check: Lua 5.5.1 is current and 5.4.9 is the final 5.4 release [S8]; selected 5.5 language sections were checked and F01 updated for global declarations; other cells remain 5.4-scoped.
 
 [Source record](../records/lua.json)
 
@@ -52,7 +52,7 @@ External supervision is not selected for F27. Lua 5.4 C API and inspected collec
 
 | Feature | Availability | Scope and limits | Sources |
 | --- | --- | --- | --- |
-| [F01](../features/f01.md) | language | Mutable lexical bindings and expressions form a dynamically typed sequential core. | [S1](#source-s1) |
+| [F01](../features/f01.md) | language | Mutable lexical bindings and expressions form a dynamically typed sequential core. Lua 5.5 adds optional global declarations (global, global<const>); inside their scope undeclared free names are errors, and for-loop control variables are read-only. | [S1](#source-s1), [S9](#source-s9) |
 | [F02](../features/f02.md) | language | While/repeat/numeric-for/generic-for support repetition and explicit break/return exits. | [S1](#source-s1) |
 | [F03](../features/f03.md) | partial | Tables/multiple returns; no checked algebraic exhaustiveness. | [S1](#source-s1) |
 | [F04](../features/f04.md) | language | Tables supply indexed/associative storage. | [S1](#source-s1) |
@@ -142,3 +142,19 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Command options/help and opts dispatch for authoritative lockfile and --pin override.
 
 Limits: Selected rolling source path, not an executed dependency resolver or pinned commit audit.
+
+## Source S8
+
+[Lua versions](https://www.lua.org/versions.html)
+
+Inspected: Lua 5.5 released 2025-12-22, current 5.5.1 (2026-08-03); 5.4.9 (2026-08-25) final 5.4 release.
+
+Limits: Version history only.
+
+## Source S9
+
+[Lua 5.5 reference manual](https://www.lua.org/manual/5.5/manual.html)
+
+Inspected: Sections 2-4: global declarations, const/close, read-only for-loop variables, _ENV, coroutines, closures, error handling.
+
+Limits: Fetched text ended in section 4.6; library chapter not read; no execution.

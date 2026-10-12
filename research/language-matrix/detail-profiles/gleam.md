@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/gleam.md) · [Detail owner](../details/gleam.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Gleam tour; stdlib 1.0.5 / OTP 1.3.0 inherited review; Erlang and JavaScript targets differ.
+Reviewed: 2026-10-12 UTC. Scope: Gleam v1.19.0 (announced 2026-10-05); gleam_stdlib 1.0.5; rolling tour. Earlier claims inherit stdlib 1.0.5 / OTP 1.3.0 review; Erlang and JavaScript targets differ.
 
-Immutable bindings/lists and core exclusions are explicit. A callback use expression is not automatically a cleanup guarantee.
+Immutable bindings/lists and core exclusions are explicit. A callback use expression is not automatically a cleanup guarantee. 2026-10-12 check: rechecked negative and priority-family claims against the FAQ, tour, CLI reference and stdlib 1.0.5 pages (no corrections; the S3 recursion and gleam_otp actor pages could not be refetched because of rate limits); answered 40 more priority-family questions from D3-D28 and S5/S6/S9/S14, and left 5 more as explained unknowns (array/ordered-map coverage outside the stdlib, sort stability, continuations); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -51,50 +51,50 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | Nominal custom types have constructors and fields; case coverage is checked. | [S1](../profiles/gleam.md#source-s1), [S2](../profiles/gleam.md#source-s2) |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Tuples are generic heterogeneous positional products with element access syntax; the tour recommends a custom type when names would be clearer. | [D6](#source-d6) |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Nominal custom types have constructors and fields; case coverage is checked. | [S1](../profiles/gleam.md#source-s1), [S2](../profiles/gleam.md#source-s2) |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Custom-type constructors need not carry fields; the standard Order type is exactly Lt \| Eq \| Gt. | [D27](#source-d27), [S1](../profiles/gleam.md#source-s1) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | let and case bind names from tuple, record and list patterns (including .. rest). Plain let must match every value; let assert accepts a partial pattern and panics on mismatch. | [D9](#source-d9), [D20](#source-d20), [D2](#source-d2) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Nominal custom types have constructors and fields; case coverage is checked. | [S1](../profiles/gleam.md#source-s1), [S2](../profiles/gleam.md#source-s2) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | Nominal custom types have constructors and fields; case coverage is checked. | [S1](../profiles/gleam.md#source-s1), [S2](../profiles/gleam.md#source-s2) |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | case clauses take if guards. Guards cannot contain function calls, case expressions or blocks. | [D11](#source-d11) |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Custom types may refer to themselves; the stdlib decode.recursive example declares Nested(List(Nested)) \| Value(String). List is itself recursive. | [S9](../profiles/gleam.md#source-s9), [D1](#source-d1) |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Record update syntax builds a new record with selected labelled fields replaced; the original record is unchanged because Gleam data is immutable. | [D8](#source-d8), [D7](#source-d7) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | A clause may list alternative patterns; if one alternative binds a variable, every alternative must bind that name with the same type. | [D10](#source-d10) |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F04
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | Neither core types nor gleam_stdlib 1.0.5 supply an array/vector module; the tour says lists are the wrong structure for index-heavy work. BitArray is binary data, not a generic array. Third-party packages not reviewed. | [D22](#source-d22), [D1](#source-d1) |
+| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | Neither core types nor gleam_stdlib 1.0.5 supply an array/vector module; the tour says lists are the wrong structure for index-heavy work. BitArray is binary data, not a generic array. Third-party packages not reviewed. | [D22](#source-d22), [D1](#source-d1) |
 | [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | language | Generic List is immutable singly linked storage optimized for head/tail operations, not random indexing. | [D1](#source-d1) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | language | Generic List is immutable singly linked storage optimized for head/tail operations, not random indexing. | [D1](#source-d1) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | partial | gleam/dict supplies an immutable key-value Dict with Result-returning lookup. Its docs defer to the Erlang map module and do not state a hashing implementation or per-target complexity. | [D24](#source-d24) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | Dict is explicitly unordered (to_list/fold order is an implementation detail), and no ordered-map module is in gleam_stdlib 1.0.5. Packages outside the stdlib were not reviewed, so this is not recorded as absent. | [D24](#source-d24), [D22](#source-d22) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | gleam/set holds unique members on top of gleam/dict with logarithmic insert/lookup; membership follows Gleam structural equality, and iteration/to_list order is unspecified. | [D25](#source-d25), [D5](#source-d5) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | There is no indexing operator; positional helpers such as list.first and list.last return Result(_, Nil), and list patterns match specific lengths. No unchecked access path is offered. | [D23](#source-d23), [D9](#source-d9) |
+| [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | not_applicable | All Gleam data structures are immutable (FAQ), so no mutation can invalidate a traversal or reference. | [S14](../profiles/gleam.md#source-s14) |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | list.repeat(item, times) builds a list containing one immutable value repeated; no copy or re-evaluation question arises. | [D23](#source-d23) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | absent | Mutation is listed as not planned and data structures are immutable; list.sort returns a new list rather than reordering an existing one. | [S14](../profiles/gleam.md#source-s14), [D23](#source-d23) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | list.sort(list, by: fn(a, a) -> Order) returns a sorted list and leaves the immutable input unchanged. Complexity and allocation are not documented. | [D23](#source-d23) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | The list.sort documentation states no stability guarantee. | [D23](#source-d23) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | constructible | Key-based sorting is expressed as a comparator closure that extracts and compares keys, so extraction runs per comparison; the inspected list docs show no separate decorate-once API. | [D23](#source-d23), [D27](#source-d27) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | Callers pass fn(a, a) -> Order; gleam/order supplies reverse and break_tie to compose comparators. Gleam has no generic ordering operator (< is Int-only, <. Float-only), so ordering is always an explicit function. Obligations for inconsistent comparators are not documented. | [D23](#source-d23), [D27](#source-d27), [D28](#source-d28) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | list.find returns the first element satisfying the predicate as Ok, or Error(Nil) when none does. | [D23](#source-d23) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | list.partition returns a new pair of lists split by a predicate; order preservation within each list is not stated in the docs. | [D23](#source-d23) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | list.unique removes duplicates in loglinear time; the documented example keeps first occurrences in original order, but the text does not state which occurrence survives. No adjacent-run variant was established. | [D23](#source-d23) |
 
 ## F05
 
@@ -142,13 +142,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Functions are passed explicitly; use desugars callback continuation syntax. | [S5](../profiles/gleam.md#source-s5), [S9](../profiles/gleam.md#source-s9) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Functions are passed explicitly; use desugars callback continuation syntax. | [S5](../profiles/gleam.md#source-s5), [S9](../profiles/gleam.md#source-s9) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Anonymous functions can reference variables in scope where they are defined, making them closures. | [D12](#source-d12) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | Bindings and data are immutable and mutation is not planned; captured values cannot be updated by calls. The FAQ points to ETS or a database for mutable storage. | [S14](../profiles/gleam.md#source-s14), [D2](#source-d2) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Functions can be returned: order.reverse(orderer) returns a new comparator that retains orderer after the call. Retained environments are managed by the target runtime GC. | [D27](#source-d27), [S14](../profiles/gleam.md#source-s14) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Functions are passed explicitly; use desugars callback continuation syntax. | [S5](../profiles/gleam.md#source-s5), [S9](../profiles/gleam.md#source-s9) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Function capture f(x, _, z) is shorthand for a one-argument anonymous function; it has a single hole, so it is sugar rather than general currying. | [D13](#source-d13) |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | absent | Linear or affine types are listed as not planned; function types fn(a) -> b carry no invocation-count restriction. | [S14](../profiles/gleam.md#source-s14) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | use rewrites the rest of a block into a callback argument (continuation-passing sugar); no first-class continuation capture/resume facility was established. | [S5](../profiles/gleam.md#source-s5) |
 
 ## F08
 
@@ -204,13 +204,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | absent | Gleam has no interface, trait or protocol declaration: the FAQ says type classes are not planned and lists type classes/traits and object orientation among features not planned. Operations are passed explicitly as function values. | [S14](../profiles/gleam.md#source-s14) |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | not_applicable | Without an interface/trait mechanism there are no conformance, default-method, retroactive-instance, coherence or law-checking rules. | [S14](../profiles/gleam.md#source-s14) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | not_applicable | Without an interface/trait mechanism there are no conformance, default-method, retroactive-instance, coherence or law-checking rules. | [S14](../profiles/gleam.md#source-s14) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | not_applicable | Without an interface/trait mechanism there are no conformance, default-method, retroactive-instance, coherence or law-checking rules. | [S14](../profiles/gleam.md#source-s14) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | FAQ excludes type classes/traits; explicit callbacks and variants supply alternatives. | [S14](../profiles/gleam.md#source-s14) |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | not_applicable | Without an interface/trait mechanism there are no conformance, default-method, retroactive-instance, coherence or law-checking rules. | [S14](../profiles/gleam.md#source-s14) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | not_applicable | Without an interface/trait mechanism there are no conformance, default-method, retroactive-instance, coherence or law-checking rules. | [S14](../profiles/gleam.md#source-s14) |
 
 ## F13
 
@@ -240,9 +240,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | List(a)/Decoder(a) and polymorphic combinators parameterize checked value relationships. | [D1](#source-d1), [S9](../profiles/gleam.md#source-s9) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | List(a)/Decoder(a) and polymorphic combinators parameterize checked value relationships. | [D1](#source-d1), [S9](../profiles/gleam.md#source-s9) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Annotations on bindings are usually omitted; when written they do not change checking beyond being verified. | [D15](#source-d15), [D28](#source-d28) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | language | Gleam does not need annotations to type check code, and type variables of generic functions are instantiated per call. Restrictions on generalisation (for example recursive or mutually recursive definitions) are not documented in the inspected pages. | [D28](#source-d28), [D14](#source-d14) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | With no type classes or traits, a type variable carries no operation constraint; required operations are passed explicitly (for example list.sort takes a comparator). | [S14](../profiles/gleam.md#source-s14), [D14](#source-d14), [D23](#source-d23) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -346,10 +346,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | language | Option and Result represent typed absence/failure; dynamic values need explicit decoders. | [S9](../profiles/gleam.md#source-s9) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | language | Option and Result represent typed absence/failure; dynamic values need explicit decoders. | [S9](../profiles/gleam.md#source-s9) |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | absent | Gleam has no exception or catch construct: the results page says Gleam does not use exceptions, the Elm comparison says neither language has them, and exception-based error handling is listed as not planned. Deliberate crashes are panics; externals remain trusted host code. | [D16](#source-d16), [D28](#source-d28), [S14](../profiles/gleam.md#source-s14) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | not_applicable | There are no exceptions to declare; failure alternatives are part of the Result type. | [D16](#source-d16) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | result.try passes an Ok value to the next Result-returning function and returns an Error unchanged; with use, the rest of the block becomes that callback, giving early-exit style without dedicated syntax. | [D26](#source-d26), [D17](#source-d17), [S5](../profiles/gleam.md#source-s5) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | panic, todo, let assert and bool assert crash deliberately and are discouraged outside prototypes and tests; expected failure uses Result. What happens after a crash (for example BEAM process supervision) belongs to the target runtime. | [D19](#source-d19), [D20](#source-d20), [D21](#source-d21), [D18](#source-d18) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -358,9 +358,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | constructible | Opaque types confine construction to the defining module, so smart constructors can maintain value invariants; nothing checks the invariant itself. | [S6](../profiles/gleam.md#source-s6) |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | Any function may perform side effects directly without special handling; the compiler's limited internal effect tracking is not part of function signatures. | [D28](#source-d28), [S14](../profiles/gleam.md#source-s14) |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | absent | Any function may perform side effects directly without special handling; the compiler's limited internal effect tracking is not part of function signatures. | [D28](#source-d28), [S14](../profiles/gleam.md#source-s14) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | absent | Gleam is intentionally impure; immutability does not imply effect-free functions. | [S14](../profiles/gleam.md#source-s14) |
@@ -558,3 +558,211 @@ Limits: Selected documentary review; no execution or benchmark.
 Inspected: Immutable let bindings and shadowing.
 
 Limits: Selected documentary review; no execution or benchmark.
+
+## Source D3
+
+[Gleam v1.19.0 release post](https://gleam.run/news/gleam-doesnt-compile-to-erlang-source-anymore/)
+
+Inspected: 2026-10-05 post: BEAM target now generates Erlang abstract forms instead of Erlang source; no syntax/semantic changes described.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D4
+
+[Gleam compiler releases](https://github.com/gleam-lang/gleam/releases)
+
+Inspected: Release list fetched 2026-10-12: newest GitHub entry shown was v1.18.1 (2026-08-01); v1.19.0 announced on gleam.run news.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D5
+
+[Tour: equality](https://tour.gleam.run/basics/equality)
+
+Inspected: == and != for values of any type, both sides same type, checked structurally.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D6
+
+[Tour: tuples](https://tour.gleam.run/data-types/tuples)
+
+Inspected: Generic positional tuples, element access syntax, custom types preferred for clarity.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D7
+
+[Tour: records](https://tour.gleam.run/data-types/records)
+
+Inspected: Record variants with optional labelled fields as Gleam struct equivalent.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D8
+
+[Tour: record updates](https://tour.gleam.run/data-types/record-updates)
+
+Inspected: Update syntax builds a new record; original unchanged.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D9
+
+[Tour: list patterns](https://tour.gleam.run/flow-control/list-patterns)
+
+Inspected: Length-specific list patterns and .. rest patterns.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D10
+
+[Tour: alternative patterns](https://tour.gleam.run/flow-control/alternative-patterns)
+
+Inspected: Alternatives in one clause must bind the same names with the same types.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D11
+
+[Tour: guards](https://tour.gleam.run/flow-control/guards)
+
+Inspected: if guards on case clauses; guards cannot contain function calls, case expressions or blocks.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D12
+
+[Tour: anonymous functions](https://tour.gleam.run/functions/anonymous-functions)
+
+Inspected: fn literals usable like named functions; they close over variables in scope.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D13
+
+[Tour: function captures](https://tour.gleam.run/functions/function-captures)
+
+Inspected: Capture shorthand creates a one-argument anonymous function from a call with one _ hole.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D14
+
+[Tour: generic functions](https://tour.gleam.run/functions/generic-functions)
+
+Inspected: Lowercase type variables replaced by a specific type per call; not an any type.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D15
+
+[Tour: type annotations](https://tour.gleam.run/basics/type-annotations)
+
+Inspected: Annotations usually omitted; when present they are only checked.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D16
+
+[Tour: results](https://tour.gleam.run/data-types/results)
+
+Inspected: Result(value, error); Gleam does not use exceptions; gleam/result and use as alternatives to nested case.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D17
+
+[Tour: result module](https://tour.gleam.run/standard-library/result-module)
+
+Inspected: result.try runs a Result-returning function on Ok and skips it on Error.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D18
+
+[Tour: option module](https://tour.gleam.run/standard-library/option-module)
+
+Inspected: Values are not nullable; Option for absence; fallible functions always use Result.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D19
+
+[Tour: panic](https://tour.gleam.run/advanced-features/panic)
+
+Inspected: panic crashes at unreachable points; discouraged in libraries/production.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D20
+
+[Tour: let assert](https://tour.gleam.run/advanced-features/let-assert)
+
+Inspected: Partial patterns that crash on mismatch; custom message with as; use sparingly.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D21
+
+[Tour: bool assert](https://tour.gleam.run/advanced-features/bool-assert)
+
+Inspected: assert panics unless True; intended for test code.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D22
+
+[gleam_stdlib module index](https://gleam-stdlib.hexdocs.pm/)
+
+Inspected: gleam_stdlib v1.0.5 module list (bit_array, bool, bytes_tree, dict, dynamic, dynamic/decode, float, function, int, io, list, option, order, pair, result, set, string, string_tree, uri); hex.pm lists 1.0.5 as latest.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D23
+
+[gleam/list](https://gleam-stdlib.hexdocs.pm/gleam/list.html)
+
+Inspected: v1.0.5: sort, unique, find, partition, repeat, first/last, max, chunk signatures and docs.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D24
+
+[gleam/dict](https://gleam-stdlib.hexdocs.pm/gleam/dict.html)
+
+Inspected: v1.0.5: unordered Dict, get returns Result, to_list/fold order unspecified, refers to Erlang map module.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D25
+
+[gleam/set](https://gleam-stdlib.hexdocs.pm/gleam/set.html)
+
+Inspected: v1.0.5: Set of unique members built on gleam/dict, logarithmic insert/lookup, no ordering guarantee.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D26
+
+[gleam/result](https://gleam-stdlib.hexdocs.pm/gleam/result.html)
+
+Inspected: v1.0.5: try, map_error, unwrap, replace_error, all.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D27
+
+[gleam/order](https://gleam-stdlib.hexdocs.pm/gleam/order.html)
+
+Inspected: v1.0.5: Order = Lt | Eq | Gt; compare, reverse, break_tie, lazy_break_tie.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D28
+
+[Gleam for Elm users](https://gleam.run/cheatsheets/gleam-for-elm-users/)
+
+Inspected: Optional annotations, Int-only < versus Float <., same-type equality, no exceptions, impure functions may perform effects directly.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.

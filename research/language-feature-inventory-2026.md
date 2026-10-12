@@ -1,6 +1,8 @@
 # Cross-language feature inventory and ANVL coverage
 
 Research baseline: 2026-09-06. Source-support/routing review: 2026-09-25.
+ANVL status update: 2026-10-12, against a7f55af on the unmerged feat/enums branch
+(see the [dated section](#2026-10-12-status-update)).
 Status: breadth inventory and gap analysis, with bounded support updates below.
 This is non-authoritative research, not approval of new semantics, an implementation
 claim, or a change to the accepted milestone sequence.
@@ -345,6 +347,16 @@ Evidence keys used below:
   through reference/SSA. This corrects the original survey's stale exclusions;
   it does not establish general loop/match/generic/callable support or backend
   parity. Grammar and hand-built IR acceptance are not source execution evidence.
+  At a7f55af on the unmerged feat/enums branch, E also includes
+  [control](../crates/anvl-elaborate/tests/source_control.rs),
+  [signed](../crates/anvl-elaborate/tests/source_signed.rs),
+  [field/bitwise](../crates/anvl-elaborate/tests/source_fields.rs),
+  [tuple/char](../crates/anvl-elaborate/tests/source_tuples.rs),
+  [enum/Option/Result](../crates/anvl-elaborate/tests/source_variants.rs),
+  [propagation](../crates/anvl-elaborate/tests/source_propagation.rs) and
+  [text query](../crates/anvl-elaborate/tests/source_text_queries.rs) witnesses.
+  Generic functions/records, guards, let destructuring, affine aggregates,
+  floats and backend parity remain outside it.
 - **V:** [telemetry source workload](../examples/telemetry-validation/README.md),
   [delivery results](../experiments/delivery-vertical-001/results.json) and
   [host execution tests](../crates/anvl-host/tests/delivery_vertical.rs).
@@ -387,29 +399,29 @@ future work, not completed tests.
 
 | ID | Programmer capability; useful comparators | ANVL status and evidence | Smallest useful coverage probe |
 | --- | --- | --- | --- |
-| F01 | Bindings, arithmetic, conditions, direct functions; all surveyed families | B for the delivered scalar subset; L for the larger operator/type surface (G, E, V). | Boundary arithmetic and lazy conditional execution, with overflow and wrong-type negatives. |
-| F02 | Repetition, early exit, iteration; Rust, C, Python, Go | B for source while, nesting, mutation and zero iterations on reference/SSA; L for other grammar forms; no general iterator/for capability established (G, E). | Extend the bounded scan with every claimed early-exit form and ownership/failure interactions. |
-| F03 | Records, variants, tuples, destructuring and exhaustive matching; Rust, OCaml, Haskell, Scala | B for non-generic Copy-record source paths and authenticated fixed Copy stream-enum matching/payload bindings; L for general variant/match/generic forms. The stream SSA slice requires a final irrefutable arm; layered admission is not complete source coverage (G, T, E; [scoped audit](../experiments/process-018/anvl-basics-audit-002.json)). | Parse a record/variant command and handle every case; reject a missing case. |
-| F04 | Fixed arrays, slices, growable sequences, maps and sets; C, Zig, Python, JavaScript | B for fixed Copy-array literals, indexing, writes and tested calls on reference/SSA; U for a complete dynamic-collection API (G, E, H). | Extend bounded-buffer evidence to a frequency map; bounds, allocation, retention and copyback failures. |
-| F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text literals, moves/equality and LOG-local unsigned decimal conversion; U for a general processing library. The [granular audit](../experiments/process-018/anvl-text-numeric-audit-004.json) separates application helpers from public APIs and fresh execution (G, E, H). | UTF-8 log parser plus binary round-trip; invalid encoding and size limits. |
-| F06 | Numeric range/precision, decimal/big integers, vectors; C, C++, JavaScript, Python | B for tested unsigned scalar widths, checked operations and bounded shifts; L for broader signed/float source rules despite runtime IR support, U for broad numeric-library coverage. See the [granular audit](../experiments/process-018/anvl-text-numeric-audit-004.json) for exact limits (G, E, H). | Money arithmetic and wide-integer round-trip with explicit rounding/overflow. |
+| F01 | Bindings, arithmetic, conditions, direct functions; all surveyed families | B for the delivered scalar subset; at a7f55af (feat/enums, unmerged) also signed i8-i128 and u16 scalars, bitwise operators, early return and recursion witnesses. L for the larger operator/type surface, including else-if chains, floats and contract-bearing functions (G, E, V). | Boundary arithmetic and lazy conditional execution, with overflow and wrong-type negatives. |
+| F02 | Repetition, early exit, iteration; Rust, C, Python, Go | B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, unmerged) also loop, break, continue and loop break values. D for labelled exits; U for general iterator/for forms (G, E). | Extend the bounded scan with every claimed early-exit form and ownership/failure interactions. |
+| F03 | Records, variants, tuples, destructuring and exhaustive matching; Rust, OCaml, Haskell, Scala | B for non-generic Copy-record source paths (field assignment at a7f55af) and authenticated stream-enum matching; at a7f55af (feat/enums, unmerged) also Copy tuples, Copy enum/Option/Result construction including generic enum instantiations, and checked exhaustive matching with tuple/variant/literal/char patterns on reference/SSA. L for guards, let destructuring, record patterns, affine or public enums and recursive data; layered admission is not complete source coverage (G, T, E; [scoped audit](../experiments/process-018/anvl-basics-audit-002.json)). | Parse a record/variant command and handle every case; reject a missing case. |
+| F04 | Fixed arrays, slices, growable sequences, maps and sets; C, Zig, Python, JavaScript | B for fixed Copy-array literals, indexing, writes and tested calls on reference/SSA (flat copy-on-write storage at a7f55af, same value semantics); U for a complete dynamic-collection API (G, E, H). | Extend bounded-buffer evidence to a frequency map; bounds, allocation, retention and copyback failures. |
+| F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text literals, moves/equality and LOG-local unsigned decimal conversion; at a7f55af (feat/enums, unmerged) also Unicode char literals/patterns and prelude text::byte_len/scalar_count/scalar_at. U for a general processing library. The [granular audit](../experiments/process-018/anvl-text-numeric-audit-004.json) separates application helpers from public APIs and fresh execution (G, E, H). | UTF-8 log parser plus binary round-trip; invalid encoding and size limits. |
+| F06 | Numeric range/precision, decimal/big integers, vectors; C, C++, JavaScript, Python | B for tested unsigned widths (u16 added at a7f55af), checked operations and bounded shifts; at a7f55af (feat/enums, unmerged) also signed i8-i128 with checked overflow and truncating division. L for binary floats (runtime IR only; float literals are not lowered), U for broad numeric-library coverage. See the [granular audit](../experiments/process-018/anvl-text-numeric-audit-004.json) for exact limits (G, E, H). | Money arithmetic and wide-integer round-trip with explicit rounding/overflow. |
 | F07 | First-class functions, closures/captures, higher-order APIs; Rust, JavaScript, Ruby, Haskell | L for function-type notation; U for a complete callable/capture solution. Direct declaration calls execute, but the source signature filter excludes function-valued parameters/results (G, E). | Capturing callback used by a collection operation; escaping/lifetime negatives. |
 | F08 | Generators, lazy sequences and comprehensions; Python, JavaScript, Haskell | U for general sequence/callback APIs. Existing LOG stream stepping and selection/fold helpers are bounded building blocks, not generator, iterator-cleanup or fusion qualification (G, E, H). | Streaming transform of input larger than available memory with early termination. |
 | F09 | Named/default/variadic arguments and ergonomic API calls; Python, Kotlin, Ruby | U for these conveniences; core direct calls are not equivalent coverage (G, E). | Configurable API with defaults; compare source size, ambiguity and diagnostics. |
-| F10 | Encapsulation, construction and composition; C#, Java, Swift, Ruby | B for bounded record initialization, Copy-value independence and record/array composition; L for field-visibility syntax, with public record source export still rejected; U for a usable opaque public API or complete object model (G, E, T). | Stateful component with private invariants and a public operation API. |
+| F10 | Encapsulation, construction and composition; C#, Java, Swift, Ruby | B for bounded record initialization, Copy-value independence, field assignment (a7f55af, feat/enums, unmerged) and record/array composition; L for field-visibility syntax, with public record source export still rejected; U for a usable opaque public API or complete object model (G, E, T). | Stateful component with private invariants and a public operation API. |
 | F11 | Methods, properties and extensions; C#, Swift, Kotlin, Scala | U beyond record-field syntax and free functions (G). | Extensible domain API; compare free functions, methods and extension resolution. |
 | F12 | Interfaces, traits, protocols and constrained polymorphism; Rust, C#, Swift, Go, Haskell | D for traits; L for explicit generics without a claim of this broader abstraction (G, T, H). | Two storage implementations consumed by one generic client. |
 | F13 | Runtime polymorphism, plugins and heterogeneous collections; Java, C++, TypeScript, Elixir | D for dynamic dispatch; U for a complete plugin/object protocol (G, H). | Runtime-selected provider with an explicit allocation and failure contract. |
 | F14 | Class inheritance, overriding, mixins and delegation; C++, C#, Ruby, PHP | U: no class/inheritance production in the current grammar (G). | Port a small hierarchy; compare inheritance, delegation and composition fairly. |
-| F15 | Generic reuse, inference and specialization; Rust, Java, OCaml, Zig | B for existing monomorphic local inference witness; L for bounded generic checking, not source generic execution/specialization; implicit generalization and trait constraints excluded in Core-0 (G, T, E). | One generic algorithm instantiated at two types, including a rejected misuse. |
-| F16 | Structural/union typing, narrowing and nullable values; TypeScript, Kotlin, Scala | L for nominal/Option and structural tuple/array/function contracts; U for broader structural-record/subtyping/narrowing mechanisms (G, T). | Validate an external JSON-shaped value and narrow safely without unchecked casts. |
+| F15 | Generic reuse, inference and specialization; Rust, Java, OCaml, Zig | B for the monomorphic local inference witness and, at a7f55af (feat/enums, unmerged), Copy generic enum instantiations (including Option/Result) executing; L for checker-only generic functions (now inferring from later arguments) and generic records, not source generic-function execution/specialization; implicit generalization and trait constraints excluded in Core-0 (G, T, E). | One generic algorithm instantiated at two types, including a rejected misuse. |
+| F16 | Structural/union typing, narrowing and nullable values; TypeScript, Kotlin, Scala | B at a7f55af (feat/enums, unmerged) for Option absence executing with Copy payloads; L for nominal identity and structural tuple/array/function contracts; U for broader structural-record/subtyping/narrowing mechanisms (G, T, E). | Validate an external JSON-shaped value and narrow safely without unchecked casts. |
 | F17 | Advanced type relations, associated types, GADTs and type-level computation; Rust, OCaml, Scala, Haskell | U beyond the bounded core type system; traits remain D (G, T, H). | Typed expression evaluator or typed pipeline; measure proof burden and checker cost. |
 | F18 | Modules, visibility, namespaces and abstraction boundaries; OCaml, Java, Rust, Perl | L with module-checking evidence; not a complete package ecosystem (G, T, H). | Multi-module API with private implementation, aliases and dependency errors. |
 | F19 | Ownership, borrowing and alias control; Rust, C++, Swift | L for affine/read/inout foundations and bounded execution cases (M, E). | Mutate through a scoped access; reject conflicting access and use after move. |
 | F20 | Deterministic resource cleanup; C++, Zig, Python, Go | L for built-in infallible affine drops and panic unwinding; D for custom destructors; U for general user-facing cleanup (G, M, H). | Acquire two resources; verify release on success/failure; separately qualify cancellation and abort boundaries. |
 | F21 | Shared/cyclic data and automatic memory management; Java, C#, OCaml, Swift | D for broader memory families; existing directions are not production support (M, H). | Cyclic object graph with bounded retention and reclamation measurements. |
 | F22 | Low-level layout, pointers, FFI, atomics and freestanding use; C, C++, Zig | D for general unsafe/FFI; experimental backend bridges do not supply a general source facility (G, H). | Call a small C ABI and round-trip a layout; isolate unsafe authority and target assumptions. |
-| F23 | Recoverable failure, absence, exceptions and propagation; Rust, Java, Python, Zig | L for Option/Result, propagation and failure distinctions; exceptions D (G, R, E). | Failing multi-step operation with typed recovery; preserve distinct resource aborts. |
+| F23 | Recoverable failure, absence, exceptions and propagation; Rust, Java, Python, Zig | B at a7f55af (feat/enums, unmerged) for Copy Option/Result construction, matching and ? propagation on reference/SSA; L for affine payloads and the distinct panic/ResourceAbort contracts; exceptions D (G, R, E). | Failing multi-step operation with typed recovery; preserve distinct resource aborts. |
 | F24 | Contracts, effects and explicit authority | L with bounded contract/effect machinery (G, R); broader effect systems D. | Pure API calling an I/O operation must fail checking; contract violation must be observable. |
 | F25 | Async tasks, structured concurrency and cancellation; C#, Swift, Kotlin | D for async/concurrency; compiler service cancellation is not source-language async (G, H). | Concurrent requests with timeout, cancellation and no leaked children/resources. |
 | F26 | Channels, actors, isolation and synchronization; Go, Elixir, Erlang | D for actors/concurrency (G, H). | Bounded producer/consumer with backpressure, race and deadlock controls. |
@@ -552,3 +564,67 @@ require chapter-level evaluation before individual designs are adopted.
 Keep this map current when a feature batch changes support, when a claimed source
 path gains/loses coverage, or when comparator versions are updated. Retain dated
 experiment results; update status with new evidence rather than rewriting history.
+
+## 2026-10-12 status update
+
+Scope: the research above was written at cc2e1dfe. This update inspects the tree at
+a7f55af on the feat/enums branch, which is **not merged to main**; the 34 commits
+in between were read with their code and tests. No tests or programs were run in
+this pass; corpus pass counts come from commit messages. Intents are unchanged.
+Per-question detail lives in the [ANVL detail owner](language-matrix/anvl-details.json)
+(new evidence A98-A117).
+
+Status changes (current, all with implementation and test evidence):
+
+- F01: early return (b45f680c, `source_control.rs`) becomes B. Recursion also
+  becomes B as a correction: self-recursive source calls already have crate
+  witnesses and basics probe 02 (fib) passes. Mutual recursion appears only in
+  `examples/basics/programs/09_calculator.anvl`, reported passing at a7f55af.
+- F02: loop, break, continue and loop break values become B (b45f680c, fe1c79a6).
+  The row now names labelled exits D and iterator/for forms U, replacing the
+  old "L for other grammar forms".
+- F03: tuples (bb24c42c), variants/enums (d2d9e3ae) and exhaustiveness become B.
+  Exhaustiveness rests on the checker's T3020/T3021 usefulness analysis plus
+  source execution of explicit-constructor final arms, with a source-text
+  T3020 conformance case. The earlier SSA final-catch-all limit no longer
+  applies. Guards, let destructuring, record patterns and affine or public enums
+  remain L; record-payload variants cannot be constructed in source (T3001).
+- F05: scalar iteration becomes B through the prelude's `text::scalar_count` and
+  `text::scalar_at` (a7f55afe). This is indexed access, not an iterator, and
+  each `scalar_at` call walks from the first scalar.
+- F06: signed integers become B (c8c84bdc); u16 is added to the unsigned witness.
+  Floats stay L: their types pass the signature filter, but float literals are
+  not lowered.
+- F15: generic types become B for Copy generic enum instantiations (d2d9e3ae).
+  Generic functions stay L, although the checker now infers from later
+  arguments (e0d74ad9). Generic records are still rejected.
+- F16/F23: nullability, Option, Result and `?` propagation become B for Copy
+  payloads (d2d9e3ae, 459a609e).
+
+Notes refreshed without a status change: record field assignment (fee21023,
+F03.record_update, F10.value_semantics, F19.inout), bitwise operators (fee21023,
+F06.unsigned_integer, tested on u32 with i8/i128 spot checks), copy-on-write arrays and
+ElementChargeV2 (51b92336, F04), tuple results (F09.multiple_returns, still no
+documented convention), char literals (7560e62c, F05.unicode_text) and the
+interpreter scope (F33). F32.test_runner now notes that the basics runner is a
+repository scoreboard, not an in-language test framework. Further notes without a
+status change: Copy tuples crossing function boundaries (F16.structural_typing,
+still L because function types do not execute), read text parameters
+(F19.shared_borrow, still L), readable CLI errors (F32.structured_diagnostics),
+the Wasmtime pin (F33.jit) and the CLI display (F05.formatting). Stale source
+descriptions were corrected by appending dated sentences: A2, A6, A8, A35, A89
+(Wasmtime now =48.0.5, a01af772) and A93 (flagless CLI, readable errors,
+provisional display).
+
+Commits with no support-label effect: readable CLI errors and the basics corpus
+(476bef0a, b39265c5), the nested-record CLI stack repair (81b4e64f), qualified
+variant lookup (7056dd8c, a prerequisite of the enum slice), the toolchain
+upgrade (a01af772), process changes (944f69ba, 307f9c06), CLI capacity and
+limits (9efbb471, a036611c), native read compatibility (d4880d4b) and the
+compile-speed series (59cc08ee through 0f302a5b, c515fec6). The provisional CLI
+display (b33d8707, e8f0417e) is a tooling format, not a source formatting API.
+
+Recommended for owner review, not applied: intent for F01.recursion and
+F05.scalar_iteration (both still "unselected" although implemented, and the
+latter backed by exact prelude functions). All new B labels should be
+requalified once feat/enums merges.

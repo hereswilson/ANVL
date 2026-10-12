@@ -1,8 +1,8 @@
 {
   "id": "zig",
   "name": "Zig",
-  "version_scope": "Pinned language reference 0.15.2; rolling overview/build documentation used only for design. Not a latest-release recommendation.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Pinned language reference 0.15.2; rolling overview/build documentation used only for design. Not a latest-release recommendation. 2026-10-12 check: current release is 0.17.0 (2026-10-01; 0.16.0 2026-04-13) per the download page [S10]; 0.16.0/0.17.0 release-note deltas are recorded in F04/F07/F22/F25, while reference-based claims stay 0.15.2-scoped; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -52,6 +52,34 @@
       "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/lib/std/std.zig",
       "inspected": "ArrayList allocator lifecycle and exported collections/host/text/crypto families.",
       "limits": "API surface/source declarations, not all implementations audited."
+    },
+    {
+      "id": "S8",
+      "title": "0.16.0 release notes",
+      "url": "https://ziglang.org/download/0.16.0/release-notes.html",
+      "inspected": "2026-10-12: I/O as an Interface (Io instance required; io.async Future with await/cancel; io.concurrent; error.Canceled), @Type replaced by individual type-creating builtins, error-set reification removed, switch/packed changes.",
+      "limits": "Post-0.15.2 release; several container sections are headings without body text; no execution."
+    },
+    {
+      "id": "S9",
+      "title": "0.17.0 release notes",
+      "url": "https://ziglang.org/download/0.17.0/release-notes.html",
+      "inspected": "2026-10-12: language changes (@bitCast redefinition, @backingInt, array multiplication ** removed in favour of @splat, errdefer capture removed, @cImport removed with translate-c moving to an external package, grammar formally specified) and standard-library changes (ArrayList, SafeAllocator).",
+      "limits": "Release notes summarise changes; they do not restate every unchanged language rule; no execution."
+    },
+    {
+      "id": "S10",
+      "title": "Zig downloads",
+      "url": "https://ziglang.org/download/",
+      "inspected": "2026-10-12: release list and dates: 0.17.0 2026-10-01, 0.16.0 2026-04-13, 0.15.2 2025-10-11, 0.15.1 2025-08-19.",
+      "limits": "Release identity only; not a compatibility or quality statement."
+    },
+    {
+      "id": "S11",
+      "title": "Upstream issue 229: functions inside functions (closures)",
+      "url": "https://github.com/ziglang/zig/issues/229",
+      "inspected": "2026-10-12: closed; maintainers' decision that function literals should not implicitly capture any state (stack-pointer safety, type-system/optimizer complexity); state is passed explicitly.",
+      "limits": "Design decision on the issue tracker (repository since moved to Codeberg), not language-reference text; comptime type generation is a separate mechanism."
     }
   ],
   "features": {
@@ -78,10 +106,11 @@
     },
     "F04": {
       "support": "partial",
-      "note": "Arrays/slices plus ArrayList/maps/sets; explicit allocator lifecycle.",
+      "note": "Arrays/slices plus ArrayList/maps/sets; explicit allocator lifecycle. 0.17.0 removed ** array repetition in favour of @splat [S9].",
       "sources": [
         "S1",
-        "S7"
+        "S7",
+        "S9"
       ]
     },
     "F05": {
@@ -101,9 +130,10 @@
     },
     "F07": {
       "support": "partial",
-      "note": "Function pointers; capturing closure solution unestablished.",
+      "note": "Function pointers; no closures: implicit capture of runtime state was rejected upstream, so context is passed explicitly [S11].",
       "sources": [
-        "S1"
+        "S1",
+        "S11"
       ]
     },
     "F08": {
@@ -205,10 +235,11 @@
     },
     "F22": {
       "support": "partial",
-      "note": "Layout/pointers/atomics/C translation; target obligations persist.",
+      "note": "Layout/pointers/atomics/C translation; target obligations persist. 0.17.0 removes @cImport and moves C translation to an external package [S9].",
       "sources": [
         "S1",
-        "S2"
+        "S2",
+        "S9"
       ]
     },
     "F23": {
@@ -227,9 +258,10 @@
     },
     "F25": {
       "support": "partial",
-      "note": "Language async/await removed; std.Io direction is future for this scope.",
+      "note": "Async/await keywords removed in 0.15 [S6]; 0.16.0 added library std.Io io.async/io.concurrent Futures with await/cancel [S8], outside the pinned 0.15.2 scope.",
       "sources": [
-        "S6"
+        "S6",
+        "S8"
       ]
     },
     "F26": {
@@ -304,7 +336,7 @@
     "anvl_action": "B5/B6 own F19/F20/F23; B7 owns F22; B9 owns build authority/upgrade; B10 owns specialization cost. Preserve accepted checked semantics [S5].",
     "experiment": "Fail each allocation, retain an invalid view, vary C target flags and deny build access; require identical behavior across optimization modes before runtime/memory comparison. Unrun [S5].",
     "ai_native": "Explicit errors and layouts aid precise questions, but agents still need versioned APIs, host permission checks and independent lifetime validation [S1,S3]. F34 advantage unmeasured.",
-    "open_questions": "0.15 async ambiguity is resolved by release notes: keywords removed, replacement interface is a roadmap in this scope. Standard-library source resolves JS-rendering gap. Exact upstream regression resolution and workload performance remain unverified, not documentary blockers [S4,S6,S7]."
+    "open_questions": "0.15 async ambiguity is resolved by release notes: keywords removed [S6]; the replacement std.Io interface (io.async Future await/cancel) shipped in 0.16.0 and 0.17.0 is current, both outside the pinned 0.15.2 scope [S8,S9,S10]. Standard-library source resolves JS-rendering gap. Exact upstream regression resolution and workload performance remain unverified, not documentary blockers [S4,S7]."
   },
   "review_status": "documented_review",
   "executed": false

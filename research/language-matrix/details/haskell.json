@@ -1,8 +1,8 @@
 {
   "id": "haskell",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Haskell 2010 plus selected GHC 9.12.2, base 4.21, containers 0.7 and async 2.2.5 contracts.",
-  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Haskell 2010 Report kept distinct from GHC extensions. GHC 9.14.1 (first LTS series, 2025-12-19) and 9.12.4 (2026-03-27) are current releases (10.0.1-alpha1 is pre-release); GHC2021 remains the default edition, GHC2024 recommended. base 4.22.0.0, containers 0.8.1/readthedocs, transformers 0.6.3.0, hashable 1.5.1.0, unordered-containers 0.2.21 inspected 2026-10-12; earlier GHC 9.12.2/base 4.21/containers 0.7/async 2.2.5 sources retained.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked 15 existing claims (all F03/F04/F07/F12/F15/F23/F24 claims plus the absent F01 claim), corrected 2 (F03.pattern_guards partial -> language; F12.behavioral_laws absent -> third_party) refreshed F17.linear_types/F07.once_callable and split F28.derivation from the Template Haskell group and F04.set from F04.ordered_map, filled 27 priority-family questions from D2-D29 sources; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -10,6 +10,202 @@
       "url": "https://www.haskell.org/onlinereport/haskell2010/haskellch14.html",
       "inspected": "Immutable arrays, index ranges, update and undefined element boundaries.",
       "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    },
+    {
+      "id": "D2",
+      "title": "Haskell 2010 Report ch.11 derived instances",
+      "url": "https://www.haskell.org/onlinereport/haskell2010/haskellch11.html",
+      "inspected": "Derivable classes (Eq, Ord, Enum, Bounded, Show, Read), constituent-type instance requirement, generation only with a deriving clause, constructor-declaration order and left-to-right lexicographic Eq/Ord, strictness of derived Eq/Ord in both arguments.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D3",
+      "title": "Haskell 2010 Report ch.20 Data.List",
+      "url": "https://www.haskell.org/onlinereport/haskell2010/haskellch20.html",
+      "inspected": "Stable sort/sortBy, insert, partition, nub (O(n^2), first occurrence kept), group, find/findIndex/elemIndex/lookup, (!!), and the By-function equivalence/total-ordering assumptions.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D4",
+      "title": "GHC 9.14.1 User's Guide: controlling extensions and language editions",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/control.html",
+      "inspected": "GHC2021 used by default when no edition is requested; GHC2024 recommended for new code; extension membership lists for GHC2021 and GHC2024 (e.g. DerivingStrategies, LambdaCase, GADTs, DataKinds in GHC2024 only; DerivingVia, DeriveAnyClass, LinearTypes, ViewPatterns, OrPatterns in neither).",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D5",
+      "title": "GHC 9.14.1 User's Guide: deriving strategies",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/deriving_strategies.html",
+      "inspected": "stock, newtype, anyclass and via strategies; default strategy resolution for newtypes and non-stock classes; DerivingStrategies since 8.2.1 and in GHC2024.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D6",
+      "title": "GHC 9.14.1 User's Guide: deriving instances of extra classes",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/deriving_extra.html",
+      "inspected": "Stock deriving of Functor, Foldable, Traversable, Generic/Generic1, Data and Lift with their enabling extensions; Typeable derivations ignored.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D7",
+      "title": "GHC 9.14.1 User's Guide: OrPatterns",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/or_patterns.html",
+      "inspected": "Or-pattern syntax (p1; ...; pn), since 9.12.1; or-patterns may not bind variables or constraints.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D8",
+      "title": "GHC 9.14.1 User's Guide: ViewPatterns",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/view_patterns.html",
+      "inspected": "View pattern form (expression -> pattern), since 6.10.1, application of the view function to the scrutinee and use of earlier bound variables.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D9",
+      "title": "GHC 9.14.1 User's Guide: warnings",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/using-warnings.html",
+      "inspected": "Default, -W and -Wall groups; -Wincomplete-patterns (in -W), -Wincomplete-uni-patterns, -Wincomplete-record-updates, -Wincomplete-record-selectors and -Worphans (in -Wall only); -Wmissing-methods on by default.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D10",
+      "title": "GHC 9.14.1 User's Guide: LinearTypes",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/linear_types.html",
+      "inspected": "Experimental status, definition of linearity (argument consumed exactly once when result consumed exactly once), multiplicities declared never inferred, let-binding and record-field limits.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D11",
+      "title": "GHC 9.14.1 User's Guide: type-level literals",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/type_literals.html",
+      "inspected": "Natural/Symbol/Char type-level literals under DataKinds, natVal/symbolVal, type-level arithmetic and comparison families evaluated only on concrete arguments.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D12",
+      "title": "GHC 9.14.1 User's Guide: pragmas (SPECIALIZE, INLINABLE)",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/pragmas.html",
+      "inspected": "SPECIALIZE copies plus rewrite rules, -O specialisation within a module, INLINABLE-enabled cross-module specialisation, SPECIALIZE instance.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D13",
+      "title": "GHC 9.14.1 User's Guide: assertions",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/assert.html",
+      "inspected": "Control.Exception.assert rewriting with source location, catchable assertion failures, removal under -O or -fignore-asserts.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D14",
+      "title": "GHC 9.14.1 release notes",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/9.14.1-notes.html",
+      "inspected": "LinearTypes non-linear record fields, RequiredTypeArguments in constructors, SPECIALISE expression syntax, -Wincomplete-record-selectors added to -Wall.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D15",
+      "title": "GHC LTS releases announcement (2025-07-07)",
+      "url": "https://blog.haskell.org/ghc-lts-releases/",
+      "inspected": "States that GHC 9.14 is the first LTS series with at least two (target three) years of updates.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D16",
+      "title": "GHC download directory index",
+      "url": "https://downloads.haskell.org/ghc/",
+      "inspected": "Release directories: 9.14.1 (2025-12-19), 9.12.4 (2026-03-27), 9.12.5 and 9.14.2 release candidates, 10.0.1-alpha1 (2026-09-18). Directory listing only, not release notes for each version.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D17",
+      "title": "base 4.22.0.0 Data.IORef",
+      "url": "https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-IORef.html",
+      "inspected": "IORef as mutable variable in IO, atomicModifyIORef, memory-model reordering note and barrier operations.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D18",
+      "title": "base 4.22.0.0 Control.Exception",
+      "url": "https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Control-Exception.html",
+      "inspected": "throw/throwIO signatures with Exception constraints, imprecise exceptions from pure code, ExceptionContext/ExceptionWithContext/WhileHandling/annotateIO exports, SomeException context dropping, ErrorCall and assert signatures.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D19",
+      "title": "base 4.22.0.0 Data.Eq",
+      "url": "https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Eq.html",
+      "inspected": "Report defines no Eq laws; reflexivity/symmetry/transitivity/extensionality/negation are encouraged properties without an enforcement mechanism.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D20",
+      "title": "base 4.22.0.0 Data.Ord",
+      "url": "https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-Ord.html",
+      "inspected": "Ord described as a total order with expected properties; comparing, Down and clamp signatures.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D21",
+      "title": "transformers 0.6.3.0 Control.Monad.Trans.Cont",
+      "url": "https://hackage-content.haskell.org/package/transformers/docs/Control-Monad-Trans-Cont.html",
+      "inspected": "Continuation monad transformer: callCC escape continuations, reset/shift delimited continuations, ContT lifting limitation.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D22",
+      "title": "containers documentation: Sequence",
+      "url": "https://haskell-containers.readthedocs.io/en/latest/sequence.html",
+      "inspected": "Fast access at both ends and concatenation; lookup/!? return Nothing out of bounds while index throws a runtime error.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D23",
+      "title": "containers documentation: Map",
+      "url": "https://haskell-containers.readthedocs.io/en/latest/map.html",
+      "inspected": "Ord/Eq key requirement, ascending-key toList/toAscList, immutable maps, strict versus lazy variants.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D24",
+      "title": "containers documentation: Set",
+      "url": "https://haskell-containers.readthedocs.io/en/latest/set.html",
+      "inspected": "Ord/Eq element requirement, ascending toList, immutability, insert replacing an existing equal element.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D25",
+      "title": "containers 0.8.1 Data.Sequence API",
+      "url": "https://hackage-content.haskell.org/package/containers-0.8.1/docs/Data-Sequence.html",
+      "inspected": "Module description: size-annotated 2-3 finger trees, constant-time ends and logarithmic split/index with amortized bounds that hold persistently, unchecked maxBound size limit; sort/unstableSort signatures only (page text truncated before their prose).",
+      "limits": "Fetched page text was truncated before per-function prose; module description only. No execution."
+    },
+    {
+      "id": "D26",
+      "title": "unordered-containers 0.2.21 package description",
+      "url": "https://hackage-content.haskell.org/package/unordered-containers",
+      "inspected": "Hashing-based containers, declared worst-case/amortized costs, explicit lack of HashDoS defences and recommendation of Data.Map/Data.Set for untrusted keys.",
+      "limits": "Third-party package/project description fetched 2026-10-12; not a full API or soundness audit; no execution."
+    },
+    {
+      "id": "D27",
+      "title": "hashable 1.5.1.0 package description",
+      "url": "https://hackage-content.haskell.org/package/hashable",
+      "inspected": "Hashable class for in-memory hashing-based structures; hash values not stable across machines or versions; random-initial-seed flag is not a security feature.",
+      "limits": "Third-party package/project description fetched 2026-10-12; not a full API or soundness audit; no execution."
+    },
+    {
+      "id": "D28",
+      "title": "LiquidHaskell project site",
+      "url": "https://ucsd-progsys.github.io/liquidhaskell/",
+      "inspected": "Refinement types as a GHC plugin; totality, termination and functional-correctness checking; proving properties such as ++ associativity.",
+      "limits": "Third-party package/project description fetched 2026-10-12; not a full API or soundness audit; no execution."
+    },
+    {
+      "id": "D29",
+      "title": "base 4.22.0.0 Data.List",
+      "url": "https://hackage-content.haskell.org/package/base-4.22.0.0/docs/Data-List.html",
+      "inspected": "Exported signatures including sortOn :: Ord b => (a -> b) -> [a] -> [a], (!?) returning Maybe, HasCallStack on (!!) and head; singly-linked list note.",
+      "limits": "Fetched page text was truncated before function prose; only signatures and the list-type note were inspected. No execution."
     }
   ],
   "claims": [
@@ -93,8 +289,8 @@
       "ids": [
         "F03.pattern_guards"
       ],
-      "support": "partial",
-      "note": "Haskell 2010 guards test boolean conditions; pattern-guard extensions are separate.",
+      "support": "language",
+      "note": "Haskell 2010 guards include boolean, pattern (pat <- e) and let guards (Report 3.13). 2026-10-12 correction: the earlier note treated pattern guards as extensions only.",
       "sources": [
         "S1"
       ]
@@ -133,14 +329,13 @@
     },
     {
       "ids": [
-        "F04.ordered_map",
-        "F04.set"
+        "F04.ordered_map"
       ],
       "support": "third_party",
-      "note": "containers Map/Set use ordered balanced trees; arbitrary Ord law violations remain caller faults.",
+      "note": "containers (outside base) Data.Map is an immutable Ord-keyed balanced-tree map whose toList/toAscList return ascending key order; Data.Map.Strict forces values only to WHNF; arbitrary Ord law violations remain caller faults. 2026-10-12: F04.set split out.",
       "sources": [
         "S15",
-        "S16"
+        "D23"
       ]
     },
     {
@@ -222,10 +417,13 @@
       "ids": [
         "F12.behavioral_laws"
       ],
-      "support": "absent",
-      "note": "Prelude class laws are documented obligations, not automatically checked proofs.",
+      "support": "third_party",
+      "note": "Prelude/base class laws are documented obligations, not checked proofs (base Data.Eq: laws 'encouraged'; Data.Ord: properties 'expected'). Third-party LiquidHaskell (GHC plugin) can prove selected properties such as ++ associativity. 2026-10-12 correction: was absent, which ignored the third-party prover.",
       "sources": [
-        "S4"
+        "S4",
+        "D19",
+        "D20",
+        "D28"
       ]
     },
     {
@@ -270,9 +468,10 @@
         "F07.once_callable"
       ],
       "support": "partial",
-      "note": "Experimental linear arrows constrain consumption when results are consumed once.",
+      "note": "Experimental linear arrows (still experimental in GHC 9.14.1) constrain consumption when results are consumed once; multiplicities are declared, never inferred; not a call-at-most-once guarantee for arbitrary callables.",
       "sources": [
-        "S9"
+        "S9",
+        "D10"
       ]
     },
     {
@@ -372,14 +571,12 @@
     },
     {
       "ids": [
-        "F28.derivation",
         "F28.procedural_macros",
         "F28.staging"
       ],
       "support": "language",
-      "note": "Derived instances and Template Haskell have phase/declaration-group constraints.",
+      "note": "Template Haskell quotations/splices have phase and declaration-group constraints. 2026-10-12: F28.derivation split out with Report/GHC deriving sources.",
       "sources": [
-        "S2",
         "S14"
       ]
     },
@@ -413,6 +610,311 @@
       "note": "Cabal projects/freeze/index-state constrain resolution, not artifact trust.",
       "sources": [
         "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "Report: when no case alternative matches the result is bottom at run time (3.13), not a static error. GHC 9.14.1 -Wincomplete-patterns warns (in -W/-Wall, not on by default); uni-pattern, record-update and record-selector incompleteness warnings are -Wall only. Warnings, not rejection.",
+      "sources": [
+        "S1",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Report 3.15.3 record update e { f = v } copies a value with named fields replaced; labels must belong to one datatype and an execution error occurs if the value's constructor lacks a label. GHC -Wincomplete-record-updates (in -Wall) warns.",
+      "sources": [
+        "S1",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "GHC OrPatterns (since 9.12.1; not in Haskell 2010, GHC2021 or GHC2024) combine alternatives in one pattern, but or-patterns may not bind variables, so alternatives with compatible bindings are not supported.",
+      "sources": [
+        "D7",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "language",
+      "note": "GHC ViewPatterns (expr -> pat, since 6.10.1) apply a function during matching; GHC extension outside Haskell 2010 and not in GHC2021/GHC2024.",
+      "sources": [
+        "D8",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "third_party",
+      "note": "unordered-containers provides hashing-based maps over hashable's Hashable class (both outside base). The package states it has no HashDoS defence and recommends Data.Map/Data.Set for untrusted keys; Hashable values are not stable across machines or versions.",
+      "sources": [
+        "D26",
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "third_party",
+      "note": "containers Data.Sequence (outside base) gives constant-time amortized access at both ends and logarithmic split/index on size-annotated finger trees; bounds hold persistently. index throws out of range while lookup/!? return Nothing.",
+      "sources": [
+        "D22",
+        "D25"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort",
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "Data.List.sort 'implements a stable sorting algorithm' and returns a new list; lists are immutable, so the input is unchanged. sortBy is the comparison-function version. Allocation cost is not stated.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "sortBy/insertBy take an Ordering-returning function that is 'assumed to define a total ordering'; behaviour for invalid comparators is not specified, and the Report does not define NaN comparison behaviour.",
+      "sources": [
+        "D3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "base 4.22 Data.List exports sortOn :: Ord b => (a -> b) -> [a] -> [a] and Data.Ord exports comparing for sortBy; how often sortOn evaluates the key was not verified in today's fetch (page truncated).",
+      "sources": [
+        "D29",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "find/findIndex/elemIndex return the first matching element or index, or Nothing if none; lookup searches association lists.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "partition returns the pair of lists of elements that do and do not satisfy the predicate; it builds new immutable lists (no in-place form). The inspected text does not separately state relative-order preservation.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "nub removes duplicates globally by Eq in O(n^2), keeping only the first occurrence; group splits a list into adjacent runs of equal elements; nubBy assumes an equivalence relation.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "standard_library",
+      "note": "Closures capture immutable bindings; shared mutable state is captured as an IORef whose reads/writes are IO actions. IORef operations may appear reordered to other threads; atomicModifyIORef/atomicWriteIORef act as barriers and MVar is recommended for more complex sharing.",
+      "sources": [
+        "S1",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "third_party",
+      "note": "transformers ContT (outside base) supplies callCC escape continuations and delimited shift/reset inside the continuation monad; not a native language construct in the inspected sources, and multiplicity limits are not stated.",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "absent",
+      "note": "A type becomes a class instance only through an instance declaration or a deriving clause (Report 4.3.2, ch.11); having matching operations does not create an instance.",
+      "sources": [
+        "S2",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "An instance of an existing class for an existing type may be declared in a third module (an orphan instance; GHC -Worphans warns only under -Wall). The Report allows at most one such instance per class and type in the whole program.",
+      "sources": [
+        "S2",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "Haskell 2010 allows at most one instance of a class for a type in a program, and instance heads must be a type constructor applied to distinct type variables (not a synonym), so Report instances cannot overlap. GHC overlap/incoherence extensions were not reviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "GHC DataKinds (in GHC2024, not Haskell 2010) gives type-level Natural/Symbol/Char literals; KnownNat/natVal recover values. Type-level arithmetic reduces only on concrete arguments and knows no algebraic laws.",
+      "sources": [
+        "D11",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "GHC SPECIALIZE pragmas create dictionary-free copies with rewrite rules; -O specializes overloaded functions within a module and INLINABLE lets importing modules specialize. Pragmas are GHC-specific; no guarantee for every call site is stated.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Exception types appear only as Exception class constraints (throw :: Exception e => e -> a) and pure code may throw imprecise exceptions, so signatures do not declare propagated exception families.",
+      "sources": [
+        "S10",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "do-notation (Report 3.14) desugars to >>=, and the Report's Maybe Monad instance (6.1.8) forwards Nothing; there is no dedicated ? operator. The 2010 Report lists no Monad instance for Either.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Report 3.1: errors (bottom, error, undefined) are indistinguishable from nontermination and 'cannot be caught by the user'. GHC's Control.Exception nevertheless catches ErrorCall and assertion failures in IO, so the Report and GHC differ and no separate abort/recoverable contract exists.",
+      "sources": [
+        "S1",
+        "D13",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "base 4.22 exports ExceptionContext, ExceptionWithContext, WhileHandling, addExceptionContext and annotateIO for attaching context and backtraces; converting to SomeException drops attached context. Full cause-chain semantics were not inspected.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "No declarative pre/postconditions in Haskell 2010 or GHC. Control.Exception.assert is a runtime check that GHC removes under -O or -fignore-asserts; third-party LiquidHaskell refinement types can state and statically check input/output contracts.",
+      "sources": [
+        "D13",
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F24.formal_verification"
+      ],
+      "support": "third_party",
+      "note": "LiquidHaskell, a third-party GHC plugin, refines types with logical predicates and checks totality, termination and functional correctness; not part of GHC or base.",
+      "sources": [
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "constructible",
+      "note": "Functions constrained by the Monad class (6.3.6) run in whatever monad the caller supplies, abstracting over the monad type rather than an effect set or row; effect-row libraries were not reviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "Haskell 2010 generates Eq, Ord, Enum, Bounded, Show and Read instances only when a deriving clause names them, and only if every constituent type already has the instance (so a function-typed field blocks derived Eq/Ord). Derived Eq/Ord compare constructors in declaration order, then fields left to right, strictly. GHC adds stock deriving of Functor/Foldable/Traversable/Generic/Data/Lift and newtype/anyclass/via strategies (DerivingStrategies in GHC2024; DerivingVia and DeriveAnyClass in neither edition). The Report's derivable classes include no hashing class; Hashable comes from the third-party hashable package.",
+      "sources": [
+        "S2",
+        "S4",
+        "D2",
+        "D4",
+        "D5",
+        "D6",
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "third_party",
+      "note": "containers Data.Set is an immutable set over Eq/Ord elements: uniqueness follows the Ord comparison, insert replaces an existing equal element, and toList/toAscList are ascending.",
+      "sources": [
+        "S16",
+        "D24"
       ]
     }
   ]

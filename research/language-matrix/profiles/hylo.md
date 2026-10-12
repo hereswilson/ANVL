@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/hylo.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Hylo specification/tour, 2022 mutable-value-semantics paper, former compiler and active hylo-new README/generics/ABI/projection notes retrieved 2026-10-03. Specification, implementation design and experimentally verified delivery remain separate.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Hylo specification/tour, 2022 mutable-value-semantics paper, former compiler and active hylo-new README/generics/ABI/projection notes retrieved 2026-10-03. Specification, implementation design and experimentally verified delivery remain separate. 2026-10-12 check: hylo-lang.org still says the compiler and standard library are in early stages and marks the specification "quite outdated"; hylo-new README still requires Swift 6.3.2+ and LLVM 23 (634 commits on main; latest commit date not retrievable), and the former hylo repository README still directs work to hylo-new (its latest listed release v-old-0.0.42 is dated 2026-05-14). F03/F04/F23 notes extended from tour pages; no execution.
 
 [Source record](../records/hylo.json)
 
@@ -54,8 +54,8 @@ The blocked ABI/projection bodies were recovered, closing the material documenta
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, operators and functions in specification. | [S2](#source-s2) |
 | [F02](../features/f02.md) | language | while/for, return/break/continue specified. | [S2](#source-s2) |
-| [F03](../features/f03.md) | partial | Products/tuples/patterns; exhaustive delivery unverified. | [S2](#source-s2) |
-| [F04](../features/f04.md) | partial | Buffer/array and map literals specified; implementation and collection-library breadth unresolved. | [S2](#source-s2) |
+| [F03](../features/f03.md) | partial | Products/labeled tuples/destructuring and Union<...> sum types; match/narrowing semantics unspecified (outdated spec). | [S2](#source-s2), [S11](#source-s11) |
+| [F04](../features/f04.md) | partial | Buffer T[n], resizable Array and range slicing in tour; map literals specified; costs, invalidation and library breadth unresolved. | [S2](#source-s2), [S11](#source-s11) |
 | [F05](../features/f05.md) | partial | Strings/Unicode literals; library behavior unreviewed. | [S2](#source-s2) |
 | [F06](../features/f06.md) | partial | Int/Float64 literal rules; broad numerics unreviewed. | [S2](#source-s2) |
 | [F07](../features/f07.md) | partial | Functions/capture lists; runtime coverage unresolved. Active ABI note still leaves general closure representation TODO. | [S2](#source-s2), [S9](#source-s9) |
@@ -74,7 +74,7 @@ The blocked ABI/projection bodies were recovered, closing the material documenta
 | [F20](../features/f20.md) | partial | Projection lowering schedules a slide after the projected value's last use and can write changes back; arbitrary failure/cancellation cleanup is not established. | [S10](#source-s10) |
 | [F21](../features/f21.md) | partial | Copy-on-write implementation strategy; general cycles unreviewed. | [S5](#source-s5) |
 | [F22](../features/f22.md) | partial | Active ABI describes extern_c_indirect thunks passing nonzero-sized arguments/results via pointers; matching host type layout is assumed, not automatically proved. General atomics/freestanding support remains unestablished. | [S9](#source-s9) |
-| [F23](../features/f23.md) | unknown | Complete failure/unwinding semantics not established. | unverified |
+| [F23](../features/f23.md) | partial | Optional<T> is Union<T, Nil<T>>; stdlib has fatal_error/precondition/trap; recoverable error/unwinding semantics unspecified. | [S11](#source-s11), [S13](#source-s13) |
 | [F24](../features/f24.md) | partial | Access conventions constrain mutation, not ambient authority. | [S3](#source-s3) |
 | [F25](../features/f25.md) | partial | Async/await and consuming await specified; runtime scheduling/cancellation delivery unresolved. | [S2](#source-s2) |
 | [F26](../features/f26.md) | unknown | Thread/actor memory contract not established. | unverified |
@@ -166,3 +166,27 @@ Limits: Web fetches failed; approved read-only direct HTTP retrieval recovered t
 Inspected: Complete document: ramp/slide/plateau transformation, dominance/reachability regions, LLVM lowering and stack environments/capture filtering.
 
 Limits: Recovered by approved direct public HTTP read after web fetch failures. Explicit implementation strategy, not specification; illustrative high-level transformation is illegal Hylo. Slide-return example/text differ, so pin and verify source before ABI claims.
+
+## Source S11
+
+[Hylo language tour: basic types](https://hylo-lang.org/docs/user/language-tour/basic-types/)
+
+Inspected: Read 2026-10-12: labeled tuples and destructuring, structures, Buffer T[n]/Buffer<T, n> with per-index initializer closure, nested buffers, resizable Array with append, range slicing, Union<...> sum types (a union is a supertype of its element types), Optional<T> = Union<T, Nil<T>>.
+
+Limits: Tour examples, not tested compiler behavior; union inspection/narrowing and collection costs are not described.
+
+## Source S12
+
+[Hylo language tour: subscripts](https://hylo-lang.org/docs/user/language-tour/subscripts/)
+
+Inspected: Read 2026-10-12: subscripts yield (project) values with exactly one yield per path; let/inout/set/sink variants; yielded parameters; sink variant returns a value and can be synthesized from let.
+
+Limits: Tour text; projection non-escape is implied by examples rather than stated as a general rule; no execution.
+
+## Source S13
+
+[Hylo standard library documentation index](https://hylodoc.web.app/Sources/index.html)
+
+Inspected: Read 2026-10-12: lists Optional (typealias), None, Hashable, Comparable, Copyable, Deinitializable, MutableCollection traits and fatal_error/precondition/trap/halt functions, among others.
+
+Limits: Generated index of the current standard library; retrieved page appeared truncated, so absence of a name is not evidence of absence. No execution.

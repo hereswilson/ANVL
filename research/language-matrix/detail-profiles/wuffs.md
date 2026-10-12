@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/wuffs.md) · [Detail owner](../details/wuffs.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling official Wuffs documents and separately scoped stable generated C v0.3; no compilation.
+Reviewed: 2026-10-12 UTC. Scope: Rolling official Wuffs documents and separately scoped stable generated C v0.3; no compilation. 2026-10-12 check: README/release README still name v0.3 (April 2023) as latest stable; doc notes re-read on main.
 
-Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.
+Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked 24 existing claims against README, hermeticity, coroutines, facts and memory-safety notes; corrected 1 (F04.bounds_checking tooling -> language, D1/S1); split F24.purity from F24.capabilities (capabilities stays unknown); filled 11 priority-family questions from D1-D5 and S3/S4 (F04.multidimensional_array, F07.higher_order, F07.continuations, F23.exceptions/panic_abort/result/error_causes/error_propagation, F24.purity/effect_types/formal_verification); no compilation.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -70,7 +70,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | Arrays and slices expose caller-owned storage; slices cannot be retained arbitrarily across calls. | [S2](../profiles/wuffs.md#source-s2), [S6](../profiles/wuffs.md#source-s6) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | absent | The allocation-free source language has no automatically growing owned heap vector; caller buffer management is separate. | [S3](../profiles/wuffs.md#source-s3), [S6](../profiles/wuffs.md#source-s6) |
 | [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | language | Arrays and slices expose caller-owned storage; slices cannot be retained arbitrarily across calls. | [S2](../profiles/wuffs.md#source-s2), [S6](../profiles/wuffs.md#source-s6) |
-| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | language | Tables are the two-dimensional analog of slices: pointer, width, height and stride, with sub-tables that may alias. Higher ranks are not described. | [D4](#source-d4) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -80,7 +80,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | tooling | Compiler facts justify accesses and reject unsupported proofs; this is not independent verification of every compiler rule. | [S5](../profiles/wuffs.md#source-s5) |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | language | Correction 2026-10-12 (was tooling): bounds checking is a language rule enforced by the compiler. An index expression is invalid unless a compile-time proof shows it in bounds, and the README says such checks are done at compile time, not run time. There is no unchecked alternative in Wuffs source; compiler bugs and host C misuse remain outside the guarantee. | [D1](#source-d1), [S1](../profiles/wuffs.md#source-s1), [S5](../profiles/wuffs.md#source-s5) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -145,10 +145,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | absent | Hermetic Wuffs code cannot invoke user-supplied callbacks, so APIs cannot consume caller callables; generated interface vtables are a separate closed mechanism (F13). | [S3](../profiles/wuffs.md#source-s3), [S10](../profiles/wuffs.md#source-s10) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | partial | A coroutine (?) method's state is kept in its receiver; on suspension the host calls the same method again to resume. Coroutines can call coroutines but not recursively, and no first-class continuation value exists. | [S4](../profiles/wuffs.md#source-s4) |
 
 ## F08
 
@@ -345,13 +345,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | partial | Methods return a status whose first byte selects note (@), suspension ($) or error (#); ok is the only success value. Results flow through receiver state and caller buffers; the status is not a typed generic Result payload. | [D3](#source-d3) |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | absent | The hermeticity note lists no panicking or throwing exceptions (including for out-of-memory) among Wuffs' restrictions; failures are returned statuses. | [S3](../profiles/wuffs.md#source-s3) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | partial | When a called coroutine suspends, the caller also suspends by default unless the status is captured with =?. The inspected note does not describe error-status forwarding separately, so typed failure propagation is not fully established. | [S4](../profiles/wuffs.md#source-s4) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | Wuffs code cannot panic; failure is a status. Errors are permanent for that receiver (later calls return '#disabled by previous error'), suspensions are retryable and notes report non-typical success. Aborting the process is a host decision. | [S3](../profiles/wuffs.md#source-s3), [D3](#source-d3) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | absent | Statuses carry no payload: just a message string, which does not contain additional context such as a source filename. No cause chain is attached. | [D3](#source-d3) |
 
 ## F24
 
@@ -359,13 +359,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | language | Loop facts/invariants establish bounds and other safety facts; exact invalidation rules retain documented TODOs. | [S5](../profiles/wuffs.md#source-s5) |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | language | Signatures carry a three-way effect: pure, ! impure or ? coroutine (may suspend). Call sites repeat the mark and only the outermost call in an expression may carry one. This constrains mutation and suspension, not I/O, which hermeticity already excludes. | [D2](#source-d2) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | Hermetic restrictions alone do not establish a capability-authority or general checked-purity contract; effect annotations need separate qualification. | [S3](../profiles/wuffs.md#source-s3) |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | Hermetic restrictions alone do not establish a capability-authority or general checked-purity contract; effect annotations need separate qualification. | [S3](../profiles/wuffs.md#source-s3) |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | language | Functions are pure unless marked ! (impure) or ? (coroutine) at both definition and call site; pure methods cannot change observable state such as this fields, and sub-expressions must be pure. No unsafe escape exists in Wuffs source (hermeticity); hand-written host C and helpers are outside the rule. | [D2](#source-d2), [S3](../profiles/wuffs.md#source-s3) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | partial | assert statements fail to compile unless the compiler can prove them, and they have no run-time effect; via axioms are assumed, not proved, by the toolchain. Proved properties are the compiler's arithmetic/bounds facts, not general functional specifications, and the README acknowledges compiler bugs. | [D5](#source-d5), [S5](../profiles/wuffs.md#source-s5), [S1](../profiles/wuffs.md#source-s1) |
 
 ## F25
 
@@ -542,3 +542,43 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[Bounds checking note](https://raw.githubusercontent.com/google/wuffs/main/doc/note/bounds-checking.md)
+
+Inspected: Index expressions are invalid unless there is a compile-time proof that the index is in bounds; no runtime fallback described.
+
+Limits: Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation.
+
+## Source D2
+
+[Effects note](https://raw.githubusercontent.com/google/wuffs/main/doc/note/effects.md)
+
+Inspected: Pure (unmarked), impure (!) and coroutine (?) functions; marks at definitions and call sites; sub-expressions must be pure; only the outermost call may carry a mark; pure methods cannot assign this fields.
+
+Limits: Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation. The note states the rules but not the checker's implementation.
+
+## Source D3
+
+[Statuses note](https://raw.githubusercontent.com/google/wuffs/main/doc/note/statuses.md)
+
+Inspected: ok, notes (@), suspensions ($) and errors (#) by first byte; errors permanent for the receiver ('#disabled by previous error'); suspensions retryable; statuses carry no payload or source context.
+
+Limits: Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation.
+
+## Source D4
+
+[Slices, arrays and tables note](https://raw.githubusercontent.com/google/wuffs/main/doc/note/slices-arrays-and-tables.md)
+
+Inspected: Arrays (length in type, copy on assignment), slices (pointer+length, s[i .. j] subslicing without copying), tables (pointer/width/height/stride 2-D views, aliasing sub-tables), bounds-checked element and sub-slice access.
+
+Limits: Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation.
+
+## Source D5
+
+[Assertions note](https://raw.githubusercontent.com/google/wuffs/main/doc/note/assertions.md)
+
+Inspected: assert introduces compile-time facts, fails to compile unless proven, has no run-time effect; via invokes named axioms that the toolchain assumes rather than proves; asserted expressions must be pure.
+
+Limits: Rolling main-branch note read 2026-10-12; not a pinned compiler revision or formal specification; no compilation.

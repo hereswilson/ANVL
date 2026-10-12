@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/forth.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Online Forth standard core/optional word sets; rolling Gforth implementation manual. Vendor extensions not treated as portable core.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Forth 2012 standard as published on forth-standard.org (the official Forth 2012 / Forth200x committee site); later Forth200x drafts (e.g. forth19-1) are not a newer published standard. Gforth: latest numbered release 0.7.3 per gforth.org, online manual labelled 0.7.9_20180815; vendor extensions not treated as portable core. 2026-10-12 check: standard/implementation versions pinned; no record cell changed; no execution.
 
 [Source record](../records/forth.json)
 
@@ -214,3 +214,19 @@ Limits: Shared messages contain addresses; atomics marked experimental.
 Inspected: Dictionary stack allocation, manual heap and optional GC mention.
 
 Limits: GC availability only; collector behavior not investigated.
+
+## Source S17
+
+[Forth standard home page](https://forth-standard.org/)
+
+Inspected: Describes itself as the official website of the Forth 2012 Standard and the Forth200x committee; links forth-2012.pdf.
+
+Limits: Status/landing page; no newer published standard is announced there.
+
+## Source S18
+
+[Gforth home page and manual front page](https://gforth.org/)
+
+Inspected: Lists 0.7.3 as the latest release; the online manual (gforth.org/manual/) states it documents version 0.7.9_20180815.
+
+Limits: Release labels only; the snapshot date and current development state were not otherwise verified.

@@ -1,8 +1,8 @@
 {
   "id": "csharp",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling C# specification with .NET 10 LinkedList API; Native AOT restrictions are deployment-specific.",
-  "coverage_note": "Explicit semantic/library details; no assertion of all .NET packages or all compiler-version compatibility. Inspector runtime was not installed or executed.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling C# specification with .NET 10 LinkedList API; Native AOT restrictions are deployment-specific. 2026-10-12 check: C# 14/.NET 10 is the released baseline; C# 15 preview (.NET 11 preview SDK) features inspected as D298-D299 and recorded as preview notes only.",
+  "coverage_note": "Explicit semantic/library details; no assertion of all .NET packages or all compiler-version compatibility. Inspector runtime was not installed or executed. 2026-10-12 check: rechecked all 81 priority-family claims, every absent claim and version statements against the C# 14 and C# 15 (preview) feature pages; no support value changed; added preview-status notes to F03.variants, F03.exhaustiveness, F16.union_types, F02.labeled_exit and F11.extension_methods (D298-D299). Remaining priority unknowns (F04.intrusive_list, F07.once_callable, F07.continuations, F24.information_flow) left without a qualifying source. No execution.",
   "sources": [
     {
       "id": "D4",
@@ -2082,6 +2082,20 @@
       "url": "https://github.com/microsoft/prose/tree/main/misc/SWE-Sharp-Bench",
       "inspected": "Dated model-agent correctness leaderboard, run-log/trajectory layout and metadata requirements.",
       "limits": "Inspected README, not every per-run trajectory; measured aggregate task cost not established."
+    },
+    {
+      "id": "D298",
+      "title": "What is new in C# 14",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14",
+      "inspected": "C# 14 on .NET 10: extension blocks, field keyword, null-conditional assignment, implicit span conversions, partial constructors/events, user compound assignment, lambda parameter modifiers, nameof unbound generics.",
+      "limits": "Feature summary page; detailed rules are in feature specifications."
+    },
+    {
+      "id": "D299",
+      "title": "What is new in C# 15 (preview)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15",
+      "inspected": "Updated 2026-09-14: union types with implicit case conversions and exhaustive switch checking (UnionAttribute/IUnion from .NET 11 Preview 5; some specification features not yet implemented), closed modifier restricting derivation to the declaring assembly for exhaustiveness, collection-expression with(...) arguments, extension indexers, labeled break/continue, memory-safety changes.",
+      "limits": "Preview language version; not released support on 2026-10-12."
     }
   ],
   "claims": [
@@ -3432,10 +3446,11 @@
         "F02.labeled_exit"
       ],
       "support": "constructible",
-      "note": "The official goto example exits nested loops to a label after them. C# has no labeled break/continue; a label on the loop itself restarts that statement rather than naming an exit.",
+      "note": "The official goto example exits nested loops to a label after them. C# has no labeled break/continue; a label on the loop itself restarts that statement rather than naming an exit. 2026-10-12: the C# 15 preview adds labeled break/continue on loops and switch; released C# 14 still lacks them.",
       "sources": [
         "D14",
-        "S2"
+        "S2",
+        "D299"
       ]
     },
     {
@@ -3619,9 +3634,10 @@
         "F16.union_types"
       ],
       "support": "third_party",
-      "note": "OneOf<T0,...,Tn> supplies alternatives without a new application tag declaration; Match requires handlers for every alternative. It is a selected library representation, not built-in union syntax.",
+      "note": "OneOf<T0,...,Tn> supplies alternatives without a new application tag declaration; Match requires handlers for every alternative. It is a selected library representation, not built-in union syntax. 2026-10-12: C# 15 preview union types are a prospective built-in alternative; not released.",
       "sources": [
-        "D116"
+        "D116",
+        "D299"
       ]
     },
     {
@@ -3898,11 +3914,12 @@
         "F03.variants"
       ],
       "support": "partial",
-      "note": "Derived record classes can carry different typed payloads and be discriminated by type/property patterns. This is a class-hierarchy encoding, not a closed sum declaration whose complete alternatives C# automatically knows.",
+      "note": "Derived record classes can carry different typed payloads and be discriminated by type/property patterns. This is a class-hierarchy encoding, not a closed sum declaration whose complete alternatives C# automatically knows. 2026-10-12: the C# 15 preview adds union types (public union Pet(Cat, Dog, Bird)) and closed class hierarchies; both require the .NET 11 preview SDK and are not credited as released support.",
       "sources": [
         "D15",
         "D17",
-        "D18"
+        "D18",
+        "D299"
       ]
     },
     {
@@ -3942,9 +3959,10 @@
         "F03.exhaustiveness"
       ],
       "support": "partial",
-      "note": "The compiler warns for most nonexhaustive switch expressions; unmatched values throw SwitchExpressionException on modern .NET. List patterns do not receive all-missing-input warnings, and open class hierarchies are not a closed sum proof.",
+      "note": "The compiler warns for most nonexhaustive switch expressions; unmatched values throw SwitchExpressionException on modern .NET. List patterns do not receive all-missing-input warnings, and open class hierarchies are not a closed sum proof. 2026-10-12: in the C# 15 preview, switch expressions over union types are checked exhaustive across case types and closed hierarchies extend exhaustiveness checking; preview only.",
       "sources": [
-        "D18"
+        "D18",
+        "D299"
       ]
     },
     {
@@ -5004,10 +5022,12 @@
         "F11.extension_methods"
       ],
       "support": "language",
-      "note": "Extension methods are external static declarations used with receiver syntax; applicable real members take priority and extension selection is compile-time. C#14 extension blocks also provide extension properties/static members; this does not add virtual overrides or private access.",
+      "note": "Extension methods are external static declarations used with receiver syntax; applicable real members take priority and extension selection is compile-time. C#14 extension blocks also provide extension properties/static members; this does not add virtual overrides or private access. 2026-10-12: C# 14 extension blocks confirmed on .NET 10; the C# 15 preview adds extension indexers.",
       "sources": [
         "D99",
-        "D7"
+        "D7",
+        "D298",
+        "D299"
       ]
     },
     {

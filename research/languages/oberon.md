@@ -64,3 +64,13 @@ compiler/target, valid/invalid clients and numeric budgets before measurement.
 New typing, module-initialization or low-level access semantics require approval.
 No Oberon execution or new ANVL module qualification; the current-service replay
 only checks existing change-authority controls. C1 is scoped; batch depth remains open.
+
+## 2026-10-12 check
+
+No corrections. The [report](https://people.inf.ethz.ch/wirth/Oberon/Oberon07.Report.pdf)
+still reads revision 1.10.2013 / 3.5.2016. Re-read today: type extension, type
+tests/guards and type CASE (the case variable takes the label type in each
+arm), procedure types limited to non-local procedures, results that cannot be
+records or arrays, ASSERT, and NEW yielding NIL on failure. The report has no
+enumeration, tuple, generic, exception or effect declarations; it does not say
+what an unmatched CASE or an out-of-range index does, so those stay unknown.

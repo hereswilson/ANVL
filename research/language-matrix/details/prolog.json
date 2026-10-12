@@ -1,10 +1,16 @@
 {
   "id": "prolog",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "SWI-Prolog 10.1.16 rolling manual; optional XPCE objects are not ISO Prolog core.",
-  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "SWI-Prolog rolling manual (10.1.16 at the 2026-10-03 review; not re-read 2026-10-12) plus master library sources (VERSION 10.1.18) read 2026-10-12; optional XPCE objects are not ISO Prolog core; ISO/IEC 13211-1:1995 (confirmed 2024) is the separate standard.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: www.swi-prolog.org pages required an unanswered permission prompt, so the 15 existing claims citing them were not re-read and were left unchanged; corrected 0; filled 7 priority-family questions from SWI library sources D5-D8 (SWI-specific, not ISO); recorded ISO/IEC 13211-1 status (D9); no execution.",
   "sources": [
-    {"id":"D3","title":"SWI-Prolog between/3","url":"https://www.swi-prolog.org/pldoc/man?predicate=between/3","inspected":"Built-in inclusive integer range enumeration and optional infinite upper bound.","limits":"Reference specification only; community extension code is not treated as built-in support."},
+    {
+      "id": "D3",
+      "title": "SWI-Prolog between/3",
+      "url": "https://www.swi-prolog.org/pldoc/man?predicate=between/3",
+      "inspected": "Built-in inclusive integer range enumeration and optional infinite upper bound.",
+      "limits": "Reference specification only; community extension code is not treated as built-in support."
+    },
     {
       "id": "D1",
       "title": "SWI control predicates",
@@ -18,10 +24,61 @@
       "url": "https://www.swi-prolog.org/pldoc/man?section=lists",
       "inspected": "List traversal, proper/partial lists and predicate-specific mode/termination requirements.",
       "limits": "Selected documentary contract only; no implementation execution or security/performance qualification."
+    },
+    {
+      "id": "D4",
+      "title": "SWI-Prolog swipl-devel VERSION file",
+      "url": "https://github.com/SWI-Prolog/swipl-devel/blob/master/VERSION",
+      "inspected": "Master branch version string 10.1.18 (development series).",
+      "limits": "Read 2026-10-12; a repository version string is not a stable-release statement or the served manual's version."
+    },
+    {
+      "id": "D5",
+      "title": "SWI-Prolog library(lists) source",
+      "url": "https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/lists.pl",
+      "inspected": "list_to_set/2 (left-most copy kept, == equality), max_member/2, nth0/3, last/2 and the portability note.",
+      "limits": "SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution."
+    },
+    {
+      "id": "D6",
+      "title": "SWI-Prolog library(sort) source",
+      "url": "https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/sort.pl",
+      "inspected": "predsort/3 comparison contract and locale_sort/2.",
+      "limits": "SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution."
+    },
+    {
+      "id": "D7",
+      "title": "SWI-Prolog library(apply) source",
+      "url": "https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/apply.pl",
+      "inspected": "Meta-predicates maplist, foldl, include/exclude, partition/4-5; partial application in Goal arguments.",
+      "limits": "SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution."
+    },
+    {
+      "id": "D8",
+      "title": "SWI-Prolog library(yall) source",
+      "url": "https://raw.githubusercontent.com/SWI-Prolog/swipl-devel/master/library/yall.pl",
+      "inspected": "Logtalk-style lambdas {Free}/[Params]>>Goal, explicit sharing, copy at call time, optional goal-expansion compilation.",
+      "limits": "SWI-Prolog master library source (PlDoc comments) read 2026-10-12 because www.swi-prolog.org required an unanswered permission prompt; SWI-specific library, not ISO Prolog; no execution."
+    },
+    {
+      "id": "D9",
+      "title": "ISO/IEC 13211-1:1995 catalogue page",
+      "url": "https://www.iso.org/standard/21413.html",
+      "inspected": "Prolog Part 1: General core; edition 1 (1995), confirmed 2024; corrigenda Cor 1:2007, Cor 2:2012, Cor 3:2017.",
+      "limits": "Catalogue metadata only, read 2026-10-12; the standard text itself was not read."
     }
   ],
   "claims": [
-    {"ids":["F02.for_counted"],"support":"partial","note":"between/3 enumerates inclusive integer bounds through backtracking, not a FOR statement; an infinite upper bound deliberately makes enumeration unbounded.","sources":["D3"]},
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "partial",
+      "note": "between/3 enumerates inclusive integer bounds through backtracking, not a FOR statement; an infinite upper bound deliberately makes enumeration unbounded.",
+      "sources": [
+        "D3"
+      ]
+    },
     {
       "ids": [
         "F01.mutable_binding"
@@ -377,6 +434,76 @@
       "sources": [
         "S2",
         "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "partial",
+      "note": "Callable terms (atoms or compounds naming a predicate) are ordinary data passed to meta-predicates and called with extra arguments appended; they are goals, not function values with their own type.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "standard_library",
+      "note": "library(apply): \"All predicates support partial application in the Goal argument\"; a goal such as plus(1) receives the remaining arguments at call time (call(G, X1, ...)).",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "standard_library",
+      "note": "SWI library(yall) (Logtalk syntax, not ISO) provides {Free}/[Params]>>Goal lambdas; loaded code may be goal-expanded into auxiliary predicates, otherwise the lambda is copied at each call.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "partial",
+      "note": "A yall lambda shares only the variables declared in {Free} (or bound via Free/Lambda) with its context; other variables are renamed by copying at call time, so capture is explicit rather than automatic.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "list_to_set/2 keeps the left-most copy of duplicates, comparing with ==/2 (before 6.3.11 it used =/2 with N**2 cost). SWI library, not ISO.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "predsort/3 sorts \"similar to sort/2\" using Compare(-Delta, +E1, +E2), which must unify Delta with <, > or =; using compare/3 reproduces sort/2. The documentation does not state how = results are treated.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "library(apply) partition/4 splits a list by a predicate into included and excluded lists, and partition/5 splits three ways; results are new lists.",
+      "sources": [
+        "D7"
       ]
     }
   ]

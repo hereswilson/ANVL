@@ -54,3 +54,15 @@ No current Pharo VM, state-migration, image-security or deployment benchmark.
 The initialization example is documented contrary evidence, not an allegation
 that all live systems fail. ANVL service replay below is in-memory source-tooling
 evidence, not a Pharo image or native hot-reload test.
+
+## 2026-10-12 check
+
+- Release context: Pharo 13 was released on 2025-05-21 (13.1 on 2025-06-26); Pharo
+  14 had a delay notice on 2026-06-29 and is not yet released
+  ([Pharo news](https://pharo.org/news)). The Pharo 9 book sections cited above
+  predate both releases; their mechanisms are not re-qualified for Pharo 13/14.
+- Matrix correction: `F23.conditions_restarts` is now `partial` rather than
+  `language`. Deep into Pharo's handler actions (return:, retry, resume: for
+  resumable exceptions, pass, outer, resignalAs:) are fixed protocol choices; the
+  signaling site does not publish named recovery choices as Common Lisp restarts do.
+- No corrections to the prose above.

@@ -1,8 +1,8 @@
 {
   "id": "mojo",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Current Mojo 1.1.0 manual/std pages; older let/fn-era assumptions are not imported.",
-  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Current Mojo 1.1.0 manual/std pages (1.1.0 released 2026-09-17, confirmed current stable 2026-10-12; compiler open source since 2026-08-18); older let/fn-era assumptions are not imported.",
+  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked F03.pattern_matching (absent, explicit manual statement) and the F19 conventions group against 1.1.0 pages (no corrections; history added from v24.6 notes); filled 6 priority-family questions (F07.function_values partial; F07.lambdas, F07.lexical_capture, F07.mutable_capture, F07.higher_order, F23.checked_exceptions language) and recorded F07.escaping_closure as an investigated unknown, from record S9/S13/S14/S15/S17. The errors, traits, structs, generics and collections pages could not be re-read today (fetch rate limits), so F04/F12/F15/F23 claims citing D1-D4/S5/S10 were not re-verified. No execution.",
   "sources": [
     {
       "id": "D1",
@@ -125,9 +125,10 @@
         "F03.pattern_matching"
       ],
       "support": "absent",
-      "note": "Current control-flow manual explicitly lacks match/switch.",
+      "note": "Current control-flow manual explicitly lacks match/switch. 2026-10-12 recheck: the 1.1.0 control-flow page still says Mojo has no equivalent of a Python match or C switch statement.",
       "sources": [
-        "D6"
+        "D6",
+        "S15"
       ]
     },
     {
@@ -251,10 +252,11 @@
         "F19.inout"
       ],
       "support": "language",
-      "note": "Read/mutate/transfer conventions and origins constrain access and ownership transfer.",
+      "note": "Read/mutate/transfer conventions and origins constrain access and ownership transfer. 2026-10-12 recheck (1.1.0): default immutable reference, mut, var (ownership; transfer with ^), ref (parametric mutability), out and deinit conventions; argument exclusivity rejects a mut reference coexisting with another reference, except for trivial register-passable types. v24.6 renamed borrowed/inout to read/mut and Lifetime to Origin.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S17"
       ]
     },
     {
@@ -330,6 +332,81 @@
       "sources": [
         "S6"
       ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "partial",
+      "sources": [
+        "S13",
+        "S14"
+      ],
+      "note": "Named functions, thin lambdas and closures can be passed as runtime arguments (greet_all(names, greeter)). A closure can be assigned to a new variable or passed by value only when built with {var^} over Copyable captures; returning or storing closures in data structures is not described in the inspected pages."
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "sources": [
+        "S14",
+        "S13"
+      ],
+      "note": "lambda (x: Int) -> Int: x + 1 defines an anonymous single-expression function; nested def declarations with capture lists define named closures. A thin lambda carries no state; a lambda that captures is a closure."
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "sources": [
+        "S13"
+      ],
+      "note": "Captures are explicit in a capture list: imm (immutable reference, default for a bare name), mut (mutable reference), var (copy at definition), var name^ (move, consuming the outer binding) and ref (shares the captured name's origin and mutability). An empty list forbids referring to outer values; imm captures observe later changes to the original."
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "sources": [
+        "S13",
+        "S14"
+      ],
+      "note": "A mut capture is a mutable reference, so calls such as accumulate(10) update the outer variable directly; var captures instead mutate the closure's own copy. Exclusivity of a live mut capture against other accesses is not stated on these pages, so no synchronization or alias guarantee is claimed."
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "sources": [
+        "S13",
+        "S14"
+      ],
+      "note": "A function can take a callable through a statically typed parameter bound such as def greet_all[G: def(String) -> None](names: List[String], greet: G). Runtime arguments accept thin lambdas and closures; closures cannot be used where a compile-time function-pointer parameter is required."
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "unknown",
+      "sources": [
+        "S13",
+        "S14"
+      ],
+      "note": "Investigated 2026-10-12: the closures and lambda pages define capture conventions and {var^} copyability but do not state whether a closure with reference captures can outlive its defining scope, or how a returned closure retains its environment. Leave unqualified until an origin-based escape rule is documented."
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "language",
+      "sources": [
+        "S9"
+      ],
+      "note": "Functions are non-raising by default; raises marks a function that can fail, and a non-raising function calling a raising function must handle the possible errors. Typed errors let the declaration name the custom error type the function can raise. This checks whether and what a function may raise, not aborts or foreign failures."
     }
   ]
 }

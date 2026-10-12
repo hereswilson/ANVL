@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/ocaml.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: OCaml 5.4 manual; selected broad language and runtime chapters, not all packages.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: OCaml 5.4 manual; selected broad language and runtime chapters, not all packages. 2026-10-12 check: current release is OCaml 5.5.1 (2026-09-05); 5.5 adds module-dependent functions (F12 note updated); effects remain untyped with deep-handler syntax since 5.3; other cells unchanged; no execution.
 
 [Source record](../records/ocaml.json)
 
@@ -63,7 +63,7 @@ Exact-version primary source recovered the C-interface timeout and closed the ea
 | [F09](../features/f09.md) | partial | Labeled and optional defaults; call evaluation order is unspecified. | [S1](#source-s1) |
 | [F10](../features/f10.md) | language | Private module representations and object construction. | [S2](#source-s2), [S3](#source-s3) |
 | [F11](../features/f11.md) | partial | Methods and fields; arbitrary extension-resolution policy not established. | [S3](#source-s3) |
-| [F12](../features/f12.md) | partial | Signatures/functors and object constraints; not identical to coherent typeclasses. | [S2](#source-s2), [S3](#source-s3) |
+| [F12](../features/f12.md) | partial | Signatures/functors and object constraints; OCaml 5.5 module-dependent functions (modular explicits) pass modules explicitly. No implicit typeclass-style resolution, so not identical to coherent typeclasses. | [S2](#source-s2), [S3](#source-s3), [S17](#source-s17) |
 | [F13](../features/f13.md) | partial | Object dispatch and first-class modules; plugin loading not reviewed. | [S1](#source-s1), [S3](#source-s3) |
 | [F14](../features/f14.md) | language | Inheritance and explicit overrides with self-type limits. | [S3](#source-s3) |
 | [F15](../features/f15.md) | partial | Polymorphic functions and module functors; optimization/specialization costs unmeasured. | [S1](#source-s1), [S2](#source-s2) |
@@ -79,7 +79,7 @@ Exact-version primary source recovered the C-interface timeout and closed the ea
 | [F25](../features/f25.md) | partial | Domains and handler scheduler examples; full structured cancellation libraries unreviewed. | [S4](#source-s4), [S5](#source-s5) |
 | [F26](../features/f26.md) | partial | Atomic references and synchronization rules; actor/library coverage unreviewed. | [S4](#source-s4) |
 | [F27](../features/f27.md) | unknown | No sufficient fresh evidence for the complete distributed recovery family in the inspected scope. | unverified |
-| [F28](../features/f28.md) | tooling | Attributes and extension points feed PPX rewriters, including show derivation; tool-generated code is not automatically semantically verified. | [S1](#source-s1), [S9](#source-s9) |
+| [F28](../features/f28.md) | tooling | Attributes and extension points feed PPX rewriters, including show derivation; derivers such as ppx_deriving are a separate third-party opam package, and tool-generated code is not automatically semantically verified. | [S1](#source-s1), [S9](#source-s9), [S18](#source-s18) |
 | [F29](../features/f29.md) | partial | GADT witnesses encode typed runtime inspection; Obj exposes unsafe casts/representation mutation and extension metadata, not universal safe reflection. | [S14](#source-s14), [S16](#source-s16) |
 | [F30](../features/f30.md) | partial | Unix file/process/socket/time interfaces and standard I/O; platform support varies, database/cryptographic ecosystem not inventoried. | [S12](#source-s12), [S15](#source-s15) |
 | [F31](../features/f31.md) | tooling | opam version constraints, switches, repositories and source pins; Dune coordinates workspace builds. A floating source pin is not immutable reproducibility. | [S7](#source-s7), [S8](#source-s8) |
@@ -214,3 +214,19 @@ Limits: Primary documentary inspection; no OCaml, opam, Dune or foreign-code exe
 Inspected: Unsafe representation casts, block/tag/field operations, immutable-block mutation warning, extension-constructor metadata and ephemeron interfaces.
 
 Limits: Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source.
+
+## Source S17
+
+[OCaml 5.5.0 release changelog](https://ocaml.org/changelog/2026-06-19-ocaml-550)
+
+Inspected: Module-dependent functions (modular explicits) with explicitly passed, statically known modules; polymorphic function parameters; selected standard-library additions.
+
+Limits: Release summary fetched 2026-10-12; not the full Changes file; no compiler execution.
+
+## Source S18
+
+[ppx_deriving package page](https://ocaml.org/p/ppx_deriving/latest)
+
+Inspected: Separate opam package for type-driven code generation (show, eq, ord, enum, iter, map, fold, make plugins).
+
+Limits: Third-party package description fetched 2026-10-12; no execution.

@@ -1,8 +1,8 @@
 {
   "id": "c",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "F01-F04 reviewed against C23 working draft N3096 (2023-04-01), not final ISO/IEC 9899:2024. External mechanisms: GCC 15.2, rolling GLib views 2.89.x/2.90.0, GNU libc manual and Linux kernel documentation, each separately scoped; no installed-version qualification. Other families retain their earlier C11/C23 scope.",
-  "coverage_note": "Checkpoint 005 reviewed all 28 F01/F02 questions; checkpoint 006 freshly reviews all 40 F03/F04 questions, including inherited cells, with explicit partial and investigated-unknown limits. Other families are unchanged. Documentary evidence is neither new execution nor ANVL adoption; author proposal awaits independent review.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "F01-F04 reviewed against C23 working draft N3096 (2023-04-01), not final ISO/IEC 9899:2024. External mechanisms: GCC 15.2, rolling GLib views 2.89.x/2.90.0, GNU libc manual and Linux kernel documentation, each separately scoped; no installed-version qualification. Other families retain their earlier C11/C23 scope. 2026-10-12 check: C2y working-draft additions (named loops, case ranges, if declarations, _Countof) and the defer TS project are noted in the affected claims from WG14 editor's reports and the ISO project page; support levels remain C23-scoped.",
+  "coverage_note": "Checkpoint 005 reviewed all 28 F01/F02 questions; checkpoint 006 freshly reviews all 40 F03/F04 questions, including inherited cells, with explicit partial and investigated-unknown limits. Other families are unchanged. Documentary evidence is neither new execution nor ANVL adoption; author proposal awaits independent review. 2026-10-12 check: reviewed all 81 F03/F04/F07/F12/F15/F23/F24 claims and the absent claims elsewhere for version sensitivity; no support level changed (C23 scope holds); added C2y/TS status to 4 notes (F02.labeled_exit, F04.fixed_array, F03.or_patterns, F20.defer) from S8-S11. Provider pages (GLib, CBMC, libhandler, etc.) were not re-fetched; the 11 investigated priority unknowns stay open; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -2137,10 +2137,11 @@
         "F02.labeled_exit"
       ],
       "support": "constructible",
-      "note": "Use goto finished from an inner loop and place finished: ; immediately after the outer loop. The inspected ES.76 nested-for example is valid in the C99-and-later common subset and N3096 6.8.6.1 establishes the transfer. This is a manually placed exit label, not break with a loop-name operand; it remains within one function.",
+      "note": "Use goto finished from an inner loop and place finished: ; immediately after the outer loop. The inspected ES.76 nested-for example is valid in the C99-and-later common subset and N3096 6.8.6.1 establishes the transfer. This is a manually placed exit label, not break with a loop-name operand; it remains within one function. Not in C23: the C2y working draft N3435 integrated N3355 Named/Labeled Loops (a follow-up on label placement was pending), so a future C may supply named break/continue.",
       "sources": [
         "S6",
-        "D6"
+        "D6",
+        "S8"
       ]
     },
     {
@@ -2310,9 +2311,10 @@
         "F03.or_patterns"
       ],
       "support": "absent",
-      "note": "Within portable C23, the complete selection grammar in N3096 6.8.4 provides if and integer switch labels, not binding-pattern arms or an or-pattern compatibility rule. Multiple case labels can share a body but introduce no alternative payload bindings. This is a core-language boundary, not an ecosystem-wide impossibility claim.",
+      "note": "Within portable C23, the complete selection grammar in N3096 6.8.4 provides if and integer switch labels, not binding-pattern arms or an or-pattern compatibility rule. Multiple case labels can share a body but introduce no alternative payload bindings. This is a core-language boundary, not an ecosystem-wide impossibility claim. The C2y draft's case ranges (N3370) widen label lists but still bind nothing.",
       "sources": [
-        "S6"
+        "S6",
+        "S8"
       ]
     },
     {
@@ -2330,9 +2332,11 @@
         "F04.fixed_array"
       ],
       "support": "language",
-      "note": "N3096 6.7.6.2 fixes an array object's extent for its lifetime; a constant bound contributes to its type and a variable bound is evaluated under the VLA rules. Indexing starts at zero. An array does not grow by assignment; allocation duration and optional automatic-VLA support remain separate.",
+      "note": "N3096 6.7.6.2 fixes an array object's extent for its lifetime; a constant bound contributes to its type and a variable bound is evaluated under the VLA rules. Indexing starts at zero. An array does not grow by assignment; allocation duration and optional automatic-VLA support remain separate. C2y working draft N3550 adds the _Countof operator and <stdcountof.h> (N3469, renaming N3369 _Lengthof) for an array's element count; not C23.",
       "sources": [
-        "S6"
+        "S6",
+        "S8",
+        "S9"
       ]
     },
     {
@@ -4549,9 +4553,13 @@
         "F20.defer"
       ],
       "support": "tooling",
-      "note": "GCC 15.2 cleanup attaches a function to an automatic local and invokes registered cleanups in reverse declaration order on scope exit. It is a compiler extension, not a C23 defer statement; exception unwinding needs -fexceptions.",
+      "note": "GCC 15.2 cleanup attaches a function to an automatic local and invokes registered cleanups in reverse declaration order on scope exit. It is a compiler extension, not a C23 defer statement; exception unwinding needs -fexceptions. A standard defer is only a draft Technical Specification: ISO/IEC AWI TS 25755 ('Defer, a mechanism for general purpose, lexical scope-based undo') was registered 2025-06-25 at stage 20.00. It is not in C23, and the inspected C2y editor's reports (N3436, N3551, N3686) integrate no defer paper.",
       "sources": [
-        "D107"
+        "D107",
+        "S11",
+        "S8",
+        "S9",
+        "S10"
       ]
     },
     {

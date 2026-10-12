@@ -1,8 +1,8 @@
 {
   "id": "elixir",
   "name": "Elixir",
-  "version_scope": "Elixir/Mix docs displayed 1.20.4; OTP is a separately pinned runtime. Typespecs and emerging gradual set-theoretic checking must not be conflated.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Elixir/Mix docs displayed 1.20.4 (released 2026-08-28; v1.20.0 on 2026-06-03 made every program gradually type checked by inference, with user signatures still future); OTP is a separately pinned runtime. Typespecs and set-theoretic checking must not be conflated. 2026-10-12 check: versions confirmed, F16/F17 notes updated for the v1.20 stage, no support changes.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -108,6 +108,20 @@
       "url": "https://elixir.hexdocs.pm/processes.html",
       "inspected": "Spawn, nonblocking send, selective receive/timeouts and explicit failure links; illustrative scale claims not independently measured.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S16",
+      "title": "Elixir v1.20 changelog",
+      "url": "https://github.com/elixir-lang/elixir/blob/v1.20/CHANGELOG.md",
+      "inspected": "v1.20.0 (2026-06-03) to v1.20.4 (2026-08-28) headings and 1.20.0 type-system enhancements.",
+      "limits": "Changelog text; no compiler execution in this pass."
+    },
+    {
+      "id": "S17",
+      "title": "Elixir v1.20.0 release announcement",
+      "url": "https://elixir-lang.org/blog/2026/06/03/elixir-v1-20-0-released/",
+      "inspected": "Gradual type checking of every program by inference; roadmap to typed structs and signatures.",
+      "limits": "Release announcement; performance claims not measured."
     }
   ],
   "features": {
@@ -228,9 +242,10 @@
     },
     "F16": {
       "support": "partial",
-      "note": "Set-theoretic unions/intersections refine clauses; dynamic ranges can permit calls that work for only a subset, and inference is best-effort.",
+      "note": "Since v1.20 every program is gradually type checked by inference: set-theoretic unions/intersections refine clauses and dynamic() ranges permit calls valid for only a subset; inference is best-effort and user-written signatures are not yet available.",
       "sources": [
-        "S3"
+        "S3",
+        "S17"
       ]
     },
     "F17": {
@@ -377,7 +392,7 @@
     "anvl_action": "B4/B8 inspect dispatch/expansion; B5/B6/B7 keep restart, resource and external-effect contracts separate; B9/B10 test release/migration closure. New set-theoretic ideas are hypotheses, not an approved ANVL type redesign.",
     "experiment": "Unrun: reordered dependency children, restart storm, lost commit acknowledgement and macro variable collision. Literal restart/resource/provider histories and independent schema fixtures must reject hidden behavior changes before repair or deployment-cost scoring.",
     "ai_native": "Hypothesis: consistent tooling and exact expanded forms reduce guessing. Test version-bound docs and dependency/authority graphs; retain human review of metaprogramming and no model-granted authority. [S5,S7,S10]",
-    "open_questions": "Exact current compiler inference limits and prior GenServer/OTP timeout disagreement need a pinned replay. Hex source/key configuration and BEAM TLS are documented; registry integrity does not prove package behavior safe."
+    "open_questions": "v1.20 infers types for all constructs, but typed structs and set-theoretic function signatures remain future milestones, so ANVL comparisons must not assume declared Elixir types. [S3,S16,S17] Exact current compiler inference limits and prior GenServer/OTP timeout disagreement need a pinned replay. Hex source/key configuration and BEAM TLS are documented; registry integrity does not prove package behavior safe."
   },
   "review_status": "documented_review",
   "executed": false

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/ruby.md) · [Detail owner](../details/ruby.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Ruby3.4 language/runtime reference; separately marked RBS4.0-targeting and master extension/default-gem documents are not asserted version-identical.
+Reviewed: 2026-10-12 UTC. Scope: Ruby 3.4 language/runtime reference plus Ruby 4.0 (current, released 2025-12-25) pattern-matching, Data, Exception, Array and NEWS pages; separately marked RBS and master extension/default-gem documents are not asserted version-identical.
 
-Fresh variable/control/Array inspection. Dynamic runtime typing is distinguished from RBS tooling, experimental Ractor restrictions from ownership, and indexable arrays from node-linked lists.
+Fresh variable/control/Array inspection. Dynamic runtime typing is distinguished from RBS tooling, experimental Ractor restrictions from ownership, and indexable arrays from node-linked lists. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0; filled 14 priority-family questions (F03 records/update/pattern matching/destructuring/guards/or/view/exhaustiveness, F04 sort/sort copy/binary search/dedup/set, F23.error_causes) from new record sources S13-S18 (Ruby 4.0 docs); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,18 +50,18 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | Data.define builds value-object classes: all members required, no writers, frozen instances, == compares class and member values, and eql?/hash follow member values. | [S16](../profiles/ruby.md#source-s16) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | case/in matches array, hash and find patterns and binds variables; expr => pattern destructures and raises on mismatch, while expr in pattern returns a boolean. | [S15](../profiles/ruby.md#source-s15) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | case/in matches array, hash and find patterns and binds variables; expr => pattern destructures and raises on mismatch, while expr in pattern returns a boolean. | [S15](../profiles/ruby.md#source-s15) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | case/in without else raises NoMatchingPatternError at run time when nothing matches; no static exhaustiveness check is described. | [S15](../profiles/ruby.md#source-s15) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | An in-branch may add an if/unless guard that uses variables bound by the pattern; the one-line => and in forms cannot take guards. | [S15](../profiles/ruby.md#source-s15) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Data#with(**kwargs) returns a copy with selected members replaced and leaves the original unchanged; unknown member keywords are errors. | [S16](../profiles/ruby.md#source-s16) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | partial | Patterns can be joined with \|, but binding variables inside such alternatives is a SyntaxError (except _-prefixed names). | [S15](../profiles/ruby.md#source-s15) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | language | Array/find patterns call deconstruct and hash patterns call deconstruct_keys, so a class controls the matched view without exposing its fields. | [S15](../profiles/ruby.md#source-s15) |
 
 ## F04
 
@@ -77,24 +77,24 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Set is a core class (no longer an autoloaded stdlib class) since Ruby 4.0; its element-equality rules were not re-read in this pass. | [S13](../profiles/ruby.md#source-s13) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | partial | Array has push/pop/shift/unshift operations, but this does not establish a linked deque representation or uniform endpoint complexity. | [D2](#source-d2) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | Ordinary out-of-range lookup can return nil; fetch and selected range APIs instead raise or accept explicit fallbacks. | [D2](#source-d2) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Array grows through insertion/fill; repeated initialization may reuse one object, while a construction block can create separate elements. | [D2](#source-d2) |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | sort returns a new array ordered by <=> or a block; sort! replaces self with the sorted elements. Stability was not established in this pass. | [S18](../profiles/ruby.md#source-s18) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | sort returns a new array ordered by <=> or a block; sort! replaces self with the sorted elements. Stability was not established in this pass. | [S18](../profiles/ruby.md#source-s18) |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | partial | bsearch/bsearch_index return the element or index found by binary search, or nil; the find-minimum/find-any modes and sortedness preconditions sit in a separate guide that could not be fetched. | [S18](../profiles/ruby.md#source-s18) |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | uniq/uniq! remove duplicates globally (not just adjacent runs), comparing elements with eql?/hash and keeping the first occurrence; a block form deduplicates by a derived key. Corrected partial → standard_library in the 2026-10-12 independent check. | [S18](../profiles/ruby.md#source-s18), [D6](#source-d6) |
 
 ## F05
 
@@ -351,7 +351,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | language | Exception#cause holds the previous $! when an exception is raised during handling, giving a causal chain. | [S17](../profiles/ruby.md#source-s17) |
 
 ## F24
 
@@ -582,3 +582,11 @@ Limits: Selected primary documentary sections; user-contributed notes excluded; 
 Inspected: Lexical local scope, block-local names, parse-time local recognition, nil and assignment expressions.
 
 Limits: Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark.
+
+## Source D6
+
+[Ruby Array#uniq (core docs)](https://rubydoc.info/stdlib/core/Array:uniq)
+
+Inspected: Array#uniq/uniq!: compares elements with eql?/hash and retains the first occurrence.
+
+Limits: Third-party rendering of the Ruby core documentation; read 2026-10-12 in an independent check. No execution.

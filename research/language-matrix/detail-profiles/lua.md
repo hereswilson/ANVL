@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/lua.md) · [Detail owner](../details/lua.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Lua 5.4 manual and 5.4.9 collector; linked-list example is explicitly historical Programming in Lua first edition.
+Reviewed: 2026-10-12 UTC. Scope: Lua 5.4 manual and 5.4.9 collector for existing claims; Lua 5.5.1 is current (5.5 released 2025-12-22); new 2026-10-12 claims cite the 5.5 manual. Linked-list example is historical Programming in Lua first edition.
 
-Selected manual sections and a concrete linked-list construction were inspected. Lua tables, LuaRocks tooling and native embedding are separate facilities; no LuaJIT or arbitrary typed-collection parity is inferred.
+Selected manual sections and a concrete linked-list construction were inspected. Lua tables, LuaRocks tooling and native embedding are separate facilities; no LuaJIT or arbitrary typed-collection parity is inferred. 2026-10-12 check: Lua 5.5 is now current, so 5.4-sourced claims stay 5.4-scoped; rechecked bindings, const/close, integer wraparound, closure and error claims against the 5.5 manual (consistent; 5.5 adds global declarations and read-only for-loop variables); answered 15 more priority-family questions from D2-D4; table.sort and the library chapter were not readable (truncated fetch, rate-limited source page); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -144,11 +144,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Lexical closures share captured mutable upvalues. | [S1](../profiles/lua.md#source-s1) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Lexical closures share captured mutable upvalues. | [S1](../profiles/lua.md#source-s1) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Lexical closures share captured mutable upvalues. | [S1](../profiles/lua.md#source-s1) |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Inner functions access enclosing locals as upvalues; each execution of a local statement creates fresh variables, so closures stored from a loop keep per-iteration locals while sharing outer ones after the loop ends. | [D2](#source-d2) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Lexical closures share captured mutable upvalues. | [S1](../profiles/lua.md#source-s1) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | partial | Coroutines give collaborative multithreading: a coroutine suspends only by explicitly yielding and is continued with coroutine.resume. The inspected sections describe only this resume/yield transfer; capturing a continuation as a copyable or multi-shot value was not established. | [D2](#source-d2) |
 
 ## F08
 
@@ -204,7 +204,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | absent | Lua is dynamically typed and has no type definitions, so no declaration can list required operations. Metatable metamethods (__index, __eq, __lt, __close and others) are runtime hooks attached to values, not declared interfaces. | [D2](#source-d2) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -238,14 +238,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | absent | Lua is dynamically typed and there are no type definitions in the language, so nothing can be parameterized or constrained at the type level; functions simply accept values of any type. | [D2](#source-d2) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | absent | Lua is dynamically typed and there are no type definitions in the language, so nothing can be parameterized or constrained at the type level; functions simply accept values of any type. | [D2](#source-d2) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | not_applicable | Without static types there is no inference, subtyping-variance or generic-specialization contract to describe. | [D2](#source-d2) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | not_applicable | Without static types there is no inference, subtyping-variance or generic-specialization contract to describe. | [D2](#source-d2) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | Lua is dynamically typed and there are no type definitions in the language, so nothing can be parameterized or constrained at the type level; functions simply accept values of any type. | [D2](#source-d2) |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | absent | Lua is dynamically typed and there are no type definitions in the language, so nothing can be parameterized or constrained at the type level; functions simply accept values of any type. | [D2](#source-d2) |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | not_applicable | Without static types there is no inference, subtyping-variance or generic-specialization contract to describe. | [D2](#source-d2) |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | not_applicable | Without static types there is no inference, subtyping-variance or generic-specialization contract to describe. | [D2](#source-d2) |
 
 ## F16
 
@@ -344,14 +344,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | absent | Absence is the dynamic nil value; with no type definitions there is no checked option alternative. | [D2](#source-d2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Errors propagate; pcall/xpcall provide protected calls. | [S1](../profiles/lua.md#source-s1) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | Errors raised under pcall/xpcall are recoverable; an error outside any protected environment makes the C API call the panic function and then abort, exiting the host unless the panic function never returns. Warnings never affect execution. | [D2](#source-d2) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | Error objects may be any value (Lua itself only raises strings), and an xpcall message handler receives the original error object and returns a new one before unwinding; there is no standard cause-chain field. | [D2](#source-d2) |
 
 ## F24
 
@@ -362,7 +362,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | Global names are fields of the _ENV upvalue, and load/loadfile can supply a different environment table, so a chunk only reaches the globals placed there. Host-registered functions and metatables still carry whatever authority they wrap. | [D2](#source-d2), [S1](../profiles/lua.md#source-s1) |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -550,3 +550,27 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Full historical chapter: next/value table nodes and traversal; broader doubly/circular possibilities are mentioned but not implemented.
 
 Limits: Selected documentary review; no execution or benchmark.
+
+## Source D2
+
+[Lua 5.5 reference manual](https://www.lua.org/manual/5.5/manual.html)
+
+Inspected: Sections 2-4 as fetched 2026-10-12 (text truncated in 4.6): dynamic typing and no type definitions, tables, _ENV environments, coroutines, global declarations, const/close attributes, read-only for-loop variables, relational operators, closures/upvalues, named vararg tables, error objects/pcall/xpcall, C panic/abort.
+
+Limits: Fetched text ended in section 4.6; library chapter (including table.sort) not read; no execution.
+
+## Source D3
+
+[Lua versions](https://www.lua.org/versions.html)
+
+Inspected: Lua 5.5 released 2025-12-22, current 5.5.1 (2026-08-03); 5.4.9 (2026-08-25) is the last 5.4 release.
+
+Limits: Version history page only.
+
+## Source D4
+
+[Lua 5.5 readme](https://www.lua.org/manual/5.5/readme.html)
+
+Inspected: Main changes since 5.4: global declarations, named vararg tables, read-only for-loop variables, table.create, incremental major collections, compact arrays.
+
+Limits: Change list only; incompatibility section of the manual not read.
