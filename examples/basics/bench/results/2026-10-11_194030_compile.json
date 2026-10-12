@@ -1,0 +1,13 @@
+{
+  "functions": 1000,
+  "results": [
+    {
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 18.65557230002014,
+      "rebuild_s": 16.38272799999686,
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
