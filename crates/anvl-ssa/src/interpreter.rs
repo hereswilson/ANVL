@@ -1148,6 +1148,15 @@ impl<'program> SsaInterpreter<'program> {
                         arguments,
                         ..
                     } => {
+                        if *operation == PureOperation::MatchFailure {
+                            return halted(
+                                None,
+                                Some(InvalidInput::TypeMismatch),
+                                host_events,
+                                allocation_events,
+                                root_inout(&frame, &continuations),
+                            );
+                        }
                         let arguments = arguments
                             .iter()
                             .map(|value| frame.language(*value))
@@ -2495,6 +2504,7 @@ fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> 
             RuntimeValue::Bool(pattern_matches(pattern, &arguments[0]))
         }
         PureOperation::PatternProject { path } => project_pattern(&arguments[0], path),
+        PureOperation::MatchFailure => unreachable!("failed match halts before evaluation"),
     }
 }
 

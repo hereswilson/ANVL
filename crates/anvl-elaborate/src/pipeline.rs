@@ -708,6 +708,7 @@ fn compile_pipeline(
                 match symbol.kind() {
                     anvl_resolve::DeclarationKind::Fn => anvl_semantic::DeclarationKind::Function,
                     anvl_resolve::DeclarationKind::Struct => anvl_semantic::DeclarationKind::Struct,
+                    anvl_resolve::DeclarationKind::Enum => anvl_semantic::DeclarationKind::Enum,
                     _ => return Err("unsupported interface declaration".into()),
                 },
                 symbol.generic_arity() as u32,

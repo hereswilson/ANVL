@@ -299,6 +299,7 @@ pub(super) fn record_fields(
 
 pub(super) struct VariantConstructor {
     symbol: Box<str>,
+    ordinal: u32,
     generic_arity: usize,
     tuple_payload: bool,
     parameters: Box<[TypeTemplate]>,
@@ -318,9 +319,10 @@ pub(super) fn variant_constructor(
         return None;
     };
     let name = normalize_identifier(&segments[1]);
-    let Some(variant) = variants
+    let Some((ordinal, variant)) = variants
         .iter()
-        .find(|variant| variant.normalized_name.as_ref() == name)
+        .enumerate()
+        .find(|(_, variant)| variant.normalized_name.as_ref() == name)
     else {
         return Some(Err("N2001"));
     };
@@ -331,6 +333,7 @@ pub(super) fn variant_constructor(
     };
     Some(Ok(VariantConstructor {
         symbol: definition.symbol.clone(),
+        ordinal: ordinal as u32,
         generic_arity: definition.generic_arity,
         tuple_payload,
         parameters,
@@ -422,6 +425,16 @@ pub(super) fn check_variant_constructor(
         )
     })();
     checker.end_inference(constructor.generic_arity);
+    if result.is_some() {
+        checker.source_variant_constructors.insert(
+            expression.into(),
+            super::CheckedVariantConstructor {
+                symbol: constructor.symbol,
+                ordinal: constructor.ordinal,
+                tuple_payload: constructor.tuple_payload,
+            },
+        );
+    }
     result
 }
 
