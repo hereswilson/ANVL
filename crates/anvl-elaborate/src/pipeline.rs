@@ -574,6 +574,23 @@ fn compile_pipeline(
             let mut pending = vec![parsed.root()];
             let mut offset: Option<usize> = None;
             while let Some(node) = pending.pop() {
+                let guarded_match = *feature == "guarded_match"
+                    && node.kind()
+                        == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchExpression)
+                    && node.children().any(|arm| {
+                        arm.kind()
+                            == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchArm)
+                            && arm
+                                .children()
+                                .filter(|part| {
+                                    part.kind()
+                                        == anvl_syntax::NodeKind::Syntax(
+                                            anvl_spec::SyntaxKind::Expression,
+                                        )
+                                })
+                                .count()
+                                > 1
+                    });
                 let unsupported_call = *feature == "call_result_type"
                     && node.kind() == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::Postfix)
                     && checked
@@ -589,7 +606,7 @@ fn compile_pipeline(
                         });
                 if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
                     if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
-                        && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) || unsupported_call {
+                        && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) || unsupported_call || guarded_match {
                     let start = node.text_range().start;
                     offset = Some(offset.map_or(start, |previous| previous.min(start)));
                 }

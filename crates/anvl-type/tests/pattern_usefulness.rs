@@ -348,3 +348,50 @@ fn usefulness_is_deterministic_under_arm_and_field_permutations() {
     assert_eq!(left.diagnostic_codes(), right.diagnostic_codes());
     assert_eq!(left.pattern_metrics(), right.pattern_metrics());
 }
+
+#[test]
+fn never_first_arms_do_not_constrain_later_values() {
+    for body in [
+        "match true { true => { return; }, false => {}, };",
+        "match true { true => {}, false => { return; }, };",
+        "loop { match true { true => { break; }, false => {}, }; };",
+        "loop { match true { true => { continue; }, false => { break; }, }; };",
+    ] {
+        let source = format!("module main; fn main()->unit !{{}} {{ {body} }}");
+        let checked = check(&source, core0());
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+    let checked = check(
+        "module main; fn main()->unit !{} { let v=match true { true=>{ return; }, false=>true, }; }",
+        core0(),
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let checked = check(
+        "module main; fn main()->unit !{} { let v=match 0_u8 { 0_u8=>{ return; }, 1_u8=>true, _=>1_u8, }; }",
+        core0(),
+    );
+    assert_eq!(checked.diagnostic_codes(), ["T3001"]);
+}
+
+#[test]
+fn an_explicit_never_result_still_requires_diverging_arms() {
+    let checked = check(
+        "module main; fn value(flag:bool)->never !{} { match flag { true=>{}, false=>{}, } }",
+        core0(),
+    );
+    assert!(!checked.is_build_accepted());
+    assert!(
+        checked.diagnostic_codes().contains(&"T3001"),
+        "{:?}",
+        checked.diagnostics()
+    );
+    let checked = check(
+        "module main; fn value(flag:bool)->never !{} { match flag { true=>loop {}, false=>loop {}, } }",
+        core0(),
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+}

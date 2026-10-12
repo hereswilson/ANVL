@@ -55,6 +55,14 @@ fn check(source: &str, expected: Result<u8, PanicPayload>) {
 fn loop_exits_and_nested_continue_keep_the_correct_scope() {
     for (body, expected) in [
         (
+            "var i=0_u8; loop { match i { 5_u8=>{ break; }, _=>{ i=i+1_u8; }, }; }; i",
+            5,
+        ),
+        (
+            "var i=0_u8; var total=0_u8; while i<4_u8 { i=i+1_u8; match i { 2_u8=>{ continue; }, _=>{ total=total+i; }, }; }; total",
+            8,
+        ),
+        (
             "var i=0_u8; loop { i=i+1_u8; if i==7_u8 { break; }; }; i",
             7,
         ),
