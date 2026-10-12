@@ -343,7 +343,10 @@ fn preflight_function(
     let supports_copy = |ty| supported_copy_type(ty, semantic, limits.max_nodes, limits.max_depth);
     if types.len() != parameters(node).len()
         || types.iter().any(|parameter| {
-            runtime_parameter_mode(parameter.mode).is_err() || !supports_copy(&parameter.ty)
+            runtime_parameter_mode(parameter.mode).is_err()
+                || !(supports_copy(&parameter.ty)
+                    || (parameter.mode == ParameterMode::Read
+                        && parameter.ty == CanonicalType::Primitive(PrimitiveType::Text)))
         })
         || !(supports_copy(result)
             || matches!(
@@ -1519,12 +1522,70 @@ impl Lowerer<'_> {
         }
         value.ok_or(ElaborationError::InvalidInput)
     }
+    fn lower_text_query(
+        &mut self,
+        node: &SyntaxNode,
+        suffix: &SyntaxNode,
+        query: anvl_type::CheckedTextQuery,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let arguments = arguments(suffix);
+        let expected = if query == anvl_type::CheckedTextQuery::ScalarAt {
+            2
+        } else {
+            1
+        };
+        if arguments.len() != expected {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let text = self.lower_expression(&arguments[0], depth + 1)?;
+        let index = arguments
+            .get(1)
+            .map(|index| {
+                self.lower_expression(index, depth + 1)
+                    .map(|value| value.index)
+            })
+            .transpose()?;
+        let operation = match query {
+            anvl_type::CheckedTextQuery::ByteLen => anvl_runtime::TextQuery::ByteLen,
+            anvl_type::CheckedTextQuery::ScalarCount => anvl_runtime::TextQuery::ScalarCount,
+            anvl_type::CheckedTextQuery::ScalarAt => {
+                let nominal = anvl_spec::PRELUDE_NOMINAL_TYPES
+                    .iter()
+                    .find(|nominal| nominal.name == "Option")
+                    .ok_or(ElaborationError::InvalidInput)?;
+                anvl_runtime::TextQuery::ScalarAt {
+                    definition: self
+                        .semantic
+                        .subject(nominal.symbol)
+                        .ok_or(ElaborationError::MissingFact("option_definition"))?
+                        .clone(),
+                }
+            }
+        };
+        self.emit_postfix_step(
+            node,
+            suffix,
+            SemanticOp::TextQuery {
+                operation,
+                text: text.index,
+                index,
+            },
+        )
+    }
     fn lower_call(
         &mut self,
         node: &SyntaxNode,
         suffix: &SyntaxNode,
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
+        if let Some(query) = self
+            .checked
+            .lowering_facts()
+            .text_query(&source_expression_id(self.module_path, node))
+        {
+            return self.lower_text_query(node, suffix, query, depth);
+        }
         let result = self
             .checked
             .lowering_facts()

@@ -373,6 +373,10 @@ pub enum PureOperation {
     },
     /// Fail closed if a manually built executable match has no matching arm.
     MatchFailure,
+    TextQuery {
+        operation: anvl_runtime::TextQuery,
+        target: TargetPointerWidth,
+    },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -1739,6 +1743,20 @@ impl VerifiedFunction {
                     continue;
                 };
                 match operation {
+                    PureOperation::TextQuery {
+                        operation,
+                        target: query_target,
+                    } => {
+                        if *query_target != target {
+                            return Err(AdmissionError::ContextMismatch);
+                        }
+                        if let anvl_runtime::TextQuery::ScalarAt { definition } = operation
+                            && (context.builtin_subject("Option") != Some(definition)
+                                || !matches!(result_type, SsaType::Language(CanonicalType::Nominal { symbol, .. }) if context.is_builtin_nominal(symbol,"Option")))
+                        {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                    }
                     PureOperation::ArrayRepeat { length } => {
                         let [seed] = arguments.as_ref() else {
                             return Err(AdmissionError::TypeMismatch);
@@ -2228,6 +2246,7 @@ enum CompileFlow {
 enum LoweringBinding {
     Source(BinderId),
     Reservation(ValueId),
+    Temporary(ValueId),
 }
 
 type LoweringEnvironment = BTreeMap<LoweringBinding, ValueId>;
@@ -3315,6 +3334,55 @@ impl<'graph> Lowerer<'graph> {
             SemanticOp::Match { scrutinee, arms } => {
                 self.compile_match(node, *scrutinee, arms, block, environment, ty)
             }
+            SemanticOp::TextQuery {
+                operation,
+                text,
+                index,
+            } => {
+                let (mut current, mut text) = self.compile(*text, block, environment)?.open()?;
+                let existing = environment
+                    .iter()
+                    .find(|(_, value)| **value == text)
+                    .map(|(binding, _)| binding.clone());
+                let temporary = existing
+                    .is_none()
+                    .then_some(LoweringBinding::Temporary(text));
+                let binding = existing
+                    .or_else(|| temporary.clone())
+                    .ok_or(LoweringError::Signature)?;
+                if temporary.is_some() {
+                    environment.insert(binding.clone(), text);
+                    self.cleanup_scopes.push(binding.clone());
+                }
+                let mut arguments = Vec::new();
+                if let Some(index) = index {
+                    let (next, index) = self.compile(*index, current, environment)?.open()?;
+                    current = next;
+                    arguments.push(index);
+                }
+                text = *environment.get(&binding).ok_or(LoweringError::Signature)?;
+                arguments.insert(0, text);
+                let value = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::TextQuery {
+                            operation: operation.clone(),
+                            target: self.graph.target_pointer_width(),
+                        },
+                        arguments: arguments.into(),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                if temporary.is_some() {
+                    self.emit_no_result(current, node, Operation::Drop { value: text })?;
+                    environment.remove(&binding);
+                    self.cleanup_scopes.pop();
+                }
+                Ok(CompileFlow::Open(current, value))
+            }
             SemanticOp::Index { base, index } => {
                 let (current, base) = self.compile(*base, block, environment)?.open()?;
                 let base_type = self
@@ -3431,6 +3499,7 @@ impl<'graph> Lowerer<'graph> {
                 let mut access_bindings =
                     Vec::<Option<LoweringBinding>>::with_capacity(arguments.len());
                 let mut inout_places = Vec::new();
+                let mut read_bindings = Vec::new();
                 for argument in arguments {
                     let (next, mut value) =
                         match self.compile(argument.value(), current, environment)? {
@@ -3447,7 +3516,25 @@ impl<'graph> Lowerer<'graph> {
                     current = next;
                     argument_modes.push(argument.mode());
                     match argument.mode() {
-                        RuntimeParameterMode::Read => access_bindings.push(None),
+                        RuntimeParameterMode::Read => {
+                            access_bindings.push(None);
+                            if self
+                                .value_definition(value)
+                                .is_some_and(|value| value.ownership == Ownership::Affine)
+                            {
+                                let existing = environment
+                                    .iter()
+                                    .find(|(_, current)| **current == value)
+                                    .map(|(binding, _)| binding.clone());
+                                let binding = existing.unwrap_or_else(|| {
+                                    let binding = LoweringBinding::Temporary(value);
+                                    environment.insert(binding.clone(), value);
+                                    self.cleanup_scopes.push(binding.clone());
+                                    binding
+                                });
+                                read_bindings.push((values.len(), binding));
+                            }
+                        }
                         RuntimeParameterMode::Take => {
                             let place = argument.place().ok_or(LoweringError::Signature)?;
                             if environment.remove(&LoweringBinding::Source(place.clone()))
@@ -3505,6 +3592,9 @@ impl<'graph> Lowerer<'graph> {
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 let effects = executable.facts().effects().to_vec().into_boxed_slice();
+                for (ordinal, binding) in &read_bindings {
+                    values[*ordinal] = *environment.get(binding).ok_or(LoweringError::Signature)?;
+                }
                 let result = if effects.contains(&Effect::Panic) {
                     self.compile_checked_call(
                         node,
@@ -3552,6 +3642,14 @@ impl<'graph> Lowerer<'graph> {
                     }
                     Ok(CompileFlow::Open(current, result))
                 };
+                if let Ok(CompileFlow::Open(block, _)) = &result {
+                    self.emit_scope_cleanup(*block, node, environment, cleanup_depth)?;
+                }
+                for (_, binding) in read_bindings {
+                    if matches!(binding, LoweringBinding::Temporary(_)) {
+                        environment.remove(&binding);
+                    }
+                }
                 self.cleanup_scopes.truncate(cleanup_depth);
                 result
             }
@@ -4210,6 +4308,10 @@ impl<'graph> Lowerer<'graph> {
                 } => pending.extend(fields_in_evaluation_order.iter().map(|(_, value)| *value)),
                 SemanticOp::ProjectField { base, .. } => pending.push(*base),
                 SemanticOp::ConstructVariant { payload, .. } => pending.extend(*payload),
+                SemanticOp::TextQuery { text, index, .. } => {
+                    pending.push(*text);
+                    pending.extend(*index);
+                }
                 SemanticOp::Match { scrutinee, arms } => {
                     pending.push(*scrutinee);
                     for arm in arms {
@@ -5003,6 +5105,12 @@ pub fn lower_definition(
         let result = lowerer.value(parameter.ty.clone(), parameter.ownership)?;
         environment.insert(LoweringBinding::Source(parameter.binder.clone()), result.id);
         lowerer.blocks[0].parameters.push(result);
+        if parameter.mode == RuntimeParameterMode::Read && parameter.ownership == Ownership::Affine
+        {
+            lowerer
+                .cleanup_scopes
+                .push(LoweringBinding::Source(parameter.binder.clone()));
+        }
     }
     let entry_environment = environment.clone();
     if !definition.ensures().is_empty() {
@@ -5033,6 +5141,9 @@ pub fn lower_definition(
     if let CompileFlow::Open(final_block, value) =
         lowerer.compile(definition.body(), current, &mut environment)?
     {
+        let mut cleanup_environment = environment.clone();
+        cleanup_environment.retain(|_, current| *current != value);
+        lowerer.emit_scope_cleanup(final_block, definition.body(), &cleanup_environment, 0)?;
         let terminator = lowerer.return_terminator(value, &environment)?;
         lowerer.block_mut(final_block)?.terminator = Some(terminator);
     }
@@ -6884,6 +6995,19 @@ fn valid_pure_operation(
         }
         PureOperation::PatternProject { .. } => types.len() == 1 && result_type.is_language(),
         PureOperation::MatchFailure => types.is_empty() && result_type.is_language(),
+        PureOperation::TextQuery { operation, .. } => {
+            let text = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text));
+            let usize_type = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Usize));
+            match operation {
+                anvl_runtime::TextQuery::ByteLen | anvl_runtime::TextQuery::ScalarCount => {
+                    types.as_slice() == [&text] && result_type == &usize_type
+                }
+                anvl_runtime::TextQuery::ScalarAt { .. } => {
+                    types.as_slice() == [&text, &usize_type]
+                        && matches!(result_type, SsaType::Language(CanonicalType::Nominal { arguments, .. }) if arguments.as_ref() == [CanonicalType::Primitive(PrimitiveType::Char)])
+                }
+            }
+        }
     }
 }
 

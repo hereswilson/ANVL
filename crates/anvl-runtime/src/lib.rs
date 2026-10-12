@@ -349,6 +349,13 @@ pub enum PropagationFamily {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TextQuery {
+    ByteLen,
+    ScalarCount,
+    ScalarAt { definition: DigestDescriptor },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PanicPayload {
     Explicit(Box<str>),
     Overflow,
@@ -601,6 +608,11 @@ pub enum SemanticOp {
         arms: Box<[MatchArm]>,
     },
     Tuple(Box<[NodeIndex]>),
+    TextQuery {
+        operation: TextQuery,
+        text: NodeIndex,
+        index: Option<NodeIndex>,
+    },
     Array(Box<[NodeIndex]>),
     ArrayRepeat {
         seed: NodeIndex,
@@ -673,6 +685,7 @@ impl SemanticOp {
             }
             | Self::Assert { condition: value } => Box::new([*value]),
             Self::IndexWrite { value, index, .. } => Box::new([*value, *index]),
+            Self::TextQuery { text, index, .. } => std::iter::once(*text).chain(*index).collect(),
             Self::ProjectedWrite {
                 value, projections, ..
             } => std::iter::once(*value)
@@ -1286,6 +1299,11 @@ fn validate_operation(
     target_pointer_width: TargetPointerWidth,
 ) -> Result<(), GraphError> {
     match operation {
+        SemanticOp::TextQuery {
+            operation, index, ..
+        } if matches!(operation, TextQuery::ScalarAt { .. }) != index.is_some() => {
+            return Err(GraphError::InvalidOperation);
+        }
         SemanticOp::Literal(value)
             if !valid_runtime_value(value)
                 || !runtime_value_matches_target(value, target_pointer_width) =>
@@ -2410,6 +2428,14 @@ enum Continuation {
         next: usize,
         values: Vec<RuntimeValue>,
     },
+    TextQueryText {
+        operation: TextQuery,
+        index: Option<NodeIndex>,
+    },
+    TextQueryIndex {
+        operation: TextQuery,
+        text: RuntimeValue,
+    },
     AllocationArguments {
         operation: AllocationOperation,
         arguments: Box<[NodeIndex]>,
@@ -3022,6 +3048,19 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     self.consume_allocation(*operation, Box::new([]))
                 }
             }
+            SemanticOp::TextQuery {
+                operation,
+                text,
+                index,
+            } => self
+                .push(Continuation::TextQueryText {
+                    operation: operation.clone(),
+                    index: *index,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*text),
+                ),
             SemanticOp::Panic(payload) => Step::Signal(Signal::Panic(PanicInfo {
                 definition: node.subject.owner.clone(),
                 node: node.subject.clone(),
@@ -3044,6 +3083,37 @@ impl<'graph, 'host> Machine<'graph, 'host> {
 
     fn resume(&mut self, continuation: Continuation, value: RuntimeValue) -> Step {
         match continuation {
+            Continuation::TextQueryText { operation, index } => {
+                if let Some(index) = index {
+                    self.push(Continuation::TextQueryIndex {
+                        operation,
+                        text: value,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(index),
+                    )
+                } else {
+                    match evaluate_text_query(
+                        &operation,
+                        &value,
+                        None,
+                        self.graph.target_pointer_width,
+                    ) {
+                        Ok(value) => self.value(value),
+                        Err(invalid) => Step::Signal(Signal::Invalid(invalid)),
+                    }
+                }
+            }
+            Continuation::TextQueryIndex { operation, text } => match evaluate_text_query(
+                &operation,
+                &text,
+                Some(&value),
+                self.graph.target_pointer_width,
+            ) {
+                Ok(value) => self.value(value),
+                Err(invalid) => Step::Signal(Signal::Invalid(invalid)),
+            },
             Continuation::ProjectedReadIndex {
                 base,
                 mut path,
@@ -4849,6 +4919,53 @@ fn runtime_index(value: &RuntimeValue) -> Option<usize> {
     }
 }
 
+pub fn evaluate_text_query(
+    operation: &TextQuery,
+    text: &RuntimeValue,
+    index: Option<&RuntimeValue>,
+    target: TargetPointerWidth,
+) -> Result<RuntimeValue, InvalidInput> {
+    let RuntimeValue::Text(text) = text else {
+        return Err(InvalidInput::TypeMismatch);
+    };
+    let width = match target {
+        TargetPointerWidth::W32 => IntegerWidth::Pointer32,
+        TargetPointerWidth::W64 => IntegerWidth::Pointer64,
+    };
+    match (operation, index) {
+        (TextQuery::ByteLen | TextQuery::ScalarCount, None) => {
+            let count = if *operation == TextQuery::ByteLen {
+                text.len()
+            } else {
+                text.chars().count()
+            };
+            if target == TargetPointerWidth::W32 && u32::try_from(count).is_err() {
+                return Err(InvalidInput::TypeMismatch);
+            }
+            Ok(RuntimeValue::Unsigned {
+                width,
+                value: count as u128,
+            })
+        }
+        (
+            TextQuery::ScalarAt { definition },
+            Some(RuntimeValue::Unsigned {
+                width: index_width,
+                value,
+            }),
+        ) if *index_width == width => {
+            let selected = usize::try_from(*value)
+                .ok()
+                .and_then(|index| text.chars().nth(index));
+            Ok(RuntimeValue::Variant {
+                definition: definition.clone(),
+                variant_ordinal: if selected.is_some() { 0 } else { 1 },
+                payload: selected.map(|character| Box::new(RuntimeValue::Character(character))),
+            })
+        }
+        _ => Err(InvalidInput::TypeMismatch),
+    }
+}
 fn propagate(family: PropagationFamily, value: RuntimeValue) -> Result<RuntimeValue, RuntimeValue> {
     let (definition, success_ordinal, failure_ordinal) = match family {
         PropagationFamily::Option {

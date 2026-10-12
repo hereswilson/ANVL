@@ -94,6 +94,10 @@ fn loop_exits_and_nested_continue_keep_the_correct_scope() {
 #[test]
 fn return_stops_later_work_and_preserves_completed_inout_updates() {
     check(
+        "module main; fn text_value(inout n:u8)->text !{panic} { n=n+1_u8; \"ab\" } fn stop()->usize !{panic} { 1_usize/0_usize } fn main()->u8 !{panic} { var n=0_u8; text::scalar_at(text_value(inout n),stop()); n }",
+        Err(PanicPayload::DivideByZero),
+    );
+    check(
         "module main; fn mark(inout value:u8)->unit !{} { value=3_u8; return; value=7_u8; } fn main()->u8 !{panic} { var value=0_u8; mark(inout value); value }",
         Ok(3),
     );
