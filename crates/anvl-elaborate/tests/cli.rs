@@ -42,7 +42,7 @@ fn cli_reports_readable_source_errors_with_locations() {
         ),
         (
             "unsupported",
-            "module main;\nfn main() -> unit !{} {\n    let t = (1_u32, 2_u32);\n}\n",
+            "module main;\nfn main() -> unit !{} {\n    let c = 'a';\n}\n",
             "CLI0001",
             ":3:13:",
             "not yet supported",
