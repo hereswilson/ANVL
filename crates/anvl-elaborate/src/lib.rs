@@ -1451,7 +1451,18 @@ impl Lowerer<'_> {
                     .filter_map(SyntaxElement::into_token)
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma))
                 {
-                    return Err(ElaborationError::Unsupported("tuple"));
+                    let elements = children(node, SyntaxKind::Expression)
+                        .iter()
+                        .map(|element| {
+                            self.lower_expression(element, depth + 1)
+                                .map(|value| value.index)
+                        })
+                        .collect::<Result<_, _>>()?;
+                    return self.emit_checked(
+                        node,
+                        AccessTransition::None,
+                        SemanticOp::Tuple(elements),
+                    );
                 }
                 self.lower_single(node, depth)
             }
@@ -1885,6 +1896,9 @@ fn supported_copy_type(
                 | PrimitiveType::Bool,
             ) => true,
             CanonicalType::Array { element, .. } => visit(element, context, nodes, depth - 1),
+            CanonicalType::Tuple(elements) => elements
+                .iter()
+                .all(|element| visit(element, context, nodes, depth - 1)),
             CanonicalType::Nominal { symbol, arguments } if arguments.is_empty() => {
                 let Some(declaration) = context.declaration(symbol) else {
                     return false;

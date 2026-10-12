@@ -91,10 +91,15 @@ fn grouping_does_not_confuse_nested_commas_with_tuple_syntax() {
         "module main; fn main() -> u32 !{} { let tuple = (1_u32, 2_u32,); 0_u32 }",
     ] {
         for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-            let error = compile_source(source.as_bytes(), target)
-                .err()
-                .expect("actual tuple remains unsupported");
-            assert!(error.contains("Unsupported(\"tuple\")"), "{error}");
+            let compiled = compile_source(source.as_bytes(), target).unwrap();
+            let observation = run_checked(compiled, []);
+            assert_eq!(
+                observation.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value: 0
+                }))
+            );
         }
     }
 }
