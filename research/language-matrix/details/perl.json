@@ -1,8 +1,8 @@
 {
   "id": "perl",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Perl 5 manuals (5.44-era) and separate Carton tooling; native class syntax remains experimental.",
-  "coverage_note": "Fresh control-flow review plus source-qualified library/runtime records. Scalar/list contexts, foreach aliasing, traditional blessed objects and experimental native classes are kept distinct; uninspected linked representations stay unknown.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Perl 5 manuals (5.44.0 latest, released 2026-07-15) and separate Carton tooling; native class syntax remains experimental.",
+  "coverage_note": "Fresh control-flow review plus source-qualified library/runtime records. Scalar/list contexts, foreach aliasing, traditional blessed objects and experimental native classes are kept distinct; uninspected linked representations stay unknown. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0; filled 9 priority-family questions (F04 stable/copy/comparator/key/linear search/deduplication, F07 lambdas/escaping closures, F23.exceptions) from S3, S8, S14, S17, S18; no execution.",
   "sources": [],
   "claims": [
     {
@@ -322,6 +322,89 @@
       "support": "unknown",
       "note": "Taint checks and dependency locks do not establish an agent permission model.",
       "sources": []
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "language",
+      "note": "sort retains the relative order of equal elements and has been stable since 5.8.0; the current implementation is mergesort.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "language",
+      "note": "sort LIST returns a sorted list without reordering the input array, but the returned elements are aliases into the original list, so modifying them modifies the originals.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "language",
+      "note": "A comparator block or sub supplies the order and is required to behave consistently; inconsistent results are not well-defined. <=> returns undef for NaN, so NaNs should be filtered first.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "constructible",
+      "note": "There is no key-extraction parameter; the comparator recomputes keys per comparison unless the caller precomputes them (map-sort-map examples).",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "List::Util first returns the first element for which the block is true, or undef when none matches (indistinguishable from a matching undef element).",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "List::Util uniq/uniqnum/uniqstr remove duplicates globally, keep the first occurrence and preserve order, under string-ish, numeric or string equality respectively.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas",
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "sub {...} creates anonymous subroutines; closures keep their captured lexicals alive after the defining scope exits (reference-counted).",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "die raises an exception caught by eval or by try/catch, which is accepted since 5.40 when no finally block is used; finally blocks remain experimental.",
+      "sources": [
+        "S3",
+        "S14"
+      ]
     }
   ]
 }

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/interlisp.md) · [Detail owner](../details/interlisp.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Historical 1993 Medley reference, 2024 LOOPS v1.2 and current restoration VM guidance; not one certified modern implementation.
+Reviewed: 2026-10-12 UTC. Scope: Historical 1993 Medley reference, 2024 LOOPS v1.2 and current restoration VM guidance; not one certified modern implementation. Medley rolling release medley-260810 (Aug 2026) and 2024 annual report checked 2026-10-12 for status only.
 
-Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.
+Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct. 2026-10-12 check: version/status context refreshed (record S8/S9); the 1993 IRM host required a permission prompt that went unanswered, so no historical claims were re-read or added; 68 priority-family questions remain unknown; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 

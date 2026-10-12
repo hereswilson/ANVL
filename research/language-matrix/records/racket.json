@@ -1,8 +1,8 @@
 {
   "id": "racket",
   "name": "Racket",
-  "version_scope": "Racket 9.3-labelled rolling Guide/Reference and selected Typed Racket dialect docs retrieved 2026-10-03; CS/BC implementation distinctions, no executable release pin.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Racket 9.3 (August 2026 release; download page and 9.3-labelled rolling Guide/Reference rechecked 2026-10-12) and selected Typed Racket dialect docs; Racket CS is the only distributed implementation since 8.18, BC distinctions retained for documentation/embedding; no executable release pin. 2026-10-12 check: version and implementation status updated, F26/implementation text extended for 8.18.0.2+ parallel thread pools; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -136,6 +136,27 @@
       "url": "https://docs.racket-lang.org/rackunit/quick-start.html",
       "inspected": "Independent expected-value checks, failure locations, test cases and per-case early stop. Examples are documentation, not this pass executing tests.",
       "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S20",
+      "title": "Racket download page",
+      "url": "https://download.racket-lang.org/",
+      "inspected": "Current release heading Version 9.3 (August 2026); installer names are CS builds.",
+      "limits": "Download index, not a feature reference; CS-default reading of file names is an inference backed by S22."
+    },
+    {
+      "id": "S21",
+      "title": "Racket threads reference",
+      "url": "https://docs.racket-lang.org/reference/threads.html",
+      "inspected": "thread #:pool (coroutine thread when #f; parallel thread pools from make-parallel-thread-pool), added in base 8.18.0.2; BC runs parallel threads as coroutine threads.",
+      "limits": "Rolling 9.3-labelled reference; no measured parallel speedup or race-freedom claim."
+    },
+    {
+      "id": "S22",
+      "title": "Racket blog release announcements",
+      "url": "https://blog.racket-lang.org/",
+      "inspected": "v8.18 (20 Aug 2025: website no longer distributes Racket BC bundles), v9.0 (22 Nov 2025: parallel threads), v9.1 (Feb 2026), v9.2 (27 May 2026: match checks repeated ...-variables for equal values) and v9.3 (13 Aug 2026).",
+      "limits": "Release-note summaries; detailed semantics come from the reference pages."
     }
   ],
   "features": {
@@ -330,10 +351,12 @@
     },
     "F26": {
       "support": "library",
-      "note": "Channels, synchronizable events and places.",
+      "note": "Channels, synchronizable events and places; since base 8.18.0.2 (Racket 9.0 announcement) threads may join parallel thread pools on CS, while BC runs them as coroutine threads. Shared memory still needs explicit synchronization.",
       "sources": [
         "S5",
-        "S6"
+        "S6",
+        "S21",
+        "S22"
       ]
     },
     "F27": {
@@ -398,7 +421,7 @@
   },
   "review": {
     "design": "Racket combines lexical procedures, rich dynamic data, class/interface/mixin composition and modules with explicit expansion phases [S1,S3,S4]. Required/rest/default/keyword calls and sequence-based comprehensions supply ordinary programming ergonomics [S13,S16]. Exact/inexact numerics and Unicode-character versus byte strings make representation distinctions visible [S8,S9]. Typed Racket is a separate dialect: occurrence typing refines unions from predicate propositions but rejects refinements invalidated by mutation [S12].",
-    "implementation": "The default CS implementation uses Chez Scheme; BC uses a different runtime/JIT, and cached compiled forms may be machine-specific. Both ordinary variants use generational GC; IDE instrumentation can distort measurements [S15]. Threads, futures and places differ in isolation/parallelism [S5,S6]. FFI declarations are unsafe: movable objects retained by C, allocation mode and callback/thread behavior need explicit ownership handling [S10].",
+    "implementation": "The default CS implementation uses Chez Scheme; BC uses a different runtime/JIT, and cached compiled forms may be machine-specific. Both ordinary variants use generational GC; IDE instrumentation can distort measurements [S15]. Threads, futures and places differ in isolation/parallelism [S5,S6]; since 8.18.0.2 threads can also be placed in parallel thread pools on CS [S21]. As of 8.18 the website distributes only Racket CS bundles, so BC is a source/embedding variant rather than a downloadable default [S22]. FFI declarations are unsafe: movable objects retained by C, allocation mode and callback/thread behavior need explicit ownership handling [S10].",
     "strengths": "Contract blame exposes boundary responsibility, while phase-aware hygienic expansion supports DSLs [S2,S3]. Generator and sequence APIs separate traversal from collection shape [S13,S14]. Typed-untyped interop can select Deep contracts or Shallow local shape checks, making enforcement costs explicit; Optional typing is deliberately unenforced [S18]. Package metadata identifies sources/checksums and dependency relationships independently of collection paths [S11].",
     "tradeoffs": "Expansion adds executable dependencies. A sandbox-produced value may execute custom printing/equality behavior in the recipient [S3,S7]. Exact numeric precision can incur substantial allocation, and string locale choices affect reproducibility [S8,S9]. Deep higher-order boundaries can be expensive; Shallow checks accumulate inside computational modules and Optional checks provide no runtime protection [S18]. FFI finalizers do not replace custodian management of scarce resources [S10].",
     "boundary": "A macro importing its helper only at runtime fails during batch expansion despite an apparently successful interactive session [S3]. A custom printer returned from sandbox evaluation must not execute with diagnostic-host authority [S7]. An untyped function annotated Integer-to-Integer can return a string: Deep rejects the interface, Shallow checks local use, Optional does not enforce it [S18]. A generator's repeated terminal value must not be mistaken for replay of its input sequence [S14].",

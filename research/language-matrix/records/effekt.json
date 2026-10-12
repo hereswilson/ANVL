@@ -1,8 +1,8 @@
 {
   "id": "effekt",
   "name": "Effekt",
-  "version_scope": "Rolling Effekt tour/case studies and main-branch compiler/core-library source retrieved 2026-10-03, not a release pin. The 2022 implementation diagram is historical and cross-checked against current source; research-level project, not production qualification.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Effekt tour/concept docs and main-branch compiler/library source re-read 2026-10-12; npm dist-tag latest is 0.82.0, while the GitHub Releases page showed v0.79.0 (31 Aug) as Latest at fetch time; not a release pin. Earlier scope (2026-10-03 retrieval) retained: the 2022 implementation diagram is historical and cross-checked against current source; research-level project, not production qualification. 2026-10-12 check: rechecked F03/F04/F07/F12/F15/F23/F24 and version statements; added collection, implicits, contextual-effect-polymorphism, bidirectional-effect and exception/result sources (S20-S33); no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -136,6 +136,104 @@
       "url": "https://github.com/effekt-lang/effekt",
       "inspected": "Research-language status, build and documentation entry points, changing implementation warning.",
       "limits": "Project scope evidence, not benchmark or production maturity certification."
+    },
+    {
+      "id": "S20",
+      "title": "Computations tour",
+      "url": "https://effekt-lang.org/tour/computation",
+      "inspected": "2026-10-12: Values versus computations; all functions second-class; block parameters in braces; box/unbox and `at {...}` types; contextual effect polymorphism of myMap.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S21",
+      "title": "Effect polymorphism concept page",
+      "url": "https://effekt-lang.org/docs/concepts/effect-polymorphism",
+      "inspected": "2026-10-12: Contextual effect polymorphism: `{ f: String => Unit / {} }` imposes no requirement on the callee; effects used by the block are handled in its lexical scope; unhandled effects do not type-check.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S22",
+      "title": "Bidirectional effects concept page",
+      "url": "https://effekt-lang.org/docs/concepts/bidirectional",
+      "inspected": "2026-10-12: Operations declared with their own effects (def port(): Int / { exc }); the handler may trigger exc at the operation's call site.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S23",
+      "title": "Name-based implicits tour",
+      "url": "https://effekt-lang.org/tour/name-based-implicits",
+      "inspected": "2026-10-12: `?compare` style implicit block/value parameters filled from a same-named binding at the call site; explicit override; propagation; sourcePosition/callId special names.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S24",
+      "title": "Effects tour",
+      "url": "https://effekt-lang.org/tour/effects",
+      "inspected": "2026-10-12: interface/effect declarations, do, try/with, resume zero/one/many times, inferred `/ { Exception }` result effects, filter forwarding to an outer handler.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S25",
+      "title": "Effects as Capabilities (OOPSLA 2020)",
+      "url": "https://2020.splashcon.org/details/splash-2020-oopsla/2/Effects-as-Capabilities-Effect-Handlers-and-Lightweight-Effect-Polymorphism",
+      "inspected": "2026-10-12: Abstract (Brachthäuser, Schuster, Ostermann): effect types as required capabilities, all functions second-class for effect safety, simplified effect polymorphism, System Xi capability-passing semantics.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S26",
+      "title": "Effects, Capabilities, and Boxes (OOPSLA 2022)",
+      "url": "https://pl.cs.uni-tuebingen.de/publications/brachthaeuser22effects/",
+      "inspected": "2026-10-12: Abstract: second-class functions by default; boxed values lift the restriction at the cost of tracking degree-of-impurity in types; System C soundness and implementation.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S27",
+      "title": "Effekt list library source",
+      "url": "https://github.com/effekt-lang/effekt/blob/main/libraries/common/list.effekt",
+      "inspected": "2026-10-12: List Nil/Cons definition, stable mergesort sortBy (not stack-safe), find, indexOf with eq block, partition, filter, map, foreach, get raising Exception[OutOfBounds], take/drop, zip.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S28",
+      "title": "Effekt array library source",
+      "url": "https://github.com/effekt-lang/effekt/blob/main/libraries/common/array.effekt",
+      "inspected": "2026-10-12: Mutable 0-indexed fixed-size Array; array(size, init), unsafeAllocate (undefined values), get/set abort out of bounds, resize/sliced return new arrays, in-place unstable quicksort, copy.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S29",
+      "title": "Effekt map library source",
+      "url": "https://github.com/effekt-lang/effekt/blob/main/libraries/common/map.effekt",
+      "inspected": "2026-10-12: Ordered finite immutable Map backed by balanced binary trees; stored `?compare: (K, K) => Ordering at {}`; in-order traversal; genericCompare variants JS-only.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S30",
+      "title": "Effekt exception library source",
+      "url": "https://github.com/effekt-lang/effekt/blob/main/libraries/common/exception.effekt",
+      "inspected": "2026-10-12: Exception[E] interface with raise(exception, msg); MissingValue/OutOfBounds/RuntimeError/WrongFormat records; report/ignore/default/finalize handlers and on[E] proxy.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S31",
+      "title": "Effekt result library source",
+      "url": "https://github.com/effekt-lang/effekt/blob/main/libraries/common/result.effekt",
+      "inspected": "2026-10-12: Result[A, E] (Error(exception, msg) / Success(a)) as reification of Exception[E]; result{...} reifies, value(r) re-raises, toOption.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S32",
+      "title": "npm registry metadata for @effekt-lang/effekt",
+      "url": "https://registry.npmjs.org/@effekt-lang/effekt/latest",
+      "inspected": "2026-10-12: Latest dist version 0.82.0 on 2026-10-12.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "S33",
+      "title": "Effekt GitHub releases",
+      "url": "https://github.com/effekt-lang/effekt/releases",
+      "inspected": "2026-10-12: Weekly v0.7x releases; v0.79.0 (31 Aug, year not shown) marked Latest at fetch time, notes include map/set/dictionary speed-ups and AArch64 extern calling-convention fix.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
     }
   ],
   "features": {
@@ -156,7 +254,7 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Tuples/records/variants and matching; compiler schedules exhaustivity/non-escape checking, but individual diagnostics not audited.",
+      "note": "Tuples, named records and ADTs with matching, `and` guards, `is` partial matches and irrefutable bindings; the tour states an exhaustivity check (severity undocumented). No record update syntax documented.",
       "sources": [
         "S7",
         "S12",
@@ -165,10 +263,12 @@
     },
     "F04": {
       "support": "partial",
-      "note": "Lists and scheduler deque; complete collection contracts unreviewed.",
+      "note": "Library collections: immutable List (stable mergesort sortBy; get raises Exception[OutOfBounds]), mutable fixed-size Array (in-place unstable quicksort; get/set abort out of bounds), ordered balanced-tree Map/Set storing a comparison, and Dequeue. Hash map and priority queue not established.",
       "sources": [
         "S6",
-        "S7"
+        "S27",
+        "S28",
+        "S29"
       ]
     },
     "F05": {
@@ -190,9 +290,11 @@
     },
     "F07": {
       "support": "partial",
-      "note": "Blocks are second-class; boxed computations become captured first-class values.",
+      "note": "Functions/blocks are second-class by default: passed in braces, not returned. `box` makes a first-class value whose type records a capture set (`at {...}`), checked on unbox.",
       "sources": [
-        "S2"
+        "S2",
+        "S20",
+        "S26"
       ]
     },
     "F08": {
@@ -227,9 +329,10 @@
     },
     "F12": {
       "support": "language",
-      "note": "Interfaces describe operations supplied by objects/capabilities.",
+      "note": "Interfaces declare operations implemented by objects or handlers; name-based implicit parameters (?compare) are filled from same-named bindings, not type-class instances.",
       "sources": [
-        "S8"
+        "S8",
+        "S23"
       ]
     },
     "F13": {
@@ -247,9 +350,10 @@
     },
     "F15": {
       "support": "partial",
-      "note": "Explicit generic type parameters with inferred call type arguments; recursive return types and all value parameters need annotations.",
+      "note": "Explicit generic type parameters with inferred call type arguments; recursive return types and all value parameters need annotations. No bounded type parameters documented; operations are passed as (implicit) block parameters.",
       "sources": [
-        "S9"
+        "S9",
+        "S23"
       ]
     },
     "F16": {
@@ -303,17 +407,23 @@
     },
     "F23": {
       "support": "language",
-      "note": "User-defined exception effects and handlers.",
+      "note": "Exception[E] effect with raise and report/ignore/default/finalize handlers; Result[A, E] reifies it (result/value); panic is a fatal error that cannot be caught.",
       "sources": [
-        "S3"
+        "S3",
+        "S18",
+        "S30",
+        "S31"
       ]
     },
     "F24": {
       "support": "partial",
-      "note": "Effect requirements and captured capabilities; not OS authorization.",
+      "note": "Effect sets are capability requirements. Contextual effect polymorphism lets block arguments use effects handled where the block is written, with no effect variables in documented signatures; bidirectional operations may require effects at their call site. Not OS authorization; an empty effect set does not imply purity.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S21",
+        "S22",
+        "S25"
       ]
     },
     "F25": {
@@ -399,7 +509,7 @@
     "anvl_action": "F19/F20/F24 route B3/B5/B6 capture and resumption comparisons; B7 separates requirements from grants [S2,S3,S5]. B2 compares backend numerics; B8 tests semantic-cache invalidation before reusing analysis in agent edits [S17,S18].",
     "experiment": "B5/B6 freeze zero/one/two/abandoned resumptions and denied actions; independent traces check state and cleanup [S4,S6]. B2 tests signed remainder, range and nonfinite conversions. B8 reparses after edits and compares reused analysis with a clean rebuild [S17,S18].",
     "ai_native": "Empty effects alone are unsafe optimization context [S3]. B8/P02 should expose requirements, captures, host grants and revision-bound analysis, not assume successful cache lookup certifies an edit [S2,S5,S17].",
-    "open_questions": "Documented bounded language/library and compiler-architecture review, independently of execution. Inheritance, advanced type relations and distributed recovery remain unestablished; external finalization and cancellation need consumer-specific contracts [S4,S6,S14]. Numeric equivalence and per-pass correctness are future tests, not current claims [S17,S18]. The project itself warns of research-level change; no production or AI advantage is certified [S19]."
+    "open_questions": "Documented bounded language/library and compiler-architecture review, independently of execution. Inheritance, advanced type relations and distributed recovery remain unestablished; external finalization and cancellation need consumer-specific contracts [S4,S6,S14]. Numeric equivalence and per-pass correctness are future tests, not current claims [S17,S18]. The project itself warns of research-level change; no production or AI advantage is certified [S19]. 2026-10-12: collections are library-level; Map/Set store a first-class `at {}` comparison, and generic structural equality/compare are backend-limited (genericEquals not on LLVM, genericCompare JS-only), so derived equality/ordering is not a cross-backend contract [S18,S29]."
   },
   "review_status": "documented_review",
   "executed": false

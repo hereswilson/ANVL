@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/pharo-smalltalk.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Pharo 9 reference chapters, dated 2020 uFFI/2021 concurrency/2023 deep-reference books, rolling VM pharo-12 branch and July 2026 completion study; not all Smalltalk or a single qualified binary.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Pharo 9 reference chapters, dated 2020 uFFI/2021 concurrency/2023 deep-reference books, rolling VM pharo-12 branch and July 2026 completion study; not all Smalltalk or a single qualified binary. Release context rechecked 2026-10-12: current stable line is Pharo 13 (released 2025-05-21; 13.1 on 2025-06-26) and Pharo 14 is announced but not yet released (delay notice 2026-06-29); the cited book chapters predate both. 2026-10-12 check: version context added; no record cell changed; no execution.
 
 [Source record](../records/pharo-smalltalk.json)
 
@@ -214,3 +214,11 @@ Limits: Published study not reproduced; repository completions lack executable t
 Inspected: Filesystem, network, encoding, JSON, test/refactoring tools and packaging component inventory.
 
 Limits: Inventory establishes named components, not security or compatibility qualification.
+
+## Source S17
+
+[Pharo news](https://pharo.org/news)
+
+Inspected: Pharo 13 released 2025-05-21, Pharo 13.1 2025-06-26, Pharo 14 timeline/delay notice 2026-06-29 and Pharo 14 VM beta 2026-06-12.
+
+Limits: News index; release notes themselves not audited.

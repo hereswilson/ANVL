@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/c.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: C11 N1570 and C23 N3096 selected committee-draft clauses; GCC/Clang rolling implementation documentation. Drafts are not final ISO texts.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: C11 N1570 and C23 N3096 selected committee-draft clauses; GCC/Clang rolling implementation documentation. Drafts are not final ISO texts. 2026-10-12 check: support levels stay C23-scoped (published as ISO/IEC 9899:2024). C2y working drafts N3435/N3550/N3685 add named loops, if declarations, case ranges and _Countof [S8,S9,S10]; defer is a separate Technical Specification project, ISO/IEC AWI TS 25755, still at stage 20.00 [S11]; no execution.
 
 [Source record](../records/c.json)
 
@@ -53,9 +53,9 @@ Fresh C23 access is resolved. Precise provenance interpretations, vendor ABI con
 | Feature | Availability | Scope and limits | Sources |
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, arithmetic, branches, functions. | [S1](#source-s1) |
-| [F02](../features/f02.md) | language | Loops, break, continue and return. | [S1](#source-s1) |
+| [F02](../features/f02.md) | language | Loops, break, continue and return. C2y draft adds named loops (N3355), not in C23 [S8]. | [S1](#source-s1), [S8](#source-s8) |
 | [F03](../features/f03.md) | partial | Structs/unions; no checked exhaustive variant guarantee. | [S1](#source-s1) |
-| [F04](../features/f04.md) | partial | Arrays/pointers; dynamic containers require libraries. | [S1](#source-s1) |
+| [F04](../features/f04.md) | partial | Arrays/pointers; dynamic containers require libraries. C2y draft adds _Countof/<stdcountof.h>, not in C23 [S9]. | [S1](#source-s1), [S9](#source-s9) |
 | [F05](../features/f05.md) | partial | Character/string libraries; Unicode/regex bundle not qualified. | [S1](#source-s1) |
 | [F06](../features/f06.md) | partial | C23 bit-precise integers and scalar numerics; broad bigint library unreviewed. | [S6](#source-s6) |
 | [F07](../features/f07.md) | partial | Function pointers; capturing closure facility unestablished. | [S1](#source-s1) |
@@ -71,7 +71,7 @@ Fresh C23 access is resolved. Precise provenance interpretations, vendor ABI con
 | [F17](../features/f17.md) | partial | Type queries/generic selection; no associated-type/GADT system. | [S6](#source-s6) |
 | [F18](../features/f18.md) | partial | Translation units/linkage, not package modules. | [S1](#source-s1) |
 | [F19](../features/f19.md) | partial | restrict expresses alias obligations, not ownership checking. | [S1](#source-s1) |
-| [F20](../features/f20.md) | partial | Manual release/exit handlers; not scope-bound automatic cleanup. | [S1](#source-s1) |
+| [F20](../features/f20.md) | partial | Manual release/exit handlers; not scope-bound automatic cleanup. defer exists only as the draft ISO/IEC TS 25755 project [S11]. | [S1](#source-s1), [S11](#source-s11) |
 | [F21](../features/f21.md) | partial | Explicit allocation; shared/cycle reclamation not automatic. | [S1](#source-s1) |
 | [F22](../features/f22.md) | partial | Layout, pointers, atomics, freestanding; ABI target-specific. | [S1](#source-s1) |
 | [F23](../features/f23.md) | partial | Return codes, errno, nonlocal jumps; contracts differ. | [S1](#source-s1) |
@@ -142,3 +142,35 @@ Limits: April 2023 working draft, not final ISO publication; selected clauses on
 Inspected: C/C++ build configuration, testing, installation and packaging workflow.
 
 Limits: External tool, not one universal C package ecosystem.
+
+## Source S8
+
+[WG14 N3436 Editor's Report, 2024 Final](https://open-std.org/JTC1/SC22/WG14/www/docs/n3436.htm)
+
+Inspected: 2026-10-12: accompanies C2y working draft N3435; integrated N3355 Named/Labeled Loops (follow-up N3377 on label placement not integrated), N3356 if Declarations, N3369 _Lengthof, N3370 Case Ranges, N3353 octal changes.
+
+Limits: Editor's integration list, not the draft text; C2y is not a published standard.
+
+## Source S9
+
+[WG14 N3551 Editor's Report, post-February 2025](https://open-std.org/JTC1/SC22/WG14/www/docs/n3551.htm)
+
+Inspected: 2026-10-12: accompanies working draft N3550 (2025-05-02); N3469 rewrites _Lengthof to _Countof and adds <stdcountof.h>.
+
+Limits: Editor's integration list, not the draft text.
+
+## Source S10
+
+[WG14 N3686 Editor's Report, post-August 2025](https://open-std.org/JTC1/SC22/WG14/www/docs/n3686.htm)
+
+Inspected: 2026-10-12: accompanies working draft N3685 (generated 2025-09-23); integrated list (e.g. N3457 __COUNTER__, N3517 array subscripting without decay) contains no defer paper.
+
+Limits: Later 2026 drafts were not inspected.
+
+## Source S11
+
+[ISO/IEC AWI TS 25755 defer project](https://www.iso.org/standard/91402.html)
+
+Inspected: 2026-10-12: 'Programming languages - C - Defer, a mechanism for general purpose, lexical scope-based undo'; under development, stage 20.00, approved and registered 2025-06-25.
+
+Limits: ISO project metadata; the TS draft text was not read and is not part of C23 or the C2y drafts inspected.

@@ -1,8 +1,8 @@
 {
   "id": "lua",
   "name": "Lua",
-  "version_scope": "Lua 5.4 manual/readme; 5.4.9 lgc.c inspected; Programming in Lua chapter is historical and not a current API specification.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Lua 5.4 manual/readme; 5.4.9 lgc.c inspected; Programming in Lua chapter is historical and not a current API specification. 2026-10-12 check: Lua 5.5.1 is current and 5.4.9 is the final 5.4 release [S8]; selected 5.5 language sections were checked and F01 updated for global declarations; other cells remain 5.4-scoped.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -52,14 +52,29 @@
       "url": "https://raw.githubusercontent.com/luarocks/luarocks/main/src/luarocks/cmd/make.lua",
       "inspected": "Command options/help and opts dispatch for authoritative lockfile and --pin override.",
       "limits": "Selected rolling source path, not an executed dependency resolver or pinned commit audit."
+    },
+    {
+      "id": "S8",
+      "title": "Lua versions",
+      "url": "https://www.lua.org/versions.html",
+      "inspected": "Lua 5.5 released 2025-12-22, current 5.5.1 (2026-08-03); 5.4.9 (2026-08-25) final 5.4 release.",
+      "limits": "Version history only."
+    },
+    {
+      "id": "S9",
+      "title": "Lua 5.5 reference manual",
+      "url": "https://www.lua.org/manual/5.5/manual.html",
+      "inspected": "Sections 2-4: global declarations, const/close, read-only for-loop variables, _ENV, coroutines, closures, error handling.",
+      "limits": "Fetched text ended in section 4.6; library chapter not read; no execution."
     }
   ],
   "features": {
     "F01": {
       "support": "language",
-      "note": "Mutable lexical bindings and expressions form a dynamically typed sequential core.",
+      "note": "Mutable lexical bindings and expressions form a dynamically typed sequential core. Lua 5.5 adds optional global declarations (global, global<const>); inside their scope undeclared free names are errors, and for-loop control variables are read-only.",
       "sources": [
-        "S1"
+        "S1",
+        "S9"
       ]
     },
     "F02": {

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/fortran.md) · [Detail owner](../details/fortran.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Fortran 2023 draft plus scoped Flang/GNU documentation and fpm; no new execution.
+Reviewed: 2026-10-12 UTC. Scope: Fortran 2023 (ISO/IEC 1539-1:2023, published November 2023) via the J3/23-007r1 draft and WG5 feature summaries for 2003/2008/2023, plus scoped Flang/GNU/fpm/stdlib documentation; Fortran 202Y work items are plans only; no new execution.
 
-Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.
+Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: corrected publication-status wording (Fortran 2023 is published, the cited 23-007r1 is its draft), recorded the 202Y template work item, and filled 23 priority-family questions from D2-D11; no existing claim contradicted; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -52,13 +52,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | Derived types and structure constructors use declared components and accessibility. | [S1](../profiles/fortran.md#source-s1) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | partial | Type extension plus CLASS/CLASS(*) objects let alternatives carry different component payloads, distinguished at run time by SELECT TYPE. There is no closed payload-carrying sum type, so the alternative set is open. | [D5](#source-d5) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Fortran 2023 enumeration types declare named constants without associated data, with type(int) constructors, elemental NEXT/PREVIOUS and SELECT CASE by position; they are not C-interoperable. BIND(C) enum types instead interoperate with a C integer and may hold values naming no enumerator. | [D4](#source-d4), [D2](#source-d2) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | partial | SELECT TYPE selects TYPE IS, CLASS IS or CLASS DEFAULT blocks on the dynamic type of a polymorphic selector, and SELECT CASE selects on scalar values or enumerator positions. No structural pattern matching over components. | [D5](#source-d5), [D4](#source-d4) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Since Fortran 2008 a type may have allocatable components of its own type (the stack example uses type(entry), allocatable :: next); pointer components also allow linked structures. | [D6](#source-d6) |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -71,25 +71,25 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | partial | ALLOCATABLE arrays have runtime extents and reallocation, not an automatically growing vector API. | [D1](#source-d1) |
 | [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | language | Arrays carry bounds/rank; sections support strides and multidimensional views, possibly requiring argument temporaries. | [D1](#source-d1) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | language | Arrays carry bounds/rank; sections support strides and multidimensional views, possibly requiring argument temporaries. | [D1](#source-d1) |
-| [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | constructible | No list type is supplied; recursive allocatable or pointer components let programs build singly linked lists such as the documented stack example. | [D6](#source-d6) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | third_party | Not an intrinsic facility. The experimental fortran-lang stdlib supplies chaining and open-addressing hash maps with selectable hashers; iteration order and complexity are not specified. | [D8](#source-d8) |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | partial | Run-time subscript checking is a processor option: gfortran generates bounds checks against declared and allocated bounds only with -fcheck=bounds. The normative clause on out-of-bounds subscripts was not re-read in this pass. | [D10](#source-d10) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | language | Array constructors and implied-DO construction specify element sequences; scalar broadcast also assigns arrays. | [S1](../profiles/fortran.md#source-s1) |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | third_party | No intrinsic sort. Experimental stdlib sort, ord_sort and radix_sort reorder the given array; ord_sort uses a work array of at least half the size (allocated internally if absent), sort needs O(log N) memory. No rollback contract. | [D7](#source-d7) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | third_party | Experimental stdlib ord_sort, sort_index and sort_adjoint are documented as stable; ordering is undefined when NaN values are present. | [D7](#source-d7) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | third_party | Experimental stdlib sort is documented as unstable, O(N log N) for all inputs with O(log N) memory; radix_sort is O(N). Behavior is undefined with NaN elements. | [D7](#source-d7) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | The Fortran 2008 FINDLOC intrinsic returns the location of the first element equal to a value in array element order, or the last with BACK=.true.; MASK restricts candidates and a zero result is returned for a zero-size array or all-false mask. | [D9](#source-d9), [D6](#source-d6) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -140,12 +140,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Procedure pointers (Fortran 2003) can be stored in variables or components, passed and returned, and dummy procedures accept procedures as arguments; abstract interfaces describe their signatures. There are no anonymous procedure values. | [D5](#source-d5) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | An internal procedure accesses its host's variables by host association, and since Fortran 2008 it may be passed as an actual argument or be a procedure-pointer target (the integrate example uses host data). Lifetime after the host returns is not established here. | [D6](#source-d6) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Dummy procedures and procedure pointers with explicit or abstract interfaces let procedures consume or return typed callables; interface conformance is checked from the declared interface. | [D5](#source-d5), [D6](#source-d6) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,9 +204,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | An abstract derived type can declare DEFERRED type-bound procedures with required interfaces; non-abstract extensions must supply implementations. Conformance is nominal through EXTENDS. | [D5](#source-d5) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Non-deferred type-bound procedures of a parent (including an abstract parent) are inherited by extensions and may be overridden unless declared NON_OVERRIDABLE. | [D5](#source-d5) |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -238,11 +238,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | partial | Parameterized derived types take KIND and LEN value parameters only; type-parameterized templates are an accepted Fortran 202Y work item (US17), not Fortran 2023. | [D5](#source-d5), [D3](#source-d3) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | partial | Generic interfaces and GENERIC type-bound procedures give one name to several specific procedures resolved at compile time; there are no type parameters on procedures in Fortran 2023. Templates and generic subprograms (US17, JP01) are accepted 202Y work items. | [D5](#source-d5), [D3](#source-d3) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | partial | ASSOCIATE and SELECT TYPE associate names take their type from the selector expression, and Fortran 2023 TYPEOF/CLASSOF declare entities with another entity's type. Other declarations remain explicit (implicit typing is a naming rule, not inference). | [D5](#source-d5), [D4](#source-d4) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | Fortran 2023 has no type parameters to constrain (only kind/length parameters and overload sets); template requirements are an accepted 202Y work item, not current standard semantics. | [D3](#source-d3), [D5](#source-d5) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Parameterized derived types expose kind/length parameters; not arbitrary generic type constructors. | [S1](../profiles/fortran.md#source-s1) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,7 +344,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | OPTIONAL dummy arguments are tested with PRESENT and must not be accessed when absent; Fortran 2023 conditional arguments can pass .nil. to specify absence. This is argument absence, not a general checked option value. | [D11](#source-d11), [D4](#source-d4) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -359,11 +359,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | partial | PURE, SIMPLE and IMPURE prefixes are part of a procedure's declared characteristics and constrain its observable effects; there is no general effect signature beyond these fixed classes. | [D4](#source-d4), [D6](#source-d6) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | PURE procedures and Fortran 2023 SIMPLE procedures restrict effects; a simple procedure is pure and additionally may not reference outside variables through use or host association or common blocks. IMPURE ELEMENTAL is an explicit opt-out. The full constraint list and escape hatches were not re-read. | [D4](#source-d4), [D6](#source-d6) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -550,3 +550,83 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Fixed and allocatable arrays, ranks, slices/strides, column-major layout, allocatable characters and scope cleanup.
 
 Limits: Targeted documentary review; no new execution.
+
+## Source D2
+
+[WG5 Fortran 2023 page](https://wg5-fortran.org/f2023.html)
+
+Inspected: Fortran 2023, ISO/IEC 1539-1:2023, current standard published November 2023; Corrigendum 1 N2244.
+
+Limits: Status page; normative ISO text not read.
+
+## Source D3
+
+[WG5 N2261 Fortran 202Y work item list (June 2026)](https://wg5-fortran.org/N2251-N2300/N2261.txt)
+
+Inspected: US17 generic programming templates including strong requirements ACCEPTED; JP01 generic subprograms; US09/US14 enumeration I/O and scoped access; US15 immutable pointer targets; removed items.
+
+Limits: Planned work items, not standardized semantics.
+
+## Source D4
+
+[The new features of Fortran 2023 (WG5 N2212)](https://wg5-fortran.org/N2201-N2250/N2212.pdf)
+
+Inspected: Enumeration types and NEXT/PREVIOUS, BIND(C) enum types, conditional expressions/arguments with .nil., SIMPLE procedures, TYPEOF/CLASSOF, rank-independent features, @ subscripts.
+
+Limits: Unofficial WG5 summary by John Reid (states it is not approved by WG5/J3); feature overview, not normative clause text.
+
+## Source D5
+
+[The new features of Fortran 2003 (WG5 N1648)](https://wg5-fortran.org/N1601-N1650/N1648.pdf)
+
+Inspected: Type extension, abstract types with deferred bindings, abstract interfaces, NON_OVERRIDABLE, GENERIC type-bound procedures, CLASS/CLASS(*), SELECT TYPE, procedure pointers, parameterized derived types, ASSOCIATE.
+
+Limits: Unofficial WG5 summary by John Reid (states it is not approved by WG5/J3); feature overview, not normative clause text.
+
+## Source D6
+
+[The new features of Fortran 2008 (WG5 N1891)](https://wg5-fortran.org/N1851-N1900/N1891.pdf)
+
+Inspected: Internal procedures as actual arguments/procedure-pointer targets, recursive allocatable components, FINDLOC, BLOCK, IMPURE elemental, DO CONCURRENT restrictions.
+
+Limits: Unofficial WG5 summary by John Reid (states it is not approved by WG5/J3); feature overview, not normative clause text. Does not state what happens to an internal-procedure pointer after its host returns.
+
+## Source D7
+
+[Fortran stdlib sorting specification](https://stdlib.fortran-lang.org/page/specs/stdlib_sorting.html)
+
+Inspected: Experimental ord_sort (stable, work >= size/2), sort (unstable, O(N log N), O(log N) memory), radix_sort, sort_index/sort_adjoint (stable), undefined order with NaN.
+
+Limits: Community stdlib, experimental API; not part of the ISO standard.
+
+## Source D8
+
+[Fortran stdlib hashmaps specification](https://stdlib.fortran-lang.org/page/specs/stdlib_hashmaps.html)
+
+Inspected: Experimental chaining and open-addressing hash maps over int8/int32/character keys with selectable hashers; no iteration-order or complexity guarantee.
+
+Limits: Community stdlib, experimental API; not part of the ISO standard.
+
+## Source D9
+
+[GNU Fortran FINDLOC](https://gcc.gnu.org/onlinedocs/gfortran/FINDLOC.html)
+
+Inspected: Fortran 2008 intrinsic: first match in array element order, last with BACK, zero result for zero-size array or all-false MASK, DIM/KIND arguments.
+
+Limits: Implementation manual describing a standard intrinsic; not the normative clause.
+
+## Source D10
+
+[GNU Fortran code generation options](https://gcc.gnu.org/onlinedocs/gfortran/Code-Gen-Options.html)
+
+Inspected: -fcheck=bounds generates run-time subscript checks against declared and actual bounds when enabled.
+
+Limits: gfortran-specific option; not a standard requirement.
+
+## Source D11
+
+[fortran-lang quickstart: organising code](https://fortran-lang.org/learn/quickstart/organising_code/)
+
+Inspected: intent attribute, optional arguments tested with PRESENT and not accessible when absent, module-private defaults.
+
+Limits: Community tutorial; not normative text.

@@ -1,8 +1,8 @@
 {
   "id": "pharo-smalltalk",
   "name": "Pharo / Smalltalk",
-  "version_scope": "Pharo 9 reference chapters, dated 2020 uFFI/2021 concurrency/2023 deep-reference books, rolling VM pharo-12 branch and July 2026 completion study; not all Smalltalk or a single qualified binary.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Pharo 9 reference chapters, dated 2020 uFFI/2021 concurrency/2023 deep-reference books, rolling VM pharo-12 branch and July 2026 completion study; not all Smalltalk or a single qualified binary. Release context rechecked 2026-10-12: current stable line is Pharo 13 (released 2025-05-21; 13.1 on 2025-06-26) and Pharo 14 is announced but not yet released (delay notice 2026-06-29); the cited book chapters predate both. 2026-10-12 check: version context added; no record cell changed; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -115,6 +115,13 @@
       "url": "https://pharo.org/aboutWhatIsPharo",
       "inspected": "Filesystem, network, encoding, JSON, test/refactoring tools and packaging component inventory.",
       "limits": "Inventory establishes named components, not security or compatibility qualification."
+    },
+    {
+      "id": "S17",
+      "title": "Pharo news",
+      "url": "https://pharo.org/news",
+      "inspected": "Pharo 13 released 2025-05-21, Pharo 13.1 2025-06-26, Pharo 14 timeline/delay notice 2026-06-29 and Pharo 14 VM beta 2026-06-12.",
+      "limits": "News index; release notes themselves not audited."
     }
   ],
   "features": {
@@ -129,7 +136,8 @@
       "support": "partial",
       "note": "Boolean/block messages implement branching and whileTrue:/whileFalse: loops; non-local return and unwind behavior are explicit, not C-style loop syntax.",
       "sources": [
-        "S10", "S14"
+        "S10",
+        "S14"
       ]
     },
     "F03": {
@@ -149,7 +157,11 @@
     "F05": {
       "support": "library",
       "note": "String/Character containers differ from ByteArray; shared stream APIs support text/binary representations. Encoding components exist; grapheme and malformed-input policy remain target tests.",
-      "sources": ["S9", "S12", "S16"]
+      "sources": [
+        "S9",
+        "S12",
+        "S16"
+      ]
     },
     "F06": {
       "support": "partial",
@@ -169,7 +181,8 @@
       "support": "partial",
       "note": "Collection do:/collect:/select:/inject:into: and positionable ReadStream/WriteStream; streaming traversal avoids modifying a collection during do:.",
       "sources": [
-        "S9", "S12"
+        "S9",
+        "S12"
       ]
     },
     "F09": {
@@ -226,42 +239,56 @@
     "F16": {
       "support": "partial",
       "note": "Dynamically checked message protocols and nil objects, without static nullability or structural-row proofs.",
-      "sources": ["S1", "S11"]
+      "sources": [
+        "S1",
+        "S11"
+      ]
     },
     "F17": {
       "support": "absent",
       "note": "The described core has no static type declarations/interfaces; dependent/refinement proofs are not provided by its dynamic class model. This does not rule out external extensions.",
-      "sources": ["S1", "S11"]
+      "sources": [
+        "S1",
+        "S11"
+      ]
     },
     "F18": {
       "support": "partial",
       "note": "Packages/classes organize code, but methods are public; a protocol named private is a convention, not an access boundary.",
       "sources": [
-        "S11", "S16"
+        "S11",
+        "S16"
       ]
     },
     "F19": {
       "support": "partial",
       "note": "Reference sharing and shallowCopy/postCopy/deepCopy APIs; shallow copies retain nested aliases, not exclusive ownership or borrow checking.",
-      "sources": ["S8"]
+      "sources": [
+        "S8"
+      ]
     },
     "F20": {
       "support": "library",
       "note": "Block ensure: runs cleanup on normal/non-local exits; ifCurtailed: is abnormal-exit-only. Foreign finalization is separate from deterministic scope cleanup.",
-      "sources": ["S14", "S7"]
+      "sources": [
+        "S14",
+        "S7"
+      ]
     },
     "F21": {
       "support": "partial",
       "note": "VM generational GC uses nursery/semi-space young collection and mark-compact old space. Foreign retention is a separate lifetime obligation.",
       "sources": [
-        "S6", "S7"
+        "S6",
+        "S7"
       ]
     },
     "F22": {
       "support": "partial",
       "note": "uFFI marshals C calls/structures; current VM uses libFFI and worker-thread non-blocking calls. Pinning prevents movement, not collection; external buffers can lose bounds safety.",
       "sources": [
-        "S6", "S7"
+        "S6",
+        "S7"
       ]
     },
     "F23": {
@@ -315,14 +342,16 @@
       "support": "partial",
       "note": "Filesystem, HTTP(S), TCP/UDP, JSON and encoding components supplement collections/streams; full cryptographic and parser-hardening audits remain outside this inventory.",
       "sources": [
-        "S16", "S12"
+        "S16",
+        "S12"
       ]
     },
     "F31": {
       "support": "partial",
       "note": "Metacello records versioned project/package dependencies as methods; Iceberg supplies Git integration. Neither saved images nor metadata-as-code alone prove reproducible, sandboxed builds.",
       "sources": [
-        "S14", "S3"
+        "S14",
+        "S3"
       ]
     },
     "F32": {
@@ -344,7 +373,8 @@
       "support": "partial",
       "note": "Live semantic inspection and a 2026 low-resource completion study; method tests differ from repository code-similarity scores. No general agent safety or ANVL advantage established.",
       "sources": [
-        "S1", "S15"
+        "S1",
+        "S15"
       ]
     }
   },

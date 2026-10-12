@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/ada-spark.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: AdaCore rolling introductory/advanced guidance; SPARK User Guide 28.0w. Ada language facilities do not all belong to the SPARK analyzable subset.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: AdaCore rolling introductory/advanced guidance; SPARK User Guide 28.0w. Ada language facilities do not all belong to the SPARK analyzable subset. 2026-10-12 check: SPARK User's Guide still 28.0w; Ada 2022 RM pages re-read; F23 raised from partial to language after the exceptions review [S17].
 
 [Source record](../records/ada-spark.json)
 
@@ -54,11 +54,11 @@ Scoped core, concurrency, contracts, containers, controlled lifetime and package
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Typed bindings/functions/branches. | [S3](#source-s3), [S9](#source-s9) |
 | [F02](../features/f02.md) | partial | Iterative examples; full iterator surface unreviewed. | [S3](#source-s3) |
-| [F03](../features/f03.md) | partial | Records/tagged types; complete variants unreviewed. | [S5](#source-s5) |
+| [F03](../features/f03.md) | partial | Records, discriminated variant records and exhaustive case statements over discrete values; no structural pattern matching over composite values. (2026-10-12: variants reviewed.) | [S5](#source-s5), [S15](#source-s15), [S18](#source-s18) |
 | [F04](../features/f04.md) | library | Standard generic vectors, maps and sets. | [S12](#source-s12) |
 | [F05](../features/f05.md) | partial | Fixed/bounded/unbounded/wide strings; regex unreviewed. | [S13](#source-s13) |
 | [F06](../features/f06.md) | partial | Constrained scalar/subtypes; full numeric bundle unreviewed. | [S9](#source-s9) |
-| [F07](../features/f07.md) | partial | Subprogram access; escaping capture rules unreviewed. | [S3](#source-s3) |
+| [F07](../features/f07.md) | partial | Access-to-subprogram values and generic formal subprograms; nested subprograms pass only as downward closures because accessibility rules stop them outliving their scope. | [S3](#source-s3), [S16](#source-s16) |
 | [F08](../features/f08.md) | partial | Container traversal; lazy generator breadth unreviewed. | [S12](#source-s12) |
 | [F09](../features/f09.md) | partial | Named/default parameters; variadics separate. | [S3](#source-s3) |
 | [F10](../features/f10.md) | language | Private package boundaries and construction idioms. | [S4](#source-s4), [S5](#source-s5) |
@@ -74,7 +74,7 @@ Scoped core, concurrency, contracts, containers, controlled lifetime and package
 | [F20](../features/f20.md) | language | Controlled Initialize/Adjust/Finalize; SPARK subset distinct. | [S11](#source-s11) |
 | [F21](../features/f21.md) | partial | Pointer use possible; SPARK restricts aliasing, GC unestablished. | [S1](#source-s1) |
 | [F22](../features/f22.md) | partial | C interface/representation; full atomics/freestanding unreviewed. | [S8](#source-s8) |
-| [F23](../features/f23.md) | partial | Runtime exceptions/contract failures; full recovery API unreviewed. | [S1](#source-s1) |
+| [F23](../features/f23.md) | language | Language exceptions with handlers and implicit propagation, plus contract failures (Assertion_Error); Ada does not require subprograms to declare raised exceptions, while SPARK assumes none propagate unless Exceptional_Cases says so. | [S1](#source-s1), [S2](#source-s2), [S17](#source-s17) |
 | [F24](../features/f24.md) | language | Ada contracts plus SPARK flow/proof obligations. | [S1](#source-s1), [S2](#source-s2) |
 | [F25](../features/f25.md) | partial | Task lifetimes/abort; modern structured-cancellation equivalence unestablished. | [S7](#source-s7) |
 | [F26](../features/f26.md) | language | Task rendezvous/protected synchronization. | [S7](#source-s7) |
@@ -198,3 +198,35 @@ Limits: Full Unicode normalization/regex ecosystem unreviewed.
 Inspected: Crates, dependency solver, explicit pins and lockfile policy.
 
 Limits: Documentation includes dated release sections; pins not complete trust proof.
+
+## Source S15
+
+[Ada 2022 RM 5.4 case statements](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-4.html)
+
+Inspected: Coverage of every value (or others), no overlapping choices, | choice lists, Constraint_Error for uncovered values.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source S16
+
+[Ada 2022 RM 3.10.2 accessibility](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-3-10-2.html)
+
+Inspected: P'Access accessibility rule for subprograms and downward closures through anonymous access-to-subprogram parameters.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source S17
+
+[Ada exceptions (AdaCore)](https://learn.adacore.com/courses/intro-to-ada/chapters/exceptions.html)
+
+Inspected: Exception declaration, raise with message, handlers, propagation, predefined exceptions, no required exception declarations.
+
+Limits: Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution.
+
+## Source S18
+
+[More about records (AdaCore)](https://learn.adacore.com/courses/intro-to-ada/chapters/more_about_records.html)
+
+Inspected: Discriminants, variant records and Constraint_Error on absent variant components.
+
+Limits: Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution.

@@ -1,8 +1,8 @@
 {
   "id": "julia",
   "name": "Julia",
-  "version_scope": "Rolling v1 documentation (some generated with Julia 1.13), separate from inherited 1.11.1 measurements advice.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling v1 documentation generated with Julia 1.13.0 (pages dated 2026-09-09); current stable release v1.13.1 (2026-09-25) and LTS v1.10.12 [S13]. Separate from inherited 1.11.1 measurement advice. 2026-10-12 check: version updated; interface, sorting and equality/hash contracts added; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -87,6 +87,41 @@
       "url": "../../languages/julia.md",
       "inspected": "2026-09-29 dispatch/fusion rationale and shared comparison routes.",
       "limits": "Rust witnesses were not Julia execution."
+    },
+    {
+      "id": "S13",
+      "title": "Julia manual downloads",
+      "url": "https://julialang.org/downloads/manual-downloads/",
+      "inspected": "Fetched 2026-10-12: current stable v1.13.1 (25 Sep 2026); long-term support v1.10.12 (16 Aug 2026).",
+      "limits": "Release listing only; no binary installed or executed."
+    },
+    {
+      "id": "S14",
+      "title": "Interfaces manual",
+      "url": "https://docs.julialang.org/en/v1/manual/interfaces/",
+      "inspected": "Iteration and AbstractArray informal interfaces: required methods, optional methods with fallback definitions, MethodError and incorrect-implementation warnings.",
+      "limits": "Rolling v1 manual; documents informal conventions, not a checked conformance mechanism."
+    },
+    {
+      "id": "S15",
+      "title": "Sorting and related functions",
+      "url": "https://docs.julialang.org/en/v1/base/sort/",
+      "inspected": "sort!/sort, default stability since 1.9, named algorithms, by= key timing, lt= strict-weak-order obligation, NaN, searchsorted family, partialsort!/partialsortperm. Page generated with Julia 1.13.0.",
+      "limits": "Documentary review; no complexity bounds are stated for most algorithms and nothing was executed."
+    },
+    {
+      "id": "S16",
+      "title": "Essentials: isequal and isless",
+      "url": "https://docs.julialang.org/en/v1/base/base/",
+      "inspected": "isequal as an equivalence relation that must imply equal hash, NaN/-0.0 treatment, default fallback to ==, and the isless total-order obligation.",
+      "limits": "The page fetch did not reach the hash docstring itself; only the isequal/isless obligations were read."
+    },
+    {
+      "id": "S17",
+      "title": "Mathematical operators: ==",
+      "url": "https://docs.julialang.org/en/v1/base/math/",
+      "inspected": "== docstring: fallback to ===, IEEE NaN/-0.0 behavior, three-valued missing, and the obligation to define hash consistently with a custom == or isequal.",
+      "limits": "Documentary obligation; nothing enforces the hash/equality contract."
     }
   ],
   "features": {
@@ -113,10 +148,11 @@
     },
     "F04": {
       "support": "partial",
-      "note": "Arrays and broadcast; maps/sets not separately reviewed.",
+      "note": "Arrays/broadcast plus Base Dict/Set (isequal/hash) and sorting/searchsorted APIs; linked lists, deques and sorted maps come from DataStructures.jl.",
       "sources": [
         "S3",
-        "S7"
+        "S7",
+        "S15"
       ]
     },
     "F05": {
@@ -171,10 +207,11 @@
     },
     "F12": {
       "support": "partial",
-      "note": "Abstract/parametric protocols via dispatch, not declared interfaces.",
+      "note": "Informal interfaces: documented required/optional methods with fallbacks on abstract types, satisfied by defining methods; no declaration or conformance check. Ambiguity raises MethodError at call.",
       "sources": [
         "S1",
-        "S2"
+        "S2",
+        "S14"
       ]
     },
     "F13": {

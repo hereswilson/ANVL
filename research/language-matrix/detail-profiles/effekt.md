@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/effekt.md) · [Detail owner](../details/effekt.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Effekt tour and current main-branch compiler/core sources retrieved 2026-10-03; no release/runtime pin.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Effekt tour/concept docs and main-branch compiler/library sources re-read 2026-10-12 (npm latest 0.82.0); no release/runtime pin.
 
-Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.
+Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees. 2026-10-12 check: rechecked 13 existing priority-family claims and version statements; corrected F03.records/tuples/destructuring (partial -> language) and F04.singly_linked_list (constructible -> standard_library), split F07.lexical_capture and F24.effect_polymorphism out of groups with sharper notes; filled 28 priority-family questions (3 recorded as sourced unknowns) (F03.pattern_guards, record_update[unknown]; F04.persistent_sequence, fixed_array, dynamic_array[unknown], slice[unknown], bounds_checking, array_repetition, ordered_map, set, sort_in_place, sort_copy, stable_sort, unstable_sort, sort_comparator, linear_search, partition; F07.mutable_capture; F12.type_classes; F15.global_inference, generic_constraints; F23.checked_exceptions, result, error_propagation, panic_abort, conditions_restarts, error_causes; F24.purity) from S18, S20-S31 and D1-D2; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,16 +50,16 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | partial | Named/tuple records have construction, field access and matching; arbitrary update syntax unqualified. | [S12](../profiles/effekt.md#source-s12) |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | partial | Named/tuple records have construction, field access and matching; arbitrary update syntax unqualified. | [S12](../profiles/effekt.md#source-s12) |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | Named records and tuples support construction, field access (records), match and irrefutable val bindings. Corrected 2026-10-12 from partial: missing update syntax belongs to F03.record_update. | [S12](../profiles/effekt.md#source-s12) |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Named records and tuples support construction, field access (records), match and irrefutable val bindings. Corrected 2026-10-12 from partial: missing update syntax belongs to F03.record_update. | [S12](../profiles/effekt.md#source-s12) |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Algebraic constructors and recursive datatypes support matching. | [S7](../profiles/effekt.md#source-s7) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Algebraic constructors and recursive datatypes support matching. | [S7](../profiles/effekt.md#source-s7) |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | partial | Named/tuple records have construction, field access and matching; arbitrary update syntax unqualified. | [S12](../profiles/effekt.md#source-s12) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Named records and tuples support construction, field access (records), match and irrefutable val bindings. Corrected 2026-10-12 from partial: missing update syntax belongs to F03.record_update. | [S12](../profiles/effekt.md#source-s12) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Algebraic constructors and recursive datatypes support matching. | [S7](../profiles/effekt.md#source-s7) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | Compiler schedules exhaustivity checks; complete diagnostic behavior is not independently executed. | [S17](../profiles/effekt.md#source-s17) |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | The tour states an exhaustivity check and the compiler schedules it; error-versus-warning severity and covered pattern forms are not documented; diagnostics not executed. | [S17](../profiles/effekt.md#source-s17), [S7](../profiles/effekt.md#source-s7) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | Pattern guards start with `and` and refine a case with a Bool condition. | [S7](../profiles/effekt.md#source-s7) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Algebraic constructors and recursive datatypes support matching. | [S7](../profiles/effekt.md#source-s7) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | The records tour documents construction, access and matching but no update/copy syntax. | [S12](../profiles/effekt.md#source-s12) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -67,32 +67,32 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | standard_library | Array is a mutable 0-indexed fixed-size array with constant-time get/set. | [S28](../profiles/effekt.md#source-s28) |
+| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | array resize returns a new array; no growable vector type was found in the inspected modules. | [S28](../profiles/effekt.md#source-s28) |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | array sliced returns a new array (a copy); no non-copying view type was found in the inspected modules. | [S28](../profiles/effekt.md#source-s28) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | constructible | Datatype tour defines recursive Nil/Cons-style lists; concrete native storage is backend-dependent. | [S7](../profiles/effekt.md#source-s7) |
+| [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | standard_library | The standard list module defines List[A] as Nil()/Cons(head, tail). Corrected 2026-10-12 from constructible (the earlier note cited the datatype tour only). | [S27](../profiles/effekt.md#source-s27) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | standard_library | List is an immutable Nil/Cons datatype, so operations return new lists and leave old versions intact; complexity guarantees are not documented. | [S27](../profiles/effekt.md#source-s27) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | Scheduler case study uses a deque; all capacity/complexity contracts unreviewed. | [S6](../profiles/effekt.md#source-s6) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Map is an ordered immutable balanced binary tree using the comparison stored at construction; foreach/keys/toList traverse in key order. | [S29](../profiles/effekt.md#source-s29) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Set is an ordered immutable balanced tree; uniqueness follows the stored comparison function (Equal), not a hash. | [D1](#source-d1) |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | Scheduler case study imports the `dequeue` module and uses Dequeue immutably (pushFront/popBack return new queues); capacity/complexity contracts unreviewed. | [S6](../profiles/effekt.md#source-s6) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | Array get/set abort the program out of bounds (JS throws, LLVM exits); list get raises Exception[OutOfBounds]; unsafeAllocate leaves elements undefined. | [S28](../profiles/effekt.md#source-s28), [S27](../profiles/effekt.md#source-s27) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | array(size, init) fills every slot with one value; fill overwrites in place. | [S28](../profiles/effekt.md#source-s28) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | array sort reorders the array in place with a caller-supplied Ordering function. | [S28](../profiles/effekt.md#source-s28) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | list sortBy is a stable mergesort returning a new list; the source notes it is not stack-safe. | [S27](../profiles/effekt.md#source-s27) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | list sortBy is a stable mergesort returning a new list; the source notes it is not stack-safe. | [S27](../profiles/effekt.md#source-s27) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | partial | array sort is documented as unstable quicksort; no time or memory bound is stated. | [S28](../profiles/effekt.md#source-s28) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | partial | Callers supply lessOrEqual (list) or an Ordering function (array); behavior for inconsistent comparisons is not documented. | [S27](../profiles/effekt.md#source-s27), [S28](../profiles/effekt.md#source-s28) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | list find returns the first match as Option (None if absent); indexOf takes an eq block and returns Option[Int]. | [S27](../profiles/effekt.md#source-s27) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | partial | list partition returns a new pair (satisfying, rest); order preservation is not stated. | [S27](../profiles/effekt.md#source-s27) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -140,15 +140,15 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Blocks are second-class; explicit boxes make captured computations first-class subject to capture checks. | [S2](../profiles/effekt.md#source-s2) |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Blocks are second-class (passed, not returned); `box` makes first-class values (returnable, storable, e.g. boxed thunks in a Dequeue) whose `at {...}` capture set must stay in scope where they are unboxed. | [S2](../profiles/effekt.md#source-s2), [S20](../profiles/effekt.md#source-s20), [S6](../profiles/effekt.md#source-s6) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Block/function arguments express callbacks with tracked required capabilities. | [S9](../profiles/effekt.md#source-s9), [S3](../profiles/effekt.md#source-s3) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | Blocks are second-class; explicit boxes make captured computations first-class subject to capture checks. | [S2](../profiles/effekt.md#source-s2) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | partial | Blocks are second-class; explicit boxes make captured computations first-class subject to capture checks. | [S2](../profiles/effekt.md#source-s2) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Blocks and boxed functions retain their definition environment, including capabilities and mutable variables; captures are inferred. | [S2](../profiles/effekt.md#source-s2), [S20](../profiles/effekt.md#source-s20) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Blocks may update outer var bindings; a boxed closure over a region variable carries the region in its capture set and may be unboxed only while the region is in scope; the ref module gives heap references that may escape. | [S4](../profiles/effekt.md#source-s4), [D2](#source-d2) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | partial | Blocks are second-class (passed, not returned); `box` makes first-class values (returnable, storable, e.g. boxed thunks in a Dequeue) whose `at {...}` capture set must stay in scope where they are unboxed. | [S2](../profiles/effekt.md#source-s2), [S20](../profiles/effekt.md#source-s20), [S6](../profiles/effekt.md#source-s6) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Block/function arguments express callbacks with tracked required capabilities. | [S9](../profiles/effekt.md#source-s9), [S3](../profiles/effekt.md#source-s3) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Handler resumptions expose suspended computation with tracked captures/state. | [S2](../profiles/effekt.md#source-s2), [S4](../profiles/effekt.md#source-s4), [S6](../profiles/effekt.md#source-s6) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Handler resumptions expose suspended computation with tracked captures/state; resume may be called zero, one or many times. | [S2](../profiles/effekt.md#source-s2), [S4](../profiles/effekt.md#source-s4), [S6](../profiles/effekt.md#source-s6), [S24](../profiles/effekt.md#source-s24) |
 
 ## F08
 
@@ -208,7 +208,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | partial | Name-based implicit parameters (e.g. ?compare) are filled from a same-named binding at the call site and propagate; there are no class/instance declarations and ambiguity rules are not documented. | [S23](../profiles/effekt.md#source-s23) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -241,8 +241,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Generic calls can infer type arguments; value parameters/recursive result types need annotations. | [S9](../profiles/effekt.md#source-s9) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Generic calls can infer type arguments; value parameters/recursive result types need annotations. | [S9](../profiles/effekt.md#source-s9) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Generic calls can infer type arguments; value parameters/recursive result types need annotations. | [S9](../profiles/effekt.md#source-s9) |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | partial | Type arguments are inferred at call sites, but value parameters must be annotated, type parameters are declared explicitly and recursive functions need return annotations. | [S9](../profiles/effekt.md#source-s9) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | partial | No bounded type parameters are documented; required operations are passed as (implicit) block parameters such as ?compare. | [S23](../profiles/effekt.md#source-s23) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -255,7 +255,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F16.structural_typing](../detail-features/f16.md#f16structural_typing) Structural typing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.union_types](../detail-features/f16.md#f16union_types) Union types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.intersection_types](../detail-features/f16.md#f16intersection_types) Intersection types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F16.nullability](../detail-features/f16.md#f16nullability) Checked nullability | standard_library | Option constructors represent explicit absence. | [S7](../profiles/effekt.md#source-s7), [S11](../profiles/effekt.md#source-s11) |
+| [F16.nullability](../detail-features/f16.md#f16nullability) Checked nullability | standard_library | Option constructors represent explicit absence. | [S7](../profiles/effekt.md#source-s7), [S11](../profiles/effekt.md#source-s11), [S31](../profiles/effekt.md#source-s31) |
 | [F16.flow_narrowing](../detail-features/f16.md#f16flow_narrowing) Flow sensitive narrowing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.gradual_typing](../detail-features/f16.md#f16gradual_typing) Gradual typing boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.row_polymorphism](../detail-features/f16.md#f16row_polymorphism) Row polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,14 +344,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Option constructors represent explicit absence. | [S7](../profiles/effekt.md#source-s7), [S11](../profiles/effekt.md#source-s11) |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Option constructors represent explicit absence. | [S7](../profiles/effekt.md#source-s7), [S11](../profiles/effekt.md#source-s11), [S31](../profiles/effekt.md#source-s31) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | Result[A, E] (Error(exception, msg) / Success(a)) is the reification of Exception[E]. | [S31](../profiles/effekt.md#source-s31) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Operations require handlers; purity/effect requirements are relative to supplied capabilities. | [S3](../profiles/effekt.md#source-s3) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | language | Exception effects appear in result effect sets (e.g. Double / { Exception }) and programs with unhandled effects do not type-check. | [S24](../profiles/effekt.md#source-s24), [S21](../profiles/effekt.md#source-s21) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | Exception[E] propagates through effect typing; value(r) re-raises a Result error into the effect and result{...} reifies it. No ?-style operator. | [S31](../profiles/effekt.md#source-s31) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | standard_library | panic is 'a fatal runtime error that cannot be caught', distinct from handled Exception[E] effects. | [S18](../profiles/effekt.md#source-s18), [S30](../profiles/effekt.md#source-s30) |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | constructible | A handler may resume the raising computation with a value (or not), so restart-style recovery can be encoded with ordinary effects; no condition/restart library. | [S24](../profiles/effekt.md#source-s24) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | raise carries a value of user type E plus a message; the library defines no cause-chain helper. | [S30](../profiles/effekt.md#source-s30) |
 
 ## F24
 
@@ -360,10 +360,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | language | Operations require handlers; purity/effect requirements are relative to supplied capabilities. | [S3](../profiles/effekt.md#source-s3) |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | language | Operations require handlers; purity/effect requirements are relative to supplied capabilities. | [S3](../profiles/effekt.md#source-s3) |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | language | Contextual effect polymorphism: a block parameter typed `/ {}` imposes no requirement on the callee, while effects the block uses are handled in the lexical scope where it is written; documented signatures need no effect variables. | [S20](../profiles/effekt.md#source-s20), [S21](../profiles/effekt.md#source-s21) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | language | Operations require handlers; purity/effect requirements are relative to supplied capabilities. | [S3](../profiles/effekt.md#source-s3) |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | Capture-tracked capability values constrain language access, not all ambient OS authority. | [S2](../profiles/effekt.md#source-s2), [S3](../profiles/effekt.md#source-s3) |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | Capture-tracked capability values constrain language access, not all ambient OS authority. | [S2](../profiles/effekt.md#source-s2), [S3](../profiles/effekt.md#source-s3), [S25](../profiles/effekt.md#source-s25) |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | An empty effect set is relative and does not establish purity; boxed values track captures (`at {}`), which System C uses to track degree of impurity. | [S3](../profiles/effekt.md#source-s3), [S26](../profiles/effekt.md#source-s26) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -542,3 +542,19 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[Effekt set library source](https://github.com/effekt-lang/effekt/blob/main/libraries/common/set.effekt)
+
+Inspected: 2026-10-12: ordered finite immutable Set backed by balanced binary trees; stored `?compare: (A, A) => Ordering at {}` ('a pure, first-class comparison function'); generic variants JS-only.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source D2
+
+[Variables tour](https://effekt-lang.org/tour/variables)
+
+Inspected: 2026-10-12: var/val, no uninitialised variables, stack-allocated mutable variables mutated inside a foreach block.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.

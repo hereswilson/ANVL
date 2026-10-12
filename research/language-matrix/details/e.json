@@ -1,8 +1,8 @@
 {
   "id": "e",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Historical E 0.8.14 documentation and separately pinned E-on-Java mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373, not a current release qualification.",
-  "coverage_note": "Fresh search-retrieved primary historical pages supplement existing pinned source review; repeated direct-page timeouts remain a source-access limitation. Lexical authority and eventual sends receive precise entries; collection representation and modern build tooling stay open.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Historical E 0.8.14 documentation and separately pinned E-on-Java mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373, not a current release qualification. Historical design anchored additionally by the 2006 Miller dissertation (S12).",
+  "coverage_note": "Fresh search-retrieved primary historical pages supplement existing pinned source review; repeated direct-page timeouts remain a source-access limitation. Lexical authority and eventual sends receive precise entries; collection representation and modern build tooling stay open. 2026-10-12 check: rechecked historical scope and the priority-family claims; corrected F23.error_causes (split from F23.exceptions, language -> partial: broken promises carry the breaking problem, no cause-chain facility established); strengthened F24.capabilities, F25.futures and F26.actors with the 2006 dissertation (S12); erights.org pages refused automated fetches; no execution.",
   "sources": [],
   "claims": [
     {
@@ -238,8 +238,7 @@
     },
     {
       "ids": [
-        "F23.exceptions",
-        "F23.error_causes"
+        "F23.exceptions"
       ],
       "support": "language",
       "note": "Thrown problems and broken references distinguish synchronous failure from promise/delivery failure.",
@@ -253,9 +252,10 @@
         "F24.capabilities"
       ],
       "support": "language",
-      "note": "Object references carry authority; the design restricts ambient mutable authority. This is a model claim, not certification of every implementation.",
+      "note": "Object references carry authority: an object affects the world only by messaging references it holds, and connectivity arises only through initial conditions, parenthood, endowment and introduction. This is a model claim, not certification of every implementation.",
       "sources": [
-        "S2"
+        "S2",
+        "S12"
       ]
     },
     {
@@ -263,10 +263,11 @@
         "F25.futures"
       ],
       "support": "language",
-      "note": "Eventual sends produce promises resolved or broken later; far references and partition behavior differ from near calls.",
+      "note": "Eventual sends (<-) never block the sender and return promises that resolve later or break when the receiving turn throws; promise pipelining avoids round trips. Far references and partition behavior differ from near calls.",
       "sources": [
         "S1",
-        "S4"
+        "S4",
+        "S12"
       ]
     },
     {
@@ -278,7 +279,8 @@
       "note": "Vats and asynchronous messages organize concurrent and remote object interaction.",
       "sources": [
         "S1",
-        "S4"
+        "S4",
+        "S12"
       ]
     },
     {
@@ -344,6 +346,17 @@
       "sources": [
         "S2",
         "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "Split 2026-10-12 from the exceptions claim: a promise broken by a throwing turn carries that failure to dependents, but no general structured cause-chain facility was established.",
+      "sources": [
+        "S4",
+        "S12"
       ]
     }
   ]

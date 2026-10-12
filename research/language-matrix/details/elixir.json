@@ -1,8 +1,8 @@
 {
   "id": "elixir",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Elixir 1.20.4 docs; comprehension page retrieved as 1.20.1; BEAM/OTP separately versioned.",
-  "coverage_note": "Rebinding is distinguished from mutable cells; comprehension traversal is not a C-style loop. No unsupported linked-list variants inferred.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Elixir 1.20.4 docs (v1.20.4 released 2026-08-28 per changelog); comprehension page retrieved as 1.20.1; BEAM/OTP separately versioned (OTP 29.1.1 docs for inherited map/queue/gb_trees facts).",
+  "coverage_note": "Rebinding is distinguished from mutable cells; comprehension traversal is not a C-style loop. No unsupported linked-list variants inferred. 2026-10-12 check: rechecked the type-system, protocol, function and collection claims against v1.20.4 docs (no corrections), answered 27 more priority-family questions from D6-D18 and S3/S4/S15 and recorded 2 explained unknowns (F03.exhaustiveness, F12.type_classes); Enum page text was truncated, so sort stability, sort_by key evaluation and uniq survivor remain unverified; no execution.",
   "sources": [
     {
       "id": "D5",
@@ -38,6 +38,111 @@
       "url": "https://elixir.hexdocs.pm/recursion.html",
       "inspected": "Explicit lack of imperative loop constructs and recursive clauses.",
       "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D6",
+      "title": "Elixir v1.20.0 release announcement",
+      "url": "https://elixir-lang.org/blog/2026/06/03/elixir-v1-20-0-released/",
+      "inspected": "2026-06-03 post: every program gradually type checked by inference; dynamic() as a range; user signatures after recursive/parametric type work.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D7",
+      "title": "Elixir v1.20 changelog",
+      "url": "https://github.com/elixir-lang/elixir/blob/v1.20/CHANGELOG.md",
+      "inspected": "Version headings v1.20.0 (2026-06-03) to v1.20.4 (2026-08-28); 1.20.0 type-system enhancements (inference across clauses/applications, occurrence typing for case/cond/with, redundant-clause warnings).",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D8",
+      "title": "Structs",
+      "url": "https://elixir.hexdocs.pm/structs.html",
+      "inspected": "v1.20.4: defstruct fields/defaults, compile-time key checks, update syntax KeyError, structs as maps, no Access/Enumerable by default.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D9",
+      "title": "Anonymous functions",
+      "url": "https://elixir.hexdocs.pm/anonymous-functions.html",
+      "inspected": "v1.20.4: closures over scope, local assignment does not affect outer scope, capture operator & with &1, name/arity identity.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D10",
+      "title": "try, catch, and rescue",
+      "url": "https://elixir.hexdocs.pm/try-catch-and-rescue.html",
+      "inspected": "v1.20.4: errors/throws/exits, {:ok, _}/{:error, _} versus bang functions, fail-fast with supervisors, after/else, reraise.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D11",
+      "title": "Kernel.SpecialForms",
+      "url": "https://elixir.hexdocs.pm/Kernel.SpecialForms.html",
+      "inspected": "v1.20.4: with (abort on non-match, else, WithClauseError), for generators/filters, case raising when no clause matches.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D12",
+      "title": "Enum",
+      "url": "https://elixir.hexdocs.pm/Enum.html",
+      "inspected": "v1.20.4 page text up to reduce/2 only (fetch truncated): at/3, dedup, find/find_index, max/min tie rules, uniq summary.",
+      "limits": "Fetched text truncated before sort/sort_by/split_with details; no execution."
+    },
+    {
+      "id": "D13",
+      "title": "Enum cheatsheet",
+      "url": "https://elixir.hexdocs.pm/enum-cheat.html",
+      "inspected": "v1.20.4: sort with :asc/:desc/module sorters, uniq versus dedup, split_with, find defaults, at defaults, slicing.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D14",
+      "title": "Protocol",
+      "url": "https://elixir.hexdocs.pm/Protocol.html",
+      "inspected": "v1.20.4: first-argument dispatch, built-in implementation targets, fallback_to_any/derive, default consolidation, protocol t type.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D15",
+      "title": "MapSet",
+      "url": "https://elixir.hexdocs.pm/MapSet.html",
+      "inspected": "v1.20.4: unique elements of any kind, === comparison (1 versus 1.0), no order, built on :sets v2, logarithmic operations.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D16",
+      "title": "Map",
+      "url": "https://elixir.hexdocs.pm/Map.html",
+      "inspected": "v1.20.4: === key comparison, no key order, logarithmic key lookup, get default nil, fetch!/update syntax KeyError.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D17",
+      "title": "Erlang maps efficiency guide",
+      "url": "https://www.erlang.org/doc/system/maps.html",
+      "inspected": "OTP 29.1.1: maps with at most 32 keys use a sorted-key flatmap; larger maps are hash array mapped tries with no ordering guarantee.",
+      "limits": "Inherited BEAM implementation evidence, not an Elixir-specific guarantee."
+    },
+    {
+      "id": "D18",
+      "title": "Erlang queue module",
+      "url": "https://www.erlang.org/doc/apps/stdlib/queue.html",
+      "inspected": "stdlib 8.1 / OTP 29.1.1: double-ended FIFO, amortized O(1) operations, O(n) len.",
+      "limits": "Erlang/OTP library callable from Elixir; not an Elixir module."
+    },
+    {
+      "id": "D19",
+      "title": "Erlang gb_trees module",
+      "url": "https://www.erlang.org/doc/apps/stdlib/gb_trees.html",
+      "inspected": "stdlib 8.1 / OTP 29.1.1: general balanced trees, keys equal under ==, sorted to_list/keys and ordered/reversed iterators.",
+      "limits": "Erlang/OTP library callable from Elixir; not an Elixir module."
+    },
+    {
+      "id": "D20",
+      "title": "Elixir typespecs and behaviours",
+      "url": "https://hexdocs.pm/elixir/typespecs.html",
+      "inspected": "Behaviours section: a behaviour declares callbacks; a module using @behaviour gets compile-time warnings for missing callbacks; dynamic dispatch on a module does not require a behaviour.",
+      "limits": "Read 2026-10-12 in an independent check; documentary only."
     }
   ],
   "claims": [
@@ -347,6 +452,310 @@
       "note": "Mix release carries a runtime but requires compatible target ABI and system dependencies; not universally static.",
       "sources": [
         "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "defstruct declares named fields with defaults on top of maps; only declared keys may exist and unknown keys raise KeyError. Structs are maps tagged by __struct__ and implement neither Access nor Enumerable by default.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "%{value | field: new} returns an updated copy and raises KeyError when the key is absent; struct!/2 also rejects invalid fields.",
+      "sources": [
+        "D8",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "Alternatives are conventionally tagged tuples such as {:ok, result} and {:error, reason}; there is no declaration of a closed variant family. Typed structs and set-theoretic signatures are later type-system milestones.",
+      "sources": [
+        "D10",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "unknown",
+      "note": "case raises at runtime when no clause matches. v1.20 adds occurrence typing and redundant-clause warnings, but the inspected pages document no missing-clause (exhaustiveness) diagnostic.",
+      "sources": [
+        "D11",
+        "D7",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Terms nest freely: lists are next-linked cells and maps/tuples/structs can contain values of their own kind. No recursive type declarations exist yet; recursive types are listed as open type-system work.",
+      "sources": [
+        "D1",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "language",
+      "note": "Maps are built-in key-value terms with keys compared by ===, logarithmic key lookup and no key order. On the BEAM, maps above 32 keys are hash array mapped tries; smaller ones keep a sorted key tuple.",
+      "sources": [
+        "D16",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "platform_api",
+      "note": "Elixir maps follow no order. Erlang gb_trees, callable from Elixir, keeps keys sorted (keys equal under ==) and offers ordered and reversed iterators.",
+      "sources": [
+        "D16",
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "MapSet holds unique elements of any kind compared with === (1 and 1.0 differ), in no particular order, on top of Erlang :sets v2 with logarithmic operations.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "platform_api",
+      "note": "Erlang :queue is a double-ended FIFO with amortized O(1) operations at both ends and O(n) length; it is OTP library code, not an Elixir module.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Enum.at returns a default (nil) when the index is out of range, counts negative indexes from the end and is linear for lists; Map.fetch!/2 and the map update syntax raise KeyError for missing keys.",
+      "sources": [
+        "D12",
+        "D13",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "Enum.find returns the first element for which the function is truthy, or a supplied default (nil); find_index returns a zero-based index or nil.",
+      "sources": [
+        "D12",
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "Enum.uniq removes duplicates across the whole collection and uniq_by uses a computed key; Enum.dedup collapses only consecutive duplicates compared with ===. Which uniq occurrence survives is not stated in the inspected text.",
+      "sources": [
+        "D12",
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "Enum.split_with splits the whole collection into matching and non-matching lists (unlike split_while, it does not stop at the first non-match). Order preservation is not stated in the inspected text.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "Enum.sort/2 accepts :asc, :desc, a module exporting compare/2 (the cheatsheet recommends a module sorter for structs) or a function. Behavior for invalid comparators and the stability contract were not in the inspected text.",
+      "sources": [
+        "D13",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas",
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "fn ... end creates anonymous functions that can access variables in scope where they are defined.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "A variable assigned inside a function does not affect its surrounding environment; captured bindings cannot be updated by calls. Shared mutable state lives in processes or ETS.",
+      "sources": [
+        "D9",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "A function value can outlive its defining call, for example the function passed to spawn runs in a new process while the caller continues.",
+      "sources": [
+        "S15",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "The capture operator & builds functions from named functions (&String.length/1) or expressions with &1 placeholders, fixing the other arguments. Functions are identified by name and arity.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "Protocol functions are declared without bodies. Opt-in @fallback_to_any routes types without an implementation to an Any implementation, and @derive reuses it for structs; this is a fallback implementation, not per-function defaults in the protocol.",
+      "sources": [
+        "S4",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "partial",
+      "note": "Protocols are nominal: satisfied only by defimpl, an opted-in Any fallback or derive, and a missing implementation raises Protocol.UndefinedError. Behaviours are not enforced at use sites: any module exporting matching functions can be passed where a behaviour's callbacks are expected, and a module declaring @behaviour without a callback only gets a compile-time warning. Corrected absent → partial in the 2026-10-12 independent check.",
+      "sources": [
+        "S4",
+        "D14",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "unknown",
+      "note": "Protocols dispatch on the runtime data type of the first argument and are consolidated by default; no constraint-selected implementation evidence (signatures are not yet user-writable) was established.",
+      "sources": [
+        "D14",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Since v1.20 the compiler infers types for all language constructs without annotations and reports violations only when supplied and accepted types are disjoint; user-written type signatures are not yet available.",
+      "sources": [
+        "S3",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "partial",
+      "note": "v1.20 infers across clauses and across applications, but dynamic() ranges and best-effort inference mean this is not principal polymorphic inference; parametric and recursive types are listed as unsolved prerequisites for signatures.",
+      "sources": [
+        "D7",
+        "D6",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "raise/rescue handles errors, throw/catch handles thrown values and exits are a separate class; after runs on success or failure as a soft guarantee (it may not run if a linked process exits).",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "partial",
+      "note": "Expected failures conventionally return {:ok, result} or {:error, reason} (File.read) while bang variants raise (File.read!); this is a naming/return convention, not a declared or checked Result type.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "Absence is signalled by nil or a caller-supplied default (Map.get, Enum.find, Enum.at); there is no checked option type.",
+      "sources": [
+        "D16",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "with chains pattern <- expression clauses; the first non-matching value (for example {:error, reason}) is returned unchanged, an else block can rewrite it, and an unmatched else raises WithClauseError. v1.20 applies occurrence typing to with.",
+      "sources": [
+        "D11",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Guides separate expected failures (tagged tuples) from exceptional ones (raise), and recommend letting unexpected failures crash so supervisors restart isolated processes. The guide's three mechanisms are errors, throws and exits; none is described as a separate non-recoverable panic class.",
+      "sources": [
+        "D10"
       ]
     }
   ]

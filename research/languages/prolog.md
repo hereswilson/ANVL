@@ -88,3 +88,15 @@ incremental table algorithm. Keep this distinction when applying the documented
 invalidation lessons. Retain current ANVL worklists; B8/B9 may compare shared
 snapshot and demanded explanation designs at the actual tooling consumer.
 No general search/negation semantics or human repair benefit is established.
+
+## 2026-10-12 check
+
+No corrections. The swi-prolog.org manual pages cited above could not be
+re-read today (the fetch tool's permission prompt went unanswered), so the
+2026-09-29 statements stand as dated. Recorded separately: the swipl-devel
+master `VERSION` file reads 10.1.18 (development series), and ISO/IEC
+13211-1:1995 (Part 1, general core) was confirmed in 2024 with corrigenda
+Cor 1:2007, Cor 2:2012 and Cor 3:2017. The matrix detail record now also
+cites SWI library sources for `yall` lambdas (explicit `{Free}` sharing,
+copy at call time), `library(apply)` partial application and `partition/4`,
+`list_to_set/2` and `predsort/3`. These are SWI-Prolog libraries, not ISO.

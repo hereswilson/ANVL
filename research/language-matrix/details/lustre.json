@@ -1,9 +1,17 @@
 {
   "id": "lustre",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Lustre V4/V6 documents and separately scoped Vélus compiler proof; not all Lustre implementations.",
-  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Lustre V4 tutorial and V6 reference v6.112.1 (cover 01-10-25, re-read 2026-10-12) plus separately scoped Vélus compiler proof; not Scade and not all Lustre implementations.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked 12 claims (priority families, absent claims, versions) against the V6 manual; corrected 0; filled 9 priority-family questions and recorded 2 as unknown from D1; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Lustre V6 reference manual (sections re-read)",
+      "url": "https://www-verimag.imag.fr/DIST-TOOLS/SYNCHRONE/lustre-v6/doc/lv6-ref-man.pdf",
+      "inspected": "Cover v6.112.1 (01-10-25); 2.4 static array sizes and slices, 2.9 assertions, function versus node, 3.2 merge over Boolean/enumerated clocks, 3.5 structured types (enumerations, structures, arrays), 3.6 array iterators, 3.7 packages and models (provided entities, needs, type/const/node parameters).",
+      "limits": "Lustre V6 (Verimag) manual only, read 2026-10-12; not V4, Scade or Vélus semantics; no execution. Dynamic indexing and bounds behaviour are not specified in the text read."
+    }
+  ],
   "claims": [
     {
       "ids": [
@@ -206,6 +214,107 @@
       "sources": [
         "S3",
         "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "absent",
+      "note": "V6 structured types are enumerations, structures and arrays; none carries a payload per alternative (enumerations are payload-free).",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "merge selects, per tick, among streams by the value of a Boolean or enumerated clock (a generalisation of current); there is no structural pattern matching that binds components.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "unknown",
+      "note": "The merge grammar allows any number of cases and the examples cover all values, but the manual text read does not state that every enumeration value must be covered.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "Array slices such as a[2..5] are expressions over array-valued streams; sizes must be compile-time constants. No view/aliasing semantics arise because streams are values.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "unknown",
+      "note": "Examples use constant indices and slices with compile-time sizes; the manual text read does not specify dynamic indexing or out-of-bounds behaviour.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "partial",
+      "note": "Nodes and functions can be static parameters of models and of array iterators (map, red, fill), resolved at compile time; they are not runtime values.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "A package header lists the constants, types, nodes and functions it provides; a model additionally declares its formal parameters in a needs section. This is static module interfacing, not runtime dispatch.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "\"A model is a parametric package; it can have as parameters a type, a constant, or a node\", so types and nodes are generic through compile-time model instantiation.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "assert takes Boolean expressions over streams as environment assumptions; tools may use or ignore them (Lesar cuts state-graph paths, interpreters warn on violation). No pre/postcondition syntax for nodes was found.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "partial",
+      "note": "\"A memoryless node must be declared as a function\"; an extern declared as a function that has memory makes program behaviour unpredictable. The manual does not say whether the compiler checks memorylessness.",
+      "sources": [
+        "D1"
       ]
     }
   ]

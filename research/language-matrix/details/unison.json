@@ -1,8 +1,8 @@
 {
   "id": "unison",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling official docs and release1.1.1 notes; development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f separately pinned; 2022 JIT work historical only.",
-  "coverage_note": "Fresh collection/looping sources and existing qualified runtime review. Content hashes are separated from security/provenance, ability typing from OS authority, and bytecode compilation from native AOT.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling official docs re-read 2026-10-12 (latest stable release/1.3.0; 1.0 in Nov 2025); release 1.1.1 notes and development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f remain separately pinned; 2022 JIT work historical only.",
+  "coverage_note": "Fresh collection/looping sources and existing qualified runtime review. Content hashes are separated from security/provenance, ability typing from OS authority, and bytecode compilation from native AOT. 2026-10-12 check: rechecked 11 existing priority-family claims and all version statements; current release corrected to release/1.3.0 (record/version scope), notes refined for F07.continuations, F12.type_classes and F11.properties/F03.record_update; filled 4 priority-family questions (F03.exhaustiveness, F03.enums, F12.interfaces, F15.generic_constraints) from S2, S5, S21, S22 and D2-D4. Unison Share API pages (Universal equality/compare, List/Map docs) were rate-limited and not read, so collection sort/search and derived equality remain unknown; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -10,6 +10,27 @@
       "url": "https://www.unison-lang.org/docs/fundamentals/control-flow/looping/",
       "inspected": "Recursion/folds instead of imperative loop syntax; tail-call elimination including mutually recursive functions.",
       "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Match expressions and pattern matching (language reference)",
+      "url": "https://www.unison-lang.org/docs/language-reference/match-expressions-and-pattern-matching",
+      "inspected": "2026-10-12: match form, guard patterns `p | g`, `cases` sugar; states the no-match error occurs at runtime 'in this version' and should become compile-time.",
+      "limits": "Reference text appears older than the fundamentals page and the trunk coverage checker; kept for history."
+    },
+    {
+      "id": "D3",
+      "title": "Unison pattern-match coverage checker source",
+      "url": "https://github.com/unisonweb/unison/blob/trunk/parser-typechecker/src/Unison/PatternMatchCoverage.hs",
+      "inspected": "2026-10-12: module comment: detects non-exhaustive, redundant and inaccessible patterns following 'Lower Your Guards' and reports uncovered example values.",
+      "limits": "Trunk source; no UCM run."
+    },
+    {
+      "id": "D4",
+      "title": "Record types (language reference)",
+      "url": "https://www.unison-lang.org/docs/language-reference/record-type",
+      "inspected": "2026-10-12: record declaration generates accessor, `.set` and `.modify` functions returning new records; no special syntax for creating, matching or decomposing records.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no UCM or runtime execution."
     }
   ],
   "claims": [
@@ -150,7 +171,7 @@
         "F07.continuations"
       ],
       "support": "language",
-      "note": "Ability handlers receive resumptions for the remaining computation; this is delimited effect handling, not unrestricted call/cc parity.",
+      "note": "Ability handlers receive the continuation and may call it zero, one or several times; this is delimited effect handling, not unrestricted call/cc parity.",
       "sources": [
         "S2"
       ]
@@ -183,9 +204,10 @@
         "F03.record_update"
       ],
       "support": "tooling",
-      "note": "Record declarations generate accessor/update helpers; these are not a class inheritance mechanism.",
+      "note": "Record declarations generate accessor and .set/.modify helpers returning new records; there is no record update syntax. Not a class inheritance mechanism.",
       "sources": [
-        "S4"
+        "S4",
+        "D4"
       ]
     },
     {
@@ -193,7 +215,7 @@
         "F12.type_classes"
       ],
       "support": "absent",
-      "note": "The FAQ excludes automatic Haskell-style type-class resolution in the reviewed design; passed records/abilities offer different abstractions.",
+      "note": "The FAQ answers 'No, or at least, not yet' to type classes; bounded polymorphism via an ability or a passed record is under consideration. Passed records/abilities are the current alternatives.",
       "sources": [
         "S5"
       ]
@@ -468,6 +490,48 @@
       "support": "unknown",
       "note": "Structured MCP search is documented; explicit context bounds with completeness/truncation semantics were not qualified.",
       "sources": []
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Non-exhaustive matches fail typechecking ('Pattern match doesn't cover all possible cases'), via a Lower-Your-Guards coverage checker that also flags redundant patterns. The language-reference match page still says run time (stale).",
+      "sources": [
+        "S21",
+        "D3",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Types are unique by default and constructors may carry no data, giving named enumerations; `structural` opts into shape-based identity.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "An ability declares operations separately from handlers that implement them; this is effect interpretation, not a type-indexed interface/instance system.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "absent",
+      "note": "The FAQ says Unison has no type classes 'not yet' and is still considering how to express bounded polymorphism.",
+      "sources": [
+        "S5"
+      ]
     }
   ]
 }

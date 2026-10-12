@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/php.md) · [Detail owner](../details/php.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling official PHP 8.x manual plus Composer, PHPStan, PHPUnit and parallel extension; version-sensitive APIs retain individual source scope.
+Reviewed: 2026-10-12 UTC. Scope: Rolling official PHP 8.x manual (current release 8.5, 8.6 in RC) plus Composer, PHPStan, PHPUnit and parallel extension; version-sensitive APIs retain individual source scope.
 
-Fresh variable, loop and SPL collection review supplements existing runtime/API evidence. PHP array is an ordered map, SPL containers are library facilities, and external static analysis is not built-in generic typing.
+Fresh variable, loop and SPL collection review supplements existing runtime/API evidence. PHP array is an ordered map, SPL containers are library facilities, and external static analysis is not built-in generic typing. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0; filled 14 priority-family questions (F03 enums/pattern matching/exhaustiveness/or-patterns/record update, F04 sort in place/stable/comparator/linear search/dedup, F07.higher_order, F12 interfaces/structural conformance/default methods) from new record sources S21-S29; native generics remain absent from the runtime (PHPStan tooling only); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -53,14 +53,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Pure enum cases are singleton objects with no related data, compared by identity; < and > comparisons on enum values always return false. Backed enums attach a scalar value. | [S23](../profiles/php.md#source-s23) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | foreach can unpack nested arrays with list or bracket patterns; missing elements have version-sensitive diagnostics. | [D3](#source-d3) |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | partial | match selects an arm by strict === comparison of ordinary expressions (match(true) for conditions); it does not destructure arrays or objects. | [S24](../profiles/php.md#source-s24) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | match must handle its subject at run time: an unhandled value throws UnhandledMatchError. No static exhaustiveness check is documented. | [S24](../profiles/php.md#source-s24) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Since 8.5, clone($obj, [...]) updates the named properties while cloning, supporting with-er methods for readonly classes. | [S21](../profiles/php.md#source-s21) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | partial | A match arm may list several comma-separated conditions as a logical OR; arms bind no variables. | [S24](../profiles/php.md#source-s24) |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F04
@@ -83,18 +83,18 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | SplFixedArray has a chosen indexed extent, changed only with setSize; invalid bounds throw. Extent is not immutable for the object's lifetime. | [D2](#source-d2) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | partial | By-reference foreach retains an alias to its last element after exit; the manual recommends unset to avoid accidental later writes. | [D3](#source-d3) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | All array sort functions act directly on the array variable rather than returning a new sorted array; some variants preserve key association. | [S22](../profiles/php.md#source-s22) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | Since PHP 8.0.0, elements that compare equal keep their original order; earlier versions were unstable. | [S22](../profiles/php.md#source-s22) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | partial | usort/uasort/uksort accept user comparison callbacks; the sorting page states no comparator obligations or invalid-comparator behavior. | [S22](../profiles/php.md#source-s22) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | array_search returns the first matching key or false (which can be confused with key 0 unless tested with ===); strict=true compares identically. | [S27](../profiles/php.md#source-s27) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | array_unique keeps the key and value of the first equal element (global, keys preserved); default SORT_STRING equality, while SORT_REGULAR may leave duplicates. | [S26](../profiles/php.md#source-s26) |
 
 ## F05
 
@@ -145,7 +145,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Closures explicitly use captures by value or reference; mutable reference capture shares the variable rather than copying its snapshot. | [S20](../profiles/php.md#source-s20) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Closures explicitly use captures by value or reference; mutable reference capture shares the variable rather than copying its snapshot. | [S20](../profiles/php.md#source-s20) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Closures and first-class callables (f(...)) are passed to and returned from functions; PHP 8.5 adds \|> to chain callables left to right. | [S20](../profiles/php.md#source-s20), [S21](../profiles/php.md#source-s21) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,9 +204,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Interfaces declare required public methods (and since 8.4 properties) without implementations; an implementing class missing a method is a fatal error, and signatures must be compatible. | [S29](../profiles/php.md#source-s29) |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | absent | A class satisfies an interface only by declaring implements; matching method names alone do not make it conform. | [S29](../profiles/php.md#source-s29) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | partial | Interface methods have no bodies; reusable implementations come from traits, which are composed separately with explicit conflict resolution. | [S29](../profiles/php.md#source-s29), [S2](../profiles/php.md#source-s2) |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -238,13 +238,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates. | [S10](../profiles/php.md#source-s10) |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates. | [S10](../profiles/php.md#source-s10) |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates, and native compile-time generics remained an experimental proposal without an RFC in the 2025 foundation post. | [S10](../profiles/php.md#source-s10), [S28](../profiles/php.md#source-s28) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates, and native compile-time generics remained an experimental proposal without an RFC in the 2025 foundation post. | [S10](../profiles/php.md#source-s10), [S28](../profiles/php.md#source-s28) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates. | [S10](../profiles/php.md#source-s10) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates, and native compile-time generics remained an experimental proposal without an RFC in the 2025 foundation post. | [S10](../profiles/php.md#source-s10), [S28](../profiles/php.md#source-s28) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates. | [S10](../profiles/php.md#source-s10) |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | tooling | PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates, and native compile-time generics remained an experimental proposal without an RFC in the 2025 foundation post. | [S10](../profiles/php.md#source-s10), [S28](../profiles/php.md#source-s28) |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F16

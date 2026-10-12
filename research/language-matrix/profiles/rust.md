@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/rust.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling stable Reference and std page identified 1.99.0; earlier executed Rust 1.96.0 probes inherited, not conflated.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling stable Reference and std page identified 1.99.0; earlier executed Rust 1.96.0 probes inherited, not conflated. 2026-10-12 check: 1.99.0 (2026-10-01) confirmed current stable; F03 and F09 notes updated for 1.95 if-let guards and 1.99 C-variadic definitions; other cells unchanged; no execution.
 
 [Source record](../records/rust.json)
 
@@ -54,13 +54,13 @@ Documentation covers the scoped type, memory, library, staging and build boundar
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, arithmetic, branching and functions illustrated. | [S1](#source-s1), [S10](#source-s10) |
 | [F02](../features/f02.md) | language | loop/while/for, break and continue. | [S10](#source-s10) |
-| [F03](../features/f03.md) | language | Structs/enums/tuples and binding-aware patterns. | [S15](#source-s15) |
+| [F03](../features/f03.md) | language | Structs/enums/tuples and binding-aware patterns; if-let match guards since 1.95. | [S15](#source-s15), [S16](#source-s16) |
 | [F04](../features/f04.md) | library | Arrays/slices, Vec, maps and sets. | [S4](#source-s4) |
 | [F05](../features/f05.md) | partial | UTF-8 text/bytes/formatting; regex requires separate library. | [S4](#source-s4) |
 | [F06](../features/f06.md) | partial | Fixed scalars and architecture intrinsics; big/decimal external. | [S4](#source-s4) |
 | [F07](../features/f07.md) | language | Closures with explicit call-trait and capture rules. | [S1](#source-s1) |
 | [F08](../features/f08.md) | library | Lazy iterator abstraction; generator syntax not inferred. | [S4](#source-s4) |
-| [F09](../features/f09.md) | partial | Foreign C variadics; named/default ordinary calls unestablished. | [S2](#source-s2), [S5](#source-s5) |
+| [F09](../features/f09.md) | partial | C variadics (calls; C-ABI definitions stable since 1.99); named/default ordinary calls unestablished. | [S2](#source-s2), [S5](#source-s5), [S16](#source-s16) |
 | [F10](../features/f10.md) | language | Module/type encapsulation and composition. | [S9](#source-s9), [S12](#source-s12) |
 | [F11](../features/f11.md) | partial | Trait/inherent methods; no general property syntax established. | [S2](#source-s2) |
 | [F12](../features/f12.md) | language | Traits and constrained generic APIs. | [S2](#source-s2), [S3](#source-s3) |
@@ -206,3 +206,11 @@ Limits: A declared dependency set is not automatically complete.
 Inspected: Destructuring, refutability, binding modes and move/reference interactions.
 
 Limits: Targeted rules, not an exhaustiveness algorithm proof.
+
+## Source S16
+
+[Rust 1.95.0-1.99.0 release announcements](https://blog.rust-lang.org/releases/)
+
+Inspected: Read 2026-10-12: release index (1.99.0 dated 2026-10-01 is newest) and the 1.95.0-1.99.0 posts: if-let guards and cfg_select! (1.95), Range types (1.96), no language changes in 1.97/1.98, C-variadic definitions (1.99).
+
+Limits: Announcements summarize stabilizations; normative rules remain the Reference/std pages. No execution.

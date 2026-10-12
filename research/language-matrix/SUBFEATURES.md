@@ -4,7 +4,7 @@ Generated from the linked owners. This is a question-by-question inventory, not 
 
 [Broad matrix](MATRIX.md) · [Method and meanings](README.md) · [Question catalogue](subfeatures.json) · [ANVL detail](detail-profiles/anvl.md)
 
-365 subfeatures under 34 existing groups; 65 comparators plus ANVL. 6668/23725 classified comparator cells; 17057 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
+365 subfeatures under 34 existing groups; 65 comparators plus ANVL. 8040/23725 classified comparator cells; 15685 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
 
 Unknown children do not inherit a parent's support. ANVL intent is separate from implementation; unselected is not rejection, and no comparator finding approves ANVL semantics.
 
@@ -52,68 +52,68 @@ Unknown children do not inherit a parent's support. ANVL intent is separate from
 | Language | Classified | Unknown | Review date UTC |
 | --- | --- | --- | --- |
 | [ANVL](detail-profiles/anvl.md) | Separate intent and evidence | Not comparable | Local evidence inspection |
-| [Ada/SPARK](detail-profiles/ada-spark.md) | 69 | 296 | 2026-10-03 |
-| [APL](detail-profiles/apl.md) | 60 | 305 | 2026-10-03 |
-| [Bend 2](detail-profiles/bend2.md) | 44 | 321 | 2026-10-03 |
-| [C](detail-profiles/c.md) | 331 | 34 | 2026-10-03 |
-| [C#](detail-profiles/csharp.md) | 348 | 17 | 2026-10-03 |
-| [C++](detail-profiles/cpp.md) | 347 | 18 | 2026-10-03 |
-| [Chapel](detail-profiles/chapel.md) | 59 | 306 | 2026-10-03 |
-| [CLU](detail-profiles/clu.md) | 77 | 288 | 2026-10-03 |
-| [COBOL](detail-profiles/cobol.md) | 38 | 327 | 2026-10-03 |
-| [Common Lisp](detail-profiles/common-lisp.md) | 84 | 281 | 2026-10-03 |
-| [Dafny](detail-profiles/dafny.md) | 66 | 299 | 2026-10-03 |
-| [Datalog/Souffle](detail-profiles/datalog-souffle.md) | 59 | 306 | 2026-10-03 |
-| [Eiffel](detail-profiles/eiffel.md) | 82 | 283 | 2026-10-03 |
-| [Elixir](detail-profiles/elixir.md) | 54 | 311 | 2026-10-03 |
-| [Erlang](detail-profiles/erlang.md) | 50 | 315 | 2026-10-03 |
-| [Forth](detail-profiles/forth.md) | 55 | 310 | 2026-10-03 |
-| [Fortran](detail-profiles/fortran.md) | 49 | 316 | 2026-10-03 |
-| [Futhark](detail-profiles/futhark.md) | 49 | 316 | 2026-10-03 |
-| [Gleam](detail-profiles/gleam.md) | 56 | 309 | 2026-10-03 |
-| [Go](detail-profiles/go.md) | 283 | 82 | 2026-10-03 |
-| [Haskell](detail-profiles/haskell.md) | 86 | 279 | 2026-10-03 |
-| [Hazel](detail-profiles/hazel.md) | 53 | 312 | 2026-10-03 |
-| [Idris 2](detail-profiles/idris2.md) | 86 | 279 | 2026-10-03 |
-| [Interlisp](detail-profiles/interlisp.md) | 62 | 303 | 2026-10-03 |
-| [Java](detail-profiles/java.md) | 353 | 12 | 2026-10-03 |
-| [JavaScript](detail-profiles/javascript.md) | 134 | 231 | 2026-10-03 |
-| [Julia](detail-profiles/julia.md) | 70 | 295 | 2026-10-03 |
-| [Koka](detail-profiles/koka.md) | 72 | 293 | 2026-10-03 |
-| [Kotlin](detail-profiles/kotlin.md) | 333 | 32 | 2026-10-03 |
-| [Lustre](detail-profiles/lustre.md) | 30 | 335 | 2026-10-03 |
-| [OCaml](detail-profiles/ocaml.md) | 101 | 264 | 2026-10-03 |
-| [Oberon](detail-profiles/oberon.md) | 39 | 326 | 2026-10-03 |
-| [Perl](detail-profiles/perl.md) | 52 | 313 | 2026-10-03 |
-| [Pharo/Smalltalk](detail-profiles/pharo-smalltalk.md) | 85 | 280 | 2026-10-03 |
-| [PHP](detail-profiles/php.md) | 66 | 299 | 2026-10-03 |
-| [Pony](detail-profiles/pony.md) | 57 | 308 | 2026-10-03 |
-| [Prolog](detail-profiles/prolog.md) | 58 | 307 | 2026-10-03 |
-| [Python](detail-profiles/python.md) | 144 | 221 | 2026-10-03 |
-| [Racket](detail-profiles/racket.md) | 304 | 61 | 2026-10-03 |
-| [Roc](detail-profiles/roc.md) | 41 | 324 | 2026-10-03 |
-| [Ruby](detail-profiles/ruby.md) | 60 | 305 | 2026-10-03 |
-| [Rust](detail-profiles/rust.md) | 280 | 85 | 2026-10-03 |
-| [Scala](detail-profiles/scala.md) | 73 | 292 | 2026-10-03 |
-| [Scheme](detail-profiles/scheme.md) | 68 | 297 | 2026-10-03 |
-| [Self](detail-profiles/self.md) | 58 | 307 | 2026-10-03 |
-| [Swift](detail-profiles/swift.md) | 324 | 41 | 2026-10-03 |
-| [TypeScript](detail-profiles/typescript.md) | 137 | 228 | 2026-10-03 |
-| [Unison](detail-profiles/unison.md) | 72 | 293 | 2026-10-03 |
-| [Zig](detail-profiles/zig.md) | 59 | 306 | 2026-10-03 |
-| [Lean](detail-profiles/lean.md) | 81 | 284 | 2026-10-03 |
-| [Wuffs](detail-profiles/wuffs.md) | 40 | 325 | 2026-10-03 |
-| [Clojure](detail-profiles/clojure.md) | 301 | 64 | 2026-10-03 |
-| [Lua](detail-profiles/lua.md) | 58 | 307 | 2026-10-03 |
-| [F#](detail-profiles/fsharp.md) | 63 | 302 | 2026-10-03 |
-| [Ballerina](detail-profiles/ballerina.md) | 77 | 288 | 2026-10-03 |
-| [E](detail-profiles/e.md) | 45 | 320 | 2026-10-03 |
-| [Mercury](detail-profiles/mercury.md) | 45 | 320 | 2026-10-03 |
-| [Hylo](detail-profiles/hylo.md) | 39 | 326 | 2026-10-03 |
-| [Effekt](detail-profiles/effekt.md) | 74 | 291 | 2026-10-03 |
-| [Mojo](detail-profiles/mojo.md) | 56 | 309 | 2026-10-03 |
-| [Nix](detail-profiles/nix.md) | 66 | 299 | 2026-10-03 |
-| [Dhall](detail-profiles/dhall.md) | 63 | 302 | 2026-10-03 |
-| [Sun](detail-profiles/sun.md) | 21 | 344 | 2026-10-05 |
-| [Vx](detail-profiles/vx.md) | 10 | 355 | 2026-10-05 |
-| [Kaikai](detail-profiles/kaikai.md) | 12 | 353 | 2026-10-05 |
+| [Ada/SPARK](detail-profiles/ada-spark.md) | 99 | 266 | 2026-10-12 |
+| [APL](detail-profiles/apl.md) | 65 | 300 | 2026-10-12 |
+| [Bend 2](detail-profiles/bend2.md) | 49 | 316 | 2026-10-12 |
+| [C](detail-profiles/c.md) | 331 | 34 | 2026-10-12 |
+| [C#](detail-profiles/csharp.md) | 348 | 17 | 2026-10-12 |
+| [C++](detail-profiles/cpp.md) | 347 | 18 | 2026-10-12 |
+| [Chapel](detail-profiles/chapel.md) | 79 | 286 | 2026-10-12 |
+| [CLU](detail-profiles/clu.md) | 88 | 277 | 2026-10-12 |
+| [COBOL](detail-profiles/cobol.md) | 43 | 322 | 2026-10-12 |
+| [Common Lisp](detail-profiles/common-lisp.md) | 114 | 251 | 2026-10-12 |
+| [Dafny](detail-profiles/dafny.md) | 74 | 291 | 2026-10-12 |
+| [Datalog/Souffle](detail-profiles/datalog-souffle.md) | 65 | 300 | 2026-10-12 |
+| [Eiffel](detail-profiles/eiffel.md) | 86 | 279 | 2026-10-12 |
+| [Elixir](detail-profiles/elixir.md) | 81 | 284 | 2026-10-12 |
+| [Erlang](detail-profiles/erlang.md) | 74 | 291 | 2026-10-12 |
+| [Forth](detail-profiles/forth.md) | 72 | 293 | 2026-10-12 |
+| [Fortran](detail-profiles/fortran.md) | 72 | 293 | 2026-10-12 |
+| [Futhark](detail-profiles/futhark.md) | 58 | 307 | 2026-10-12 |
+| [Gleam](detail-profiles/gleam.md) | 96 | 269 | 2026-10-12 |
+| [Go](detail-profiles/go.md) | 283 | 82 | 2026-10-12 |
+| [Haskell](detail-profiles/haskell.md) | 113 | 252 | 2026-10-12 |
+| [Hazel](detail-profiles/hazel.md) | 178 | 187 | 2026-10-12 |
+| [Idris 2](detail-profiles/idris2.md) | 111 | 254 | 2026-10-12 |
+| [Interlisp](detail-profiles/interlisp.md) | 62 | 303 | 2026-10-12 |
+| [Java](detail-profiles/java.md) | 354 | 11 | 2026-10-12 |
+| [JavaScript](detail-profiles/javascript.md) | 149 | 216 | 2026-10-12 |
+| [Julia](detail-profiles/julia.md) | 89 | 276 | 2026-10-12 |
+| [Koka](detail-profiles/koka.md) | 94 | 271 | 2026-10-12 |
+| [Kotlin](detail-profiles/kotlin.md) | 333 | 32 | 2026-10-12 |
+| [Lustre](detail-profiles/lustre.md) | 39 | 326 | 2026-10-12 |
+| [OCaml](detail-profiles/ocaml.md) | 121 | 244 | 2026-10-12 |
+| [Oberon](detail-profiles/oberon.md) | 74 | 291 | 2026-10-12 |
+| [Perl](detail-profiles/perl.md) | 61 | 304 | 2026-10-12 |
+| [Pharo/Smalltalk](detail-profiles/pharo-smalltalk.md) | 95 | 270 | 2026-10-12 |
+| [PHP](detail-profiles/php.md) | 80 | 285 | 2026-10-12 |
+| [Pony](detail-profiles/pony.md) | 78 | 287 | 2026-10-12 |
+| [Prolog](detail-profiles/prolog.md) | 65 | 300 | 2026-10-12 |
+| [Python](detail-profiles/python.md) | 160 | 205 | 2026-10-12 |
+| [Racket](detail-profiles/racket.md) | 304 | 61 | 2026-10-12 |
+| [Roc](detail-profiles/roc.md) | 95 | 270 | 2026-10-12 |
+| [Ruby](detail-profiles/ruby.md) | 74 | 291 | 2026-10-12 |
+| [Rust](detail-profiles/rust.md) | 280 | 85 | 2026-10-12 |
+| [Scala](detail-profiles/scala.md) | 104 | 261 | 2026-10-12 |
+| [Scheme](detail-profiles/scheme.md) | 124 | 241 | 2026-10-12 |
+| [Self](detail-profiles/self.md) | 65 | 300 | 2026-10-12 |
+| [Swift](detail-profiles/swift.md) | 324 | 41 | 2026-10-12 |
+| [TypeScript](detail-profiles/typescript.md) | 160 | 205 | 2026-10-12 |
+| [Unison](detail-profiles/unison.md) | 76 | 289 | 2026-10-12 |
+| [Zig](detail-profiles/zig.md) | 87 | 278 | 2026-10-12 |
+| [Lean](detail-profiles/lean.md) | 106 | 259 | 2026-10-12 |
+| [Wuffs](detail-profiles/wuffs.md) | 51 | 314 | 2026-10-12 |
+| [Clojure](detail-profiles/clojure.md) | 301 | 64 | 2026-10-12 |
+| [Lua](detail-profiles/lua.md) | 73 | 292 | 2026-10-12 |
+| [F#](detail-profiles/fsharp.md) | 92 | 273 | 2026-10-12 |
+| [Ballerina](detail-profiles/ballerina.md) | 88 | 277 | 2026-10-12 |
+| [E](detail-profiles/e.md) | 45 | 320 | 2026-10-12 |
+| [Mercury](detail-profiles/mercury.md) | 66 | 299 | 2026-10-12 |
+| [Hylo](detail-profiles/hylo.md) | 53 | 312 | 2026-10-12 |
+| [Effekt](detail-profiles/effekt.md) | 99 | 266 | 2026-10-12 |
+| [Mojo](detail-profiles/mojo.md) | 62 | 303 | 2026-10-12 |
+| [Nix](detail-profiles/nix.md) | 75 | 290 | 2026-10-12 |
+| [Dhall](detail-profiles/dhall.md) | 65 | 300 | 2026-10-12 |
+| [Sun](detail-profiles/sun.md) | 150 | 215 | 2026-10-12 |
+| [Vx](detail-profiles/vx.md) | 91 | 274 | 2026-10-12 |
+| [Kaikai](detail-profiles/kaikai.md) | 150 | 215 | 2026-10-12 |

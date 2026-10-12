@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/e.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Historical E 0.8.14 tutorial/design/release material plus separately pinned E-on-Java git-svn mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373; not current maintained-release qualification.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Historical E 0.8.14 tutorial/design/release material plus separately pinned E-on-Java git-svn mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373; not current maintained-release qualification. 2026-10-12 check: claims remain historical; erights.org now refuses automated fetches (robots), so the 2006 Miller dissertation was added as a stable primary historical source [S12]; no execution.
 
 [Source record](../records/e.json)
 
@@ -46,7 +46,7 @@ Hypothesis: untrusted model output cannot acquire authority merely by naming a r
 
 ## Open questions
 
-The historical language/host boundary now has implementation and security-review evidence; direct erights pages remain intermittently inaccessible but cited primary search bodies and pinned mirror files were inspected. F08/F09 and a modern package solver remain unknown, not absent. Current JDK compatibility, complete taming correctness, distributed-cycle workloads and executable ANVL transfer remain unqualified.
+The historical language/host boundary now has implementation and security-review evidence; direct erights pages remain intermittently inaccessible but cited primary search bodies and pinned mirror files were inspected. F08/F09 and a modern package solver remain unknown, not absent. Current JDK compatibility, complete taming correctness, distributed-cycle workloads and executable ANVL transfer remain unqualified. Direct erights.org fetches were refused by robots rules on 2026-10-12; the 2006 dissertation [S12](#source-s12) anchors the historical capability, vat and promise claims.
 
 ## Feature detail
 
@@ -75,9 +75,9 @@ The historical language/host boundary now has implementation and security-review
 | [F21](../features/f21.md) | partial | Local host garbage collection feeds CapTP reference accounting; distributed acyclic collection deliberately leaves unreachable cross-vat cycles. Do not conflate this with Original-E's earlier full DGC. | [S2](#source-s2), [S11](#source-s11) |
 | [F22](../features/f22.md) | partial | Java interoperability is mediated through approved classes and SafeJ method policies, not arbitrary safe native pointers or a freestanding ABI. Unreviewed Java APIs remain a trust boundary. | [S9](#source-s9), [S10](#source-s10) |
 | [F23](../features/f23.md) | language | Exceptions, guards and broken promises distinguish failure paths. | [S3](#source-s3), [S4](#source-s4) |
-| [F24](../features/f24.md) | language | Object references convey authority; guards/auditors constrain values/behavior under the model. | [S2](#source-s2), [S3](#source-s3) |
-| [F25](../features/f25.md) | partial | Eventual sends and promises support async work, not reviewed structured cancellation. | [S1](#source-s1), [S4](#source-s4) |
-| [F26](../features/f26.md) | language | Vats and asynchronous message delivery separate concurrent objects. | [S1](#source-s1), [S4](#source-s4) |
+| [F24](../features/f24.md) | language | Object references convey authority; guards/auditors constrain values/behavior under the model. | [S2](#source-s2), [S3](#source-s3), [S12](#source-s12) |
+| [F25](../features/f25.md) | partial | Eventual sends and promises support async work, not reviewed structured cancellation. | [S1](#source-s1), [S4](#source-s4), [S12](#source-s12) |
+| [F26](../features/f26.md) | language | Vats (one thread, turn-based mutual exclusion, no explicit locks) and asynchronous message delivery separate concurrent objects. | [S1](#source-s1), [S4](#source-s4), [S12](#source-s12) |
 | [F27](../features/f27.md) | partial | Reference breakage/partition and checkpoint boundaries modeled; no complete automatic supervision guarantee. | [S4](#source-s4) |
 | [F28](../features/f28.md) | partial | Auditors inspect syntax/lexical bindings; not unrestricted compile-time macro equivalence. | [S3](#source-s3) |
 | [F29](../features/f29.md) | partial | Auditors receive controlled introspection; absolute encapsulation constrains arbitrary reflection. | [S2](#source-s2), [S3](#source-s3) |
@@ -174,3 +174,11 @@ Limits: Historical review findings, not assertions that the same vulnerabilities
 Inspected: Search-retrieved primary body: two-vat Questions/Answers and Imports/Exports finalization accounting and explicit noncollection of unreachable inter-vat cycles.
 
 Limits: Direct page fetch failed; this is later CapTP DAGC, not the earlier Original-E full DGC described elsewhere.
+
+## Source S12
+
+[Robust Composition (Miller, Johns Hopkins PhD dissertation, 2006)](https://papers.agoric.com/assets/pdf/papers/robust-composition.pdf)
+
+Inspected: Fetched 2026-10-12: chapter 1 and sections 2.1, 2.4, 2.5, 9.2: reference-only causal influence and authority, connectivity rules, vats with one thread and turn-based mutual exclusion, eventual send <-, promises broken by a throwing turn, promise pipelining, broken vat-crossing references that stay broken.
+
+Limits: Historical (2006) design dissertation; the fetched text did not cover pass-by-copy or guards/auditors; not a current implementation qualification.

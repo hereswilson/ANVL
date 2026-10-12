@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/eiffel.md) · [Detail owner](../details/eiffel.json)
 
-Reviewed: 2026-10-03 UTC. Scope: EiffelStudio 25.12-labelled reference, EiffelBase and historical GC/CECIL sections kept scoped.
+Reviewed: 2026-10-12 UTC. Scope: EiffelStudio 25.12 (latest stable per download channel) reference, EiffelBase and historical GC/CECIL sections kept scoped; ECMA-367 2nd edition (2006, ISO/IEC 25436) informal chapters 7.4-7.13 re-read 2026-10-12.
 
-Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.
+Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: rechecked 13 claims (priority families and versions); eiffel.org /doc pages returned navigation only, so earlier claims citing them were not re-read and were left unchanged. Corrected 2 (F24.contracts, F24.invariants: partial → language, ECMA-367 7.5); filled 4 priority-family questions from D7, D13 and S10; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -83,12 +83,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | standard_library | Across traversal should not mutate its target; explicit internal cursors require care. | [D1](#source-d1) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | base_extension QUICK_SORTER sorts an indexable container in place (sort/subsort ensure sorted) using a comparator object supplied at creation, or one passed to sort_with_comparator. Stability, allocation and inconsistent-comparator behavior are not stated. | [D13](#source-d13) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | base_extension QUICK_SORTER sorts an indexable container in place (sort/subsort ensure sorted) using a comparator object supplied at creation, or one passed to sort_with_comparator. Stability, allocation and inconsistent-comparator behavior are not stated. | [D13](#source-d13) |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -210,7 +210,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | partial | Contracts/invariants can be runtime checked; inherited requirements weaken and guarantees strengthen. | [S1](../profiles/eiffel.md#source-s1) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | partial | Contracts/invariants can be runtime checked; inherited requirements weaken and guarantees strengthen. Laws stated this way are monitored at run time, not proved. (2026-10-12: F24.contracts and F24.invariants split out.) | [S1](../profiles/eiffel.md#source-s1) |
 
 ## F13
 
@@ -344,11 +344,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | language | Types are attached by default; a detachable type (?T in ECMA-367, detachable T in EiffelStudio) admits Void, and qualified calls require an attached type, so absence is a checked alternative. EiffelStudio enforces this fully only in Complete void-safety mode. | [D7](#source-d7), [S10](../profiles/eiffel.md#source-s10) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | partial | RESCUE/RETRY restarts the routine with retained state; not rollback or arbitrary restart choice. | [S4](../profiles/eiffel.md#source-s4) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | partial | Propagation is implicit: "a routine that fails triggers an exception in its caller"; a rescue clause may retry or end, in which case the routine fails to its caller. No typed result-forwarding construct. | [D7](#source-d7) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | partial | RESCUE/RETRY restarts the routine with retained state; not rollback or arbitrary restart choice. | [S4](../profiles/eiffel.md#source-s4) |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -357,8 +357,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | Contracts/invariants can be runtime checked; inherited requirements weaken and guarantees strengthen. | [S1](../profiles/eiffel.md#source-s1) |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | partial | Contracts/invariants can be runtime checked; inherited requirements weaken and guarantees strengthen. | [S1](../profiles/eiffel.md#source-s1) |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | language | 2026-10-12 correction (was partial in a group with behavioral laws): require/ensure (with old in postconditions) are language constructs; implementations provide monitoring levels and a false assertion triggers an exception. Checking is run-time monitoring under configuration, not static proof. | [D7](#source-d7), [S1](../profiles/eiffel.md#source-s1) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | language | 2026-10-12 correction (was partial): a class invariant must hold for every instance whenever it is externally accessible and is monitored at run time under the chosen assertion level; inherited invariants accumulate. | [D7](#source-d7), [S1](../profiles/eiffel.md#source-s1) |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -622,3 +622,27 @@ Limits: Live 25.12-labelled documentation observed 2026-10-03; no compiler execu
 Inspected: Official from-until-False repetition example and explicit Windows exception-handling limitation.
 
 Limits: Historical example dated 2018 under live 25.12 navigation; used only for loop construction, not portable signal/runtime qualification.
+
+## Source D11
+
+[EiffelStudio stable download channel](https://account.eiffel.com/downloads/channel/stable)
+
+Inspected: Stable releases listed latest first: 25.12 (build 98922), 25.02 (build 98732), 24.05.
+
+Limits: Read 2026-10-12 via the eiffel.org redirect; no dates shown; nothing installed.
+
+## Source D12
+
+[ECMA-367 standard page](https://ecma-international.org/publications-and-standards/standards/ecma-367/)
+
+Inspected: Current edition 2nd edition June 2006 (1st edition 2005 archived); ISO/IEC number 25436.
+
+Limits: Catalogue page read 2026-10-12; EiffelStudio deviations are documented separately (D8).
+
+## Source D13
+
+[EiffelBase extension QUICK_SORTER (flat-short)](https://www.eiffel.org/files/doc/static/trunk/libraries/base_extension/quick_sorter_flatshort.html)
+
+Inspected: Quick-sort sorter for indexable structures: make(comparator), sort/subsort with sorted postconditions, sort_with_comparator.
+
+Limits: Rolling trunk class documentation read 2026-10-12; not a 25.12-pinned page; stability and allocation are not stated; no execution.

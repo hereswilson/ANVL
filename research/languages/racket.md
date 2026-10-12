@@ -55,3 +55,11 @@ requires approval. Reopen on demonstrated library friction or lost diagnostics.
 No macro benchmark, runtime containment qualification or agent usability result.
 Current generated-source/diagnostic boundaries are feasible C3 inputs; general
 Racket syntax machinery and inspector-based security are not automatically ANVL's.
+
+## 2026-10-12 check
+
+No corrections to the statements above. Version context: the current release is
+Racket 9.3 (August 2026, [download page](https://download.racket-lang.org/)); since
+8.18 the website distributes only Racket CS bundles, and threads can join parallel
+thread pools on CS ([threads reference](https://docs.racket-lang.org/reference/threads.html)).
+The matrix record/details carry these updates; no Racket execution.

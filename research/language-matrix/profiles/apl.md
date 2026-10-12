@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/apl.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Iverson 1979 design essay and Dyalog 20.0 documentation (site build 662a331439); Tatin ecosystem distinguished from core.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Iverson 1979 design essay and Dyalog 20.0 documentation (site build 662a331439); Dyalog 20.0 is still the latest Dyalog release per dyalog.com news (dated there 2025-11-11) and the only documentation set on docs.dyalog.com on 2026-10-12. Dialects are kept distinct: ISO/IEC 13751:2001 Extended APL (published, confirmed 2024) is a separate standard not reviewed here. Tatin ecosystem distinguished from core. 2026-10-12 check: version and standard status added; no record cell changed; no execution.
 
 [Source record](../records/apl.json)
 
@@ -206,3 +206,19 @@ Limits: Primary documentation reviewed; no compiler execution or performance qua
 Inspected: Package/dependency scope and non-code package assets.
 
 Limits: Community package tooling, not an APL language standard.
+
+## Source S16
+
+[ISO/IEC 13751:2001 Extended APL catalogue entry](https://www.iso.org/standard/22817.html)
+
+Inspected: Title Programming language Extended APL, edition 1, published 2001, status Published, reviewed and confirmed 2024-09-24.
+
+Limits: Catalogue metadata only; the standard text was not read and Dyalog behavior is not assumed to match it.
+
+## Source S17
+
+[Dyalog news](https://www.dyalog.com/news.htm)
+
+Inspected: Latest release announcement: Dyalog version 20.0 now available (news item dated 2025-11-11).
+
+Limits: News page; release notes not audited.

@@ -59,3 +59,14 @@ cover mismatched cell meanings, compile-time host effects and non-rollback.
 Pin dialect, word sets, cell width, environment and implementation before a runtime
 trial. New notation/runtime/dependencies retain approval gates. Reopen for a real
 composition or footprint bottleneck; no density or performance advantage is proved.
+
+## 2026-10-12 check
+
+- Version context: forth-standard.org presents itself as the official site of the
+  Forth 2012 Standard and the Forth200x committee; later Forth200x drafts are
+  drafts, not a newer published standard. Gforth's latest numbered release is
+  0.7.3 ([gforth.org](https://gforth.org/)); the online manual cited above states
+  it documents version 0.7.9_20180815, so "rolling" here means that snapshot.
+- No corrections to the prose above. The matrix details add :NONAME, Gforth
+  closures/quotations (Gforth-only), THROW/ABORT propagation and the absence of
+  static generics in the standard.

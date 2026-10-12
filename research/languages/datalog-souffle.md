@@ -88,3 +88,17 @@ Retain the production worklist; preserve finite input, provenance and explicit
 absence boundaries. B8/B9 owns any indexed-engine or persistent-query follow-up.
 The closed fragment rejects unsupported negative-recursive/growing program IDs;
 it is not a general stratifier or termination checker.
+
+## 2026-10-12 check
+
+No corrections. The GitHub releases page marks Souffle 2.5 as the latest
+release. The documentation site required an unanswered permission prompt, so
+the same pages were re-read from their markdown sources in the
+`souffle-lang.github.io` repository: Types (four primitive types; subtypes,
+equivalence/union types, recursive records and ADTs; no function-valued
+types), Components (parameterised, multiply inheriting, flattened at
+instantiation), Aggregates (no nested aggregates; witness problem), Relations
+(sets of ordered tuples; btree/brie/eqrel), Functors (purity and reentrancy
+are unchecked obligations) and Subsumption (`<=` rules delete dominated tuples
+under a declared partial order). The Rules page and its negation section were
+not re-read.

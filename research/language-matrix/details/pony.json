@@ -1,8 +1,8 @@
 {
   "id": "pony",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Pony tutorial and standard library; no current compiler execution.",
-  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Pony tutorial and standard library; current ponyc release 0.75.0 (2026-10-11); no compiler execution.",
+  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked capability, error, collection and closure claims against current tutorial/stdlib pages (no corrections), answered 20 more priority-family questions from D7-D16 and S5/S8/S9/S11 and recorded sort stability as an explained unknown, plus F20.finally from S11; no execution.",
   "sources": [
     {
       "id": "D3",
@@ -45,14 +45,88 @@
       "url": "https://stdlib.ponylang.io/collections--index/",
       "inspected": "Map/MapIs, Set/SetIs, BinaryHeap and collection distinctions.",
       "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D7",
+      "title": "ponyc releases",
+      "url": "https://github.com/ponylang/ponyc/releases",
+      "inspected": "Release list fetched 2026-10-12: 0.75.0 (2026-10-11) marked latest.",
+      "limits": "Release list only; no compiler execution."
+    },
+    {
+      "id": "D8",
+      "title": "Reference capabilities",
+      "url": "https://tutorial.ponylang.io/reference-capabilities/reference-capabilities.html",
+      "inspected": "iso/val/ref/box/trn/tag meanings, defaults (ref classes, val primitives, tag actors) and cross-actor sharing.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D9",
+      "title": "Equality in Pony",
+      "url": "https://tutorial.ponylang.io/expressions/equality.html",
+      "inspected": "is identity versus == calling eq; default eq is identity; Equatable defaults; primitives equal by identity and structure.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D10",
+      "title": "Match expressions",
+      "url": "https://tutorial.ponylang.io/pattern-matching/match.html",
+      "inspected": "Value patterns via eq, type captures, tuples, if guards, else, exhaustiveness of type-only patterns, implicit else None, \\exhaustive\\ annotation.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D11",
+      "title": "Partial application",
+      "url": "https://tutorial.ponylang.io/expressions/partial-application.html",
+      "inspected": "~ binds receiver and some (named, any-order) arguments, sugar for an object literal returning ref; partial application of the result.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D12",
+      "title": "Primitives",
+      "url": "https://tutorial.ponylang.io/types/primitives.html",
+      "inspected": "Fieldless single-instance primitives, unions of primitives as type-safe enumerations, None.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D13",
+      "title": "collections/persistent package",
+      "url": "https://stdlib.ponylang.io/collections-persistent--index/",
+      "inspected": "Persistent List, HAMT Map, Set and Vec.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D14",
+      "title": "collections/persistent List",
+      "url": "https://stdlib.ponylang.io/collections-persistent-List/",
+      "inspected": "List[A] is (Cons[A] val | Nil[A] val); prepend returns a new list leaving the old one unchanged.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D15",
+      "title": "collections Sort",
+      "url": "https://stdlib.ponylang.io/collections-Sort/",
+      "inspected": "In-place dual-pivot quicksort over Seq[B] with B: Comparable[B]; small extra memory; average O(n log n) comparisons; no stability statement.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D16",
+      "title": "builtin Comparable",
+      "url": "https://stdlib.ponylang.io/builtin-Comparable/",
+      "inspected": "Comparable extends Equatable; lt/le/ge/gt/compare; defaults assume lt is a total order; partial orders should implement Equatable only.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
     }
   ],
   "claims": [
     {
-      "ids": ["F02.loop_else"],
+      "ids": [
+        "F02.loop_else"
+      ],
       "support": "unknown",
       "note": "Pony else supplies a missing loop result: zero iterations, a final continue, or break without a value. This differs from Python-style normal-exhaustion versus break; that exact completion distinction is not established here.",
-      "sources": ["S10"]
+      "sources": [
+        "S10"
+      ]
     },
     {
       "ids": [
@@ -328,6 +402,216 @@
       "note": "PonyTest includes asynchronous test completion/timeouts; coverage is not established here.",
       "sources": [
         "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Classes declare named fields with constructors and methods; there is no separate record syntax.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "language",
+      "note": "Union types combine classes or primitives with different fields, and match selects the runtime type; there is no closed algebraic-type declaration beyond the union.",
+      "sources": [
+        "S8",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "A union of fieldless single-instance primitives is a type-safe enumeration, for example type DoorState is (OpenedDoor | ClosedDoor).",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Tuples destructure with (var y, var z) = x, and match patterns capture typed bindings and tuple elements.",
+      "sources": [
+        "S8",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "match checks the runtime type first and then compares values with eq (structural if eq is defined); captures bind typed locals and an if guard can restrict a case.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "A match counts as exhaustive only when type-only patterns cover the operand type. Otherwise, if the result is used, the compiler silently adds else None, unless the \\exhaustive\\ annotation is present, in which case missing cases are reported.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Types may refer to themselves: persistent List is (Cons[A] val | Nil[A] val) and collections List links ListNodes.",
+      "sources": [
+        "D14",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "standard_library",
+      "note": "collections/persistent List is a Cons/Nil union whose prepend returns a new list and leaves the old one unchanged; the package also supplies a HAMT-based persistent Vec and Map.",
+      "sources": [
+        "D14",
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "Array.trim on a val array returns a view sharing memory without copying or allocating a new pointer; chop splits an iso array of sendable elements into two isolated halves.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Array.apply and update raise an error for an out-of-bounds index; as partial methods they must be called with ? and handled by try.",
+      "sources": [
+        "D3",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Array.init(from, len) creates len elements all initialised to the given value; per-element re-evaluation is not offered by this constructor.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "collections Sort sorts a Seq of Comparable elements in place with dual-pivot quicksort, a small amount of additional memory and average O(n log n) comparisons.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort",
+        "F04.unstable_sort"
+      ],
+      "support": "unknown",
+      "note": "Sort documents quicksort in place with time/memory notes but states no stability guarantee or explicit permission to reorder equal elements.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "partial",
+      "note": "Sort orders by the element type's Comparable lt; Comparable defaults assume lt is a total order, and partially ordered types should implement only Equatable. The inspected Sort API takes no separate comparator argument.",
+      "sources": [
+        "D15",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "~ binds a receiver and some arguments (named arguments in any order) to a constructor, function or behaviour; the result is an object literal with an apply method, returned as ref unless recovered.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "Interfaces are structural, so existing types with matching methods (the tutorial uses stdlib Array, Map and String) satisfy a newly defined interface without modification; their default implementations are inherited only by types that declare is. Nominal traits always require is Trait. Interfaces cannot contain private methods.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "language",
+      "note": "Optional values are unions such as (String | None); match or type tests separate the cases.",
+      "sources": [
+        "S8",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "Partial methods carry ? in their signature and every call site must also mark ?, so possible failure is a checked part of the call contract; errors have no type, so no exception families are declared.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "The error signal carries no type or value; structured failure information must be returned explicitly, for example in a union result.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally"
+      ],
+      "support": "language",
+      "note": "A try may end with a then clause that runs after the rest of the try whether or not an error is raised or handled, including when the body returns.",
+      "sources": [
+        "S11"
       ]
     }
   ]

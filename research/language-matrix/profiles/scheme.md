@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/scheme.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: R7RS-small report (2021 edition) with Chez Scheme 10.0 implementation extensions; not all dialects.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: R7RS-small (completed 2013; official PDF title page dated February 13, 2021, which earlier text called the 2021 edition) with Chez Scheme 10.0 implementation extensions; current Chez release is 10.4.1 (May 2026) but extension claims remain scoped to the cited 10.0 guide. R6RS and R7RS-large are separate documents: R7RS-large is still in development (Foundations fascicle public drafts only). Not all dialects. 2026-10-12 check: version wording corrected, F12 set from unknown to absent for the report scope; no execution.
 
 [Source record](../records/scheme.json)
 
@@ -63,7 +63,7 @@ R7RS-small is not R6RS, Racket or every Scheme. Package compatibility, broader O
 | [F09](../features/f09.md) | partial | Rest parameters; broad named/default calls unreviewed. | [S1](#source-s1) |
 | [F10](../features/f10.md) | partial | Lexical closures and library exports. | [S1](#source-s1) |
 | [F11](../features/f11.md) | unknown | No sufficient fresh evidence for the complete methods/extensions family in the inspected scope. | unverified |
-| [F12](../features/f12.md) | unknown | No sufficient fresh evidence for the complete constrained polymorphism family in the inspected scope. | unverified |
+| [F12](../features/f12.md) | absent | R7RS-small attaches types to values and defines no interface, protocol, trait or generic-function declaration in its chapters or Appendix A libraries; implementation object systems (and other dialects) are outside this cell. | [S1](#source-s1), [S6](#source-s6) |
 | [F13](../features/f13.md) | unknown | No sufficient fresh evidence for the complete runtime polymorphism family in the inspected scope. | unverified |
 | [F14](../features/f14.md) | unknown | No sufficient fresh evidence for the complete inheritance/delegation family in the inspected scope. | unverified |
 | [F15](../features/f15.md) | partial | Dynamic reuse; no static inference claim. | [S1](#source-s1) |
@@ -126,3 +126,19 @@ Limits: Primary documentation reviewed; no compiler execution or performance qua
 Inspected: Condition, continuation and object inspection.
 
 Limits: Primary documentation reviewed; no compiler execution or performance qualification.
+
+## Source S6
+
+[R7RS-small table of contents (reading copy)](https://macon.codeberg.page/)
+
+Inspected: Chapter 6 sections 6.1-6.14 and Appendix A library list (base, case-lambda, char, complex, cxr, eval, file, inexact, lazy, load, process-context, read, repl, time, write, r5rs).
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source S7
+
+[R7RS project status page](https://r7rs.org/)
+
+Inspected: States the small language was completed in 2013 and that development of the large language is ongoing; links official PDF, errata and drafts.
+
+Limits: Status page, not report text.

@@ -1,8 +1,8 @@
 {
   "id": "lean",
   "name": "Lean",
-  "version_scope": "Lean 4 rolling official reference inspected 2026-10-03; existing ANVL test-only Lean 4.33.1 pin is not upgraded",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Lean 4 rolling official reference inspected 2026-10-03; existing ANVL test-only Lean 4.33.1 pin is not upgraded; 2026-10-12 check: latest stable v4.34.1 (2026-09-24), v4.35.0-rc4 pre-release (2026-10-06); rolling reference re-read; F04 raised from partial to library after Std map/set review [S18].",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -122,6 +122,13 @@
       "url": "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/",
       "inspected": "Module-header opt-in, public/private name and definition visibility, expose, import all and meta phases.",
       "limits": "Rolling module system, not asserted for every historic Lean version or the unchanged repository tool pin."
+    },
+    {
+      "id": "S18",
+      "title": "Lean maps and sets",
+      "url": "https://lean-lang.org/doc/reference/latest/Basic-Types/Maps-and-Sets/",
+      "inspected": "Std HashMap/DHashMap/ExtHashMap, TreeMap/DTreeMap, HashSet/TreeSet/ExtHashSet; BEq/Hashable lawfulness requirements, ordered traversal and sharing/copy costs.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
     }
   ],
   "features": {
@@ -148,11 +155,12 @@
       ]
     },
     "F04": {
-      "support": "partial",
-      "note": "Lists, arrays and copy-on-write operations; complete map/set API not inspected.",
+      "support": "library",
+      "note": "Lists, arrays/subarrays with copy-on-write updates, and Std hash/tree maps and sets; hash containers need lawful BEq/Hashable and should be used linearly to avoid copies. No measured collection-cost claim.",
       "sources": [
         "S2",
-        "S4"
+        "S4",
+        "S18"
       ]
     },
     "F05": {

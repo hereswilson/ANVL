@@ -1,8 +1,8 @@
 {
   "id": "futhark",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Stable documentation identifying Futhark 0.27.0, with dated design corrections kept separate.",
-  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Futhark 0.28.1 versioned reference and release archive (2026-10-11), with the 0.27.0 \"stable\" manual and dated design posts kept separate.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked version scope and the priority-family claims; corrected F01.recursion (absent -> language, self-recursion in the 0.27.1/0.28.1 references) and F15.generic_constraints (language -> partial, split from its group: type parameters carry only lifting kinds); filled 9 priority-family questions (F03.exhaustiveness, F12 interfaces/structural conformance, F15 inference/global inference, F23 option/result, F24.contracts, F04.partition) from new record sources S9-S14; no execution.",
   "sources": [],
   "claims": [
     {
@@ -33,10 +33,11 @@
       "ids": [
         "F01.recursion"
       ],
-      "support": "absent",
-      "note": "The source language uses loop expressions instead of unrestricted recursive functions.",
+      "support": "language",
+      "note": "Corrected 2026-10-12: the 0.27.1 and 0.28.1 references say functions may be recursive. Only self-recursion is allowed (no mutual recursion), recursive functions cannot return functions, and recursive higher-order calls must pass the same function arguments. The 0.27.0 \"stable\" text still forbids recursion.",
       "sources": [
-        "S1"
+        "S10",
+        "S11"
       ]
     },
     {
@@ -130,7 +131,6 @@
       "ids": [
         "F15.generic_types",
         "F15.generic_functions",
-        "F15.generic_constraints",
         "F15.value_parameters"
       ],
       "support": "language",
@@ -202,9 +202,10 @@
       "ids": [
         "F23.result"
       ],
-      "support": "unknown",
-      "note": "C API status/error retrieval does not establish a source typed-failure alternative contract.",
+      "support": "constructible",
+      "note": "User sum types can carry a failure alternative; the reference documents no built-in Result. C API status/error retrieval is a separate host contract.",
       "sources": [
+        "S10",
         "S4"
       ]
     },
@@ -259,6 +260,97 @@
       "sources": [
         "S3",
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "match must have a case for every possible value of its scrutinee; a missing case is a type error.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Module types (signatures) declare required types and values separately from the modules that implement them; parametric modules take module-typed arguments.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "language",
+      "note": "Ascription verifies that a module implements a module type and exposes only the specified part; the module does not pre-declare which module types it satisfies.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Hindley-Milner-style inference lets most annotations be omitted, but consumed parameters must be annotated and top-level function types must be fully inferred at their definition.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "partial",
+      "note": "Inference is Hindley-Milner-style, but local let bindings generalize only when syntactically functions, and recursion may be size-polymorphic but not polymorphic in type parameters.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "partial",
+      "note": "Corrected 2026-10-12 (was grouped as language): Type parameters carry only lifting restrictions ('t, '~t, '^t); required operations come from parametric modules over module types. User-defined overloaded operators are not allowed.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "constructible",
+      "note": "Absence can be modeled with anonymous sum types (e.g. #some/#none constructors); no built-in Option type is documented on the reference page.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "assert stops execution with an error when its condition is false, but dead-code elimination may remove it unless its result is used; there are no pre/postcondition declarations.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "partial",
+      "note": "Prelude partition splits an array by a predicate into two new arrays with filter-like work/span; whether relative order is preserved is not stated.",
+      "sources": [
+        "S14"
       ]
     }
   ]

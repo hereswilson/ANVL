@@ -7,16 +7,19 @@ ANVL's language rules, support labels and LOG-005 delivery order are unchanged.
 
 [Source-qualified record](../language-matrix/records/sun.json) owns source scope
 and broad findings; [exact subfeatures](../language-matrix/details/sun.json) owns
-the 21 classified questions. The [generated profile](../language-matrix/profiles/sun.md)
-and [individual-feature view](../language-matrix/detail-profiles/sun.md) leave
-the other questions unknown. Unknown does not mean absent or investigated.
+the classified questions (21 on 2026-10-05, 150 after the 2026-10-12 check). The
+[generated profile](../language-matrix/profiles/sun.md) and
+[individual-feature view](../language-matrix/detail-profiles/sun.md) leave the
+other questions unknown. Unknown does not mean absent or investigated.
 
 ## What is useful, and what is not established
 
 Sun's rolling documentation describes a systems/robotics language with familiar
 class syntax, move ownership, scoped access, an LLVM toolchain and bundled
 libraries. Its homepage explicitly separates aspirations from current capability.
-The eight sources in the record were inspected on 2026-10-05; the application
+The original eight sources were inspected on 2026-10-05 and re-read on
+2026-10-12, when nineteen further documentation pages and the repository page
+were added; the application
 feedback has its own historical compiler versions. The website is not proven to
 describe those exact builds. This screening is not an independent safety audit,
 whole-language deep dive or speed/productivity comparison.
@@ -104,3 +107,33 @@ could not be written. Its frozen62-subject scope, hashes and historical counters
 remain unchanged; this dossier and the matrix README record the separate live
 addition. Do not silently repin the old campaign or count these classifications
 as independently reviewed/accepted checkpoint021 research.
+
+## 2026-10-12 check
+
+Re-read S1-S8 (all inspected statements still present) and read the remaining
+documentation pages: builtin types, functions, control flow, match, enums,
+classes, interfaces, generics, errors, testing, standard library, C FFI,
+intrinsics, formatter, roadmap, architecture, SIMD, TLS and protobuf. No
+execution. No earlier classification was contradicted; notes were extended.
+The record stays a **partial review**: there is still no specification or
+versioned release (the package is `sun_0.dev`, the repository has no releases),
+and F17, F24 and F27 are undocumented.
+
+- Newly documented facts used in the record: exceptions were removed in favour
+  of builtin `_Result<T, E>` and prefix `try`; integer `+ - *` wrap while `/`
+  and `%` trap without running cleanup; fixed `array<T, N>` indices are not
+  bounds-checked at run time; integer matches without a wildcard fall through
+  silently; interfaces dispatch through borrowed views and cannot be downcast;
+  atomics offer only acquire/release orderings; the docs state there are no
+  macros; WebAssembly, lldb stepping, DDS and generic value parameters are
+  roadmap items.
+- Documentation conflicts to resolve against a pinned compiler before use as a
+  contract: classes "are value types ... passed by value (copied)" versus
+  compound values moving on assignment; explicit lifetimes "Never needed"
+  versus named lifetimes; interface extension documented on the interfaces page
+  but "Interface inheritance" still planned on the roadmap; "A thread never
+  outlives the scope that spawned it" versus movable capture-free handles; the
+  testing page calls unsynchronized writes to a shared module variable a data
+  race, so race freedom is not a general guarantee.
+- Not read: the Examples page and the Semantic Analysis / Code Generation
+  architecture subpages.

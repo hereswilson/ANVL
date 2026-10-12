@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/clojure.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Clojure reference; 1.12-specific interop behavior distinguished from historical design rationale.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Clojure reference; 1.12-specific interop behavior distinguished from historical design rationale. 2026-10-12 check: stable release is 1.12.6 (2026-09-02) and 1.13.0-alpha9 is in development [S12]; no support changes.
 
 [Source record](../records/clojure.json)
 
@@ -174,3 +174,11 @@ Limits: 1.12.4 API; no executed test/framework performance comparison.
 Inspected: read-eval default, untrusted-source warning, disabled eval/record reading and explicit unknown mode.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S12
+
+[Clojure downloads](https://clojure.org/releases/downloads)
+
+Inspected: Stable 1.12.6 (2026-09-02); development 1.13.0-alpha9.
+
+Limits: Release listing only.

@@ -1,8 +1,8 @@
 {
   "id": "eiffel",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "EiffelStudio 25.12-labelled reference, EiffelBase and historical GC/CECIL sections kept scoped.",
-  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "EiffelStudio 25.12 (latest stable per download channel) reference, EiffelBase and historical GC/CECIL sections kept scoped; ECMA-367 2nd edition (2006, ISO/IEC 25436) informal chapters 7.4-7.13 re-read 2026-10-12.",
+  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: rechecked 13 claims (priority families and versions); eiffel.org /doc pages returned navigation only, so earlier claims citing them were not re-read and were left unchanged. Corrected 2 (F24.contracts, F24.invariants: partial → language, ECMA-367 7.5); filled 4 priority-family questions from D7, D13 and S10; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -73,6 +73,27 @@
       "url": "https://www.eiffel.org/doc/eiffel/Managing_CTRL%2BC_in_console_application",
       "inspected": "Official from-until-False repetition example and explicit Windows exception-handling limitation.",
       "limits": "Historical example dated 2018 under live 25.12 navigation; used only for loop construction, not portable signal/runtime qualification."
+    },
+    {
+      "id": "D11",
+      "title": "EiffelStudio stable download channel",
+      "url": "https://account.eiffel.com/downloads/channel/stable",
+      "inspected": "Stable releases listed latest first: 25.12 (build 98922), 25.02 (build 98732), 24.05.",
+      "limits": "Read 2026-10-12 via the eiffel.org redirect; no dates shown; nothing installed."
+    },
+    {
+      "id": "D12",
+      "title": "ECMA-367 standard page",
+      "url": "https://ecma-international.org/publications-and-standards/standards/ecma-367/",
+      "inspected": "Current edition 2nd edition June 2006 (1st edition 2005 archived); ISO/IEC number 25436.",
+      "limits": "Catalogue page read 2026-10-12; EiffelStudio deviations are documented separately (D8)."
+    },
+    {
+      "id": "D13",
+      "title": "EiffelBase extension QUICK_SORTER (flat-short)",
+      "url": "https://www.eiffel.org/files/doc/static/trunk/libraries/base_extension/quick_sorter_flatshort.html",
+      "inspected": "Quick-sort sorter for indexable structures: make(comparator), sort/subsort with sorted postconditions, sort_with_comparator.",
+      "limits": "Rolling trunk class documentation read 2026-10-12; not a 25.12-pinned page; stability and allocation are not stated; no execution."
     }
   ],
   "claims": [
@@ -516,12 +537,10 @@
     },
     {
       "ids": [
-        "F12.behavioral_laws",
-        "F24.contracts",
-        "F24.invariants"
+        "F12.behavioral_laws"
       ],
       "support": "partial",
-      "note": "Contracts/invariants can be runtime checked; inherited requirements weaken and guarantees strengthen.",
+      "note": "Contracts/invariants can be runtime checked; inherited requirements weaken and guarantees strengthen. Laws stated this way are monitored at run time, not proved. (2026-10-12: F24.contracts and F24.invariants split out.)",
       "sources": [
         "S1"
       ]
@@ -724,6 +743,60 @@
       "sources": [
         "S6",
         "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "language",
+      "note": "2026-10-12 correction (was partial in a group with behavioral laws): require/ensure (with old in postconditions) are language constructs; implementations provide monitoring levels and a false assertion triggers an exception. Checking is run-time monitoring under configuration, not static proof.",
+      "sources": [
+        "D7",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "language",
+      "note": "2026-10-12 correction (was partial): a class invariant must hold for every instance whenever it is externally accessible and is monitored at run time under the chosen assertion level; inherited invariants accumulate.",
+      "sources": [
+        "D7",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "language",
+      "note": "Types are attached by default; a detachable type (?T in ECMA-367, detachable T in EiffelStudio) admits Void, and qualified calls require an attached type, so absence is a checked alternative. EiffelStudio enforces this fully only in Complete void-safety mode.",
+      "sources": [
+        "D7",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Propagation is implicit: \"a routine that fails triggers an exception in its caller\"; a rescue clause may retry or end, in which case the routine fails to its caller. No typed result-forwarding construct.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "base_extension QUICK_SORTER sorts an indexable container in place (sort/subsort ensure sorted) using a comparator object supplied at creation, or one passed to sort_with_comparator. Stability, allocation and inconsistent-comparator behavior are not stated.",
+      "sources": [
+        "D13"
       ]
     }
   ]

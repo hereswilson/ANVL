@@ -63,3 +63,30 @@ Three current ANVL service tests are registered in the shared dossier, with
 limits separating build-path checks from independent semantics or user intent.
 No broad AI productivity, human study, current retrieval ranking or executable
 hole semantics result is established for ANVL.
+
+## 2026-10-12 check
+
+Re-read hazel.org, the dev README/releases, the dev basic reference and module
+notes, the OOPSLA 2026 Hazel Lab paper, the OOPSLA 2023 pattern-matching paper,
+and the term grammar, transition rules and builtin modules at the already-pinned
+commit 9b3f183. No execution. The broad record is now a documented review: all
+cells are classified except package management (F31), which the inspected
+material does not document.
+
+- Corrections (detail claims): loop forms unknown → absent (no loop/exit
+  constructor in the pinned grammar); records partial → language (labeled tuples
+  with `.label` projection); fixed/growable arrays unknown → absent;
+  `F15.generic_types` language → partial (no type-application constructor, so
+  user-declared parameterized types are not established; implicit polymorphism
+  is stated as not yet supported); exceptions partial → absent (failures become
+  error holes, there is no handler form); structured diagnostics tooling →
+  partial (CLI `analyze` prints text locations; JSON is documented only for
+  grading); resource scope, FFI and structured tasks unknown → absent.
+- Broad cells F14, F20, F22, F26, F27 and F30 moved from unknown to absent,
+  bounded to the pinned grammar and builtin registry; Hazel is described by its
+  authors as a pure language.
+- The 2025-07 GitHub tag "Hazel 3 (V1)" is a record-keeping snapshot; the rolling
+  dev build remains the subject. The `docs/overview.md` architecture page still
+  describes the older hazelcore/hazelweb layout and is historical context only.
+- Left alone and flagged: `F24.contracts` (partial) cites typed-hole obligations,
+  which do not establish pre/postconditions; the S2 trial-count discrepancy.

@@ -1,8 +1,8 @@
 {
   "id": "common-lisp",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "ANSI Common Lisp HyperSpec with SBCL 2.6.9 extensions explicitly identified.",
-  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "ANSI Common Lisp (X3.226-1994) via the HyperSpec (LispWorks host and a Harlequin-edition mirror) with SBCL 2.6.9 (2026-09-26) extensions explicitly identified.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked version statements (SBCL 2.6.9 confirmed) and the F23/F24 claims; enriched F24.contracts with ANSI CHECK-TYPE/ASSERT; filled 30 priority-family questions from HyperSpec entries D24-D41 read through a Harlequin-edition mirror because the LispWorks host was rate-limited/permission-gated; no corrections were needed; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -164,6 +164,132 @@
       "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_assert.htm",
       "inspected": "Runtime test, correctable error, CONTINUE restart and repeated evaluation of test/places; not a loop proof system.",
       "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D24",
+      "title": "HyperSpec SORT, STABLE-SORT (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/fun_sortcm_stable-sort.html",
+      "inspected": "Destructive in all cases (vectors permuted in place, lists reordered like nreverse); sort not guaranteed stable, stable-sort stable; strict-less predicate, inconsistent predicates scramble but lose no element; no guarantee on key call count; termination when key and predicate return; vector result may or may not be identical.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D25",
+      "title": "HyperSpec REMOVE-DUPLICATES, DELETE-DUPLICATES (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/fun_remove-du_e-duplicates.html",
+      "inspected": "Global duplicate removal keeping the later occurrence unless :from-end true; remaining order preserved; result may share with input; delete-duplicates may modify its argument; :test/:key.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D26",
+      "title": "HyperSpec DEFSTRUCT (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_defstruct.html",
+      "inspected": "Keyword constructor, predicate, setf-able readers, copier whose components are not copied recursively, single :include, :type list/vector without a type name, :read-only slots, implementation-dependent slot type checking, undefined redefinition.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D27",
+      "title": "HyperSpec EQUALP (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/fun_equalp.html",
+      "inspected": "equalp descends structures (same class, slots equalp), hash tables, arrays and conses; char-equal characters and = numbers.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D28",
+      "title": "HyperSpec 3.6 Traversal rules and side effects (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/sec_3-6.html",
+      "inspected": "Undefined consequences when traversal is affected by destructive modification; list cdr chain, array adjustment/fill pointer, hash-table add/delete (current entry may change or be removed) and package rules.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D29",
+      "title": "HyperSpec AREF (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/acc_aref.html",
+      "inspected": "Subscripts must be valid array indices; Exceptional Situations: none.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D30",
+      "title": "HyperSpec 1.4.4.3 Arguments and Values section (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/sec_1-4-4-3.html",
+      "inspected": "Except as explicitly specified otherwise, consequences are undefined when stated argument type restrictions are violated.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D31",
+      "title": "HyperSpec TYPECASE, CTYPECASE, ETYPECASE (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_typecasec_cm_etypecase.html",
+      "inspected": "Ordered typep clause selection, otherwise clause, etypecase non-correctable type-error, ctypecase correctable with store-value, compiler may warn only about shadowed clauses.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D32",
+      "title": "HyperSpec 3.1.4 Closures and lexical binding (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/sec_3-1-4.html",
+      "inspected": "Closures capture bindings rather than values; setq through one closure is seen by another; bindings outlive the creating call; identity of closures examples.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D33",
+      "title": "HyperSpec DEFMETHOD (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_defmethod.html",
+      "inspected": "Adds a method to a new or existing generic function; class or eql specializers; same specializers and qualifiers replace the old method; lambda-list congruence error.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D34",
+      "title": "HyperSpec DEFGENERIC (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_defgeneric.html",
+      "inspected": "Generic function lambda list that methods must be congruent with, :method descriptions, :method-combination, optimize-only declarations.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D35",
+      "title": "HyperSpec GETHASH (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/acc_gethash.html",
+      "inspected": "Second value present-p distinguishes a missing entry from an entry whose value equals the default.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D36",
+      "title": "HyperSpec DEFINE-CONDITION (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_define-condition.html",
+      "inspected": "Multiple parent condition types, :initarg/:reader slots, :report via print-object; no standard cause slot; setf of slots unspecified.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D37",
+      "title": "HyperSpec CHECK-TYPE (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_check-type.html",
+      "inspected": "Correctable type-error with store-value restart; replacement values rechecked.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D38",
+      "title": "HyperSpec CATCH (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/speope_catch.html",
+      "inspected": "throw must occur within the dynamic extent of a catch with the tag; control-error without a suitable catch tag.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D39",
+      "title": "HyperSpec MEMBER type specifier (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/typspe_member.html",
+      "inspected": "(member object*) denotes the set of the named objects, membership by eql.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D40",
+      "title": "HyperSpec ABORT, CONTINUE, USE-VALUE restarts (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/fun_abortcm_c_cm_use-value.html",
+      "inspected": "abort transfers to the most recent applicable abort restart or signals control-error; continue/use-value/store-value return nil without such a restart.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
+    },
+    {
+      "id": "D41",
+      "title": "HyperSpec DESTRUCTURING-BIND (mirror)",
+      "url": "https://cs.colostate.edu/meps/HyperSpec/Body/mac_destructuring-bind.html",
+      "inspected": "Binds a destructuring lambda list to a tree structure; a mismatching structure should signal an error of type error.",
+      "limits": "Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution."
     }
   ],
   "claims": [
@@ -742,9 +868,11 @@
         "F24.contracts"
       ],
       "support": "partial",
-      "note": "Runtime type declarations and conditions are not mechanically proved application contracts.",
+      "note": "ANSI CHECK-TYPE signals a correctable TYPE-ERROR with a STORE-VALUE restart and rechecks replacement values; ASSERT is the general runtime test (D23). SBCL adds policy-dependent type-declaration checks. These are runtime checks, not mechanically proved application contracts.",
       "sources": [
-        "S6"
+        "S6",
+        "D37",
+        "D23"
       ]
     },
     {
@@ -821,6 +949,316 @@
       "note": "SBCL native compilation and runtime foreign integration are implementation-specific.",
       "sources": [
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "DEFSTRUCT defines a keyword-argument constructor, a type predicate, setf-able slot readers and a copier; :read-only slots cannot be changed after construction. Slot :type checking is implementation-dependent and redefinition has undefined consequences. EQUALP compares structures of the same class slot by slot, while EQUAL does not descend them.",
+      "sources": [
+        "D26",
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Lists and general vectors hold arbitrary heterogeneous objects positionally; there is no distinct tuple type or syntax (multiple values are a separate return mechanism).",
+      "sources": [
+        "D1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "constructible",
+      "note": "Separate DEFSTRUCT types (optionally sharing a parent via a single :include) can model alternatives, dispatched with TYPECASE/ETYPECASE. No closed sum declaration exists, so the alternative set and payload types are not checked.",
+      "sources": [
+        "D26",
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "partial",
+      "note": "A (member object*) type specifier, typically named with DEFTYPE, denotes a finite set of objects compared by eql, usually keywords. It is checked only by typep, declarations or case forms, not a distinct nominal enumeration type.",
+      "sources": [
+        "D39",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "TYPECASE/ETYPECASE select the first clause whose type the key satisfies (CASE-family forms select on keys); ANSI CL has no structural pattern-matching form in the inspected pages. Third-party matchers are not covered.",
+      "sources": [
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "ETYPECASE signals a non-correctable TYPE-ERROR at run time when no clause matches, and CTYPECASE a correctable one with STORE-VALUE; the compiler may only warn about clauses shadowed by earlier ones. No static missing-alternative diagnosis.",
+      "sources": [
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Lists are cons chains (including dotted and circular ones) and structure slots can hold instances of their own type; no recursive-type declaration is needed.",
+      "sources": [
+        "D1",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "partial",
+      "note": "The DEFSTRUCT copier makes a shallow copy (components are not copied recursively), after which slots can be changed with setf on readers; there is no functional update expression, and :read-only slots cannot be replaced this way.",
+      "sources": [
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "support": "constructible",
+      "note": "A DEFSTRUCT slot can hold the next element of the same type, embedding linkage in user objects; the collector manages lifetime and no standard unlink protocol exists.",
+      "sources": [
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "AREF requires valid array indices and lists no exceptional situation; under section 1.4.4.3, violating such argument restrictions has undefined consequences unless specified otherwise. Bounds checking is therefore an implementation safety-policy matter (for example SBCL safe code), not an ANSI guarantee.",
+      "sources": [
+        "D29",
+        "D30"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "language",
+      "note": "Section 3.6 makes consequences undefined when an object-traversing operation is affected by destructive modification: no list cdr-chain changes, no array adjustment or fill-pointer change, no hash-table additions or deletions (the current entry may be changed or removed). Not enforced; violations are undefined behavior.",
+      "sources": [
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "SORT and STABLE-SORT are destructive in all cases: vectors are permuted in place and lists reordered like NREVERSE, and a vector result may or may not be identical to the argument, so the returned value must be used. No auxiliary-space bound is stated.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "constructible",
+      "note": "Both standard sort functions destroy their argument, so a sorted copy requires copying the sequence first; no non-destructive sort function was found in the inspected entry.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "STABLE-SORT guarantees that elements considered equal by the predicate keep their original order; SORT does not.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "partial",
+      "note": "SORT is a named API that is not guaranteed stable, so equal elements may be reordered. The entry states no time or memory bound.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "SORT and STABLE-SORT accept :key, applied to elements before the predicate; there is no guarantee on how many times the key is called.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "The predicate should return true iff its first argument is strictly less than the second. If it is not a consistent total order, elements are scrambled unpredictably but none is lost, and sorting terminates whenever key and predicate return. No NaN-specific rule.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "REMOVE-DUPLICATES removes global duplicates under :test/:key, keeping the later occurrence by default or the earlier with :from-end true; the remaining order is preserved and the result may share structure. DELETE-DUPLICATES may destroy its argument.",
+      "sources": [
+        "D25"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Closures capture bindings, not values: SETQ through one closure changes the binding seen by every closure sharing it. No synchronization rule is attached to this sharing.",
+      "sources": [
+        "D32"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "A closure returned from a function keeps its captured bindings usable after the creating call returns (the two-funs example); the environment is retained by the garbage-collected binding, not copied.",
+      "sources": [
+        "D32"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "constructible",
+      "note": "A LAMBDA closure can fix some arguments of another function; no standard currying operator was established in the inspected entries.",
+      "sources": [
+        "D32"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "ANSI exits are escape-only: THROW must occur within the dynamic extent of a matching CATCH (control-error otherwise), and BLOCK exits likewise have dynamic extent. No re-entrant first-class continuation was found in the inspected standard entries.",
+      "sources": [
+        "D38",
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "DEFGENERIC declares an operation and the lambda list that every method must be congruent with, separately from DEFMETHOD implementations. There is no named interface grouping several operations or a conformance declaration.",
+      "sources": [
+        "D34",
+        "D33"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "DEFMETHOD can add a method specialized on any class or eql object, including preexisting classes, to an existing generic function without wrapping or editing the class; a later method with the same specializers and qualifiers replaces the earlier one.",
+      "sources": [
+        "D33"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "At most one method exists per generic function for given specializers and qualifiers (redefinition replaces it); several applicable methods are ordered by specificity and combined by the method combination. This is global mutable dispatch state, not a static uniqueness proof.",
+      "sources": [
+        "D33",
+        "S7",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "partial",
+      "note": "DEFTYPE lambda lists take arguments that compute derived type specifiers, so types can be parameterized by values such as dimensions; expansion must terminate and be available at compile time. These are runtime type specifiers, not value-indexed static generics.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "GETHASH returns a second present-p value that distinguishes a missing entry from one whose value equals the default (NIL by default). Elsewhere NIL commonly doubles as \"not found\", which collides with a stored NIL; there is no checked option type.",
+      "sources": [
+        "D35"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "constructible",
+      "note": "DEFINE-CONDITION condition types can declare slots (for example a causing condition) with initargs and readers and inherit from several parents; the standard defines no cause slot or chain traversal.",
+      "sources": [
+        "D36"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "ABORT transfers to the most recently established applicable ABORT restart (control-error if none), separating abandonment of a computation from ordinary handler recovery; CONTINUE/USE-VALUE return NIL when no restart exists. There is no separate unrecoverable-panic class in these entries.",
+      "sources": [
+        "D40"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "DESTRUCTURING-BIND binds a destructuring lambda list (required, optional, rest and key parts) to a list tree; a structure that does not fit should signal an error of type ERROR. It destructures lists, not structure instances.",
+      "sources": [
+        "D41"
       ]
     }
   ]

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/koka.md) · [Detail owner](../details/koka.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Koka v3.2.8 rolling book/tour/core docs; historical Perceus results remain implementation-scoped.
+Reviewed: 2026-10-12 UTC. Scope: Koka v3.2.8 rolling book/tour/spec/core docs (repository still lists v3.2.3 as latest release on 2026-10-12); historical Perceus results remain implementation-scoped.
 
-Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.
+Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees. 2026-10-12 check: rechecked 9 existing priority-family claims plus version statements; no support level changed (notes refined for F07.function_values, F07.continuations, F12.interfaces); filled 22 priority-family questions (F03.pattern_guards, record_update, exhaustiveness, or_patterns, view_patterns; F04.fixed_array, bounds_checking, array_repetition, slice, linear_search, partition; F07.partial_application, mutable_capture; F12.type_classes, coherence; F15.generic_constraints; F23.result, error_propagation, checked_exceptions, error_causes, conditions_restarts; F24.capabilities) from record S7-S13 and D1/D3/D4; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -56,20 +56,20 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Structs/algebraic constructors and MATCH express structured recursive values. | [S2](../profiles/koka.md#source-s2) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Structs/algebraic constructors and MATCH express structured recursive values. | [S2](../profiles/koka.md#source-s2) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Structs/algebraic constructors and MATCH express structured recursive values. | [S2](../profiles/koka.md#source-s2) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | The compiler uses error-pattern/ExnPattern for pattern-match failure, so an incomplete match can fail at run time through exn; a static coverage error was not established in the inspected docs. | [S8](../profiles/koka.md#source-s8) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | Match rules accept an optional `\| expr` guard before the arrow. | [S7](../profiles/koka.md#source-s7) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Structs/algebraic constructors and MATCH express structured recursive values. | [S2](../profiles/koka.md#source-s2) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | p(field = v) is sugar for the generated copy constructor whose fields are optional arguments defaulting to the old values. | [S2](../profiles/koka.md#source-s2) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | absent | The spec pattern grammar has identifier, as, constructor, tuple, list, literal and wildcard forms only; `\|` in a match rule introduces a guard, not an alternative. | [S7](../profiles/koka.md#source-s7) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | absent | The spec pattern grammar has identifier, as, constructor, tuple, list, literal and wildcard forms only; `\|` in a match rule introduces a guard, not an alternative. | [S7](../profiles/koka.md#source-s7) |
 
 ## F04
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | standard_library | vector<a> has a length fixed at construction (vector, vector-init) with indexed access; no resizing API is documented. | [S13](../profiles/koka.md#source-s13) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | sslice is a documented non-copying view on strings (bslice exists for bytes); no vector or list view is documented. | [D4](#source-d4), [D3](#source-d3) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | standard_library | Immutable Nil/Cons lists permit shared tails; runtime reuse is an implementation optimization. | [D2](#source-d2), [S5](../profiles/koka.md#source-s5) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -80,19 +80,19 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | vector `at` returns Nothing when the index is out of bounds; other indexing forms were not inspected. | [S13](../profiles/koka.md#source-s13) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | vector(n, default) repeats one value; vector-init(n, f) calls f per index and f may have control effects. | [S13](../profiles/koka.md#source-s13) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | list find returns the first match as maybe; index-of returns -1 when nothing matches. | [D1](#source-d1) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | partial | list partition returns a new pair (matching, non-matching); relative-order preservation is not stated. | [D1](#source-d1) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -140,15 +140,15 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified. | [S2](../profiles/koka.md#source-s2) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified. | [S2](../profiles/koka.md#source-s2) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified. | [S2](../profiles/koka.md#source-s2) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified. | [S2](../profiles/koka.md#source-s2) |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified. | [S2](../profiles/koka.md#source-s2) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Lexical higher-order functions and closures retain definition environments; underscore partial-application sugar is a separate claim (2026-10-12). | [S2](../profiles/koka.md#source-s2) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Lexical higher-order functions and closures retain definition environments; underscore partial-application sugar is a separate claim (2026-10-12). | [S2](../profiles/koka.md#source-s2) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Lexical higher-order functions and closures retain definition environments; underscore partial-application sugar is a separate claim (2026-10-12). | [S2](../profiles/koka.md#source-s2) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Local var may be used by function expressions but a type error results if it escapes through one; heap ref cells can be captured and updated with heap/st<h> effects, and run discards st<h> when the heap cannot escape. | [S2](../profiles/koka.md#source-s2) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Lexical higher-order functions and closures retain definition environments; underscore partial-application sugar is a separate claim (2026-10-12). | [S2](../profiles/koka.md#source-s2) |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Lexical higher-order functions and closures retain definition environments; underscore partial-application sugar is a separate claim (2026-10-12). | [S2](../profiles/koka.md#source-s2) |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Since v3.2.0 an underscore argument eta-expands, e.g. [1].map(inc(_)). | [S1](../profiles/koka.md#source-s1) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Handlers capture/resume effect continuations with operation-specific control clauses. | [S4](../profiles/koka.md#source-s4) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Handlers capture/resume effect continuations: ctl clauses get a first-class resume (zero, one or many calls); fun/val clauses are tail-resumptive; raw ctl leaves resumption/finalization to the programmer. | [S4](../profiles/koka.md#source-s4), [S2](../profiles/koka.md#source-s2) |
 
 ## F08
 
@@ -204,12 +204,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | absent | INTERFACE is future-reserved; current overloading is a different mechanism. | [S1](../profiles/koka.md#source-s1) |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | absent | INTERFACE is listed among future reserved words in the spec grammar; current overloading/implicits are a different mechanism. | [S1](../profiles/koka.md#source-s1), [S7](../profiles/koka.md#source-s7) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | language | Implicit parameters such as ?cmp and ?(==) are filled by the compiler from scope (dictionary-like evidence) without class or instance declarations. | [S1](../profiles/koka.md#source-s1), [S10](../profiles/koka.md#source-s10), [D3](#source-d3) |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | language | Since v3.2.0 implicit resolution must find a unique solution, taking scoping into account; the PLDI'26 paper proves the elaboration coherent. | [S1](../profiles/koka.md#source-s1), [S10](../profiles/koka.md#source-s10) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -242,7 +242,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Type/effect polymorphism and inference preserve constrained effects across functions. | [S2](../profiles/koka.md#source-s2), [S6](../profiles/koka.md#source-s6) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Type/effect polymorphism and inference preserve constrained effects across functions. | [S2](../profiles/koka.md#source-s2), [S6](../profiles/koka.md#source-s6) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | language | Type/effect polymorphism and inference preserve constrained effects across functions. | [S2](../profiles/koka.md#source-s2), [S6](../profiles/koka.md#source-s6) |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Generic functions require operations through implicit parameters (e.g. ?cmp : (a, a) -> order); no bounded type-variable syntax is used. | [S10](../profiles/koka.md#source-s10), [D3](#source-d3) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -345,13 +345,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Optional algebraic values represent absence; not an unchecked null convention. | [S2](../profiles/koka.md#source-s2), [D1](#source-d1) |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | error<a> is result<a,exception>; error/try reifies the exn effect into it. | [S8](../profiles/koka.md#source-s8) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Inferred effect rows and handlers track exception/state/divergence effects. | [S3](../profiles/koka.md#source-s3), [S4](../profiles/koka.md#source-s4), [S6](../profiles/koka.md#source-s6) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | partial | exn is part of inferred/declared effect types and must be handled for a total type, but it is one effect label: exception kinds are open exception-info values, not distinct types. | [S3](../profiles/koka.md#source-s3), [S8](../profiles/koka.md#source-s8) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | exn propagates implicitly through effect typing; untry rethrows an Error result into exn. No ?-style operator is documented. | [S8](../profiles/koka.md#source-s8) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | constructible | A ctl operation's handler can resume at the operation site with a chosen value, so restart-style recovery can be encoded; no condition/restart library is documented. | [S2](../profiles/koka.md#source-s2), [S4](../profiles/koka.md#source-s4) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | exception carries a message and an open, extensible exception-info; prepend edits the message. No cause-chain field is defined. | [S8](../profiles/koka.md#source-s8) |
 
 ## F24
 
@@ -362,7 +362,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | language | Inferred effect rows and handlers track exception/state/divergence effects. | [S3](../profiles/koka.md#source-s3), [S4](../profiles/koka.md#source-s4), [S6](../profiles/koka.md#source-s6) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | language | Inferred effect rows and handlers track exception/state/divergence effects. | [S3](../profiles/koka.md#source-s3), [S4](../profiles/koka.md#source-s4), [S6](../profiles/koka.md#source-s6) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | language | Inferred effect rows and handlers track exception/state/divergence effects. | [S3](../profiles/koka.md#source-s3), [S4](../profiles/koka.md#source-s4), [S6](../profiles/koka.md#source-s6) |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | Named handlers bind first-class handler names (rank-2 typing keeps them from escaping) used to invoke operations; the book section is TODO. This is not OS authority. | [S7](../profiles/koka.md#source-s7), [S11](../profiles/koka.md#source-s11) |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | Total/pure effect distinctions depend on declared extern contracts. | [S3](../profiles/koka.md#source-s3), [S6](../profiles/koka.md#source-s6) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -566,3 +566,11 @@ Limits: Documentary source review; no compiler execution, benchmarks or producti
 Inspected: Nil/Cons representation, primitive byte/text/numeric types, short-circuit operators, effects and constructor contexts.
 
 Limits: Current generated API documentation; no backend execution or performance qualification.
+
+## Source D4
+
+[Koka std/core/sslice API](https://koka-lang.github.io/koka/doc/std_core_sslice.html)
+
+Inspected: 2026-10-12: 'Efficient views on strings'; sslice has start position and character count; string(slice) copies.
+
+Limits: String slices only; generated API docs; no execution.

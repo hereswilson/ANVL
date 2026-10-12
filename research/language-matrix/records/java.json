@@ -1,8 +1,8 @@
 {
   "id": "java",
   "name": "Java",
-  "version_scope": "Java SE/JDK 25 specification and API; StructuredTaskScope explicitly preview in this version. Historical JDK 11 cleanup results remain inherited, not rerun.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Java SE/JDK 25 specification and API; StructuredTaskScope explicitly preview in this version. Historical JDK 11 cleanup results remain inherited, not rerun. 2026-10-12 check: Java SE/JDK 25 (GA 2025-09-16) remains the pinned specification/API scope; JDK 26 (release notes dated 2026-03-17) and JDK 27 (2026-09-15) have since shipped [S11,S12]. Their JEP lists keep structured concurrency in preview (sixth/seventh), primitive types in patterns in preview (fourth/fifth), lazy constants in preview and the Vector API incubating; scoped values were finalized in 25 (JEP 506); JEP 401 value classes are not in either release. F25 note updated; F15.specialization detail corrected from unknown; no compiler executed.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -73,6 +73,20 @@
       "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html",
       "inspected": "UTF-16 code-unit indexing versus code-point operations and locale-independent default comparisons.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "JDK 26 release notes",
+      "url": "https://www.oracle.com/java/technologies/javase/26-relnote-issues.html",
+      "inspected": "Release notes dated 2026-03-17 and JEP list: 530 primitive patterns fourth preview, 526 lazy constants second preview, 525 structured concurrency sixth preview, 529 Vector API eleventh incubator, 517 HTTP/3, 504 Applet API removal.",
+      "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Oracle JDK release notes; JEP final/preview labels taken from the page."
+    },
+    {
+      "id": "S12",
+      "title": "JDK 27 release notes",
+      "url": "https://www.oracle.com/java/technologies/javase/27-relnote-issues.html",
+      "inspected": "Release notes dated 2026-09-15 and JEP list: 532 primitive patterns fifth preview, 531 lazy constants third preview, 533 structured concurrency seventh preview, 537 Vector API twelfth incubator, 523 G1 default everywhere, 534 compact object headers by default, 527 post-quantum TLS key exchange. No JEP 401 or scoped-values entry.",
+      "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution."
     }
   ],
   "features": {
@@ -256,9 +270,11 @@
     },
     "F25": {
       "support": "partial",
-      "note": "JDK 25 structured tasks are preview and cooperatively canceled.",
+      "note": "JDK 25 structured tasks are preview and cooperatively canceled; they remain preview in JDK 26 and 27.",
       "sources": [
-        "S5"
+        "S5",
+        "S11",
+        "S12"
       ]
     },
     "F26": {

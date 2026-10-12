@@ -81,3 +81,13 @@ without a consistent win over handwritten decoding. Generated source and dynamic
 reflection were not executed. Prefer explicit/library boundaries; B6/B7/B9 must
 compare actual generated bindings and deployment closure when a foreign consumer
 justifies them, with malformed schema, lifetime and denied-authority controls.
+
+## 2026-10-12 check
+
+No corrections. [C# 14](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14)
+with .NET 10 is the released baseline (extension members, `field`-backed
+properties, null-conditional assignment). [C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15)
+is a preview needing the .NET 11 preview SDK: union types with exhaustive
+switches, `closed` hierarchies, labeled `break`/`continue` and memory-safety
+changes. The matrix notes these as preview only. The nullable, cleanup and AOT
+statements above were not re-fetched in this check.

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/clojure.md) · [Detail owner](../details/clojure.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Clojure 1.12 rolling reference and 1.12.4 PersistentList implementation; JVM host facilities retain separate contracts.
+Reviewed: 2026-10-12 UTC. Scope: Clojure 1.12 rolling reference and 1.12.4 implementation files for existing claims; current stable is 1.12.6 (2026-09-02) and 1.13.0-alpha9 is in development; JVM host facilities retain separate contracts.
 
-Core special forms, core-library macros and Java interop are distinguished. Lists are qualified from representation code, not the name List.
+Core special forms, core-library macros and Java interop are distinguished. Lists are qualified from representation code, not the name List. 2026-10-12 check: confirmed stable 1.12.6 and 1.13.0-alpha9 (D165-D167); 1.12.4-sourced claims stay scoped to that version; spot-checked F12 protocol claims against S5 and F04 comparator/key claims against D14 (consistent; the special-forms page could not be refetched because of a rate limit); the 10 remaining priority unknowns were left open; 1.13 alpha changes (checked destructuring keys, array-map threshold 64) are not yet stable and were not claimed; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -1854,3 +1854,27 @@ Limits: Configured handlers own formatting/export; no durable audit-log guarante
 Inspected: Registry counter/gauge/histogram operations; text/push export; histogram buckets/labels and permanently retained label-value warning.
 
 Limits: Third-party rolling JVM Prometheus client; exporter and downstream aggregation are external.
+
+## Source D165
+
+[Clojure downloads](https://clojure.org/releases/downloads)
+
+Inspected: Fetched 2026-10-12: stable release 1.12.6 (2026-09-02); development release 1.13.0-alpha9.
+
+Limits: Release listing only; no execution.
+
+## Source D166
+
+[Clojure news](https://clojure.org/news/news)
+
+Inspected: Fetched 2026-10-12: 1.12.5 (2026-05-12), 1.12.6 (2026-09-02), 1.13.0-alpha1 to alpha9 (2026-07-02 to 2026-10-09).
+
+Limits: Announcement index only.
+
+## Source D167
+
+[Clojure 1.13.0-alpha1 announcement](https://clojure.org/news/2026/07/02/clojure-1-13-alpha1)
+
+Inspected: Alpha changes: checked :keys!/:syms!/:strs! destructuring, req!, & reserved as a local name, keyword-only array maps kept up to 64 entries.
+
+Limits: Development alpha, not a stable-release contract.

@@ -1,8 +1,8 @@
 {
   "id": "e",
   "name": "E",
-  "version_scope": "Historical E 0.8.14 tutorial/design/release material plus separately pinned E-on-Java git-svn mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373; not current maintained-release qualification.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Historical E 0.8.14 tutorial/design/release material plus separately pinned E-on-Java git-svn mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373; not current maintained-release qualification. 2026-10-12 check: claims remain historical; erights.org now refuses automated fetches (robots), so the 2006 Miller dissertation was added as a stable primary historical source [S12]; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -80,6 +80,13 @@
       "url": "https://erights.org/elib/distrib/captp/dagc.html",
       "inspected": "Search-retrieved primary body: two-vat Questions/Answers and Imports/Exports finalization accounting and explicit noncollection of unreachable inter-vat cycles.",
       "limits": "Direct page fetch failed; this is later CapTP DAGC, not the earlier Original-E full DGC described elsewhere."
+    },
+    {
+      "id": "S12",
+      "title": "Robust Composition (Miller, Johns Hopkins PhD dissertation, 2006)",
+      "url": "https://papers.agoric.com/assets/pdf/papers/robust-composition.pdf",
+      "inspected": "Fetched 2026-10-12: chapter 1 and sections 2.1, 2.4, 2.5, 9.2: reference-only causal influence and authority, connectivity rules, vats with one thread and turn-based mutual exclusion, eventual send <-, promises broken by a throwing turn, promise pipelining, broken vat-crossing references that stay broken.",
+      "limits": "Historical (2006) design dissertation; the fetched text did not cover pass-by-copy or guards/auditors; not a current implementation qualification."
     }
   ],
   "features": {
@@ -258,7 +265,8 @@
       "note": "Object references convey authority; guards/auditors constrain values/behavior under the model.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S12"
       ]
     },
     "F25": {
@@ -266,15 +274,17 @@
       "note": "Eventual sends and promises support async work, not reviewed structured cancellation.",
       "sources": [
         "S1",
-        "S4"
+        "S4",
+        "S12"
       ]
     },
     "F26": {
       "support": "language",
-      "note": "Vats and asynchronous message delivery separate concurrent objects.",
+      "note": "Vats (one thread, turn-based mutual exclusion, no explicit locks) and asynchronous message delivery separate concurrent objects.",
       "sources": [
         "S1",
-        "S4"
+        "S4",
+        "S12"
       ]
     },
     "F27": {
@@ -348,7 +358,7 @@
     "anvl_action": "B6/B7/B8: use F24/F34 to test least-authority tools, explicit host handles and machine-checkable commitments. Do not claim every agent component must adopt E's object model.",
     "experiment": "Unrun proposal: independently specify an allowed file subtree and one-shot operation; inject forged handles, ambient access, dropped replies and stale approvals. Any authority escalation or duplicate irreversible action falsifies the design. Extend the proposed B7 boundary test with a wrapper that returns an ancestor/sibling handle, host-library version drift, and cleanup that itself fails; authority widening or lost failure provenance falsifies the ANVL transfer.",
     "ai_native": "Hypothesis: untrusted model output cannot acquire authority merely by naming a resource when only explicit handles authorize operations. Agent prompt sanitization is not a replacement for that boundary. [S2,S6]",
-    "open_questions": "The historical language/host boundary now has implementation and security-review evidence; direct erights pages remain intermittently inaccessible but cited primary search bodies and pinned mirror files were inspected. F08/F09 and a modern package solver remain unknown, not absent. Current JDK compatibility, complete taming correctness, distributed-cycle workloads and executable ANVL transfer remain unqualified."
+    "open_questions": "The historical language/host boundary now has implementation and security-review evidence; direct erights pages remain intermittently inaccessible but cited primary search bodies and pinned mirror files were inspected. F08/F09 and a modern package solver remain unknown, not absent. Current JDK compatibility, complete taming correctness, distributed-cycle workloads and executable ANVL transfer remain unqualified. Direct erights.org fetches were refused by robots rules on 2026-10-12; the 2006 dissertation [S12] anchors the historical capability, vat and promise claims."
   },
   "review_status": "documented_review",
   "executed": false

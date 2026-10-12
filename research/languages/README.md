@@ -24,7 +24,9 @@ new features or cross-language benchmarks.
 ## Two ways to browse
 
 The owner-requested [deep-review successor and generated matrix](../language-matrix/README.md)
-covers all 49 catalogued language/families, Lean and the twelve queued candidates.
+covers all 49 catalogued language/families, Lean and the twelve queued candidates,
+plus the October 5 additions Sun, Vx and Kaikai: 65 ids in its
+[roster](../language-matrix/roster.json) (count checked 2026-10-12).
 Use its live per-language documentary state, source-qualified feature cells and
 ANVL comparison for the expanded work. The original campaign and addition queue
 below retain their dated scope; neither is relabelled as comprehensive deep review.
@@ -61,7 +63,7 @@ faults and current grant/worker/Component checks. Native ABI/lifetime, generated
 bindings and current OS enforcement keep their distinct gates.
 
 [B8's finite review is complete](../../experiments/process-018/tooling-query-review.md):
-worklist/rules/demanded evidence tested against4096 graphs and current ANVL source
+worklist/rules/demanded evidence tested against 4096 graphs and current ANVL source
 summaries. Costs favor retaining the current worklist for whole analysis; exact
 snapshot/completeness checks remain useful lessons, not a cache or productivity
 claim.
@@ -76,7 +78,7 @@ solver, migration engine and bootstrap-trust qualification remain future work.
 classified model failures and concrete observations expose two assurance gaps;
 current native evidence admission fails on stale inputs, with a requalification
 handoff. [B1's core review](../../experiments/process-018/core-execution-review.md)
-completes10/10 with25 passing replays and two reproduced source-subset failures.
+completes 10/10 with 25 passing replays and two reproduced source-subset failures.
 The campaign's final validation record is separate from language qualification.
 
 - **By language:** the index below opens its sources, recorded findings, boundaries,
@@ -161,6 +163,21 @@ model. It is not being added to the 49-entry everyday-language comparison total.
 Bend 2 and Lean link the existing detailed dossier; frozen proof results stay in place.
 Lean's C1 record includes a seven-statement audit and scoped current replay, not
 a whole-compiler theorem or a new mutation/cross-host qualification.
+
+### Roster coverage
+
+Checked 2026-10-12 against the [roster](../language-matrix/roster.json) (65 ids):
+the 49 rows above, Lean, the October 5 [post-campaign additions](#post-campaign-additions)
+[Sun](sun.md), [Vx](vx.md) and [Kaikai](kaikai.md), and the twelve
+[queued candidates](#additional-language-review-queue). The queued candidates have
+no prose note in this folder; their generated profiles are
+[Wuffs](../language-matrix/profiles/wuffs.md), [Clojure](../language-matrix/profiles/clojure.md),
+[Lua](../language-matrix/profiles/lua.md), [F#](../language-matrix/profiles/fsharp.md),
+[Ballerina](../language-matrix/profiles/ballerina.md), [E](../language-matrix/profiles/e.md),
+[Mercury](../language-matrix/profiles/mercury.md), [Hylo](../language-matrix/profiles/hylo.md),
+[Effekt](../language-matrix/profiles/effekt.md), [Mojo](../language-matrix/profiles/mojo.md),
+[Nix](../language-matrix/profiles/nix.md) and [Dhall](../language-matrix/profiles/dhall.md).
+All 53 prose notes here (49 + Lean + Sun/Vx/Kaikai) are linked from this page.
 
 ## Additional language review queue
 
@@ -291,3 +308,26 @@ For a new comparator, add its page, index entry and source/comparison rows toget
 use Lean's separate companion category for verification tools rather than inflating
 the language count. PROCESS-018 owns catalogue upkeep; execution belongs to the
 existing batch/consumer owner once activated.
+
+## 2026-10-12 check
+
+- Index completeness against the [roster](../language-matrix/roster.json): all
+  65 ids are covered. 49 index rows, Lean, Sun, Vx and Kaikai have prose notes,
+  and all 53 notes are linked. The twelve queued candidates have no note, so a
+  [roster coverage](#roster-coverage) subsection now links their generated profiles.
+- Counts: the successor-matrix paragraph said it covered 49 entries, Lean and the
+  twelve candidates. It now also names the October 5 additions and the 65-id total.
+  The other counts check out against the notes and the
+  [campaign census](../../experiments/process-018/language-campaign.md): 49 + Lean;
+  33 comparators + Gleam + 15 additions; twelve queued (7 + 5); 32 inherited
+  summaries plus the Bend 2 and Gleam reviews. The dated October 5 counts are
+  history and were left unchanged.
+- Basis column: the version cited for each entry (for example SPARK 28.0w, Dyalog
+  20.0, Elixir 1.20.4, OTP 29.1.1, GHC 9.12.2, Zig 0.15.2) matches its prose note.
+  These record what the C1 review read, not the latest release; the per-language
+  check of the same date owns any newer versions.
+- Typos fixed: "against4096" and "completes10/10 with25".
+- Links: all relative links, including anchors, resolve in this snapshot. The
+  queue's primary links for Wuffs, Clojure, Lua, F# (computation expressions) and
+  Ballerina loaded on 2026-10-12. The E, Mercury and fsharp.org pages were refused
+  by the fetch proxy (HTTP 429), so they were not re-verified.

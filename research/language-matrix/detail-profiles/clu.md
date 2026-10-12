@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/clu.md) · [Detail owner](../details/clu.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Portable CLU 3.7 reference and historical designer/compiler accounts; source grammar rechecked 2026-10-03.
+Reviewed: 2026-10-12 UTC. Scope: Portable CLU 3.7 reference (CLU-DOC) and historical designer/compiler accounts; source grammar rechecked 2026-10-03; manual sections on exceptions, parameters, tagcase and arrays re-read 2026-10-12.
 
-Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.
+Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: re-read S2 exception, parameter, tagcase and array sections and the designer history (D1); no corrections (F07 closure absence reconfirmed); filled 11 priority-family questions; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -60,14 +60,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Mutable record/variant and immutable struct/oneof constructors distinguish state models. | [S2](../profiles/clu.md#source-s2) |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | A tagcase arm may list several tag names with one optional binding (tag_arm ::= tag name, ... [(idn: type_spec)] : body); each tag may appear only once across the statement. | [S2](../profiles/clu.md#source-s2) |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F04
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | partial | Sequences are immutable with low bound 1, so a sequence value's extent is fixed; arrays are mutable and resizable. Neither has a type-level extent. | [S2](../profiles/clu.md#source-s2) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | language | Homogeneous arrays grow/shrink with variable lower bounds and checked accesses. | [S2](../profiles/clu.md#source-s2) |
 | [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -78,11 +78,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | language | Arrays grow and shrink at both ends: addh/addl extend the high or low end, remh/reml remove and return the high or low element, and trim cuts a range. Out-of-range indexes signal bounds. | [S2](../profiles/clu.md#source-s2) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | language | Homogeneous arrays grow/shrink with variable lower bounds and checked accesses. | [S2](../profiles/clu.md#source-s2) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | language | array$fill builds an array of a given size with the same elem object in every slot, while fill_copy stores a distinct t$copy of elem in each slot, making shared versus copied initialization explicit. | [S2](../profiles/clu.md#source-s2) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -141,10 +141,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Procedures and iterators can be typed values/arguments. | [S2](../profiles/clu.md#source-s2) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | absent | Designer account distinguishes procedure values from omitted captured closures. | [S1](../profiles/clu.md#source-s1) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | Designer account distinguishes procedure values from omitted captured closures. | [S1](../profiles/clu.md#source-s1) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | absent | The reference grammar defines procedures and iterators only as named module definitions, and the designer notes procedures are not nested; there is no anonymous procedure expression. | [S2](../profiles/clu.md#source-s2), [D1](#source-d1) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | absent | Designer account: CLU procedures have no free variables and are not nested (except local procedures within a cluster), so no closures are created and no callable can carry a defining environment beyond its call; a closure mechanism is named as missing. Own variables are per-routine state, not captured environments. Rechecked 2026-10-12. | [S1](../profiles/clu.md#source-s1), [D1](#source-d1) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | With no free variables there is no captured state for a callable to update; shared mutable state must be passed explicitly as objects or kept in own variables. | [D1](#source-d1), [S2](../profiles/clu.md#source-s2) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | Designer account: CLU procedures have no free variables and are not nested (except local procedures within a cluster), so no closures are created and no callable can carry a defining environment beyond its call; a closure mechanism is named as missing. Own variables are per-routine state, not captured environments. Rechecked 2026-10-12. | [S1](../profiles/clu.md#source-s1), [D1](#source-d1) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Procedures and iterators can be typed values/arguments. | [S2](../profiles/clu.md#source-s2) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -205,7 +205,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Parameterized clusters/routines use type/value arguments and WHERE operation constraints. | [S2](../profiles/clu.md#source-s2) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | A where clause lists the operations and signatures a type parameter must have; any actual type providing them qualifies without declaring conformance, and the body may use only those operations. | [S2](../profiles/clu.md#source-s2), [D1](#source-d1) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -345,13 +345,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | language | A routine heading's signals clause names its exceptions and their result types, and SIGNAL may raise only those (or failure); callers handle them with except/when arms, so typed failure alternatives are part of the routine's interface. | [S2](../profiles/clu.md#source-s2) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | SIGNALS and RESIGNAL declare/forward typed terminating exceptions. | [S2](../profiles/clu.md#source-s2) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | language | SIGNALS and RESIGNAL declare/forward typed terminating exceptions. | [S2](../profiles/clu.md#source-s2) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | SIGNALS and RESIGNAL declare/forward typed terminating exceptions. | [S2](../profiles/clu.md#source-s2) |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | Any procedure may also terminate in failure, which is not declared; each routine body has an implicit handler that propagates failure and turns other unhandled exceptions into failure("unhandled exception: name"). This separates undeclared failure from declared signals but is still catchable. | [S2](../profiles/clu.md#source-s2), [D1](#source-d1) |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | absent | CLU uses the termination model: the designers considered and rejected the resumption model, so a handler cannot resume or select a recovery point at the signaling site. | [D1](#source-d1) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | Converted failures carry only a string naming the unhandled exception (failure("unhandled exception: name")); declared signals may carry typed results, but there is no structured cause chain. | [S2](../profiles/clu.md#source-s2) |
 
 ## F24
 
@@ -542,3 +542,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[A History of CLU (course-archive copy)](https://www.cs.tufts.edu/~nr/cs257/archive/barbara-liskov/clu-history.pdf)
+
+Inspected: Liskov, April 1992: procedures have no free variables and are not nested (except local procedures in a cluster), so no closures are needed; closure mechanism listed as missing; iterators limited to nesting for a single stack; termination-model exceptions with resumption rejected; unhandled exceptions become failure; where clauses.
+
+Limits: Copy of the MIT LCS report hosted in a Tufts course archive, used because the MIT host required a permission prompt that was not answered on 2026-10-12; retrospective account, not the reference manual.

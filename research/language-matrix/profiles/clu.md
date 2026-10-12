@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/clu.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: CLU reference semantics as shipped in Portable CLU 3.7 (2016), historical designer retrospective (1992), and compiler/debugger guide (1993, updated 2016); not a maintained modern platform.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: CLU reference semantics as shipped in Portable CLU 3.7 (2016), historical designer retrospective (1992), and compiler/debugger guide (1993, updated 2016); not a maintained modern platform. 2026-10-12 check: Portable CLU 3.7 README reconfirmed (Release 3.7, November 30, 2016; no longer actively maintained); reference-manual text (S2) and the designer history (via a course-archive copy) re-read for closures, iterators, exceptions and where clauses; no record cell changed; no execution.
 
 [Source record](../records/clu.json)
 

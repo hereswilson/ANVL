@@ -79,3 +79,16 @@ callback/unwind or new target is qualified by this Rust wire experiment.
 The nine-row handoff owns actual embedding, scoped views and allocator/lifetime
 tests before the corresponding public API. Prior native layout evidence stays
 dated and target-scoped; no duplicate C feature implementation is proposed.
+
+## 2026-10-12 check
+
+No corrections; the C23 (ISO/IEC 9899:2024) scope above stands. Status added
+for later work: WG14 editor's reports [N3436](https://open-std.org/JTC1/SC22/WG14/www/docs/n3436.htm),
+[N3551](https://open-std.org/JTC1/SC22/WG14/www/docs/n3551.htm) and
+[N3686](https://open-std.org/JTC1/SC22/WG14/www/docs/n3686.htm) show the C2y
+working draft gaining named loops, `if` declarations, case ranges and
+`_Countof`/`<stdcountof.h>`. These are draft features, not C23. `defer` is a
+separate Technical Specification project, [ISO/IEC AWI TS 25755](https://www.iso.org/standard/91402.html)
+(registered 2025-06-25, stage 20.00), and no inspected C2y draft integrates it.
+GCC `cleanup` and GLib `g_auto*` remain the deployable scope-exit mechanisms.
+The WG14 home page and cppreference C pages were rate-limited and not read today.

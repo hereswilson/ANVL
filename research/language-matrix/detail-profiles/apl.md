@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/apl.md) · [Detail owner](../details/apl.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Dyalog APL 20.0; traditional-function controls and lexical dfns distinguished.
+Reviewed: 2026-10-12 UTC. Scope: Dyalog APL 20.0 (latest Dyalog release as of 2026-10-12); traditional-function controls and lexical dfns distinguished; ISO/IEC 13751 Extended APL not reviewed.
 
-Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.
+Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation. 2026-10-12 check: confirmed Dyalog 20.0 is current and recorded ISO/IEC 13751 as a separate unreviewed standard; filled 5 priority-family questions from D3-D6 (D6 is the 19.0 Grade Up page) (grade-up, guard and error-guard pages returned server errors and were not read); no corrections; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -84,17 +84,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | language | Reshape defines ranked shapes and cyclic filling; empty prototypes need care. | [S2](../profiles/apl.md#source-s2) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | language | Monadic ⍋ (Grade Up) returns the permutation that orders major cells ascending under Dyalog's total array ordering, and indexing with it (for example M[⍋M;]) yields a sorted array while the argument array value is unchanged. Tie stability and allocation behavior are not stated on the inspected page (19.0 documentation). | [D6](#source-d6) |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | language | Dyadic ⍳ (Index Of) returns, for each sub-array of Y, the index of its first matching major cell of X (match by ≡ under ⎕CT/⎕DCT); a missing item yields ⎕IO+⊃⍴X, one past the end, rather than an error. ⎕IO changes the numbering. | [D3](#source-d3) |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | partial | Interval Index searches an ordered left argument without full scans in the user program, but the page states no logarithmic bound, no behavior for unsorted input and no exact-match/duplicate result; exact membership needs ⍳ or ∊ instead. | [D4](#source-d4), [D3](#source-d3) |
+| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | language | Dyadic ⍸ (Interval Index) reports, for each value, the interval of an ordered left argument it falls in (0 below the first boundary, ⍴X at or above the last), using Grade Up ordering independent of ⎕CT. It does not claim the value is present; duplicate boundaries are not addressed on the page. | [D4](#source-d4) |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | language | Monadic ∪ (Unique) removes duplicate major cells globally, keeping the first occurrence of each in original order; tolerant comparison follows ⎕CT/⎕DCT. | [D5](#source-d5) |
 
 ## F05
 
@@ -558,3 +558,35 @@ Limits: Primary documentation inspected, not executed; this is not a portability
 Inspected: Control array evaluated once, ravel-order traversal, empty case and numeric index examples.
 
 Limits: Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim.
+
+## Source D3
+
+[Dyalog 20.0 Index Of](https://docs.dyalog.com/20.0/language-reference-guide/primitive-functions/index-of/)
+
+Inspected: First occurrence of Y sub-arrays among major cells of X; not-found result ⎕IO+⊃⍴X; match by ≡ with ⎕IO/⎕CT/⎕DCT implicit arguments.
+
+Limits: Primary documentation inspected, not executed.
+
+## Source D4
+
+[Dyalog 20.0 Interval Index](https://docs.dyalog.com/20.0/language-reference-guide/primitive-functions/interval-index/)
+
+Inspected: Ordered non-scalar left argument defines intervals; result gives the interval for each value (0 below the first, ⍴X at or above the last); comparison as Grade Up, independent of ⎕CT/⎕DCT; ⎕IO implicit.
+
+Limits: No complexity, duplicate-boundary or unsorted-input rule stated on the page.
+
+## Source D5
+
+[Dyalog 20.0 Unique](https://docs.dyalog.com/20.0/language-reference-guide/primitive-functions/unique/)
+
+Inspected: Distinct major cells in order of first appearance; ⎕CT/⎕DCT implicit arguments.
+
+Limits: Primary documentation inspected, not executed.
+
+## Source D6
+
+[Dyalog 19.0 Grade Up (monadic)](https://help.dyalog.com/19.0/Content/Language/Primitive%20Functions/Grade%20Up%20Monadic.htm)
+
+Inspected: Permutation of ⍳1↑⍴Y placing major cells in ascending order; total array ordering (⎕NULL before numbers before characters, item-by-item in ravel order); ⎕IO implicit; M[⍋M;] example.
+
+Limits: Version 19.0 documentation because the 20.0 page returned server errors; stability of ties is not stated on the page.

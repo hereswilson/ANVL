@@ -1,8 +1,8 @@
 {
   "id": "ruby",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Ruby3.4 language/runtime reference; separately marked RBS4.0-targeting and master extension/default-gem documents are not asserted version-identical.",
-  "coverage_note": "Fresh variable/control/Array inspection. Dynamic runtime typing is distinguished from RBS tooling, experimental Ractor restrictions from ownership, and indexable arrays from node-linked lists.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Ruby 3.4 language/runtime reference plus Ruby 4.0 (current, released 2025-12-25) pattern-matching, Data, Exception, Array and NEWS pages; separately marked RBS and master extension/default-gem documents are not asserted version-identical.",
+  "coverage_note": "Fresh variable/control/Array inspection. Dynamic runtime typing is distinguished from RBS tooling, experimental Ractor restrictions from ownership, and indexable arrays from node-linked lists. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0; filled 14 priority-family questions (F03 records/update/pattern matching/destructuring/guards/or/view/exhaustiveness, F04 sort/sort copy/binary search/dedup/set, F23.error_causes) from new record sources S13-S18 (Ruby 4.0 docs); no execution.",
   "sources": [
     {
       "id": "D4",
@@ -38,6 +38,13 @@
       "url": "https://docs.ruby-lang.org/en/3.4/syntax/assignment_rdoc.html",
       "inspected": "Lexical local scope, block-local names, parse-time local recognition, nil and assignment expressions.",
       "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D6",
+      "title": "Ruby Array#uniq (core docs)",
+      "url": "https://rubydoc.info/stdlib/core/Array:uniq",
+      "inspected": "Array#uniq/uniq!: compares elements with eql?/hash and retains the first occurrence.",
+      "limits": "Third-party rendering of the Ruby core documentation; read 2026-10-12 in an independent check. No execution."
     }
   ],
   "claims": [
@@ -369,6 +376,129 @@
       "support": "unknown",
       "note": "Neither optional signatures nor runtime isolation are evidence of measured AI task gains or arbitrary-state convergence.",
       "sources": []
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Data.define builds value-object classes: all members required, no writers, frozen instances, == compares class and member values, and eql?/hash follow member values.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Data#with(**kwargs) returns a copy with selected members replaced and leaves the original unchanged; unknown member keywords are errors.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "case/in matches array, hash and find patterns and binds variables; expr => pattern destructures and raises on mismatch, while expr in pattern returns a boolean.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "An in-branch may add an if/unless guard that uses variables bound by the pattern; the one-line => and in forms cannot take guards.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "Patterns can be joined with |, but binding variables inside such alternatives is a SyntaxError (except _-prefixed names).",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "language",
+      "note": "Array/find patterns call deconstruct and hash patterns call deconstruct_keys, so a class controls the matched view without exposing its fields.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "case/in without else raises NoMatchingPatternError at run time when nothing matches; no static exhaustiveness check is described.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "language",
+      "note": "Exception#cause holds the previous $! when an exception is raised during handling, giving a causal chain.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "sort returns a new array ordered by <=> or a block; sort! replaces self with the sorted elements. Stability was not established in this pass.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "partial",
+      "note": "bsearch/bsearch_index return the element or index found by binary search, or nil; the find-minimum/find-any modes and sortedness preconditions sit in a separate guide that could not be fetched.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "uniq/uniq! remove duplicates globally (not just adjacent runs), comparing elements with eql?/hash and keeping the first occurrence; a block form deduplicates by a derived key. Corrected partial → standard_library in the 2026-10-12 independent check.",
+      "sources": [
+        "S18",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Set is a core class (no longer an autoloaded stdlib class) since Ruby 4.0; its element-equality rules were not re-read in this pass.",
+      "sources": [
+        "S13"
+      ]
     }
   ]
 }

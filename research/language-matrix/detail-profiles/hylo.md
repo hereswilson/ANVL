@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/hylo.md) · [Detail owner](../details/hylo.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Historical specification/tours plus current hylo-new implementation-design notes; not implementation-qualified.
+Reviewed: 2026-10-12 UTC. Scope: Historical specification/tours plus current hylo-new implementation-design notes; not implementation-qualified. 2026-10-12: tour pages and standard-library index read; hylo-new README unchanged (Swift 6.3.2+, LLVM 23).
 
-Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.
+Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked the existing claims whose sources were re-read today (D1, S3, S7, S8; S9/S10 not re-read) with no corrections (the specification still self-describes as quite outdated and the ABI note still leaves closure representation TODO); filled 14 priority-family questions as partial (F03.variants, F04.dynamic_array, F04.multidimensional_array, F04.array_repetition, F07.function_values, F07.lambdas, F07.lexical_capture, F07.mutable_capture, F07.higher_order, F12.default_methods, F12.coherence, F15.generic_types, F15.type_inference, F23.option) plus recorded investigated unknowns for F03.pattern_matching, F23.exceptions, F23.checked_exceptions and F23.panic_abort, from record S3/S8/S11/S13 and D1; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -52,10 +52,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | partial | Specification product/binding facilities require confirmation against the rewrite. | [D1](#source-d1) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | partial | Specification product/binding facilities require confirmation against the rewrite. | [D1](#source-d1) |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | partial | The tour forms sum types as Union<A, B>, a supertype of its element types, so a value can hold differently typed alternatives (e.g. Int or String). Alternatives are identified by type rather than named cases, and the tour does not show how a union value is inspected or narrowed; compiler delivery is not qualified. | [S11](../profiles/hylo.md#source-s11) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | partial | Specification product/binding facilities require confirmation against the rewrite. | [D1](#source-d1) |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | Investigated 2026-10-12: the outdated specification reserves match and mentions pattern matching in for-heads and selection conditions, but its pattern and match sections are headings only; the basic-types tour shows tuple destructuring but no structural selection. Current semantics remain unqualified. | [D1](#source-d1), [S11](../profiles/hylo.md#source-s11) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -68,9 +68,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | partial | Buffer/view-related design is documented; representation and lifetime delivery remain implementation-specific. | [D1](#source-d1), [S10](../profiles/hylo.md#source-s10) |
-| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | partial | The tour describes Array as a buffer that can be resized dynamically, e.g. Array<Point>() followed by &points.append(...). Growth policy, reallocation cost and reference/projection invalidation are not stated. | [S11](../profiles/hylo.md#source-s11) |
 | [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | Buffer/view-related design is documented; representation and lifetime delivery remain implementation-specific. | [D1](#source-d1), [S10](../profiles/hylo.md#source-s10) |
-| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | partial | Buffers nest: the tour's Matrix3 stores Float64[3][3], so shape is encoded by nested fixed extents. No runtime rank/shape-aware array API is documented. | [S11](../profiles/hylo.md#source-s11) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -82,7 +82,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | partial | A buffer can be initialized from a closure over the index, e.g. Point[3](fun(i) { ... }), computing each element rather than copying one value. Evaluation order and failure behavior are not stated. | [S11](../profiles/hylo.md#source-s11) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -140,12 +140,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | The functions tour states that functions are first-class: they can be assigned to bindings, passed as arguments and returned; a function used as a value is a closure. The active ABI still leaves closure representation TODO, so compiled delivery is not qualified. | [S3](../profiles/hylo.md#source-s3) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | partial | Closure expressions resemble unnamed function declarations; parameter and return types may be omitted when inferable from context. Tour-level evidence only. | [S3](../profiles/hylo.md#source-s3) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | A closure that refers to outer bindings captures them as let (immutable access), inout (mutable access) or sink (the closure takes the value at its declaration). let/inout captures arise implicitly when the body reads or mutates the binding; sink captures must be written in an explicit capture list, e.g. fun[var i = 0]() inout -> Int. | [S3](../profiles/hylo.md#source-s3) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | partial | An inout capture lets a closure mutate an outer binding (the tour's for_each summation). A closure owning sink-captured state that it mutates is declared inout and called with &, e.g. &counter(). Aliasing rules for such calls follow Hylo's access conventions; escape/retention of inout captures is not described. | [S3](../profiles/hylo.md#source-s3) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | The active ABI document leaves closure representation TODO; historical capture syntax cannot establish current escaping behavior. | [S9](../profiles/hylo.md#source-s9) |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | partial | Standard algorithms such as reduce(into:_:), map and for_each accept closures, and an operator such as Int.infix+= can be passed where a combining function of the same type is expected. Tour-level evidence; dispatch and representation are not qualified. | [S3](../profiles/hylo.md#source-s3) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -206,10 +206,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | partial | hylo-new generics notes describe traits, contextual witnesses/local conformances and associated types under current limitations. | [S8](../profiles/hylo.md#source-s8) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | partial | The outdated specification allows a method requirement to have one or more default implementations, including ones declared in a trait extension. Current hylo-new delivery is not qualified. | [D1](#source-d1) |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | partial | hylo-new generics notes describe traits, contextual witnesses/local conformances and associated types under current limitations. | [S8](../profiles/hylo.md#source-s8) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | partial | hylo-new generics notes describe traits, contextual witnesses/local conformances and associated types under current limitations. | [S8](../profiles/hylo.md#source-s8) |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | partial | The hylo-new generics note states that Hylo places no restriction on conformance declarations: conflicts are detected at the point of use, implicit resolution picks the smallest witness term, and a conformance can be named to resolve a conflict explicitly. This contrasts with global-uniqueness rules in Swift/Rust/Haskell; it is a design note, not a coherence proof. | [S8](../profiles/hylo.md#source-s8) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -238,9 +238,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | partial | Generic type definitions exist, but the hylo-new generics note says their type parameters cannot currently be constrained. Witness/layout delivery for generic types is not qualified. | [S8](../profiles/hylo.md#source-s8) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | partial | Witness-based generic function implementation is described; generic type definitions have additional restrictions. | [S8](../profiles/hylo.md#source-s8) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | partial | Only closure-level inference was established: closure parameter and result types can be omitted when context determines them. Broader inference rules were not inspected. | [S3](../profiles/hylo.md#source-s3) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | partial | Witness-based generic function implementation is described; generic type definitions have additional restrictions. | [S8](../profiles/hylo.md#source-s8) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,12 +344,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | Optional<T> is a typealias for Union<T, Nil<T>>, where Nil is an empty marker structure, so absence is an explicit alternative in the type. How a caller must check it before use is not described in the tour. | [S11](../profiles/hylo.md#source-s11) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | Investigated 2026-10-12: the outdated specification reserves try and catch as keywords but defines no throwing, handler or propagation semantics. No current error-transfer contract was established. | [D1](#source-d1) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | Investigated 2026-10-12: the outdated specification reserves try and catch as keywords but defines no throwing, handler or propagation semantics. No current error-transfer contract was established. | [D1](#source-d1) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | Investigated 2026-10-12: the standard library index lists fatal_error, precondition, trap and halt, but no documented recoverable-error mechanism was found to contrast them with. Termination behavior and cleanup are not specified in the inspected pages. | [S13](../profiles/hylo.md#source-s13), [D1](#source-d1) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 

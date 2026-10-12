@@ -1,8 +1,8 @@
 {
   "id": "oberon",
   "name": "Oberon",
-  "version_scope": "Oberon-07 report revised 2013/2016; Project Oberon implementation account. Not Oberon-2 or teaching Oberon-0.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Oberon-07 report revised 2013/2016; Project Oberon implementation account. Not Oberon-2 or teaching Oberon-0. 2026-10-12 check: the report still reads 'Revision 1.10.2013 / 3.5.2016' (language of 1988/90 revised 2007/2016); grammar-scoped absences rechecked; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -57,7 +57,7 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Records/type cases; algebraic variants unestablished.",
+      "note": "Records, record extension with type tests/guards and type CASE; no enumeration, tuple or closed variant declarations.",
       "sources": [
         "S1"
       ]

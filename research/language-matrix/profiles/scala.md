@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/scala.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Scala 3 rolling reference displayed 3.9.0; Native page displayed snapshot 0.5.12-20260520-67dadf2. Experimental features stay explicitly separate.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Scala 3 rolling reference displayed 3.9.0; Native page displayed snapshot 0.5.12-20260520-67dadf2. Experimental features stay explicitly separate. 2026-10-12 check: Scala 3.10.0 released 2026-10-12 and 3.9.0 is the current LTS line (S18); reference pages now display 3.10.0; capture and separation checking remain experimental; F19/F23 notes updated; no execution.
 
 [Source record](../records/scala.json)
 
@@ -70,11 +70,11 @@ Capture-checking experiments and Native/JS semantic parity need exact release/so
 | [F16](../features/f16.md) | language | Union/intersection constructs represent combined static possibilities; opaque aliases provide a different abstraction boundary. | [S1](#source-s1), [S2](#source-s2) |
 | [F17](../features/f17.md) | partial | Bounded abstract type members express relations within trait APIs; wider match/dependent-type behavior needs concrete qualification. | [S14](#source-s14) |
 | [F18](../features/f18.md) | language | Imports/exports, opaque representations and compatibility boundaries. | [S1](#source-s1), [S2](#source-s2) |
-| [F19](../features/f19.md) | partial | Experimental capture checking addresses reference capture; it is not a stable universal ownership guarantee. | [S1](#source-s1) |
+| [F19](../features/f19.md) | partial | Experimental capture checking, plus separately imported and 'less mature' separation checking for un-aliased capability access, address reference capture; neither is a stable universal ownership guarantee. | [S1](#source-s1), [S15](#source-s15) |
 | [F20](../features/f20.md) | partial | Host/resource-library cleanup must be compared separately from asynchronous Future completion. | [S5](#source-s5), [S6](#source-s6) |
 | [F21](../features/f21.md) | partial | JVM deployments inherit reachability-based HotSpot GC and shared object graphs; Native/JS collectors are separate backend choices. | [S10](#source-s10) |
 | [F22](../features/f22.md) | partial | Scala Native unsafe extensions support C interoperability; no freestanding/safe-pointer guarantee. | [S6](#source-s6) |
-| [F23](../features/f23.md) | partial | Future failure and synchronous exceptions interact with execution contexts; typed error libraries remain separate. | [S5](#source-s5) |
+| [F23](../features/f23.md) | language | Exceptions (not reflected in types by default; CanThrow checking is experimental) plus standard Option/Try/Either values chained with for-expressions; Future failure interacts with execution contexts. 2026-10-12: raised from partial because Option/Try/Either are standard, not separate libraries. | [S5](#source-s5), [S16](#source-s16), [S17](#source-s17) |
 | [F24](../features/f24.md) | partial | Experimental capability/CanThrow directions address effects; they do not supply an established complete authority contract. | [S1](#source-s1) |
 | [F25](../features/f25.md) | library | Futures/Promises use an ExecutionContext; not automatic structured cancellation. | [S5](#source-s5) |
 | [F26](../features/f26.md) | library | Akka Typed supplies message-oriented actors with explicit protocol/error handling; not a language-isolated mutable object guarantee. | [S11](#source-s11) |
@@ -198,3 +198,35 @@ Limits: Catalogue-level host integration; individual DB/crypto protocols not aud
 Inspected: Private instance state, abstract/concrete trait members, bounded abstract types, mixin composition and subtype views.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S15
+
+[Scala 3 experimental separation checking](https://scala-lang.org/api/3.x/docs/experimental/capture-checking/separation-checking.html)
+
+Inspected: Separation checking as an experimental, separately imported extension of capture checking enforcing un-aliased capability access; page shows 3.10.0.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.
+
+## Source S16
+
+[Scala 3 reference: CanThrow capabilities](https://docs.scala-lang.org/scala3/reference/experimental/canthrow.html)
+
+Inspected: Exceptions not reflected in types by default; experimental saferExceptions CanThrow/throws checking; page shows 3.10.0.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.
+
+## Source S17
+
+[Scala 3 book: functional error handling](https://docs.scala-lang.org/scala3/book/fp-functional-error-handling.html)
+
+Inspected: Option, Try and Either as standard error/absence values and for-expression chaining.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.
+
+## Source S18
+
+[Scala all-versions download page](https://www.scala-lang.org/download/all.html)
+
+Inspected: 3.10.0 released 2026-10-12; 3.9.0 current 3.9.x LTS; 3.3.8 current 3.3.x LTS.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.

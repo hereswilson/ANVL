@@ -1,8 +1,8 @@
 {
   "id": "swift",
   "name": "Swift",
-  "version_scope": "Rolling official Swift book sources; SE-0306 implementation baseline Swift 5.5, not a claim that proposal text covers all current isolation modes.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling official Swift book sources (book main declares Swift 6.4; Swift 6.4 released 2026-09-15 and confirmed current on 2026-10-12); SE-0306 implementation baseline Swift 5.5, not a claim that proposal text covers all current isolation modes. 2026-10-12 check: F04/F19 notes extended for Span and noncopyable UniqueArray; no cell support changed; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -115,6 +115,13 @@
       "url": "https://raw.githubusercontent.com/swiftlang/swift-corelibs-foundation/main/README.md",
       "inspected": "Foundation portability and split Foundation ecosystem.",
       "limits": "Platform library availability differs; not every Apple API portable."
+    },
+    {
+      "id": "S17",
+      "title": "Swift 6.4 release announcement",
+      "url": "https://www.swift.org/blog/swift-6.4-released/",
+      "inspected": "Read 2026-10-12: Swift 6.4 released 2026-09-15; ownership/noncopyable additions (UniqueArray, UniqueBox, Ref/MutableRef, noncopyable Equatable/Comparable/Hashable), async defer, cancellation shields, Embedded Swift existentials and untyped throws.",
+      "limits": "Release summary; proposal texts carry the normative detail. No Swift execution."
     }
   ],
   "features": {
@@ -143,9 +150,10 @@
     },
     "F04": {
       "support": "library",
-      "note": "Array/Set/Dictionary; detailed cost unreviewed.",
+      "note": "Array/Set/Dictionary; Span views (6.2) and noncopyable UniqueArray (6.4); detailed cost unreviewed.",
       "sources": [
-        "S1"
+        "S1",
+        "S17"
       ]
     },
     "F05": {
@@ -252,10 +260,11 @@
     },
     "F19": {
       "support": "partial",
-      "note": "Value semantics, inout exclusivity; noncopyable coverage separate.",
+      "note": "Value semantics, inout exclusivity; noncopyable types, Span and 6.4 noncopyable containers documented, coverage separate.",
       "sources": [
         "S6",
-        "S15"
+        "S15",
+        "S17"
       ]
     },
     "F20": {

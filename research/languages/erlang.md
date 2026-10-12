@@ -68,3 +68,14 @@ that every Erlang message copies, nor a measurement of BEAM.
 therefore records read/write mix, live snapshot retention and caller versus cache
 lifetime separately. Its measurements are Rust prototypes, not Erlang rankings.
 B5/B9/B10 must retain real workload/runtime/version closure before cost promises.
+
+## 2026-10-12 check
+
+The version is unchanged. Erlang/OTP 29.1.1 is the latest release on
+[erlang.org/downloads](https://www.erlang.org/downloads).
+[Native records](https://www.erlang.org/doc/system/ref_man_native_records.html)
+are a distinct term type with module-private fields unless exported, and are
+documented as experimental in OTP 29, with incompatible changes possible in OTP 30.
+The `maybe` expression has been enabled by default since OTP 27. Process,
+gen_server and persistent_term statements above were not refetched today.
+There are no corrections.

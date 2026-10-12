@@ -50,3 +50,19 @@ patch effects; it is not evidence for Ruby's broader adoption trajectory. The
 versioned 3.4 baseline is intentional, not a claim to be newest. No interpreter
 run, performance result or Rails/framework capability claim. B3 can compare
 current-host callable alternatives without waiting for a Ruby installation.
+
+## 2026-10-12 check
+
+No corrections. **Ruby 4.0.0** (released 25 December 2025) is now the current
+release line. The 3.4 baseline above is still the intended scope for the
+existing claims. The [4.0 NEWS](https://docs.ruby-lang.org/en/4.0/NEWS_md.html)
+records these changes:
+- `Ractor::Port` replaces `Ractor.yield`/`Ractor#take`; Ractors are described as
+  "closer to leaving experimental status".
+- `Set` is now a core class.
+- ZJIT and Ruby::Box are experimental.
+- RBS 3.10.0 is bundled.
+
+New evidence from the 4.0 docs: run-time-exhaustive `case/in` pattern matching
+with guards and `deconstruct` hooks, `Data.define` value objects with `#with`,
+and `Exception#cause`. No execution.

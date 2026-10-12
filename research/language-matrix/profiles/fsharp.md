@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/fsharp.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Microsoft F# language guides on .NET; docs include historical publication dates, not a pinned compiler trial.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Microsoft F# language guides on .NET; docs include historical publication dates, not a pinned compiler trial. 2026-10-12 check: current language is F# 10 on .NET 10; F16 (F# 9 nullness) and F28 (generated structural equality) notes updated; no execution.
 
 [Source record](../records/fsharp.json)
 
@@ -67,7 +67,7 @@ The scoped CLR language/core/tool workflow is documented, not a whole ecosystem 
 | [F13](../features/f13.md) | language | CLR objects support interface/abstract-member dispatch; representations coexist with closed functional discriminated unions. | [S12](#source-s12), [S1](#source-s1) |
 | [F14](../features/f14.md) | language | inherit selects a base class and constructor arguments; access to self before base construction finishes fails at runtime. | [S12](#source-s12) |
 | [F15](../features/f15.md) | language | Generic inference and generic measure variables. | [S1](#source-s1), [S6](#source-s6) |
-| [F16](../features/f16.md) | partial | Discriminated unions/options support explicit alternatives; host null interop remains separate. | [S1](#source-s1) |
+| [F16](../features/f16.md) | partial | Discriminated unions/options support explicit alternatives; F# 9 adds T \| null reference types with nullability warnings for .NET interop rather than a separate runtime representation. | [S1](#source-s1), [S17](#source-s17) |
 | [F17](../features/f17.md) | partial | Units and generated provider types provide restricted type-level relations, not general dependent typing. | [S3](#source-s3), [S6](#source-s6) |
 | [F18](../features/f18.md) | language | Modules/namespaces and access control organize code. | [S1](#source-s1) |
 | [F19](../features/f19.md) | partial | Byref-like values have scope/noncapture checks, but inref does not prevent another alias or thread from writing the referenced object. | [S7](#source-s7) |
@@ -79,7 +79,7 @@ The scoped CLR language/core/tool workflow is documented, not a whole ecosystem 
 | [F25](../features/f25.md) | partial | Async/task composition supports asynchronous work; reviewed guide does not fully establish structured cancellation. | [S4](#source-s4) |
 | [F26](../features/f26.md) | library | MailboxProcessor queues typed messages with asynchronous reply and timeout APIs; Error reports failure and does not itself provide durable supervision. | [S9](#source-s9) |
 | [F27](../features/f27.md) | unknown | Mailbox messaging is reviewed, but a selected durable supervision/distributed recovery framework is not qualified. | unverified |
-| [F28](../features/f28.md) | partial | Type providers generate API types; staging trust/cache policy still needs review. | [S3](#source-s3) |
+| [F28](../features/f28.md) | partial | Type providers generate API types, and the compiler generates structural Equals/GetHashCode for records, unions and structs; provider staging trust/cache policy still needs review. | [S3](#source-s3), [S18](#source-s18) |
 | [F29](../features/f29.md) | partial | Attributes/type providers support metadata-driven adaptation; runtime reflection of erased units cannot recover units. | [S3](#source-s3), [S6](#source-s6) |
 | [F30](../features/f30.md) | partial | Interop with .NET I/O/network APIs is demonstrated; database/crypto APIs not individually reviewed. | [S4](#source-s4) |
 | [F31](../features/f31.md) | tooling | NuGet restore can constrain all transitive package sources; older clients ignore mappings and existing global-cache packages bypass source lookup. | [S10](#source-s10) |
@@ -214,3 +214,27 @@ Limits: Runner tutorial inspected; its initial demonstration assertions are not 
 Inspected: Runtime inclusion, dynamic-load/code-generation restrictions, trimming and generic-code-size constraints.
 
 Limits: Host-platform guidance, not proof that every F# library/type provider is NativeAOT-compatible.
+
+## Source S17
+
+[What's new in F# 9](https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-9)
+
+Inspected: Nullable reference types (string | null) with nullability warnings and other F# 9 language changes.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.
+
+## Source S18
+
+[FSharp.Core StructuralEqualityAttribute](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-structuralequalityattribute.html)
+
+Inspected: Automatic Equals/GetHashCode override generation for record, union and struct types.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.
+
+## Source S19
+
+[What's new in F# 10](https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-10)
+
+Inspected: F# 10 ships with .NET 10; scoped warnings, computation-expression tail calls, and! in task expressions.
+
+Limits: Fetched 2026-10-12; selected documentary sections; no compiler/runtime execution.

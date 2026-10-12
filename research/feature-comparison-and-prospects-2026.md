@@ -1,6 +1,7 @@
 # Feature comparison, demand and prospective capabilities
 
-Research baseline 2026-09-06; ANVL support/routing reviewed 2026-09-25.
+Research baseline 2026-09-06; ANVL support/routing reviewed 2026-09-25;
+comparator/landscape claims and ANVL rows rechecked 2026-10-12 (see [2026-10-12 check](#2026-10-12-check)).
 Non-authoritative research and planning; no new semantics
 approved. Companion to the [feature inventory](language-feature-inventory-2026.md).
 That inventory owns capability IDs F01-F34 and ANVL implementation status. This
@@ -209,7 +210,7 @@ These are existing consumer obligations, not an approved object or plugin system
 
 The [failure/concurrency audit](../experiments/process-018/anvl-failure-concurrency-audit-009.json)
 separates closed effects and graph-level contracts from source elaboration, which
-still rejects contract-bearing functions. B6 keeps that source gate explicit.
+still rejects contract-bearing functions (still true at a7f55af). B6 keeps that source gate explicit.
 Bounded service capabilities, consumed approval IDs and client-assisted resync do
 not implement general source capabilities, durable workflows or self-stabilization.
 The [transactions/coordination review](../experiments/process-018/historical-transactions-coordination-review-009.json)
@@ -392,7 +393,9 @@ one-output/one-effect assumptions. Check escaped lazy values, early exit,
 continuation re-entry and parked producers against explicit resource ownership;
 channel close and generator suspension are not universal cancellation or cleanup.
 Use omitted/present-nil keys and side-effecting defaults to discriminate call
-conventions, retaining Clojure 1.12.4 versus rolling 1.13 boundaries. The probes
+conventions, retaining Clojure 1.12.4 versus rolling 1.13 boundaries (the packet's
+pinned scope; on 2026-10-12 the [downloads page](https://clojure.org/releases/downloads)
+lists stable 1.12.6 and development 1.13.0-alpha9, not re-reviewed here). The probes
 are proposed, not run, and select no new ANVL semantics.
 
 The [interaction/augmentation review](../experiments/process-018/recovered-interaction-augmentation-review-015.json)
@@ -652,7 +655,7 @@ owns accepted packet status and remaining work, with validation recorded in the
 ## Completed campaign handoff — 2026-09-29
 
 The finite [language-learning campaign](../experiments/process-018/language-campaign.md)
-now has50 screened records, ten decision-focused reviews, and reconciled34
+now has 50 screened records, ten decision-focused reviews, and reconciled 34
 capabilities/nine prospects/fourteen dimensions/twelve interactions.
 This is **research completion, not feature completion, release readiness or
 exhaustive deep dives into every language**. Earlier dated checkpoint paragraphs
@@ -669,18 +672,18 @@ of individual findings; consolidate overlapping mechanisms before implementation
 | --- | --- | --- |
 | Immediate delivery prerequisite: clarify resource profiles and complete the useful source kernel | LOG-003, B1/B2/B5; current default-budget failure and unfinished UTF-8/JSON/log application | Name cumulative/live/physical units; just-enough/one-below per engine, full corpus with complete observations, physical costs separately. Keep defaults until approved; stop on disagreement/incomplete outcome. Then library-first owned decoding and replaceable grouping, not a new core primitive. |
 | Immediate source-quality follow-through: close required execution gaps and strengthen useful tests | PROCESS-016/A1, LOG-002 and B1; [LR17 implementation checkpoint](../experiments/log-cli-001/alpha-checkpoint.json), retained LR12 failure and short-circuit oracle limitation | LR17 unit results now have source red/green and wrong-update control; full qualification stays open. Indexed inout still needs its own scoped runtime/place review before support. Incorrect result/eager execution controls remain required; no ignore or graph test counted as source support. |
-| Before another current native claim: requalify evidence producers and affected consumers | PROCESS-017 with M3-001/003 and B10; five stale live-layout bindings | Diff/impact review, current independent exporter/SSA observations, transport faults and affected native O0/optimized/layout cells. Stop on drift/mismatch; never refresh hashes alone. Keep Decision0044 architecture, no automatic native-production claim. |
-| Before assurance promotion: integrate classified failures and concrete correspondence | B10/B6/B7; unchanged Decision0037 scope, current model/tool/exporter | Eight actual proof failures plus bad import/parser/wrong theorem/stale input; concrete values/events, not Boolean labels. Additional theorem/checker dependency needs approval; T02/T04/T06 gaps remain. |
+| Before another current native claim: requalify evidence producers and affected consumers | PROCESS-017 with M3-001/003 and B10; five stale live-layout bindings | Diff/impact review, current independent exporter/SSA observations, transport faults and affected native O0/optimized/layout cells. Stop on drift/mismatch; never refresh hashes alone. Keep Decision 0044 architecture, no automatic native-production claim. |
+| Before assurance promotion: integrate classified failures and concrete correspondence | B10/B6/B7; unchanged Decision 0037 scope, current model/tool/exporter | Eight actual proof failures plus bad import/parser/wrong theorem/stale input; concrete values/events, not Boolean labels. Additional theorem/checker dependency needs approval; T02/T04/T06 gaps remain. |
 | Before public API/layout freeze: deliver only abstractions required by real reuse | B3/B4/B5/B7/B9, actual two-provider/two-package/callback or resource consumer | Baseline free functions/explicit state/owned codec versus scoped capture, generic/dictionary/dispatch/view alternatives; valid clients, invalid escape, changed provider and independent layout/bytes; charge full costs. Public syntax, lifetime, ABI or package policy must be approved. |
 | At actual concurrency/graph/reactive need: activate the prepared comparisons | B5/B6/B10, admitted application/runtime contract and FORMAL-001 as applicable | Locked/owned/snapshot and explicit-state controls with pending histories, backpressure, cancel/commit, cleanup, cycles, failure order and repeated-session resource accounting. Freeze workload/tool/limits before execution; functional tests need not wait for hardware, but hardware/timing claims do. |
-| At compiler/tooling bottleneck or usable CLI: improve verified-task outcomes | B8/P01/P02/P03/P06/P09, current analysis/review consumer or runnable S1/S3 | Keep worklist; compare query/view/context changes with realistic search/compiler control, hidden behavior/impact answers and full repair time/tokens. Preserve inconclusive participant results and0/20 impact result; participant/authority expansions require consent and scope approval. |
+| At compiler/tooling bottleneck or usable CLI: improve verified-task outcomes | B8/P01/P02/P03/P06/P09, current analysis/review consumer or runnable S1/S3 | Keep worklist; compare query/view/context changes with realistic search/compiler control, hidden behavior/impact answers and full repair time/tokens. Preserve inconclusive participant results and 0/20 impact result; participant/authority expansions require consent and scope approval. |
 | At build/package/migration/self-hosting consumers: retain explicit closure and interop first | B9/M4/M5/M7/MIG0, actual package/version/source corpora | Cold independent build, same-interface changed behavior, target/config/tool drift, revoked grants and partial publication; real adapters before common migration IR, stage correspondence before self-hosting claims. New registry/solver/generator/trust policy requires approval. |
 | Before release or superiority claims: qualify the whole supported product | LOG-005, B7/B8/B9/B10 and RELEASE-001, runnable complete application and exact deployment closure | Supported OS/SDK execution and enforcement, end-to-end useful workload costs, clean setup, real users and independent review. No certification, industry adoption, broad AI advantage or all-target security inferred from this campaign. |
 
 ### Complete finding routes; no duplicate implementation queue
 
-These ten detailed tables contain72 disposition rows (counts are navigation,
-not72 features or independent discoveries). Each row supplies recommendation,
+These ten detailed tables contain 72 disposition rows (counts are navigation,
+not 72 features or independent discoveries). Each row supplies recommendation,
 existing owner, prerequisite/latest-safe point, acceptance probe, approval boundary
 and reopen trigger; a column may combine fields. The priority view above groups
 them, it does not replace their constraints.
@@ -718,7 +721,7 @@ Defer new syntax, collectors, handlers, public reflection, broad package solving
 common migration IR, GPU/reactive runtime and wider proof scopes until the named
 consumer/contract exists. Serious alternatives and counterexamples remain in the
 72 rows. They are not approved features, executed ANVL facilities or abandoned
-research. Historical constraints and hypotheses stay in the50 language records;
+research. Historical constraints and hypotheses stay in the 50 language records;
 we do not invent explanations for a language's popularity.
 
 Before activating any future row: freeze concrete source/schema/workload and
@@ -771,7 +774,7 @@ library and tool facilities are explicitly labeled where needed.
 | Elixir | Recursion, anonymous functions, enumeration | Pattern matching, tuples/maps/structs | Modules, behaviours and protocols |
 | Go | Loops/range, function values/closures | Structs, slices/maps and generics | Methods, interfaces, embedding and packages |
 | Erlang | Recursion, functions and comprehensions | Patterns, tuples/lists/maps | Modules and behaviour conventions |
-| ANVL now | Scalar/direct calls and bounded source while execute; callables/general iteration remain incomplete | Fixed Copy arrays and bounded non-generic records/text execute; wider variants/generics remain narrower or layered | Records/functions/modules; traits and dynamic dispatch deferred. See F10-F18 evidence, not parity. |
+| ANVL now | At cc2e1dfe: scalar/direct calls and bounded source while execute; callables/general iteration remain incomplete. At a7f55af (feat/enums, unmerged): `loop`, unit/valued `break`, `continue` and early `return` also execute; function values, closures and `for`/iterator forms still do not | At cc2e1dfe: fixed Copy arrays and bounded non-generic records/text execute; wider variants/generics remain narrower or layered. At a7f55af: signed integers, chars, Copy tuples, Copy enums and `Option`/`Result` (including generic enum instantiations), `match` over tuple/variant/literal/char patterns and text byte/scalar queries also execute; generic functions/records, match guards, affine tuples/enums and float literals stay outside source execution | Records/functions/modules; traits and dynamic dispatch deferred; at a7f55af public record/enum interfaces are still rejected by source elaboration. See F10-F18 evidence and the inventory's [2026-10-12 status update](language-feature-inventory-2026.md#2026-10-12-status-update), not parity. |
 
 ### Resources, failure and metaprogramming
 
@@ -788,20 +791,20 @@ boundaries and workload, and require separate measurements.
 | TypeScript | JavaScript runtime behavior | JavaScript/host mechanisms | Erased type-level computation; not runtime reflection over all TS types |
 | Java | Managed runtime; try-with-resources, exceptions | Runtime/library threads and concurrency APIs | Annotations/reflection; annotation processing is tooling |
 | C | Explicit storage/pointers; conventional status returns | Atomics and library/platform threads | Preprocessor and constant expressions |
-| C++ | RAII, explicit/owning resources; exceptions and library result types | Library threads/atomics; coroutine syntax needs supporting types/scheduling | Templates and constant evaluation; do not count draft-only reflection as deployed parity |
+| C++ | RAII, explicit/owning resources; exceptions and library result types | Library threads/atomics; coroutine syntax needs supporting types/scheduling | Templates and constant evaluation. Static reflection (P2996) is no longer draft-only: WG21 completed C++26 technical work in March 2026 with reflection included ([trip report](https://herbsutter.com/2026/03/); ISO publication not confirmed here), and GCC 16.1 (2026-04-30) implements it behind `-std=c++26 -freflection` ([GCC 16 changes](https://gcc.gnu.org/gcc-16/changes.html)). Count it only with that standard/compiler/flag scope, not as deployed parity across toolchains (corrected 2026-10-12) |
 | PHP | Runtime-managed values; exceptions | Fibers plus supporting scheduling libraries | Attributes and reflection |
 | Swift | ARC; explicit optional/error handling | Async tasks and actors | Protocol extensions; additional macro toolchain needs version-specific evaluation |
 | Kotlin | Target-runtime memory; exceptions and nullable types | Suspension plus coroutine libraries | Target-dependent reflection/tooling |
 | Ruby | Runtime-managed memory; exceptions and block-based resource APIs | Runtime/library threads/fibers | Dynamic method definition and reflection |
 | Perl | Runtime-managed references; exception conventions | Interpreter/module-specific concurrency | Dynamic symbol/object facilities |
 | OCaml | GC runtime; exceptions and result values | Runtime domains and supporting libraries | Module abstraction; syntax tooling/extensions evaluated separately |
-| Zig 0.15.2 | Explicit allocation conventions, defer/errdefer, error unions | Library/platform facilities; no async parity claim here | `comptime` and type inspection |
+| Zig 0.15.2 | Explicit allocation conventions, defer/errdefer, error unions | Library/platform facilities; no async parity claim here. Later releases are not reviewed in this row: 0.16.0 (2026-04-13) routes I/O through a `std.Io` interface whose `io.async`/`io.concurrent` return futures ([0.16.0 notes](https://ziglang.org/download/0.16.0/release-notes.html)); 0.17.0 is current (2026-10-01, [downloads](https://ziglang.org/download/)), checked 2026-10-12 | `comptime` and type inspection |
 | Scala | Usually managed target runtime; exceptions and library result abstractions | Library/runtime concurrency | Inline, macros and derivation; experimental features excluded |
 | Haskell 2010 | Non-strict semantics, IO sequencing; implementation memory management | Not established by the 2010 report alone; evaluate GHC/libraries separately | Typeclasses/deriving; modern GHC extensions require another baseline |
 | Elixir | BEAM processes; exceptions and tagged-result conventions | Message passing, links/monitors; OTP supervision libraries | Macros and protocol machinery |
 | Erlang | BEAM process/runtime management; exceptions | Messaging, links/monitors; OTP supervision libraries | Preprocessor and runtime/module facilities |
 | Go | GC runtime; defer, error values and panic/recover | Goroutines/channels/select plus runtime scheduling | No general language macro system; generation is tooling |
-| ANVL now | Affine/access/effect/resource foundations; broader memory and cleanup APIs incomplete | Source async/actors deferred; service cancellation is not language concurrency | Bounded constants; macros/reflection deferred |
+| ANVL now | Affine/access/effect/resource foundations; broader memory and cleanup APIs incomplete. At a7f55af `Option`/`Result` `?` propagation executes for Copy payloads; contract-bearing functions are still rejected by source elaboration | Source async/actors deferred; service cancellation is not language concurrency (unchanged at a7f55af) | Bounded constants; macros/reflection deferred. At a7f55af source `const` declarations and type aliases are still rejected by source elaboration |
 
 Additional official references for details beyond the original survey samples:
 [Swift book](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/),
@@ -833,7 +836,7 @@ limits are in the inventory's focused source map.
 | APL | Compositional arrays versus loops, named pipelines and inspectable shape expansions | F04/F06/F08/F09; P09 | [Scoped review](languages/apl.md), B2/B3/B8/B10: fixed shape/size/origin policy, empty/mismatch/overflow cases, then real tokens and total repair cost. Reuse density/array evidence without confusing different reshape contracts. |
 | Hazel | Source-bound context and visible unfinished obligations versus realistic lexical/search context | F07/F32/F34; P01/P02/P09 | [Screening](languages/hazel.md), B1/B8/B10: same-name/stale contexts, absent helpers and insertion/deletion/reordering tasks. Keep build rejection and explicit ambiguity; hidden behavioral oracles and matched budgets, not typecheck-only productivity. |
 | Unison | Content/name/domain identity versus ANVL accepted content/lineage and migration rules | F18/F31/F32/F34; P03/P05 | [Screening](languages/unison.md), B4/B8/B9/B10: valid renames, distinct same-shaped domains, coexisting versions, same-typed changed behavior and revoked authority; reuse obligation/semantic-graph research, no identity replacement. |
-| Bend 2 (2026-09-29) | Implementation-linked assurance and resource-aware programming/tooling alternatives | F01/F04/F06/F07/F15/F18/F19/F22-F28/F30-F34; existing P01/P02/P04/P05/P09 | [Research and bounded trials](../experiments/process-018/bend-lean.md) route into B1-B10. The seven-statement audit and B10 follow-through are recorded; wider operational correspondence remains a prerequisite. Decision0048 is accepted shift authority, but the proposed numeric proof trial cannot expand Decision0037 or install tools without approval. No Bend execution. |
+| Bend 2 (2026-09-29) | Implementation-linked assurance and resource-aware programming/tooling alternatives | F01/F04/F06/F07/F15/F18/F19/F22-F28/F30-F34; existing P01/P02/P04/P05/P09 | [Research and bounded trials](../experiments/process-018/bend-lean.md) route into B1-B10. The seven-statement audit and B10 follow-through are recorded; wider operational correspondence remains a prerequisite. Decision 0048 is accepted shift authority, but the proposed numeric proof trial cannot expand Decision 0037 or install tools without approval. No Bend execution. |
 | Gleam (2026-09-29) | Small typed APIs with checked decoders, compositional calls, binary patterns and typed service boundaries | F05/F07-F10/F16/F18/F22-F28/F30-F34; P05/P09 | [Language record](languages/gleam.md) routes the documented mechanisms to B2-B9. Reuse handwritten decoders, ordinary calls, component adapters and bounded-message controls. Module precedent already exists in Decision 0016; the additional comparisons remain unrun. |
 | CLU (2026-09-29) | Abstract operations and scoped traversal versus explicit state/pull cursors; failure/interface boundaries | F07/F08/F10/F18/F23/F24; P09 | [Record](languages/clu.md) and [shared screening](../experiments/process-018/callable-screening.md) add lockstep traversal, skipped callbacks and private-representation tests to B3/B4/B6. Historical review, not a CLU runtime or new exception policy. |
 | Common Lisp (2026-09-29) | Explicit recovery policy and acquisition-aware cleanup | F23/F24/F32; P02 | [Record](languages/common-lisp.md), B5/B6/B8: compare Result/manual repair, library recovery choices and data-only checked proposals; test repeated external effects and cleanup failure. No runtime restart adoption. |
@@ -954,7 +957,7 @@ migration IR or general persistent-cache selection.
 
 2026-09-29 [B8 tooling/query review](../experiments/process-018/tooling-query-review.md)
 is complete for finite research/handoff. Worklist, fixed finite rules and demanded
-checked evidence agree on4096 small graphs and22 current source-summary checks.
+checked evidence agree on 4096 small graphs and 22 current source-summary checks.
 The worklist remains the whole-analysis baseline; small edit rebuilds favor the
 rule table, while per-query snapshot/proof work is costly. Nine handoffs cover
 query implementation, impact explanations, holes/context, transactions/recovery,
@@ -980,7 +983,8 @@ behavioral faults are caught. All 240 query samples and four client fixtures pas
 but timing/footprint observations do not select a universal mechanism.
 
 **Ordered development:** first qualify actual public ANVL interfaces and valid/
-invalid cross-module clients (the existing public-export boundary still rejects);
+invalid cross-module clients (the existing public-export boundary still rejects;
+still true at a7f55af for public records and enums);
 then compare constrained source generics/explicit wiring at the real library
 consumer. Runtime dispatch needs its own heterogeneous/lifetime/ABI contract.
 Methods/extensions, inheritance, broader structural/union typing and advanced
@@ -1242,7 +1246,7 @@ still needs the existing evidence and owner gate. No new capability IDs are need
 | [TypeScript's Go rationale](https://github.com/microsoft/typescript-go/discussions/411): ergonomic mutable, bidirectional, polymorphic graphs without pervasive memory bookkeeping | Practical trees, shared/cyclic graphs and heterogeneous nodes, with memory/layout control where needed; F04/F12/F13/F19/F21 | Memory-family models exist; broad source-level graph management, reclamation and runtime polymorphism are not delivered. | B4/B5: port a small bidirectional AST/name-resolution workload. Compare suitable owned/arena/managed candidates on the same behavior, including cycles, mutation and reclamation; measure source/repair burden as well as memory and speed. Do not force a data-model redesign merely to make one candidate look good. |
 | [Copilot](https://github.blog/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/): low startup and steady-state overhead | Native executables and libraries without an unrelated mandatory VM/UI/process; pay-for-use runtime services and efficient abstractions, F15/F22/F33 | Bounded portable execution and native experiments exist; production-native applications/libraries and their costs are not qualified. | B10/M3: real native app and library, cold start, idle/loaded memory, throughput, artifact size and compile cost; compare an equivalent hand-written baseline. AOT or generics alone do not establish low overhead. |
 | Copilot and [Turborepo's integration experience](https://vercel.com/blog/how-turborepo-is-porting-from-go-to-rust): usable mixed-language integration | Callable libraries with a deliberate foreign ABI and practical C-library wrappers; optional contained process/component paths, F18/F22/F30/F33 | Private bridges are not a stable public FFI, supported SDK or general embedding facility. | B7: call into and out of a real library from contrasting consumer runtimes, including allocation ownership, errors and callbacks. Measure boundary overhead and package/build burden; retain native guest containment. |
-| [TypeScript native tooling](https://devblogs.microsoft.com/typescript/typescript-native-port/) and [Pingora](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/): useful parallel work and efficient sharing | Safe shared-state/transfer mechanisms, bounded scheduling, cancellation and backpressure through coherent language/runtime/library APIs; F19/F21/F25/F26 | Source async/tasks and general shared objects are deferred; compiler-service cancellation is not their implementation. | B5: common cache/queue/aggregation workloads versus sequential control; test histories, contention, cancellation and retention. More threads are not the acceptance criterion; useful scaling within the same contract is. |
+| [TypeScript native tooling](https://devblogs.microsoft.com/typescript/typescript-native-port/) and [Pingora](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/): useful parallel work and efficient sharing. The March 2025 port post itself does not discuss parallelism; the shared-memory multithreaded parsing/checking/emitting is documented in the [TypeScript 7.0 announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) (2026-07-08; source added 2026-10-12) | Safe shared-state/transfer mechanisms, bounded scheduling, cancellation and backpressure through coherent language/runtime/library APIs; F19/F21/F25/F26 | Source async/tasks and general shared objects are deferred; compiler-service cancellation is not their implementation. | B5: common cache/queue/aggregation workloads versus sequential control; test histories, contention, cancellation and retention. More threads are not the acceptance criterion; useful scaling within the same contract is. |
 | [Discord](https://discord.com/blog/why-discord-is-switching-from-go-to-rust): predictable latency under a long-lived workload | Memory/resource choices that serve both throughput-oriented and latency-sensitive profiles; F19/F21/F33 | Abstract memory comparisons and slice allocation evidence do not demonstrate service tail latency. | B5/B10: long-lived and batch workloads, p99 latency, peak/quiescent memory and reclamation work under equal limits. Historical Go results do not select ANVL's collector policy; no mandatory universal GC or collector-free promise. |
 | Turborepo: correct platform operations and existing native-library reuse | Honest cross-platform file/process APIs with explicit target-specific capabilities, plus usable text/collections/networking and native adapters; F05/F22/F24/F30/F33 | Restricted byte/host facilities are not a general standard library or qualified OS abstraction. | B2/B7: actual declared-host tests for permissions, paths, process lifecycle and unsupported operations. No silent success for a requested guarantee the platform cannot provide; errors/availability rules require the appropriate contract approval. |
 | Turborepo and Copilot: sharing implementation across products, with manageable dependencies | Reusable modules/packages and independently consumable libraries; reproducible builds, auditable native/transitive closure and versioned APIs, F18/F22/F31 | Repository locking/provenance and modules are foundations, not a mature package ecosystem or package manager. | B9: two consumers reuse one package without duplicated logic; clean/offline build and upgrade/rollback. Evaluate maintained-library availability and wrapper cost; small dependency count alone is not safety, and documentation cannot manufacture an ecosystem. |
@@ -1302,6 +1306,8 @@ The focused comparison above extends P01-P09's comparator choices without changi
 their status or allocating duplicate proposals. Live-environment work remains under
 RI-LIVE-ENVIRONMENT. No additional demand survey or implementation experiment was
 completed for these 13 additions; their inclusion is based on design relevance.
+(2026-10-12: the focused table now has 29 rows; the 16 rows dated 2026-09-29
+state their own evidence, and none adds a demand survey.)
 
 | Candidate / user benefit | Reuse and prior art | Smallest falsifiable experiment and baseline | Main risk / disposition trigger |
 | --- | --- | --- | --- |
@@ -1406,7 +1412,7 @@ No support labels, semantic authority or universal performance ranking change.
 compares locked state, immutable snapshots, a bounded-message owner and checked
 optimistic phases with a sequential control. The independent completed-history
 checker catches stale/torn/lost-update traces; actual scheduling coverage is bounded.
-A cold48-byte retention failure is preserved and investigated. Initialized-caller
+A cold 48-byte retention failure is preserved and investigated. Initialized-caller
 measurements account for that lifetime separately; they do not prove zero host
 footprint or choose a language-wide runtime.
 
@@ -1419,3 +1425,54 @@ and runtime-state/typed-handle witnesses, with literal faults and source-boundar
 replays. Eight prioritized handoffs preserve production gates; C3 is now 5/10.
 The chosen lesson is explicit lifetime and completion responsibility, not a
 mandatory collector, actor runtime or new language-wide type mechanism.
+
+## 2026-10-12 check
+
+Scope: claims about other languages and the 2025-2026 landscape were checked
+against primary pages read on 2026-10-12. ANVL rows were checked against the code
+at a7f55af (feat/enums, unmerged; the research was written at cc2e1dfe). Source,
+tests and commit messages were read; nothing was built or run.
+
+Corrected, with history kept in place:
+
+- C++ row (F28-F29): "do not count draft-only reflection as deployed parity" now
+  says reflection is in the technically complete C++26 ([WG21 trip report](https://herbsutter.com/2026/03/))
+  and in GCC 16.1 behind `-freflection` ([GCC 16 changes](https://gcc.gnu.org/gcc-16/changes.html)),
+  still scoped to that standard, compiler and flag.
+- Zig 0.15.2 row: the pinned scope is kept. A note adds 0.16.0's `std.Io` futures
+  and the current 0.17.0 (2026-10-01, [downloads](https://ziglang.org/download/)).
+- Checkpoint 015 Clojure sentence: the pinned 1.12.4 scope is kept; current stable
+  1.12.6 and 1.13.0-alpha9 are noted ([downloads](https://clojure.org/releases/downloads)).
+- Industry row "TypeScript native tooling and Pingora": the March 2025 port post
+  does not discuss parallelism, so the [TypeScript 7.0 announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+  was added as the source for shared-memory parallel work.
+- Prospective register: "these 13 additions" is kept, with a note that the
+  focused table now has 29 rows.
+- Spacing typos such as "has50", "contain72", "Decision0037" and "cold48-byte".
+
+ANVL statements:
+
+- Both "ANVL now" rows now give the cc2e1dfe text and the a7f55af state. Newly
+  executing at a7f55af: `loop`/`break`/`continue`/early `return`, signed integers,
+  chars, Copy tuples, Copy enums and `Option`/`Result` with `?`, literal/char/
+  tuple/variant patterns and text byte/scalar queries. Still rejected by source
+  elaboration: generic and contract-bearing functions (`generic_or_contract`),
+  generic records, match guards, public record/enum interfaces, `const`
+  declarations and type aliases (`module_shape`), `take` parameters and float
+  literals (crates/anvl-elaborate/src/lib.rs). These agree with the inventory's
+  2026-10-12 status update.
+- "Still rejects contract-bearing functions" and "the public-export boundary
+  still rejects" are marked as still true at a7f55af.
+
+Rechecked, no change needed: survey sources D01-D04 (titles, dates and the cited
+findings); the Bun (2026-07-08), Turborepo (2023), Dropbox (2020), TypeScript-Go
+#411 (2025-03-05), Copilot runtime (2026-09-16), TypeScript port (2025-03-11),
+Pingora (2022) and Discord (2020) posts; Hazel/ChatLSP (arXiv 2409.00921,
+DOI 10.1145/3689728); Unison's big-idea page; and the Elixir (v1.20.4) and Erlang
+(OTP 29.1.1) reference links.
+
+Not verified, left unchanged: whether LOG-003's "current default-budget failure"
+(development-order table) and B2's failed default-budget comparison still hold.
+At a7f55af the CLI runs without flags under finite defaults (9efbb471), but that
+comparison was not rerun. The Swift book link was not re-fetched. All 251
+relative links, including anchors, resolve in this snapshot.

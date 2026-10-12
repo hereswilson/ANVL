@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/cpp.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Established C++20/23 mechanisms; rolling working-draft pages may contain later proposals. Earlier executable evidence G++ 13.3 C++20 is inherited.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Established C++20/23 mechanisms; rolling working-draft pages may contain later proposals. Earlier executable evidence G++ 13.3 C++20 is inherited. 2026-10-12 check: support levels stay C++23-scoped (ISO/IEC 14882:2024). C++26 technical work was completed in March 2026 and sent for its international approval ballot [S20]; ISO publication was not verified today. C++26 additions (contracts, reflection, erroneous behaviour, std::execution, hardened library, inplace_vector) are noted per cell [S21,S22]; no execution.
 
 [Source record](../records/cpp.json)
 
@@ -46,7 +46,7 @@ B8: diagnostic specificity and visible resource contracts can help repair, but a
 
 ## Open questions
 
-Narrow container pages resolved full-page fetch failure. Scoped core/library/tooling coverage is documented. Contracts and later reflection need version/compiler gates; complete package ABI compatibility, recovery and agent productivity remain consumer-specific validation [S10](#source-s10), [S17](#source-s17), [S19](#source-s19).
+Narrow container pages resolved full-page fetch failure. Scoped core/library/tooling coverage is documented. Contracts and later reflection need version/compiler gates; complete package ABI compatibility, recovery and agent productivity remain consumer-specific validation [S10](#source-s10), [S17](#source-s17), [S19](#source-s19). C++26 technical work was completed in March 2026 [S20](#source-s20) and GCC 16.1 implements reflection and contracts [S22](#source-s22); ISO publication and other compilers' support were not verified on 2026-10-12.
 
 ## Feature detail
 
@@ -54,7 +54,7 @@ Narrow container pages resolved full-page fetch failure. Scoped core/library/too
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Expressions, declarations, functions and control. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | language | Loops and early exits. | [S2](#source-s2) |
-| [F03](../features/f03.md) | partial | Struct/union records; variant/matching library details unreviewed. | [S1](#source-s1) |
+| [F03](../features/f03.md) | partial | Struct/union records plus std::tuple/std::variant; no core pattern matching, which is also absent from the C++26 feature list [S21]. | [S1](#source-s1), [S21](#source-s21) |
 | [F04](../features/f04.md) | library | Vector, ordered map and unordered set families. | [S10](#source-s10), [S11](#source-s11), [S12](#source-s12) |
 | [F05](../features/f05.md) | partial | Owning strings/views; Unicode algorithms not implied. | [S13](#source-s13) |
 | [F06](../features/f06.md) | partial | Numeric library families; arbitrary precision unreviewed. | [S14](#source-s14) |
@@ -75,12 +75,12 @@ Narrow container pages resolved full-page fetch failure. Scoped core/library/too
 | [F21](../features/f21.md) | partial | Owned/shared idioms; arbitrary cycle collection unqualified. | [S9](#source-s9) |
 | [F22](../features/f22.md) | partial | Layout/native controls; complete atomics/FFI review outstanding. | [S1](#source-s1), [S9](#source-s9) |
 | [F23](../features/f23.md) | language | Exception propagation and handlers; terminal exceptions differ. | [S2](#source-s2), [S4](#source-s4), [S5](#source-s5) |
-| [F24](../features/f24.md) | partial | Constraints are type predicates, not effect/authority proofs. | [S6](#source-s6) |
-| [F25](../features/f25.md) | partial | Coroutines plus jthread stop/join; universal scheduler absent. | [S2](#source-s2), [S15](#source-s15) |
+| [F24](../features/f24.md) | partial | Constraints are type predicates, not effect/authority proofs. C++26 adds language contract assertions (P2900R14) [S20,S21]. | [S6](#source-s6), [S20](#source-s20), [S21](#source-s21) |
+| [F25](../features/f25.md) | partial | Coroutines plus jthread stop/join; universal scheduler absent in C++23. C++26 adds std::execution (P2300R10) [S20,S21]. | [S2](#source-s2), [S15](#source-s15), [S20](#source-s20), [S21](#source-s21) |
 | [F26](../features/f26.md) | library | Threads, locks and synchronization; races remain possible. | [S15](#source-s15) |
 | [F27](../features/f27.md) | unknown | Not established in this source review; see open_questions before using this capability. | unverified |
 | [F28](../features/f28.md) | partial | Constant interpreter/templates; full reflection version split unreviewed. | [S6](#source-s6), [S7](#source-s7) |
-| [F29](../features/f29.md) | partial | RTTI/type traits; broader reflection only later rolling draft. | [S16](#source-s16), [S17](#source-s17) |
+| [F29](../features/f29.md) | partial | RTTI/type traits in C++23; C++26 adds compile-time reflection (P2996R13), implemented in GCC 16.1 behind -freflection [S20,S21,S22]. | [S16](#source-s16), [S17](#source-s17), [S20](#source-s20), [S21](#source-s21), [S22](#source-s22) |
 | [F30](../features/f30.md) | partial | Streams/files/filesystem; network/DB integrations separate. | [S18](#source-s18) |
 | [F31](../features/f31.md) | partial | External build/package tools; ABI ecosystem not unified. | [S19](#source-s19) |
 | [F32](../features/f32.md) | partial | Constant-evaluation diagnostics/probes; full workflow unreviewed. | [S7](#source-s7), [S9](#source-s9) |
@@ -238,3 +238,27 @@ Limits: Networking/database integrations separate.
 Inspected: Build/test/install/package workflow.
 
 Limits: External tooling, not one universal C++ dependency resolver.
+
+## Source S20
+
+[Sutter: C++26 is done! (March 2026 trip report)](https://herbsutter.com/2026/03/29/c26-is-done-trip-report-march-2026-iso-c-standards-meeting-london-croydon-uk/)
+
+Inspected: 2026-10-12: committee completed C++26 technical work at the London (Croydon) meeting and is producing the final document for its international approval ballot; language contracts (pre/postconditions), reflection, std::execution, hardened standard library, no UB for uninitialized local reads.
+
+Limits: Participant trip report written before the ballot; not the ISO text or a publication record.
+
+## Source S21
+
+[cppreference C++26 compiler support](https://en.cppreference.com/w/cpp/compiler_support/26)
+
+Inspected: 2026-10-12: full table; papers for contracts P2900R14, reflection P2996R13, erroneous behaviour P2795R5/P3684R1, structured binding packs P1061R10 and conditions P0963R3, std::execution P2300R10, inplace_vector P0843R14, hive P0447R28, hardened library P3471R4, function_ref P0792R14, copyable_function P2548R6, NTTP bind_front P2714R1; no pattern-matching or trivial-relocatability row.
+
+Limits: Community-maintained reference and support table, not normative wording; absence from the table is evidence, not the ISO text.
+
+## Source S22
+
+[isocpp.org: GCC 16.1 released](https://isocpp.org/blog/2026/04/gcc-16.1)
+
+Inspected: 2026-10-12: GCC 16.1 implements P2996R13 reflection (-std=c++26 -freflection) with annotations, function-parameter reflection and expansion statements, P2900R14 contracts and P2795R5 erroneous behaviour; experimental std::inplace_vector.
+
+Limits: Compiler release announcement; no installed compiler or execution.

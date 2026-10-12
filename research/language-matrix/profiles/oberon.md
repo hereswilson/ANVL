@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/oberon.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Oberon-07 report revised 2013/2016; Project Oberon implementation account. Not Oberon-2 or teaching Oberon-0.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Oberon-07 report revised 2013/2016; Project Oberon implementation account. Not Oberon-2 or teaching Oberon-0. 2026-10-12 check: the report still reads 'Revision 1.10.2013 / 3.5.2016' (language of 1988/90 revised 2007/2016); grammar-scoped absences rechecked; no execution.
 
 [Source record](../records/oberon.json)
 
@@ -54,7 +54,7 @@ Modern ecosystem packaging, deployment profiles and AI results remain unknown; h
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, scalar operations, functions. | [S1](#source-s1) |
 | [F02](../features/f02.md) | partial | while/repeat/for; procedure-final return, not arbitrary early-return statements. | [S1](#source-s1) |
-| [F03](../features/f03.md) | partial | Records/type cases; algebraic variants unestablished. | [S1](#source-s1) |
+| [F03](../features/f03.md) | partial | Records, record extension with type tests/guards and type CASE; no enumeration, tuple or closed variant declarations. | [S1](#source-s1) |
 | [F04](../features/f04.md) | partial | Fixed/open arrays and bounded integer sets. | [S1](#source-s1) |
 | [F05](../features/f05.md) | partial | Character arrays/strings; Unicode/regex unestablished. | [S1](#source-s1) |
 | [F06](../features/f06.md) | partial | Integer/real/byte; broad numerics unestablished. | [S1](#source-s1) |

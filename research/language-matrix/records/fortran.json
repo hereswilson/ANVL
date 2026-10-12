@@ -1,8 +1,8 @@
 {
   "id": "fortran",
   "name": "Fortran",
-  "version_scope": "Draft Fortran 2023 J3/23-007r1; rolling Flang/GNU/fpm implementation documentation, with dated and inconsistent support notes retained.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Fortran 2023 (ISO/IEC 1539-1:2023, published November 2023; Corrigendum 1 is WG5 N2244), with clause text read from the J3/23-007r1 draft; next revision (Fortran 202Y, labelled Fortran 2028 on the WG5 site; committee draft N2258 July 2026, not public) not yet a standard. Rolling Flang/GNU/fpm/stdlib implementation documentation, with dated and inconsistent support notes retained. 2026-10-12 check: publication status corrected from draft-only wording, F03/F15 notes updated for enumeration types and accepted 202Y templates; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -52,6 +52,20 @@
       "url": "../../languages/fortran.md",
       "inspected": "Descriptor/shape/numeric comparison routes.",
       "limits": "No Fortran execution."
+    },
+    {
+      "id": "S8",
+      "title": "WG5 Fortran 2023 page",
+      "url": "https://wg5-fortran.org/f2023.html",
+      "inspected": "States Fortran 2023, ISO/IEC 1539-1:2023, is the current standard, published November 2023; links Corrigendum 1 (N2244) and Reid N2212.",
+      "limits": "Status page; the ISO text itself was not purchased or read."
+    },
+    {
+      "id": "S9",
+      "title": "WG5 N2261 Fortran 202Y work item list",
+      "url": "https://wg5-fortran.org/N2251-N2300/N2261.txt",
+      "inspected": "June 2026 list: US17 generic programming templates with strong requirements ACCEPTED, JP01 generic subprograms, enumeration I/O/scoped access, non-blocking collectives; polymorphic coarrays removed.",
+      "limits": "Work items are plans for the next revision, not standardized features or compiler support."
     }
   ],
   "features": {
@@ -71,9 +85,10 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Derived records; exhaustive variants unestablished.",
+      "note": "Derived records and Fortran 2023 enumeration types; SELECT TYPE/SELECT CASE dispatch, but no closed payload-carrying variants or exhaustiveness checking established.",
       "sources": [
-        "S1"
+        "S1",
+        "S8"
       ]
     },
     "F04": {
@@ -156,9 +171,10 @@
     },
     "F15": {
       "support": "partial",
-      "note": "Generic interfaces/kind parameters, not general templates.",
+      "note": "Generic interfaces/kind and length parameters, not general templates; template-based generic programming with requirements is an accepted Fortran 202Y work item (N2261), not part of Fortran 2023.",
       "sources": [
-        "S1"
+        "S1",
+        "S9"
       ]
     },
     "F16": {

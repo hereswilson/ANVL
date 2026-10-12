@@ -1,8 +1,8 @@
 {
   "id": "clojure",
   "name": "Clojure",
-  "version_scope": "Rolling Clojure reference; 1.12-specific interop behavior distinguished from historical design rationale.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Clojure reference; 1.12-specific interop behavior distinguished from historical design rationale. 2026-10-12 check: stable release is 1.12.6 (2026-09-02) and 1.13.0-alpha9 is in development [S12]; no support changes.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -80,6 +80,13 @@
       "url": "https://clojure.github.io/clojure/clojure.core-api.html",
       "inspected": "read-eval default, untrusted-source warning, disabled eval/record reading and explicit unknown mode.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "Clojure downloads",
+      "url": "https://clojure.org/releases/downloads",
+      "inspected": "Stable 1.12.6 (2026-09-02); development 1.13.0-alpha9.",
+      "limits": "Release listing only."
     }
   ],
   "features": {

@@ -67,3 +67,15 @@ explicit provider wiring in Rust, not Scala opaque/implicit lowering. Four query
 forms and client footprints provide bounded comparison evidence. Nested implicit
 selection, version replacement and actual Scala costs remain unqualified; retain
 nominal identity and an explicit provider baseline before new resolution policy.
+
+## 2026-10-12 check
+
+No corrections to the statements above. Rechecked the implicit-resolution
+reference, which now displays 3.10.0: Scala 3 still prefers more deeply nested
+candidates, drops package prefixes from the implicit scope, and reports
+remaining ambiguity as an error. It also documents a most-general-given rule
+since 3.5. Version context: Scala 3.10.0 was released on 2026-10-12, and 3.9.0
+is the current LTS line. Capture checking and the newer, separately imported
+separation checking are still documented as experimental. SIP-35 and the
+opaque-alias page were not re-fetched. Detail claims are in
+`language-matrix/details/scala.json`.

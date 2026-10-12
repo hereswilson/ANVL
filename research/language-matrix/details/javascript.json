@@ -1,8 +1,8 @@
 {
   "id": "javascript",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling ECMAScript draft displayed 2027, inspected 2026-10-03; selected stable F01/F02 rules, with specified tail-call behavior separated from historical WebKit implementation and unqualified current engine adoption. Other inherited entries retain their Node v26 host scope. F03/F04 checkpoint 003 adds rolling ECMAScript/official TS sections, Immutable.js v5 documentation, and upstream package manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0; source snapshots are not installed release qualification. F05/F06 checkpoint 004 uses fixed ECMAScript 2025 and ECMA-402 2025 editions; Node v24.10.0 TextDecoder docs and moving v24 Buffer docs displayed v24.21.0; provider docs/manifests report decimal.js 10.6.0, fraction.js 5.3.4, complex.js 2.4.3 and d3-array 3.2.4. Historical V8/WebAssembly sources qualify boundaries, not present deployment. No runtime or package installation was executed.",
-  "coverage_note": "ECMAScript core is separated from Node host services and optional TypeScript checking. Checkpoint 002 reviews all 28 F01/F02 questions, including inherited cells; loop contracts remain investigated unknown. Receipt: experiments/process-018/js-ts-basics-review-002.json. Checkpoint 003 reviews all 40 F03/F04 questions per language, including inherited entries, with scoped library alternatives and explicit unresolved cells. No dependency is selected for ANVL. Receipt: experiments/process-018/js-ts-collections-review-003.json. Checkpoint 004 freshly reviews all 30 F05/F06 questions per language, including inherited cells. Checked arithmetic remains investigated unknown; partial labels retain data-version, scalar, saturation or SIMD limits. This documentary coverage is not runtime/provider qualification or an adoption request. Receipt: experiments/process-018/js-ts-text-numeric-review-004.json.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling ECMAScript draft displayed 2027, inspected 2026-10-03; selected stable F01/F02 rules, with specified tail-call behavior separated from historical WebKit implementation and unqualified current engine adoption. Other inherited entries retain their Node v26 host scope. F03/F04 checkpoint 003 adds rolling ECMAScript/official TS sections, Immutable.js v5 documentation, and upstream package manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0; source snapshots are not installed release qualification. F05/F06 checkpoint 004 uses fixed ECMAScript 2025 and ECMA-402 2025 editions; Node v24.10.0 TextDecoder docs and moving v24 Buffer docs displayed v24.21.0; provider docs/manifests report decimal.js 10.6.0, fraction.js 5.3.4, complex.js 2.4.3 and d3-array 3.2.4. Historical V8/WebAssembly sources qualify boundaries, not present deployment. No runtime or package installation was executed. 2026-10-12 check: TC39 proposal status pages (finished, active, withdrawn Record & Tuple) and MDN/Node references listed as D63-D72 inspected; the rolling draft still displays 2027. No runtime execution.",
+  "coverage_note": "ECMAScript core is separated from Node host services and optional TypeScript checking. Checkpoint 002 reviews all 28 F01/F02 questions, including inherited cells; loop contracts remain investigated unknown. Receipt: experiments/process-018/js-ts-basics-review-002.json. Checkpoint 003 reviews all 40 F03/F04 questions per language, including inherited entries, with scoped library alternatives and explicit unresolved cells. No dependency is selected for ANVL. Receipt: experiments/process-018/js-ts-collections-review-003.json. Checkpoint 004 freshly reviews all 30 F05/F06 questions per language, including inherited cells. Checked arithmetic remains investigated unknown; partial labels retain data-version, scalar, saturation or SIMD limits. This documentary coverage is not runtime/provider qualification or an adoption request. Receipt: experiments/process-018/js-ts-text-numeric-review-004.json. 2026-10-12 check: rechecked all priority-family claims plus absent/unknown and version statements; added proposal-status notes to F03.tuples/records/pattern_matching and an F20.resource_scope claim for Stage-4 explicit resource management; filled 30 previously missing priority questions (14 with support, 16 investigated unknowns) from D63-D72; no execution.",
   "sources": [
     {
       "id": "D3",
@@ -437,6 +437,76 @@
       "url": "https://v8.dev/features/simd",
       "inspected": "SIMD feature article, published 2020 and updated 2022-11-06: v128, completed proposal, historical browser support, feature detection, fallback binaries and Emscripten compilation route.",
       "limits": "Historical Chrome 91/Firefox 89 support statements are not current target coverage; JS/TS require a separate WebAssembly artifact and host feature check. No build or performance run."
+    },
+    {
+      "id": "D63",
+      "title": "TC39 finished proposals",
+      "url": "https://github.com/tc39/proposals/blob/main/finished-proposals.md",
+      "inspected": "Stage 4 list and expected publication years for ES2025, ES2026 and ES2027 entries, including Explicit Resource Management (2026-05, 2027), Temporal (2027), Error.isError and upsert (2026).",
+      "limits": "Proposal-status table; not engine support or published-edition text."
+    },
+    {
+      "id": "D64",
+      "title": "TC39 active proposals",
+      "url": "https://github.com/tc39/proposals",
+      "inspected": "Stage 3/2.7/2 tables: decorators and decorator metadata at 2.7, pipeline operator, async context and extractors at Stage 2; pattern matching listed at Stage 1 (stage-1 list).",
+      "limits": "Rolling status table; stages can change after 2026-10-12."
+    },
+    {
+      "id": "D65",
+      "title": "Withdrawn Record & Tuple proposal",
+      "url": "https://github.com/tc39/proposal-record-tuple",
+      "inspected": "Withdrawn banner and archive date 2025-04-15.",
+      "limits": "No successor proposal named on this page."
+    },
+    {
+      "id": "D66",
+      "title": "MDN closures guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+      "inspected": "Closure definition and creation time, makeFunc outliving its caller, shared versus per-call environments, var/let loop capture and memory note. Modified 2025-11-04.",
+      "limits": "Secondary reference; engine environment representation is unspecified."
+    },
+    {
+      "id": "D67",
+      "title": "MDN Function.prototype.bind",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind",
+      "inspected": "Bound function with fixed this and prepended leading arguments; new ignores bound this; rebinding ignored. Modified 2026-05-22.",
+      "limits": "Only leading arguments can be bound."
+    },
+    {
+      "id": "D68",
+      "title": "MDN Error cause",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause",
+      "inspected": "options.cause on Error construction, any-value cause and wrapping examples; links InstallErrorCause in the ES2027 draft; mentions AggregateError and SuppressedError as multi-error subclasses. Modified 2026-01-21.",
+      "limits": "Cause present only when supplied."
+    },
+    {
+      "id": "D69",
+      "title": "MDN Generator.prototype.next",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/next",
+      "inspected": "next(value) result of paused yield, first value discarded, done:true after completion, TypeError if already running.",
+      "limits": "No multi-shot continuation described."
+    },
+    {
+      "id": "D70",
+      "title": "MDN iteration protocols",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols",
+      "inspected": "Protocols are conventions any object can implement; iterable means [Symbol.iterator] on the object or its prototype chain; built-in iterables; user-defined iterables; iterator conformance not reflectively checkable.",
+      "limits": "Secondary reference."
+    },
+    {
+      "id": "D71",
+      "title": "fast-check introduction",
+      "url": "https://fast-check.dev/docs/introduction/",
+      "inspected": "Property-based testing for JavaScript/TypeScript: generated inputs, property over hundreds of cases, shrinking failing inputs.",
+      "limits": "Third-party library; version/run count not shown; sampling, not proof."
+    },
+    {
+      "id": "D72",
+      "title": "Node.js process termination APIs",
+      "url": "https://nodejs.org/api/process.html",
+      "inspected": "Node v26.11.1 process.abort, process.exit and default uncaughtException behaviour, with unsafe-resume warning.",
+      "limits": "Node host only."
     }
   ],
   "claims": [
@@ -756,9 +826,10 @@
         "F03.records"
       ],
       "support": "language",
-      "note": "Object literals create identity-bearing objects with named properties and defined access semantics; fields are dynamically extensible, not fixed-layout value records.",
+      "note": "Object literals create identity-bearing objects with named properties and defined access semantics; fields are dynamically extensible, not fixed-layout value records. 2026-10-12: the withdrawn Record & Tuple proposal leaves no native value-equality record form.",
       "sources": [
-        "D11"
+        "D11",
+        "D65"
       ]
     },
     {
@@ -766,10 +837,11 @@
         "F03.tuples"
       ],
       "support": "partial",
-      "note": "Heterogeneous indexed Arrays provide positional grouping, but not a distinct fixed-arity typed tuple value or value equality. The specification's internal Lists/Records are not source-language tuple types.",
+      "note": "Heterogeneous indexed Arrays provide positional grouping, but not a distinct fixed-arity typed tuple value or value equality. The specification's internal Lists/Records are not source-language tuple types. 2026-10-12: the TC39 Record & Tuple proposal for deeply immutable value-equality tuples was withdrawn (archived 2025-04-15).",
       "sources": [
         "D15",
-        "D11"
+        "D11",
+        "D65"
       ]
     },
     {
@@ -810,11 +882,12 @@
         "F03.pattern_matching"
       ],
       "support": "third_party",
-      "note": "Separately installed ts-pattern (upstream manifest 5.9.0) supplies match/with for nested objects/arrays and P.select payload extraction through runtime callbacks. Its JavaScript exports do not add static checking to unchecked JS or adopt TC39's Stage-1 syntax.",
+      "note": "Separately installed ts-pattern (upstream manifest 5.9.0) supplies match/with for nested objects/arrays and P.select payload extraction through runtime callbacks. Its JavaScript exports do not add static checking to unchecked JS or adopt TC39's Stage-1 syntax. 2026-10-12: TC39 lists pattern matching at Stage 1 and extractors at Stage 2.",
       "sources": [
         "D22",
         "D23",
-        "D24"
+        "D24",
+        "D64"
       ]
     },
     {
@@ -1732,6 +1805,207 @@
       "sources": [
         "S8"
       ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "Explicit Resource Management (using/await using) reached full Stage 4 at the 2026-05 TC39 meeting (conditional Stage 4 in 2025-05) and is expected in ES2027; the rolling draft includes it. Host/engine support must be pinned; iterator closure and finally remain separate cleanup mechanisms.",
+      "sources": [
+        "D63",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Built-in APIs take callables (Array sort/find predicates and comparators) and functions can return functions; bind returns a new callable. Callables are dynamically checked at call time: a non-callable comparator throws TypeError.",
+      "sources": [
+        "D12",
+        "D67",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "standard_library",
+      "note": "Function.prototype.bind fixes this and prepends leading arguments; new ignores the bound this and rebinding cannot replace it. Arbitrary argument holes need an explicit wrapper function.",
+      "sources": [
+        "D67"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "unknown",
+      "note": "No invocation-count-restricted callable type exists to check in an untyped language; the inspected function sources describe ordinary repeatable calls. A once-only wrapper is a runtime convention, not inspected here. Investigated gap, not absence.",
+      "sources": [
+        "S12",
+        "D66"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "Generators and async functions supply one-shot, frame-local suspension: next(value) resumes the paused yield with a value, re-entering a running generator throws TypeError, and a finished generator only reports done. The inspected sources describe no first-class multi-shot or whole-stack continuation capture.",
+      "sources": [
+        "D69",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "constructible",
+      "note": "JavaScript has no interface declarations; protocols are conventions. Reusable implementations are shared through prototypes and class inheritance, which a protocol-conforming object can inherit.",
+      "sources": [
+        "D70",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "Protocols are duck-typed: an object is iterable if it or its prototype chain has [Symbol.iterator], so adding that method to an existing prototype makes existing instances conform. This is global, unscoped mutation; conflicting patches overwrite each other and conformance cannot be checked reflectively without calling.",
+      "sources": [
+        "D70",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws"
+      ],
+      "support": "third_party",
+      "note": "Separately installed fast-check generates inputs, checks a property over many cases and shrinks failing inputs. It samples chosen laws; nothing in the language checks or proves them.",
+      "sources": [
+        "D71"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "tooling",
+      "note": "Without optional checking JavaScript has no static types. The optional TS checker infers types in .js files, including class properties from constructor assignments, with documented differences from .ts checking.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "null and undefined are ordinary values; optional chaining skips a chain on them and ?? supplies a default. Nothing forces a check before use unless an optional checker is enabled.",
+      "sources": [
+        "D7",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "constructible",
+      "note": "A tagged object (for example {kind: \"ok\", value} / {kind: \"error\", error}) can carry typed-by-convention success or failure; JavaScript does not enforce tag/payload association or inspection.",
+      "sources": [
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Function grammar has no exception specification and throw accepts any value, so no propagated exception family is part of a checked call contract.",
+      "sources": [
+        "S12",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Thrown values propagate implicitly through abrupt completion to the nearest handler; there is no typed-failure value or dedicated forwarding operator in the inspected sources, so tagged results are forwarded by explicit tests and returns.",
+      "sources": [
+        "S2",
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "platform_api",
+      "note": "Language failures are catchable thrown values. On Node, process.abort exits immediately with a core file, process.exit terminates synchronously after exit listeners and abandons pending work, and an uncaught exception by default prints and exits with code 1. Browser hosts differ.",
+      "sources": [
+        "D72",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "absent",
+      "note": "throw produces an abrupt completion that unwinds to an enclosing try; catch runs after unwinding and cannot resume or choose a continuation at the throw site. Generator throw/next injection is a cooperative protocol, not failure-site restarts.",
+      "sources": [
+        "S2",
+        "D69"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "standard_library",
+      "note": "Error accepts options.cause (any value) for wrapping and re-throwing; AggregateError and SuppressedError associate several errors. A cause exists only when the wrapping code supplies it.",
+      "sources": [
+        "D68"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes",
+        "F12.coherence",
+        "F15.global_inference",
+        "F15.generic_constraints",
+        "F15.value_parameters",
+        "F15.variance",
+        "F15.specialization"
+      ],
+      "support": "unknown",
+      "note": "Untyped JavaScript has no constraint-driven implementation selection or generic type checking of its own; the optional TS/JSDoc checker route (S9) was not qualified for these exact questions in this profile. See the TypeScript profile for checker behaviour. Investigated gap, not absence.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants",
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers",
+        "F24.purity",
+        "F24.information_flow",
+        "F24.formal_verification"
+      ],
+      "support": "unknown",
+      "note": "The inspected ECMAScript, MDN and Node sources establish no contract, invariant, effect, purity, information-flow or verification facility; no third-party provider was qualified for JavaScript in this pass. Investigated gap, not absence.",
+      "sources": []
     }
   ]
 }

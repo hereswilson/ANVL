@@ -65,3 +65,18 @@ B10 optimizer ablation before M3-007 qualification. Reopen on a measured copy or
 kernel bottleneck or an accepted-contract failure. Pin toolchain/backend and
 numeric budgets at activation; dependencies, source semantics and formal expansion
 remain approval-gated. Local host witnesses are not Futhark or ANVL execution.
+
+## 2026-10-12 check
+
+Correction: functions may now be recursive. The 0.27.1 and 0.28.1 language
+references allow self-recursion (no mutual recursion; restrictions on
+recursive higher-order functions). The readthedocs "stable" alias still served
+the 0.27.0 text that forbids recursion. The current release is 0.28.1 (11
+October 2026, [release archive](https://futhark-lang.org/releases/)), not the
+0.27.0 shown above. Uniqueness types still use `*` for consumption and
+freshness, but the author's 2026 posts
+([aliasing](https://futhark-lang.org/blog/2026-09-22-aliasing.html),
+[follow-up](https://futhark-lang.org/blog/2026-10-11-what-we-did-about-aliasing.html))
+report a soundness hole involving abstract types and self-aliased tuples, a
+narrowly inferred-freshness fix, and a Rocq proof that covers only a tiny
+subset. The 2022 account above is therefore historical. No execution.

@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/effekt.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Effekt tour/case studies and main-branch compiler/core-library source retrieved 2026-10-03, not a release pin. The 2022 implementation diagram is historical and cross-checked against current source; research-level project, not production qualification.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Effekt tour/concept docs and main-branch compiler/library source re-read 2026-10-12; npm dist-tag latest is 0.82.0, while the GitHub Releases page showed v0.79.0 (31 Aug) as Latest at fetch time; not a release pin. Earlier scope (2026-10-03 retrieval) retained: the 2022 implementation diagram is historical and cross-checked against current source; research-level project, not production qualification. 2026-10-12 check: rechecked F03/F04/F07/F12/F15/F23/F24 and version statements; added collection, implicits, contextual-effect-polymorphism, bidirectional-effect and exception/result sources (S20-S33); no execution.
 
 [Source record](../records/effekt.json)
 
@@ -46,7 +46,7 @@ Empty effects alone are unsafe optimization context [S3](#source-s3). B8/P02 sho
 
 ## Open questions
 
-Documented bounded language/library and compiler-architecture review, independently of execution. Inheritance, advanced type relations and distributed recovery remain unestablished; external finalization and cancellation need consumer-specific contracts [S4](#source-s4), [S6](#source-s6), [S14](#source-s14). Numeric equivalence and per-pass correctness are future tests, not current claims [S17](#source-s17), [S18](#source-s18). The project itself warns of research-level change; no production or AI advantage is certified [S19](#source-s19).
+Documented bounded language/library and compiler-architecture review, independently of execution. Inheritance, advanced type relations and distributed recovery remain unestablished; external finalization and cancellation need consumer-specific contracts [S4](#source-s4), [S6](#source-s6), [S14](#source-s14). Numeric equivalence and per-pass correctness are future tests, not current claims [S17](#source-s17), [S18](#source-s18). The project itself warns of research-level change; no production or AI advantage is certified [S19](#source-s19). 2026-10-12: collections are library-level; Map/Set store a first-class `at {}` comparison, and generic structural equality/compare are backend-limited (genericEquals not on LLVM, genericCompare JS-only), so derived equality/ordering is not a cross-backend contract [S18](#source-s18), [S29](#source-s29).
 
 ## Feature detail
 
@@ -54,19 +54,19 @@ Documented bounded language/library and compiler-architecture review, independen
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Functions, bindings, scalar expressions and conditionals. | [S3](#source-s3), [S7](#source-s7) |
 | [F02](../features/f02.md) | partial | Native while/else; library loop, each and repeat handle Control break/continue. Not a claim of all syntactic loop forms. | [S11](#source-s11) |
-| [F03](../features/f03.md) | partial | Tuples/records/variants and matching; compiler schedules exhaustivity/non-escape checking, but individual diagnostics not audited. | [S7](#source-s7), [S12](#source-s12), [S17](#source-s17) |
-| [F04](../features/f04.md) | partial | Lists and scheduler deque; complete collection contracts unreviewed. | [S6](#source-s6), [S7](#source-s7) |
+| [F03](../features/f03.md) | partial | Tuples, named records and ADTs with matching, `and` guards, `is` partial matches and irrefutable bindings; the tour states an exhaustivity check (severity undocumented). No record update syntax documented. | [S7](#source-s7), [S12](#source-s12), [S17](#source-s17) |
+| [F04](../features/f04.md) | partial | Library collections: immutable List (stable mergesort sortBy; get raises Exception[OutOfBounds]), mutable fixed-size Array (in-place unstable quicksort; get/set abort out of bounds), ordered balanced-tree Map/Set storing a comparison, and Dequeue. Hash map and priority queue not established. | [S6](#source-s6), [S27](#source-s27), [S28](#source-s28), [S29](#source-s29) |
 | [F05](../features/f05.md) | partial | String/Char including Unicode literals, concatenation, generated display, substring/split and regex lexer example; byte/normalization guarantees unqualified. | [S10](#source-s10), [S15](#source-s15) |
 | [F06](../features/f06.md) | partial | Int/Double and conversions have backend-specific bodies: remainder uses JS %, Chez modulo and LLVM srem. Full cross-backend edge equivalence unqualified. | [S9](#source-s9), [S10](#source-s10), [S18](#source-s18) |
-| [F07](../features/f07.md) | partial | Blocks are second-class; boxed computations become captured first-class values. | [S2](#source-s2) |
+| [F07](../features/f07.md) | partial | Functions/blocks are second-class by default: passed in braces, not returned. `box` makes a first-class value whose type records a capture set (`at {...}`), checked on unbox. | [S2](#source-s2), [S20](#source-s20), [S26](#source-s26) |
 | [F08](../features/f08.md) | partial | Handlers can suspend computations; not a complete generator library claim. | [S6](#source-s6) |
 | [F09](../features/f09.md) | partial | Typed positional and separate block arguments, uniform function call syntax and inferred type arguments; defaults/variadic/named parameters not established. | [S9](#source-s9) |
 | [F10](../features/f10.md) | partial | Interfaces/objects compose behavior; invariant/access surface not fully reviewed. | [S8](#source-s8) |
 | [F11](../features/f11.md) | partial | Object operations and record field access plus uniform free-function call syntax; no claim of subclass extension precedence. | [S8](#source-s8), [S9](#source-s9), [S12](#source-s12) |
-| [F12](../features/f12.md) | language | Interfaces describe operations supplied by objects/capabilities. | [S8](#source-s8) |
+| [F12](../features/f12.md) | language | Interfaces declare operations implemented by objects or handlers; name-based implicit parameters (?compare) are filled from same-named bindings, not type-class instances. | [S8](#source-s8), [S23](#source-s23) |
 | [F13](../features/f13.md) | partial | Objects and boxed behavior support runtime choice; plugin lifecycle unreviewed. | [S2](#source-s2), [S8](#source-s8) |
 | [F14](../features/f14.md) | unknown | No sufficient fresh evidence for the complete inheritance/delegation family in the inspected scope. | unverified |
-| [F15](../features/f15.md) | partial | Explicit generic type parameters with inferred call type arguments; recursive return types and all value parameters need annotations. | [S9](#source-s9) |
+| [F15](../features/f15.md) | partial | Explicit generic type parameters with inferred call type arguments; recursive return types and all value parameters need annotations. No bounded type parameters documented; operations are passed as (implicit) block parameters. | [S9](#source-s9), [S23](#source-s23) |
 | [F16](../features/f16.md) | partial | Algebraic alternatives; broad structural narrowing not established. | [S7](#source-s7) |
 | [F17](../features/f17.md) | unknown | No sufficient fresh evidence for the complete advanced type relations family in the inspected scope. | unverified |
 | [F18](../features/f18.md) | partial | Nested namespaces and compiler module dependency aggregation; full export/visibility rules unqualified. | [S13](#source-s13), [S17](#source-s17) |
@@ -74,8 +74,8 @@ Documented bounded language/library and compiler-architecture review, independen
 | [F20](../features/f20.md) | partial | Regions bound state lifetime; external-resource finalization needs separate rules. | [S4](#source-s4) |
 | [F21](../features/f21.md) | partial | Global references are GC-managed; collector/cycles behavior not qualified. | [S4](#source-s4) |
 | [F22](../features/f22.md) | partial | Backend-specific FFI; honest capture annotations remain programmer responsibility. | [S5](#source-s5) |
-| [F23](../features/f23.md) | language | User-defined exception effects and handlers. | [S3](#source-s3) |
-| [F24](../features/f24.md) | partial | Effect requirements and captured capabilities; not OS authorization. | [S2](#source-s2), [S3](#source-s3) |
+| [F23](../features/f23.md) | language | Exception[E] effect with raise and report/ignore/default/finalize handlers; Result[A, E] reifies it (result/value); panic is a fatal error that cannot be caught. | [S3](#source-s3), [S18](#source-s18), [S30](#source-s30), [S31](#source-s31) |
+| [F24](../features/f24.md) | partial | Effect sets are capability requirements. Contextual effect polymorphism lets block arguments use effects handled where the block is written, with no effect variables in documented signatures; bidirectional operations may require effects at their call site. Not OS authorization; an empty effect set does not imply purity. | [S2](#source-s2), [S3](#source-s3), [S21](#source-s21), [S22](#source-s22), [S25](#source-s25) |
 | [F25](../features/f25.md) | partial | Promise/await library composes direct-style asynchronous IO; scheduler demonstrates cooperative fork/yield. Cancellation and fail-fast sibling cleanup unqualified. | [S6](#source-s6), [S14](#source-s14) |
 | [F26](../features/f26.md) | partial | Yield/fork queue example; multicore synchronization/backpressure unreviewed. | [S6](#source-s6) |
 | [F27](../features/f27.md) | unknown | No sufficient fresh evidence for the complete distributed recovery family in the inspected scope. | unverified |
@@ -238,3 +238,115 @@ Limits: Selected definitions, not host numeric specifications or executed backen
 Inspected: Research-language status, build and documentation entry points, changing implementation warning.
 
 Limits: Project scope evidence, not benchmark or production maturity certification.
+
+## Source S20
+
+[Computations tour](https://effekt-lang.org/tour/computation)
+
+Inspected: 2026-10-12: Values versus computations; all functions second-class; block parameters in braces; box/unbox and `at {...}` types; contextual effect polymorphism of myMap.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S21
+
+[Effect polymorphism concept page](https://effekt-lang.org/docs/concepts/effect-polymorphism)
+
+Inspected: 2026-10-12: Contextual effect polymorphism: `{ f: String => Unit / {} }` imposes no requirement on the callee; effects used by the block are handled in its lexical scope; unhandled effects do not type-check.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S22
+
+[Bidirectional effects concept page](https://effekt-lang.org/docs/concepts/bidirectional)
+
+Inspected: 2026-10-12: Operations declared with their own effects (def port(): Int / { exc }); the handler may trigger exc at the operation's call site.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S23
+
+[Name-based implicits tour](https://effekt-lang.org/tour/name-based-implicits)
+
+Inspected: 2026-10-12: `?compare` style implicit block/value parameters filled from a same-named binding at the call site; explicit override; propagation; sourcePosition/callId special names.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S24
+
+[Effects tour](https://effekt-lang.org/tour/effects)
+
+Inspected: 2026-10-12: interface/effect declarations, do, try/with, resume zero/one/many times, inferred `/ { Exception }` result effects, filter forwarding to an outer handler.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S25
+
+[Effects as Capabilities (OOPSLA 2020)](https://2020.splashcon.org/details/splash-2020-oopsla/2/Effects-as-Capabilities-Effect-Handlers-and-Lightweight-Effect-Polymorphism)
+
+Inspected: 2026-10-12: Abstract (Brachthäuser, Schuster, Ostermann): effect types as required capabilities, all functions second-class for effect safety, simplified effect polymorphism, System Xi capability-passing semantics.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S26
+
+[Effects, Capabilities, and Boxes (OOPSLA 2022)](https://pl.cs.uni-tuebingen.de/publications/brachthaeuser22effects/)
+
+Inspected: 2026-10-12: Abstract: second-class functions by default; boxed values lift the restriction at the cost of tracking degree-of-impurity in types; System C soundness and implementation.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S27
+
+[Effekt list library source](https://github.com/effekt-lang/effekt/blob/main/libraries/common/list.effekt)
+
+Inspected: 2026-10-12: List Nil/Cons definition, stable mergesort sortBy (not stack-safe), find, indexOf with eq block, partition, filter, map, foreach, get raising Exception[OutOfBounds], take/drop, zip.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S28
+
+[Effekt array library source](https://github.com/effekt-lang/effekt/blob/main/libraries/common/array.effekt)
+
+Inspected: 2026-10-12: Mutable 0-indexed fixed-size Array; array(size, init), unsafeAllocate (undefined values), get/set abort out of bounds, resize/sliced return new arrays, in-place unstable quicksort, copy.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S29
+
+[Effekt map library source](https://github.com/effekt-lang/effekt/blob/main/libraries/common/map.effekt)
+
+Inspected: 2026-10-12: Ordered finite immutable Map backed by balanced binary trees; stored `?compare: (K, K) => Ordering at {}`; in-order traversal; genericCompare variants JS-only.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S30
+
+[Effekt exception library source](https://github.com/effekt-lang/effekt/blob/main/libraries/common/exception.effekt)
+
+Inspected: 2026-10-12: Exception[E] interface with raise(exception, msg); MissingValue/OutOfBounds/RuntimeError/WrongFormat records; report/ignore/default/finalize handlers and on[E] proxy.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S31
+
+[Effekt result library source](https://github.com/effekt-lang/effekt/blob/main/libraries/common/result.effekt)
+
+Inspected: 2026-10-12: Result[A, E] (Error(exception, msg) / Success(a)) as reification of Exception[E]; result{...} reifies, value(r) re-raises, toOption.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S32
+
+[npm registry metadata for @effekt-lang/effekt](https://registry.npmjs.org/@effekt-lang/effekt/latest)
+
+Inspected: 2026-10-12: Latest dist version 0.82.0 on 2026-10-12.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.
+
+## Source S33
+
+[Effekt GitHub releases](https://github.com/effekt-lang/effekt/releases)
+
+Inspected: 2026-10-12: Weekly v0.7x releases; v0.79.0 (31 Aug, year not shown) marked Latest at fetch time, notes include map/set/dictionary speed-ups and AArch64 extern calling-convention fix.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no compiler execution.

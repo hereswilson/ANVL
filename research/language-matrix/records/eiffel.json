@@ -1,8 +1,8 @@
 {
   "id": "eiffel",
   "name": "Eiffel",
-  "version_scope": "EiffelStudio 25.12-tagged rolling tutorials; contract semantics distinguished from optional runtime checking",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "EiffelStudio 25.12-tagged rolling tutorials; contract semantics distinguished from optional runtime checking; 2026-10-12 check: EiffelStudio 25.12 still the latest stable release; ECMA-367 2nd edition (2006) still current; no record corrections.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",

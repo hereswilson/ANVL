@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/ballerina.md) · [Detail owner](../details/ballerina.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Swan Lake guides; numeric/string detail scoped to 2023R1 specification; natural expressions are experimental 2201.13.0-m3+.
+Reviewed: 2026-10-12 UTC. Scope: Swan Lake Update 13 (2201.13.0 release notes; 2201.13.6 newest in their navigation); master spec still self-identifies as 2022R4 preview; numeric/string detail scoped to 2023R1 specification; natural expressions remain experimental (--experimental flag).
 
-Fresh basics inspection and source-qualified earlier record review. Linked-list construction is distinguished from built-in collections; JVM/native-image and experimental LLM profiles are not conflated. Unlisted subfeatures remain unqualified.
+Fresh basics inspection and source-qualified earlier record review. Linked-list construction is distinguished from built-in collections; JVM/native-image and experimental LLM profiles are not conflated. Unlisted subfeatures remain unqualified. 2026-10-12 check: corrected F04.ordered_map (partial -> language, insertion-order iteration per master spec S1); rechecked structural typing, records, errors and arrays against the master spec and advanced guide; answered 11 more priority-family questions from D1, S1, S2, S4, S5 and S6; language-basics, by-example and lang.array pages could not be read (rate limit/permission), so sorting, enums, closures mutation and match guards stay unknown; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -52,14 +52,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | Typed records/tuples and binding patterns include a recursive next-field record example. | [S2](../profiles/ballerina.md#source-s2), [S4](../profiles/ballerina.md#source-s4) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Typed records/tuples and binding patterns include a recursive next-field record example. | [S2](../profiles/ballerina.md#source-s2), [S4](../profiles/ballerina.md#source-s4) |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Union types admit a value belonging to any member type, so alternatives can be record, error or singleton types with different payloads; subtyping is semantic (types as sets of values). | [S1](../profiles/ballerina.md#source-s1) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Typed records/tuples and binding patterns include a recursive next-field record example. | [S2](../profiles/ballerina.md#source-s2), [S4](../profiles/ballerina.md#source-s4) |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | match statements select clauses by patterns, including binding patterns such as var {x, y, ...rest}. Guards, alternative patterns and exhaustiveness were not in the inspected text. | [S4](../profiles/ballerina.md#source-s4) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Typed records/tuples and binding patterns include a recursive next-field record example. | [S2](../profiles/ballerina.md#source-s2), [S4](../profiles/ballerina.md#source-s4) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | partial | Mapping constructors can spread an existing record ({...x}) into a new value; the guide says duplicate field names from open-record spreads are rejected at compile time, so this is copy-construction rather than a documented replace-field update. | [S4](../profiles/ballerina.md#source-s4) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -75,8 +75,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | The inspected singly linked example does not establish doubly linked or intrusive list facilities. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | The inspected singly linked example does not establish doubly linked or intrusive list facilities. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | partial | map values provide string-keyed access and mutation; these sources do not establish hashing or sorted/order-preservation guarantees. | [S2](../profiles/ballerina.md#source-s2), [S3](../profiles/ballerina.md#source-s3) |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | partial | map values provide string-keyed access and mutation; these sources do not establish hashing or sorted/order-preservation guarantees. | [S2](../profiles/ballerina.md#source-s2), [S3](../profiles/ballerina.md#source-s3) |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | partial | map values provide string-keyed access and mutation; these sources do not establish a hashing implementation. | [S2](../profiles/ballerina.md#source-s2), [S3](../profiles/ballerina.md#source-s3) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | language | 2026-10-12 correction (was partial, grouped with hash_map): the master spec requires a map value's iteration order to follow the order in which fields were added (insertion order, not sorted); other mappings are implementation-dependent. Tables also keep members in order, with key uniqueness checked by DeepEquals. | [S1](../profiles/ballerina.md#source-s1) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,10 +204,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Object types are definitions without implementation, like Java interfaces; a class that includes an object type must implement its methods. | [S4](../profiles/ballerina.md#source-s4) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | Object compatibility checks required members structurally; distinct introduces a separate nominal boundary. | [S1](../profiles/ballerina.md#source-s1), [S4](../profiles/ballerina.md#source-s4) |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | absent | Object types carry no implementations and the guide states that implementation inheritance is not supported, so including an object type supplies no reusable method bodies. | [S4](../profiles/ballerina.md#source-s4) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | Because object typing is structural, an existing class whose methods match a later object type already belongs to it, unless the object type is distinct (nominal). | [S1](../profiles/ballerina.md#source-s1), [S4](../profiles/ballerina.md#source-s4) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -238,8 +238,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | partial | Built-in type descriptors are parameterized (arrays, map<T>, table<R>, error<T>, typedesc<T>, futures, streams); the inspected guide and spec text show no user-declared type parameters. | [S1](../profiles/ballerina.md#source-s1), [S4](../profiles/ballerina.md#source-s4) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | partial | Functions can take a typedesc parameter whose value determines the return type (ensureType); this restricted dependent typing is the documented route rather than general type-parameterized functions. | [S4](../profiles/ballerina.md#source-s4) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Context and var infer types; this is not evidence of unrestricted user-defined generics. | [S2](../profiles/ballerina.md#source-s2), [S4](../profiles/ballerina.md#source-s4) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -346,12 +346,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | language | Error union returns and check handle ordinary failure separately from panic; panic need not mean whole-process abort. | [S2](../profiles/ballerina.md#source-s2), [S12](../profiles/ballerina.md#source-s12) |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | panic transfers control abnormally with an error value and trap stops a panic and yields that error; ordinary failures are error values returned and propagated with check. | [S4](../profiles/ballerina.md#source-s4), [S2](../profiles/ballerina.md#source-s2) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | Error union returns and check handle ordinary failure separately from panic; panic need not mean whole-process abort. | [S2](../profiles/ballerina.md#source-s2), [S12](../profiles/ballerina.md#source-s12) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | Error union returns and check handle ordinary failure separately from panic; panic need not mean whole-process abort. | [S2](../profiles/ballerina.md#source-s2), [S12](../profiles/ballerina.md#source-s12) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | language | Every error value has a message, an optional cause that is another error, and an immutable detail mapping; the cause is passed positionally to the error constructor and error types can add detail fields. | [S1](../profiles/ballerina.md#source-s1), [S4](../profiles/ballerina.md#source-s4) |
 
 ## F24
 
@@ -359,7 +359,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | partial | A function type can carry the isolated qualifier, and only isolated function values belong to it, restricting access to shared mutable state; remote methods mark network interactions. Other effects (I/O, panics) are not tracked in signatures. | [S1](../profiles/ballerina.md#source-s1), [S5](../profiles/ballerina.md#source-s5), [S6](../profiles/ballerina.md#source-s6) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -542,3 +542,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | Typed experimental natural-expression output is not measured agent-task success or semantic correctness evidence. | unreviewed |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[Swan Lake Update 13 (2201.13.0) release notes](https://ballerina.io/downloads/swan-lake-release-notes/swan-lake-2201.13.0/)
+
+Inspected: Swan Lake Update 13; experimental natural expressions (--experimental flag) and compile-time code generation; navigation lists 2201.13.6 as newest.
+
+Limits: Release note; no date shown; no execution.

@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/csharp.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling C# specification and tour; .NET Native AOT and CLR documentation inspected 2026-10-03. Baseline is not a claim about every historical compiler.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling C# specification and tour; .NET Native AOT and CLR documentation inspected 2026-10-03. Baseline is not a claim about every historical compiler. 2026-10-12 check: C# 14 with .NET 10 is the current released language (extension members, field-backed properties, null-conditional assignment, implicit span conversions, partial constructors/events, user-defined compound assignment) [S18]; C# 15 is a preview with the .NET 11 preview SDK (union types, closed hierarchies, collection-expression arguments, extension indexers, labeled break/continue, memory-safety changes) [S19]. Preview features are noted, not credited as released support. F03 note extended; no compiler executed.
 
 [Source record](../records/csharp.json)
 
@@ -54,7 +54,7 @@ Pinned compiler/framework and workload choices remain necessary for native/GC/ca
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Typed variable bindings, arithmetic and method calls form the imperative core. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | language | For/while/foreach loops and jump statements have definite-assignment and control-flow rules. | [S1](#source-s1), [S2](#source-s2) |
-| [F03](../features/f03.md) | partial | Records synthesize equality; tuples group individually typed fields and patterns inspect values. This is not unrestricted algebraic variants. | [S1](#source-s1) |
+| [F03](../features/f03.md) | partial | Records synthesize equality; tuples group individually typed fields and patterns inspect values. This is not unrestricted algebraic variants; C# 15 preview union types and closed hierarchies are not yet released. | [S1](#source-s1), [S19](#source-s19) |
 | [F04](../features/f04.md) | partial | Arrays and range/collection expressions coexist with generic List, Dictionary, HashSet and Queue libraries; representation costs differ. | [S1](#source-s1), [S15](#source-s15) |
 | [F05](../features/f05.md) | partial | Immutable strings support escape/interpolation/formatting syntax; byte decoding, regex and grapheme policy are separate library contracts. | [S17](#source-s17) |
 | [F06](../features/f06.md) | partial | Core int/double and related value types coexist with generic arithmetic interfaces; wider decimal/big-number/vector APIs require library-specific semantics. | [S1](#source-s1), [S10](#source-s10) |
@@ -222,3 +222,19 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Immutable string operations, escaping and interpolation/formatting syntax.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S18
+
+[What is new in C# 14](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14)
+
+Inspected: C# 14 ships with and is supported on .NET 10: extension blocks/members, field keyword, null-conditional assignment, implicit span conversions, partial constructors/events, user-defined compound assignment, lambda parameter modifiers without types, nameof unbound generics.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution.
+
+## Source S19
+
+[What is new in C# 15 (preview)](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15)
+
+Inspected: Page updated 2026-09-14: C# 15 is the latest preview, requiring the .NET 11 preview SDK or Visual Studio 2026 Insiders; union types (runtime types from .NET 11 Preview 5, some specification features not yet implemented), closed hierarchies, collection-expression arguments, extension indexers, labeled break/continue, memory-safety changes.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Preview features can change before release.

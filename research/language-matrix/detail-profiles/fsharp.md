@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/fsharp.md) · [Detail owner](../details/fsharp.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling F#/.NET language guides; F# list representation and .NET API specifics are documentary, not executed.
+Reviewed: 2026-10-12 UTC. Scope: Rolling F#/.NET guides; current language F# 10 shipping with .NET 10 (what's-new page 2025-11-11), FSharp.Core reference docs and net-10.0 .NET API views inspected 2026-10-12; documentary only, not executed.
 
-Pure/value-oriented and mutable/CLR features are itemized separately. Advanced unselected libraries remain unknown.
+Pure/value-oriented and mutable/CLR features are itemized separately. Advanced unselected libraries remain unknown. 2026-10-12 check: rechecked 9 existing priority-family claims (no contradictions found; the FS0025 exhaustiveness warning was not re-verified), filled F28.derivation from unknown, added 28 subfeature answers (27 priority-family plus F16.nullability) from D6-D27 and the re-inspected tour (S13); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -57,11 +57,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Records, tuples and discriminated unions combine typed data with patterns. | [S13](../profiles/fsharp.md#source-s13) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Records, tuples and discriminated unions combine typed data with patterns. | [S13](../profiles/fsharp.md#source-s13) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | tooling | Compiler checks pattern coverage; warning policy and partial-function behavior are not equated to proof. | [S1](../profiles/fsharp.md#source-s1), [S13](../profiles/fsharp.md#source-s13) |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | A when guard is evaluated only after its pattern matches; after an or-pattern the guard applies to all alternatives. | [D7](#source-d7) |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Discriminated unions support recursive definitions such as trees. | [S13](../profiles/fsharp.md#source-s13) |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Copy-and-update record expressions build a new record copying all fields except those named (tour re-inspected 2026-10-12). | [S13](../profiles/fsharp.md#source-s13) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | OR patterns combine alternatives whose sides have compatible types; the documented A a \| B a example binds the same identifier in both alternatives. | [D6](#source-d6), [D7](#source-d7) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | language | Active patterns define named partitions used in matching: complete (up to seven cases), partial (option or, since F# 9, bool result) and parameterized single-case forms, without exposing representation. | [D8](#source-d8) |
 
 ## F04
 
@@ -69,32 +69,32 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | Arrays are mutable fixed-length values, unlike immutable lists. | [S13](../profiles/fsharp.md#source-s13) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | System.Collections.Generic.List<'T> is a resizable backing-array collection available to F#; growth may reallocate, and mutation invalidates enumerators. | [D4](#source-d4), [D5](#source-d5) |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | Array slice notation creates a new copy; non-copying views (for example .NET Span/ArraySegment) were not reviewed. | [D15](#source-d15) |
+| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | language | Rectangular array types ('T[,], 'T[,,]) with array2D and the Array2D/Array3D/Array4D modules; higher ranks via System.Array; no multidimensional literal syntax. | [D15](#source-d15) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | language | F# list is immutable singly linked storage; cons shares the tail, indexed access traverses. | [D1](#source-d1) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | standard_library | CLR LinkedList<T> supplies a separate doubly linked representation; it is not F# list. | [D2](#source-d2) |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | language | F# list is immutable singly linked storage; cons shares the tail, indexed access traverses. | [D1](#source-d1) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | platform_api | .NET Dictionary<'K,'V> is a hash table with near O(1) lookup depending on hash quality, uses EqualityComparer.Default unless a comparer is supplied, requires key hashes not to change and leaves enumeration order undefined. | [D26](#source-d26) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | FSharp.Core Map and Set are immutable binary trees ordered by F# generic (structural) comparison or IComparable; keys/elements require comparison and Map enumerates in key order. | [D24](#source-d24), [D25](#source-d25) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | FSharp.Core Map and Set are immutable binary trees ordered by F# generic (structural) comparison or IComparable; keys/elements require comparison and Map enumerates in key order. | [D24](#source-d24), [D25](#source-d25) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Array.create sets every element to the provided value, Array.init calls a function per index and Array.zeroCreate uses the zero value; aliasing of a shared reference value is not stated on the page. | [D15](#source-d15) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | Array.sortInPlace, sortInPlaceBy and sortInPlaceWith modify the existing array; stability and auxiliary allocation are not stated in the inspected pages. | [D15](#source-d15) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | Array.sort/sortBy/sortWith return a new sorted array; list sorts return new lists because lists are immutable. | [D14](#source-d14), [D15](#source-d15) |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | standard_library | List.sortBy/Array.sortBy take a function returning the sort key; how often the key function runs is not stated. | [D14](#source-d14), [D15](#source-d15) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | Default sorts use F# generic comparison (IComparable where implemented, culture-independent strings); sortWith takes a comparison function. Ordering obligations and NaN behaviour are not stated in the inspected pages. | [D14](#source-d14), [D11](#source-d11) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | List.find returns the first match or raises KeyNotFoundException; tryFind/tryFindIndex return option; findIndex raises ArgumentException when nothing matches. | [D13](#source-d13), [D14](#source-d14) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | List.distinct/distinctBy remove duplicates by generic hash and equality across the whole list, discarding later occurrences so the first survives. | [D13](#source-d13) |
 
 ## F05
 
@@ -142,8 +142,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Curried functions/lambdas and partial application support higher-order composition. | [S13](../profiles/fsharp.md#source-s13), [S11](../profiles/fsharp.md#source-s11) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Curried functions/lambdas and partial application support higher-order composition. | [S13](../profiles/fsharp.md#source-s13), [S11](../profiles/fsharp.md#source-s11) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Closures capture let-bound values; a captured let mutable local may be promoted automatically to an 'a ref cell (opt-in warning 3180), so updates are shared through the heap cell. Synchronization is not provided. | [D18](#source-d18) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Closures capture let-bound values; a captured let mutable local may be promoted automatically to an 'a ref cell (opt-in warning 3180), so updates are shared through the heap cell. Synchronization is not provided. | [D18](#source-d18) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Curried functions/lambdas and partial application support higher-order composition. | [S13](../profiles/fsharp.md#source-s13), [S11](../profiles/fsharp.md#source-s11) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Curried functions/lambdas and partial application support higher-order composition. | [S13](../profiles/fsharp.md#source-s13), [S11](../profiles/fsharp.md#source-s11) |
@@ -205,9 +205,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | CLR interfaces, abstract members and inherit compose checked nominal object APIs. | [S12](../profiles/fsharp.md#source-s12) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | Inline functions with statically resolved type parameters accept any type that has a member matching an explicit member constraint, without an interface declaration; only intrinsic members count and ordinary generics cannot use member constraints. | [D12](#source-d12), [D23](#source-d23) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | partial | F# cannot define default implementations on its interfaces; it can consume and override C# default interface methods, and abstract base classes can supply default members. | [D21](#source-d21) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | partial | Optional type extensions add members to existing types (F#-only, in scope when opened) but cannot add virtual, abstract or override members and do not satisfy SRTP member constraints; adding an interface implementation to an existing type is not documented. | [D20](#source-d20), [D12](#source-d12) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -241,11 +241,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Generic inference includes measure variables; not every annotation can be omitted. | [S1](../profiles/fsharp.md#source-s1), [S6](../profiles/fsharp.md#source-s6) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Generic inference includes measure variables; not every annotation can be omitted. | [S1](../profiles/fsharp.md#source-s1), [S6](../profiles/fsharp.md#source-s6) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Generic inference includes measure variables; not every annotation can be omitted. | [S1](../profiles/fsharp.md#source-s1), [S6](../profiles/fsharp.md#source-s6) |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | language | Automatic generalization infers generic types for complete function definitions with explicit arguments and simple immutable values; other values hit the value restriction and need annotations or rewriting. | [D22](#source-d22) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Generic parameters can require equality, comparison, interfaces, explicit members (SRTP only), struct/not struct, null/not null or unmanaged types; NoEquality/NoComparison types fail the corresponding constraint. | [D12](#source-d12) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | language | Statically resolved type parameters in inline code produce one instantiation per needed type at compile time; ordinary generics compile to a single .NET generic definition instantiated at run time. | [D23](#source-d23) |
 
 ## F16
 
@@ -255,7 +255,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F16.structural_typing](../detail-features/f16.md#f16structural_typing) Structural typing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.union_types](../detail-features/f16.md#f16union_types) Union types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.intersection_types](../detail-features/f16.md#f16intersection_types) Intersection types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F16.nullability](../detail-features/f16.md#f16nullability) Checked nullability | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F16.nullability](../detail-features/f16.md#f16nullability) Checked nullability | partial | F# 9 adds nullable reference types written T \| null with nullability warnings (not errors in the examples) and a not null constraint; option types remain the F#-native absence form. | [D16](#source-d16), [D12](#source-d12) |
 | [F16.flow_narrowing](../detail-features/f16.md#f16flow_narrowing) Flow sensitive narrowing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.gradual_typing](../detail-features/f16.md#f16gradual_typing) Gradual typing boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.row_polymorphism](../detail-features/f16.md#f16row_polymorphism) Row polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -348,10 +348,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | language | Option/Result variants coexist with exception handling and async failure. | [S1](../profiles/fsharp.md#source-s1), [S4](../profiles/fsharp.md#source-s4) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Option/Result variants coexist with exception handling and async failure. | [S1](../profiles/fsharp.md#source-s1), [S4](../profiles/fsharp.md#source-s4) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | Result.bind chains steps and passes Error through; no FSharp.Core result builder is documented on the Result page, but user-defined computation-expression builders can supply let!-style propagation. | [D19](#source-d19), [S2](../profiles/fsharp.md#source-s2) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | platform_api | .NET Exception.InnerException records the exception that caused the current one when passed to the Exception(String, Exception) constructor. | [D27](#source-d27) |
 
 ## F24
 
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | Type providers generate types from external data; deriving implementations from a type declaration was not established by those sources. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | Records, unions and structs receive compiler-generated Equals/GetHashCode overrides (StructuralEqualityAttribute 'confirms' this; Result carries StructuralEquality/StructuralComparison); CustomEquality marks user-defined equality. Type providers separately generate types from external data; no user-extensible deriving mechanism was found. 2026-10-12: filled from unknown. | [D9](#source-d9), [D10](#source-d10), [D19](#source-d19), [S13](../profiles/fsharp.md#source-s13) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -582,3 +582,179 @@ Limits: Selected documentary review; no execution or benchmark.
 Inspected: Doubly linked CLR collection; separate from F# list.
 
 Limits: Selected documentary review; no execution or benchmark.
+
+## Source D6
+
+[F# pattern matching](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/pattern-matching)
+
+Inspected: Pattern kinds table (OR, AND, cons, list, array, tuple, record, type test, null, nameof), OR-pattern type compatibility, active-pattern pointer, F# 9 Null/NonNull patterns; page footer 2025-10-17.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D7
+
+[F# match expressions](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/match-expressions)
+
+Inspected: Patterns should cover all inputs; when guards evaluated only after the pattern matches; a guard after an or-pattern applies to all alternatives (A a | B a binds a in both).
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D8
+
+[F# active patterns](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/active-patterns)
+
+Inspected: Complete active patterns (up to seven partitions), partial patterns returning option or (F# 9) bool, parameterized single-case patterns, struct partial patterns.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D9
+
+[FSharp.Core StructuralEqualityAttribute](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-structuralequalityattribute.html)
+
+Inspected: Attribute on a record, union or struct type confirms automatic generation of Equals(obj) and GetHashCode() overrides.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D10
+
+[FSharp.Core CustomEqualityAttribute](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-customequalityattribute.html)
+
+Inspected: Attribute marking a type with a user-defined equality implementation.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D11
+
+[FSharp.Core Operators](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-core-operators.html)
+
+Inspected: hash returns equal hashes for values equal by =; generic compare; structural (=) and (<); failwith and invalidArg.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D12
+
+[F# constraints](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/generics/constraints)
+
+Inspected: equality and comparison constraints (NoEquality/NoComparison exclusions, IComparable/array rules), explicit member constraints satisfied only by intrinsic members, struct/not struct, null/not null, unmanaged.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D13
+
+[FSharp.Core List module](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-listmodule.html)
+
+Inspected: distinct/distinctBy by generic hash and equality discarding later occurrences, find raising KeyNotFoundException, findIndex raising ArgumentException, contains.
+
+Limits: Fetched page text was truncated alphabetically before the sort/partition entries; only the listed functions were inspected. No execution.
+
+## Source D14
+
+[F# lists](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/lists)
+
+Inspected: Sort operations using generic comparison (IComparable, culture-independent strings), sortBy/sortWith, find/tryFind/tryFindIndex, immutability and O(n) element access.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D15
+
+[F# arrays](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/arrays)
+
+Inspected: Array.create/init/zeroCreate, slices creating new copies, sort/sortBy/sortWith returning new arrays versus sortInPlace variants, array2D and Array2D/3D/4D modules.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D16
+
+[What's new in F# 9](https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-9)
+
+Inspected: Nullable reference types (string | null) with nullability warnings, .Is* union properties, bool-returning partial active patterns, empty-bodied computation expressions.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D17
+
+[What's new in F# 10](https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-10)
+
+Inspected: F# 10 ships with .NET 10 and Visual Studio 2026; scoped #nowarn/#warnon, optional ReturnFromFinal/YieldFromFinal tail calls in computation expressions, and! in task expressions.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D18
+
+[F# values](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/values/)
+
+Inspected: Immutable let by default; mutable values captured by closures may be promoted to 'a ref, with opt-in warning 3180.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D19
+
+[F# Result type](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/results)
+
+Inspected: Result<'T,'TError> struct union carrying StructuralEquality and StructuralComparison attributes; Result.bind railway-style chaining; no builder documented on the page.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D20
+
+[F# type extensions](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/type-extensions)
+
+Inspected: Intrinsic versus optional extensions, F#-only optional extension scope, no virtual/abstract/override members, SRTP and constructor limitations, extension-method resolution.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D21
+
+[F# interfaces](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/interfaces)
+
+Inspected: Abstract-only F# interfaces, class and object-expression implementations, no F#-defined default interface methods, consumption/override of C# default interface methods, upcast to call, interface inheritance.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D22
+
+[F# automatic generalization](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/generics/automatic-generalization)
+
+Inspected: Generalization of complete function definitions and simple immutable values, value restriction and four workarounds.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D23
+
+[F# statically resolved type parameters](https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/generics/statically-resolved-type-parameters)
+
+Inspected: Compile-time resolution restricted to inline functions/members, member constraints, one instantiation per needed type versus a single run-time generic.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D24
+
+[FSharp.Core Map](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-fsharpmap-2.html)
+
+Inspected: Immutable binary-tree maps ordered by F# generic comparison or IComparable; key-ordered Keys/Values; comparison requirement on keys.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D25
+
+[FSharp.Core Set](https://fsharp.github.io/fsharp-core-docs/reference/fsharp-collections-fsharpset-1.html)
+
+Inspected: Immutable binary-tree sets ordered by F# generic comparison or IComparable; comparison requirement on elements.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D26
+
+[.NET Dictionary<TKey,TValue>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0)
+
+Inspected: Hash-table implementation, near O(1) retrieval depending on hash quality, equality comparer and key-hash stability requirements, undefined enumeration order.
+
+Limits: .NET platform API documentation (net-10.0 view) usable from F#; not an F#-specific guarantee; no execution.
+
+## Source D27
+
+[.NET Exception.InnerException](https://learn.microsoft.com/en-us/dotnet/api/system.exception.innerexception?view=net-10.0)
+
+Inspected: InnerException holds the exception that caused the current one, set through the Exception(String, Exception) constructor; F# property signature.
+
+Limits: .NET platform API documentation (net-10.0 view) usable from F#; not an F#-specific guarantee; no execution.

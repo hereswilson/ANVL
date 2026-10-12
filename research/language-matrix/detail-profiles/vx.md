@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/vx.md) · [Detail owner](../details/vx.json)
 
-Reviewed: 2026-10-05 UTC. Scope: Rolling official website and GitHub main read 2026-10-05; README labels v0.0.2. Pages are not pinned to one compiler revision and the roadmap and README disagree in places.
+Reviewed: 2026-10-12 UTC. Scope: Rolling official website and GitHub main read 2026-10-05; README labels v0.0.2. Pages are not pinned to one compiler revision and the roadmap and README disagree in places. 2026-10-12 check: re-read S1-S4 and read the Vx Book chapters (tour, control flow, ownership, generics, comptime, contracts, unsafe/FFI, topologies, stdlib reference, compiler, editors, print view) and the releases page (S5-S18). The raw main README now shows a v0.0.3 badge while the releases page lists v0.0.2 (2449328, 21 Sep) as latest; the README still calls while loops and RAII destructors 'in development' although the book documents both. Still partial: v0.0.x research compiler without a specification; README/book/roadmap conflicts unresolved; F26, F27, F29 and F34 undocumented. No execution.
 
-Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes.
+Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -12,17 +12,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F01.mutable_binding](../detail-features/f01.md#f01mutable_binding) Mutable variables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.immutable_binding](../detail-features/f01.md#f01immutable_binding) Immutable bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F01.mutable_binding](../detail-features/f01.md#f01mutable_binding) Mutable variables | language | let bindings are immutable unless declared let mut. | [S5](../profiles/vx.md#source-s5) |
+| [F01.immutable_binding](../detail-features/f01.md#f01immutable_binding) Immutable bindings | language | let bindings are immutable unless declared let mut. | [S5](../profiles/vx.md#source-s5) |
 | [F01.lexical_scope](../detail-features/f01.md#f01lexical_scope) Lexical scope | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.dynamic_scope](../detail-features/f01.md#f01dynamic_scope) Dynamic scope | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.shadowing](../detail-features/f01.md#f01shadowing) Name shadowing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.definite_initialization](../detail-features/f01.md#f01definite_initialization) Definite initialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.constants](../detail-features/f01.md#f01constants) Named constants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.conditionals](../detail-features/f01.md#f01conditionals) Conditional branches | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F01.constants](../detail-features/f01.md#f01constants) Named constants | language | Top-level const needs an explicit type and is substituted at each use; it may hold numbers, bool or read-only tables. | [S5](../profiles/vx.md#source-s5) |
+| [F01.conditionals](../detail-features/f01.md#f01conditionals) Conditional branches | language | if/else if/else with mandatory braces; if in value position must produce a value on every path. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
 | [F01.short_circuit](../detail-features/f01.md#f01short_circuit) Short circuit boolean evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.direct_functions](../detail-features/f01.md#f01direct_functions) Named direct functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F01.early_return](../detail-features/f01.md#f01early_return) Early function return | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F01.direct_functions](../detail-features/f01.md#f01direct_functions) Named direct functions | language | fn with mandatory parameter and return types; return exits early and a bare final expression is the result; -> ! marks non-returning functions. | [S5](../profiles/vx.md#source-s5) |
+| [F01.early_return](../detail-features/f01.md#f01early_return) Early function return | language | fn with mandatory parameter and return types; return exits early and a bare final expression is the result; -> ! marks non-returning functions. | [S5](../profiles/vx.md#source-s5) |
 | [F01.recursion](../detail-features/f01.md#f01recursion) Recursion | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.assignment_expression](../detail-features/f01.md#f01assignment_expression) Assignment expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F01.evaluation_order](../detail-features/f01.md#f01evaluation_order) Specified evaluation order | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -31,34 +31,34 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F02.while](../detail-features/f02.md#f02while) While loops | partial | README lists while as unfinished; exact current parser/semantics unverified. | [S2](../profiles/vx.md#source-s2) |
+| [F02.while](../detail-features/f02.md#f02while) While loops | partial | The book documents while as loop shorthand checked before every turn, but the README still lists while loops as in development; exact current parser/semantics unverified. | [S2](../profiles/vx.md#source-s2), [S6](../profiles/vx.md#source-s6) |
 | [F02.do_while](../detail-features/f02.md#f02do_while) Postcondition loops | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F02.for_counted](../detail-features/f02.md#f02for_counted) Counted or range for loops | partial | Range-loop examples exist; complete endpoint/overflow contract unreviewed. | [S2](../profiles/vx.md#source-s2) |
-| [F02.for_each](../detail-features/f02.md#f02for_each) Collection for loops | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F02.infinite_loop](../detail-features/f02.md#f02infinite_loop) Unconditional loops | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F02.break](../detail-features/f02.md#f02break) Loop break | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F02.continue](../detail-features/f02.md#f02continue) Loop continue | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F02.for_counted](../detail-features/f02.md#f02for_counted) Counted or range for loops | language | for i in 0..n iterates a half-open range excluding n; core::iter::Range is i64-only. Overflow contract not stated. Corrected 2026-10-12 from partial. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6), [S13](../profiles/vx.md#source-s13) |
+| [F02.for_each](../detail-features/f02.md#f02for_each) Collection for loops | language | for walks a range or anything implementing Iterator. | [S6](../profiles/vx.md#source-s6), [S13](../profiles/vx.md#source-s13) |
+| [F02.infinite_loop](../detail-features/f02.md#f02infinite_loop) Unconditional loops | language | loop repeats until break; continue skips to the next turn. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
+| [F02.break](../detail-features/f02.md#f02break) Loop break | language | loop repeats until break; continue skips to the next turn. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
+| [F02.continue](../detail-features/f02.md#f02continue) Loop continue | language | loop repeats until break; continue skips to the next turn. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
 | [F02.labeled_exit](../detail-features/f02.md#f02labeled_exit) Labeled or multilevel loop exits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.loop_value](../detail-features/f02.md#f02loop_value) Value yielding loop exits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.tail_calls](../detail-features/f02.md#f02tail_calls) Guaranteed tail calls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.nested_loops](../detail-features/f02.md#f02nested_loops) Nested loops | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F02.loop_else](../detail-features/f02.md#f02loop_else) Loop completion clauses | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F02.loop_contracts](../detail-features/f02.md#f02loop_contracts) Loop invariants and variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F02.loop_contracts](../detail-features/f02.md#f02loop_contracts) Loop invariants and variants | partial | loop, while and for may carry invariant clauses proved by z3; nothing is known after a loop and loop-counter invariants are an open issue. | [S6](../profiles/vx.md#source-s6), [S10](../profiles/vx.md#source-s10) |
 | [F02.goto](../detail-features/f02.md#f02goto) Unstructured jumps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F03
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | struct declarations with named fields, literal construction and p.x access. | [S5](../profiles/vx.md#source-s5) |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Tuples of two to six elements accessed by position or destructuring. | [S5](../profiles/vx.md#source-s5) |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | enum variants may carry data or be unit variants; data-carrying enums are a tag plus payload. | [S5](../profiles/vx.md#source-s5) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | enum variants may carry data or be unit variants; data-carrying enums are a tag plus payload. | [S5](../profiles/vx.md#source-s5) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | let and match destructure tuples and enum variants with nested patterns and _; match arms run in order and can produce values. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | let and match destructure tuples and enum variants with nested patterns and _; match arms run in order and can produce values. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | For tuple matches the last arm must match every value; a general exhaustiveness rule for enums is not stated. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | partial | Recursive types must use Box so the compiler can size nominal types without cross-module fixpoints. | [S7](../profiles/vx.md#source-s7), [S8](../profiles/vx.md#source-s8) |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -67,17 +67,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | partial | Tensor rank/shape and indexed matrix examples documented. | [S1](../profiles/vx.md#source-s1) |
+| [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | An array literal is a fixed-shape Tensor such as Tensor<f32, [4]> indexed with a[0]. | [S5](../profiles/vx.md#source-s5) |
+| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | std::vec Vec<T> with new, push and get; growth and invalidation contracts are not documented. | [S5](../profiles/vx.md#source-s5), [S13](../profiles/vx.md#source-s13) |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | Tensor views share the Tensor type with owners and reshape does not copy; a separate view type (#400) may replace this and E4011 rejects invalid view use. | [S5](../profiles/vx.md#source-s5), [S7](../profiles/vx.md#source-s7) |
+| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | language | Tensor<T, [d1, d2]> carries rank and shape in its type, ? marks run-time dimensions, and reshape/pad/extent are provided; static shape mismatches are compile errors. Corrected 2026-10-12 from partial. | [S1](../profiles/vx.md#source-s1), [S5](../profiles/vx.md#source-s5) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | std::hash_map HashMap<K, V> and std::hash_set HashSet<T>; core::hash provides Hash with FxHasher and SipHasher13. | [S13](../profiles/vx.md#source-s13) |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | std::hash_map HashMap<K, V> and std::hash_set HashSet<T>; core::hash provides Hash with FxHasher and SipHasher13. | [S13](../profiles/vx.md#source-s13) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -106,7 +106,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F05.graphemes](../detail-features/f05.md#f05graphemes) Grapheme segmentation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F05.normalization](../detail-features/f05.md#f05normalization) Unicode normalization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F05.interpolation](../detail-features/f05.md#f05interpolation) String interpolation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F05.formatting](../detail-features/f05.md#f05formatting) Structured formatting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F05.formatting](../detail-features/f05.md#f05formatting) Structured formatting | partial | core::fmt FormatSpec supports width, fill, alignment, sign, # and 0 for integers; precision and float formatting are not described. | [S13](../profiles/vx.md#source-s13) |
 | [F05.regex](../detail-features/f05.md#f05regex) Regular expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F05.binary_packing](../detail-features/f05.md#f05binary_packing) Binary packing and unpacking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F05.text_slicing](../detail-features/f05.md#f05text_slicing) Text slicing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -121,31 +121,31 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F06.signed_integer](../detail-features/f06.md#f06signed_integer) Signed fixed width integers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F06.unsigned_integer](../detail-features/f06.md#f06unsigned_integer) Unsigned fixed width integers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F06.signed_integer](../detail-features/f06.md#f06signed_integer) Signed fixed width integers | language | i8 through i64 and u8 through u64; no implicit widening or mixing of types. | [S5](../profiles/vx.md#source-s5) |
+| [F06.unsigned_integer](../detail-features/f06.md#f06unsigned_integer) Unsigned fixed width integers | language | i8 through i64 and u8 through u64; no implicit widening or mixing of types. | [S5](../profiles/vx.md#source-s5) |
 | [F06.checked_arithmetic](../detail-features/f06.md#f06checked_arithmetic) Checked integer arithmetic | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.wrapping_arithmetic](../detail-features/f06.md#f06wrapping_arithmetic) Wrapping integer arithmetic | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.saturating_arithmetic](../detail-features/f06.md#f06saturating_arithmetic) Saturating integer arithmetic | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.big_integer](../detail-features/f06.md#f06big_integer) Arbitrary precision integers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F06.binary_float](../detail-features/f06.md#f06binary_float) Binary floating point | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F06.binary_float](../detail-features/f06.md#f06binary_float) Binary floating point | language | f16, f32 and f64 (bf16 helpers in libm); exceptional-value rules are not documented. | [S5](../profiles/vx.md#source-s5), [S13](../profiles/vx.md#source-s13) |
 | [F06.decimal](../detail-features/f06.md#f06decimal) Decimal arithmetic | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.rational](../detail-features/f06.md#f06rational) Exact rational numbers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.complex](../detail-features/f06.md#f06complex) Complex numbers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.simd](../detail-features/f06.md#f06simd) SIMD vector operations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F06.shifts](../detail-features/f06.md#f06shifts) Bitwise operations and shifts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F06.math_functions](../detail-features/f06.md#f06math_functions) Mathematical functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F06.math_functions](../detail-features/f06.md#f06math_functions) Mathematical functions | standard_library | core::libm provides correctly rounded f64/f32 log, exp, trig, hyperbolic, pow, hypot and atan2 with f16/bf16 variants, some widened through f32. | [S13](../profiles/vx.md#source-s13) |
 | [F06.statistics](../detail-features/f06.md#f06statistics) Descriptive statistics | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F07
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Closure literals lower to core::ops callable types (Closure0/1/2) that APIs accept; closure literals cannot yet return void. | [S9](../profiles/vx.md#source-s9), [S13](../profiles/vx.md#source-s13) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | partial | Closure literals lower to core::ops callable types (Closure0/1/2) that APIs accept; closure literals cannot yet return void. | [S9](../profiles/vx.md#source-s9), [S13](../profiles/vx.md#source-s13) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | Closures can capture variables (a capturing comptime closure keeps its call), but capture modes are not documented. | [S7](../profiles/vx.md#source-s7), [S9](../profiles/vx.md#source-s9) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | partial | A closure holding a reference cannot be returned or stored (E4005); escaping by-value closures are not documented. | [S7](../profiles/vx.md#source-s7) |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | standard_library | Iterator adaptors such as map and filter are ordinary generic functions taking closures. | [S8](../profiles/vx.md#source-s8), [S13](../profiles/vx.md#source-s13) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -154,16 +154,16 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F08.iterator_protocol](../detail-features/f08.md#f08iterator_protocol) Iterator protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F08.iterator_protocol](../detail-features/f08.md#f08iterator_protocol) Iterator protocols | standard_library | core::iter Iterator with IntoIterator, DoubleEndedIterator and ExactSizeIterator traits. | [S13](../profiles/vx.md#source-s13) |
 | [F08.generators](../detail-features/f08.md#f08generators) Yield based generators | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F08.lazy_sequence](../detail-features/f08.md#f08lazy_sequence) Lazy sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F08.comprehension](../detail-features/f08.md#f08comprehension) Collection comprehensions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F08.async_iterator](../detail-features/f08.md#f08async_iterator) Asynchronous iteration | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F08.iterator_cleanup](../detail-features/f08.md#f08iterator_cleanup) Early iteration cleanup | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F08.stream_fusion](../detail-features/f08.md#f08stream_fusion) Stream fusion | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F08.map](../detail-features/f08.md#f08map) Sequence mapping | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F08.filter](../detail-features/f08.md#f08filter) Sequence filtering | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F08.fold](../detail-features/f08.md#f08fold) Folds and reductions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F08.map](../detail-features/f08.md#f08map) Sequence mapping | standard_library | Iterator map, filter, fold/try_fold/reduce adaptors and consumers; evaluation strategy and allocation are not stated. | [S13](../profiles/vx.md#source-s13) |
+| [F08.filter](../detail-features/f08.md#f08filter) Sequence filtering | standard_library | Iterator map, filter, fold/try_fold/reduce adaptors and consumers; evaluation strategy and allocation are not stated. | [S13](../profiles/vx.md#source-s13) |
+| [F08.fold](../detail-features/f08.md#f08fold) Folds and reductions | standard_library | Iterator map, filter, fold/try_fold/reduce adaptors and consumers; evaluation strategy and allocation are not stated. | [S13](../profiles/vx.md#source-s13) |
 
 ## F09
 
@@ -174,7 +174,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F09.variadic_arguments](../detail-features/f09.md#f09variadic_arguments) Variadic arguments | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F09.argument_spread](../detail-features/f09.md#f09argument_spread) Argument spreading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F09.keyword_only](../detail-features/f09.md#f09keyword_only) Keyword only parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F09.multiple_returns](../detail-features/f09.md#f09multiple_returns) Multiple return values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F09.multiple_returns](../detail-features/f09.md#f09multiple_returns) Multiple return values | partial | Functions return tuples for multiple results (let (q, r) = divmod(17, 5)). | [S5](../profiles/vx.md#source-s5) |
 
 ## F10
 
@@ -192,7 +192,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F11.methods](../detail-features/f11.md#f11methods) Receiver methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F11.methods](../detail-features/f11.md#f11methods) Receiver methods | language | impl blocks declare methods with explicit self receivers; methods without self are associated functions called with ::. | [S5](../profiles/vx.md#source-s5) |
 | [F11.properties](../detail-features/f11.md#f11properties) Computed properties | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.extension_methods](../detail-features/f11.md#f11extension_methods) Extension methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.operator_overloading](../detail-features/f11.md#f11operator_overloading) Operator overloading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,12 +204,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | trait declarations with method signatures; a method body is inherited by impls that do not override it. | [S8](../profiles/vx.md#source-s8) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | trait declarations with method signatures; a method body is inherited by impls that do not override it. | [S8](../profiles/vx.md#source-s8) |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | partial | When several impls could apply the most specific one wins; orphan and overlap rules are not documented. | [S8](../profiles/vx.md#source-s8) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -238,14 +238,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Angle-bracket type parameters on structs, enums, impls and functions, instantiated by naming the argument. | [S8](../profiles/vx.md#source-s8) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Angle-bracket type parameters on structs, enums, impls and functions, instantiated by naming the argument. | [S8](../profiles/vx.md#source-s8) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | partial | let bindings may omit types, but parameter and return types are never inferred. | [S5](../profiles/vx.md#source-s5) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Inline bounds such as T : Doubles + Tags are checked at call sites, and bodies are checked after monomorphization. | [S8](../profiles/vx.md#source-s8), [S17](../profiles/vx.md#source-s17) |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | const N : i32 parameters appear in types and mismatched lengths are compile errors. | [S5](../profiles/vx.md#source-s5), [S8](../profiles/vx.md#source-s8) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | language | Each instantiation is monomorphized, and a specific impl (impl Pair<i32>) wins over a generic one. | [S8](../profiles/vx.md#source-s8) |
 
 ## F16
 
@@ -264,14 +264,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F17.associated_types](../detail-features/f17.md#f17associated_types) Associated types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F17.associated_types](../detail-features/f17.md#f17associated_types) Associated types | language | Associated types are bound as Iterator<Item = i64> and projected as I::Item. | [S8](../profiles/vx.md#source-s8) |
 | [F17.gadts](../detail-features/f17.md#f17gadts) Generalized algebraic data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.higher_kinded](../detail-features/f17.md#f17higher_kinded) Higher kinded types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.rank_polymorphism](../detail-features/f17.md#f17rank_polymorphism) Higher rank polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.dependent_types](../detail-features/f17.md#f17dependent_types) Dependent types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.refinement_types](../detail-features/f17.md#f17refinement_types) Refinement types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.type_level_functions](../detail-features/f17.md#f17type_level_functions) Type level computation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F17.linear_types](../detail-features/f17.md#f17linear_types) Linear use checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F17.linear_types](../detail-features/f17.md#f17linear_types) Linear use checking | language | Linear values must be consumed exactly once and cannot be silently dropped; the declaration syntax is not shown. | [S7](../profiles/vx.md#source-s7), [S16](../profiles/vx.md#source-s16) |
 | [F17.proof_terms](../detail-features/f17.md#f17proof_terms) Program proof terms | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.termination_checking](../detail-features/f17.md#f17termination_checking) Termination checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.session_types](../detail-features/f17.md#f17session_types) Session and protocol types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -280,10 +280,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F18.modules](../detail-features/f18.md#f18modules) Modules and imports | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F18.modules](../detail-features/f18.md#f18modules) Modules and imports | language | One file is one module; import brings modules in, std:: resolves to the toolchain library, others via the search path then the current directory. | [S5](../profiles/vx.md#source-s5) |
 | [F18.visibility](../detail-features/f18.md#f18visibility) Module visibility | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F18.namespaces](../detail-features/f18.md#f18namespaces) Namespaces and qualified names | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F18.separate_compilation](../detail-features/f18.md#f18separate_compilation) Separate compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F18.namespaces](../detail-features/f18.md#f18namespaces) Namespaces and qualified names | partial | A module's own declarations take precedence over imports, and two imports of the same name are an error only when used; qualified-name rules are not detailed. | [S5](../profiles/vx.md#source-s5) |
+| [F18.separate_compilation](../detail-features/f18.md#f18separate_compilation) Separate compilation | tooling | --emit-interface writes .vxlib interfaces that --link-interface consumes without source; files are tied to the compiler version. | [S14](../profiles/vx.md#source-s14) |
 | [F18.functors](../detail-features/f18.md#f18functors) Parameterized modules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F18.cyclic_modules](../detail-features/f18.md#f18cyclic_modules) Recursive modules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F18.signature_files](../detail-features/f18.md#f18signature_files) Separate interface declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -292,13 +292,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F19.affine_ownership](../detail-features/f19.md#f19affine_ownership) Affine ownership | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.moves](../detail-features/f19.md#f19moves) Ownership moves | partial | Use-after-move rejection of consumed buffers described, not executed. | [S1](../profiles/vx.md#source-s1) |
-| [F19.shared_borrow](../detail-features/f19.md#f19shared_borrow) Shared read borrows | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.exclusive_borrow](../detail-features/f19.md#f19exclusive_borrow) Exclusive mutable borrows | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.lifetimes](../detail-features/f19.md#f19lifetimes) Lifetime relations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F19.affine_ownership](../detail-features/f19.md#f19affine_ownership) Affine ownership | language | Moved values are unusable until reassigned, and moves inside loops are refused unless reassigned. | [S7](../profiles/vx.md#source-s7) |
+| [F19.moves](../detail-features/f19.md#f19moves) Ownership moves | language | Passing by value moves non-Copy values; use after move is E4001 and reassignment makes the variable usable again. Not executed. Corrected 2026-10-12 from partial. | [S1](../profiles/vx.md#source-s1), [S7](../profiles/vx.md#source-s7) |
+| [F19.shared_borrow](../detail-features/f19.md#f19shared_borrow) Shared read borrows | language | Any number of &T or exactly one &mut T at a time (E4002-E4004); a borrow ends at its last use. | [S7](../profiles/vx.md#source-s7) |
+| [F19.exclusive_borrow](../detail-features/f19.md#f19exclusive_borrow) Exclusive mutable borrows | language | Any number of &T or exactly one &mut T at a time (E4002-E4004); a borrow ends at its last use. | [S7](../profiles/vx.md#source-s7) |
+| [F19.lifetimes](../detail-features/f19.md#f19lifetimes) Lifetime relations | language | The checker tracks variance and regions so a borrow cannot outlive its referent (E4005); there is no explicit lifetime syntax. | [S7](../profiles/vx.md#source-s7) |
 | [F19.regions](../detail-features/f19.md#f19regions) Region based allocation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.copy_semantics](../detail-features/f19.md#f19copy_semantics) Implicit copy contracts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F19.copy_semantics](../detail-features/f19.md#f19copy_semantics) Implicit copy contracts | partial | Numbers are Copy and a Copy marker trait was added in v0.0.2; which other types copy, and derivation, are not documented. | [S7](../profiles/vx.md#source-s7), [S17](../profiles/vx.md#source-s17) |
 | [F19.inout](../detail-features/f19.md#f19inout) Inout parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F19.alias_control](../detail-features/f19.md#f19alias_control) Alias restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -306,7 +306,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F20.destructors](../detail-features/f20.md#f20destructors) Deterministic destruction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F20.destructors](../detail-features/f20.md#f20destructors) Deterministic destruction | partial | impl Drop runs drop before fields drop in declaration order and block values drop in reverse order; the README says RAII destructors are in development and automatic freeing is unfinished. | [S2](../profiles/vx.md#source-s2), [S7](../profiles/vx.md#source-s7) |
 | [F20.defer](../detail-features/f20.md#f20defer) Deferred scope actions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F20.finally](../detail-features/f20.md#f20finally) Finally blocks | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F20.resource_scope](../detail-features/f20.md#f20resource_scope) Scoped resource managers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -318,7 +318,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F21.tracing_gc](../detail-features/f21.md#f21tracing_gc) Tracing garbage collection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F21.tracing_gc](../detail-features/f21.md#f21tracing_gc) Tracing garbage collection | absent | The ownership chapter states Vx has no garbage collector. | [S7](../profiles/vx.md#source-s7) |
 | [F21.reference_counting](../detail-features/f21.md#f21reference_counting) Reference counting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F21.cycle_collection](../detail-features/f21.md#f21cycle_collection) Cycle reclamation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F21.weak_references](../detail-features/f21.md#f21weak_references) Weak references | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -330,26 +330,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F22.raw_pointers](../detail-features/f22.md#f22raw_pointers) Raw pointers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F22.raw_pointers](../detail-features/f22.md#f22raw_pointers) Raw pointers | language | *const T and *mut T bypass borrow checking; dereference, indexing and field reads through them, and calls to unsafe fn, require unsafe; unsafe fn is part of the function type. | [S7](../profiles/vx.md#source-s7), [S11](../profiles/vx.md#source-s11) |
 | [F22.explicit_layout](../detail-features/f22.md#f22explicit_layout) Explicit data layout | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F22.ffi](../detail-features/f22.md#f22ffi) Foreign function calls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F22.ffi](../detail-features/f22.md#f22ffi) Foreign function calls | language | extern "C" blocks declare foreign functions, unsafe to call unless marked safe; C interop has no marshalling layer. | [S5](../profiles/vx.md#source-s5), [S11](../profiles/vx.md#source-s11) |
 | [F22.ffi_callbacks](../detail-features/f22.md#f22ffi_callbacks) Foreign callbacks | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F22.inline_assembly](../detail-features/f22.md#f22inline_assembly) Inline assembly | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F22.atomics](../detail-features/f22.md#f22atomics) Atomic memory operations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F22.volatile](../detail-features/f22.md#f22volatile) Volatile or device accesses | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F22.freestanding](../detail-features/f22.md#f22freestanding) Freestanding execution | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F22.unsafe_boundary](../detail-features/f22.md#f22unsafe_boundary) Explicit unsafe boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F22.unsafe_boundary](../detail-features/f22.md#f22unsafe_boundary) Explicit unsafe boundaries | language | *const T and *mut T bypass borrow checking; dereference, indexing and field reads through them, and calls to unsafe fn, require unsafe; unsafe fn is part of the function type. | [S7](../profiles/vx.md#source-s7), [S11](../profiles/vx.md#source-s11) |
 
 ## F23
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | core::option Option<T> and core::result Result<T, E>, with expect stopping the program on failure. | [S5](../profiles/vx.md#source-s5), [S13](../profiles/vx.md#source-s13) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | core::option Option<T> and core::result Result<T, E>, with expect stopping the program on failure. | [S5](../profiles/vx.md#source-s5), [S13](../profiles/vx.md#source-s13) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | panic(msg) and abort() stop the program, todo/unreachable/unimplemented come from core::panic, and -> ! marks non-returning functions, separately from Result values. | [S5](../profiles/vx.md#source-s5), [S16](../profiles/vx.md#source-s16) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -357,22 +357,22 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | language | requires and ensures clauses in signatures are proved at compile time by z3; an unproved condition fails compilation with E8xxx; assert is the run-time counterpart. | [S10](../profiles/vx.md#source-s10) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | partial | Only loop invariants are documented; struct or type invariants are not described. | [S10](../profiles/vx.md#source-s10) |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | partial | Selected transfer obligations use Z3; model/trusted lowering and hardware limits remain. | [S2](../profiles/vx.md#source-s2), [S3](../profiles/vx.md#source-s3) |
+| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | partial | requires/ensures and loop invariants are proved per function by shelling out to z3 (E8xxx on failure); seams use --verify-seams; conditions such as division are ignored with a warning, and match-arm and post-loop facts are known gaps. | [S2](../profiles/vx.md#source-s2), [S3](../profiles/vx.md#source-s3), [S10](../profiles/vx.md#source-s10) |
 
 ## F25
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F25.async_await](../detail-features/f25.md#f25async_await) Async and await | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F25.futures](../detail-features/f25.md#f25futures) Futures or promises | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F25.async_await](../detail-features/f25.md#f25async_await) Async and await | absent | spawn on is a statement; the planned Future-yielding form is not implemented and there is no future type or await. | [S12](../profiles/vx.md#source-s12), [S16](../profiles/vx.md#source-s16) |
+| [F25.futures](../detail-features/f25.md#f25futures) Futures or promises | absent | spawn on is a statement; the planned Future-yielding form is not implemented and there is no future type or await. | [S12](../profiles/vx.md#source-s12), [S16](../profiles/vx.md#source-s16) |
 | [F25.structured_tasks](../detail-features/f25.md#f25structured_tasks) Structured task lifetimes | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F25.cancellation](../detail-features/f25.md#f25cancellation) Task cancellation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F25.deadlines](../detail-features/f25.md#f25deadlines) Timeouts and deadlines | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -411,7 +411,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F28.const_evaluation](../detail-features/f28.md#f28const_evaluation) Compile time evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.const_evaluation](../detail-features/f28.md#f28const_evaluation) Compile time evaluation | language | comptime blocks evaluate at compile time without run-time values, C calls or device access; failure to evaluate is an error, and compile-time arrays are scalar-only. | [S9](../profiles/vx.md#source-s9) |
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -419,7 +419,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.conditional_compilation](../detail-features/f28.md#f28conditional_compilation) Conditional compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.conditional_compilation](../detail-features/f28.md#f28conditional_compilation) Conditional compilation | language | if comptime prunes the untaken branch before semantic analysis, and Topology::Current selects per-target code. | [S5](../profiles/vx.md#source-s5), [S9](../profiles/vx.md#source-s9) |
 
 ## F29
 
@@ -437,14 +437,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F30.files](../detail-features/f30.md#f30files) File system APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F30.files](../detail-features/f30.md#f30files) File system APIs | partial | std::fs, std::net (TCP and UDP), std::time and std::rand (seeded PRNG, one stream per Rng) are listed; item-level contracts were not in the inspected excerpts. | [S13](../profiles/vx.md#source-s13) |
 | [F30.processes](../detail-features/f30.md#f30processes) Process APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F30.sockets](../detail-features/f30.md#f30sockets) Socket networking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F30.sockets](../detail-features/f30.md#f30sockets) Socket networking | partial | std::fs, std::net (TCP and UDP), std::time and std::rand (seeded PRNG, one stream per Rng) are listed; item-level contracts were not in the inspected excerpts. | [S13](../profiles/vx.md#source-s13) |
 | [F30.http](../detail-features/f30.md#f30http) HTTP clients and servers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.json](../detail-features/f30.md#f30json) JSON processing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.database](../detail-features/f30.md#f30database) Database access | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F30.time](../detail-features/f30.md#f30time) Time and clocks | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F30.randomness](../detail-features/f30.md#f30randomness) Randomness | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F30.time](../detail-features/f30.md#f30time) Time and clocks | partial | std::fs, std::net (TCP and UDP), std::time and std::rand (seeded PRNG, one stream per Rng) are listed; item-level contracts were not in the inspected excerpts. | [S13](../profiles/vx.md#source-s13) |
+| [F30.randomness](../detail-features/f30.md#f30randomness) Randomness | partial | std::fs, std::net (TCP and UDP), std::time and std::rand (seeded PRNG, one stream per Rng) are listed; item-level contracts were not in the inspected excerpts. | [S13](../profiles/vx.md#source-s13) |
 | [F30.cryptography](../detail-features/f30.md#f30cryptography) Cryptographic primitives | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.configuration](../detail-features/f30.md#f30configuration) Configuration and environment | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.logging](../detail-features/f30.md#f30logging) Logging and tracing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -488,7 +488,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F31.package_manager](../detail-features/f31.md#f31package_manager) Package management | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F31.package_manager](../detail-features/f31.md#f31package_manager) Package management | absent | The README says the package manager is in progress, the book describes none, and packages/ directories are placeholders. | [S2](../profiles/vx.md#source-s2), [S14](../profiles/vx.md#source-s14), [S16](../profiles/vx.md#source-s16) |
 | [F31.lockfile](../detail-features/f31.md#f31lockfile) Dependency lockfiles | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.workspace](../detail-features/f31.md#f31workspace) Multi package workspaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.reproducible_build](../detail-features/f31.md#f31reproducible_build) Reproducible build support | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -501,15 +501,15 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F32.formatter](../detail-features/f32.md#f32formatter) Source formatting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F32.formatter](../detail-features/f32.md#f32formatter) Source formatting | tooling | vx-format applies one canonical style with no configuration. | [S14](../profiles/vx.md#source-s14), [S15](../profiles/vx.md#source-s15) |
 | [F32.linter](../detail-features/f32.md#f32linter) Static linting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F32.test_runner](../detail-features/f32.md#f32test_runner) Test execution | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F32.test_runner](../detail-features/f32.md#f32test_runner) Test execution | partial | std::googletest provides assertions for Vx tests; a Vx test runner command is not documented (the compiler suite runs through cargo test). | [S13](../profiles/vx.md#source-s13), [S14](../profiles/vx.md#source-s14), [S16](../profiles/vx.md#source-s16) |
 | [F32.property_testing](../detail-features/f32.md#f32property_testing) Property based testing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.fuzzing](../detail-features/f32.md#f32fuzzing) Coverage guided fuzzing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.debugger](../detail-features/f32.md#f32debugger) Debugging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.profiler](../detail-features/f32.md#f32profiler) Profiling | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F32.language_server](../detail-features/f32.md#f32language_server) Editor language services | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F32.structured_diagnostics](../detail-features/f32.md#f32structured_diagnostics) Machine readable diagnostics | partial | JSON admission/routing and derived traffic records documented; full schema compatibility unreviewed. | [S2](../profiles/vx.md#source-s2), [S3](../profiles/vx.md#source-s3) |
+| [F32.language_server](../detail-features/f32.md#f32language_server) Editor language services | partial | vx-analyzer speaks LSP for VS Code and other clients; its feature set is not documented. | [S14](../profiles/vx.md#source-s14), [S15](../profiles/vx.md#source-s15) |
+| [F32.structured_diagnostics](../detail-features/f32.md#f32structured_diagnostics) Machine readable diagnostics | partial | Diagnostics carry a code and source span; --diagnostics-json writes the admission verdict as a versioned JSON record. A JSON schema for all compiler diagnostics is not documented. | [S2](../profiles/vx.md#source-s2), [S3](../profiles/vx.md#source-s3), [S14](../profiles/vx.md#source-s14), [S16](../profiles/vx.md#source-s16) |
 | [F32.incremental_compilation](../detail-features/f32.md#f32incremental_compilation) Incremental compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.repl](../detail-features/f32.md#f32repl) Interactive evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -517,15 +517,15 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F33.aot_native](../detail-features/f33.md#f33aot_native) Ahead of time native compilation | partial | Described MLIR/LLVM and target-specific accelerator paths; no local execution or portability qualification. | [S1](../profiles/vx.md#source-s1), [S2](../profiles/vx.md#source-s2) |
-| [F33.jit](../detail-features/f33.md#f33jit) Just in time compilation | partial | Described MLIR/LLVM and target-specific accelerator paths; no local execution or portability qualification. | [S1](../profiles/vx.md#source-s1), [S2](../profiles/vx.md#source-s2) |
+| [F33.aot_native](../detail-features/f33.md#f33aot_native) Ahead of time native compilation | tooling | vxc defaults to run-jit; -c compiles to an object file through MLIR and LLVM IR. Split from the 2026-10-05 group. | [S2](../profiles/vx.md#source-s2), [S14](../profiles/vx.md#source-s14) |
+| [F33.jit](../detail-features/f33.md#f33jit) Just in time compilation | tooling | vxc defaults to run-jit; -c compiles to an object file through MLIR and LLVM IR. Split from the 2026-10-05 group. | [S2](../profiles/vx.md#source-s2), [S14](../profiles/vx.md#source-s14) |
 | [F33.bytecode_vm](../detail-features/f33.md#f33bytecode_vm) Bytecode virtual machines | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.wasm](../detail-features/f33.md#f33wasm) WebAssembly targets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F33.cross_compile](../detail-features/f33.md#f33cross_compile) Cross compilation | partial | Described MLIR/LLVM and target-specific accelerator paths; no local execution or portability qualification. | [S1](../profiles/vx.md#source-s1), [S2](../profiles/vx.md#source-s2) |
+| [F33.cross_compile](../detail-features/f33.md#f33cross_compile) Cross compilation | partial | Host compilation for NVIDIA PTX and Apple CoreML plugin targets is described with a README table of what has run; no --target cross-compilation flag is documented and no local execution or portability qualification was done. | [S1](../profiles/vx.md#source-s1), [S2](../profiles/vx.md#source-s2), [S12](../profiles/vx.md#source-s12), [S14](../profiles/vx.md#source-s14) |
 | [F33.static_binary](../detail-features/f33.md#f33static_binary) Standalone or static distribution | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.embedding](../detail-features/f33.md#f33embedding) In process embedding | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.c_abi](../detail-features/f33.md#f33c_abi) C ABI exports | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F33.gpu](../detail-features/f33.md#f33gpu) GPU execution | partial | Described MLIR/LLVM and target-specific accelerator paths; no local execution or portability qualification. | [S1](../profiles/vx.md#source-s1), [S2](../profiles/vx.md#source-s2) |
+| [F33.gpu](../detail-features/f33.md#f33gpu) GPU execution | partial | Host compilation for NVIDIA PTX and Apple CoreML plugin targets is described with a README table of what has run; no --target cross-compilation flag is documented and no local execution or portability qualification was done. | [S1](../profiles/vx.md#source-s1), [S2](../profiles/vx.md#source-s2), [S12](../profiles/vx.md#source-s12), [S14](../profiles/vx.md#source-s14) |
 | [F33.interpreter](../detail-features/f33.md#f33interpreter) Source or intermediate interpreter | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F34

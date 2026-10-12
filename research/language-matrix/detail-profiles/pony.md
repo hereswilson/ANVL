@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/pony.md) · [Detail owner](../details/pony.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Pony tutorial and standard library; no current compiler execution.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Pony tutorial and standard library; current ponyc release 0.75.0 (2026-10-11); no compiler execution.
 
-Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.
+Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked capability, error, collection and closure claims against current tutorial/stdlib pages (no corrections), answered 20 more priority-family questions from D7-D16 and S5/S8/S9/S11 and recorded sort stability as an explained unknown, plus F20.finally from S11; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,15 +50,15 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | Classes declare named fields with constructors and methods; there is no separate record syntax. | [S5](../profiles/pony.md#source-s5) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Tuple, union and intersection types combine values/constraints with capability-sensitive subtyping. | [S8](../profiles/pony.md#source-s8) |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Union types combine classes or primitives with different fields, and match selects the runtime type; there is no closed algebraic-type declaration beyond the union. | [S8](../profiles/pony.md#source-s8), [D10](#source-d10) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | A union of fieldless single-instance primitives is a type-safe enumeration, for example type DoorState is (OpenedDoor \| ClosedDoor). | [D12](#source-d12) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Tuples destructure with (var y, var z) = x, and match patterns capture typed bindings and tuple elements. | [S8](../profiles/pony.md#source-s8), [D10](#source-d10) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | match checks the runtime type first and then compares values with eq (structural if eq is defined); captures bind typed locals and an if guard can restrict a case. | [D10](#source-d10) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | A match counts as exhaustive only when type-only patterns cover the operand type. Otherwise, if the result is used, the compiler silently adds else None, unless the \exhaustive\ annotation is present, in which case missing cases are reported. | [D10](#source-d10) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | match checks the runtime type first and then compares values with eq (structural if eq is defined); captures bind typed locals and an if guard can restrict a case. | [D10](#source-d10) |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Types may refer to themselves: persistent List is (Cons[A] val \| Nil[A] val) and collections List links ListNodes. | [D14](#source-d14), [D1](#source-d1) |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -69,26 +69,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | Array stores elements contiguously and can grow or shrink; reserved capacity is not fixed logical length. | [D3](#source-d3) |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | standard_library | Array.trim on a val array returns a view sharing memory without copying or allocating a new pointer; chop splits an iso array of sendable elements into two isolated halves. | [D3](#source-d3) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | standard_library | collections/persistent List is a Cons/Nil union whose prepend returns a new list and leaves the old one unchanged; the package also supplies a HAMT-based persistent Vec and Map. | [D14](#source-d14), [D13](#source-d13) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | standard_library | List uses doubly linked ListNodes and both-end operations; capabilities control access. | [D1](#source-d1) |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | standard_library | collections/persistent List is a Cons/Nil union whose prepend returns a new list and leaves the old one unchanged; the package also supplies a HAMT-based persistent Vec and Map. | [D14](#source-d14), [D13](#source-d13) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Map/Set compare values; MapIs/SetIs use identity-based equality. | [D2](#source-d2) |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Map/Set compare values; MapIs/SetIs use identity-based equality. | [D2](#source-d2) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | List uses doubly linked ListNodes and both-end operations; capabilities control access. | [D1](#source-d1) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | standard_library | BinaryHeap supplies priority-ordered removal with comparator rules. | [D2](#source-d2) |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | Array.apply and update raise an error for an out-of-bounds index; as partial methods they must be called with ? and handled by try. | [D3](#source-d3), [S11](../profiles/pony.md#source-s11) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Array.init(from, len) creates len elements all initialised to the given value; per-element re-evaluation is not offered by this constructor. | [D3](#source-d3) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | collections Sort sorts a Seq of Comparable elements in place with dual-pivot quicksort, a small amount of additional memory and average O(n log n) comparisons. | [D15](#source-d15) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | Sort documents quicksort in place with time/memory notes but states no stability guarantee or explicit permission to reorder equal elements. | [D15](#source-d15) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | Sort documents quicksort in place with time/memory notes but states no stability guarantee or explicit permission to reorder equal elements. | [D15](#source-d15) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | partial | Sort orders by the element type's Comparable lt; Comparable defaults assume lt is a total order, and partially ordered types should implement only Equatable. The inspected Sort API takes no separate comparator argument. | [D15](#source-d15), [D16](#source-d16) |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -146,7 +146,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | partial | A captured mutable field can change, but rebinding it is not rebinding the original outer local. | [S15](../profiles/pony.md#source-s15) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Lambdas/object literals capture into fields; receiver capabilities constrain calls and sharing. | [S15](../profiles/pony.md#source-s15) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | ~ binds a receiver and some arguments (named arguments in any order) to a constructor, function or behaviour; the result is an object literal with an apply method, returned as ref unless recovered. | [D11](#source-d11) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -207,7 +207,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Interfaces conform structurally; traits are nominal and may supply implementations. | [S9](../profiles/pony.md#source-s9) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | Interfaces conform structurally; traits are nominal and may supply implementations. | [S9](../profiles/pony.md#source-s9) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Interfaces conform structurally; traits are nominal and may supply implementations. | [S9](../profiles/pony.md#source-s9) |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | Interfaces are structural, so existing types with matching methods (the tutorial uses stdlib Array, Map and String) satisfy a newly defined interface without modification; their default implementations are inherited only by types that declare is. Nominal traits always require is Trait. Interfaces cannot contain private methods. | [S9](../profiles/pony.md#source-s9) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -308,7 +308,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F20.destructors](../detail-features/f20.md#f20destructors) Deterministic destruction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F20.defer](../detail-features/f20.md#f20defer) Deferred scope actions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F20.finally](../detail-features/f20.md#f20finally) Finally blocks | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F20.finally](../detail-features/f20.md#f20finally) Finally blocks | language | A try may end with a then clause that runs after the rest of the try whether or not an error is raised or handled, including when the body returns. | [S11](../profiles/pony.md#source-s11) |
 | [F20.resource_scope](../detail-features/f20.md#f20resource_scope) Scoped resource managers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F20.failure_cleanup](../detail-features/f20.md#f20failure_cleanup) Cleanup failure precedence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F20.async_cleanup](../detail-features/f20.md#f20async_cleanup) Asynchronous cleanup | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,14 +344,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | language | Optional values are unions such as (String \| None); match or type tests separate the cases. | [S8](../profiles/pony.md#source-s8), [D12](#source-d12) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Partial methods use ? and try; failures do not automatically propagate across asynchronous actor messages. | [S11](../profiles/pony.md#source-s11) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | partial | Partial methods carry ? in their signature and every call site must also mark ?, so possible failure is a checked part of the call contract; errors have no type, so no exception families are declared. | [S11](../profiles/pony.md#source-s11) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | Partial methods use ? and try; failures do not automatically propagate across asynchronous actor messages. | [S11](../profiles/pony.md#source-s11) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | The error signal carries no type or value; structured failure information must be returned explicitly, for example in a union result. | [S11](../profiles/pony.md#source-s11) |
 
 ## F24
 
@@ -590,3 +590,83 @@ Limits: Targeted documentary review; no new execution.
 Inspected: Map/MapIs, Set/SetIs, BinaryHeap and collection distinctions.
 
 Limits: Targeted documentary review; no new execution.
+
+## Source D7
+
+[ponyc releases](https://github.com/ponylang/ponyc/releases)
+
+Inspected: Release list fetched 2026-10-12: 0.75.0 (2026-10-11) marked latest.
+
+Limits: Release list only; no compiler execution.
+
+## Source D8
+
+[Reference capabilities](https://tutorial.ponylang.io/reference-capabilities/reference-capabilities.html)
+
+Inspected: iso/val/ref/box/trn/tag meanings, defaults (ref classes, val primitives, tag actors) and cross-actor sharing.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D9
+
+[Equality in Pony](https://tutorial.ponylang.io/expressions/equality.html)
+
+Inspected: is identity versus == calling eq; default eq is identity; Equatable defaults; primitives equal by identity and structure.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D10
+
+[Match expressions](https://tutorial.ponylang.io/pattern-matching/match.html)
+
+Inspected: Value patterns via eq, type captures, tuples, if guards, else, exhaustiveness of type-only patterns, implicit else None, \exhaustive\ annotation.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D11
+
+[Partial application](https://tutorial.ponylang.io/expressions/partial-application.html)
+
+Inspected: ~ binds receiver and some (named, any-order) arguments, sugar for an object literal returning ref; partial application of the result.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D12
+
+[Primitives](https://tutorial.ponylang.io/types/primitives.html)
+
+Inspected: Fieldless single-instance primitives, unions of primitives as type-safe enumerations, None.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D13
+
+[collections/persistent package](https://stdlib.ponylang.io/collections-persistent--index/)
+
+Inspected: Persistent List, HAMT Map, Set and Vec.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D14
+
+[collections/persistent List](https://stdlib.ponylang.io/collections-persistent-List/)
+
+Inspected: List[A] is (Cons[A] val | Nil[A] val); prepend returns a new list leaving the old one unchanged.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D15
+
+[collections Sort](https://stdlib.ponylang.io/collections-Sort/)
+
+Inspected: In-place dual-pivot quicksort over Seq[B] with B: Comparable[B]; small extra memory; average O(n log n) comparisons; no stability statement.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D16
+
+[builtin Comparable](https://stdlib.ponylang.io/builtin-Comparable/)
+
+Inspected: Comparable extends Equatable; lt/le/ge/gt/compare; defaults assume lt is a total order; partial orders should implement Equatable only.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.

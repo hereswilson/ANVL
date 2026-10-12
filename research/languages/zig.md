@@ -66,3 +66,16 @@ falsifiers and prerequisites. Freeze consumer, toolchain/SDK and resource budget
 new dependency/unsafe/compile-time semantics requires approval. Reopen for an
 actual unsupported consumer or measured benefit. Source facts and the upstream
 bug report do not count as executed Zig or ANVL qualification.
+
+## 2026-10-12 check
+
+No statement above needed correction; its 0.15.2 pin stands. Context added from
+the [download page](https://ziglang.org/download/): 0.17.0 (2026-10-01) is now
+current, after 0.16.0 (2026-04-13). The [0.16.0 notes](https://ziglang.org/download/0.16.0/release-notes.html)
+deliver the std.Io interface (io.async/io.concurrent Futures with await/cancel),
+which the matrix had recorded as only a roadmap. The [0.17.0 notes](https://ziglang.org/download/0.17.0/release-notes.html)
+remove `**` array repetition (use `@splat`), `errdefer` captures and `@cImport`
+(C translation moves to an external package). Implicit closure capture remains
+rejected upstream ([issue 229](https://github.com/ziglang/zig/issues/229)).
+Allocator and translate-c conclusions above apply to 0.15.2 and must be
+rechecked before any 0.17.0 use. No Zig was executed.

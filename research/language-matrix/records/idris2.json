@@ -1,8 +1,8 @@
 {
   "id": "idris2",
   "name": "Idris 2",
-  "version_scope": "Rolling Idris 2 docs/README retrieved 2026-10-03; selected generated APIs identify 0.8.0-1c630e67c or 0.8.0-0fb7253b8. Backend binaries unpinned/unexecuted; API snapshots are not assumed identical.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Idris 2 docs/README retrieved 2026-10-03; selected generated APIs identify 0.8.0-1c630e67c or 0.8.0-0fb7253b8. Backend binaries unpinned/unexecuted; API snapshots are not assumed identical. 2026-10-12 check: latest release v0.8.0 (2025-10-31) confirmed; generated APIs now 0.8.0-b6cbc25d5; README Type:Type warning still present; no record corrections.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -225,7 +225,7 @@
     },
     "F12": {
       "support": "language",
-      "note": "Interfaces constrain polymorphism and supply methods/defaults.",
+      "note": "Interfaces constrain polymorphism and supply methods/defaults; one unnamed implementation per type (no overlap), with explicitly selected named implementations.",
       "sources": [
         "S4"
       ]

@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/idris2.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Idris 2 docs/README retrieved 2026-10-03; selected generated APIs identify 0.8.0-1c630e67c or 0.8.0-0fb7253b8. Backend binaries unpinned/unexecuted; API snapshots are not assumed identical.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Idris 2 docs/README retrieved 2026-10-03; selected generated APIs identify 0.8.0-1c630e67c or 0.8.0-0fb7253b8. Backend binaries unpinned/unexecuted; API snapshots are not assumed identical. 2026-10-12 check: latest release v0.8.0 (2025-10-31) confirmed; generated APIs now 0.8.0-b6cbc25d5; README Type:Type warning still present; no record corrections.
 
 [Source record](../records/idris2.json)
 
@@ -63,7 +63,7 @@ Distributed recovery remains unknown; broad networking/Unicode, backend cancella
 | [F09](../features/f09.md) | partial | Implicit arguments; named/default/variadic API breadth not reviewed. | [S1](#source-s1) |
 | [F10](../features/f10.md) | language | Records/interfaces compose APIs; export hides definitions or constructors whereas public export exposes them. Public type-level reduction makes implementation part of a client-visible contract. | [S1](#source-s1), [S4](#source-s4), [S6](#source-s6) |
 | [F11](../features/f11.md) | partial | Interface operations; object properties/extensions not equivalent. | [S4](#source-s4) |
-| [F12](../features/f12.md) | language | Interfaces constrain polymorphism and supply methods/defaults. | [S4](#source-s4) |
+| [F12](../features/f12.md) | language | Interfaces constrain polymorphism and supply methods/defaults; one unnamed implementation per type (no overlap), with explicitly selected named implementations. | [S4](#source-s4) |
 | [F13](../features/f13.md) | partial | Callable/interface implementations; dynamic plugin ABI unreviewed. | [S4](#source-s4) |
 | [F14](../features/f14.md) | partial | Interface constraints/default implementations and record/function composition provide reuse; no class-state inheritance equivalence established. | [S1](#source-s1), [S4](#source-s4) |
 | [F15](../features/f15.md) | language | Dependent generic functions and inferred implicit inputs. | [S1](#source-s1) |

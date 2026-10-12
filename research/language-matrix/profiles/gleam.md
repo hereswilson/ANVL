@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/gleam.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling language tour/CLI; gleam_stdlib 1.0.5 and gleam_otp 1.3.0 documents, not a pinned compiler trial.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Gleam v1.19.0 (2026-10-05) with rolling tour/CLI docs; gleam_stdlib 1.0.5 and gleam_otp 1.3.0 documents, not a pinned compiler trial. 2026-10-12 check: version updated, review implementation note corrected for the abstract-forms backend, no support changes.
 
 [Source record](../records/gleam.json)
 
@@ -14,7 +14,7 @@ Small typed functional core: nominal variants, exhaustive cases, opaque construc
 
 ## Implementation
 
-Compiler targets Erlang/JavaScript representations. Externals are trusted signatures; decoding is the checked alternative for genuinely unknown input. Actor behavior is a library/backend capability. [S9](#source-s9), [S10](#source-s10), [S11](#source-s11)
+Compiler targets Erlang/JavaScript representations; since v1.19.0 the BEAM target emits Erlang abstract forms rather than Erlang source (Erlang source remains a teaching/testing target). Externals are trusted signatures; decoding is the checked alternative for genuinely unknown input. Actor behavior is a library/backend capability. [S9](#source-s9), [S10](#source-s10), [S11](#source-s11), [S14](#source-s14), [S16](#source-s16)
 
 ## Strengths
 
@@ -26,7 +26,7 @@ Continuation-style use can obscure control flow when overused. Foreign calls and
 
 ## Worked boundary
 
-A JavaScript array and an Erlang list can reach different decoder paths. Core integer division by zero returns zero whereas int.divide returns Error; API similarity does not imply identical failure policy. A checked source package does not typecheck an in-flight Erlang upgrade, and a library's manifest does not freeze downstream consumers. [S9](#source-s9), [S13](#source-s13), [S14](#source-s14), [S15](#source-s15)
+A JavaScript array and an Erlang list can reach different decoder paths. Core integer division by zero returns zero whereas int.divide returns Error; API similarity does not imply identical failure policy. A checked source package does not typecheck an in-flight Erlang upgrade, and a library's manifest does not freeze downstream consumers. [S9](#source-s9), [S13](#source-s13), [S14](#source-s14), [S15](#source-s15) Ordering is never implicit: < is Int-only, <. is Float-only, and sorting takes an explicit comparator, while == is structural for every type. [S17](#source-s17)
 
 ## Alternatives
 
@@ -206,3 +206,19 @@ Limits: Design rationale is not independent performance evidence.
 Inspected: Manifest locking, dependency-vs-library publication distinction, host helpers, tests and escript deployment.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S16
+
+[Gleam v1.19.0 release post](https://gleam.run/news/gleam-doesnt-compile-to-erlang-source-anymore/)
+
+Inspected: BEAM target now emits Erlang abstract forms rather than Erlang source; no language changes described.
+
+Limits: Release announcement; no compiler execution in this pass.
+
+## Source S17
+
+[Gleam for Elm users](https://gleam.run/cheatsheets/gleam-for-elm-users/)
+
+Inspected: Optional annotations, Int-only < and Float <., no exceptions, functions may perform effects directly.
+
+Limits: Comparison cheatsheet; selected rows only.

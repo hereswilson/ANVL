@@ -1,8 +1,8 @@
 {
   "id": "ada-spark",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Ada 2022 ARM and AdaCore tutorials; SPARK verification is an explicitly smaller analyzable subset.",
-  "coverage_note": "Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Ada 2022 ARM (AdaCore-hosted) and AdaCore tutorials read 2026-10-12; SPARK User's Guide 28.0w; SPARK verification is an explicitly smaller analyzable subset.",
+  "coverage_note": "Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees. 2026-10-12 check: rechecked 8 priority-family claims plus negatives and versions; corrected 2 (F24.contracts and F24.invariants: tooling → language, from RM 6.1.1/7.3.2, D27/D28); filled 25 priority-family questions (plus F04.unstable_sort recorded as unknown), F19 ownership and F28.derivation from S2/S6 and D2, D22-D37; no execution.",
   "sources": [
     {
       "id": "D3",
@@ -150,6 +150,118 @@
       "url": "https://learn.adacore.com/courses/Ada_For_The_CPP_Java_Developer/chapters/04_Statements_Declarations_and_Control_Structures.html",
       "inspected": "Conditions and Loops sections: if/case, no case fallthrough, explicit short-circuit forms versus and/or, inclusive/null/reverse ranges and array for-of.",
       "limits": "Current primary tutorial observed 2026-10-03; Ada 2022 ARM entries own normative scope, not a cross-toolchain run."
+    },
+    {
+      "id": "D22",
+      "title": "SPARK User's Guide 28.0w: pointers and ownership",
+      "url": "https://docs.adacore.com/spark2014-docs/html/ug/en/source/access.html",
+      "inspected": "Ownership policy: moves on named access-to-variable assignment, borrowing via anonymous access-to-variable, observing via access-to-constant, leak checks, access-to-subprogram restrictions.",
+      "limits": "SPARK User's Guide 28.0w page read 2026-10-12; rolling documentation, not a pinned release or proof run; SPARK is not all Ada."
+    },
+    {
+      "id": "D23",
+      "title": "Ada 2022 RM 5.4 case statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-4.html",
+      "inspected": "Coverage and no-overlap legality rules, others placement, | choice lists, Constraint_Error for uncovered values.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D24",
+      "title": "Ada 2022 RM 4.3.4 delta aggregates",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-3-4.html",
+      "inspected": "Record/array delta aggregates copy a base value then assign selected components; discriminant and index checks.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D25",
+      "title": "Ada 2022 RM A.18.26 array sorting",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-26.html",
+      "inspected": "Generic_Array_Sort, Generic_Constrained_Array_Sort, Generic_Sort; strict weak ordering requirement, unspecified behaviour otherwise, exception propagation, complexity advice.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run. Implementation Advice is not a requirement."
+    },
+    {
+      "id": "D26",
+      "title": "Ada 2022 RM A.18.2 Containers.Vectors",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-2.html",
+      "inspected": "Generic_Sorting.Sort, Find/Find_Index, To_Vector repetition, Reserve_Capacity growth on insert, tampering checks and ambiguous cursors.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D27",
+      "title": "Ada 2022 RM 6.1.1 preconditions and postconditions",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-6-1-1.html",
+      "inspected": "Pre/Post and class-wide forms, 'Old/'Result, call-site Assertion_Error, assertion-policy enablement.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D28",
+      "title": "Ada 2022 RM 7.3.2 type invariants",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-7-3-2.html",
+      "inspected": "Type_Invariant/Type_Invariant'Class on private types, check points at initialization, conversion and boundary-subprogram return, documented unchecked cases.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D29",
+      "title": "Ada 2022 RM 11.4.1 Ada.Exceptions",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-11-4-1.html",
+      "inspected": "Exception_Occurrence, message and implementation-defined information, Save_Occurrence, Reraise_Occurrence, Raise_Exception.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run. Says nothing about cause chaining."
+    },
+    {
+      "id": "D30",
+      "title": "Ada exceptions (AdaCore)",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/exceptions.html",
+      "inspected": "Declaring/raising/handling exceptions, propagation, predefined exceptions, no requirement to declare raised exceptions.",
+      "limits": "Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution."
+    },
+    {
+      "id": "D31",
+      "title": "Ada 2022 RM 3.10.2 accessibility",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-3-10-2.html",
+      "inspected": "P'Access accessibility rule for subprograms; downward closures through anonymous access-to-subprogram parameters; generic formal subprograms as alternative.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D32",
+      "title": "Ada records (AdaCore)",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/records.html",
+      "inspected": "Record declarations, default component values, positional/named aggregates.",
+      "limits": "Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution."
+    },
+    {
+      "id": "D33",
+      "title": "More about records (AdaCore)",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/more_about_records.html",
+      "inspected": "Discriminants, variant records, Constraint_Error on absent variant components, constant simple discriminants.",
+      "limits": "Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution."
+    },
+    {
+      "id": "D34",
+      "title": "Strongly typed language (AdaCore)",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/strongly_typed_language.html",
+      "inspected": "Enumeration types as distinct non-integer discrete types usable in case and for.",
+      "limits": "Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution."
+    },
+    {
+      "id": "D35",
+      "title": "Ada 2022 RM 4.5.2 relational operators",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-5-2.html",
+      "inspected": "Predefined equality for nonlimited types, component/primitive-equality composition, ordering for scalar and discrete array types (lexicographic).",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D36",
+      "title": "Ada 2022 RM 4.1.2 slices",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-1-2.html",
+      "inspected": "Slice of consecutive components, variable/constant view preservation, null slices, Constraint_Error bounds check.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D37",
+      "title": "Ada 2022 RM A.18.30 unbounded priority queues",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-30.html",
+      "inspected": "Protected task-safe priority queue with Get_Priority/Before, FIFO among equivalent priorities, Dequeue_Only_High_Priority.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
     }
   ],
   "claims": [
@@ -621,13 +733,11 @@
     },
     {
       "ids": [
-        "F24.contracts",
-        "F24.invariants",
         "F24.effect_types",
         "F24.formal_verification"
       ],
       "support": "tooling",
-      "note": "SPARK checks contracts, invariants and Global/Depends flow specifications for its supported subset; assumptions remain explicit.",
+      "note": "SPARK checks Global/Depends flow specifications (and proves contracts) for its supported subset; assumptions remain explicit. (2026-10-12: contracts and invariants split out as language claims.)",
       "sources": [
         "S1",
         "S2"
@@ -654,6 +764,312 @@
       "note": "Alire resolves crates and records dependency resolution; pins and lockfile policy are tool-specific.",
       "sources": [
         "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "language",
+      "note": "2026-10-12 correction (was grouped as SPARK tooling): Ada 2022 itself defines Pre/Post (and Pre'Class/Post'Class) with 'Old and 'Result; enabled checks run at the call and on return and raise Assertion_Error, subject to the assertion policy. SPARK/GNATprove can additionally prove them for its subset.",
+      "sources": [
+        "D27",
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "language",
+      "note": "2026-10-12 correction (was grouped as SPARK tooling): Type_Invariant/Type_Invariant'Class on private types are checked after default initialization, conversion and return from boundary subprograms when the policy enables them; documented gaps include function in parameters. SPARK can prove them for its subset.",
+      "sources": [
+        "D28",
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Record types declare named typed components with optional defaults; values are built with positional or named aggregates.",
+      "sources": [
+        "D32"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "language",
+      "note": "Discriminated records with variant parts carry different component sets per discriminant value; reading a component absent from the current variant raises Constraint_Error at run time.",
+      "sources": [
+        "D33"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Enumeration types declare named literals; they are distinct discrete types, not integers, and work as case selectors and loop ranges.",
+      "sources": [
+        "D34"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "case selects on a discrete value and variant parts select components by discriminant; there is no structural pattern matching that binds parts of composite values.",
+      "sources": [
+        "D23",
+        "D33"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Case statements must cover every value of the selector's subtype (or base range) exactly once, explicitly or by a final others; integer-like formal selectors require others. An uncovered run-time value raises Constraint_Error.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "A discrete_choice_list combines several static choices for one alternative (when 3 | 4 =>); no bindings are involved.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Ada 2022 delta aggregates (Base with delta Field => Value) copy a base value and assign selected record or array components, with discriminant and index checks.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "A slice denotes consecutive components of a one-dimensional array; a slice of a variable is a variable (assignable view), of a constant a constant. Non-null slices outside the prefix's index range raise Constraint_Error.",
+      "sources": [
+        "D36"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Containers.Vectors.To_Vector (New_Item, Length) fills a new vector with copies of New_Item; To_Vector (Length) uses empty elements.",
+      "sources": [
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "Generic_Array_Sort, Generic_Constrained_Array_Sort, Generic_Sort (index-based Before/Swap) and Vectors.Generic_Sorting.Sort reorder in place; Implementation Advice asks for worst case O(N**2) or better and minimal copying/Swap calls. Allocation is not specified.",
+      "sources": [
+        "D25",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "Doubly_Linked_Lists.Generic_Sorting.Sort: \"The sort is stable\", and sorting a list never copies elements (nodes are relinked).",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "unknown",
+      "note": "Array sorts (A.18.26) and Vectors.Generic_Sorting.Sort state no stability property either way; only the list sort is declared stable.",
+      "sources": [
+        "D25",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "The \"<\" actual should define a strict weak ordering; otherwise Generic_Array_Sort's behavior is unspecified. The number of calls is unspecified and exceptions raised by \"<\" propagate to the caller.",
+      "sources": [
+        "D25",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "Vectors.Find/Find_Index and List Find/Reverse_Find return the first equal element in search order, or No_Element/No_Index when none is found.",
+      "sources": [
+        "D26",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "Containers.Unbounded_Priority_Queues provides a task-safe protected queue ordered by Get_Priority/Before; equivalent priorities stay FIFO, and Dequeue_Only_High_Priority removes conditionally.",
+      "sources": [
+        "D37"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Access-to-subprogram types designate subprograms via P'Access and can be stored or passed as parameters; generic formal subprograms are a second route. SPARK allows access-to-subprogram types but their designated subprograms cannot have global inputs or outputs.",
+      "sources": [
+        "D31",
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Nested subprograms see enclosing declarations and can be passed as anonymous access-to-subprogram parameters (downward closures), e.g. for iterators or numerical integration.",
+      "sources": [
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "absent",
+      "note": "\"The accessibility level of P shall not be statically deeper than that of S\": access values to nested subprograms cannot outlive their enclosing scope, so only downward closures exist. Implementation-defined attributes were not reviewed.",
+      "sources": [
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "partial",
+      "note": "Generic formal subprograms (with function \"<\" ...) supply operations as explicit evidence at instantiation (new); there is no implicit instance resolution.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Generic formal objects (in or in out) parameterize generic units over values, alongside formal types and subprograms; instantiation is explicit.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Exceptions are declared objects, raised with optional messages and handled in exception parts of any block; unhandled ones propagate to callers. Predefined: Constraint_Error, Program_Error, Storage_Error, Tasking_Error.",
+      "sources": [
+        "D30"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Propagation is implicit; inside a handler raise; or Ada.Exceptions.Reraise_Occurrence re-raises explicitly. No standard typed result type or forwarding operator was found.",
+      "sources": [
+        "D30",
+        "D29"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "\"Ada does not require that a subprogram declare every exception it can potentially raise.\" SPARK assumes subprograms propagate no exceptions unless Exceptional_Cases names them, and GNATprove checks that.",
+      "sources": [
+        "D30",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "Exception_Occurrence keeps the identity, a message and implementation-defined information and can be saved or re-raised; the RM does not document cause chaining.",
+      "sources": [
+        "D29"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.alias_control"
+      ],
+      "support": "tooling",
+      "note": "SPARK's ownership policy (\"As in Rust\"): assigning a named access-to-variable moves ownership and the source loses read/write access until reassigned; anonymous access-to-variable borrows exclusively; access-to-constant observers share read-only access; the owner is unusable while borrowers or observers are in scope. GNATprove also checks leaks. Full Ada is not restricted this way.",
+      "sources": [
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F24.information_flow"
+      ],
+      "support": "tooling",
+      "note": "SPARK Depends contracts state which outputs depend on which inputs; GNATprove generates missing ones conservatively (all outputs depend on all inputs) and checks the code against them.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "= and /= are predefined for every nonlimited type and compose from components and primitive (possibly user-defined) equality of record components; ordering operators are predefined only for scalar and discrete array types (lexicographic). No user-extensible derivation.",
+      "sources": [
+        "D35"
       ]
     }
   ]

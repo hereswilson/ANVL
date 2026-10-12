@@ -1,9 +1,59 @@
 {
   "id": "datalog-souffle",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Souffle rolling July 2026 documentation; latest Types grammar takes precedence over older tutorial text.",
-  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Souffle 2.5 (latest GitHub release) with rolling documentation (site generated July 2026; markdown sources read on GitHub 2026-10-12); latest Types grammar takes precedence over older tutorial text.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: rechecked 12 claims (priority families, all absent/not_applicable claims, versions) against the documentation sources; corrected 0, extended F24.purity with the functor purity/reentrancy obligation (D7); filled 6 priority-family questions from D2/D6/D7; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Souffle GitHub releases",
+      "url": "https://github.com/souffle-lang/souffle/releases",
+      "inspected": "Release 2.5 marked Latest (24 Mar; page omits years), preceded by 2.4.1 and 2.4.",
+      "limits": "Release list read 2026-10-12; release notes not audited."
+    },
+    {
+      "id": "D2",
+      "title": "Souffle documentation source: Types",
+      "url": "https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/types.md",
+      "inspected": "Four primitive types; type declarations are subtypes, equivalence/union types, records or ADTs; recursive records with nil; ADT branches with $constructors; unchecked as casts.",
+      "limits": "Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution."
+    },
+    {
+      "id": "D3",
+      "title": "Souffle documentation source: Components",
+      "url": "https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/components.md",
+      "inspected": "Type-parameterised .comp, .init instantiation, multiple inheritance, overridable/.override, flattening of instantiations.",
+      "limits": "Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution."
+    },
+    {
+      "id": "D4",
+      "title": "Souffle documentation source: Aggregates",
+      "url": "https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/aggregates.md",
+      "inspected": "min/max/sum/count (and mean in the grammar), witness problem, no nested aggregates.",
+      "limits": "Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution."
+    },
+    {
+      "id": "D5",
+      "title": "Souffle documentation source: Subsumption",
+      "url": "https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/subsumption.md",
+      "inspected": "Subsumptive rules (dominated <= dominating :- body) delete more specific tuples under a declared partial order.",
+      "limits": "Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution. No restrictions or version stated."
+    },
+    {
+      "id": "D6",
+      "title": "Souffle documentation source: Relations",
+      "url": "https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/relations.md",
+      "inspected": "Relation declarations as sets of ordered typed tuples; btree/brie/eqrel qualifiers; choice-domain functional dependencies.",
+      "limits": "Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution. Does not state output order or duplicate elimination explicitly."
+    },
+    {
+      "id": "D7",
+      "title": "Souffle documentation source: User-defined functors",
+      "url": "https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/functors.md",
+      "inspected": "Stateless/stateful functors in C/C++ shared libraries, purity and reentrancy requirements, .functor declarations.",
+      "limits": "Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution."
+    }
+  ],
   "claims": [
     {
       "ids": [
@@ -285,9 +335,10 @@
         "F24.purity"
       ],
       "support": "partial",
-      "note": "Relational rules differ from stateful host functors, which require separate trust analysis.",
+      "note": "Relational rules differ from stateful host functors, which require separate trust analysis. 2026-10-12 addition: functors \"must follow strict pure functional semantics\" and be reentrant, but this is a documented obligation on C/C++ code, not checked; if violated, execution \"cannot be guaranteed\".",
       "sources": [
-        "S7"
+        "S7",
+        "D7"
       ]
     },
     {
@@ -377,6 +428,32 @@
       "note": "Provenance trees explain positive derivations; not a complete agent-change acceptance protocol.",
       "sources": [
         "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "A relation is \"a set of ordered tuples\" over declared typed attributes; record types build further (possibly nested or recursive) product values.",
+      "sources": [
+        "D6",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas",
+        "F07.higher_order",
+        "F07.partial_application",
+        "F07.escaping_closure",
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "Every declared type is a primitive, subtype, equivalence/union, record or ADT; there are no function- or relation-valued types. Functors are named external C/C++ functions declared with fixed argument and result types, so no source-level callable values exist to pass, capture or partially apply.",
+      "sources": [
+        "D2",
+        "D7"
       ]
     }
   ]

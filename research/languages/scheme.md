@@ -68,3 +68,16 @@ B6/B7/B9 must test generated-source capture, repeated effects and denied build
 access on the actual adapter consumer before expanding staging. B3/B5 owns
 resumption/resource and tail-space consumers. No Scheme run, continuation
 implementation, macro sandbox or new ANVL syntax follows from this handoff.
+
+## 2026-10-12 check
+
+- Standard status: R7RS-small was completed in 2013 (the official PDF's title
+  page is dated February 13, 2021); R7RS-large is still in development. Its
+  Foundations volume has public drafts only (Macrological Fascicle Public Draft #1,
+  2024-10-02; Procedural Fascicle Draft #1, May 2026); Batteries and Environments
+  have no published drafts ([r7rs.org](https://r7rs.org/), [drafts](https://r7rs.org/large/)).
+  Nothing above depends on R7RS-large.
+- Implementation status: Chez Scheme's current release is 10.4.1 (May 2026); the
+  record's Chez claims remain scoped to the 10.0 guide they cite.
+- No corrections to the prose above. The matrix details now separate R7RS-small,
+  R6RS-library and SRFI evidence for collections, sorting and failure handling.

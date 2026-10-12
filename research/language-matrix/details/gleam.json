@@ -1,8 +1,8 @@
 {
   "id": "gleam",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Gleam tour; stdlib 1.0.5 / OTP 1.3.0 inherited review; Erlang and JavaScript targets differ.",
-  "coverage_note": "Immutable bindings/lists and core exclusions are explicit. A callback use expression is not automatically a cleanup guarantee.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Gleam v1.19.0 (announced 2026-10-05); gleam_stdlib 1.0.5; rolling tour. Earlier claims inherit stdlib 1.0.5 / OTP 1.3.0 review; Erlang and JavaScript targets differ.",
+  "coverage_note": "Immutable bindings/lists and core exclusions are explicit. A callback use expression is not automatically a cleanup guarantee. 2026-10-12 check: rechecked negative and priority-family claims against the FAQ, tour, CLI reference and stdlib 1.0.5 pages (no corrections; the S3 recursion and gleam_otp actor pages could not be refetched because of rate limits); answered 40 more priority-family questions from D3-D28 and S5/S6/S9/S14, and left 5 more as explained unknowns (array/ordered-map coverage outside the stdlib, sort stability, continuations); no execution.",
   "sources": [
     {
       "id": "D1",
@@ -17,6 +17,188 @@
       "url": "https://tour.gleam.run/basics/assignments/",
       "inspected": "Immutable let bindings and shadowing.",
       "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D3",
+      "title": "Gleam v1.19.0 release post",
+      "url": "https://gleam.run/news/gleam-doesnt-compile-to-erlang-source-anymore/",
+      "inspected": "2026-10-05 post: BEAM target now generates Erlang abstract forms instead of Erlang source; no syntax/semantic changes described.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D4",
+      "title": "Gleam compiler releases",
+      "url": "https://github.com/gleam-lang/gleam/releases",
+      "inspected": "Release list fetched 2026-10-12: newest GitHub entry shown was v1.18.1 (2026-08-01); v1.19.0 announced on gleam.run news.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D5",
+      "title": "Tour: equality",
+      "url": "https://tour.gleam.run/basics/equality",
+      "inspected": "== and != for values of any type, both sides same type, checked structurally.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D6",
+      "title": "Tour: tuples",
+      "url": "https://tour.gleam.run/data-types/tuples",
+      "inspected": "Generic positional tuples, element access syntax, custom types preferred for clarity.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D7",
+      "title": "Tour: records",
+      "url": "https://tour.gleam.run/data-types/records",
+      "inspected": "Record variants with optional labelled fields as Gleam struct equivalent.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D8",
+      "title": "Tour: record updates",
+      "url": "https://tour.gleam.run/data-types/record-updates",
+      "inspected": "Update syntax builds a new record; original unchanged.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D9",
+      "title": "Tour: list patterns",
+      "url": "https://tour.gleam.run/flow-control/list-patterns",
+      "inspected": "Length-specific list patterns and .. rest patterns.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D10",
+      "title": "Tour: alternative patterns",
+      "url": "https://tour.gleam.run/flow-control/alternative-patterns",
+      "inspected": "Alternatives in one clause must bind the same names with the same types.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D11",
+      "title": "Tour: guards",
+      "url": "https://tour.gleam.run/flow-control/guards",
+      "inspected": "if guards on case clauses; guards cannot contain function calls, case expressions or blocks.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D12",
+      "title": "Tour: anonymous functions",
+      "url": "https://tour.gleam.run/functions/anonymous-functions",
+      "inspected": "fn literals usable like named functions; they close over variables in scope.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D13",
+      "title": "Tour: function captures",
+      "url": "https://tour.gleam.run/functions/function-captures",
+      "inspected": "Capture shorthand creates a one-argument anonymous function from a call with one _ hole.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D14",
+      "title": "Tour: generic functions",
+      "url": "https://tour.gleam.run/functions/generic-functions",
+      "inspected": "Lowercase type variables replaced by a specific type per call; not an any type.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D15",
+      "title": "Tour: type annotations",
+      "url": "https://tour.gleam.run/basics/type-annotations",
+      "inspected": "Annotations usually omitted; when present they are only checked.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D16",
+      "title": "Tour: results",
+      "url": "https://tour.gleam.run/data-types/results",
+      "inspected": "Result(value, error); Gleam does not use exceptions; gleam/result and use as alternatives to nested case.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D17",
+      "title": "Tour: result module",
+      "url": "https://tour.gleam.run/standard-library/result-module",
+      "inspected": "result.try runs a Result-returning function on Ok and skips it on Error.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D18",
+      "title": "Tour: option module",
+      "url": "https://tour.gleam.run/standard-library/option-module",
+      "inspected": "Values are not nullable; Option for absence; fallible functions always use Result.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D19",
+      "title": "Tour: panic",
+      "url": "https://tour.gleam.run/advanced-features/panic",
+      "inspected": "panic crashes at unreachable points; discouraged in libraries/production.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D20",
+      "title": "Tour: let assert",
+      "url": "https://tour.gleam.run/advanced-features/let-assert",
+      "inspected": "Partial patterns that crash on mismatch; custom message with as; use sparingly.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D21",
+      "title": "Tour: bool assert",
+      "url": "https://tour.gleam.run/advanced-features/bool-assert",
+      "inspected": "assert panics unless True; intended for test code.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D22",
+      "title": "gleam_stdlib module index",
+      "url": "https://gleam-stdlib.hexdocs.pm/",
+      "inspected": "gleam_stdlib v1.0.5 module list (bit_array, bool, bytes_tree, dict, dynamic, dynamic/decode, float, function, int, io, list, option, order, pair, result, set, string, string_tree, uri); hex.pm lists 1.0.5 as latest.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D23",
+      "title": "gleam/list",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/list.html",
+      "inspected": "v1.0.5: sort, unique, find, partition, repeat, first/last, max, chunk signatures and docs.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D24",
+      "title": "gleam/dict",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/dict.html",
+      "inspected": "v1.0.5: unordered Dict, get returns Result, to_list/fold order unspecified, refers to Erlang map module.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D25",
+      "title": "gleam/set",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/set.html",
+      "inspected": "v1.0.5: Set of unique members built on gleam/dict, logarithmic insert/lookup, no ordering guarantee.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D26",
+      "title": "gleam/result",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/result.html",
+      "inspected": "v1.0.5: try, map_error, unwrap, replace_error, all.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D27",
+      "title": "gleam/order",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/order.html",
+      "inspected": "v1.0.5: Order = Lt | Eq | Gt; compare, reverse, break_tie, lazy_break_tie.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
+    },
+    {
+      "id": "D28",
+      "title": "Gleam for Elm users",
+      "url": "https://gleam.run/cheatsheets/gleam-for-elm-users/",
+      "inspected": "Optional annotations, Int-only < versus Float <., same-type equality, no exceptions, impure functions may perform effects directly.",
+      "limits": "Primary documentation fetched 2026-10-12; no compiler/runtime execution."
     }
   ],
   "claims": [
@@ -341,6 +523,429 @@
       "note": "Erlang target runs on BEAM; JavaScript output uses its selected host runtime.",
       "sources": [
         "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Tuples are generic heterogeneous positional products with element access syntax; the tour recommends a custom type when names would be clearer.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Custom-type constructors need not carry fields; the standard Order type is exactly Lt | Eq | Gt.",
+      "sources": [
+        "D27",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "let and case bind names from tuple, record and list patterns (including .. rest). Plain let must match every value; let assert accepts a partial pattern and panics on mismatch.",
+      "sources": [
+        "D9",
+        "D20",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "case clauses take if guards. Guards cannot contain function calls, case expressions or blocks.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Custom types may refer to themselves; the stdlib decode.recursive example declares Nested(List(Nested)) | Value(String). List is itself recursive.",
+      "sources": [
+        "S9",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Record update syntax builds a new record with selected labelled fields replaced; the original record is unchanged because Gleam data is immutable.",
+      "sources": [
+        "D8",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "A clause may list alternative patterns; if one alternative binds a variable, every alternative must bind that name with the same type.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "partial",
+      "note": "gleam/dict supplies an immutable key-value Dict with Result-returning lookup. Its docs defer to the Erlang map module and do not state a hashing implementation or per-target complexity.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "unknown",
+      "note": "Dict is explicitly unordered (to_list/fold order is an implementation detail), and no ordered-map module is in gleam_stdlib 1.0.5. Packages outside the stdlib were not reviewed, so this is not recorded as absent.",
+      "sources": [
+        "D24",
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array"
+      ],
+      "support": "unknown",
+      "note": "Neither core types nor gleam_stdlib 1.0.5 supply an array/vector module; the tour says lists are the wrong structure for index-heavy work. BitArray is binary data, not a generic array. Third-party packages not reviewed.",
+      "sources": [
+        "D22",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "gleam/set holds unique members on top of gleam/dict with logarithmic insert/lookup; membership follows Gleam structural equality, and iteration/to_list order is unspecified.",
+      "sources": [
+        "D25",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "There is no indexing operator; positional helpers such as list.first and list.last return Result(_, Nil), and list patterns match specific lengths. No unchecked access path is offered.",
+      "sources": [
+        "D23",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "not_applicable",
+      "note": "All Gleam data structures are immutable (FAQ), so no mutation can invalidate a traversal or reference.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "absent",
+      "note": "Mutation is listed as not planned and data structures are immutable; list.sort returns a new list rather than reordering an existing one.",
+      "sources": [
+        "S14",
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "list.sort(list, by: fn(a, a) -> Order) returns a sorted list and leaves the immutable input unchanged. Complexity and allocation are not documented.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "unknown",
+      "note": "The list.sort documentation states no stability guarantee.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "Callers pass fn(a, a) -> Order; gleam/order supplies reverse and break_tie to compose comparators. Gleam has no generic ordering operator (< is Int-only, <. Float-only), so ordering is always an explicit function. Obligations for inconsistent comparators are not documented.",
+      "sources": [
+        "D23",
+        "D27",
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "constructible",
+      "note": "Key-based sorting is expressed as a comparator closure that extracts and compares keys, so extraction runs per comparison; the inspected list docs show no separate decorate-once API.",
+      "sources": [
+        "D23",
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "list.find returns the first element satisfying the predicate as Ok, or Error(Nil) when none does.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "list.partition returns a new pair of lists split by a predicate; order preservation within each list is not stated in the docs.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "list.unique removes duplicates in loglinear time; the documented example keeps first occurrences in original order, but the text does not state which occurrence survives. No adjacent-run variant was established.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "list.repeat(item, times) builds a list containing one immutable value repeated; no copy or re-evaluation question arises.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Anonymous functions can reference variables in scope where they are defined, making them closures.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "Bindings and data are immutable and mutation is not planned; captured values cannot be updated by calls. The FAQ points to ETS or a database for mutable storage.",
+      "sources": [
+        "S14",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "Functions can be returned: order.reverse(orderer) returns a new comparator that retains orderer after the call. Retained environments are managed by the target runtime GC.",
+      "sources": [
+        "D27",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Function capture f(x, _, z) is shorthand for a one-argument anonymous function; it has a single hole, so it is sugar rather than general currying.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "absent",
+      "note": "Linear or affine types are listed as not planned; function types fn(a) -> b carry no invocation-count restriction.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "unknown",
+      "note": "use rewrites the rest of a block into a callback argument (continuation-passing sugar); no first-class continuation capture/resume facility was established.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "absent",
+      "note": "Gleam has no interface, trait or protocol declaration: the FAQ says type classes are not planned and lists type classes/traits and object orientation among features not planned. Operations are passed explicitly as function values.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance",
+        "F12.default_methods",
+        "F12.retroactive_conformance",
+        "F12.coherence",
+        "F12.behavioral_laws"
+      ],
+      "support": "not_applicable",
+      "note": "Without an interface/trait mechanism there are no conformance, default-method, retroactive-instance, coherence or law-checking rules.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Annotations on bindings are usually omitted; when written they do not change checking beyond being verified.",
+      "sources": [
+        "D15",
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "language",
+      "note": "Gleam does not need annotations to type check code, and type variables of generic functions are instantiated per call. Restrictions on generalisation (for example recursive or mutually recursive definitions) are not documented in the inspected pages.",
+      "sources": [
+        "D28",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "absent",
+      "note": "With no type classes or traits, a type variable carries no operation constraint; required operations are passed explicitly (for example list.sort takes a comparator).",
+      "sources": [
+        "S14",
+        "D14",
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "Gleam has no exception or catch construct: the results page says Gleam does not use exceptions, the Elm comparison says neither language has them, and exception-based error handling is listed as not planned. Deliberate crashes are panics; externals remain trusted host code.",
+      "sources": [
+        "D16",
+        "D28",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "not_applicable",
+      "note": "There are no exceptions to declare; failure alternatives are part of the Result type.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "result.try passes an Ok value to the next Result-returning function and returns an Error unchanged; with use, the rest of the block becomes that callback, giving early-exit style without dedicated syntax.",
+      "sources": [
+        "D26",
+        "D17",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "panic, todo, let assert and bool assert crash deliberately and are discouraged outside prototypes and tests; expected failure uses Result. What happens after a crash (for example BEAM process supervision) belongs to the target runtime.",
+      "sources": [
+        "D19",
+        "D20",
+        "D21",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_polymorphism"
+      ],
+      "support": "absent",
+      "note": "Any function may perform side effects directly without special handling; the compiler's limited internal effect tracking is not part of function signatures.",
+      "sources": [
+        "D28",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "constructible",
+      "note": "Opaque types confine construction to the defining module, so smart constructors can maintain value invariants; nothing checks the invariant itself.",
+      "sources": [
+        "S6"
       ]
     }
   ]

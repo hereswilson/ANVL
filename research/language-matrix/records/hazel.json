@@ -1,8 +1,8 @@
 {
   "id": "hazel",
   "name": "Hazel",
-  "version_scope": "2024/2025 published calculi plus rolling Hazel dev documentation inspected 2026-10-03; Tylr study distinguished from Hazel production facilities. Selected development implementation pinned to 9b3f18323a4cdd4b07d9d63f77c0df166d2b215b, including newer string/evaluator/CLI facilities; not a shipped-version parity claim.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "2024/2025 published calculi plus rolling Hazel dev documentation inspected 2026-10-03; Tylr study distinguished from Hazel production facilities. Selected development implementation pinned to 9b3f18323a4cdd4b07d9d63f77c0df166d2b215b, including newer string/evaluator/CLI facilities; not a shipped-version parity claim. 2026-10-12 check: re-read hazel.org (publication list through OOPSLA 2026), dev README/releases (latest tagged snapshot 'Hazel 3 (V1)', haz3l-july-6-2025, commit bfae450d, marked as a record-keeping snapshot), dev basic reference and modules doc, and at the same pin the term grammar map functions, transition rules and builtin list/ADT/operator/atom modules (S15-S23); 34 cells now classified except F31 (documented unknown); no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -37,7 +37,7 @@
       "title": "Implementation overview",
       "url": "https://github.com/hazelgrove/hazel/blob/dev/docs/overview.md",
       "inspected": "Pure OCaml semantics core, external/internal forms, elaboration, closures, web frontend and js_of_ocaml.",
-      "limits": "Explicitly WIP architectural description; not a current whole-code audit."
+      "limits": "Explicitly WIP architectural description; not a current whole-code audit. 2026-10-12: the page still names the older hazelcore/hazelweb modules (UHExp/DHExp, Incr_dom), not the current src/language tree, so it is historical architecture context only."
     },
     {
       "id": "S6",
@@ -101,140 +101,243 @@
       "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/CLI/README.md",
       "inspected": "Full README: run/format/analyze, JSON grading, slide tooling, js_of_ocaml/Node runtime and old-space heap warning.",
       "limits": "CLI instructions inspected, not executed; browser and Node hosts distinguished from independent native applications."
+    },
+    {
+      "id": "S15",
+      "title": "Interactive Data Analysis with Lively Typed Tables (OOPSLA 2026)",
+      "url": "https://hazel.org/papers/hazel-lab-oopsla2026.pdf",
+      "inspected": "Hazel Lab design and implementation sections: labeled tuples, projection and extension, tables as lists of labeled tuples, gradual unknown type, explicit-only polymorphism, CSV livelit, probes, interpreter/performance limits, seven-participant study and stated limitations (no row polymorphism, no first-class labels, no dependent types, no implicit polymorphism).",
+      "limits": "Paper describes a Hazel extension and its archived artifact builds, not every dev commit; seven-participant study; read 2026-10-12, no artifact replay."
+    },
+    {
+      "id": "S16",
+      "title": "Hazel term grammar traversal (TermBase.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/term/TermBase.re",
+      "inspected": "Map functions that match every expression, pattern and type constructor (constructors defined in Grammar): Let/If/Match rules as (pattern, expression) pairs, Fun/TypFun/TypAp, Deferral/DeferredAp, TupLabel/Dot/TupleExtension, Test/HintedTest, Module, Use, Filter, Projector, DynamicErrorHole; types List/Prod/Sum/Rec/Poly/Arrow/Unknown/Sig with no type-application constructor; no loop, return, assignment, raise/try or foreign-declaration constructor.",
+      "limits": "Pinned dev source read through a summarizing fetch 2026-10-12; absence is limited to this commit's grammar, not future branches; Grammar.re itself not separately read."
+    },
+    {
+      "id": "S17",
+      "title": "Hazel evaluator transition rules (Transition.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/dynamics/transition/Transition.re",
+      "inspected": "Boolean && / || short-cutting, polymorphic equality via ty_comparable/poly_equal (Indet when not comparable), call-by-value application (function before argument), Seq, unmatched case becoming Indet, deferred application filling Deferral slots.",
+      "limits": "Pinned source, selected rules only; cast rules live in other modules; no runtime replay."
+    },
+    {
+      "id": "S18",
+      "title": "Hazel builtin list library (BuiltinsList.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/builtins/BuiltinsList.re",
+      "inspected": "Full registry: length/map/filter/fold_left/fold_right/flat_map, take/drop/slice/range/init, find/find_opt/find_index, mem, assoc lists, partition, unique, sort with an Ord-returning comparator (merge sort), head/tail/nth returning holes and *_opt variants returning Option.",
+      "limits": "Pinned source; sort stability, complexity and comparator-misuse behaviour are not documented contracts; no runtime replay."
+    },
+    {
+      "id": "S19",
+      "title": "Hazel builtin ADTs (BuiltinsADT.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/builtins/BuiltinsADT.re",
+      "inspected": "Builtin Ord (Lt/Eq/Gt), Option (None/Some), Either (Left/Right), JSON, KeyMod, Shortcut and ColorValue sums; option_map/option_bind/option_to_list and per-atom compare builtins.",
+      "limits": "Pinned source; Option/Either payloads are declared with unknown types rather than type parameters; JSON type only, no parser found here."
+    },
+    {
+      "id": "S20",
+      "title": "Hazel operator definitions (Operators.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/term/Operators.re",
+      "inspected": "Int/SInt/Nat/Float arithmetic and comparison operators, Float ==. separate from polymorphic equality, Bool && / ||, String ++, Nat minus undefined (use monus), zero-divisor and negative-exponent checks.",
+      "limits": "Pinned source; surface spellings live elsewhere; SInt overflow behaviour not stated."
+    },
+    {
+      "id": "S21",
+      "title": "Hazel atom kinds and converters (Atom.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/term/Atom.re",
+      "inspected": "Atom kinds Int/SInt/Nat/Float/Bool/String with Bigint/int/float/bool/string payloads; generated <to>_of_<from> converters with InvalidOfString, IntegerTooBig and NegativeNat errors; int/sint/nat/float/string compare builtins.",
+      "limits": "Pinned source; Float-to-integer range/NaN handling not shown."
+    },
+    {
+      "id": "S22",
+      "title": "Live Pattern Matching with Typed Holes (OOPSLA 2023)",
+      "url": "https://hazel.org/papers/peanut-oopsla2023.pdf",
+      "inspected": "Abstract and sections 4-5: exhaustiveness/redundancy checking with pattern holes, indeterminate matches, Agda mechanization and statement that the mechanisms are implemented within Hazel.",
+      "limits": "2023 paper; current dev diagnostic severity and coverage not re-verified; mechanization excludes the inconsistency procedure."
+    },
+    {
+      "id": "S23",
+      "title": "Hazel labeled-tuple builtins (BuiltinsTupleOperations.re)",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/builtins/BuiltinsTupleOperations.re",
+      "inspected": "group_by_label, to_lvs/from_lvs, project_labels, select_labels, omit_labels, omit_all_labels.",
+      "limits": "Pinned source; unknown-typed results; no runtime replay."
+    },
+    {
+      "id": "S24",
+      "title": "Hazel GitHub releases",
+      "url": "https://github.com/hazelgrove/hazel/releases",
+      "inspected": "Three tagged snapshots: Hazel 3 (V1) haz3l-july-6-2025 (bfae450d, 'for UM record-keeping purposes'), and two POPL 2019 artifact tags.",
+      "limits": "Tags are snapshots, not supported releases; the rolling dev build remains the primary product."
     }
   ],
   "features": {
     "F01": {
       "support": "language",
-      "note": "Bindings, arithmetic, conditions and direct functions.",
+      "note": "Immutable let bindings with pattern destructuring, lexical scope, if-then-else, short-cutting && / ||, single-argument functions and annotated (mutual) recursion; the pinned grammar has no assignment or return form.",
       "sources": [
-        "S7"
+        "S7",
+        "S16",
+        "S17"
       ]
     },
     "F02": {
       "support": "partial",
-      "note": "Recursive/mutually recursive functions and list recursion; imperative loop controls not established.",
+      "note": "Repetition is by (mutual) recursion and builtin list functions; the pinned expression grammar has no while/for/loop, break/continue or goto form, and no tail-call guarantee is documented.",
       "sources": [
-        "S7"
+        "S7",
+        "S16",
+        "S18"
       ]
     },
     "F03": {
       "support": "language",
-      "note": "ADTs, tuples/labeled tuples, destructuring and pattern matching.",
+      "note": "Labeled and unlabeled tuples, payload sum types, recursive types, destructuring let and case with (pattern, expression) rules; exhaustiveness/redundancy checking with holes (OOPSLA 2023); no or-patterns or guards in the pinned pattern grammar.",
       "sources": [
         "S6",
-        "S7"
+        "S7",
+        "S15",
+        "S16",
+        "S22"
       ]
     },
     "F04": {
       "support": "partial",
-      "note": "Lists and recent table research; complete arrays/maps/slice facilities not reviewed.",
+      "note": "Builtin immutable lists ([] / :: / literals) with a broad list library (map/filter/folds, comparator merge sort, find, assoc lists, unique, partition); no array, hash map or set type in the pinned grammar/registry. head/nth/find produce holes on failure; *_opt variants return Option.",
       "sources": [
-        "S1",
-        "S7"
+        "S7",
+        "S9",
+        "S15",
+        "S16",
+        "S18"
       ]
     },
     "F05": {
       "support": "partial",
-      "note": "Pinned implementation uses grapheme-indexed length/slicing and Unicode case mapping; regexes operate on code points with offsets converted back to graphemes. Binary/text codec policy remains unqualified.",
+      "note": "Pinned implementation uses grapheme-indexed length/slicing and Unicode case mapping; regexes operate on code points with offsets converted back to graphemes. Builtins cover split/join/search/replace and string conversions; no byte-string type or normalization API. Binary/text codec policy remains unqualified.",
       "sources": [
         "S10",
-        "S11"
+        "S11",
+        "S21"
       ]
     },
     "F06": {
       "support": "partial",
-      "note": "Int/Nat helpers use Bigint; SInt bounds derive from host Int and Float uses host floating operations. Zero divisor becomes a dynamic error hole; fixed cross-host width/overflow guarantees need separate validation.",
+      "note": "Int/Nat helpers use Bigint; SInt bounds derive from host Int and Float uses host floating operations with IEEE ==. kept separate from polymorphic equality. Zero divisor becomes a dynamic error hole; no bitwise/shift, decimal, rational or complex atoms. Fixed cross-host width/overflow guarantees need separate validation.",
       "sources": [
         "S7",
-        "S10"
+        "S10",
+        "S20",
+        "S21"
       ]
     },
     "F07": {
       "support": "language",
-      "note": "Lexical closures and higher-order functions.",
+      "note": "Lexical closures, higher-order functions, explicit polymorphic function values and deferred partial application f(_, x); the pure core has no mutable captured state.",
       "sources": [
         "S3",
         "S5",
-        "S7"
+        "S7",
+        "S15",
+        "S16",
+        "S17"
       ]
     },
     "F08": {
       "support": "partial",
-      "note": "Recursive list processing; no lazy/generator protocol established.",
+      "note": "Eager builtin list map/filter/fold_left/fold_right and recursion; no iterator protocol, generator, comprehension or lazy-sequence form in the pinned grammar/registry.",
       "sources": [
-        "S7"
+        "S7",
+        "S16",
+        "S18"
       ]
     },
     "F09": {
       "support": "partial",
-      "note": "Single argument plus tuples and explicit type application; named/default/variadic forms not established.",
+      "note": "Single argument plus (labeled) tuples and explicit type application; no default, variadic or keyword-only parameter form in the pinned grammar.",
       "sources": [
-        "S7"
+        "S7",
+        "S16"
       ]
     },
     "F10": {
       "support": "partial",
-      "note": "Constructors and labeled-tuple/module composition; opaque ML module abstraction not established.",
+      "note": "Constructors, labeled tuples and module composition; modules lower to labeled tuples without opaque sealing, and the pinned grammar has no class construct.",
       "sources": [
-        "S6"
+        "S6",
+        "S16"
       ]
     },
     "F11": {
       "support": "partial",
-      "note": "Labeled tuple field access and type-directed dot completion, not OOP methods.",
+      "note": "Labeled tuple field access and type-directed dot completion, not OOP methods; operator set is fixed by the implementation (no user operator overloading).",
       "sources": [
-        "S6"
+        "S6",
+        "S20"
       ]
     },
     "F12": {
       "support": "partial",
-      "note": "Structural signatures currently reduce to precise tuple types; not trait constraint resolution.",
+      "note": "Structural module signatures reduce to precise labeled-tuple types; the pinned type grammar has no trait, type-class or constraint form, and polymorphism is explicit System F style.",
       "sources": [
-        "S6"
+        "S3",
+        "S6",
+        "S16"
       ]
     },
     "F13": {
       "support": "partial",
-      "note": "First-class functions permit selected behavior; production plugin mechanism unreviewed.",
+      "note": "First-class functions permit selected behavior; no runtime type test/downcast, dynamic loading or plugin form appears in the pinned grammar.",
       "sources": [
-        "S7"
+        "S7",
+        "S16"
       ]
     },
     "F14": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the inheritance/delegation family in the inspected scope.",
-      "sources": []
+      "support": "absent",
+      "note": "Pinned term grammar has no class, inheritance, mixin or delegation form; reuse is through functions, sum types and labeled-tuple modules. Classified 2026-10-12 from unknown.",
+      "sources": [
+        "S16"
+      ]
     },
     "F15": {
       "support": "language",
-      "note": "Explicit System F-style polymorphism with typed holes; implicit insertion is distinguished as proposed.",
+      "note": "Explicit System F-style polymorphic functions (typfun / @<T>) with typed holes. The pinned type grammar has no user type-constructor application (only builtin list types), there are no constraints, and implicit polymorphism is not yet supported.",
       "sources": [
         "S3",
-        "S7"
+        "S7",
+        "S15",
+        "S16"
       ]
     },
     "F16": {
       "support": "partial",
-      "note": "Structural types, sum types and gradual type holes; not ordinary unchecked any.",
+      "note": "Structural products/sums, gradual unknown type with inserted casts and a builtin Option for absence; not ordinary unchecked any. Row polymorphism is stated as unsupported.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S15",
+        "S19"
       ]
     },
     "F17": {
       "support": "partial",
-      "note": "Higher-rank polymorphism examples; dependent/GADT family not established.",
+      "note": "Higher-rank polymorphism examples; no dependent types (stated) and no type-level application, GADT or type-level computation form in the pinned type grammar.",
       "sources": [
         "S3",
-        "S7"
+        "S7",
+        "S15",
+        "S16"
       ]
     },
     "F18": {
       "support": "partial",
-      "note": "Module syntax/qualified aliases available; no width subtyping and signature type declarations currently dropped.",
+      "note": "Module syntax/qualified aliases available; no width subtyping and signature type declarations currently dropped. The CLI loads one file or stdin; no import or separate-compilation mechanism is documented.",
       "sources": [
-        "S6"
+        "S6",
+        "S14"
       ]
     },
     "F19": {
@@ -246,9 +349,12 @@
       ]
     },
     "F20": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the resource cleanup family in the inspected scope.",
-      "sources": []
+      "support": "absent",
+      "note": "Pure language with no program-facing resources; the pinned grammar has no destructor, defer, finally or resource-scope form. Classified 2026-10-12 from unknown.",
+      "sources": [
+        "S15",
+        "S16"
+      ]
     },
     "F21": {
       "support": "partial",
@@ -260,25 +366,34 @@
       ]
     },
     "F22": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the low-level/FFI family in the inspected scope.",
-      "sources": []
+      "support": "absent",
+      "note": "No raw pointers, layout control, foreign declarations, unsafe blocks or inline assembly in the pinned term grammar; builtins are implemented by the host OCaml/JS implementation, not a user FFI. Classified 2026-10-12 from unknown.",
+      "sources": [
+        "S9",
+        "S16"
+      ]
     },
     "F23": {
       "support": "partial",
-      "note": "Failed casts and incomplete values remain explicit; numeric zero division and invalid slicing produce dynamic error holes. No general source-level resource-exception protocol is established.",
+      "note": "Builtin Option/Either sums and *_opt list helpers; no raise/try/handler form in the pinned grammar. Zero division, out-of-range slicing, failed casts and unmatched cases become error holes or indeterminate results that stay visible in the result rather than unwinding.",
       "sources": [
         "S3",
         "S10",
-        "S11"
+        "S11",
+        "S16",
+        "S17",
+        "S18",
+        "S19"
       ]
     },
     "F24": {
       "support": "partial",
-      "note": "Pure functional core and executable tests; capability/effect typing not established.",
+      "note": "Pure functional language with executable test blocks; no effect, capability, handler or pre/postcondition annotation form in the pinned grammar.",
       "sources": [
         "S5",
-        "S7"
+        "S7",
+        "S15",
+        "S16"
       ]
     },
     "F25": {
@@ -290,21 +405,31 @@
       ]
     },
     "F26": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the synchronization family in the inspected scope.",
-      "sources": []
+      "support": "absent",
+      "note": "No thread, channel, actor, lock or shared mutable state form in the pinned grammar or builtin registry; the pure core has nothing to synchronize. Classified 2026-10-12 from unknown.",
+      "sources": [
+        "S9",
+        "S15",
+        "S16"
+      ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the distributed recovery family in the inspected scope.",
-      "sources": []
+      "support": "absent",
+      "note": "No supervision, durable-workflow, replay or migration construct for programs in the pinned grammar or builtin registry; editor incremental re-analysis is tooling, not program recovery. Classified 2026-10-12 from unknown.",
+      "sources": [
+        "S9",
+        "S16"
+      ]
     },
     "F28": {
       "support": "partial",
-      "note": "Editor elaboration inserts casts/closure context and module expansion; user macro system unreviewed.",
+      "note": "No macro or derivation form in the pinned grammar; elaboration inserts casts and expands modules, `use` selects the default number format, and livelits/projectors generate expressions from editor GUIs.",
       "sources": [
+        "S1",
         "S3",
-        "S6"
+        "S6",
+        "S7",
+        "S16"
       ]
     },
     "F29": {
@@ -316,17 +441,22 @@
       ]
     },
     "F30": {
-      "support": "unknown",
-      "note": "Inspected builtin registry covers numeric/text/data/color operations, and the print implementation is a probe stub; a general program-facing filesystem/network/process API remains unestablished.",
+      "support": "absent",
+      "note": "Pinned builtin registry has no file, process, network, clock, randomness or cryptography operation; print is a probe-study stub returning (). A JSON sum type is declared but no parse/emit builtin was found; CSV data enters through an editor livelit that inserts source. Classified 2026-10-12 from unknown. Builtins.re also includes Operators, BuiltinsList, Color and Livelit modules that were not inspected individually; none indicates I/O.",
       "sources": [
         "S9",
-        "S10"
+        "S10",
+        "S15",
+        "S19"
       ]
     },
     "F31": {
       "support": "unknown",
-      "note": "No sufficient fresh evidence for the packages family in the inspected scope.",
-      "sources": []
+      "note": "No Hazel-program package or dependency mechanism is documented: README/INSTALL describe building the implementation with opam/npm, and the CLI loads one file or stdin. Documentation silence, not established absence.",
+      "sources": [
+        "S8",
+        "S14"
+      ]
     },
     "F32": {
       "support": "tooling",
@@ -356,7 +486,7 @@
     }
   },
   "review": {
-    "design": "Hazel gives incomplete expressions, patterns and types formal meaning so editor services keep working during edits. Gradual holes and inserted casts are explicit semantic objects, not silently accepted completed programs. [S1][S3]",
+    "design": "Hazel gives incomplete expressions, patterns and types formal meaning so editor services keep working during edits. Gradual holes and inserted casts are explicit semantic objects, not silently accepted completed programs. [S1][S3] The language is pure: bindings are immutable, repetition is recursive and runtime faults become visible error holes rather than exceptions. [S15][S16][S17]",
     "implementation": "The core elaborates external edit syntax into internal expressions with casts and closure data; the UI is distinct from the pure OCaml semantics. Current modules lower to labeled tuples, with documented abstraction limitations. [S5][S6] The pinned evaluator exposes yield/resume and step-limit APIs backed by an explicit trampoline, while the CLI compiles through js_of_ocaml to Node. Builtin registration constructs the semantic environment; selected numeric failures become error holes. These are inspected implementations, not rerun experiments. [S9,S10,S12,S13,S14]",
     "strengths": "Version-bound expected types and relevant bindings can supply useful agent context; the study tests behavior rather than token similarity. Explicit polymorphism extends the incomplete-program model beyond simply typed examples. [S2][S3] Text operations explicitly reconcile grapheme-facing editor positions with JS UTF-16 and regex code-point units; evaluator slices and machine-readable grading offer further ANVL tooling hypotheses. [S11,S12,S14]",
     "tradeoffs": "Rich editing has its own interaction cost: Tylr users liked some insertion help but often struggled during modification or ghost removal. Its small-program performance/user study does not establish suitability for large codebases. [S4] A slice budget counts trampoline work, not time spent inside a builtin or total heap: the CLI documents heap exhaustion, and code-point regex matches can still select part of a grapheme. [S11,S13,S14]",
@@ -365,8 +495,8 @@
     "anvl_action": "B1/B8/B10 own F03/F15/F32/F34: investigate typed context and explicit repair obligations while keeping accepted ANVL compilation strict. Do not add a second feature register or treat a hole as released code. [S2][S4] Under B2/B8/B10, compare explicit text-index units and cooperative evaluator budgets with ANVL's current diagnostics/host bounds; do not import editor acceptance of holes into release compilation.",
     "experiment": "Pending controlled trial: lexical context, exhaustive context and type/dependency-selected context on identical frozen tasks and budgets. Include same-type wrong answers, missing helpers, stale source hashes, malformed syntax and incomplete proofs; independent behavior tests decide success, with tokens, latency and repair effort recorded. Existing small ANVL screening is inherited, not Hazel benchmark reproduction. [S2] Add combining marks/ZWJ emoji, malicious regex inputs, deep recursion, allocation-heavy shallow computations, and slow builtins; independent oracles must distinguish grapheme offsets, wall-clock deadlines and memory rather than merely counting steps.",
     "ai_native": "One of the stronger direct research precedents for an agent-oriented language-server interface, but the five-app study, model vintage and translated TypeScript tasks bound conclusions. No universal retrieval superiority or current-model gain is claimed. [S2]",
-    "open_questions": "The pass now includes pinned builtin, string, evaluator and CLI implementation, not only papers. Remaining material documentary gaps are a program-facing cleanup/FFI/IO/package contract and concurrency/distributed APIs beyond the editor's evaluation machinery; retain unknowns rather than infer absence from a selected registry. The S2 trial-count inconsistency still blocks quantitative reuse, and module opacity/proposed polymorphism must remain separate from demonstrated behavior. No new binaries or studies were run."
+    "open_questions": "2026-10-12: all cells except package management (F31, undocumented) are now classified from the pinned term grammar, transition rules and builtin registry plus the OOPSLA 2026 paper; absences are bounded to commit 9b3f183 and may change on the rolling dev branch. Remaining gaps: sort stability/complexity, SInt overflow, exhaustiveness diagnostic severity in current dev, the evaluation order of tuple components, and any future package/import mechanism. The S2 trial-count inconsistency still blocks quantitative reuse, and module opacity/proposed polymorphism must remain separate from demonstrated behavior. No new binaries or studies were run. [S2][S15][S16][S17][S18]"
   },
-  "review_status": "partial_review",
+  "review_status": "documented_review",
   "executed": false
 }

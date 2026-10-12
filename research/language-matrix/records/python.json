@@ -1,8 +1,8 @@
 {
   "id": "python",
   "name": "Python",
-  "version_scope": "CPython/Python 3.14 documentation displayed 3.14.8; implementation-specific behavior is separated from the language and optional checker contracts.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "CPython/Python 3.14 documentation displayed 3.14.8; implementation-specific behavior is separated from the language and optional checker contracts. 2026-10-12 check: Python 3.15.0 was released 2026-10-09 and docs.python.org/3/ now displays 3.15.0 [S11]; claims stay scoped to the 3.14 documentation unless a 3.15 change is noted (built-in frozendict PEP 814, sentinel PEP 661, explicit lazy imports PEP 810, UTF-8 default PEP 686, comprehension unpacking PEP 798, TypedDict extra items PEP 728) [S12]. F04/F05/F18 notes extended; F12 corrected from tooling to library (abc) [S13]; priority detail questions filled; no interpreter executed.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -73,6 +73,27 @@
       "url": "https://docs.python.org/3.14/library/decimal.html",
       "inspected": "Precision/rounding/signals/traps, exact conversion of binary floats and construction-versus-arithmetic precision.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Python 3.15.0 release",
+      "url": "https://www.python.org/downloads/release/python-3150/",
+      "inspected": "Stable release page dated 2026-10-09 with headline features (sentinel, UTF-8 default, lazy imports, frozendict, free-threading packaging and stable ABI work, JIT, TypedDict extra items).",
+      "limits": "Fetched 2026-10-12; documentary review only, no interpreter execution. Release summary; details in What is New."
+    },
+    {
+      "id": "S12",
+      "title": "What is new in Python 3.15",
+      "url": "https://docs.python.org/3/whatsnew/3.15.html",
+      "inspected": "Lazy imports (module scope only), comprehension unpacking, UTF-8 default encoding, unary plus in literal patterns, frozendict hashing/equality and dict relationship, sentinel builtin, error-message changes, abi3t stable ABI for free-threaded builds; PEP 728/747/800 named.",
+      "limits": "Fetched 2026-10-12; documentary review only, no interpreter execution. Typing PEP details (728, 747, 800) were not described in the fetched excerpt."
+    },
+    {
+      "id": "S13",
+      "title": "Abstract base classes (3.15 documentation)",
+      "url": "https://docs.python.org/3.15/library/abc.html",
+      "inspected": "ABCMeta.register virtual subclasses without method checks, abstract methods with implementations, non-instantiation until abstract members are overridden.",
+      "limits": "Fetched 2026-10-12 (page header displayed 3.15.0rc2); documentary review only, no interpreter execution."
     }
   ],
   "features": {
@@ -100,18 +121,20 @@
     },
     "F04": {
       "support": "language",
-      "note": "Lists, dictionaries, sets and slicing; additional collections in libraries.",
+      "note": "Lists, dictionaries, sets and slicing; additional collections in libraries. 3.15 adds a built-in frozendict that keeps insertion order, compares order-insensitively and is hashable only when its contents are.",
       "sources": [
         "S1",
-        "S6"
+        "S6",
+        "S12"
       ]
     },
     "F05": {
       "support": "partial",
-      "note": "str is immutable Unicode code-point text; bytes/bytearray are separate binary sequences. Code points are not grapheme clusters; regex/packing are libraries.",
+      "note": "str is immutable Unicode code-point text; bytes/bytearray are separate binary sequences. Code points are not grapheme clusters; regex/packing are libraries. From 3.15, text I/O without an explicit encoding defaults to UTF-8.",
       "sources": [
         "S9",
-        "S6"
+        "S6",
+        "S12"
       ]
     },
     "F06": {
@@ -161,9 +184,10 @@
       ]
     },
     "F12": {
-      "support": "tooling",
-      "note": "Protocol expresses structural interfaces for static checkers; runtime_checkable inspects attribute presence, not signatures.",
+      "support": "library",
+      "note": "abc ABCs declare abstract operations enforced at instantiation and allow unchecked virtual-subclass registration; typing.Protocol expresses structural interfaces for static checkers, and runtime_checkable inspects attribute presence, not signatures. (2026-10-12: corrected from tooling.)",
       "sources": [
+        "S13",
         "S3"
       ]
     },
@@ -205,10 +229,11 @@
     },
     "F18": {
       "support": "partial",
-      "note": "Module objects/import facilities; environment/package resolution is distinct.",
+      "note": "Module objects/import facilities; environment/package resolution is distinct. 3.15 adds explicit module-scope lazy imports whose failures surface at first use.",
       "sources": [
         "S1",
-        "S6"
+        "S6",
+        "S12"
       ]
     },
     "F19": {

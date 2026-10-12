@@ -56,3 +56,14 @@ changed OTP/Elixir behavior; do not copy documentation default limits as ANVL po
 No supervision-policy winner, dispatch usability result or end-to-end recovery
 qualification. F12 protocol dispatch remains inherited and needs its own B4
 review if activated. Timeout documentation needs a pinned wrapper/runtime probe.
+
+## 2026-10-12 check
+
+The version is unchanged. Elixir 1.20.4 was released 2026-08-28 according to the
+[v1.20 changelog](https://github.com/elixir-lang/elixir/blob/v1.20/CHANGELOG.md).
+[v1.20.0](https://elixir-lang.org/blog/2026/06/03/elixir-v1-20-0-released/)
+(2026-06-03) made every program gradually type checked by inference. Typed
+structs and set-theoretic function signatures are still future milestones, so
+"emerging" typing now means inference only, not declared types. The Supervisor
+and GenServer statements above were not refetched today, so the
+timeout-discrepancy note stays as it was. There are no corrections.

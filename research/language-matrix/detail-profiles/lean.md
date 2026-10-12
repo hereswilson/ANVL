@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/lean.md) · [Detail owner](../details/lean.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Lean 4 reference and library documentation; not a pinned proof/runtime qualification.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Lean 4 reference and library documentation read 2026-10-12 (latest stable v4.34.1, v4.35.0-rc4 pre-release); not a pinned proof/runtime qualification and not the ANVL 4.33.1 test pin.
 
-Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.
+Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution. 2026-10-12 check: rechecked 22 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions), corrected 0, extended F04.bounds_checking with Array access rules (D2); filled 24 priority-family questions and F28.derivation from S16/S18 and D2-D13; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -56,11 +56,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Structures and inductives define products, alternatives and recursive families with constructor matching. | [S16](../profiles/lean.md#source-s16), [S4](../profiles/lean.md#source-s4) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Structures and inductives define products, alternatives and recursive families with constructor matching. | [S16](../profiles/lean.md#source-s16), [S4](../profiles/lean.md#source-s4) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Structures and inductives define products, alternatives and recursive families with constructor matching. | [S16](../profiles/lean.md#source-s16), [S4](../profiles/lean.md#source-s4) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | The equation compiler "raises an error if the patterns fail to exhaust the cases" and reports what is uncovered; unreachable alternatives are also errors unless match.ignoreUnusedAlts is set. | [D6](#source-d6), [D7](#source-d7) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Structures and inductives define products, alternatives and recursive families with constructor matching. | [S16](../profiles/lean.md#source-s16), [S4](../profiles/lean.md#source-s4) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Structure update { x with f := v } builds a new value; "every field not specified is copied from the value that is being updated." | [S16](../profiles/lean.md#source-s16) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | "Each alternative contains one or more comma-separated sequences of patterns", so one right-hand side can serve several patterns; the reference does not state the binding-compatibility rule. | [D5](#source-d5) |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F04
@@ -69,32 +69,32 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | standard_library | Vector alpha n wraps an Array with a proof of length n; fixed length is type-indexed, not a separate inline-layout guarantee. | [D3](#source-d3) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | Array uses contiguous runtime storage and capacity growth; unique updates may be in-place, shared updates copy while preserving logical value semantics. | [D2](#source-d2) |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | standard_library | Subarray (an abbreviation for Std.Slice) and a[i:j] syntax view a region of an underlying array without copying (ten[2:6].array == ten); invalid bounds are clamped, and Array.ofSubarray allocates a copy. | [D2](#source-d2) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | standard_library | List is nil/cons linked data; updates preserve old shared versions by copying prefixes, with unique-reference reuse as an optimization. | [D1](#source-d1) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | standard_library | List is nil/cons linked data; updates preserve old shared versions by copying prefixes, with unique-reference reuse as an optimization. | [D1](#source-d1) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Std.HashMap/DHashMap/ExtHashMap compare keys with BEq and hash with Hashable; == should be an equivalence and lawful instances are needed for expected behavior. Array-backed: a shared map is copied on update, so linear use is advised. | [S18](../profiles/lean.md#source-s18) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Std.TreeMap/DTreeMap are balanced trees that "store data in order and thus support ordered traversals"; shared updates copy only the root-to-node path. | [S18](../profiles/lean.md#source-s18) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Std.HashSet (hash table), Std.TreeSet (balanced tree) and Std.ExtHashSet (extensional finite-set semantics); uniqueness follows the BEq/Hashable or ordering instances supplied. | [S18](../profiles/lean.md#source-s18) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | List access APIs distinguish proved-valid indices, optional results and failure variants; access is linear in position. | [D1](#source-d1) |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | List access APIs distinguish proved-valid indices, optional results and failure variants; access is linear in position. 2026-10-12 addition: Array has the same split (a[i]? Option, a[i]! panic, getD fallback); Array.set takes an in-bounds proof and performs no run-time check, and uget is a low-level unchecked read. | [D1](#source-d1), [D2](#source-d2) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Array.replicate n v (and List.replicate) builds n repetitions of one immutable value; no per-element reevaluation is involved. | [D2](#source-d2) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | Array.qsort is documented as an "In-place quicksort" of as[lo..=hi]; Array values are copied in full before modification when the reference is not unique, so in-place behavior depends on uniqueness. Pure code has no mutation-on-failure case. | [D2](#source-d2) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | qsort/qsortOrd/insertionSort return an Array value and List.mergeSort returns a new list; a still-shared input stays unchanged because the sort copies first (linear-time copy for arrays). | [D2](#source-d2), [D9](#source-d9) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | List.mergeSort is "A stable merge sort"; stability is stated through zipIdxLE-based theorems and the simple definition is replaced at run time by a proven-equivalent efficient implementation. | [D9](#source-d9) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | qsort/insertionSort take lt : α → α → Bool (default <), qsortOrd uses Ord.compare and mergeSort takes le; the sort docstrings state no ordering obligation or behavior for inconsistent comparators. | [D2](#source-d2), [D9](#source-d9) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | Array.find? returns the first element satisfying p or none; Array.findIdx? returns the first matching index or none. | [D2](#source-d2) |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | standard_library | Array.binSearch requires the array sorted by lt, which "should be a total order", and returns Option of an element equivalent to k (which duplicate is unspecified); binSearchContains returns Bool; binInsert keeps a sorted array and skips present elements. | [D2](#source-d2) |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | Array.partition returns a new pair of arrays (elements satisfying p, the rest); no in-place variant was reviewed and relative order is not stated. | [D2](#source-d2) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | Array.eraseReps (BEq) erases repeated elements "keeping the first element of each run" in O(\|as\|); this is adjacent-run compaction, not global uniqueness. | [D2](#source-d2) |
 
 ## F05
 
@@ -207,7 +207,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Classes can contain operations and proof fields; only declared/proved laws are enforced, not every intended property. | [S7](../profiles/lean.md#source-s7) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Classes can contain operations and proof fields; only declared/proved laws are enforced, not every intended property. | [S7](../profiles/lean.md#source-s7) |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | Instance declarations are separate commands and the instance attribute can be global, local or scoped; selection prefers higher priority. The reference states no orphan rule, so coherence across modules rests on the synthesis rules in F12.coherence. | [D8](#source-d8), [S8](../profiles/lean.md#source-s8) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | language | Classes can contain operations and proof fields; only declared/proved laws are enforced, not every intended property. | [S7](../profiles/lean.md#source-s7) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | partial | Instance synthesis uses local scope, priorities and newest-instance tie rules; overlapping alternatives do not imply global uniqueness. | [S8](../profiles/lean.md#source-s8) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | language | Classes can contain operations and proof fields; only declared/proved laws are enforced, not every intended property. | [S7](../profiles/lean.md#source-s7) |
@@ -243,7 +243,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Universe-polymorphic/dependent declarations and class constraints abstract over values and type constructors. | [S4](../profiles/lean.md#source-s4), [S7](../profiles/lean.md#source-s7) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Universe-polymorphic/dependent declarations and class constraints abstract over values and type constructors. | [S4](../profiles/lean.md#source-s4), [S7](../profiles/lean.md#source-s7) |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Types can be indexed by values: Vector α n carries a proof that the array length equals n, and dependent function types let result types depend on arguments. | [D3](#source-d3), [S4](../profiles/lean.md#source-s4) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -344,10 +344,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Option encodes absence explicitly; Array/List lookups return Option (a[i]?, find?). | [S4](../profiles/lean.md#source-s4), [D2](#source-d2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | ExceptT and MonadFinally model typed error/cleanup flows; semantics depend on the monad instance. | [S13](../profiles/lean.md#source-s13) |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | standard_library | IO actions may throw IO.Error; throw and try/catch in do-notation use the MonadExceptOf class. | [D11](#source-d11) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | partial | The exception type is part of the monad: EIO ε throws ε, IO fixes IO.Error and BaseIO "cannot throw exceptions". This tracks one error type per monad, not per-call exception families. | [D11](#source-d11) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | ExceptT and MonadFinally model typed error/cleanup flows; semantics depend on the monad instance. | [S13](../profiles/lean.md#source-s13) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -357,10 +357,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | language | Preconditions can be proof arguments (Array.set requires a proof that the index is in bounds) and results can be Subtypes carrying a proposition; checks happen at elaboration and the proofs are erased at run time. | [D2](#source-d2), [D10](#source-d10) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | language | Subtype {x // p x} and proof fields in structures/classes attach invariants that construction must prove; run-time representation drops the proof. | [D10](#source-d10), [S7](../profiles/lean.md#source-s7) |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | language | IO separates effectful execution from pure terms; opaque primitives and unsafe code remain trusted boundaries. | [S10](../profiles/lean.md#source-s10) |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | standard_library | Monad-polymorphic functions take instance-implicit MonadLiftT parameters so they run in a caller-chosen monad, and lifts are inserted automatically. Effects are monad-encoded, not an effect-row system. | [D12](#source-d12) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | language | IO separates effectful execution from pure terms; opaque primitives and unsafe code remain trusted boundaries. | [S10](../profiles/lean.md#source-s10) |
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | language | Quoted syntax carries hygiene; manual syntax construction can bypass automatic capture protection. | [S9](../profiles/lean.md#source-s9) |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | language | Quoted syntax carries hygiene; manual syntax construction can bypass automatic capture protection. | [S9](../profiles/lean.md#source-s9) |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | deriving clauses and deriving instance generate instances; built-in handlers cover BEq, DecidableEq, Hashable, Inhabited, LawfulBEq, Nonempty, Ord, ReflBEq, Repr, SizeOf and TypeName, and registerDerivingHandler adds custom handlers. The page does not specify the generated ordering or hash. | [D4](#source-d4) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | tooling | Instance synthesis has heartbeat/size controls; these do not bound every build action. | [S8](../profiles/lean.md#source-s8) |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -566,3 +566,91 @@ Limits: Targeted documentary review; no new execution.
 Inspected: List nil/cons nodes, shared tails, prefix-copying updates and uniqueness-based compiled reuse.
 
 Limits: Targeted documentary review; no new execution.
+
+## Source D4
+
+[Lean reference: deriving instances](https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/)
+
+Inspected: deriving clause and deriving instance command; built-in handlers BEq, DecidableEq, Hashable, Inhabited, LawfulBEq, Nonempty, Ord, ReflBEq, Repr, SizeOf, TypeName; registerDerivingHandler.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin. The page does not describe the generated instances' semantics.
+
+## Source D5
+
+[Lean reference: pattern matching](https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/)
+
+Inspected: match alternatives with one or more pattern sequences, named patterns, h : e = p equations, if let, match_pattern unfolding.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D6
+
+[Theorem Proving in Lean 4: induction and recursion](https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/)
+
+Inspected: Equation compiler raises an error when patterns fail to exhaust the cases; overlapping equations use the first applicable one.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D7
+
+[Lean reference: redundantMatchAlt error](https://lean-lang.org/doc/reference/latest/Error-Explanations/About___--redundantMatchAlt/)
+
+Inspected: Unreachable match alternatives are errors unless match.ignoreUnusedAlts is set.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D8
+
+[Lean reference: instance declarations](https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/)
+
+Inspected: Global/local/scoped instance attributes, priorities, default_instance.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin. States no orphan rule either way.
+
+## Source D9
+
+[Lean API: Init.Data.List.Sort.Basic](https://lean-lang.org/doc/api/Init/Data/List/Sort/Basic.html)
+
+Inspected: List.merge and List.mergeSort docstrings: stable merge sort replaced at runtime by a proven-equivalent implementation.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D10
+
+[Lean reference: subtypes](https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/)
+
+Inspected: Subtype {x // p x}: constructor needs a proof; run-time representation identical to the base type.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D11
+
+[Lean reference: IO logical model](https://lean-lang.org/doc/reference/latest/IO/Logical-Model/)
+
+Inspected: IO, EIO ε and BaseIO error capabilities; IO.Error; throw/try/catch via MonadExceptOf; clearly-marked unsafe operators.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D12
+
+[Lean reference: lifting monads](https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/)
+
+Inspected: Automatic MonadLift insertion; MonadLiftT as an instance-implicit parameter of monad-polymorphic functions.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D13
+
+[Lean reference: recursive definitions](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/)
+
+Inspected: Structural and well-founded recursion, partial def as kernel-opaque constants needing an inhabited return type, unsafe def restrictions and propagation.
+
+Limits: Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin.
+
+## Source D14
+
+[Lean 4 GitHub releases](https://github.com/leanprover/lean4/releases)
+
+Inspected: v4.34.1 marked Latest (24 Sep 2026); v4.35.0-rc4 pre-release (06 Oct 2026); v4.33.1 (21 Aug 2026).
+
+Limits: Release list read 2026-10-12; release notes not audited.

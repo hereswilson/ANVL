@@ -1,11 +1,21 @@
 {
   "id": "dhall",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Dhall standard/tutorial and Haskell integration docs, retrieved 2026-10-03; implementation parity unqualified.",
-  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Dhall standard (latest tagged v23.1.0), tutorial and Haskell integration docs; safety guarantees rechecked 2026-10-12 from the repository source; implementation parity unqualified.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: rechecked version scope and the priority-family claims (totality, no recursion and integrity-hash claims confirmed from S12), corrected 0; filled 2 priority-family questions (F23.exceptions, F07.mutable_capture); no execution.",
   "sources": [],
   "claims": [
-{"ids":["F32.repl","F33.interpreter"],"support":"tooling","note":"Haskell implementation supplies an evaluator/REPL; no performance qualification.","sources":["S8"]},
+    {
+      "ids": [
+        "F32.repl",
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "Haskell implementation supplies an evaluator/REPL; no performance qualification.",
+      "sources": [
+        "S8"
+      ]
+    },
     {
       "ids": [
         "F01.immutable_binding",
@@ -29,7 +39,8 @@
       "note": "Core excludes assignment and unrestricted recursive definitions; total folds remain available.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S12"
       ]
     },
     {
@@ -40,7 +51,8 @@
       "support": "absent",
       "note": "Unrestricted statement loops are not part of the total configuration calculus.",
       "sources": [
-        "S3"
+        "S3",
+        "S12"
       ]
     },
     {
@@ -389,6 +401,27 @@
       "note": "Native bindings can call functions; JSON exporters preserve data, not higher-order behavior.",
       "sources": [
         "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "The safety guarantees state that a well-typed Dhall file should never throw an exception, crash or segfault; there is no throw/catch construct.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "The calculus has no assignment, so a function cannot update the bindings it captured.",
+      "sources": [
+        "S2",
+        "S3"
       ]
     }
   ]

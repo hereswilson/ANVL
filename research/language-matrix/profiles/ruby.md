@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/ruby.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Ruby 3.4 documentation, intentionally versioned; no claim this is newest or all alternate VM behavior.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Ruby 3.4 documentation, intentionally versioned; no claim this is newest or all alternate VM behavior. 2026-10-12 check: Ruby 4.0.0 (released 2025-12-25) is the current release line [S14]; 4.0 docs were used for pattern matching, Data, Exception and Array, and 4.0 NEWS records Ractor::Port (Ractor still experimental), core Set and RBS 3.10.0 [S13]; no execution.
 
 [Source record](../records/ruby.json)
 
@@ -46,7 +46,7 @@ Hypothesis: concise DSLs help agent output but hidden lookup/control can hinder 
 
 ## Open questions
 
-Advanced associated/GADT-style tooling and a durable-supervision framework are not established. Ruby 3.4 runtime versus master 4.1 native guidance/RBS 4.0 support must be pinned in future experiments; no execution or quantitative AI benefit claimed.
+Advanced associated/GADT-style tooling and a durable-supervision framework are not established. Ruby 3.4 runtime versus master 4.1 native guidance/RBS 4.0 support must be pinned in future experiments; no execution or quantitative AI benefit claimed. Ruby 4.0.0 is now current; its Ractor API differs from the 3.4 pages (Ractor::Port) and it bundles RBS 3.10.0 [S13](#source-s13), [S14](#source-s14).
 
 ## Feature detail
 
@@ -54,8 +54,8 @@ Advanced associated/GADT-style tooling and a durable-supervision framework are n
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Dynamic bindings, expressions and method definitions supply ordinary sequential computation. | [S1](#source-s1), [S7](#source-s7) |
 | [F02](../features/f02.md) | language | Loop/iterator-block control includes nonlocal exits whose destination depends on the callable form. | [S1](#source-s1), [S2](#source-s2) |
-| [F03](../features/f03.md) | partial | Structural pattern matching; not statically exhaustive algebraic matching. | [S1](#source-s1) |
-| [F04](../features/f04.md) | partial | Array and Hash provide sequence/keyed storage; library operations choose mutation versus returned collections. | [S1](#source-s1), [S11](#source-s11) |
+| [F03](../features/f03.md) | partial | Structural pattern matching (array/hash/find patterns, guards, \| alternatives, deconstruct hooks) with a run-time NoMatchingPatternError; Data.define value objects with #with copies. No static exhaustiveness. | [S1](#source-s1), [S15](#source-s15), [S16](#source-s16) |
+| [F04](../features/f04.md) | partial | Array and Hash provide sequence/keyed storage, and Set is a core class since 4.0; library operations choose mutation versus returned collections. | [S1](#source-s1), [S11](#source-s11), [S13](#source-s13) |
 | [F05](../features/f05.md) | partial | String literals and standard text/encoding facilities coexist with binary processing; exact encoding and regex contracts need pinned APIs. | [S1](#source-s1), [S11](#source-s11) |
 | [F06](../features/f06.md) | partial | Numeric literals/classes support ordinary arithmetic; precision/decimal/vector behavior is a selected-library question. | [S1](#source-s1), [S11](#source-s11) |
 | [F07](../features/f07.md) | language | Blocks, Proc and lambda with distinct arity/control behavior. | [S2](#source-s2) |
@@ -74,10 +74,10 @@ Advanced associated/GADT-style tooling and a durable-supervision framework are n
 | [F20](../features/f20.md) | partial | ensure runs exit cleanup, but exact resource release still depends on the library's block/close contract. | [S1](#source-s1), [S2](#source-s2) |
 | [F21](../features/f21.md) | language | Garbage collection with implementation-specific controls and metrics. | [S5](#source-s5) |
 | [F22](../features/f22.md) | partial | C extensions expose native layouts and pointers; VALUE liveness needs RB_GC_GUARD and extension authors must justify Ractor safety. | [S10](#source-s10) |
-| [F23](../features/f23.md) | language | Exceptions and callable return/break rules propagate different completions; non-lambda return can lack a live target. | [S1](#source-s1), [S2](#source-s2) |
+| [F23](../features/f23.md) | language | Exceptions with Exception#cause chaining and callable return/break rules propagate different completions; non-lambda return can lack a live target. | [S1](#source-s1), [S2](#source-s2), [S17](#source-s17) |
 | [F24](../features/f24.md) | partial | Ractor shareability/isolation restrictions constrain shared values; they do not constitute a whole-program effect or permission system. | [S4](#source-s4), [S10](#source-s10) |
 | [F25](../features/f25.md) | partial | Ractor offers concurrency, but does not establish lexical child-task ownership or general structured cancellation. | [S4](#source-s4) |
-| [F26](../features/f26.md) | partial | Experimental Ractor isolates concurrent state and restricts sharing; foreign extensions must uphold that isolation. | [S4](#source-s4), [S10](#source-s10) |
+| [F26](../features/f26.md) | partial | Experimental Ractor isolates concurrent state and restricts sharing; Ruby 4.0 replaced Ractor.yield/take with Ractor::Port. Foreign extensions must uphold that isolation. | [S4](#source-s4), [S10](#source-s10), [S13](#source-s13) |
 | [F27](../features/f27.md) | unknown | Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence. | unverified |
 | [F28](../features/f28.md) | partial | Dynamic method definition can build DSLs; compile-time staging safety is not inferred from metaprogramming convenience. | [S1](#source-s1), [S7](#source-s7) |
 | [F29](../features/f29.md) | partial | Runtime class/method introspection supports adaptation; reflective lookup must preserve refinement/version context. | [S1](#source-s1), [S3](#source-s3), [S7](#source-s7) |
@@ -182,3 +182,51 @@ Limits: Master catalogue; independently updatable gems require separate pins.
 Inspected: README rdbg launch, breakpoint and interactive debugging.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S13
+
+[NEWS for Ruby 4.0.0](https://docs.ruby-lang.org/en/4.0/NEWS_md.html)
+
+Inspected: Fetched 2026-10-12: Ractor::Port replaces Ractor.yield/Ractor#take, Ractor#join/value, shareable_proc; Ractors "closer to leaving experimental status"; experimental Ruby::Box; Set is a core class; experimental ZJIT; Array#rfind/find; SortedSet no longer autoloaded; RBS 3.10.0 bundled.
+
+Limits: Change summary, not full API semantics. Ruby 4.0 documentation; selected documentary review, no execution.
+
+## Source S14
+
+[Ruby 4.0.0 Released (announcement)](https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/)
+
+Inspected: Search-result title and dated URL (2025-12-25) for the 4.0.0 release announcement.
+
+Limits: Page body could not be fetched on 2026-10-12 (proxy rate limit); used only for the release date.
+
+## Source S15
+
+[Pattern matching (Ruby 4.0)](https://docs.ruby-lang.org/en/4.0/syntax/pattern_matching_rdoc.html)
+
+Inspected: case/in, array/hash/find patterns, | alternatives without bindings, if/unless guards, deconstruct/deconstruct_keys, NoMatchingPatternError, pin operator, => and in one-line forms.
+
+Limits: Ruby 4.0 documentation; selected documentary review, no execution.
+
+## Source S16
+
+[Data (Ruby 4.0)](https://docs.ruby-lang.org/en/4.0/Data.html)
+
+Inspected: Data.define value objects: positional/keyword construction with required members, #with copies, == by class and values, eql?/hash, deconstruct hooks, no writers and frozen instances.
+
+Limits: Introduction version not stated on the page. Ruby 4.0 documentation; selected documentary review, no execution.
+
+## Source S17
+
+[Exception (Ruby 4.0)](https://docs.ruby-lang.org/en/4.0/Exception.html)
+
+Inspected: Exception#cause returns the previous $! (nested rescue example), detailed_message/full_message, hierarchy with StandardError.
+
+Limits: Ruby 4.0 documentation; selected documentary review, no execution.
+
+## Source S18
+
+[Array (Ruby 4.0)](https://docs.ruby-lang.org/en/4.0/Array.html)
+
+Inspected: Method summaries: sort/sort!, sort_by!, bsearch/bsearch_index (nil when no element found), uniq/uniq! example keeping first occurrences, fetch IndexError, find_index.
+
+Limits: Fetcher only reached the method summaries and the detailed docs through cycle; sort stability and bsearch modes were not read. Ruby 4.0 documentation; selected documentary review, no execution.

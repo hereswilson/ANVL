@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/chapel.md) · [Detail owner](../details/chapel.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Mixed official Chapel 2.8/2.9/2.10 documentation, not a single tested compiler.
+Reviewed: 2026-10-12 UTC. Scope: Mixed official Chapel 2.8/2.9/2.10 documentation (latest release 2.10.0, 24 Sep 2026), not a single tested compiler.
 
-Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.
+Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked version scope and the priority-family claims; corrected F15.generic_constraints (language -> partial; interface-constrained generics are future work) and F23.checked_exceptions (language -> partial; bare throws marker); filled 20 priority-family questions (F03 records/tuples/destructuring/enums/variants, F04 sorting, F07 function values/lambdas/capture, F12 interfaces/retroactive, F15.specialization, F23 panic/option) from new record sources S12-S20; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,11 +50,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | Records have value semantics; unless user-defined, the compiler supplies == / != and lexicographic < <= > >= over fields in declaration order, plus a default hash when == is not user-defined. | [S15](../profiles/chapel.md#source-s15) |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Heterogeneous tuples are supported; == compares pairwise and < / <= are lexicographic. | [S17](../profiles/chapel.md#source-s17) |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | partial | A union holds data in one field at a time and access to an inactive field is a runtime error; no generic unions and no documented selection on the active field. | [S18](../profiles/chapel.md#source-s18) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | enum declares abstract, concrete or semi-concrete enumerated types; constants have optional integer values, not payloads. | [S19](../profiles/chapel.md#source-s19) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Tuples can be split in variable declarations, assignments and formal arguments, including nested tuples. | [S17](../profiles/chapel.md#source-s17) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -83,12 +83,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | standard_library | List assignment invalidates prior element references; mutation rules and parSafe's unstable status require API-specific handling. | [D2](#source-d2) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | Sort.sort reorders an array or list in place; the implementation may copy-initialize elements (e.g. quicksort pivots). | [S20](../profiles/chapel.md#source-s20) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | stable=true selects a stable algorithm (TimSort for non-distributed arrays); the default is stable=false. | [S20](../profiles/chapel.md#source-s20) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | partial | The default (stable=false) may reorder equal elements and choose radix sort or quicksort; no time/memory bounds are documented. | [S20](../profiles/chapel.md#source-s20) |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | partial | Key (key(elt)), relative (compare(x,y)) and keyPart comparators customize order, but these comparator interfaces are not yet stable and key-call frequency and invalid-comparator behavior are undocumented. | [S20](../profiles/chapel.md#source-s20) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | partial | Key (key(elt)), relative (compare(x,y)) and keyPart comparators customize order, but these comparator interfaces are not yet stable and key-call frequency and invalid-comparator behavior are undocumented. | [S20](../profiles/chapel.md#source-s20) |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -140,11 +140,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Prototype: named proc-declared procedures can be captured as values and proc() builds anonymous procedures; methods, overloaded, generic or parenless procedures cannot be captured. | [S13](../profiles/chapel.md#source-s13) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | partial | Prototype: named proc-declared procedures can be captured as values and proc() builds anonymous procedures; methods, overloaded, generic or parenless procedures cannot be captured. | [S13](../profiles/chapel.md#source-s13) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | absent | The prototype rejects capturing procedures that refer to outer non-module variables because that needs closures; closure support is planned, not available. | [S13](../profiles/chapel.md#source-s13) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | The prototype rejects capturing procedures that refer to outer non-module variables because that needs closures; closure support is planned, not available. | [S13](../profiles/chapel.md#source-s13) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | The prototype rejects capturing procedures that refer to outer non-module variables because that needs closures; closure support is planned, not available. | [S13](../profiles/chapel.md#source-s13) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,10 +204,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | partial | Standard interfaces (hashable, contextManager, serializable) declare required methods and the compiler checks types that list them; syntax for user-declared interfaces is future work. | [S14](../profiles/chapel.md#source-s14) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | absent | Implementing an interface for a type declared elsewhere is listed as future work; conformance is declared in the type's own header. | [S14](../profiles/chapel.md#source-s14) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -242,10 +242,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Generic procedures/types use type/param arguments and constraints; param is compile-time, not unrestricted dependent typing. | [S5](../profiles/chapel.md#source-s5) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Generic procedures/types use type/param arguments and constraints; param is compile-time, not unrestricted dependent typing. | [S5](../profiles/chapel.md#source-s5) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | partial | Corrected 2026-10-12 (was grouped as language): where clauses restrict generic procedures to particular cases; constraining generic arguments by interface is future work, so required operations are not expressed as interface bounds. | [S16](../profiles/chapel.md#source-s16), [S14](../profiles/chapel.md#source-s14) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Generic procedures/types use type/param arguments and constraints; param is compile-time, not unrestricted dependent typing. | [S5](../profiles/chapel.md#source-s5) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | language | A copy of a generic function is instantiated for each unique actual type; overloads with concrete arguments are preferred to fully generic ones when no implicit conversion is needed. | [S16](../profiles/chapel.md#source-s16) |
 
 ## F16
 
@@ -344,12 +344,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | Class types have nilable (C?) and non-nilable variants; only the nilable variant stores nil. Applies to class types, not a general Option type. | [S19](../profiles/chapel.md#source-s19) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | throws and try/catch propagate errors under production/prototype rules; task errors can aggregate. | [S8](../profiles/chapel.md#source-s8) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | language | throws and try/catch propagate errors under production/prototype rules; task errors can aggregate. | [S8](../profiles/chapel.md#source-s8) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | partial | Corrected 2026-10-12 (was grouped as language): Throwing procedures need a bare throws marker and production-mode callers must handle or propagate; error types are not listed in signatures, and prototype modules halt instead. | [S8](../profiles/chapel.md#source-s8) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | throws and try/catch propagate errors under production/prototype rules; task errors can aggregate. | [S8](../profiles/chapel.md#source-s8) |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | language | halt and try! halting end the program, distinct from thrown errors that can be caught or propagated through throws. | [S8](../profiles/chapel.md#source-s8) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 

@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/chapel.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Official rolling specification pages label 2.9 or 2.10; not a single pinned compiler.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Chapel 2.10.0 is the latest release (24 Sep 2026, GitHub releases; the download page still said 2.9 on 2026-10-12) [S12]. Official rolling docs carry mixed 2.8/2.9/2.10 labels or none; not a single pinned compiler. 2026-10-12 check: F07 filled from the first-class-procedure technote, interfaces/records/unions/sort evidence added; no execution.
 
 [Source record](../records/chapel.json)
 
@@ -46,7 +46,7 @@ B8 should expose a checked placement/access summary and explain serial fallback.
 
 ## Open questions
 
-Bounded language/runtime/library/tooling review includes task errors, cleanup and reflection. Mixed 2.8/2.9/2.10 source labels are explicit; escaping closures, full cancellation, physical scaling and AI outcomes require their own gates [S3](#source-s3), [S8](#source-s8), [S11](#source-s11).
+Bounded language/runtime/library/tooling review includes task errors, cleanup and reflection. Mixed 2.8/2.9/2.10 source labels are explicit; closures (first-class procedures remain a capture-free prototype [S13](#source-s13)), full cancellation, physical scaling and AI outcomes require their own gates [S3](#source-s3), [S8](#source-s8), [S11](#source-s11).
 
 ## Feature detail
 
@@ -54,16 +54,16 @@ Bounded language/runtime/library/tooling review includes task errors, cleanup an
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Variables, arithmetic and procedures. | [S5](#source-s5) |
 | [F02](../features/f02.md) | language | Sequential and data-parallel loops. | [S1](#source-s1) |
-| [F03](../features/f03.md) | partial | Classes/records; variant completeness unreviewed. | [S4](#source-s4) |
+| [F03](../features/f03.md) | partial | Records (value semantics, compiler-generated ==, ordering and hash), heterogeneous tuples with destructuring, enums and runtime-checked unions; no structural pattern matching or exhaustiveness checking established. | [S15](#source-s15), [S17](#source-s17), [S18](#source-s18), [S19](#source-s19) |
 | [F04](../features/f04.md) | partial | Arrays/domains plus list/map/set libraries. | [S1](#source-s1), [S2](#source-s2), [S10](#source-s10) |
 | [F05](../features/f05.md) | partial | String/bytes operations and regex module; version pin needed. | [S9](#source-s9), [S10](#source-s10) |
 | [F06](../features/f06.md) | partial | Scalars plus BigInteger/GMP modules; reproducibility separate. | [S1](#source-s1), [S10](#source-s10) |
-| [F07](../features/f07.md) | unknown | Escaping closure support not established. | unverified |
+| [F07](../features/f07.md) | partial | First-class and anonymous procedures (proc()) exist as a prototype; capturing non-module outer variables is not supported yet, so closures are not available. | [S13](#source-s13) |
 | [F08](../features/f08.md) | partial | Promotion and parallel iteration; laziness differs. | [S1](#source-s1) |
 | [F09](../features/f09.md) | language | Named/default/variable arguments. | [S5](#source-s5) |
 | [F10](../features/f10.md) | language | Class construction and composition. | [S4](#source-s4) |
 | [F11](../features/f11.md) | language | Methods and secondary methods. | [S4](#source-s4) |
-| [F12](../features/f12.md) | partial | Generic constraints; interface coverage unreviewed. | [S5](#source-s5) |
+| [F12](../features/f12.md) | partial | Standard interfaces (hashable, contextManager, serializable) are compiler-checked when declared in a record/class header; user interface syntax, interface-constrained generics and retroactive implementation are future work. | [S14](#source-s14), [S5](#source-s5) |
 | [F13](../features/f13.md) | language | Class-based dynamic method dispatch. | [S4](#source-s4) |
 | [F14](../features/f14.md) | language | Class inheritance and overriding. | [S4](#source-s4) |
 | [F15](../features/f15.md) | language | Type/param generic procedures. | [S5](#source-s5) |
@@ -174,3 +174,75 @@ Limits: 2.9 availability, not each API audited.
 Inspected: Field/type and call-resolution query interfaces.
 
 Limits: Page served 2.8; not a unified version pin.
+
+## Source S12
+
+[Chapel GitHub releases](https://github.com/chapel-lang/chapel/releases)
+
+Inspected: Fetched 2026-10-12: 2.10.0 (Fall 2026, 24 Sep, marked Latest), 2.9.0 (18 Jun), 2.8.0 (12 Mar). The download page still named 2.9 as latest the same day.
+
+Limits: Release listing; years inferred from season labels; no build.
+
+## Source S13
+
+[First-class procedures technote](https://chapel-lang.org/docs/technotes/firstClassProcedures.html)
+
+Inspected: proc() anonymous procedures and procedure types since 1.31, deprecated lambda keyword, prototype status, capture restrictions (no outer non-module variables, no methods/generic/overloaded procedures).
+
+Limits: Prototype feature; restrictions may change. Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S14
+
+[Interfaces in the standard library technote](https://chapel-lang.org/docs/technotes/interfaces.html)
+
+Inspected: hashable, contextManager and serializable interfaces declared in record/class headers; compiler checks requirements; future work: user interface syntax, constrained generic arguments, implementing an interface for a type declared elsewhere.
+
+Limits: Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S15
+
+[Records specification](https://chapel-lang.org/docs/language/spec/records.html)
+
+Inspected: Value semantics, compiler-generated == / != and lexicographic < <= > >= by field order, default hash unless == is user-defined, record methods resolved statically, generic records.
+
+Limits: Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S16
+
+[Generics specification](https://chapel-lang.org/docs/language/spec/generics.html)
+
+Inspected: type/param/queried formals, per-type instantiation, where clauses limiting generic functions, preference for concrete over generic overloads, generic records/classes.
+
+Limits: Does not state which expressions where clauses may test or any variance rule. Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S17
+
+[Tuples specification](https://chapel-lang.org/docs/language/spec/tuples.html)
+
+Inspected: Heterogeneous and homogeneous tuples, destructuring in declarations, assignments and formals, pairwise == and lexicographic < / <=.
+
+Limits: Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S18
+
+[Unions specification](https://chapel-lang.org/docs/language/spec/unions.html)
+
+Inspected: One active field at a time; access to a field without data is a runtime error; generic unions unsupported.
+
+Limits: No construct for selecting on the active field was documented on this page. Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S19
+
+[Types specification](https://chapel-lang.org/docs/language/spec/types.html)
+
+Inspected: Abstract, concrete and semi-concrete enumerated types; nilable (C?) versus non-nilable class types.
+
+Limits: The ! nil-check operator was not described on this page. Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S20
+
+[Sort standard module](https://chapel-lang.org/docs/modules/standard/Sort.html)
+
+Inspected: In-place sort for arrays/lists, stable flag (default false; TimSort for stable non-distributed sorts), key/relative/keyPart comparators, sorted iterator, isSorted, unstable region overload.
+
+Limits: No complexity or auxiliary-memory bounds stated; comparator interfaces marked not yet stable. Rolling documentation without a visible version label; documentary review, no execution.

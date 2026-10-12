@@ -1,8 +1,8 @@
 {
   "id": "ocaml",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "OCaml 5.4 language/standard library; opam and Dune remain separately scoped tools.",
-  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "OCaml 5.5.1 is current (2026-09-05); 5.5 manual and standard library inspected 2026-10-12 for detail claims, earlier 5.4 sources retained; opam and Dune remain separately scoped tools.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked 16 existing priority-family claims (no contradictions; refreshed F24.effect_types and F07.continuations with 5.5 sources), split F28.derivation (third_party, ppx_deriving) from F28.procedural_macros and F04.hash_map (Hashtbl, D9) from the Map/Set claim, added F10.object_identity, filled 19 priority-family questions from D4-D22; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -24,11 +24,163 @@
       "url": "https://ocaml.org/manual/5.4/api/Dynarray.html",
       "inspected": "Resizable indexed arrays and mutation/invalidation contract.",
       "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    },
+    {
+      "id": "D4",
+      "title": "OCaml releases index",
+      "url": "https://ocaml.org/releases",
+      "inspected": "Release list: 5.5.1 (2026-09-05), 5.5.0 (2026-06-19), 5.4.1 (2026-02-17), 5.4.0 (2025-10-09, labelled tuples, immutable arrays), 5.3.0 (2025-01-08, deep effect handler syntax).",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D5",
+      "title": "OCaml 5.5.0 release changelog",
+      "url": "https://ocaml.org/changelog/2026-06-19-ocaml-550",
+      "inspected": "Module-dependent functions (modular explicits) with explicitly passed modules applicable only to statically known modules; polymorphic function parameters; standard-library additions such as Array.stable_sort_sub.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D6",
+      "title": "OCaml 5.5 manual: effect handlers",
+      "url": "https://ocaml.org/manual/5.5/effects.html",
+      "inspected": "Deep-handler match/try syntax (since 5.3) and Effect.Deep/Shallow, one-shot continuations raising Continuation_already_resumed on reuse, and the statement that the compiler does not statically ensure effects are handled (Effect.Unhandled at run time).",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D7",
+      "title": "OCaml 5.5 Stdlib comparisons",
+      "url": "https://ocaml.org/manual/5.5/api/Stdlib.html",
+      "inspected": "(=), compare, (==) as aliases of Repr functions; structural ordering compatible with equality, mutable structures compared by contents, Invalid_argument on functional values, possible nontermination on cycles; nan comparisons return false.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D8",
+      "title": "OCaml 5.5 Repr module",
+      "url": "https://ocaml.org/manual/5.5/api/Repr.html",
+      "inspected": "Repr (since 5.4) equal/compare/phys_equal/min/max: structural equality, Invalid_argument on functional values, cycles, compare treating nan as equal to itself and less than any other float, unspecified min/max with nan.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D9",
+      "title": "OCaml 5.5 Hashtbl",
+      "url": "https://ocaml.org/manual/5.5/api/Hashtbl.html",
+      "inspected": "Generic interface using polymorphic equality and Hashtbl.hash (consistent with (=) and compare, terminating on cycles, bounded traversal), seeded/randomized mode, functorial Make interface, unspecified iteration order and unspecified behaviour when modified during iteration.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D10",
+      "title": "OCaml 5.5 List",
+      "url": "https://ocaml.org/manual/5.5/api/List.html",
+      "inspected": "sort (merge sort, comparator contract), stable_sort, fast_sort, sort_uniq keeping the first equal element (since 5.4), find/find_opt/find_index/find_map, order-preserving partition, nth/nth_opt errors, mem/memq, non-tail-recursive functions.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D11",
+      "title": "OCaml 5.5 Array",
+      "url": "https://ocaml.org/manual/5.5/api/Array.html",
+      "inspected": "In-place heap-sort sort with comparator requirements and constant heap space, stable_sort with n/2 temporary array, stable_sort_sub (5.5), fast_sort, find_opt/find_index, structural mem, fresh-copy sub, aliasing make, init, checked get; no binary search or partition documented.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D12",
+      "title": "OCaml 5.5 Map.S",
+      "url": "https://ocaml.org/manual/5.5/api/Map.S.html",
+      "inspected": "find_first/find_first_opt with monotonically increasing predicates, find_last, increasing-key iter and bindings, split, min_binding, union/merge.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D13",
+      "title": "OCaml 5.5 Map and Set",
+      "url": "https://ocaml.org/manual/5.5/api/Map.html",
+      "inspected": "Map.Make over a totally ordered key type, balanced binary trees, purely applicative operations; the companion Set page (https://ocaml.org/manual/5.5/api/Set.html) states the same total-ordering, balanced-tree and applicative contract for sets.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D14",
+      "title": "OCaml 5.5 Queue",
+      "url": "https://ocaml.org/manual/5.5/api/Queue.html",
+      "inspected": "Mutable FIFO queue: add/push at the end, take/pop/peek at the front; unspecified behaviour when modified during to_seq iteration.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D15",
+      "title": "OCaml 5.5 manual: binding operators",
+      "url": "https://ocaml.org/manual/5.5/bindingops.html",
+      "inspected": "let<op>/and<op> binding operators (since 4.08), desugaring, option-monad short-circuit example.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D16",
+      "title": "OCaml 5.5 Result",
+      "url": "https://ocaml.org/manual/5.5/api/Result.html",
+      "inspected": "Ok/Error type, bind passing errors through unchanged, Syntax submodule of binding operators, get_ok/error_to_failure exceptions.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D17",
+      "title": "OCaml 5.5 manual: type expressions",
+      "url": "https://ocaml.org/manual/5.5/types.html",
+      "inspected": "Type-expression grammar: labelled/optional arrows with no exception or effect annotation, tuples, constructed, polymorphic-variant, object and polytype forms.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D18",
+      "title": "OCaml 5.5 manual: type and exception definitions",
+      "url": "https://ocaml.org/manual/5.5/typedecl.html",
+      "inspected": "Variance (+/-) and injectivity (!) annotations, inference versus required annotations for abstract types, mutable fields non-variant and [@atomic] mutable fields since 5.4.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D19",
+      "title": "OCaml 5.5 manual: patterns",
+      "url": "https://ocaml.org/manual/5.5/patterns.html",
+      "inspected": "Core pattern grammar (alias, or, constructor, variant, tuple, record, array, list, range, lazy, exception, local open); or-pattern sides bind the same identifiers at the same types; no pattern form applying a function.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D20",
+      "title": "OCaml 5.5 manual: the module system",
+      "url": "https://ocaml.org/manual/5.5/moduleexamples.html",
+      "inspected": "Structures restricted by signatures without declaring them in advance, functors accepting any module that provides the required components, hiding components and type equalities.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D21",
+      "title": "OCaml 5.5 manual: expressions",
+      "url": "https://ocaml.org/manual/5.5/expr.html",
+      "inspected": "assert raising Assert_failure and -noassert (except assert false), shallow record copy-with-update, unspecified evaluation order, try/with re-raising when no handler matches, Match_failure.",
+      "limits": "Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification."
+    },
+    {
+      "id": "D22",
+      "title": "ppx_deriving package page",
+      "url": "https://ocaml.org/p/ppx_deriving/latest",
+      "inspected": "Separate opam package (6.2.0, 2026-09-14) for type-driven code generation with show/eq/ord/enum/iter/map/fold/make plugins; eq uses monomorphized (=) for builtins and ord the module compare; abstract types need equal_/compare_ functions.",
+      "limits": "Third-party package description fetched 2026-10-12; plugin semantics for floats/functions not stated; no execution."
     }
   ],
   "claims": [
-    {"ids":["F02.for_each"],"support":"standard_library","note":"List.iter invokes a unit-returning callback in element order; this is library traversal rather than separate collection-FOR syntax.","sources":["D2"]},
-{"ids":["F07.continuations"],"support":"language","note":"Effect handlers capture one-shot continuations; repeated resumption is invalid.","sources":["S5"]},
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "standard_library",
+      "note": "List.iter invokes a unit-returning callback in element order; this is library traversal rather than separate collection-FOR syntax.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "language",
+      "note": "Effect handlers capture one-shot continuations (5.0; deep-handler match syntax since 5.3); resuming a continuation twice raises Continuation_already_resumed.",
+      "sources": [
+        "S5",
+        "D6"
+      ]
+    },
     {
       "ids": [
         "F01.immutable_binding",
@@ -179,14 +331,15 @@
     },
     {
       "ids": [
-        "F04.hash_map",
         "F04.ordered_map",
         "F04.set"
       ],
       "support": "standard_library",
-      "note": "Stdlib exports Hashtbl, Map and Set; detailed operation costs remain unmeasured.",
+      "note": "Map.Make and Set.Make build purely applicative balanced binary trees over a caller-supplied total ordering; set membership and uniqueness follow that compare (Stdlib.compare is a common choice), and Map iteration/bindings are in increasing key order. Detailed operation costs remain unmeasured. 2026-10-12: hash_map split out.",
       "sources": [
-        "S12"
+        "S12",
+        "D12",
+        "D13"
       ]
     },
     {
@@ -427,9 +580,11 @@
         "F24.effect_types"
       ],
       "support": "absent",
-      "note": "OCaml 5 effects are not statically tracked in ordinary function types.",
+      "note": "OCaml 5 effects are not statically tracked in ordinary function types; the 5.5 manual states the compiler does not ensure performed effects are handled (Effect.Unhandled is raised at run time), and arrow types carry no effect annotation.",
       "sources": [
-        "S5"
+        "S5",
+        "D6",
+        "D17"
       ]
     },
     {
@@ -444,11 +599,10 @@
     },
     {
       "ids": [
-        "F28.procedural_macros",
-        "F28.derivation"
+        "F28.procedural_macros"
       ],
       "support": "tooling",
-      "note": "PPX tools generate syntax from attributes/extension points; not proof-preserving automatically.",
+      "note": "PPX tools generate syntax from attributes/extension points; not proof-preserving automatically. 2026-10-12: F28.derivation split out because derivers are a third-party package.",
       "sources": [
         "S9"
       ]
@@ -512,6 +666,233 @@
       "note": "Native/bytecode runtime and C interfaces have distinct stub requirements.",
       "sources": [
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "absent",
+      "note": "The 5.5 core pattern grammar has no form that applies a function during matching (when guards and lazy patterns are separate). Extension chapters (effects, first-class modules, labelled tuples) were not reviewed for such a form; ppx rewriters are separate tools.",
+      "sources": [
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort"
+      ],
+      "support": "standard_library",
+      "note": "Array.sort sorts in place with heap sort in constant heap space and at most logarithmic stack space; it is not documented as stable (stable_sort is 'Same as Array.sort, but ... stable'). Behaviour when the comparator raises or is not an order is not documented.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "List.stable_sort and Array.stable_sort keep equal elements in their original order; Array.stable_sort uses a temporary array of length n/2; Array.stable_sort_sub (5.5) sorts a subrange.",
+      "sources": [
+        "D10",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "List.sort/stable_sort return a new sorted list and leave the immutable input unchanged (current implementation: merge sort with logarithmic stack). Arrays have no copying sort; copy then sort in place.",
+      "sources": [
+        "D10",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "Sorts take an int-returning comparison; Array.sort states antisymmetry/transitivity requirements, and Stdlib compare is a total order that treats nan as equal to itself and below every other float. Behaviour for invalid comparators is not documented.",
+      "sources": [
+        "D10",
+        "D11",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "List.find (Not_found), find_opt, find_index and find_map return the first match; Array.find_opt/find_index likewise; mem uses structural equality and memq physical equality.",
+      "sources": [
+        "D10",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "Map/Set find_first and find_first_opt take a monotonically increasing predicate and return the lowest matching key (find_last for decreasing predicates) without requiring the key to be present; split separates keys below and above a key.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "List.partition returns two new lists and preserves input order; no Array partition is documented.",
+      "sources": [
+        "D10",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "List.sort_uniq sorts and keeps only the first of equal elements (guaranteed since 5.4; earlier releases kept an unspecified one). Adjacent-run compaction without sorting was not found in the inspected List/Array pages.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Closures may capture refs and mutable record fields and update them; under parallel domains, unsynchronized mutation is a data race and needs atomics or [@atomic] fields (5.4).",
+      "sources": [
+        "S1",
+        "S4",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "constructible",
+      "note": "No implicit instance resolution in the 5.5 language; dictionary-style evidence is passed explicitly as functor arguments or, since 5.5, module-dependent functions (modular explicits) that accept only statically known modules. The 5.5 changelog does not mention modular implicits.",
+      "sources": [
+        "S2",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "language",
+      "note": "Type parameters take +/- variance annotations, inferred for abbreviations/variants/records and required for abstract types (invariant if omitted); mutable fields are non-variant. Variance matters for object, polymorphic-variant and private-type subtyping.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Arrow types have no exception component in the 5.5 type grammar, so exceptions a function may raise are not part of its type.",
+      "sources": [
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "Binding operators (let*, and*, since 4.08) desugar to library functions, e.g. Result.bind passes Error through unchanged; Result and Option provide Syntax submodules of binding operators in 5.5.",
+      "sources": [
+        "D15",
+        "D16",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "not_applicable",
+      "note": "Effects are not part of OCaml function types, so there is no static effect set to preserve or abstract. Dynamically, an effect performed inside a callback passed to a higher-order function reaches the nearest enclosing handler; unhandled effects raise Effect.Unhandled.",
+      "sources": [
+        "D6",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "third_party",
+      "note": "Deriving equality, ordering, printing and traversals from type declarations comes from the separate ppx_deriving opam package (show, eq, ord, enum, iter, map, fold, make), run as a PPX; not part of the compiler. Its eq/ord plugins use monomorphized (=) and module compare functions for builtin types.",
+      "sources": [
+        "S9",
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance",
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "A structure need not declare the signature it satisfies: it matches when it provides the required components, so existing modules can be restricted by a later signature or passed to a functor written independently (the Set functor accepts any module with an element type and compare).",
+      "sources": [
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "assert e raises Assert_failure with the source location when e is false, and -noassert removes the checks (assert false always raises). The manual offers no declarative pre/postconditions; third-party specification tools were not reviewed.",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Hashtbl's generic interface uses polymorphic equality (=) and Hashtbl.hash, which is consistent with = and compare and terminates on cycles; Hashtbl.Make takes custom equal/hash. Randomized seeding is opt-in (~random or OCAMLRUNPARAM R); iteration order is unspecified, and modifying a table during iteration is unspecified.",
+      "sources": [
+        "S12",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F10.object_identity"
+      ],
+      "support": "language",
+      "note": "(==) is physical equality and (=) structural equality (aliases of Repr.phys_equal and Repr.equal); for mutable values physical equality means a modification of one is visible through the other, while for immutable values it is implementation-dependent but implies compare = 0.",
+      "sources": [
+        "D7",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "unknown",
+      "note": "Stdlib Queue is a mutable FIFO (add at the end, take/peek at the front) with no documented front insertion; no double-ended standard collection was found in the inspected pages.",
+      "sources": [
+        "D14"
       ]
     }
   ]

@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/datalog-souffle.md) · [Detail owner](../details/datalog-souffle.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Souffle rolling July 2026 documentation; latest Types grammar takes precedence over older tutorial text.
+Reviewed: 2026-10-12 UTC. Scope: Souffle 2.5 (latest GitHub release) with rolling documentation (site generated July 2026; markdown sources read on GitHub 2026-10-12); latest Types grammar takes precedence over older tutorial text.
 
-Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.
+Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: rechecked 12 claims (priority families, all absent/not_applicable claims, versions) against the documentation sources; corrected 0, extended F24.purity with the functor purity/reentrancy obligation (D7); filled 6 priority-family questions from D2/D6/D7; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -51,7 +51,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | Named record/ADT types support recursive fields and rule-pattern decomposition. | [S2](../profiles/datalog-souffle.md#source-s2) |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | A relation is "a set of ordered tuples" over declared typed attributes; record types build further (possibly nested or recursive) product values. | [D6](#source-d6), [D2](#source-d2) |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Named record/ADT types support recursive fields and rule-pattern decomposition. | [S2](../profiles/datalog-souffle.md#source-s2) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Named record/ADT types support recursive fields and rule-pattern decomposition. | [S2](../profiles/datalog-souffle.md#source-s2) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Named record/ADT types support recursive fields and rule-pattern decomposition. | [S2](../profiles/datalog-souffle.md#source-s2) |
@@ -141,12 +141,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | absent | Components/rules have no first-class lexical closures; host functors are separate. | [S4](../profiles/datalog-souffle.md#source-s4), [S7](../profiles/datalog-souffle.md#source-s7) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | absent | Every declared type is a primitive, subtype, equivalence/union, record or ADT; there are no function- or relation-valued types. Functors are named external C/C++ functions declared with fixed argument and result types, so no source-level callable values exist to pass, capture or partially apply. | [D2](#source-d2), [D7](#source-d7) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | absent | Components/rules have no first-class lexical closures; host functors are separate. | [S4](../profiles/datalog-souffle.md#source-s4), [S7](../profiles/datalog-souffle.md#source-s7) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | Every declared type is a primitive, subtype, equivalence/union, record or ADT; there are no function- or relation-valued types. Functors are named external C/C++ functions declared with fixed argument and result types, so no source-level callable values exist to pass, capture or partially apply. | [D2](#source-d2), [D7](#source-d7) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | Every declared type is a primitive, subtype, equivalence/union, record or ADT; there are no function- or relation-valued types. Functors are named external C/C++ functions declared with fixed argument and result types, so no source-level callable values exist to pass, capture or partially apply. | [D2](#source-d2), [D7](#source-d7) |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | absent | Every declared type is a primitive, subtype, equivalence/union, record or ADT; there are no function- or relation-valued types. Functors are named external C/C++ functions declared with fixed argument and result types, so no source-level callable values exist to pass, capture or partially apply. | [D2](#source-d2), [D7](#source-d7) |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | absent | Every declared type is a primitive, subtype, equivalence/union, record or ADT; there are no function- or relation-valued types. Functors are named external C/C++ functions declared with fixed argument and result types, so no source-level callable values exist to pass, capture or partially apply. | [D2](#source-d2), [D7](#source-d7) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -363,7 +363,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | Relational rules differ from stateful host functors, which require separate trust analysis. | [S7](../profiles/datalog-souffle.md#source-s7) |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | Relational rules differ from stateful host functors, which require separate trust analysis. 2026-10-12 addition: functors "must follow strict pure functional semantics" and be reentrant, but this is a documented obligation on C/C++ code, not checked; if violated, execution "cannot be guaranteed". | [S7](../profiles/datalog-souffle.md#source-s7), [D7](#source-d7) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -542,3 +542,59 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[Souffle GitHub releases](https://github.com/souffle-lang/souffle/releases)
+
+Inspected: Release 2.5 marked Latest (24 Mar; page omits years), preceded by 2.4.1 and 2.4.
+
+Limits: Release list read 2026-10-12; release notes not audited.
+
+## Source D2
+
+[Souffle documentation source: Types](https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/types.md)
+
+Inspected: Four primitive types; type declarations are subtypes, equivalence/union types, records or ADTs; recursive records with nil; ADT branches with $constructors; unchecked as casts.
+
+Limits: Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution.
+
+## Source D3
+
+[Souffle documentation source: Components](https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/components.md)
+
+Inspected: Type-parameterised .comp, .init instantiation, multiple inheritance, overridable/.override, flattening of instantiations.
+
+Limits: Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution.
+
+## Source D4
+
+[Souffle documentation source: Aggregates](https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/aggregates.md)
+
+Inspected: min/max/sum/count (and mean in the grammar), witness problem, no nested aggregates.
+
+Limits: Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution.
+
+## Source D5
+
+[Souffle documentation source: Subsumption](https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/subsumption.md)
+
+Inspected: Subsumptive rules (dominated <= dominating :- body) delete more specific tuples under a declared partial order.
+
+Limits: Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution. No restrictions or version stated.
+
+## Source D6
+
+[Souffle documentation source: Relations](https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/relations.md)
+
+Inspected: Relation declarations as sets of ordered typed tuples; btree/brie/eqrel qualifiers; choice-domain functional dependencies.
+
+Limits: Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution. Does not state output order or duplicate elimination explicitly.
+
+## Source D7
+
+[Souffle documentation source: User-defined functors](https://github.com/souffle-lang/souffle-lang.github.io/blob/master/pages/docs/functors.md)
+
+Inspected: Stateless/stateful functors in C/C++ shared libraries, purity and reentrancy requirements, .functor declarations.
+
+Limits: Markdown source of the official documentation site, read on GitHub 2026-10-12 because souffle-lang.github.io itself required an unanswered permission prompt; rolling, not tied to a release; no execution.

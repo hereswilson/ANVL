@@ -1,8 +1,8 @@
 {
   "id": "ada-spark",
   "name": "Ada / SPARK",
-  "version_scope": "AdaCore rolling introductory/advanced guidance; SPARK User Guide 28.0w. Ada language facilities do not all belong to the SPARK analyzable subset.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "AdaCore rolling introductory/advanced guidance; SPARK User Guide 28.0w. Ada language facilities do not all belong to the SPARK analyzable subset. 2026-10-12 check: SPARK User's Guide still 28.0w; Ada 2022 RM pages re-read; F23 raised from partial to language after the exceptions review [S17].",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -101,6 +101,34 @@
       "url": "https://alire.ada.dev/docs/",
       "inspected": "Crates, dependency solver, explicit pins and lockfile policy.",
       "limits": "Documentation includes dated release sections; pins not complete trust proof."
+    },
+    {
+      "id": "S15",
+      "title": "Ada 2022 RM 5.4 case statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-4.html",
+      "inspected": "Coverage of every value (or others), no overlapping choices, | choice lists, Constraint_Error for uncovered values.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "S16",
+      "title": "Ada 2022 RM 3.10.2 accessibility",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-3-10-2.html",
+      "inspected": "P'Access accessibility rule for subprograms and downward closures through anonymous access-to-subprogram parameters.",
+      "limits": "Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run."
+    },
+    {
+      "id": "S17",
+      "title": "Ada exceptions (AdaCore)",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/exceptions.html",
+      "inspected": "Exception declaration, raise with message, handlers, propagation, predefined exceptions, no required exception declarations.",
+      "limits": "Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution."
+    },
+    {
+      "id": "S18",
+      "title": "More about records (AdaCore)",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/more_about_records.html",
+      "inspected": "Discriminants, variant records and Constraint_Error on absent variant components.",
+      "limits": "Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution."
     }
   ],
   "features": {
@@ -121,9 +149,11 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Records/tagged types; complete variants unreviewed.",
+      "note": "Records, discriminated variant records and exhaustive case statements over discrete values; no structural pattern matching over composite values. (2026-10-12: variants reviewed.)",
       "sources": [
-        "S5"
+        "S5",
+        "S15",
+        "S18"
       ]
     },
     "F04": {
@@ -149,9 +179,10 @@
     },
     "F07": {
       "support": "partial",
-      "note": "Subprogram access; escaping capture rules unreviewed.",
+      "note": "Access-to-subprogram values and generic formal subprograms; nested subprograms pass only as downward closures because accessibility rules stop them outliving their scope.",
       "sources": [
-        "S3"
+        "S3",
+        "S16"
       ]
     },
     "F08": {
@@ -263,10 +294,12 @@
       ]
     },
     "F23": {
-      "support": "partial",
-      "note": "Runtime exceptions/contract failures; full recovery API unreviewed.",
+      "support": "language",
+      "note": "Language exceptions with handlers and implicit propagation, plus contract failures (Assertion_Error); Ada does not require subprograms to declare raised exceptions, while SPARK assumes none propagate unless Exceptional_Cases says so.",
       "sources": [
-        "S1"
+        "S1",
+        "S2",
+        "S17"
       ]
     },
     "F24": {

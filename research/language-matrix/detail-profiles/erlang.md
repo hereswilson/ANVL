@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/erlang.md) · [Detail owner](../details/erlang.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Erlang/OTP 29.1.1, erts 17.1, stdlib 8.1; native records experimental.
+Reviewed: 2026-10-12 UTC. Scope: Erlang/OTP 29.1.1 (latest on the downloads page 2026-10-12), erts 17.1, stdlib 8.1; native records experimental.
 
-Core terms, OTP libraries and type-analysis annotations are kept distinct. Functional arrays are not silently called contiguous vectors.
+Core terms, OTP libraries and type-analysis annotations are kept distinct. Functional arrays are not silently called contiguous vectors. 2026-10-12 check: rechecked 28 claims against OTP 29.1.1 docs; F03.records note extended with native-record visibility and OTP 30 compatibility caveat (support unchanged); answered 24 more priority-family questions from D2-D13 and S1/S3/S7/S8 (S8 typespec claims rely on its earlier inspection; the page could not be refetched because of a rate limit); no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,16 +50,16 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | partial | Traditional records expand to tuples; OTP 29 native records are explicitly experimental. | [S1](../profiles/erlang.md#source-s1) |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | partial | Traditional records give named fields, defaults and Expr#Name.Field access but compile to tagged tuples. OTP 29 native records are a distinct term type with module-private fields unless exported; the docs mark them experimental, with incompatible changes possible in OTP 30. | [S1](../profiles/erlang.md#source-s1), [D3](#source-d3), [D4](#source-d4) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Tuples and head/tail list patterns represent recursive term structures. | [S1](../profiles/erlang.md#source-s1), [S7](../profiles/erlang.md#source-s7) |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | tooling | Runtime alternatives are tagged tuples/atoms; type notation can describe their unions for tools, but there is no declared closed variant family and no runtime enforcement. | [S8](../profiles/erlang.md#source-s8), [S1](../profiles/erlang.md#source-s1) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | tooling | A finite atom set can be named only in type notation (for example a union of singleton atoms in -type) for documentation and Dialyzer; atoms themselves need no declaration and nothing is enforced at runtime. | [S8](../profiles/erlang.md#source-s8) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Tuples and head/tail list patterns represent recursive term structures. | [S1](../profiles/erlang.md#source-s1), [S7](../profiles/erlang.md#source-s7) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | case/if and function clauses select guarded patterns; unmatched cases can fail at runtime. | [S7](../profiles/erlang.md#source-s7), [S9](../profiles/erlang.md#source-s9) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | case/if and function clauses select guarded patterns; unmatched cases can fail at runtime. | [S7](../profiles/erlang.md#source-s7), [S9](../profiles/erlang.md#source-s9) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Tuples and head/tail list patterns represent recursive term structures. | [S1](../profiles/erlang.md#source-s1), [S7](../profiles/erlang.md#source-s7) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Expr#Name{Field=Value} returns a copy with the named fields replaced; native records use the same form (or #_{...}) and fail if a field is absent from the captured definition. | [D3](#source-d3), [D4](#source-d4) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -75,26 +75,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | language | List terms decompose into a head and remaining tail; constructing a head preserves the prior tail. | [S1](../profiles/erlang.md#source-s1) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | language | Maps are built-in terms; maps with more than 32 keys are hash array mapped tries, while smaller maps store a sorted key tuple. Large-map iteration order is not guaranteed. | [D5](#source-d5), [S1](../profiles/erlang.md#source-s1) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | gb_trees keeps keys in sorted order (keys equal under ==) with sorted keys/to_list and ordered or reversed iterators; orddict is a list-based alternative. | [D9](#source-d9) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | sets (version 2 by default since OTP 28) treat elements as equal only under =:=, with undefined to_list order; ordsets and gb_sets use == (so 1 and 1.0 coincide) and keep order. | [D8](#source-d8) |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | queue is a double-ended FIFO with amortized O(1) operations at both ends (in_r/out_r); len and several scans are O(n). | [D7](#source-d7) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | Fixed arrays reject out-of-range access; extendable arrays return defaults and can grow on set. | [D1](#source-d1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | lists:duplicate(N, Elem) returns N copies of one immutable term. | [D6](#source-d6) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | lists:sort/1 and lists:keysort/2 return new sorted lists and are documented stable. The stability of lists:sort/2 is not stated. | [D6](#source-d6) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | lists:sort/1 and lists:keysort/2 return new sorted lists and are documented stable. The stability of lists:sort/2 is not stated. | [D6](#source-d6) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | standard_library | lists:keysort/2 sorts tuples stably by the Nth element; arbitrary computed keys need an ordering fun, evaluated per comparison. | [D6](#source-d6) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | lists:sort/2 takes a fun that returns true when A compares less than or equal to B; behaviour for an inconsistent fun is not documented. Without a fun, sorting uses the total term order across all types (number < atom < ... < bit string). | [D6](#source-d6), [S7](../profiles/erlang.md#source-s7) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | lists:search/2 returns {value, V} for the first match or false; member/2 tests =:= membership; keyfind/3 returns the first tuple with a matching key or false. | [D6](#source-d6) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | lists:partition/2 builds two new lists for predicate true and false; the text does not state order preservation, though its examples keep input order. | [D6](#source-d6) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | lists:uniq/1 (OTP 25) keeps the first occurrence and preserves order; uniq/2 deduplicates by a computed key; usort sorts and keeps the first of each group of equal elements. | [D6](#source-d6) |
 
 ## F05
 
@@ -142,10 +142,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | fun values are first-class callables with fixed arity. | [S1](../profiles/erlang.md#source-s1), [S9](../profiles/erlang.md#source-s9) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | fun values are first-class callables with fixed arity. | [S1](../profiles/erlang.md#source-s1), [S9](../profiles/erlang.md#source-s9) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Outer variables used in a fun body keep the values they had where the fun was created; funs can be returned (the Adder example) and passed to lists:map/foldl. | [D10](#source-d10) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | absent | Variables are single-assignment and cannot be exported from a fun, so calls cannot update captured bindings; evolving state is passed explicitly or held by a process. | [D10](#source-d10), [S7](../profiles/erlang.md#source-s7) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Outer variables used in a fun body keep the values they had where the fun was created; funs can be returned (the Adder example) and passed to lists:map/foldl. | [D10](#source-d10) |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Outer variables used in a fun body keep the values they had where the fun was created; funs can be returned (the Adder example) and passed to lists:map/foldl. | [D10](#source-d10) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,7 +204,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | A behaviour module declares required callbacks with -callback; a callback module states -behaviour and the compiler warns about undefined callback functions. Conformance is not checked at runtime. | [D12](#source-d12), [D13](#source-d13) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -345,13 +345,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | partial | Fallible calls conventionally return tagged tuples such as {ok, Value} versus error or {error, Reason}, and maybe/?= is built to chain them; nothing declares or checks a result type beyond typespec notation for tools. | [S7](../profiles/erlang.md#source-s7), [S8](../profiles/erlang.md#source-s8) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Errors, throws and exits participate in documented catch/try handling and process failure. | [S7](../profiles/erlang.md#source-s7), [S2](../profiles/erlang.md#source-s2) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | The maybe expression (OTP 25; enabled by default since OTP 27) chains ?= conditional matches: the first non-matching value skips the rest of the block and becomes its result, or is matched against else clauses (an else_clause error if none match). Plain = inside the block still raises badmatch. | [S7](../profiles/erlang.md#source-s7) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | Run-time errors are exceptions of class error, while exit and throw are generated classes; try distinguishes classes and processes may catch errors or let them terminate the process for monitors and supervisors. No separate non-recoverable panic class was established. | [D11](#source-d11), [S3](../profiles/erlang.md#source-s3) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | An exception carries class, reason and stack trace; error/3 can attach an error_info map used for formatting. Stack traces are for debugging only and there is no standard cause chain. | [D11](#source-d11) |
 
 ## F24
 
@@ -550,3 +550,99 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Fixed/extendable zero-index arrays, unset defaults, growth and explicit resize.
 
 Limits: Selected documentary review; no execution or benchmark.
+
+## Source D2
+
+[Erlang/OTP downloads](https://www.erlang.org/downloads)
+
+Inspected: Release list fetched 2026-10-12: latest Erlang/OTP 29.1.1; 28.x line continues with 28.5.0.x patches.
+
+Limits: Version list only; dates not shown on the page.
+
+## Source D3
+
+[Records reference](https://www.erlang.org/doc/system/ref_man_records.html)
+
+Inspected: OTP 29.1.1: tuple-based records, defaults (undefined), Expr#Name.Field access, Expr#Name{...} copy update, guard use, translation to tuples.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D4
+
+[Native records reference](https://www.erlang.org/doc/system/ref_man_native_records.html)
+
+Inspected: OTP 29.1.1: native records are a distinct experimental type; -record #Name{...}, export_record/import_record visibility, construction/access/update/matching rules.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D5
+
+[Maps efficiency guide](https://www.erlang.org/doc/system/maps.html)
+
+Inspected: OTP 29.1.1: flatmap with sorted key tuple up to 32 keys; HAMT above 32 keys; no ordering guarantee for large maps.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D6
+
+[lists module](https://www.erlang.org/doc/apps/stdlib/lists.html)
+
+Inspected: stdlib 8.1: sort/1 and keysort/2 stable, sort/2 ordering fun contract, usort, uniq/1,2 (OTP 25), partition, search, duplicate, member (=:=), keyfind.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D7
+
+[queue module](https://www.erlang.org/doc/apps/stdlib/queue.html)
+
+Inspected: stdlib 8.1: double-ended FIFO, amortized O(1) operations, O(n) len, opaque representation.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D8
+
+[sets module](https://www.erlang.org/doc/apps/stdlib/sets.html)
+
+Inspected: stdlib 8.1: version-2 representation default since OTP 28; =:= element equality versus == in ordsets/gb_sets; undefined to_list order.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D9
+
+[gb_trees module](https://www.erlang.org/doc/apps/stdlib/gb_trees.html)
+
+Inspected: stdlib 8.1: general balanced trees, == key equality, sorted keys/to_list, ordered/reversed iterators, smallest/largest.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D10
+
+[Funs](https://www.erlang.org/doc/system/funs.html)
+
+Inspected: OTP 29.1.1: outer variables keep their values inside funs, variables cannot be exported from a fun, funs returning funs, lists:map/foldl.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D11
+
+[Errors and error handling](https://www.erlang.org/doc/system/errors.html)
+
+Inspected: OTP 29.1.1: error/exit/throw classes, try versus catch, stack traces for debugging only, error_info via error/3, standard exit reasons.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D12
+
+[OTP design principles: behaviours](https://www.erlang.org/doc/system/design_principles.html)
+
+Inspected: OTP 29.1.1: generic behaviour module plus callback module exporting predefined callbacks; -behaviour lets the compiler warn about undefined callbacks.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.
+
+## Source D13
+
+[Modules reference](https://www.erlang.org/doc/system/modules.html)
+
+Inspected: OTP 29.1.1: -behaviour, -callback preferred for tool-visible types, -export/-import, -feature directive.
+
+Limits: Primary documentation fetched 2026-10-12; no compiler/runtime execution.

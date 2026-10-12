@@ -1,8 +1,8 @@
 {
   "id": "scheme",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "R7RS-small 2021 report; Chez Scheme 10.0 extensions distinguished.",
-  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "R7RS-small (completed 2013; official PDF dated 2021-02-13), read through the official PDF/HTML for chapters 1-5 and an unofficial rendering for chapter 6; R6RS libraries and final SRFIs cited only where labelled; Chez Scheme 10.0 extensions distinguished (current Chez 10.4.1). R7RS-large is unfinished.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked version statements, F07.continuations and F23 claims; split F23.exceptions (partial -> language) from F23.conditions_restarts (stays partial, note corrected); filled 56 priority-family questions from S1, D6-D20 (R6RS/SRFI facts labelled as such). Chapter 6 was read through an unofficial rendering (D7-D13) because the official text could not be extracted; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -38,6 +38,118 @@
       "url": "https://www.scheme.com/tspl4/further.html",
       "inspected": "Section 3.3 RETRY continuation and light-weight-process examples with unconditional named-LET repetition.",
       "limits": "Documented R6RS-era construction, not arbitrary source-label GOTO or a portable scheduling guarantee."
+    },
+    {
+      "id": "D6",
+      "title": "R7RS-small errata-corrected edition, chapter 5",
+      "url": "https://standards.scheme.org/corrected-r7rs/r7rs-Z-H-7.html",
+      "inspected": "5.3 define-values; 5.5 define-record-type: generative distinct types, constructor field list (other fields unspecified), predicate, accessors, optional modifiers and their error cases; 5.6 library export/import.",
+      "limits": "Unofficial errata-corrected edition hosted by standards.scheme.org (dated December 19, 2022); chapter 5 only."
+    },
+    {
+      "id": "D7",
+      "title": "R7RS-small table of contents (reading copy)",
+      "url": "https://macon.codeberg.page/",
+      "inspected": "Complete chapter 6 section list and Appendix A standard library list; no hash table, sorting, pattern-matching or delimited-continuation section.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D8",
+      "title": "R7RS-small 6.8 Vectors (reading copy)",
+      "url": "https://macon.codeberg.page/Vectors.html",
+      "inspected": "Heterogeneous vectors with length fixed at creation; make-vector fill; vector-ref valid-index error; vector-copy (newly allocated), vector-copy! overlap as-if temporary, vector-fill!, vector-append; no resizing.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D9",
+      "title": "R7RS-small 6.10 Control features (reading copy)",
+      "url": "https://macon.codeberg.page/Control-features.html",
+      "inspected": "map/vector-map unspecified application order and shortest input; for-each order; call/cc escape procedures with unlimited extent callable many times; values; dynamic-wind before/after.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D10",
+      "title": "R7RS-small 6.11 Exceptions (reading copy)",
+      "url": "https://macon.codeberg.page/Exceptions.html",
+      "inspected": "with-exception-handler, raise (handler return raises a secondary exception), raise-continuable example returning 42 to give 65, error with message and irritants, error-object accessors, file-error?/read-error?.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D11",
+      "title": "R7RS-small 6.14 System interface (reading copy)",
+      "url": "https://macon.codeberg.page/System-interface.html",
+      "inspected": "exit runs outstanding dynamic-wind after procedures; emergency-exit terminates without running them; #t/#f/other exit values.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D12",
+      "title": "R7RS-small 6.4 Pairs and lists (reading copy)",
+      "url": "https://macon.codeberg.page/Pairs-and-lists.html",
+      "inspected": "Recursive list definition; memq/memv/member and assq/assv/assoc first-match results and #f (not empty list) when absent; optional compare; list-copy copies pairs only; append shares its last argument.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D13",
+      "title": "R7RS-small 6.1 Equivalence predicates (reading copy)",
+      "url": "https://macon.codeberg.page/Equivalence-predicates.html",
+      "inspected": "equal? recursively compares pairs, vectors, strings and bytevectors, otherwise behaves like eqv? (records compared by store location); must terminate on circular data; no hashing interface.",
+      "limits": "Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report."
+    },
+    {
+      "id": "D14",
+      "title": "R6RS standard libraries chapter 4: Sorting",
+      "url": "https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "inspected": "list-sort/vector-sort stable, non-mutating, O(n lg n) calls, result may be eq? to an already sorted argument; vector-sort! destructive and may be unstable; strict, side-effect-free proc; implementations check proc only as far as applying it.",
+      "limits": "R6RS (2007) is a distinct report, not R7RS-small; the vector-sort! complexity bound rendered ambiguously in the HTML and is not relied on."
+    },
+    {
+      "id": "D15",
+      "title": "R6RS standard libraries chapter 13: Hashtables",
+      "url": "https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html",
+      "inspected": "eq/eqv/custom hashtables, hash-function consistency with equiv, possible caching of hash results, hashtable-copy immutable by default, equal-hash on structure/contents, unspecified key order, keys must not be mutated while hashed by contents.",
+      "limits": "Distinct R6RS report; not R7RS-small."
+    },
+    {
+      "id": "D16",
+      "title": "R6RS standard libraries chapter 14: Enumerations",
+      "url": "https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "inspected": "define-enumeration type name and set constructor over an ordered finite symbol universe, syntax violations for non-members, enum-set union/complement/membership/subset.",
+      "limits": "Distinct R6RS report; not R7RS-small."
+    },
+    {
+      "id": "D17",
+      "title": "R6RS standard libraries chapter 6: Records",
+      "url": "https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html",
+      "inspected": "Parent single inheritance, sealed, opaque, nongenerative uid, fields immutable by default, protocols; no copy/update operation.",
+      "limits": "Distinct R6RS report; not R7RS-small."
+    },
+    {
+      "id": "D18",
+      "title": "SRFI 132 Sort Libraries",
+      "url": "https://srfi.schemers.org/srfi-132/srfi-132.html",
+      "inspected": "Final 2016-04-20: stable sort naming, in-place vector sorts, temporary storage for stable vector sort, vector-select! and vector-find-median O(n), neighbor-duplicate deletion keeping the leftmost element in linear time.",
+      "limits": "Optional SRFI, not R7RS-small or a guaranteed installed library; comparator obligations deferred to SRFI 128 (not read)."
+    },
+    {
+      "id": "D19",
+      "title": "SRFI 125 Intermediate hash tables",
+      "url": "https://srfi.schemers.org/srfi-125/srfi-125.html",
+      "inspected": "Final 2016-05-28 (revised 2017-09-12): comparator-based constructors, mutating a key after insertion is an error, unspecified whole-table order, optional immutable tables.",
+      "limits": "Optional SRFI; hash/equality consistency rules are delegated to SRFI 128 (not read)."
+    },
+    {
+      "id": "D20",
+      "title": "SRFI 146 Mappings",
+      "url": "https://srfi.schemers.org/srfi-146/srfi-146.html",
+      "inspected": "Final 2018-05-24: comparator-ordered mappings returning keys in increasing order, functional procedures plus linear-update variants, separate hashmap library with arbitrary order.",
+      "limits": "Optional SRFI; no complexity bound stated in the specification."
+    },
+    {
+      "id": "D21",
+      "title": "R7RS-large public drafts",
+      "url": "https://r7rs.org/large/",
+      "inspected": "Large Edition volumes: Foundations (fascicles I Macrological, II Procedural, III-VII planned), Batteries, Environments.",
+      "limits": "Status page; Macrological Fascicle Public Draft #1 dated 2024-10-02 and Procedural Fascicle Draft #1 announced 2026-05-20 (r7rs.org/feed.xml); none ratified."
     }
   ],
   "claims": [
@@ -332,8 +444,27 @@
         "D5"
       ]
     },
-{"ids":["F07.continuations"],"support":"language","note":"CALL/CC captures reusable escape continuations with unlimited extent.","sources":["S1"]},
-{"ids":["F32.repl"],"support":"tooling","note":"R7RS describes interactive top-level evaluation separately from libraries.","sources":["S1"]},
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "language",
+      "note": "CALL/CC captures escape procedures with unlimited extent that can be called as many times as desired; invoking one runs DYNAMIC-WIND after/before thunks and never returns to its caller. R7RS-small has no delimited or one-shot continuations (Chez CALL/1CC is an extension, D3).",
+      "sources": [
+        "S1",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "R7RS describes interactive top-level evaluation separately from libraries.",
+      "sources": [
+        "S1"
+      ]
+    },
     {
       "ids": [
         "F03.records",
@@ -472,13 +603,12 @@
     },
     {
       "ids": [
-        "F23.exceptions",
         "F23.conditions_restarts"
       ],
       "support": "partial",
-      "note": "Exceptions may be continuable; R7RS is not a CLOS restart protocol.",
+      "note": "RAISE-CONTINUABLE lets a handler return a value that becomes the value of the RAISE-CONTINUABLE call (the report example yields 65). This resumes at the raise point but there is no named restart protocol or handler-selected recovery menu.",
       "sources": [
-        "S1"
+        "D10"
       ]
     },
     {
@@ -533,6 +663,431 @@
       "note": "Chez foreign entry points permit host/runtime integration.",
       "sources": [
         "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "standard_library",
+      "note": "Vectors are heterogeneous structures whose length is fixed at creation and pairs hold two arbitrary objects; VALUES returns several values. These are representations, not a distinct tuple type or tuple syntax.",
+      "sources": [
+        "D8",
+        "D12",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "constructible",
+      "note": "Each define-record-type use creates a new disjoint record type with its own predicate, so a family of alternatives can be built from several record types dispatched by predicates. The report has no closed sum declaration, so payload typing and the set of alternatives are not checked.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "partial",
+      "note": "R7RS-small has no enumeration declaration (symbols are the usual idiom). The distinct R6RS define-enumeration names an ordered finite symbol universe with a set constructor that rejects non-member symbols as syntax violations; members are symbols, not a separate nominal type.",
+      "sources": [
+        "D16",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "partial",
+      "note": "LET-VALUES, DEFINE-VALUES and CALL-WITH-VALUES bind multiple returned values to formals with lambda-list matching. The report has no list, vector or record destructuring binding form.",
+      "sources": [
+        "S1",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.exhaustiveness",
+        "F03.pattern_guards",
+        "F03.view_patterns"
+      ],
+      "support": "absent",
+      "note": "The report's derived expressions (4.2: COND, CASE, AND/OR, WHEN/UNLESS, COND-EXPAND, binding and iteration forms, DELAY, PARAMETERIZE, GUARD, QUASIQUOTE, CASE-LAMBDA) include no structural pattern-matching form, hence no pattern guards, views or exhaustiveness diagnostics. CASE dispatches on datum equivalence only. Implementation or SRFI match forms are outside this claim (SRFI 241 could not be read: fetch rate-limited).",
+      "sources": [
+        "S1",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "A CASE clause lists several datums for one arm, combining alternatives compared by eqv?, but it binds nothing; there are no patterns with bindings in the report.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "absent",
+      "note": "Section 5.5 defines only a constructor, predicate, accessors and optional modifiers. Modifiers mutate in place; there is no copy or functional-update form, so a changed copy means calling the constructor with every field.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "absent",
+      "note": "Vector length is fixed when the vector is created and no report procedure changes an existing vector's length; VECTOR-APPEND and VECTOR-COPY return newly allocated vectors.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "Optional start/end arguments let VECTOR-FILL!, VECTOR-COPY! and conversions such as VECTOR->LIST act on part of an existing vector without a copy, and VECTOR-COPY! defines overlap as if through a temporary. VECTOR-COPY of a range allocates; there is no view object.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "constructible",
+      "note": "The report supplies one-dimensional vectors only; rank/shape indexing must be built (for example vectors of vectors or computed offsets). No shape API or bounds contract beyond each vector.",
+      "sources": [
+        "D8",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "absent",
+      "note": "The report supplies pairs and lists (6.4) and no other linked representation; a two-way list must be built from mutable records or pairs by the programmer.",
+      "sources": [
+        "D7",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "support": "constructible",
+      "note": "Mutable record fields (define-record-type modifiers) can hold next/previous links inside user elements; the collector manages lifetime and the report supplies no unlink or ownership protocol.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "partial",
+      "note": "CONS shares the existing list as its tail and APPEND shares its last argument, so earlier list versions survive prepending. Pairs stay mutable (SET-CAR!/SET-CDR!), so persistence is a programming discipline, not an enforced representation.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Not in R7RS-small (no section or library). The distinct R6RS (rnrs hashtables) library supplies eq/eqv/custom tables; the hash function must agree with the equivalence, key order is unspecified and content-hashed keys must not be mutated. Final SRFI 125 offers comparator-based tables for R7RS implementations.",
+      "sources": [
+        "D15",
+        "D19",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "third_party",
+      "note": "Final SRFI 146 mappings are ordered by a comparator and return keys in increasing order; procedures are functional with linear-update variants. Not part of R7RS-small or R6RS; the specification states no complexity bound.",
+      "sources": [
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "partial",
+      "note": "R7RS-small has no set type. R6RS enum-sets give uniqueness-based subsets of a finite symbol universe with union/complement/membership; general element sets need SRFIs (not inspected) or lists with MEMBER.",
+      "sources": [
+        "D16",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "VECTOR-REF with an invalid index is an error, and section 1.3.2 says \"it is an error\" does not require implementations to detect or report it; detection is encouraged, so unchecked behavior is permitted by the report.",
+      "sources": [
+        "D8",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "MAKE-VECTOR with a fill argument initializes each element to fill; the report describes no per-element copying or reevaluation. Without fill the contents are unspecified.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "Not in R7RS-small. R6RS VECTOR-SORT! destructively sorts a vector in ascending order and may be unstable; it returns unspecified values and states no rollback if proc fails.",
+      "sources": [
+        "D14",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "R6RS LIST-SORT and VECTOR-SORT return sorted results without changing the input; a result may be eq? to an already sorted argument, so a fresh copy is not guaranteed. They make O(n lg n) calls to proc.",
+      "sources": [
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "R6RS LIST-SORT and VECTOR-SORT are stable. Final SRFI 132 also names stable variants (list-stable-sort, vector-stable-sort) and notes stable vector sorting may allocate storage proportional to input size.",
+      "sources": [
+        "D14",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "partial",
+      "note": "R6RS VECTOR-SORT! is a named sort that may reorder equal elements; its inspected memory contract is unstated and its complexity bound was not reliably readable, so the full time/memory contract is not established.",
+      "sources": [
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "R6RS sort procedures take proc returning true when its first argument is strictly less than its second and require it to have no side effects; implementations check proc only as far as applying it, and no result is defined for an inconsistent proc.",
+      "sources": [
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "MEMQ/MEMV/MEMBER return the first sublist whose car matches, ASSQ/ASSV/ASSOC the first matching pair, and both return #f (not the empty list) when absent; MEMBER and ASSOC accept a compare procedure.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.selection"
+      ],
+      "support": "third_party",
+      "note": "Final SRFI 132 vector-select! returns the k-th smallest element of a range in O(n) time, reordering only that range; vector-find-median is O(n). Optional SRFI, not R7RS-small.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "third_party",
+      "note": "Final SRFI 132 list/vector-delete-neighbor-dups remove adjacent runs of equal elements in linear time, keeping the leftmost of each run. This is adjacent-run compaction; global deduplication was not inspected.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "constructible",
+      "note": "The report has no curry or cut operator; a LAMBDA closure can fix some arguments of another procedure. SRFI 26 was not inspected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "absent",
+      "note": "Procedures are untyped values (types attach to values, 1.1) and nothing in the report restricts how many times one may be invoked.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.structural_conformance",
+        "F12.default_methods",
+        "F12.retroactive_conformance",
+        "F12.type_classes",
+        "F12.coherence",
+        "F12.behavioral_laws"
+      ],
+      "support": "absent",
+      "note": "R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim.",
+      "sources": [
+        "S1",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.global_inference",
+        "F15.generic_constraints",
+        "F15.value_parameters",
+        "F15.variance",
+        "F15.specialization"
+      ],
+      "support": "absent",
+      "note": "R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "RAISE invokes the current handler installed by WITH-EXCEPTION-HANDLER (a secondary exception follows if that handler returns); GUARD catches raised objects with COND-like clauses. Any object may be raised; ERROR raises an error object with message and irritants.",
+      "sources": [
+        "S1",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "Report search procedures signal absence with #f (MEMBER/ASSOC: \"#f (not the empty list)\"), which collides with #f as a stored value; no checked option type exists, though record types can encode one.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "constructible",
+      "note": "No result type in the report; distinct record types with predicates can carry success and failure payloads, checked only by explicit predicate tests.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Procedure definitions declare no raised objects and any object may be raised; with types attached to values, the report has no checked exception contract.",
+      "sources": [
+        "S1",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Raised objects propagate to outer handlers automatically; GUARD with no matching clause re-raises via RAISE-CONTINUABLE in the original dynamic environment. There is no Result-forwarding shorthand.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "EXIT runs outstanding DYNAMIC-WIND after procedures before terminating, while EMERGENCY-EXIT terminates without them. Signaled errors are ordinary non-continuable raises, and \"it is an error\" cases need not be detected, so there is no panic class distinct from recoverable errors.",
+      "sources": [
+        "D11",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "Error objects carry a message and an irritants list of arbitrary objects, so a prior condition can be attached as an irritant; there is no standard cause field or chain traversal.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "The distinct R6RS report requires ASSERT to raise an &assertion exception when its expression is false; R7RS-small has no assertion or pre/postcondition form. Runtime checks only, not proofs.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.purity"
+      ],
+      "support": "absent",
+      "note": "With types attached to values and no type annotations (1.1), the report has no effect signatures, effect polymorphism or checked purity.",
+      "sources": [
+        "S1"
       ]
     }
   ]

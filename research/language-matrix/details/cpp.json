@@ -1,8 +1,8 @@
 {
   "id": "cpp",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "F01-F04 reviewed against C++23 working draft N4950 (2023-05-10), not final ISO/IEC 14882:2024; later rolling/C++26 additions excluded. External Boost/immer/Mach7 and concrete libstdc++ evidence are separately version-scoped, not installed toolchain qualification. Other families retain their earlier scope.",
-  "coverage_note": "Checkpoint 005 reviewed all 28 F01/F02 questions; checkpoint 006 freshly reviews all 40 F03/F04 questions, including inherited cells, with explicit partial and investigated-unknown limits. Other families are unchanged. Documentary evidence is neither new execution nor ANVL adoption; author proposal awaits independent review.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "F01-F04 reviewed against C++23 working draft N4950 (2023-05-10), not final ISO/IEC 14882:2024; later rolling/C++26 additions excluded. External Boost/immer/Mach7 and concrete libstdc++ evidence are separately version-scoped, not installed toolchain qualification. Other families retain their earlier scope. 2026-10-12 check: C++26 technical work completed March 2026 (S20); C++26 additions are noted in affected claims from S20-S22 without changing the C++23-scoped support levels.",
+  "coverage_note": "Checkpoint 005 reviewed all 28 F01/F02 questions; checkpoint 006 freshly reviews all 40 F03/F04 questions, including inherited cells, with explicit partial and investigated-unknown limits. Other families are unchanged. Documentary evidence is neither new execution nor ANVL adoption; author proposal awaits independent review. 2026-10-12 check: reviewed all priority-family (F03/F04/F07/F12/F15/F23/F24) claims and the absent claims elsewhere for C++26 staleness; no support level changed (C++23 scope holds); added C++26 status to 9 notes (F01.definite_initialization, F03.destructuring, F03.pattern_matching, F04.bounds_checking, F04.dynamic_array, F07.higher_order, F07.partial_application, F24.contracts, F28.derivation) from S20-S22. Provider pages and eel.is clauses were not re-fetched (WebFetch rate limiting); the 2 priority unknowns (F23.checked_exceptions, F24.purity) stay open; no execution.",
   "sources": [
     {
       "id": "D3",
@@ -2467,10 +2467,13 @@
         "F01.definite_initialization"
       ],
       "support": "tooling",
-      "note": "GCC 15.2 -Wuninitialized/-Wmaybe-uninitialized diagnose selected reads, including branch paths and member-initializer misuse; optimization/version and false-positive/missed-case limits apply. C++23 itself allows an uninitialized automatic int and an evaluated indeterminate int value is undefined, not a guaranteed diagnostic or trap (N4950 6.7.4). Limited unsigned-character/std::byte propagation exceptions do not make ordinary uninitialized reads safe. Later draft erroneous-value rules are outside this scope.",
+      "note": "GCC 15.2 -Wuninitialized/-Wmaybe-uninitialized diagnose selected reads, including branch paths and member-initializer misuse; optimization/version and false-positive/missed-case limits apply. C++23 itself allows an uninitialized automatic int and an evaluated indeterminate int value is undefined, not a guaranteed diagnostic or trap (N4950 6.7.4). Limited unsigned-character/std::byte propagation exceptions do not make ordinary uninitialized reads safe. Later draft erroneous-value rules are outside this scope. C++26 replaces undefined behaviour for uninitialized automatic reads with erroneous behaviour (P2795R5, [[indeterminate]] opt-out P3684R1), implemented in GCC 16.1.",
       "sources": [
         "D6",
-        "D10"
+        "D10",
+        "S20",
+        "S21",
+        "S22"
       ]
     },
     {
@@ -2718,9 +2721,10 @@
         "F03.destructuring"
       ],
       "support": "language",
-      "note": "N4950 [dcl.struct.bind] binds fixed arrays, tuple-like values via tuple_size/tuple_element/get, or qualifying accessible data members. auto [x,y] can decompose a copy, while auto& binds the original. Arity must match; C++26 packs/condition extensions are not attributed to this C++23 draft.",
+      "note": "N4950 [dcl.struct.bind] binds fixed arrays, tuple-like values via tuple_size/tuple_element/get, or qualifying accessible data members. auto [x,y] can decompose a copy, while auto& binds the original. Arity must match; C++26 packs/condition extensions are not attributed to this C++23 draft. Those C++26 additions are P1061R10 (structured binding packs) and P0963R3 (structured binding as a condition).",
       "sources": [
-        "D13"
+        "D13",
+        "S21"
       ]
     },
     {
@@ -2728,10 +2732,11 @@
         "F03.pattern_matching"
       ],
       "support": "third_party",
-      "note": "Mach7's owner README and Open Pattern Matching for C++ paper document nested constructor patterns and multi-subject dispatch, including lambda-term examples and user-specified bindings. This external header library is not C++23 core syntax; historical toolchain evidence is not current compiler qualification.",
+      "note": "Mach7's owner README and Open Pattern Matching for C++ paper document nested constructor patterns and multi-subject dispatch, including lambda-term examples and user-specified bindings. This external header library is not C++23 core syntax; historical toolchain evidence is not current compiler qualification. Pattern matching is not among the C++26 features in cppreference's C++26 table inspected 2026-10-12, so C++26 still has no core pattern-matching syntax.",
       "sources": [
         "D16",
-        "D17"
+        "D17",
+        "S21"
       ]
     },
     {
@@ -2810,9 +2815,10 @@
         "F04.dynamic_array"
       ],
       "support": "standard_library",
-      "note": "N4950 [vector] supplies contiguous resizable std::vector<T> (except the specialized vector<bool> representation). Append is amortized constant time; growth beyond capacity reallocates and invalidates all element references/iterators. The growth factor is unspecified. Allocation/construction can throw, with operation- and element-type-dependent no-effects guarantees.",
+      "note": "N4950 [vector] supplies contiguous resizable std::vector<T> (except the specialized vector<bool> representation). Append is amortized constant time; growth beyond capacity reallocates and invalidates all element references/iterators. The growth factor is unspecified. Allocation/construction can throw, with operation- and element-type-dependent no-effects guarantees. C++26 adds std::inplace_vector (P0843R14) and std::hive (P0447R28); their contracts were not inspected.",
       "sources": [
-        "D13"
+        "D13",
+        "S21"
       ]
     },
     {
@@ -2932,9 +2938,11 @@
         "F04.bounds_checking"
       ],
       "support": "standard_library",
-      "note": "N4950 container requirements provide at for vector/array/deque, throwing out_of_range for an invalid index. Their operator[] instead has an in-range precondition; violating it is undefined behavior in this C++23 scope. span::operator[] is likewise unchecked by contract, and later hardened-library/C++26 rules are not imported.",
+      "note": "N4950 container requirements provide at for vector/array/deque, throwing out_of_range for an invalid index. Their operator[] instead has an in-range precondition; violating it is undefined behavior in this C++23 scope. span::operator[] is likewise unchecked by contract, and later hardened-library/C++26 rules are not imported. C++26 adds a hardened standard library (P3471R4) giving initial cross-platform library security guarantees; cppreference lists only partial GCC/MSVC support.",
       "sources": [
-        "D13"
+        "D13",
+        "S20",
+        "S21"
       ]
     },
     {
@@ -3994,10 +4002,11 @@
         "F07.higher_order"
       ],
       "support": "language",
-      "note": "C++23 templates and generic lambdas accept typed callable objects and may return closures, as N4950's nested-lambda example shows. Call expressions are checked for the instantiated callable/arguments; this mechanism does not require type-erasure allocation or runtime dynamic type checking.",
+      "note": "C++23 templates and generic lambdas accept typed callable objects and may return closures, as N4950's nested-lambda example shows. Call expressions are checked for the instantiated callable/arguments; this mechanism does not require type-erasure allocation or runtime dynamic type checking. C++26 adds std::function_ref (P0792R14) and std::copyable_function (P2548R6) callable wrappers; their contracts were not inspected.",
       "sources": [
         "S3",
-        "D6"
+        "D6",
+        "S21"
       ]
     },
     {
@@ -4005,10 +4014,11 @@
         "F07.partial_application"
       ],
       "support": "standard_library",
-      "note": "C++20 bind_front and C++23 bind_back return call wrappers storing decayed callable and bound arguments, then prepend/append them on invocation. Construction can throw from stored-state construction; borrowed reference_wrapper/pointer state still needs valid referents. Later template<auto f> overloads are outside this scope.",
+      "note": "C++20 bind_front and C++23 bind_back return call wrappers storing decayed callable and bound arguments, then prepend/append them on invocation. Construction can throw from stored-state construction; borrowed reference_wrapper/pointer state still needs valid referents. Later template<auto f> overloads are outside this scope. The excluded overloads are C++26 P2714R1 (bind_front/bind_back/not_fn with NTTP callables).",
       "sources": [
         "D64",
-        "D6"
+        "D6",
+        "S21"
       ]
     },
     {
@@ -5389,9 +5399,12 @@
         "F24.contracts"
       ],
       "support": "third_party",
-      "note": "Boost.Contract supplies preconditions, postconditions and exceptional guarantees checked around function entry/exit. Failure handlers normally terminate but are configurable. User predicates and old-value capture have runtime/resource costs; this is library instrumentation, not C++23 contract syntax or a proof that all callers satisfy preconditions.",
+      "note": "Boost.Contract supplies preconditions, postconditions and exceptional guarantees checked around function entry/exit. Failure handlers normally terminate but are configurable. User predicates and old-value capture have runtime/resource costs; this is library instrumentation, not C++23 contract syntax or a proof that all callers satisfy preconditions. C++26 (technical work completed March 2026) adds language preconditions/postconditions on function declarations (P2900R14), implemented in GCC 16.1; this C++23-scoped classification does not include them.",
       "sources": [
-        "D95"
+        "D95",
+        "S20",
+        "S21",
+        "S22"
       ]
     },
     {
@@ -5792,10 +5805,12 @@
         "F28.derivation"
       ],
       "support": "language",
-      "note": "C++23 defaulted comparison operators derive comparison from the class's base/member subobjects in specified order. Required comparisons must be usable or the generated operation can be deleted. This is a concrete built-in derivation family, not general arbitrary-interface derivation from every type.",
+      "note": "C++23 defaulted comparison operators derive comparison from the class's base/member subobjects in specified order. Required comparisons must be usable or the generated operation can be deleted. This is a concrete built-in derivation family, not general arbitrary-interface derivation from every type. C++26 static reflection (P2996R13) with expansion statements (P1306R5) lets libraries enumerate members at compile time, but no reflection-based derivation contract was inspected.",
       "sources": [
         "D6",
-        "D237"
+        "D237",
+        "S21",
+        "S22"
       ]
     },
     {

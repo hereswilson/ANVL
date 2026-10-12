@@ -1,8 +1,8 @@
 {
   "id": "swift",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Swift language book and evolution sources; platform/interop profile must be pinned before execution. F01/F02 checkpoint005 uses book-main declared Swift 6.4, implemented evolution version markers, and explicitly non-adopted proposal/ABI evidence. F03/F04 checkpoint006 separately identifies book-main declared 6.4, fixed Swift 6.2 sources, rolling stdlib-main implementations, and Swift Collections/Algorithms 1.2.1 external first-party packages. F05/F06 checkpoint007 uses fixed Swift 6.2 implementation sections, book-main declared 6.4, implemented-version evolution records and separately rolling Foundation/Numerics/attaswift provider snapshots. F07/F08/F09 checkpoint008 distinguishes rolling book-main, fixed Swift 6.2 iteration implementations, implemented evolution version markers, and unqualified once-callable/yielding-accessor proposals. F10-F14 checkpoint009 separates rolling book/compiler documentation, implemented Swift 6.0 conformance warnings and the documented Swift 5.x library-evolution model from current provider evidence.",
-  "coverage_note": "Core protocols, standard collections and concurrency are itemized; linked lists, allocator profiles and advanced ownership additions remain unqualified. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Swift language book and evolution sources; platform/interop profile must be pinned before execution. F01/F02 checkpoint005 uses book-main declared Swift 6.4, implemented evolution version markers, and explicitly non-adopted proposal/ABI evidence. F03/F04 checkpoint006 separately identifies book-main declared 6.4, fixed Swift 6.2 sources, rolling stdlib-main implementations, and Swift Collections/Algorithms 1.2.1 external first-party packages. F05/F06 checkpoint007 uses fixed Swift 6.2 implementation sections, book-main declared 6.4, implemented-version evolution records and separately rolling Foundation/Numerics/attaswift provider snapshots. F07/F08/F09 checkpoint008 distinguishes rolling book-main, fixed Swift 6.2 iteration implementations, implemented evolution version markers, and unqualified once-callable/yielding-accessor proposals. F10-F14 checkpoint009 separates rolling book/compiler documentation, implemented Swift 6.0 conformance warnings and the documented Swift 5.x library-evolution model from current provider evidence. 2026-10-12 recheck: Swift 6.4 released 2026-09-15 and is the current release (swift.org install lists 6.4.0); book main still declares Swift 6.4; Swift Collections has advanced to 1.6.0, so the 1.2.1 package claims are dated snapshots.",
+  "coverage_note": "Core protocols, standard collections and concurrency are itemized; linked lists, allocator profiles and advanced ownership additions remain unqualified. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only. 2026-10-12 check: reviewed the 81 F03/F04/F07/F12/F15/F23/F24 claims plus absent claims and proposal-status statements. Re-read today: the Swift 6.4 release post, book Compatibility (still Swift 6.4), SE-0413, SE-0446, SE-0447, SE-0474, SE-0488, SE-0499, SE-0527, the @called(once) pitch and the Swift Collections release list; other book/stdlib pages were not re-fetched (WebFetch rate limits). No claim reversed; extended 6 (F04.dynamic_array UniqueArray/RigidArray, F04.slice Span/extracting, F12.interfaces SE-0499, plus status rechecks on F07.once_callable, F23.checked_exceptions and F08.generators) from D239-D243. Embedded Swift's experimental status (F22.freestanding) could not be re-verified and was left unchanged. No execution.",
   "sources": [
     {
       "id": "D2",
@@ -1669,6 +1669,41 @@
       "url": "https://github.com/swiftlang/sourcekit-lsp/blob/main/Documentation/Configuration%20File.md",
       "inspected": "cancelTextDocumentRequestsOnEditAndClose, background indexing options, restart on config change and unstable configuration schema.",
       "limits": "Selected primary sections inspected 2026-10-04; documentary evidence only, no installed-tool or target execution qualification."
+    },
+    {
+      "id": "D239",
+      "title": "Swift SE-0527 RigidArray and UniqueArray",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0527-rigidarray-uniquearray.md",
+      "inspected": "Read 2026-10-12: raw main header Implemented (Swift 6.4) (the GitHub HTML render still showed Accepted); RigidArray/UniqueArray with Element: ~Copyable; UniqueArray geometric growth with an unspecified factor; RigidArray fixed capacity, append when full traps; no copy-on-write, explicit clone() only for Copyable elements; span/mutableSpan access.",
+      "limits": "Proposal text, not an executed toolchain; growth factor and allocation-failure behavior are not specified."
+    },
+    {
+      "id": "D240",
+      "title": "Swift SE-0447 Span",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0447-span-access-shared-contiguous-storage.md",
+      "inspected": "Read 2026-10-12: Implemented (Swift 6.2); Span is Copyable and ~Escapable, Element may be noncopyable; bounds-checked subscript plus subscript(unchecked:); not a Collection; initial spans scoped to closures pending lifetime annotations.",
+      "limits": "Proposal text; later owner-derived span properties are in D106. No execution."
+    },
+    {
+      "id": "D241",
+      "title": "Swift SE-0488 extracting() slicing",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0488-extracting.md",
+      "inspected": "Read 2026-10-12: Implemented (Swift 6.2); extracting(_:) on Span/MutableSpan/RawSpan and unsafe buffers returns a same-type slice over a range and traps on invalid positions; extracting(unchecked:) is @unsafe.",
+      "limits": "Proposal text; memory sharing is implied by lifetime annotations rather than stated as a separate guarantee. No execution."
+    },
+    {
+      "id": "D242",
+      "title": "Swift SE-0499 ~Copyable/~Escapable in simple standard library protocols",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0499-support-non-copyable-simple-protocols.md",
+      "inspected": "Read 2026-10-12: Implemented (Swift 6.4); Equatable and Comparable gain borrowing requirements and admit ~Copyable & ~Escapable conformers, Hashable likewise; CustomStringConvertible/TextOutputStream families; Optional/Result Equatable/Hashable for such payloads.",
+      "limits": "Does not describe compiler-synthesized conformances for noncopyable types; no execution."
+    },
+    {
+      "id": "D243",
+      "title": "Swift 6.4 release announcement",
+      "url": "https://www.swift.org/blog/swift-6.4-released/",
+      "inspected": "Read 2026-10-12: Swift 6.4 released 2026-09-15; lists SE-0507 borrow/mutate accessors, noncopyable Equatable/Comparable/Hashable, SE-0519 Ref/MutableRef, SE-0532 noncopyable Optional access, SE-0517 UniqueBox, SE-0527 UniqueArray, SE-0516 borrowing iteration, SE-0493 async defer, SE-0504 cancellation shields and Embedded Swift existential/untyped-throws support.",
+      "limits": "Release summary; normative details are in the individual proposals. No execution."
     }
   ],
   "claims": [
@@ -2138,10 +2173,12 @@
         "F04.dynamic_array"
       ],
       "support": "standard_library",
-      "note": "Array grows through amortized constant-time append; reallocation or copy-on-write separation costs linear work. Removal shifts indices, and shared storage or element references must not be mistaken for stable addresses.",
+      "note": "Array grows through amortized constant-time append; reallocation or copy-on-write separation costs linear work. Removal shifts indices, and shared storage or element references must not be mistaken for stable addresses. 2026-10-12 addition: Swift 6.4 also ships UniqueArray (SE-0527) for possibly noncopyable elements: single owner, no copy-on-write, geometric growth with an unspecified factor, and explicit clone() only for Copyable elements; the companion RigidArray has fixed capacity and traps when appending while full.",
       "sources": [
         "D21",
-        "D22"
+        "D22",
+        "D239",
+        "D243"
       ]
     },
     {
@@ -2149,9 +2186,11 @@
         "F04.slice"
       ],
       "support": "standard_library",
-      "note": "ArraySlice initially shares storage and preserves base indices, which need not start at zero. It can retain the entire base allocation; mutation uses value-semantic copy-on-write rather than a live mutable alias.",
+      "note": "ArraySlice initially shares storage and preserves base indices, which need not start at zero. It can retain the entire base allocation; mutation uses value-semantic copy-on-write rather than a live mutable alias. 2026-10-12 addition: Swift 6.2 Span (SE-0447) is a Copyable, ~Escapable non-owning view over contiguous storage with a bounds-checked subscript (subscript(unchecked:) skips the check); extracting(_:) (SE-0488) yields a subspan and traps on an invalid range. Unlike ArraySlice it cannot outlive or retain its owner.",
       "sources": [
-        "D23"
+        "D23",
+        "D240",
+        "D241"
       ]
     },
     {
@@ -2830,7 +2869,7 @@
         "F07.once_callable"
       ],
       "support": "unknown",
-      "note": "Investigated consuming-parameter clarification and the August 2026 @called(once) pitch. Consuming an ordinary closure parameter does not make its type single-use; the pitch is not release evidence. A released affine callable contract remains unqualified. Check accepted implementation/version and alias rejection before B3 uses it.",
+      "note": "Investigated consuming-parameter clarification and the August 2026 @called(once) pitch. Consuming an ordinary closure parameter does not make its type single-use; the pitch is not release evidence. A released affine callable contract remains unqualified. Check accepted implementation/version and alias rejection before B3 uses it. 2026-10-12 recheck: the @called(once) thread is still a Pitches-category discussion with no SE number or review; classification unchanged.",
       "sources": [
         "D67",
         "D68"
@@ -2861,10 +2900,11 @@
         "F08.generators"
       ],
       "support": "unknown",
-      "note": "Investigated AsyncStream's non-suspending yield and SE-0474's accepted, partially implemented yielding accessors. Neither establishes a released general yield-based sequence generator: buffering an async producer is different from suspending its body at each yield. Next inspect a pinned generator provider/compiler contract, including abandoned-frame cleanup, for B6.",
+      "note": "Investigated AsyncStream's non-suspending yield and SE-0474's accepted, partially implemented yielding accessors. Neither establishes a released general yield-based sequence generator: buffering an async producer is different from suspending its body at each yield. Next inspect a pinned generator provider/compiler contract, including abandoned-frame cleanup, for B6. 2026-10-12 recheck: SE-0474 still reads Accepted, partially available behind CoroutineAccessors; Swift 6.4's SE-0507 borrow/mutate accessors are accessor features, not sequence generators.",
       "sources": [
         "D64",
-        "D69"
+        "D69",
+        "D243"
       ]
     },
     {
@@ -3167,9 +3207,10 @@
         "F12.interfaces"
       ],
       "support": "language",
-      "note": "Explicitly adopted protocols specify required operations independently of concrete implementations, including accessor requirements. Meeting their signatures is distinct from proving behavioral laws.",
+      "note": "Explicitly adopted protocols specify required operations independently of concrete implementations, including accessor requirements. Meeting their signatures is distinct from proving behavioral laws. 2026-10-12 addition: Swift 6.4 (SE-0499) lets ~Copyable/~Escapable types conform to Equatable, Comparable and Hashable through borrowing requirements; synthesis of such conformances is not described by that proposal.",
       "sources": [
-        "S2"
+        "S2",
+        "D242"
       ]
     },
     {
@@ -4068,7 +4109,7 @@
         "F23.checked_exceptions"
       ],
       "support": "language",
-      "note": "Swift 6.0 typed throws(E) checks that uncaught thrown values/calls convert to E: Error; ordinary throws means any Error. This checks the failure family, not fatal traps, foreign exceptions or all observable effects. SE-0413 explicitly excludes the unimplemented full closure-inference extension.",
+      "note": "Swift 6.0 typed throws(E) checks that uncaught thrown values/calls convert to E: Error; ordinary throws means any Error. This checks the failure family, not fatal traps, foreign exceptions or all observable effects. SE-0413 explicitly excludes the unimplemented full closure-inference extension. 2026-10-12 recheck: SE-0413 still reads Implemented (Swift 6.0), with closure thrown-type inference deferred to a FullTypedThrows future direction and rethrows left untyped.",
       "sources": [
         "D122"
       ]

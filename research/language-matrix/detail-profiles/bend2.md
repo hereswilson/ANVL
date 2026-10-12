@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/bend2.md) · [Detail owner](../details/bend2.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Bend 2 repository/guide, explicitly not Bend 1 or HVM; no compiler/proof execution.
+Reviewed: 2026-10-12 UTC. Scope: Rolling Bend 2 repository (bendlang/bend; CHANGELOG 2.0.0-2.0.25, September 2026), explicitly not Bend 1 or HVM; no compiler/proof execution.
 
-Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.
+Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked version scope and the priority-family claims against README/CHANGELOG/base.bend; corrected record F31 (named packages -> hash-only hub); filled 5 priority-family questions (F12.type_classes, F15.type_inference, F23.option, F23.result, F04.linear_search) from S2/S7/S8; GUIDE.md refetch failed (client error, then HTTP 429), so guide-only claims (e.g. power-of-two arrays) were not re-verified; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -75,8 +75,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | partial | List.set reconstructs a prefix while retaining the tail under quantity constraints; affine elements cannot be duplicated arbitrarily. | [D1](#source-d1) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | Base's Map name alone does not establish hashing or sorted traversal guarantees. | [S2](../profiles/bend2.md#source-s2) |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | Base's Map name alone does not establish hashing or sorted traversal guarantees. | [S2](../profiles/bend2.md#source-s2) |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | Base Map is a String-keyed tree (MTip/MLeaf/MNode with a Nat position), not a documented hashing implementation; sorted traversal is not established. | [S2](../profiles/bend2.md#source-s2) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | Base Map is a String-keyed tree (MTip/MLeaf/MNode with a Nat position), not a documented hashing implementation; sorted traversal is not established. | [S2](../profiles/bend2.md#source-s2) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Base supplies Set operations under its element/quantity contracts; no representation-performance claim. | [S2](../profiles/bend2.md#source-s2) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -89,7 +89,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | partial | Base defines List.find and List.contains over the linked List; their not-found result shape was not re-read. | [S2](../profiles/bend2.md#source-s2) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -208,7 +208,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | The README limitation list states there are no type classes and no traits. | [S7](../profiles/bend2.md#source-s7) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | partial | Guide law checking applies to modeled definitions; unproved translation prevents treating every compiler verdict as end-to-end proof. | [S1](../profiles/bend2.md#source-s1), [S4](../profiles/bend2.md#source-s4), [S5](../profiles/bend2.md#source-s5) |
 
@@ -240,7 +240,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Type/value parameters and dependent indices operate within the checked quantity/termination fragment. | [S1](../profiles/bend2.md#source-s1) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Type/value parameters and dependent indices operate within the checked quantity/termination fragment. | [S1](../profiles/bend2.md#source-s1) |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | absent | The README states that everything is annotated and nothing is inferred; the changelog says operator types come only from the surrounding annotation. | [S7](../profiles/bend2.md#source-s7), [S8](../profiles/bend2.md#source-s8) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Type/value parameters and dependent indices operate within the checked quantity/termination fragment. | [S1](../profiles/bend2.md#source-s1) |
@@ -344,8 +344,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Base declares Maybe with None and Some constructors. | [S2](../profiles/bend2.md#source-s2) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | Base declares Result with Fail{error} and Done{value} constructors, plus Either; this is data, not an exception mechanism. | [S2](../profiles/bend2.md#source-s2) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

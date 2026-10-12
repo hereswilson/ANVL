@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/javascript.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling ECMAScript draft displayed 2027; selected stable mechanisms and Node v26.10.0 host docs, not universal engine support. Inherited Node 24 witnesses kept separate.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling ECMAScript draft displayed 2027; selected stable mechanisms and Node v26.10.0 host docs, not universal engine support. Inherited Node 24 witnesses kept separate. 2026-10-12 check: rolling draft still displays ECMAScript 2027; the 2026 snapshot (17th edition) exists. TC39 finished-proposal list rechecked: explicit resource management and Temporal are Stage 4 for ES2027; Record & Tuple withdrawn; pattern matching Stage 1; decorators Stage 2.7 [S15,S16]. F20 corrected; F03 note extended; priority detail questions filled.
 
 [Source record](../records/javascript.json)
 
@@ -54,7 +54,7 @@ This is a scoped ECMAScript/Node documentary profile, not universal engine confo
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Lexical bindings, arithmetic, conditions and callable function objects form the dynamic core. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | language | For/while and iterator loops support break/continue/return with specified abrupt-completion propagation. | [S2](#source-s2), [S3](#source-s3) |
-| [F03](../features/f03.md) | partial | Object/array destructuring; exhaustive algebraic matching not established. | [S1](#source-s1), [S2](#source-s2) |
+| [F03](../features/f03.md) | partial | Object/array destructuring; exhaustive algebraic matching not established. Pattern matching is a Stage-1 proposal and the value-equality Record & Tuple proposal was withdrawn. | [S1](#source-s1), [S2](#source-s2), [S16](#source-s16) |
 | [F04](../features/f04.md) | language | Arrays and keyed Map/Set collections; map identity follows SameValueZero rather than structural equality. | [S1](#source-s1), [S11](#source-s11) |
 | [F05](../features/f05.md) | partial | UTF-16 string/code-point APIs and Unicode-regexp modes; byte/binary APIs additionally depend on host facilities. | [S10](#source-s10) |
 | [F06](../features/f06.md) | partial | Number has a 53-bit safe-integer range; BigInt supplies arbitrary integers with distinct arithmetic rules, not implicit decimal precision. | [S14](#source-s14) |
@@ -71,7 +71,7 @@ This is a scoped ECMAScript/Node documentary profile, not universal engine confo
 | [F17](../features/f17.md) | unknown | Optional JSDoc checking is established, but associated types, GADT-style refinement and advanced checker computation are not qualified in this JavaScript profile. | unverified |
 | [F18](../features/f18.md) | partial | Modules exist; host resolution/package identity is separate. | [S1](#source-s1) |
 | [F19](../features/f19.md) | partial | Host buffer transfer offers a narrow ownership operation, not general static borrowing. | [S4](#source-s4) |
-| [F20](../features/f20.md) | partial | Iterator closure supplies specific cleanup rules, not blanket resource finalization. | [S3](#source-s3) |
+| [F20](../features/f20.md) | language | using/await using declarations (Explicit Resource Management, full Stage 4 in 2026-05 after conditional Stage 4 in 2025-05, expected in ES2027 and present in the rolling draft) dispose scoped resources; iterator closure remains a separate cleanup rule. Engine/host support must be pinned. | [S15](#source-s15), [S3](#source-s3) |
 | [F21](../features/f21.md) | language | Tracing GC collects unreachable object graphs, including cycles; V8 timing/heuristics are not universal JS guarantees. | [S6](#source-s6) |
 | [F22](../features/f22.md) | partial | Typed/shared buffer surface is distinct from unrestricted native pointers or freestanding execution. | [S1](#source-s1), [S4](#source-s4) |
 | [F23](../features/f23.md) | language | Throw/catch and completion propagation; cleanup can alter outcomes. | [S2](#source-s2), [S3](#source-s3) |
@@ -198,3 +198,19 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Safe integer limit and Number/BigInt arithmetic sections, shared documentary inspection with the TypeScript profile.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S15
+
+[TC39 finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md)
+
+Inspected: Stage 4 list with expected publication years: ES2025 (Iterator helpers, Set methods, Promise.try, Float16, RegExp.escape, JSON modules/import attributes), ES2026 (upsert, Iterator sequencing, Uint8Array base64, Math.sumPrecise, Error.isError, Array.fromAsync, JSON.parse source text), ES2027 (Explicit Resource Management 2026-05, Temporal, iterator chunking/includes/join, Atomics.pause, joint iteration).
+
+Limits: Fetched 2026-10-12; documentary review only, no runtime execution. Stage 4 means expected inclusion; engine/host support must be pinned separately.
+
+## Source S16
+
+[Withdrawn Record & Tuple proposal](https://github.com/tc39/proposal-record-tuple)
+
+Inspected: Repository banner: proposal withdrawn; repository archived 2025-04-15.
+
+Limits: Fetched 2026-10-12; documentary review only, no runtime execution. Archived proposal page; no successor named on this page.

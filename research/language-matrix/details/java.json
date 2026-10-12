@@ -1,8 +1,8 @@
 {
   "id": "java",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Java SE/JDK 25; StructuredTaskScope is preview; Akka is a separately versioned third-party framework.",
-  "coverage_note": "Language, java.base collections and selected frameworks are distinguished. Unknown cells do not mean impossibility or ecosystem absence.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Java SE/JDK 25; StructuredTaskScope is preview; Akka is a separately versioned third-party framework. 2026-10-12 check: JDK 25 remains the claim scope; JDK 26/27 release notes and JEP 506/218/401 pages inspected (D233-D237) for later preview/final status.",
+  "coverage_note": "Language, java.base collections and selected frameworks are distinguished. Unknown cells do not mean impossibility or ecosystem absence. 2026-10-12 check: rechecked all 81 priority-family claims, every absent claim and preview/final statements against JDK 26/27 release notes and JEP 506/218/401; corrected F15.specialization (unknown to absent, D236); refreshed F25.structured_tasks, F25.async_context, F06.simd, F03.pattern_matching and F10.value_semantics notes; remaining priority unknowns (F04.intrusive_list, F07.once_callable, F23.conditions_restarts) left without a qualifying source. No execution.",
   "sources": [
     {
       "id": "D3",
@@ -1627,6 +1627,41 @@
       "url": "https://arxiv.org/html/2504.02605v1",
       "inspected": "Sections5.1/5.2,6.1/6.4/6.5: pinned model configurations, Java resolved rates, token/cost tables and nondeterministic-test exclusions.",
       "limits": "Historical v1 reported study, no local reproduction, human-productivity inference or proof of language causality."
+    },
+    {
+      "id": "D233",
+      "title": "JDK 27 release notes",
+      "url": "https://www.oracle.com/java/technologies/javase/27-relnote-issues.html",
+      "inspected": "2026-09-15 notes: JEP 532 primitive patterns fifth preview, 531 lazy constants third preview, 533 structured concurrency seventh preview, 537 Vector API twelfth incubator; no JEP 401 entry.",
+      "limits": "Release notes list; claims remain scoped to JDK 25 unless stated."
+    },
+    {
+      "id": "D234",
+      "title": "JDK 26 release notes",
+      "url": "https://www.oracle.com/java/technologies/javase/26-relnote-issues.html",
+      "inspected": "2026-03-17 notes: JEP 530 primitive patterns fourth preview, 526 lazy constants second preview, 525 structured concurrency sixth preview, 529 Vector API eleventh incubator.",
+      "limits": "Release notes list only."
+    },
+    {
+      "id": "D235",
+      "title": "JEP 506 Scoped Values",
+      "url": "https://openjdk.org/jeps/506",
+      "inspected": "Status Closed/Delivered, Release 25: finalizes the scoped-values API after four previews.",
+      "limits": "JEP page; API details in the JDK 25 documentation."
+    },
+    {
+      "id": "D236",
+      "title": "JEP 218 Generics over Primitive Types",
+      "url": "https://openjdk.org/jeps/218",
+      "inspected": "Status Candidate (created 2014, updated 2017), no release; proposes specializing generic classes/interfaces over primitive types; full reification a non-goal; design details open.",
+      "limits": "Candidate proposal, not delivered behaviour."
+    },
+    {
+      "id": "D237",
+      "title": "JEP 401 Value Classes and Objects",
+      "url": "https://openjdk.org/jeps/401",
+      "inspected": "Page as fetched: Status Submitted, no release, preview feature behind --enable-preview; value-object == compares field values, equals remains domain equality.",
+      "limits": "Fetched page showed an update date of 2025-09-08 and may lag later targeting; it is not in the JDK 26 or 27 release notes (D233, D234)."
     }
   ],
   "claims": [
@@ -3088,10 +3123,12 @@
       "ids": [
         "F15.specialization"
       ],
-      "support": "unknown",
-      "note": "JLS25 erasure/shared runtime classes do not establish generic code-specialization guarantees. OpenJDK JEP218/Valhalla routes were inaccessible; qualifying a concrete JIT/AOT implementation remains open.",
+      "support": "absent",
+      "note": "2026-10-12 correction (was unknown because the JEP routes were inaccessible): JLS 25 erasure shares one runtime class per generic declaration, and JEP 218 (specialization over primitive types) is still a Candidate with no release. JIT inlining or type profiling is an unguaranteed implementation optimization, not a language specialization contract.",
       "sources": [
-        "S2"
+        "S1",
+        "S2",
+        "D236"
       ]
     },
     {
@@ -3432,9 +3469,10 @@
         "F03.pattern_matching"
       ],
       "support": "language",
-      "note": "JLS25 type/record patterns select by runtime type and record structure; nested component patterns are supported. Null does not match an ordinary record pattern; accessor failure can produce MatchException.",
+      "note": "JLS25 type/record patterns select by runtime type and record structure; nested component patterns are supported. Null does not match an ordinary record pattern; accessor failure can produce MatchException. 2026-10-12: primitive type patterns remain preview through JDK 27 (fifth preview, JEP 532), so they are not credited here.",
       "sources": [
-        "S3"
+        "S3",
+        "D233"
       ]
     },
     {
@@ -4078,9 +4116,10 @@
         "F06.simd"
       ],
       "support": "partial",
-      "note": "JDK25 jdk.incubator.vector exposes typed lanes, species, masks and vector operations, with species/target choices affecting shape and acceleration. It remains an incubating module rather than a stable portable JavaSE SIMD contract; an operation's presence does not prove a native instruction or speedup.",
+      "note": "JDK25 jdk.incubator.vector exposes typed lanes, species, masks and vector operations, with species/target choices affecting shape and acceleration. It remains an incubating module rather than a stable portable JavaSE SIMD contract; an operation's presence does not prove a native instruction or speedup. 2026-10-12: still incubating in JDK 27 (twelfth incubator, JEP 537).",
       "sources": [
-        "D51"
+        "D51",
+        "D233"
       ]
     },
     {
@@ -4430,10 +4469,12 @@
         "F10.value_semantics"
       ],
       "support": "partial",
-      "note": "Primitive assignment/passing copies independent primitive values; copying a class/array reference preserves aliases, not an independent object. Records remain reference objects: final components do not deep-copy their referents.",
+      "note": "Primitive assignment/passing copies independent primitive values; copying a class/array reference preserves aliases, not an independent object. Records remain reference objects: final components do not deep-copy their referents. 2026-10-12: JEP 401 value classes (identity-free objects whose == compares fields) are a preview proposal not included in JDK 26 or 27.",
       "sources": [
         "S1",
-        "D12"
+        "D12",
+        "D237",
+        "D233"
       ]
     },
     {
@@ -5290,9 +5331,11 @@
         "F25.structured_tasks"
       ],
       "support": "partial",
-      "note": "JDK 25 preview StructuredTaskScope binds forked threads to an owner scope: join is required and close waits for unfinished children. Default joining cancels siblings on failure; alternative joiners change policy. Preview enablement is required, and an uncooperative child can prevent close from finishing.",
+      "note": "JDK 25 preview StructuredTaskScope binds forked threads to an owner scope: join is required and close waits for unfinished children. Default joining cancels siblings on failure; alternative joiners change policy. Preview enablement is required, and an uncooperative child can prevent close from finishing. 2026-10-12: StructuredTaskScope remains preview in JDK 26 (sixth) and JDK 27 (seventh preview, JEP 533).",
       "sources": [
-        "S5"
+        "S5",
+        "D234",
+        "D233"
       ]
     },
     {
@@ -5323,10 +5366,11 @@
         "F25.async_context"
       ],
       "support": "standard_library",
-      "note": "JDK 25 ScopedValue provides dynamically scoped bindings inherited by structured child threads. Cross-thread values must be immutable or externally synchronized; binding isolation does not deep-copy a mutable referent. Arbitrary executor submissions are not thereby guaranteed structured-context inheritance.",
+      "note": "JDK 25 ScopedValue provides dynamically scoped bindings inherited by structured child threads. Cross-thread values must be immutable or externally synchronized; binding isolation does not deep-copy a mutable referent. Arbitrary executor submissions are not thereby guaranteed structured-context inheritance. 2026-10-12: JEP 506 confirms ScopedValue was finalized in JDK 25.",
       "sources": [
         "D110",
-        "S5"
+        "S5",
+        "D235"
       ]
     },
     {

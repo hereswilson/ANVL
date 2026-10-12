@@ -55,3 +55,21 @@ Reopen on real payload-copy/retention costs or required concurrent service work.
 No compiler diagnostic, RSS, backpressure-liveness or native-containment result.
 A bounded protocol model can expose a circular dependency but cannot validate
 Pony's scheduler or ANVL weak-memory behavior. Pin implementation before trials.
+
+## 2026-10-12 check
+
+The current ponyc release is 0.75.0 (2026-10-11, per
+[GitHub releases](https://github.com/ponylang/ponyc/releases)). The tutorial
+remains rolling. No corrections to the statements above. Two facts were added
+to the matrix:
+
+- [Equality](https://tutorial.ponylang.io/expressions/equality.html): `==`
+  calls `eq`, and the default `eq` is identity (`is`).
+- [Match](https://tutorial.ponylang.io/pattern-matching/match.html): a match is
+  exhaustive only when its type-only patterns cover the operand. Otherwise a used
+  match result silently gets `else None`, unless the `\exhaustive\` annotation is
+  present.
+
+The [reference-capabilities page](https://tutorial.ponylang.io/reference-capabilities/reference-capabilities.html)
+lists iso, val, ref, box, trn and tag, with defaults `ref` for classes, `val` for
+primitives and `tag` for actors.

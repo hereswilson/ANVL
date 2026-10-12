@@ -1,8 +1,8 @@
 {
   "id": "nix",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Nix 2.34.9 language/runtime; experimental flake tooling remains marked experimental.",
-  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Nix 2.34.9 language/runtime with 2.35.2 builtins/flake pages rechecked; experimental flake tooling remains marked experimental; Lix not covered.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities. 2026-10-12 check: rechecked version scope and the priority-family claims, corrected 0 (F23.exceptions note narrowed to throw/assert); filled 9 priority-family questions (F04 ordered map/sort copy/stable/comparator/linear search/partition/repetition, F23 panic/abort and error context) from S10 (Nix 2.35.2 builtins); the F15-F17 absent claims were re-read against the 2.35.2 language overview (\"dynamically typed\": type errors only detected at evaluation); no execution.",
   "sources": [],
   "claims": [
     {
@@ -269,9 +269,10 @@
         "F23.exceptions"
       ],
       "support": "partial",
-      "note": "tryEval catches selected shallow evaluation failures; deepSeq forces nested values first.",
+      "note": "tryEval catches only throw/assert errors raised during shallow evaluation (not abort); deepSeq forces nested values first.",
       "sources": [
-        "S8"
+        "S8",
+        "S10"
       ]
     },
     {
@@ -383,6 +384,87 @@
       "note": "Derivations name systems/builders; actual cross toolchains and targets need separate qualification.",
       "sources": [
         "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "attrNames returns attribute names in alphabetical order, so attribute-set keys can be traversed in sorted name order.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "builtins.sort returns a sorted list (list values are immutable) and is stable: elements the comparator deems equal keep their relative order.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "The comparator returns true when its first argument is less and must impose a strict weak ordering; a violating comparator reorders elements in an unspecified manner.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "partial",
+      "note": "builtins.elem returns only a boolean and stops at the first equal element; no built-in returns the first matching index or element.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "builtins.partition returns {right, wrong} lists for predicate-true and -false elements; the documented example keeps input order, though order is not stated as a rule.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "builtins.genList builds a list of a given length whose element i is the generator applied to i.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "abort stops evaluation and cannot be caught by tryEval, whereas throw and assert errors can be; nix-env -qa skips throwing derivations but not aborting ones.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "addErrorContext appends textual context to errors raised while evaluating a value; it is not a structured cause object.",
+      "sources": [
+        "S10"
       ]
     }
   ]

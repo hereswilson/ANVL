@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/self.md) · [Detail owner](../details/self.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Self Handbook 2024.1 and historical optimization papers; VM/platform examples not requalified.
+Reviewed: 2026-10-12 UTC. Scope: Self Handbook 2024.1 (latest release Self 2024.1, August 2024, confirmed 2026-10-12) and historical optimization papers; VM/platform examples not requalified.
 
-Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.
+Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct. 2026-10-12 check: confirmed Self 2024.1 is still the latest release, re-read the block-extent rule behind the F07.escaping_closure absence (no change) and filled 7 priority-family questions from D2 (rechecked) and D4; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -75,21 +75,21 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | standard_library | The default-world list is explicitly circular and doubly linked; middle removal requires search. | [D2](#source-d2) |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Default-world sets and dictionaries are hashed: elements or keys must understand hash and =, equal objects must hash equally and hashes must not change while stored (style guide rule, not checked). sharedSet/sharedDictionary add locking. | [D2](#source-d2), [D4](#source-d4) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Tree-based sorted collections keep elements ordered by explicit keys when present (otherwise values) using compare:IfLess:Equal:Greater:; the set variant ignores duplicates and the bag variant keeps them. No complexity bound was stated. | [D2](#source-d2) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Default-world sets and dictionaries are hashed: elements or keys must understand hash and =, equal objects must hash equally and hashes must not change while stored (style guide rule, not checked). sharedSet/sharedDictionary add locking. | [D2](#source-d2), [D4](#source-d4) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | standard_library | The default world supplies a priority queue whose highest-priority element is always at the front, compared with < by default; the collections chapter also mentions heapsort through it. | [D2](#source-d2) |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | copySize:FillingWith: creates a vector of a given size filled with one supplied object (recommended instead of nil-filled vectors); copying or re-evaluation per element is not stated. | [D4](#source-d4) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | includes:, occurrencesOf: and findFirst:IfPresent:IfAbsent: test for values, the last taking explicit present/absent blocks for the first match and the not-found case. | [D2](#source-d2) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -144,7 +144,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | partial | Block objects act as callables only within their legal activation extent. | [S1](../profiles/self.md#source-s1) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Blocks resolve enclosing method/block environments lexically. | [S1](../profiles/self.md#source-s1) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | Reference forbids evaluating a block after its enclosing activation has returned. | [S1](../profiles/self.md#source-s1) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | Reference forbids evaluating a block after its enclosing activation has returned. Rechecked 2026-10-12: langref 3.1.7 says evaluating a block method after its lexically enclosing activation has returned is an error (a non-LIFO block), a restriction made to allow stack-allocated activations. | [S1](../profiles/self.md#source-s1) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | partial | Block objects act as callables only within their legal activation extent. | [S1](../profiles/self.md#source-s1) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,7 +344,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | The style guide recommends behavior-bearing null objects instead of testing against nil, and collection searches take explicit IfAbsent: blocks. These are conventions; nil remains an ordinary object and no checked option type exists. | [D4](#source-d4), [D2](#source-d2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | partial | Lookup/primitive/process failures differ; some process errors are not recoverable. | [S2](../profiles/self.md#source-s2) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -555,7 +555,7 @@ Limits: Default-world library protocols; not new control-flow grammar or executi
 
 [Self default-world collections](https://handbook.selflanguage.org/2024.1/collections.html)
 
-Inspected: Collection do:/with:Do: protocols and explicitly circular doubly-linked list representation.
+Inspected: Collection do:/with:Do: protocols and explicitly circular doubly-linked list representation. 2026-10-12 recheck: hashed sets/dictionaries require hash and =, sharedSet/sharedDictionary add locking, tree set/bag variants ordered by compare:IfLess:Equal:Greater:, priority queue with highest priority at the front (default <), includes:/occurrencesOf:/findFirst:IfPresent:IfAbsent:, mapBy:Into:/filterBy:Into:.
 
 Limits: No inferred singly-linked-list or vector growth contract; not executed.
 
@@ -566,3 +566,11 @@ Limits: No inferred singly-linked-list or vector growth contract; not executed.
 Inspected: Named integer subrange iteration selectors.
 
 Limits: Overview does not establish exact endpoints or step-error contracts.
+
+## Source D4
+
+[Self guide to programming style](https://handbook.selflanguage.org/2024.1/progguid.html)
+
+Inspected: 5.4 single returned object and inline-object/block workarounds; 5.6 null objects instead of nil and copySize:FillingWith:; 5.7 equal objects must have equal hashes and hashes must not change while stored; 5.8 equality vs identity vs indistinguishability.
+
+Limits: Style guidance in the 2024.1 handbook, not enforced language rules.

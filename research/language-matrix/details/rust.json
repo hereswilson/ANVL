@@ -1,8 +1,8 @@
 {
   "id": "rust",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling stable Rust Reference and std 1.99.0 (b940084d7 2026-09-28), inspected 2026-10-03; edition 2024 differences, named external providers and nightly exceptions stated separately. No new execution.",
-  "coverage_note": "F01-F04: all 68 frozen questions source-reviewed in checkpoint 002; 66 classified, 2 investigated unknowns. Source scope is not whole-language completion. Other families retain inherited evidence, not revalidation; receipt: experiments/process-018/rust-basics-review-002.json. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 8 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling stable Rust Reference and std 1.99.0 (b940084d7 2026-09-28); 2026-10-12 recheck confirmed 1.99.0 (released 2026-10-01) is still current stable and std pages still show that build. Edition 2024 differences, named external providers and nightly exceptions stated separately. No new execution.",
+  "coverage_note": "F01-F04: all 68 frozen questions source-reviewed in checkpoint 002; 66 classified, 2 investigated unknowns. Source scope is not whole-language completion. Other families retain inherited evidence, not revalidation; receipt: experiments/process-018/rust-basics-review-002.json. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 8 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004. 2026-10-12 check: reviewed all 76 F03/F04/F07/F12/F15/F23/F24 claims plus absent/not_applicable and version statements. Re-read today: S1, S2, S3, D20, D75, D96, the alloc sort/sort_by_key/sort_by_cached_key docs and get_unchecked text behind D7, D32, D62, D142 (now 0.6.1), D144 and the 1.88-1.99 release posts (1.90 not read). Other cited pages were not re-fetched (WebFetch rate limits); the std/Reference build is unchanged (1.99.0, b940084d7) since the 2026-10-03 review. Corrected or extended 7 claims (F03.pattern_guards if-let guards since 1.95; F09.variadic_arguments C-variadic definitions since 1.99; F07.higher_order AsyncFn* traits; F15.value_parameters inferred const; F24.effect_types and F24.effect_polymorphism corophage 0.6.1; F28.conditional_compilation cfg_select!) using D184-D186 and S2. The never type, const-parameter arithmetic in types and specialization remain unstable. Priority unknowns F03.view_patterns and F23.conditions_restarts left unknown. No execution.",
   "sources": [
     {
       "id": "D7",
@@ -1284,6 +1284,27 @@
       "url": "https://doc.rust-lang.org/std/macro.todo.html",
       "inspected": "Rust std 1.99.0: placeholder passes type analysis, Foo typed-return example executes completed method while others remain todo, unconditional panic on reaching todo.",
       "limits": "Partial incomplete-program support, not a typed-hole goal or resumable hole evaluation."
+    },
+    {
+      "id": "D184",
+      "title": "Rust 1.99.0 release announcement",
+      "url": "https://blog.rust-lang.org/2026/10/01/Rust-1.99.0/",
+      "inspected": "Read 2026-10-12: release dated 2026-10-01; stabilized definition of C-ABI variadic functions (\"C\"/\"C-unwind\", `...` parameter of type VaList), naked variadic functions and listed library APIs.",
+      "limits": "Release announcement, not the normative Reference text; no execution."
+    },
+    {
+      "id": "D185",
+      "title": "Rust 1.95.0 release announcement",
+      "url": "https://blog.rust-lang.org/2026/04/16/Rust-1.95.0/",
+      "inspected": "Read 2026-10-12: if-let guards in match arms (extending 1.88 let chains), guards not counted toward exhaustiveness; cfg_select! macro.",
+      "limits": "Release announcement; normative guard rules read separately in the Reference match chapter (D20). No execution."
+    },
+    {
+      "id": "D186",
+      "title": "corophage 0.6.1 Program API",
+      "url": "https://docs.rs/corophage/0.6.1/corophage/struct.Program.html",
+      "inspected": "Read 2026-10-12 (docs.rs latest now resolves to 0.6.1): Program<'a, Effs, F, Remaining = Effs, Handlers = HNil, S = (), Mode = Inferred>; handle/handle_all remove handled effects with compile-time missing/duplicate checks; run only when Remaining is CNil, returning Result<Output, Cancelled>.",
+      "limits": "Third-party pre-1.0 crate; API documentation only, no execution or soundness audit."
     }
   ],
   "claims": [
@@ -1565,9 +1586,10 @@
         "F03.pattern_guards"
       ],
       "support": "language",
-      "note": "An arm's if guard refines a successful pattern; failure proceeds to later matches. With or-patterns a side-effecting guard can run more than once; successful movement follows the guard.",
+      "note": "An arm's if guard refines a successful pattern; failure proceeds to later matches. With or-patterns a side-effecting guard can run more than once; successful movement follows the guard. 2026-10-12 recheck: since Rust 1.95.0 a guard may also be an if-let pattern or an &&-chain of let/boolean operands whose bindings reach the arm body (|| is then disallowed); like boolean guards, these do not count toward exhaustiveness. Guards hold a shared borrow of the scrutinee, so they cannot mutate it.",
       "sources": [
-        "D20"
+        "D20",
+        "D185"
       ]
     },
     {
@@ -2235,10 +2257,11 @@
         "F07.higher_order"
       ],
       "support": "language",
-      "note": "Typed Fn, FnMut and FnOnce bounds accept callable parameters; closure values can be returned with a suitable concrete/opaque or boxed interface. FnOnce's consume_with_relish example invokes a supplied closure through its declared argument/result contract, not a dynamic arity check.",
+      "note": "Typed Fn, FnMut and FnOnce bounds accept callable parameters; closure values can be returned with a suitable concrete/opaque or boxed interface. FnOnce's consume_with_relish example invokes a supplied closure through its declared argument/result contract, not a dynamic arity check. 2026-10-12 recheck: async closures implement AsyncFn/AsyncFnMut/AsyncFnOnce analogously (a lending async closure implements only AsyncFnOnce/FnOnce), and the Reference lists the AsyncFn* traits as not dyn-compatible.",
       "sources": [
         "S1",
-        "D60"
+        "D60",
+        "S2"
       ]
     },
     {
@@ -2411,9 +2434,10 @@
         "F09.variadic_arguments"
       ],
       "support": "partial",
-      "note": "Rust's documented C-family extern variadic calls accept a varying tail of ABI arguments, without a homogeneous slice-type contract. Wrong argument counts/types may cause undefined behavior; even a safe extern qualifier is restricted to functions that never access that tail. This does not establish a safe general variadic Rust callable or qualify every target ABI.",
+      "note": "Rust's documented C-family extern variadic calls accept a varying tail of ABI arguments, without a homogeneous slice-type contract. Wrong argument counts/types may cause undefined behavior; even a safe extern qualifier is restricted to functions that never access that tail. This does not establish a safe general variadic Rust callable or qualify every target ABI. 2026-10-12 update: Rust 1.99.0 (2026-10-01) also stabilizes defining C-ABI (\"C\"/\"C-unwind\") variadic functions whose `...` parameter has type VaList, so Rust code can now implement, not only call, C variadics. This remains a foreign-ABI facility, not a typed homogeneous Rust variadic parameter.",
       "sources": [
-        "D72"
+        "D72",
+        "D184"
       ]
     },
     {
@@ -2834,7 +2858,7 @@
         "F15.value_parameters"
       ],
       "support": "language",
-      "note": "Const generics accept the listed integer types, bool and char, with constant-expression arguments or inferred consts. Stable Reference rules require standalone parameters in type/array-repeat positions, rejecting N+1 there; ordinary runtime variables and arbitrary value types are not const parameters.",
+      "note": "Const generics accept the listed integer types, bool and char, with constant-expression arguments or inferred consts. Stable Reference rules require standalone parameters in type/array-repeat positions, rejecting N+1 there; ordinary runtime variables and arbitrary value types are not const parameters. 2026-10-12 recheck: an inferred const `_` may stand for a const argument (e.g. [0; _]) but not inside braces or in item signatures; const-parameter arithmetic such as {N + 1} in types remains rejected on stable.",
       "sources": [
         "S3"
       ]
@@ -3666,9 +3690,10 @@
         "F24.effect_polymorphism"
       ],
       "support": "partial",
-      "note": "The retrieved corophage 0.5.0 Program API is generic over Effs and Remaining: new carries the supplied effect set, and handle/handle_all preserve Effs while removing handled subsets from Remaining. This is concrete effect-carrier abstraction, not polymorphism over every observable Rust effect.",
+      "note": "The retrieved corophage 0.5.0 Program API is generic over Effs and Remaining: new carries the supplied effect set, and handle/handle_all preserve Effs while removing handled subsets from Remaining. This is concrete effect-carrier abstraction, not polymorphism over every observable Rust effect. 2026-10-12 recheck: docs.rs now displays corophage 0.6.1 with the same Effs/Remaining carrier, handle/handle_all subset removal and run only at a CNil remainder (returning Result<_, Cancelled>); the earlier 0.5.0/0.6.0 version gap no longer changes this classification.",
       "sources": [
-        "D142"
+        "D142",
+        "D186"
       ]
     },
     {
@@ -3676,10 +3701,11 @@
         "F24.effect_types"
       ],
       "support": "partial",
-      "note": "Corophage 0.5.0 indexes Program by declared and remaining effects and exposes execution only after Remaining becomes CNil. This constrains encoded effect operations and handler completeness, not arbitrary I/O inside Rust bodies; the separately read rolling README must not be treated as the same API version.",
+      "note": "Corophage 0.5.0 indexes Program by declared and remaining effects and exposes execution only after Remaining becomes CNil. This constrains encoded effect operations and handler completeness, not arbitrary I/O inside Rust bodies; the separately read rolling README must not be treated as the same API version. 2026-10-12 recheck: docs.rs now displays corophage 0.6.1 with the same Effs/Remaining carrier, handle/handle_all subset removal and run only at a CNil remainder (returning Result<_, Cancelled>); the earlier 0.5.0/0.6.0 version gap no longer changes this classification.",
       "sources": [
         "D142",
-        "D141"
+        "D141",
+        "D186"
       ]
     },
     {
@@ -4015,9 +4041,10 @@
         "F28.conditional_compilation"
       ],
       "support": "language",
-      "note": "cfg and cfg_attr select forms and attributes using configuration predicates before normal compilation; target and user-supplied configuration are explicit inputs. Cargo feature names are a convention of that build system, not automatic dependency isolation. A cfg! boolean expression does not itself remove otherwise type-checked code.",
+      "note": "cfg and cfg_attr select forms and attributes using configuration predicates before normal compilation; target and user-supplied configuration are explicit inputs. Cargo feature names are a convention of that build system, not automatic dependency isolation. A cfg! boolean expression does not itself remove otherwise type-checked code. 2026-10-12 recheck: Rust 1.95.0 adds cfg_select!, which expands to the first arm whose configuration predicate holds.",
       "sources": [
-        "D173"
+        "D173",
+        "D185"
       ]
     },
     {

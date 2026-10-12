@@ -54,3 +54,14 @@ No Dyalog execution or historical hardware/adoption causal study. A modern
 implementation cannot retrospectively prove why an old notation spread or did
 not. Better editors/semantic views and AI assistance are opportunities to test,
 not a reason to assume glyph-heavy syntax wins.
+
+## 2026-10-12 check
+
+- Version and dialect context: Dyalog 20.0 remains the latest Dyalog release
+  ([news](https://www.dyalog.com/news.htm)), and docs.dyalog.com lists only the
+  v20.0 documentation. ISO/IEC 13751:2001 (Extended APL) is a separate,
+  still-current standard ([ISO catalogue](https://www.iso.org/standard/22817.html),
+  confirmed 2024); it was not reviewed, and Dyalog semantics above (reshape, index
+  origin, dfns) are not claimed to be ISO behavior.
+- No corrections to the prose above. The matrix details add Index Of, Unique,
+  Interval Index and Grade Up search/sort claims.

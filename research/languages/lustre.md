@@ -78,3 +78,15 @@ The existing two-board historical trial stays unfulfilled by simulation alone.
 New reactive syntax/runtime, dependency or formal scope needs approval, including
 Decision 0037's gate. Reopen when an embedded/audio/control consumer needs this
 contract. No general concurrency winner, physical guarantee or B-batch closure.
+
+## 2026-10-12 check
+
+No corrections. The V6 reference manual cover still reads v6.112.1 (01-10-25).
+Re-read sections: static array sizes and slices (2.4), assertions as
+environment assumptions that tools may use or ignore (2.9), the rule that a
+memoryless node must be declared as a function, merge over Boolean or
+enumerated clocks (3.2), structured types (enumerations, structures and arrays
+only; 3.5) and parametric packages/models (3.7). The text read does not state
+whether merge must cover every enumeration value or what happens on an
+out-of-range dynamic index. All statements remain scoped to Verimag Lustre
+V4/V6 and Vélus; Scade is not covered by this note.

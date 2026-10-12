@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/bend2.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling bendlang/bend main and Bend 2 guide inspected 2026-10-03; not Bend 1/HVM, not a frozen runtime corpus.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling bendlang/bend main and Bend 2 guide inspected 2026-10-03; not Bend 1/HVM, not a frozen runtime corpus. 2026-10-12 check: Bend 2 is the bendlang/bend project, a new language separate from HigherOrderCO/Bend (Bend 1 on HVM2); its README says Bend 1 programs and HVM do not carry over. CHANGELOG lists 2.0.0 (2026-09-17) to 2.0.25 (2026-09-21) and no GitHub release is published [S7,S8,S9]. The guide could not be refetched today.
 
 [Source record](../records/bend2.json)
 
@@ -46,7 +46,7 @@ Precise goals and separately owned requirements can constrain agents, but the au
 
 ## Open questions
 
-Pin the rolling compiler/kernel/backend and replay proofs before assurance comparison. Native cleanup, host ownership transfer and cancellation deserve adversarial qualification; full theory papers and compiler preservation remain beyond this documentary pass. [S3](#source-s3)[S6](#source-s6)
+Pin the rolling compiler/kernel/backend and replay proofs before assurance comparison. Native cleanup, host ownership transfer and cancellation deserve adversarial qualification; full theory papers and compiler preservation remain beyond this documentary pass. [S3](#source-s3)[S6](#source-s6) The README itself reports that the Lean formalization and bend.ts mismatch and that the mostly AI-written compiler is not fully audited; treat checker verdicts as evidence about the formal fragment only [S7](#source-s7).
 
 ## Feature detail
 
@@ -63,10 +63,10 @@ Pin the rolling compiler/kernel/backend and replay proofs before assurance compa
 | [F09](../features/f09.md) | partial | Positional calls and erased/template parameters; named/default forms not established. | [S1](#source-s1) |
 | [F10](../features/f10.md) | partial | Constructors/composition and opaque host handles, not a class system. | [S2](#source-s2) |
 | [F11](../features/f11.md) | partial | Consistent Type.verb function naming; dots are ordinary name characters, not methods. | [S1](#source-s1) |
-| [F12](../features/f12.md) | partial | Parameterized functions/kinds and explicit operations; no trait-resolution mechanism established. | [S1](#source-s1), [S2](#source-s2) |
+| [F12](../features/f12.md) | partial | Parameterized functions/kinds and explicit operations; the README states there are no type classes and no traits. | [S1](#source-s1), [S2](#source-s2), [S7](#source-s7) |
 | [F13](../features/f13.md) | partial | First-class closures allow selected behavior; plugin ABI not established. | [S1](#source-s1), [S6](#source-s6) |
 | [F14](../features/f14.md) | absent | Inspected complete syntax has ADTs/functions, no inheritance or override construct. | [S1](#source-s1) |
-| [F15](../features/f15.md) | language | Type/quantity parameters and compile-time specialization; inference intentionally limited. | [S1](#source-s1) |
+| [F15](../features/f15.md) | language | Type/quantity parameters and compile-time templates; the README states everything is annotated and nothing is inferred. | [S1](#source-s1), [S7](#source-s7) |
 | [F16](../features/f16.md) | partial | Either/Maybe and sum types; no structural-narrowing system established. | [S2](#source-s2) |
 | [F17](../features/f17.md) | language | Dependent functions/pairs, equality types and type-level definitions. | [S2](#source-s2), [S3](#source-s3) |
 | [F18](../features/f18.md) | partial | File modules/import aliases; full visibility abstraction not established. | [S1](#source-s1) |
@@ -81,11 +81,11 @@ Pin the rolling compiler/kernel/backend and replay proofs before assurance compa
 | [F27](../features/f27.md) | unknown | No fresh evidence for supervision/restart or distributed recovery contracts. | unverified |
 | [F28](../features/f28.md) | language | Erasure and closed syntax templates; specialization can multiply emitted code. | [S1](#source-s1) |
 | [F29](../features/f29.md) | partial | API/type queries and proof-goal inspection; no broad runtime reflection claim. | [S5](#source-s5) |
-| [F30](../features/f30.md) | partial | File/socket/process/time/graphics/audio effects; not complete database/crypto coverage. | [S1](#source-s1), [S2](#source-s2) |
-| [F31](../features/f31.md) | tooling | Content-hash and named packages; publishing is public/permanent and license-sensitive. | [S1](#source-s1) |
-| [F32](../features/f32.md) | tooling | Bundled guide/Base queries, typed goals and two-checker verdict diagnostics. | [S3](#source-s3), [S5](#source-s5) |
-| [F33](../features/f33.md) | tooling | C/native and JS targets, GPU compilation; backend preservation not implied by kernel theorem. | [S1](#source-s1), [S5](#source-s5) |
-| [F34](../features/f34.md) | tooling | Human-owned laws and generated proofs plus goal feedback; no universal bug-free-agent guarantee. | [S3](#source-s3), [S4](#source-s4), [S5](#source-s5) |
+| [F30](../features/f30.md) | partial | Effects listed as print, env, time, sleep, spawn, channels, files, TCP and UDP, plus native window/audio; no TLS, HTTP, JSON or regex except through foreigns. | [S1](#source-s1), [S2](#source-s2), [S7](#source-s7) |
+| [F31](../features/f31.md) | tooling | Corrected 2026-10-12: packages are content hashes; the README says the hub has no names, versions, accounts or search yet. Publishing is public/permanent and license-sensitive. | [S1](#source-s1), [S7](#source-s7) |
+| [F32](../features/f32.md) | tooling | Base queries, typed goals and two-checker verdict diagnostics; the README says error messages are terse and there is no debugger, profiler, formatter, REPL, LSP, editor support or test framework. | [S3](#source-s3), [S5](#source-s5), [S7](#source-s7) |
+| [F33](../features/f33.md) | tooling | C (native), Metal, CUDA and JavaScript targets; the JS target is single-core. Backend preservation is not implied by the kernel theorem. | [S1](#source-s1), [S5](#source-s5), [S7](#source-s7) |
+| [F34](../features/f34.md) | tooling | Human-owned laws, generated proofs and goal feedback. The README says the compiler (not kernel) is 99% AI-written and not fully audited, and that the Lean formalization and bend.ts mismatch. | [S3](#source-s3), [S4](#source-s4), [S5](#source-s5), [S7](#source-s7) |
 
 ## Source S1
 
@@ -134,3 +134,27 @@ Limits: Primary documentation reviewed; no compiler execution or performance qua
 Inspected: C/JS ownership, blocking work, handle boundary and ABI compatibility.
 
 Limits: Explicitly AI-authored pending human review; source-design clue, not independent ABI validation.
+
+## Source S7
+
+[Bend 2 README](https://github.com/bendlang/bend/blob/main/README.md)
+
+Inspected: Fetched 2026-10-12: repository description "Bend 2: a fast language that blocks AI mistakes via proof", install script, and the full limitations list (annotation-only typing, no type classes/traits, affine values, terminating recursion, targets, effects, hub, tooling, AI-written compiler, Lean/bend.ts mismatch).
+
+Limits: Author-maintained README; limitations are self-reported and nothing was executed.
+
+## Source S8
+
+[Bend 2 CHANGELOG](https://github.com/bendlang/bend/blob/main/CHANGELOG.md)
+
+Inspected: Fetched 2026-10-12: entries 2.0.0 (2026-09-17) through 2.0.25 (2026-09-21), newest first; typed lets, erased-let and termination fixes, Array.fork/join/atomic for @unsafe.
+
+Limits: No GitHub release object is published; changelog versions are not a frozen release qualification.
+
+## Source S9
+
+[Bend 1 repository (HigherOrderCO/Bend)](https://github.com/HigherOrderCO/Bend)
+
+Inspected: Fetched 2026-10-12: Bend 1 README, "powered by" HVM2 with Rust/C/CUDA runners; no mention of Bend 2 or the bendlang organization.
+
+Limits: Used only to separate Bend 1/HVM from Bend 2; Bend 1 features are not Bend 2 evidence.

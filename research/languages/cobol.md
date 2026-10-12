@@ -62,3 +62,15 @@ The shared dossier supplies worked falsifiers and acceptance/stop rules. New
 dependencies, representation promises or arithmetic semantics require approval.
 Reopen for a real decimal/interoperability consumer or a mismatching boundary case,
 not a popularity argument. No foreign runtime or ANVL decimal support is qualified.
+
+## 2026-10-12 check
+
+No corrections. ISO/IEC 1989:2023 (edition 3, published January 2023, replacing
+the 2014 edition) is the current [ISO standard](https://www.iso.org/standard/74527.html);
+ISO marks it "to be revised". The current GnuCOBOL release is still 3.2
+(28 July 2023, [project page](https://gnucobol.sourceforge.io/)), which claims
+NIST COBOL 85 results, the COBOL 2014 compiler-directing feature set and only
+LINE SEQUENTIAL changes "per COBOL2023", not 2023 conformance. The HTML guide
+fetched today still documents the July 2020 build of 3.1 RC-1. The 3.2 PDF guide
+could not be refetched (robots disallowed). Added table SEARCH/SEARCH ALL/SORT,
+bounds-check and declaratives detail claims; no execution.

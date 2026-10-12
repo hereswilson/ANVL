@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/common-lisp.md) · [Detail owner](../details/common-lisp.json)
 
-Reviewed: 2026-10-03 UTC. Scope: ANSI Common Lisp HyperSpec with SBCL 2.6.9 extensions explicitly identified.
+Reviewed: 2026-10-12 UTC. Scope: ANSI Common Lisp (X3.226-1994) via the HyperSpec (LispWorks host and a Harlequin-edition mirror) with SBCL 2.6.9 (2026-09-26) extensions explicitly identified.
 
-Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.
+Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked version statements (SBCL 2.6.9 confirmed) and the F23/F24 claims; enriched F24.contracts with ANSI CHECK-TYPE/ASSERT; filled 30 priority-family questions from HyperSpec entries D24-D41 read through a Harlequin-edition mirror because the LispWorks host was rate-limited/permission-gated; no corrections were needed; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,16 +50,16 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | DEFSTRUCT defines a keyword-argument constructor, a type predicate, setf-able slot readers and a copier; :read-only slots cannot be changed after construction. Slot :type checking is implementation-dependent and redefinition has undefined consequences. EQUALP compares structures of the same class slot by slot, while EQUAL does not descend them. | [D26](#source-d26), [D27](#source-d27) |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Lists and general vectors hold arbitrary heterogeneous objects positionally; there is no distinct tuple type or syntax (multiple values are a separate return mechanism). | [D1](#source-d1), [S8](../profiles/common-lisp.md#source-s8) |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | constructible | Separate DEFSTRUCT types (optionally sharing a parent via a single :include) can model alternatives, dispatched with TYPECASE/ETYPECASE. No closed sum declaration exists, so the alternative set and payload types are not checked. | [D26](#source-d26), [D31](#source-d31) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | partial | A (member object*) type specifier, typically named with DEFTYPE, denotes a finite set of objects compared by eql, usually keywords. It is checked only by typep, declarations or case forms, not a distinct nominal enumeration type. | [D39](#source-d39), [S24](../profiles/common-lisp.md#source-s24) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | DESTRUCTURING-BIND binds a destructuring lambda list (required, optional, rest and key parts) to a list tree; a structure that does not fit should signal an error of type ERROR. It destructures lists, not structure instances. | [D41](#source-d41) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | partial | TYPECASE/ETYPECASE select the first clause whose type the key satisfies (CASE-family forms select on keys); ANSI CL has no structural pattern-matching form in the inspected pages. Third-party matchers are not covered. | [D31](#source-d31) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | ETYPECASE signals a non-correctable TYPE-ERROR at run time when no clause matches, and CTYPECASE a correctable one with STORE-VALUE; the compiler may only warn about clauses shadowed by earlier ones. No static missing-alternative diagnosis. | [D31](#source-d31) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Lists are cons chains (including dotted and circular ones) and structure slots can hold instances of their own type; no recursive-type declaration is needed. | [D1](#source-d1), [D26](#source-d26) |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | partial | The DEFSTRUCT copier makes a shallow copy (components are not copied recursively), after which slots can be changed with setf on readers; there is no functional update expression, and :read-only slots cannot be replaced this way. | [D26](#source-d26) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -73,28 +73,28 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | standard_library | MAKE-ARRAY supports dimensions, adjustment and displaced shared storage; eligibility restrictions apply. | [S8](../profiles/common-lisp.md#source-s8) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | language | Lists are cons chains; dotted and circular chains are also represented. | [D1](#source-d1) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | constructible | A DEFSTRUCT slot can hold the next element of the same type, embedding linkage in user objects; the collector manages lifetime and no standard unlink protocol exists. | [D26](#source-d26) |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Hash-table equality tests and growth hints are specified separately. | [S9](../profiles/common-lisp.md#source-s9) |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | partial | AREF requires valid array indices and lists no exceptional situation; under section 1.4.4.3, violating such argument restrictions has undefined consequences unless specified otherwise. Bounds checking is therefore an implementation safety-policy matter (for example SBCL safe code), not an ANSI guarantee. | [D29](#source-d29), [D30](#source-d30) |
+| [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | language | Section 3.6 makes consequences undefined when an object-traversing operation is affected by destructive modification: no list cdr-chain changes, no array adjustment or fill-pointer change, no hash-table additions or deletions (the current entry may be changed or removed). Not enforced; violations are undefined behavior. | [D28](#source-d28) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Initial-element repeats one value; initial-contents instead supplies matching dimensions. | [S8](../profiles/common-lisp.md#source-s8) |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | SORT and STABLE-SORT are destructive in all cases: vectors are permuted in place and lists reordered like NREVERSE, and a vector result may or may not be identical to the argument, so the returned value must be used. No auxiliary-space bound is stated. | [D24](#source-d24) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | constructible | Both standard sort functions destroy their argument, so a sorted copy requires copying the sequence first; no non-destructive sort function was found in the inspected entry. | [D24](#source-d24) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | STABLE-SORT guarantees that elements considered equal by the predicate keep their original order; SORT does not. | [D24](#source-d24) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | partial | SORT is a named API that is not guaranteed stable, so equal elements may be reordered. The entry states no time or memory bound. | [D24](#source-d24) |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | standard_library | SORT and STABLE-SORT accept :key, applied to elements before the predicate; there is no guarantee on how many times the key is called. | [D24](#source-d24) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | The predicate should return true iff its first argument is strictly less than the second. If it is not a consistent total order, elements are scrambled unpredictably but none is lost, and sorting terminates whenever key and predicate return. No NaN-specific rule. | [D24](#source-d24) |
 | [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | REMOVE-DUPLICATES removes global duplicates under :test/:key, keeping the later occurrence by default or the earlier with :from-end true; the remaining order is preserved and the result may share structure. DELETE-DUPLICATES may destroy its argument. | [D25](#source-d25) |
 
 ## F05
 
@@ -143,12 +143,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Lambda/function values and lexical callbacks are supported. | [S1](../profiles/common-lisp.md#source-s1), [S4](../profiles/common-lisp.md#source-s4) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Lambda/function values and lexical callbacks are supported. | [S1](../profiles/common-lisp.md#source-s1), [S4](../profiles/common-lisp.md#source-s4) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Lambda/function values and lexical callbacks are supported. | [S1](../profiles/common-lisp.md#source-s1), [S4](../profiles/common-lisp.md#source-s4) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Closures capture bindings, not values: SETQ through one closure changes the binding seen by every closure sharing it. No synchronization rule is attached to this sharing. | [D32](#source-d32) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | A closure returned from a function keeps its captured bindings usable after the creating call returns (the two-funs example); the environment is retained by the garbage-collected binding, not copied. | [D32](#source-d32) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Lambda/function values and lexical callbacks are supported. | [S1](../profiles/common-lisp.md#source-s1), [S4](../profiles/common-lisp.md#source-s4) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | constructible | A LAMBDA closure can fix some arguments of another function; no standard currying operator was established in the inspected entries. | [D32](#source-d32) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | partial | ANSI exits are escape-only: THROW must occur within the dynamic extent of a matching CATCH (control-error otherwise), and BLOCK exits likewise have dynamic extent. No re-entrant first-class continuation was found in the inspected standard entries. | [D38](#source-d38), [D13](#source-d13) |
 
 ## F08
 
@@ -204,12 +204,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | partial | DEFGENERIC declares an operation and the lambda list that every method must be congruent with, separately from DEFMETHOD implementations. There is no named interface grouping several operations or a conformance declaration. | [D34](#source-d34), [D33](#source-d33) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | partial | Generic method protocols supply reusable behavior; no static interface conformance claim. | [S7](../profiles/common-lisp.md#source-s7) |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | DEFMETHOD can add a method specialized on any class or eql object, including preexisting classes, to an existing generic function without wrapping or editing the class; a later method with the same specializers and qualifiers replaces the earlier one. | [D33](#source-d33) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | language | At most one method exists per generic function for given specializers and qualifiers (redefinition replaces it); several applicable methods are ordered by specificity and combined by the method combination. This is global mutable dispatch state, not a static uniqueness proof. | [D33](#source-d33), [S7](../profiles/common-lisp.md#source-s7), [S15](../profiles/common-lisp.md#source-s15) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -243,7 +243,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | partial | SBCL compiler inference/optimization depends on policies, not static parametric generics. | [S6](../profiles/common-lisp.md#source-s6) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | partial | DEFTYPE lambda lists take arguments that compute derived type specifiers, so types can be parameterized by values such as dimensions; expansion must terminate and be available at compile time. These are runtime type specifiers, not value-indexed static generics. | [S24](../profiles/common-lisp.md#source-s24) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | partial | SBCL compiler inference/optimization depends on policies, not static parametric generics. | [S6](../profiles/common-lisp.md#source-s6) |
 
@@ -344,20 +344,20 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | GETHASH returns a second present-p value that distinguishes a missing entry from one whose value equals the default (NIL by default). Elsewhere NIL commonly doubles as "not found", which collides with a stored NIL; there is no checked option type. | [D35](#source-d35) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Condition handlers may decline or choose dynamically available recovery restarts. | [S3](../profiles/common-lisp.md#source-s3), [S4](../profiles/common-lisp.md#source-s4) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | ABORT transfers to the most recently established applicable ABORT restart (control-error if none), separating abandonment of a computation from ordinary handler recovery; CONTINUE/USE-VALUE return NIL when no restart exists. There is no separate unrecoverable-panic class in these entries. | [D40](#source-d40) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | language | Condition handlers may decline or choose dynamically available recovery restarts. | [S3](../profiles/common-lisp.md#source-s3), [S4](../profiles/common-lisp.md#source-s4) |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | constructible | DEFINE-CONDITION condition types can declare slots (for example a causing condition) with initargs and readers and inherit from several parents; the standard defines no cause slot or chain traversal. | [D36](#source-d36) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | Runtime type declarations and conditions are not mechanically proved application contracts. | [S6](../profiles/common-lisp.md#source-s6) |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | ANSI CHECK-TYPE signals a correctable TYPE-ERROR with a STORE-VALUE restart and rechecks replacement values; ASSERT is the general runtime test (D23). SBCL adds policy-dependent type-declaration checks. These are runtime checks, not mechanically proved application contracts. | [S6](../profiles/common-lisp.md#source-s6), [D37](#source-d37), [D23](#source-d23) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -726,3 +726,147 @@ Limits: ANSI Common Lisp semantics through the HyperSpec; documentary review onl
 Inspected: Runtime test, correctable error, CONTINUE restart and repeated evaluation of test/places; not a loop proof system.
 
 Limits: ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification.
+
+## Source D24
+
+[HyperSpec SORT, STABLE-SORT (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/fun_sortcm_stable-sort.html)
+
+Inspected: Destructive in all cases (vectors permuted in place, lists reordered like nreverse); sort not guaranteed stable, stable-sort stable; strict-less predicate, inconsistent predicates scramble but lose no element; no guarantee on key call count; termination when key and predicate return; vector result may or may not be identical.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D25
+
+[HyperSpec REMOVE-DUPLICATES, DELETE-DUPLICATES (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/fun_remove-du_e-duplicates.html)
+
+Inspected: Global duplicate removal keeping the later occurrence unless :from-end true; remaining order preserved; result may share with input; delete-duplicates may modify its argument; :test/:key.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D26
+
+[HyperSpec DEFSTRUCT (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_defstruct.html)
+
+Inspected: Keyword constructor, predicate, setf-able readers, copier whose components are not copied recursively, single :include, :type list/vector without a type name, :read-only slots, implementation-dependent slot type checking, undefined redefinition.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D27
+
+[HyperSpec EQUALP (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/fun_equalp.html)
+
+Inspected: equalp descends structures (same class, slots equalp), hash tables, arrays and conses; char-equal characters and = numbers.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D28
+
+[HyperSpec 3.6 Traversal rules and side effects (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/sec_3-6.html)
+
+Inspected: Undefined consequences when traversal is affected by destructive modification; list cdr chain, array adjustment/fill pointer, hash-table add/delete (current entry may change or be removed) and package rules.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D29
+
+[HyperSpec AREF (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/acc_aref.html)
+
+Inspected: Subscripts must be valid array indices; Exceptional Situations: none.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D30
+
+[HyperSpec 1.4.4.3 Arguments and Values section (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/sec_1-4-4-3.html)
+
+Inspected: Except as explicitly specified otherwise, consequences are undefined when stated argument type restrictions are violated.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D31
+
+[HyperSpec TYPECASE, CTYPECASE, ETYPECASE (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_typecasec_cm_etypecase.html)
+
+Inspected: Ordered typep clause selection, otherwise clause, etypecase non-correctable type-error, ctypecase correctable with store-value, compiler may warn only about shadowed clauses.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D32
+
+[HyperSpec 3.1.4 Closures and lexical binding (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/sec_3-1-4.html)
+
+Inspected: Closures capture bindings rather than values; setq through one closure is seen by another; bindings outlive the creating call; identity of closures examples.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D33
+
+[HyperSpec DEFMETHOD (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_defmethod.html)
+
+Inspected: Adds a method to a new or existing generic function; class or eql specializers; same specializers and qualifiers replace the old method; lambda-list congruence error.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D34
+
+[HyperSpec DEFGENERIC (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_defgeneric.html)
+
+Inspected: Generic function lambda list that methods must be congruent with, :method descriptions, :method-combination, optimize-only declarations.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D35
+
+[HyperSpec GETHASH (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/acc_gethash.html)
+
+Inspected: Second value present-p distinguishes a missing entry from an entry whose value equals the default.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D36
+
+[HyperSpec DEFINE-CONDITION (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_define-condition.html)
+
+Inspected: Multiple parent condition types, :initarg/:reader slots, :report via print-object; no standard cause slot; setf of slots unspecified.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D37
+
+[HyperSpec CHECK-TYPE (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_check-type.html)
+
+Inspected: Correctable type-error with store-value restart; replacement values rechecked.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D38
+
+[HyperSpec CATCH (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/speope_catch.html)
+
+Inspected: throw must occur within the dynamic extent of a catch with the tag; control-error without a suitable catch tag.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D39
+
+[HyperSpec MEMBER type specifier (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/typspe_member.html)
+
+Inspected: (member object*) denotes the set of the named objects, membership by eql.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D40
+
+[HyperSpec ABORT, CONTINUE, USE-VALUE restarts (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/fun_abortcm_c_cm_use-value.html)
+
+Inspected: abort transfers to the most recent applicable abort restart or signals control-error; continue/use-value/store-value return nil without such a restart.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.
+
+## Source D41
+
+[HyperSpec DESTRUCTURING-BIND (mirror)](https://cs.colostate.edu/meps/HyperSpec/Body/mac_destructuring-bind.html)
+
+Inspected: Binds a destructuring lambda list to a tree structure; a mismatching structure should signal an error of type error.
+
+Limits: Harlequin 1996 Common Lisp HyperSpec copy hosted at cs.colostate.edu, same ANSI text as the LispWorks-hosted HyperSpec; used because the LispWorks host was rate-limited/permission-gated for fetches on 2026-10-12. Documentary only, not execution.

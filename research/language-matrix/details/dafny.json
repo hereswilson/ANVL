@@ -1,8 +1,8 @@
 {
   "id": "dafny",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Dafny 4 reference/tutorials; backend-specific capabilities and standard-library version coupling retained.",
-  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Dafny 4.11.0 (latest GitHub release) plus rolling Development-version reference/tutorials and master standard-library sources read 2026-10-12; backend-specific capabilities and standard-library version coupling retained.",
+  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution. 2026-10-12 check: rechecked 16 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions), corrected 0, extended F04.set with the equality-supporting requirement (D2); filled 7 priority-family questions and F28.derivation from S1/S6 and D2-D5. Two further GitHub doc fetches were rate-limited, so datatype update, closure capture and Std sorting/search remain unknown; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -10,6 +10,41 @@
       "url": "https://dafny.org/dafny/OnlineTutorial/Sequences",
       "inspected": "Immutable sequence values, update expressions, slicing and array snapshots.",
       "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "Dafny reference source: Types chapter",
+      "url": "https://raw.githubusercontent.com/dafny-lang/dafny/master/docs/DafnyRef/Types.md",
+      "inspected": "Type characteristics T(==)/T(0)/T(00)/T(!new), type-parameter variance table, generic instantiation inference, sets/maps equality requirement, arrow types ->, -->, ~>.",
+      "limits": "Rolling master reference source read 2026-10-12 (the rendered reference is labelled 'Development version' and may run ahead of release 4.11.0); no execution. The fetched view ended in section 5.9 (traits); datatype, array and iterator sections were not reached."
+    },
+    {
+      "id": "D3",
+      "title": "Dafny reference source: Statements chapter",
+      "url": "https://raw.githubusercontent.com/dafny-lang/dafny/master/docs/DafnyRef/Statements.md",
+      "inspected": "Update-with-failure :- (IsFailure/PropagateFailure/Extract, immediate caller return), expect halting run-time checks versus assert, exhaustive match cases, no try/catch statement.",
+      "limits": "Rolling master reference source read 2026-10-12 (the rendered reference is labelled 'Development version' and may run ahead of release 4.11.0); no execution."
+    },
+    {
+      "id": "D4",
+      "title": "Dafny standard library: Std.Wrappers",
+      "url": "https://raw.githubusercontent.com/dafny-lang/dafny/master/Source/DafnyStandardLibraries/src/Std/Wrappers.dfy",
+      "inspected": "Failure-compatible Option, Result, Outcome and OutcomeResult datatypes and their IsFailure/PropagateFailure/Extract members.",
+      "limits": "Rolling master library source read 2026-10-12; requires the standard-libraries option; no execution."
+    },
+    {
+      "id": "D5",
+      "title": "Dafny quick reference",
+      "url": "https://dafny.org/dafny/QuickReference",
+      "inspected": "Datatype constructors, implicit discriminators and destructors, constructor-and-argument equality, requires/ensures/reads/modifies/decreases, ghost methods, generic methods.",
+      "limits": "Short official summary read 2026-10-12; older and less precise than the reference; no execution."
+    },
+    {
+      "id": "D6",
+      "title": "Dafny GitHub releases",
+      "url": "https://github.com/dafny-lang/dafny/releases",
+      "inspected": "Dafny 4.11.0 marked Latest (25 Aug; page omits year) after 4.10.0 (04 Feb); automated nightlies continue (tag nightly-2026-10-05).",
+      "limits": "Release list and 4.11.0 notes summary read 2026-10-12 (new Std.Actions/Frames/Ordinal/Termination libraries; some UTF functions now return Result); not audited in full."
     }
   ],
   "claims": [
@@ -122,9 +157,10 @@
         "F04.set"
       ],
       "support": "language",
-      "note": "Finite sets/multisets have mathematical value semantics, distinct from heap object identity.",
+      "note": "Finite sets/multisets have mathematical value semantics, distinct from heap object identity. 2026-10-12 addition: membership uses equality in T, so set<T> (and map<T,U> keys) are usable in compiled code only when T is equality-supporting.",
       "sources": [
-        "S3"
+        "S3",
+        "D2"
       ]
     },
     {
@@ -247,8 +283,6 @@
     },
     {
       "ids": [
-        "F24.contracts",
-        "F24.invariants",
         "F24.effect_types",
         "F24.purity",
         "F24.formal_verification"
@@ -259,6 +293,28 @@
         "S2",
         "S4",
         "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "language",
+      "note": "Loop invariants and subset-type constraints are language syntax checked by the Dafny verifier; object invariants are conventionally Valid() predicates used in contracts rather than a dedicated declaration form. Proof success depends on assumptions. Split from the tooling group 2026-10-12.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "language",
+      "note": "requires/ensures clauses are part of the Dafny language and are statically verified by the Dafny verifier (Boogie/Z3); proof success depends on assumptions and specification adequacy. Split from the tooling group 2026-10-12 to match the record's F24 cell.",
+      "sources": [
+        "S1",
+        "S2"
       ]
     },
     {
@@ -331,6 +387,89 @@
       "sources": [
         "S7",
         "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Std.DynamicArray is described as \"an array that can grow and shrink\" (standard-libraries option); its growth policy and reference-invalidation contract were not reviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "language",
+      "note": "Type parameters take variance annotations: none (non-variant, the default), + and * co-variant, - contra-variant, ! non-variant; only the default and + are marked cardinality-preserving. Co-variance means U subtype of V gives A<U> subtype of A<V>.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Omitted generic instantiations are filled by type inference (\"type inference will try to fill these in\"); local variable types are also inferred. Specifications are not inferred.",
+      "sources": [
+        "D2",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Std.Wrappers Option<+T> = None | Some(value: T) is failure-compatible (IsFailure = None?), so :- can propagate absence.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "The statements chapter defines no throw/try/catch; it calls :- \"somewhat analogous to exceptions\" but that is an early return of a failure value to the immediate caller. Exceptions raised by extern host code are outside the Dafny model.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "not_applicable",
+      "note": "With no exception mechanism, failure families appear as ordinary typed out-parameters (Result<R, E>, Outcome<E>) checked like any other value.",
+      "sources": [
+        "D3",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "expect E halts execution immediately at run time when E is false and acts as assume for the verifier; assert is proved statically and ignored by the compiler; :- failures are ordinary returns.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "Datatype declarations implicitly provide Ct? discriminators, named destructors and structural equality (same constructor, same arguments). Compiled == exists only for equality-supporting types: codatatypes, arrow types and datatypes with ghost parameters are excluded. No user-extensible deriving mechanism was found.",
+      "sources": [
+        "D5",
+        "D2"
       ]
     }
   ]

@@ -1,8 +1,8 @@
 {
   "id": "sun",
-  "reviewed_on": "2026-10-05",
-  "version_scope": "Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision.",
-  "coverage_note": "Only 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision. 2026-10-12 check: re-read S1-S8 and every remaining documentation page except Examples, Semantic Analysis and Code Generation (S9-S27); the repository shows no releases (Debian package sun_0.dev, 706 commits on main). Still partial: no language specification or versioned release binds the docs to a compiler; pages contradict each other on class copy-versus-move semantics, explicit lifetimes, interface inheritance status and scoped threads; contracts/effects, advanced type features and recovery are undocumented (F17, F24, F27 unknown). No execution.",
+  "coverage_note": "Only 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support. 2026-10-12 check: rechecked all 17 existing claims against re-read S1-S6 (no support changes; notes of F19.copy_semantics, F20.destructors, F04.slice and F32.test_runner extended with S9/S14/S17/S18 conflicts and detail); added 129 questions (33 in F03/F04/F07/F12/F15/F23/F24) from record sources S9-S27; no execution.",
   "sources": [],
   "claims": [
     {
@@ -20,9 +20,10 @@
         "F19.copy_semantics"
       ],
       "support": "partial",
-      "note": "Primitive assignment copies; compound ownership transfers without implicit copy. No complete generic Copy/clone contract audited.",
+      "note": "Primitive assignment copies; compound strings/classes are documented as moving on assignment, but the classes page calls classes value types passed by value (copied). No clone/Copy contract audited; resolve the conflict against a pinned compiler.",
       "sources": [
-        "S2"
+        "S2",
+        "S14"
       ]
     },
     {
@@ -42,9 +43,10 @@
         "F20.destructors"
       ],
       "support": "language",
-      "note": "deinit and partial-move/drop-flag rules documented; full failure/abort guarantees unreviewed.",
+      "note": "deinit and partial-move/drop-flag rules documented; try drops live owners before returning a failure, a failed fallible init drops initialized fields without deinit, and traps terminate without running cleanup.",
       "sources": [
-        "S2"
+        "S2",
+        "S17"
       ]
     },
     {
@@ -65,7 +67,8 @@
       "support": "standard_library",
       "note": "std.thread Shared<T> documents an atomic live-handle count, explicit clone and last-owner reclamation; cycles unreviewed.",
       "sources": [
-        "S3"
+        "S3",
+        "S19"
       ]
     },
     {
@@ -104,9 +107,11 @@
         "F04.slice"
       ],
       "support": "partial",
-      "note": "MatrixView shares element storage and owns shape/stride metadata; owner must stay live. General slice semantics/zero allocation not established.",
+      "note": "Unsized array<T> views of sized arrays behind ref, StringView s[0:5] and MatrixView share storage; owners must stay live and MatrixView owns shape/stride metadata. Run-time bounds/boundary checks are not established.",
       "sources": [
-        "S5"
+        "S5",
+        "S9",
+        "S19"
       ]
     },
     {
@@ -124,9 +129,10 @@
         "F32.test_runner"
       ],
       "support": "tooling",
-      "note": "sun test sun-config.json documented; complete assertion/isolation/failure contracts not reviewed.",
+      "note": "sun test runs test_function tests in parallel threads (one per test) or sequentially, with filters, assertion helpers and exit code 0/1; tests share process memory.",
       "sources": [
-        "S1"
+        "S1",
+        "S18"
       ]
     },
     {
@@ -179,6 +185,1187 @@
       "note": "Optional first-party cuda.moon requires NVIDIA libraries/driver and supported Linux native target; selected docs exclude static/musl/cross-compiled GPU builds. No hardware execution.",
       "sources": [
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "var declares reassignable variables (explicit type annotations required by the overview prose).",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "const values are never assigned or changed in place but may be read, borrowed with const ref and moved.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "partial",
+      "note": "const covers both compile-time integer constants usable as array sizes and startup-initialized values that cannot size arrays.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "if/else if/else with parenthesized conditions and match as expression or statement.",
+      "sources": [
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "function declarations with parameters and return types; no implicit returns, so return is required on every path and may occur inside branches and loops.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Named functions can call themselves; lambdas recurse through the variable they are assigned to.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "language",
+      "note": "while, C-style for(init; cond; step) with an explicit condition, for(;;), and break/continue affecting only the innermost loop.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "for-in over IIterator/IIterable; next returns Option<T> and the loop ends at None.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit",
+        "F02.loop_value"
+      ],
+      "support": "absent",
+      "note": "The control-flow comparison table marks labeled break 'Not yet' and loop expressions unsupported.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Classes declare named fields and are documented as value types; struct-literal construction initializes nested class fields.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "language",
+      "note": "Payload-carrying enum variants form tagged unions; payloads are accessed only by match destructuring.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Payload-free enums are integer-backed (default i32, optional storage type) with optional explicit discriminants and ==/!=.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "partial",
+      "note": "match destructures enum payloads into fresh immutable bindings; nested destructuring is planned and no tuple/record destructuring is documented.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "match over literals, enum variants with payload bindings, typed bindings and _; first matching arm runs with no fallthrough.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "Enum matches must cover every variant or use _; integer matches without a wildcard fall through silently; unreachable arms warn.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "absent",
+      "note": "Match guards are listed as planned, not supported.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "partial",
+      "note": "Recursive payloads without indirection are rejected; payload types may include pointers. A complete recursive example is not shown.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "language",
+      "note": "array<T, N> is inline and owned, its size is part of the type, and passing or assigning it moves it.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "Fixed-array indices are not bounds-checked at run time; checked library accessors (e.g. std.simd load/store) return AccessResult instead.",
+      "sources": [
+        "S9",
+        "S19",
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Vec<T> push/pop/get/set/reserve/capacity and bracket indexing; growth and invalidation contracts are not stated.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Map<K, V> uses open addressing with linear probing, i32/i64/String keys, and grows past 70% load.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "standard_library",
+      "note": "String is UTF-8 and byte-indexed; invalid UTF-8 bytes decode as U+FFFD and advance one byte; char is one Unicode scalar.",
+      "sources": [
+        "S9",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "partial",
+      "note": "Byte literals are u8 and cannot mix with char; ByteSlice/MutableByteSlice and String.bytes exist, but no separate byte-string type is documented.",
+      "sources": [
+        "S9",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.scalar_iteration"
+      ],
+      "support": "standard_library",
+      "note": "iterate_chars()/Chars traverse a String as Unicode scalar values.",
+      "sources": [
+        "S9",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation"
+      ],
+      "support": "language",
+      "note": "Backtick strings interpolate expressions with ${...}.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.formatting"
+      ],
+      "support": "partial",
+      "note": "Print functions format numbers in stack buffers and floats via String.append_f64; width/precision formatting is not documented; time formatting is strftime-style.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "partial",
+      "note": "String indexing and StringView ranges use byte offsets; UTF-8 boundary checking is not stated.",
+      "sources": [
+        "S9",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search"
+      ],
+      "support": "standard_library",
+      "note": "find(char) returns a byte index or None; find/rfind/contains/starts_with/ends_with on String.",
+      "sources": [
+        "S9",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.split_join"
+      ],
+      "support": "standard_library",
+      "note": "split, split_nonempty, split_whitespace and a free join function.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion"
+      ],
+      "support": "standard_library",
+      "note": "parse_i64/parse_f64, checked safe_convert<T> and unchecked _convert; literal suffixes never narrow.",
+      "sources": [
+        "S9",
+        "S19",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F05.binary_packing"
+      ],
+      "support": "standard_library",
+      "note": "Byte-order helpers to/from big- and little-endian 16/32/64-bit values; packed_class for wire layouts.",
+      "sources": [
+        "S8",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.unsigned_integer"
+      ],
+      "support": "language",
+      "note": "i8, i16, i32, i64 and u8, u16, u32, u64; untyped integer literals default to i32.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "language",
+      "note": "Integer +, - and * wrap at the integer width.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "partial",
+      "note": "/ and % trap on zero or signed MIN / -1; checked_div/checked_rem return _Result<T, ArithmeticError>; checked add/sub/mul are not documented.",
+      "sources": [
+        "S9",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F06.shifts"
+      ],
+      "support": "language",
+      "note": "Shift counts are masked with width - 1 and shifts do not abort; signed right-shift semantics are not stated.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "standard_library",
+      "note": "BigUint arbitrary-precision unsigned integers with add/sub/mul/divmod_small, shifts and decimal parse/print; no signed big integer documented.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "f32 and f64; untyped float literals default to f64; NaN/exception rules are not documented.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.simd"
+      ],
+      "support": "standard_library",
+      "note": "std.simd F32x4/F32x8 with fma/mul_add and checked load/store; LLVM chooses instructions with no runtime CPU dispatch; no f64 vectors, masks, shuffles or reductions.",
+      "sources": [
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "language",
+      "note": "Non-null environment-free function pointers (function (i32) i32) can be stored, passed and returned; lambdas do not convert to them.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "note": "(x: i32) => i32 { ... } literals assigned to a variable or used immediately.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Capture lists take by-value read-only copies of primitives or ref/const ref borrows; compound values must be captured by ref; globals cannot be captured.",
+      "sources": [
+        "S8",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "[ref x] captures mutate the original through an exclusive borrow; mutating a by-value capture is a compile error.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "partial",
+      "note": "Capture-list lambdas and bound methods cannot be returned; anonymous callbacks cannot be stored beyond the call unless named lifetimes relate them; a capture-free makeAdder example is not reconciled with the capture rules.",
+      "sources": [
+        "S2",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Functions take and return function pointers or lambdas (apply, choose, makeAdder examples).",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "language",
+      "note": "IIterator<T, Container>.next(ref Container) returns Option<T>; IIterable connects collections to for-in; class-implemented IIterable is static-only.",
+      "sources": [
+        "S11",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments"
+      ],
+      "support": "partial",
+      "note": "Generic trailing parameter packs (args...) are monomorphized per argument tuple and cannot be indexed or measured; C-style ... is allowed only on extern declarations.",
+      "sources": [
+        "S16",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "language",
+      "note": "class declarations with fields, init, methods and deinit.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors"
+      ],
+      "support": "language",
+      "note": "init runs after field initializers; init(args) Result<void> makes construction fallible and is called with try; a failed init drops initialized fields without deinit.",
+      "sources": [
+        "S14",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Fields and methods are private by default and exported with public; privacy is module-scoped.",
+      "sources": [
+        "S4",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "partial",
+      "note": "The classes page says classes are value types passed by value (copied), while the memory-safety page says compound values move on assignment; the governing rule is not established.",
+      "sources": [
+        "S2",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "Classes contain class-typed fields initialized by nested literals.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "method declarations access this; free functions use function.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F11.operator_overloading"
+      ],
+      "support": "partial",
+      "note": "__add__ and __multiply__ overload + and *; other arithmetic operators are not overloadable yet.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F11.indexer"
+      ],
+      "support": "language",
+      "note": "Bracket syntax calls __index__/__setindex__; classes implement them to become indexable.",
+      "sources": [
+        "S5",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F11.extension_methods"
+      ],
+      "support": "language",
+      "note": "partial class adds methods to a class declared elsewhere but cannot add fields or init.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F11.overload_resolution"
+      ],
+      "support": "language",
+      "note": "Functions may be overloaded (e.g. print/assert_eq per primitive type); a bare overloaded name needs an expected function-pointer type.",
+      "sources": [
+        "S10",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Interfaces declare bodyless required methods that implementing classes supply.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "language",
+      "note": "Interface methods may carry bodies; class methods take precedence over every default.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "partial",
+      "note": "Conflicting defaults require an explicit class implementation; multiple parents and inheritance cycles are rejected; other overlap rules are not described.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Borrowed ref/const ref Interface values call through one static dispatch table per class and interface.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F13.type_erasure"
+      ],
+      "support": "partial",
+      "note": "Different classes can be used through one borrowed interface view, but owning interface values were removed and bare interface types cannot be fields, locals or returns.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F13.checked_downcast"
+      ],
+      "support": "absent",
+      "note": "Parent-to-child conversion is unsupported and interface patterns do not downcast.",
+      "sources": [
+        "S12",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F14.overriding"
+      ],
+      "support": "partial",
+      "note": "Classes override interface defaults and a child interface may override inherited methods with matching signatures; class inheritance is not documented.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "Generic classes (Box<T>, Pair<A, B>), interfaces, enums and functions with angle-bracket type parameters.",
+      "sources": [
+        "S13",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "partial",
+      "note": "Type arguments appearing in parameter types can be omitted at calls; var bindings require annotations while const examples omit them.",
+      "sources": [
+        "S8",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Parameters may be bounded by builtin traits (_Numeric, _Integer, _Float) or interfaces, checked at use sites; unconstrained member access is an error.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "All generics are monomorphized per type combination; constraint-only overloads are a roadmap item.",
+      "sources": [
+        "S16",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "partial",
+      "note": "Builtin array<T, N> carries a compile-time size, but user generic value parameters (array<T, const N>) are only planned.",
+      "sources": [
+        "S9",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing"
+      ],
+      "support": "language",
+      "note": "Classes implement interfaces by explicit declaration, and an enum with u8 storage remains a distinct type from u8.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "standard_library",
+      "note": "Absence uses Option<T> (e.g. char_of, find, _enum_from_int); raw allocation intrinsics may return null raw pointers.",
+      "sources": [
+        "S9",
+        "S19",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Dotted names declare nested modules reached by qualified names; using imports names for one source file; the entrypoint manifest declares dependencies.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "public is the only modifier; private items are reachable in the declaring module and its children.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F18.separate_compilation"
+      ],
+      "support": "tooling",
+      "note": ".moon bundles carry compiled code and type metadata, pin exact binary hash and compiler version, and must be rebuilt after format changes.",
+      "sources": [
+        "S4",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F18.cyclic_modules"
+      ],
+      "support": "partial",
+      "note": "Dependency-build cycles are compilation errors; cycles among modules inside one program are not described.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership"
+      ],
+      "support": "language",
+      "note": "Moved compound values are statically unusable until reassigned, giving at-most-once consumption.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "ref T parameters let the callee mutate the caller's value; there is no inout keyword or copy-back rule.",
+      "sources": [
+        "S2",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "At most one mutable borrow or several const borrows; assigning a borrowed scalar remains legal and live borrows observe the new value; borrows do not follow pointers into C.",
+      "sources": [
+        "S2",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers"
+      ],
+      "support": "language",
+      "note": "raw_ptr<T> is non-owning and needs unsafe to dereference; intrinsics provide byte offsets, address-of and raw-to-ref conversion.",
+      "sources": [
+        "S2",
+        "S9",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F22.explicit_layout"
+      ],
+      "support": "language",
+      "note": "packed_class removes padding; C-facing classes follow declaration order and natural padding with alignment metadata and compile-time _assert_c_layout checks.",
+      "sources": [
+        "S8",
+        "S14",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "language",
+      "note": "extern \"C\" declarations (optionally renamed with as \"symbol\") and extern var globals; every call needs unsafe; x86-64 SysV and AArch64 AAPCS64 only.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi_callbacks"
+      ],
+      "support": "partial",
+      "note": "Named module functions can be passed as C function pointers with exact signatures; lambdas and bound methods are rejected and registration is unsafe because C may retain the pointer.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F22.atomics"
+      ],
+      "support": "language",
+      "note": "Atomic intrinsics for i32/i64/u64 with acquire loads, release stores and acquire-release read-modify-write plus fences; no relaxed or sequentially consistent orderings; std AtomicBool.",
+      "sources": [
+        "S3",
+        "S19",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F22.unsafe_boundary"
+      ],
+      "support": "language",
+      "note": "unsafe { } blocks (expressions) and unsafe methods mark raw-pointer, intrinsic and C operations; the borrow checker still runs inside.",
+      "sources": [
+        "S2",
+        "S8",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "language",
+      "note": "Builtin _Result<T, E> needs no import; library Result<T>, AccessResult and similar types build on it.",
+      "sources": [
+        "S13",
+        "S17",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "std.Option<T> with Some/None, returned by lookups and conversions.",
+      "sources": [
+        "S9",
+        "S13",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "throws, throw and block-form try/catch are rejected with migration diagnostics; there are no throws declarations.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "Prefix try evaluates its operand once and returns early, moving the failure into a compatible variant of the caller's result enum.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Arithmetic traps terminate execution without cleanup, separately from Result errors; panic/abort APIs are not described.",
+      "sources": [
+        "S9",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "partial",
+      "note": "Mutable captures are exclusive borrows, but unsynchronized writes to a shared module-level variable are documented as a data race and raw atomics place the burden on callers; no Send/Sync-style check is described.",
+      "sources": [
+        "S3",
+        "S18",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F28.text_macros",
+        "F28.hygienic_macros",
+        "F28.procedural_macros"
+      ],
+      "support": "absent",
+      "note": "The overview states there are no macros.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "support": "partial",
+      "note": "Compile-time integer const names size arrays; integer / and % are rejected in file-scope initializers; _alignof is a compile-time constant. No general compile-time function evaluation is documented.",
+      "sources": [
+        "S9",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F28.conditional_compilation"
+      ],
+      "support": "language",
+      "note": "_target_is checks OS/architecture at compile time and prunes dead branches; manifest target blocks and per-target config values select by OS or triple.",
+      "sources": [
+        "S1",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "std.io File open/read/write/seek/sync/truncate/metadata and free functions such as read_to_string, rename_file, make_dir and read_dir.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.directory_walk"
+      ],
+      "support": "partial",
+      "note": "read_dir and DirEntry list one directory with entry kinds; recursive traversal, ordering and symlink policy are not documented.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.processes",
+        "F30.subprocess_pipes"
+      ],
+      "support": "standard_library",
+      "note": "Command with arg/stdin/stdout/stderr/start/status/output and Child wait/kill/write_stdin/take_stdout/collect; raw POSIX fork/exec also exist. Pipe buffering limits are not stated; application feedback reports blocked-pipe freezes.",
+      "sources": [
+        "S7",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.sockets",
+        "F30.tcp",
+        "F30.udp"
+      ],
+      "support": "standard_library",
+      "note": "TcpStream/TcpListener and UdpSocket with nonblocking and multicast options; IPv4 only and no socket-level TCP receive timeout.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_server"
+      ],
+      "support": "partial",
+      "note": "HttpServer serves HTTP/1.1 one connection at a time, parses headers but not bodies and always closes the connection.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_client",
+        "F30.tls"
+      ],
+      "support": "partial",
+      "note": "Optional first-party tls.moon embeds static OpenSSL with always-on certificate and hostname verification against the system CA store; HttpsClient get/post decode Content-Length or chunked bodies; IPv4 only.",
+      "sources": [
+        "S26"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_redirects",
+        "F30.http_pooling"
+      ],
+      "support": "absent",
+      "note": "HttpsClient does not follow redirects (301/302 are returned) and opens one connection per request without reuse.",
+      "sources": [
+        "S26"
+      ]
+    },
+    {
+      "ids": [
+        "F30.json"
+      ],
+      "support": "standard_library",
+      "note": "parse_json, Json/JsonValue (Null/Bool/Int/Float/String/Array/Object), to_string/to_pretty_string; object lookup is a linear scan keeping insertion order.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.time",
+        "F30.monotonic_clock"
+      ],
+      "support": "standard_library",
+      "note": "now() returns a monotonic Instant; read_unix_time reads the wall clock; durations and interruptible sleep.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.calendar_timezones"
+      ],
+      "support": "partial",
+      "note": "DateTime with utc/local conversion and strftime-style format; named time zones and ambiguous times are not documented.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.configuration",
+        "F30.cli_arguments"
+      ],
+      "support": "partial",
+      "note": "std.env get/set/remove/iter and raw args; no option parser or typed configuration validation is documented.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F30.serialization"
+      ],
+      "support": "tooling",
+      "note": "The compiler synthesizes proto3 message classes from manifest-listed .proto files with encode/decode, preserved unknown fields and byte-identical canonical output; proto2/groups/extensions unsupported.",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "partial",
+      "note": "sun-config.json dependencies take git URLs with versions, configs or paths, and downloaded bundles need SHA-256 hashes; the Moon package manager is 'coming soon'.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F31.reproducible_build"
+      ],
+      "support": "partial",
+      "note": "Moon pins exact binary hash and compiler version and 'prioritizes reproducibility'; the full input/environment set is not specified.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter"
+      ],
+      "support": "tooling",
+      "note": "sun fmt rewrites files in place or checks with --check; one style with no configuration; also via LSP Format Document.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server"
+      ],
+      "support": "partial",
+      "note": "sun-lsp ships with the compiler and the VS Code extension uses it for formatting and test discovery; completion/navigation/diagnostic features are not documented.",
+      "sources": [
+        "S1",
+        "S18",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "partial",
+      "note": "--debug writes AST, scope-tree and LLVM IR artifacts; lldb stepping with -g is a roadmap item.",
+      "sources": [
+        "S1",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F33.wasm"
+      ],
+      "support": "absent",
+      "note": "WebAssembly is listed as a planned roadmap item, not a current target.",
+      "sources": [
+        "S23"
       ]
     }
   ]

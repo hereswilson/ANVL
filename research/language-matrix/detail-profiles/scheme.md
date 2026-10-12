@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/scheme.md) · [Detail owner](../details/scheme.json)
 
-Reviewed: 2026-10-03 UTC. Scope: R7RS-small 2021 report; Chez Scheme 10.0 extensions distinguished.
+Reviewed: 2026-10-12 UTC. Scope: R7RS-small (completed 2013; official PDF dated 2021-02-13), read through the official PDF/HTML for chapters 1-5 and an unofficial rendering for chapter 6; R6RS libraries and final SRFIs cited only where labelled; Chez Scheme 10.0 extensions distinguished (current Chez 10.4.1). R7RS-large is unfinished.
 
-Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.
+Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked version statements, F07.continuations and F23 claims; split F23.exceptions (partial -> language) from F23.conditions_restarts (stays partial, note corrected); filled 56 priority-family questions from S1, D6-D20 (R6RS/SRFI facts labelled as such). Chapter 6 was read through an unofficial rendering (D7-D13) because the official text could not be extracted; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -51,50 +51,50 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | DEFINE-RECORD-TYPE and recursive pair structures are provided. | [S1](../profiles/scheme.md#source-s1) |
-| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | standard_library | Vectors are heterogeneous structures whose length is fixed at creation and pairs hold two arbitrary objects; VALUES returns several values. These are representations, not a distinct tuple type or tuple syntax. | [D8](#source-d8), [D12](#source-d12), [S1](../profiles/scheme.md#source-s1) |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | constructible | Each define-record-type use creates a new disjoint record type with its own predicate, so a family of alternatives can be built from several record types dispatched by predicates. The report has no closed sum declaration, so payload typing and the set of alternatives are not checked. | [D6](#source-d6) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | partial | R7RS-small has no enumeration declaration (symbols are the usual idiom). The distinct R6RS define-enumeration names an ordered finite symbol universe with a set constructor that rejects non-member symbols as syntax violations; members are symbols, not a separate nominal type. | [D16](#source-d16), [D7](#source-d7) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | partial | LET-VALUES, DEFINE-VALUES and CALL-WITH-VALUES bind multiple returned values to formals with lambda-list matching. The report has no list, vector or record destructuring binding form. | [S1](../profiles/scheme.md#source-s1), [D6](#source-d6) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | absent | The report's derived expressions (4.2: COND, CASE, AND/OR, WHEN/UNLESS, COND-EXPAND, binding and iteration forms, DELAY, PARAMETERIZE, GUARD, QUASIQUOTE, CASE-LAMBDA) include no structural pattern-matching form, hence no pattern guards, views or exhaustiveness diagnostics. CASE dispatches on datum equivalence only. Implementation or SRFI match forms are outside this claim (SRFI 241 could not be read: fetch rate-limited). | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | absent | The report's derived expressions (4.2: COND, CASE, AND/OR, WHEN/UNLESS, COND-EXPAND, binding and iteration forms, DELAY, PARAMETERIZE, GUARD, QUASIQUOTE, CASE-LAMBDA) include no structural pattern-matching form, hence no pattern guards, views or exhaustiveness diagnostics. CASE dispatches on datum equivalence only. Implementation or SRFI match forms are outside this claim (SRFI 241 could not be read: fetch rate-limited). | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | absent | The report's derived expressions (4.2: COND, CASE, AND/OR, WHEN/UNLESS, COND-EXPAND, binding and iteration forms, DELAY, PARAMETERIZE, GUARD, QUASIQUOTE, CASE-LAMBDA) include no structural pattern-matching form, hence no pattern guards, views or exhaustiveness diagnostics. CASE dispatches on datum equivalence only. Implementation or SRFI match forms are outside this claim (SRFI 241 could not be read: fetch rate-limited). | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | DEFINE-RECORD-TYPE and recursive pair structures are provided. | [S1](../profiles/scheme.md#source-s1) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | absent | Section 5.5 defines only a constructor, predicate, accessors and optional modifiers. Modifiers mutate in place; there is no copy or functional-update form, so a changed copy means calling the constructor with every field. | [D6](#source-d6) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | partial | A CASE clause lists several datums for one arm, combining alternatives compared by eqv?, but it binds nothing; there are no patterns with bindings in the report. | [S1](../profiles/scheme.md#source-s1) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | absent | The report's derived expressions (4.2: COND, CASE, AND/OR, WHEN/UNLESS, COND-EXPAND, binding and iteration forms, DELAY, PARAMETERIZE, GUARD, QUASIQUOTE, CASE-LAMBDA) include no structural pattern-matching form, hence no pattern guards, views or exhaustiveness diagnostics. CASE dispatches on datum equivalence only. Implementation or SRFI match forms are outside this claim (SRFI 241 could not be read: fetch rate-limited). | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
 
 ## F04
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | Pairs form lists; vectors have fixed length and mutable elements. | [S1](../profiles/scheme.md#source-s1) |
-| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | absent | Vector length is fixed when the vector is created and no report procedure changes an existing vector's length; VECTOR-APPEND and VECTOR-COPY return newly allocated vectors. | [D8](#source-d8) |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | Optional start/end arguments let VECTOR-FILL!, VECTOR-COPY! and conversions such as VECTOR->LIST act on part of an existing vector without a copy, and VECTOR-COPY! defines overlap as if through a temporary. VECTOR-COPY of a range allocates; there is no view object. | [D8](#source-d8) |
+| [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | constructible | The report supplies one-dimensional vectors only; rank/shape indexing must be built (for example vectors of vectors or computed offsets). No shape API or bounds contract beyond each vector. | [D8](#source-d8), [D7](#source-d7) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | language | Pairs form lists; vectors have fixed length and mutable elements. | [S1](../profiles/scheme.md#source-s1) |
-| [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | absent | The report supplies pairs and lists (6.4) and no other linked representation; a two-way list must be built from mutable records or pairs by the programmer. | [D7](#source-d7), [D12](#source-d12) |
+| [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | constructible | Mutable record fields (define-record-type modifiers) can hold next/previous links inside user elements; the collector manages lifetime and the report supplies no unlink or ownership protocol. | [D6](#source-d6) |
+| [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | partial | CONS shares the existing list as its tail and APPEND shares its last argument, so earlier list versions survive prepending. Pairs stay mutable (SET-CAR!/SET-CDR!), so persistence is a programming discipline, not an enforced representation. | [D12](#source-d12) |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Not in R7RS-small (no section or library). The distinct R6RS (rnrs hashtables) library supplies eq/eqv/custom tables; the hash function must agree with the equivalence, key order is unspecified and content-hashed keys must not be mutated. Final SRFI 125 offers comparator-based tables for R7RS implementations. | [D15](#source-d15), [D19](#source-d19), [D7](#source-d7) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | third_party | Final SRFI 146 mappings are ordered by a comparator and return keys in increasing order; procedures are functional with linear-update variants. Not part of R7RS-small or R6RS; the specification states no complexity bound. | [D20](#source-d20) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | partial | R7RS-small has no set type. R6RS enum-sets give uniqueness-based subsets of a finite symbol universe with union/complement/membership; general element sets need SRFIs (not inspected) or lists with MEMBER. | [D16](#source-d16), [D12](#source-d12) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | partial | VECTOR-REF with an invalid index is an error, and section 1.3.2 says "it is an error" does not require implementations to detect or report it; detection is encouraged, so unchecked behavior is permitted by the report. | [D8](#source-d8), [S1](../profiles/scheme.md#source-s1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | MAKE-VECTOR with a fill argument initializes each element to fill; the report describes no per-element copying or reevaluation. Without fill the contents are unspecified. | [D8](#source-d8) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | Not in R7RS-small. R6RS VECTOR-SORT! destructively sorts a vector in ascending order and may be unstable; it returns unspecified values and states no rollback if proc fails. | [D14](#source-d14), [D7](#source-d7) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | R6RS LIST-SORT and VECTOR-SORT return sorted results without changing the input; a result may be eq? to an already sorted argument, so a fresh copy is not guaranteed. They make O(n lg n) calls to proc. | [D14](#source-d14) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | R6RS LIST-SORT and VECTOR-SORT are stable. Final SRFI 132 also names stable variants (list-stable-sort, vector-stable-sort) and notes stable vector sorting may allocate storage proportional to input size. | [D14](#source-d14), [D18](#source-d18) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | partial | R6RS VECTOR-SORT! is a named sort that may reorder equal elements; its inspected memory contract is unstated and its complexity bound was not reliably readable, so the full time/memory contract is not established. | [D14](#source-d14) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | R6RS sort procedures take proc returning true when its first argument is strictly less than its second and require it to have no side effects; implementations check proc only as far as applying it, and no result is defined for an inconsistent proc. | [D14](#source-d14) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | MEMQ/MEMV/MEMBER return the first sublist whose car matches, ASSQ/ASSV/ASSOC the first matching pair, and both return #f (not the empty list) when absent; MEMBER and ASSOC accept a compare procedure. | [D12](#source-d12) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | third_party | Final SRFI 132 vector-select! returns the k-th smallest element of a range in O(n) time, reordering only that range; vector-find-median is O(n). Optional SRFI, not R7RS-small. | [D18](#source-d18) |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | third_party | Final SRFI 132 list/vector-delete-neighbor-dups remove adjacent runs of equal elements in linear time, keeping the leftmost of each run. This is adjacent-run compaction; global deduplication was not inspected. | [D18](#source-d18) |
 
 ## F05
 
@@ -146,9 +146,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Lexical procedures have unlimited extent and may retain mutable locations. | [S1](../profiles/scheme.md#source-s1) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Lexical procedures have unlimited extent and may retain mutable locations. | [S1](../profiles/scheme.md#source-s1) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Lexical procedures have unlimited extent and may retain mutable locations. | [S1](../profiles/scheme.md#source-s1) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | CALL/CC captures reusable escape continuations with unlimited extent. | [S1](../profiles/scheme.md#source-s1) |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | constructible | The report has no curry or cut operator; a LAMBDA closure can fix some arguments of another procedure. SRFI 26 was not inspected. | [S1](../profiles/scheme.md#source-s1) |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | absent | Procedures are untyped values (types attach to values, 1.1) and nothing in the report restricts how many times one may be invoked. | [S1](../profiles/scheme.md#source-s1) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | CALL/CC captures escape procedures with unlimited extent that can be called as many times as desired; invoking one runs DYNAMIC-WIND after/before thunks and never returns to its caller. R7RS-small has no delimited or one-shot continuations (Chez CALL/1CC is an extension, D3). | [S1](../profiles/scheme.md#source-s1), [D9](#source-d9) |
 
 ## F08
 
@@ -204,13 +204,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | absent | R7RS-small attaches types to values (1.1) and its chapters and Appendix A libraries define no interface, protocol, trait or generic-function declaration; polymorphism is by runtime predicates. There is therefore no conformance, default, retroactive adoption, dictionary, coherence or law-checking rule. Implementation object systems are outside this claim. | [S1](../profiles/scheme.md#source-s1), [D7](#source-d7) |
 
 ## F13
 
@@ -238,14 +238,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | absent | R7RS-small associates types with values rather than variables (1.1) and has no type annotations or type parameters; procedures accept any values and type errors arise at run time. No static generic, inference, constraint, variance or specialization contract exists in the report; compiler optimizations are not covered. | [S1](../profiles/scheme.md#source-s1) |
 
 ## F16
 
@@ -344,26 +344,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | partial | Exceptions may be continuable; R7RS is not a CLOS restart protocol. | [S1](../profiles/scheme.md#source-s1) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | partial | Exceptions may be continuable; R7RS is not a CLOS restart protocol. | [S1](../profiles/scheme.md#source-s1) |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | Report search procedures signal absence with #f (MEMBER/ASSOC: "#f (not the empty list)"), which collides with #f as a stored value; no checked option type exists, though record types can encode one. | [D12](#source-d12) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | constructible | No result type in the report; distinct record types with predicates can carry success and failure payloads, checked only by explicit predicate tests. | [D6](#source-d6) |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | RAISE invokes the current handler installed by WITH-EXCEPTION-HANDLER (a secondary exception follows if that handler returns); GUARD catches raised objects with COND-like clauses. Any object may be raised; ERROR raises an error object with message and irritants. | [S1](../profiles/scheme.md#source-s1), [D10](#source-d10) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | Procedure definitions declare no raised objects and any object may be raised; with types attached to values, the report has no checked exception contract. | [S1](../profiles/scheme.md#source-s1), [D10](#source-d10) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | partial | Raised objects propagate to outer handlers automatically; GUARD with no matching clause re-raises via RAISE-CONTINUABLE in the original dynamic environment. There is no Result-forwarding shorthand. | [S1](../profiles/scheme.md#source-s1) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | EXIT runs outstanding DYNAMIC-WIND after procedures before terminating, while EMERGENCY-EXIT terminates without them. Signaled errors are ordinary non-continuable raises, and "it is an error" cases need not be detected, so there is no panic class distinct from recoverable errors. | [D11](#source-d11), [S1](../profiles/scheme.md#source-s1) |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | partial | RAISE-CONTINUABLE lets a handler return a value that becomes the value of the RAISE-CONTINUABLE call (the report example yields 65). This resumes at the raise point but there is no named restart protocol or handler-selected recovery menu. | [D10](#source-d10) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | Error objects carry a message and an irritants list of arbitrary objects, so a prior condition can be attached as an irritant; there is no standard cause field or chain traversal. | [D10](#source-d10) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | The distinct R6RS report requires ASSERT to raise an &assertion exception when its expression is false; R7RS-small has no assertion or pre/postcondition form. Runtime checks only, not proofs. | [D1](#source-d1) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | With types attached to values and no type annotations (1.1), the report has no effect signatures, effect polymorphism or checked purity. | [S1](../profiles/scheme.md#source-s1) |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | absent | With types attached to values and no type annotations (1.1), the report has no effect signatures, effect polymorphism or checked purity. | [S1](../profiles/scheme.md#source-s1) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | absent | With types attached to values and no type annotations (1.1), the report has no effect signatures, effect polymorphism or checked purity. | [S1](../profiles/scheme.md#source-s1) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -582,3 +582,131 @@ Limits: Optional SRFI/reference package, not R7RS core or guaranteed installed l
 Inspected: Section 3.3 RETRY continuation and light-weight-process examples with unconditional named-LET repetition.
 
 Limits: Documented R6RS-era construction, not arbitrary source-label GOTO or a portable scheduling guarantee.
+
+## Source D6
+
+[R7RS-small errata-corrected edition, chapter 5](https://standards.scheme.org/corrected-r7rs/r7rs-Z-H-7.html)
+
+Inspected: 5.3 define-values; 5.5 define-record-type: generative distinct types, constructor field list (other fields unspecified), predicate, accessors, optional modifiers and their error cases; 5.6 library export/import.
+
+Limits: Unofficial errata-corrected edition hosted by standards.scheme.org (dated December 19, 2022); chapter 5 only.
+
+## Source D7
+
+[R7RS-small table of contents (reading copy)](https://macon.codeberg.page/)
+
+Inspected: Complete chapter 6 section list and Appendix A standard library list; no hash table, sorting, pattern-matching or delimited-continuation section.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D8
+
+[R7RS-small 6.8 Vectors (reading copy)](https://macon.codeberg.page/Vectors.html)
+
+Inspected: Heterogeneous vectors with length fixed at creation; make-vector fill; vector-ref valid-index error; vector-copy (newly allocated), vector-copy! overlap as-if temporary, vector-fill!, vector-append; no resizing.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D9
+
+[R7RS-small 6.10 Control features (reading copy)](https://macon.codeberg.page/Control-features.html)
+
+Inspected: map/vector-map unspecified application order and shortest input; for-each order; call/cc escape procedures with unlimited extent callable many times; values; dynamic-wind before/after.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D10
+
+[R7RS-small 6.11 Exceptions (reading copy)](https://macon.codeberg.page/Exceptions.html)
+
+Inspected: with-exception-handler, raise (handler return raises a secondary exception), raise-continuable example returning 42 to give 65, error with message and irritants, error-object accessors, file-error?/read-error?.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D11
+
+[R7RS-small 6.14 System interface (reading copy)](https://macon.codeberg.page/System-interface.html)
+
+Inspected: exit runs outstanding dynamic-wind after procedures; emergency-exit terminates without running them; #t/#f/other exit values.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D12
+
+[R7RS-small 6.4 Pairs and lists (reading copy)](https://macon.codeberg.page/Pairs-and-lists.html)
+
+Inspected: Recursive list definition; memq/memv/member and assq/assv/assoc first-match results and #f (not empty list) when absent; optional compare; list-copy copies pairs only; append shares its last argument.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D13
+
+[R7RS-small 6.1 Equivalence predicates (reading copy)](https://macon.codeberg.page/Equivalence-predicates.html)
+
+Inspected: equal? recursively compares pairs, vectors, strings and bytevectors, otherwise behaves like eqv? (records compared by store location); must terminate on circular data; no hashing interface.
+
+Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a reading copy because the official PDF/HTML chapter 6 text could not be extracted by the fetch tool on 2026-10-12; section numbering matches the official report.
+
+## Source D14
+
+[R6RS standard libraries chapter 4: Sorting](https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html)
+
+Inspected: list-sort/vector-sort stable, non-mutating, O(n lg n) calls, result may be eq? to an already sorted argument; vector-sort! destructive and may be unstable; strict, side-effect-free proc; implementations check proc only as far as applying it.
+
+Limits: R6RS (2007) is a distinct report, not R7RS-small; the vector-sort! complexity bound rendered ambiguously in the HTML and is not relied on.
+
+## Source D15
+
+[R6RS standard libraries chapter 13: Hashtables](https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html)
+
+Inspected: eq/eqv/custom hashtables, hash-function consistency with equiv, possible caching of hash results, hashtable-copy immutable by default, equal-hash on structure/contents, unspecified key order, keys must not be mutated while hashed by contents.
+
+Limits: Distinct R6RS report; not R7RS-small.
+
+## Source D16
+
+[R6RS standard libraries chapter 14: Enumerations](https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html)
+
+Inspected: define-enumeration type name and set constructor over an ordered finite symbol universe, syntax violations for non-members, enum-set union/complement/membership/subset.
+
+Limits: Distinct R6RS report; not R7RS-small.
+
+## Source D17
+
+[R6RS standard libraries chapter 6: Records](https://r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html)
+
+Inspected: Parent single inheritance, sealed, opaque, nongenerative uid, fields immutable by default, protocols; no copy/update operation.
+
+Limits: Distinct R6RS report; not R7RS-small.
+
+## Source D18
+
+[SRFI 132 Sort Libraries](https://srfi.schemers.org/srfi-132/srfi-132.html)
+
+Inspected: Final 2016-04-20: stable sort naming, in-place vector sorts, temporary storage for stable vector sort, vector-select! and vector-find-median O(n), neighbor-duplicate deletion keeping the leftmost element in linear time.
+
+Limits: Optional SRFI, not R7RS-small or a guaranteed installed library; comparator obligations deferred to SRFI 128 (not read).
+
+## Source D19
+
+[SRFI 125 Intermediate hash tables](https://srfi.schemers.org/srfi-125/srfi-125.html)
+
+Inspected: Final 2016-05-28 (revised 2017-09-12): comparator-based constructors, mutating a key after insertion is an error, unspecified whole-table order, optional immutable tables.
+
+Limits: Optional SRFI; hash/equality consistency rules are delegated to SRFI 128 (not read).
+
+## Source D20
+
+[SRFI 146 Mappings](https://srfi.schemers.org/srfi-146/srfi-146.html)
+
+Inspected: Final 2018-05-24: comparator-ordered mappings returning keys in increasing order, functional procedures plus linear-update variants, separate hashmap library with arbitrary order.
+
+Limits: Optional SRFI; no complexity bound stated in the specification.
+
+## Source D21
+
+[R7RS-large public drafts](https://r7rs.org/large/)
+
+Inspected: Large Edition volumes: Foundations (fascicles I Macrological, II Procedural, III-VII planned), Batteries, Environments.
+
+Limits: Status page; Macrological Fascicle Public Draft #1 dated 2024-10-02 and Procedural Fascicle Draft #1 announced 2026-05-20 (r7rs.org/feed.xml); none ratified.

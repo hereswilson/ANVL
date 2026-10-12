@@ -1,11 +1,22 @@
 {
   "id": "hazel",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "2024/2025 calculi and rolling reference; implementation-only claims pinned to 9b3f18323a4cdd4b07d9d63f77c0df166d2b215b.",
-  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "2024/2025 calculi and rolling reference; implementation-only claims pinned to 9b3f18323a4cdd4b07d9d63f77c0df166d2b215b. 2026-10-12: OOPSLA 2026 Hazel Lab paper, dev basic reference/modules doc and pinned TermBase/Transition/Builtins* sources added.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees. 2026-10-12 check: rechecked the 30 existing claims against re-read S3, S5-S7, S9-S11 and S14 (S4, S12, S13 not re-read); corrected 12 keys (F02.while/for_counted/for_each unknown->absent, F03.records partial->language, F04.fixed_array/dynamic_array unknown->absent, F15.generic_types language->partial, F20.resource_scope/F22.ffi/F25.structured_tasks unknown->absent, F23.exceptions partial->absent, F32.structured_diagnostics tooling->partial); added 120 questions (41 in F03/F04/F07/F12/F15/F23/F24) from record sources S15-S23, mostly grammar-bounded absences at the pinned commit; F24.contracts left as previously classified and flagged; no execution.",
   "sources": [],
   "claims": [
-{"ids":["F33.interpreter"],"support":"tooling","note":"Pinned dynamics evaluate internal terms through an explicit trampoline.","sources":["S5","S12","S13"]},
+    {
+      "ids": [
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "Pinned dynamics evaluate internal terms through an explicit trampoline.",
+      "sources": [
+        "S5",
+        "S12",
+        "S13"
+      ]
+    },
     {
       "ids": [
         "F01.immutable_binding",
@@ -24,12 +35,23 @@
       "ids": [
         "F02.while",
         "F02.for_counted",
-        "F02.for_each"
+        "F02.for_each",
+        "F02.do_while",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.loop_value",
+        "F02.nested_loops",
+        "F02.loop_else",
+        "F02.loop_contracts",
+        "F02.goto"
       ],
-      "support": "unknown",
-      "note": "Reference demonstrates list recursion but does not establish imperative loop forms.",
+      "support": "absent",
+      "note": "Pinned expression grammar has no loop, exit or jump constructor; repetition is recursion or builtin list functions. Corrected 2026-10-12 from unknown.",
       "sources": [
-        "S7"
+        "S7",
+        "S16"
       ]
     },
     {
@@ -51,10 +73,12 @@
       "ids": [
         "F03.records"
       ],
-      "support": "partial",
-      "note": "Modules/labeled tuples provide named products; opaque ML-style abstraction is not established.",
+      "support": "language",
+      "note": "Labeled tuples are ordered heterogeneous products with optional labels and t.label projection; modules lower to them. Opaque ML-style abstraction is a separate, unestablished question. Corrected 2026-10-12 from partial.",
       "sources": [
-        "S6"
+        "S6",
+        "S15",
+        "S16"
       ]
     },
     {
@@ -69,14 +93,13 @@
     },
     {
       "ids": [
-        "F04.fixed_array",
-        "F04.dynamic_array",
         "F04.doubly_linked_list"
       ],
       "support": "unknown",
-      "note": "The reference's lists do not establish fixed/growable arrays or doubly linked APIs.",
+      "note": "The reference's lists and builtin list library do not establish a doubly linked representation.",
       "sources": [
-        "S7"
+        "S7",
+        "S18"
       ]
     },
     {
@@ -163,12 +186,11 @@
     },
     {
       "ids": [
-        "F15.generic_types",
         "F15.generic_functions",
         "F17.rank_polymorphism"
       ],
       "support": "language",
-      "note": "Explicit System-F-style type abstractions/applications permit higher-rank examples.",
+      "note": "Explicit System-F-style type abstractions (typfun) and applications (@<T>) permit higher-rank examples.",
       "sources": [
         "S3",
         "S7"
@@ -221,15 +243,15 @@
     {
       "ids": [
         "F20.resource_scope",
-        "F22.ffi",
-        "F25.structured_tasks"
+        "F20.destructors",
+        "F20.defer",
+        "F20.finally"
       ],
-      "support": "unknown",
-      "note": "Program-facing resource/FFI/task contracts remain unestablished; evaluator machinery is not that API.",
+      "support": "absent",
+      "note": "Pure language with no program-facing resources; the pinned grammar has no destructor, defer, finally or resource-scope form. Corrected 2026-10-12 from unknown.",
       "sources": [
-        "S12",
-        "S13",
-        "S14"
+        "S15",
+        "S16"
       ]
     },
     {
@@ -244,24 +266,28 @@
     },
     {
       "ids": [
-        "F23.exceptions"
+        "F23.exceptions",
+        "F23.checked_exceptions",
+        "F23.conditions_restarts"
       ],
-      "support": "partial",
-      "note": "Error/cast holes preserve failed computation explicitly; not a reviewed general exception-handler API.",
+      "support": "absent",
+      "note": "Pinned grammar has no raise/try/handler form; failures become error holes or indeterminate values that remain in the result rather than transferring control to a handler. Corrected 2026-10-12 from partial.",
       "sources": [
         "S10",
-        "S11"
+        "S11",
+        "S16",
+        "S17"
       ]
     },
     {
       "ids": [
         "F24.contracts"
       ],
-      "support": "partial",
-      "note": "Typed incomplete computations retain obligations; not whole-program specification verification.",
+      "support": "absent",
+      "note": "The pinned term grammar has no pre/postcondition or requirement form. Typed holes keep type obligations for incomplete code, which is not checking a callable's requirements or results; executable test blocks are separate. Corrected partial → absent in the 2026-10-12 independent check.",
       "sources": [
-        "S3",
-        "S4"
+        "S16",
+        "S15"
       ]
     },
     {
@@ -301,11 +327,10 @@
     {
       "ids": [
         "F32.formatter",
-        "F32.structured_diagnostics",
         "F32.test_runner"
       ],
       "support": "tooling",
-      "note": "Pinned CLI exposes format/analyze and JSON grading; reference has explicit TEST forms.",
+      "note": "Pinned CLI exposes format and JSON grading; the reference has explicit test ... end forms evaluated with the program.",
       "sources": [
         "S7",
         "S14"
@@ -344,6 +369,688 @@
       "note": "Hazel research exposes visible repair obligations; general authorized transactional agent edits remain unproven.",
       "sources": [
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.assignment_expression",
+        "F01.early_return"
+      ],
+      "support": "absent",
+      "note": "Pinned grammar has Let but no assignment, reference or return constructor; a function result is its body expression.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Later let bindings may reuse names; module expansion keeps only non-shadowed bindings (last binding wins).",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "&& evaluates its right operand only when the left is true; || only when the left is false.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "partial",
+      "note": "Call-by-value: the function is evaluated before the argument and Seq forces its first expression first; tuple-component order is not stated.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "unknown",
+      "note": "The trampoline avoids the OCaml stack for represented continuations, but no source-level tail-call guarantee is documented.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Exhaustiveness and redundancy checking with pattern holes is formalized and stated as implemented in Hazel; current dev diagnostic severity not re-verified.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns",
+        "F03.pattern_guards",
+        "F03.view_patterns"
+      ],
+      "support": "absent",
+      "note": "Pinned pattern grammar has no alternative, view or active pattern, and match rules are (pattern, expression) pairs with no guard.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Tuple extension t1 ... t2 rebuilds a labeled tuple with right-hand labels overriding left-hand ones.",
+      "sources": [
+        "S15",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array"
+      ],
+      "support": "absent",
+      "note": "The pinned type grammar has List as its only collection constructor and the builtin registry declares no array type. Corrected 2026-10-12 from unknown.",
+      "sources": [
+        "S9",
+        "S16",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.ordered_map",
+        "F04.set",
+        "F04.deque",
+        "F04.priority_queue"
+      ],
+      "support": "absent",
+      "note": "No map, set, deque or priority-queue type appears in the pinned type grammar or builtin ADT/list registries; association lists (assoc, remove_assoc) are the only keyed lookup.",
+      "sources": [
+        "S9",
+        "S16",
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "Lists are immutable values in a pure language; cons and builtins return new lists without changing old ones.",
+      "sources": [
+        "S7",
+        "S15",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "nth/head/tail return holes on out-of-range or empty input; nth_opt/hd_opt/tl_opt return Option.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "sort(cmp, list) returns a new list using a comparator that returns Ord (Lt/Eq/Gt); invalid-comparator behaviour is not documented.",
+      "sources": [
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "unknown",
+      "note": "sort is a merge sort but stability is not stated as a contract.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "not_applicable",
+      "note": "Lists are immutable in the pure language, so there is no in-place reordering.",
+      "sources": [
+        "S15",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "find (hole if none), find_opt, find_index, mem and any search a list front to back.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "partition and partition_map split a list into two new lists by predicate or Either result.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "unique removes duplicates by structural equality, keeping first occurrences.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "init(n, f) builds [f(0), ..., f(n-1)] by calling f per index.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "absent",
+      "note": "Atom kinds are Int, SInt, Nat, Float, Bool and String only; no byte-sequence type.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search"
+      ],
+      "support": "standard_library",
+      "note": "string_search(regex, s, start) returns a grapheme index or -1; string_match tests for a match.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F05.split_join"
+      ],
+      "support": "standard_library",
+      "note": "string_split uses a literal separator (empty separator splits graphemes); string_join joins a list with a separator.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion"
+      ],
+      "support": "standard_library",
+      "note": "Generated converters such as int_of_string/float_of_string report InvalidOfString, IntegerTooBig or NegativeNat failures.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F05.normalization"
+      ],
+      "support": "unknown",
+      "note": "Pinned string helpers mention no NFC/NFD normalization API.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer"
+      ],
+      "support": "partial",
+      "note": "Nat is a non-negative arbitrary-precision type, not a fixed-width unsigned integer; subtraction is undefined (use monus).",
+      "sources": [
+        "S7",
+        "S10",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F06.math_functions"
+      ],
+      "support": "standard_library",
+      "note": "sqrt, exp, log, log10, trigonometric and inverse trigonometric, floor/ceil/round and float min/max/clamp builtins; precision not documented.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F06.shifts",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd"
+      ],
+      "support": "absent",
+      "note": "Pinned operator set has no bitwise or shift operators, and atom kinds/builtins provide no decimal, rational, complex or SIMD values.",
+      "sources": [
+        "S9",
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Deferred application f(_, x) produces a callable; applying it fills the deferral slots.",
+      "sources": [
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "not_applicable",
+      "note": "Hazel is pure with no assignment form, so captured bindings cannot be updated.",
+      "sources": [
+        "S15",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "absent",
+      "note": "No continuation-capture form in the pinned grammar; the trampoline's continuations are internal to the evaluator.",
+      "sources": [
+        "S13",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F08.map",
+        "F08.filter",
+        "F08.fold"
+      ],
+      "support": "standard_library",
+      "note": "Eager builtin map, filter, fold_left (f(acc, x)) and fold_right (f(x, acc)) return new values.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F08.comprehension",
+        "F08.async_iterator"
+      ],
+      "support": "absent",
+      "note": "Pinned grammar has no yield, comprehension or asynchronous form.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.keyword_only"
+      ],
+      "support": "absent",
+      "note": "Functions take one argument (possibly a tuple); the pinned grammar has no default, variadic or keyword-only parameter form.",
+      "sources": [
+        "S7",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "absent",
+      "note": "No class construct in the pinned grammar.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "language",
+      "note": "All values are immutable in the pure language, so passing or binding never exposes mutation through another name.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F11.operator_overloading"
+      ],
+      "support": "absent",
+      "note": "Operators are a fixed implementation-defined set over atoms plus polymorphic equality; no user definition form.",
+      "sources": [
+        "S16",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "partial",
+      "note": "A module matches a signature by exact labeled-tuple structure without a declaration; no width subtyping.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes",
+        "F12.default_methods",
+        "F15.generic_constraints",
+        "F15.value_parameters"
+      ],
+      "support": "absent",
+      "note": "The pinned type grammar has universal (Poly) types but no constraint, interface-with-defaults or value-parameter form; polymorphism is explicit System F style.",
+      "sources": [
+        "S3",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "partial",
+      "note": "Universal types and builtin list types exist, but the pinned type grammar has no type-application constructor, so user-declared parameterized types are not established; builtin Option/Either use unknown-typed payloads. Corrected 2026-10-12 from language.",
+      "sources": [
+        "S3",
+        "S16",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "absent",
+      "note": "Implicit polymorphism is stated as not yet supported; polymorphic code needs explicit typfun and type application.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "standard_library",
+      "note": "No null value; absence uses the builtin Option sum and *_opt helpers.",
+      "sources": [
+        "S16",
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F16.row_polymorphism"
+      ],
+      "support": "absent",
+      "note": "The OOPSLA 2026 paper lists row polymorphism among unsupported features.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F17.dependent_types"
+      ],
+      "support": "absent",
+      "note": "The OOPSLA 2026 paper states Hazel has no dependent types.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.type_level_functions"
+      ],
+      "support": "absent",
+      "note": "The pinned type grammar has no type application, constructor-result refinement or type-level function form.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F18.functors"
+      ],
+      "support": "partial",
+      "note": "Modules are labeled-tuple values that functions can take, but qualified types do not yet resolve for module-typed parameters or results.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.inline_assembly",
+        "F22.unsafe_boundary"
+      ],
+      "support": "absent",
+      "note": "No pointer, layout, foreign-declaration, assembly or unsafe form in the pinned grammar; builtins are host-implemented, not a user FFI. Corrected 2026-10-12 from unknown for F22.ffi.",
+      "sources": [
+        "S9",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await",
+        "F25.futures",
+        "F25.structured_tasks",
+        "F25.cancellation",
+        "F25.deadlines"
+      ],
+      "support": "absent",
+      "note": "No asynchronous, task, cancellation or timeout form for programs in the pinned grammar/registry; evaluator step limits and yields are host tooling. Corrected 2026-10-12 from unknown for F25.structured_tasks.",
+      "sources": [
+        "S9",
+        "S12",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.channels",
+        "F26.actors",
+        "F26.mutex",
+        "F26.stm"
+      ],
+      "support": "absent",
+      "note": "No concurrency or synchronization form in the pinned grammar or builtin registry.",
+      "sources": [
+        "S9",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Builtin Option (None/Some) with option_map/option_bind/option_to_list and *_opt list helpers.",
+      "sources": [
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "partial",
+      "note": "Builtin Either (Left/Right) can carry a failure alternative; there is no dedicated Result type.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "option_bind forwards None through a callback; there is no propagation syntax.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "No panic/abort form; dynamic faults become DynamicErrorHole or indeterminate values while evaluation continues around them.",
+      "sources": [
+        "S10",
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Hazel is described as a pure language and the grammar has no assignment or effectful forms; the print builtin is a no-op probe stub.",
+      "sources": [
+        "S10",
+        "S15",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers",
+        "F24.capabilities",
+        "F24.information_flow"
+      ],
+      "support": "absent",
+      "note": "No effect, handler, capability or information-flow annotation form in the pinned grammar.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F28.text_macros",
+        "F28.hygienic_macros",
+        "F28.procedural_macros",
+        "F28.derivation"
+      ],
+      "support": "absent",
+      "note": "No macro or derivation form in the pinned grammar; livelits/projectors are editor GUIs that generate expressions, not source macros.",
+      "sources": [
+        "S1",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.sockets",
+        "F30.http",
+        "F30.database",
+        "F30.time",
+        "F30.randomness",
+        "F30.cryptography"
+      ],
+      "support": "absent",
+      "note": "Pinned builtin registry provides no file, process, network, database, clock, randomness or cryptography operation; the language is described as pure.",
+      "sources": [
+        "S9",
+        "S10",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F30.json"
+      ],
+      "support": "partial",
+      "note": "A recursive JSON sum type is builtin, but no parse or emit builtin was found in the pinned registry.",
+      "sources": [
+        "S9",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "CLI analyze prints static errors with Rust-style source locations as text; JSON output is documented only for grading data. Corrected 2026-10-12 from tooling.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "The live environment re-runs an interpreter after every program modification and shows (possibly incomplete) results.",
+      "sources": [
+        "S1",
+        "S15"
       ]
     }
   ]

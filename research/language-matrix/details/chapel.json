@@ -1,8 +1,8 @@
 {
   "id": "chapel",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Mixed official Chapel 2.8/2.9/2.10 documentation, not a single tested compiler.",
-  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Mixed official Chapel 2.8/2.9/2.10 documentation (latest release 2.10.0, 24 Sep 2026), not a single tested compiler.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked version scope and the priority-family claims; corrected F15.generic_constraints (language -> partial; interface-constrained generics are future work) and F23.checked_exceptions (language -> partial; bare throws marker); filled 20 priority-family questions (F03 records/tuples/destructuring/enums/variants, F04 sorting, F07 function values/lambdas/capture, F12 interfaces/retroactive, F15.specialization, F23 panic/option) from new record sources S12-S20; no execution.",
   "sources": [
     {
       "id": "D1",
@@ -168,7 +168,6 @@
       "ids": [
         "F15.generic_types",
         "F15.generic_functions",
-        "F15.generic_constraints",
         "F15.value_parameters"
       ],
       "support": "language",
@@ -223,7 +222,6 @@
     {
       "ids": [
         "F23.exceptions",
-        "F23.checked_exceptions",
         "F23.error_propagation"
       ],
       "support": "language",
@@ -284,6 +282,191 @@
       "note": "Mason documents package build/test workflows; no supply-chain isolation claim.",
       "sources": [
         "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Records have value semantics; unless user-defined, the compiler supplies == / != and lexicographic < <= > >= over fields in declaration order, plus a default hash when == is not user-defined.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Heterogeneous tuples are supported; == compares pairwise and < / <= are lexicographic.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Tuples can be split in variable declarations, assignments and formal arguments, including nested tuples.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "enum declares abstract, concrete or semi-concrete enumerated types; constants have optional integer values, not payloads.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "A union holds data in one field at a time and access to an inactive field is a runtime error; no generic unions and no documented selection on the active field.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas"
+      ],
+      "support": "partial",
+      "note": "Prototype: named proc-declared procedures can be captured as values and proc() builds anonymous procedures; methods, overloaded, generic or parenless procedures cannot be captured.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "absent",
+      "note": "The prototype rejects capturing procedures that refer to outer non-module variables because that needs closures; closure support is planned, not available.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "Standard interfaces (hashable, contextManager, serializable) declare required methods and the compiler checks types that list them; syntax for user-declared interfaces is future work.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "absent",
+      "note": "Implementing an interface for a type declared elsewhere is listed as future work; conformance is declared in the type's own header.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "partial",
+      "note": "Corrected 2026-10-12 (was grouped as language): where clauses restrict generic procedures to particular cases; constraining generic arguments by interface is future work, so required operations are not expressed as interface bounds.",
+      "sources": [
+        "S16",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "A copy of a generic function is instantiated for each unique actual type; overloads with concrete arguments are preferred to fully generic ones when no implicit conversion is needed.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "Sort.sort reorders an array or list in place; the implementation may copy-initialize elements (e.g. quicksort pivots).",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "stable=true selects a stable algorithm (TimSort for non-distributed arrays); the default is stable=false.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "partial",
+      "note": "The default (stable=false) may reorder equal elements and choose radix sort or quicksort; no time/memory bounds are documented.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key",
+        "F04.sort_comparator"
+      ],
+      "support": "partial",
+      "note": "Key (key(elt)), relative (compare(x,y)) and keyPart comparators customize order, but these comparator interfaces are not yet stable and key-call frequency and invalid-comparator behavior are undocumented.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "Corrected 2026-10-12 (was grouped as language): Throwing procedures need a bare throws marker and production-mode callers must handle or propagate; error types are not listed in signatures, and prototype modules halt instead.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "halt and try! halting end the program, distinct from thrown errors that can be caught or propagated through throws.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "Class types have nilable (C?) and non-nilable variants; only the nilable variant stores nil. Applies to class types, not a general Option type.",
+      "sources": [
+        "S19"
       ]
     }
   ]

@@ -1,12 +1,48 @@
 {
   "id": "effekt",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Effekt tour and current main-branch compiler/core sources retrieved 2026-10-03; no release/runtime pin.",
-  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Effekt tour/concept docs and main-branch compiler/library sources re-read 2026-10-12 (npm latest 0.82.0); no release/runtime pin.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees. 2026-10-12 check: rechecked 13 existing priority-family claims and version statements; corrected F03.records/tuples/destructuring (partial -> language) and F04.singly_linked_list (constructible -> standard_library), split F07.lexical_capture and F24.effect_polymorphism out of groups with sharper notes; filled 28 priority-family questions (3 recorded as sourced unknowns) (F03.pattern_guards, record_update[unknown]; F04.persistent_sequence, fixed_array, dynamic_array[unknown], slice[unknown], bounds_checking, array_repetition, ordered_map, set, sort_in_place, sort_copy, stable_sort, unstable_sort, sort_comparator, linear_search, partition; F07.mutable_capture; F12.type_classes; F15.global_inference, generic_constraints; F23.checked_exceptions, result, error_propagation, panic_abort, conditions_restarts, error_causes; F24.purity) from S18, S20-S31 and D1-D2; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Effekt set library source",
+      "url": "https://github.com/effekt-lang/effekt/blob/main/libraries/common/set.effekt",
+      "inspected": "2026-10-12: ordered finite immutable Set backed by balanced binary trees; stored `?compare: (A, A) => Ordering at {}` ('a pure, first-class comparison function'); generic variants JS-only.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    },
+    {
+      "id": "D2",
+      "title": "Variables tour",
+      "url": "https://effekt-lang.org/tour/variables",
+      "inspected": "2026-10-12: var/val, no uninitialised variables, stack-allocated mutable variables mutated inside a foreach block.",
+      "limits": "Rolling primary documentation/source re-read 2026-10-12; no compiler execution."
+    }
+  ],
   "claims": [
-{"ids":["F07.continuations"],"support":"language","note":"Handler resumptions expose suspended computation with tracked captures/state.","sources":["S2","S4","S6"]},
-{"ids":["F32.repl"],"support":"tooling","note":"Documented compiler workflow includes interactive evaluation.","sources":["S1"]},
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "language",
+      "note": "Handler resumptions expose suspended computation with tracked captures/state; resume may be called zero, one or many times.",
+      "sources": [
+        "S2",
+        "S4",
+        "S6",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "Documented compiler workflow includes interactive evaluation.",
+      "sources": [
+        "S1"
+      ]
+    },
     {
       "ids": [
         "F01.mutable_binding",
@@ -73,8 +109,8 @@
         "F03.tuples",
         "F03.destructuring"
       ],
-      "support": "partial",
-      "note": "Named/tuple records have construction, field access and matching; arbitrary update syntax unqualified.",
+      "support": "language",
+      "note": "Named records and tuples support construction, field access (records), match and irrefutable val bindings. Corrected 2026-10-12 from partial: missing update syntax belongs to F03.record_update.",
       "sources": [
         "S12"
       ]
@@ -97,19 +133,20 @@
         "F03.exhaustiveness"
       ],
       "support": "partial",
-      "note": "Compiler schedules exhaustivity checks; complete diagnostic behavior is not independently executed.",
+      "note": "The tour states an exhaustivity check and the compiler schedules it; error-versus-warning severity and covered pattern forms are not documented; diagnostics not executed.",
       "sources": [
-        "S17"
+        "S17",
+        "S7"
       ]
     },
     {
       "ids": [
         "F04.singly_linked_list"
       ],
-      "support": "constructible",
-      "note": "Datatype tour defines recursive Nil/Cons-style lists; concrete native storage is backend-dependent.",
+      "support": "standard_library",
+      "note": "The standard list module defines List[A] as Nil()/Cons(head, tail). Corrected 2026-10-12 from constructible (the earlier note cited the datatype tour only).",
       "sources": [
-        "S7"
+        "S27"
       ]
     },
     {
@@ -117,7 +154,7 @@
         "F04.deque"
       ],
       "support": "standard_library",
-      "note": "Scheduler case study uses a deque; all capacity/complexity contracts unreviewed.",
+      "note": "Scheduler case study imports the `dequeue` module and uses Dequeue immutably (pushFront/popBack return new queues); capacity/complexity contracts unreviewed.",
       "sources": [
         "S6"
       ]
@@ -158,13 +195,14 @@
     {
       "ids": [
         "F07.function_values",
-        "F07.lexical_capture",
         "F07.escaping_closure"
       ],
       "support": "partial",
-      "note": "Blocks are second-class; explicit boxes make captured computations first-class subject to capture checks.",
+      "note": "Blocks are second-class (passed, not returned); `box` makes first-class values (returnable, storable, e.g. boxed thunks in a Dequeue) whose `at {...}` capture set must stay in scope where they are unboxed.",
       "sources": [
-        "S2"
+        "S2",
+        "S20",
+        "S6"
       ]
     },
     {
@@ -247,7 +285,8 @@
       "note": "Option constructors represent explicit absence.",
       "sources": [
         "S7",
-        "S11"
+        "S11",
+        "S31"
       ]
     },
     {
@@ -310,7 +349,6 @@
       "ids": [
         "F23.exceptions",
         "F24.effect_types",
-        "F24.effect_polymorphism",
         "F24.effect_handlers"
       ],
       "support": "language",
@@ -327,7 +365,8 @@
       "note": "Capture-tracked capability values constrain language access, not all ambient OS authority.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S25"
       ]
     },
     {
@@ -403,6 +442,305 @@
       "note": "Pipeline selects LLVM/JS/Chez routes; mode and host runtime differ by backend.",
       "sources": [
         "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Blocks and boxed functions retain their definition environment, including capabilities and mutable variables; captures are inferred.",
+      "sources": [
+        "S2",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "language",
+      "note": "Contextual effect polymorphism: a block parameter typed `/ {}` imposes no requirement on the callee, while effects the block uses are handled in the lexical scope where it is written; documented signatures need no effect variables.",
+      "sources": [
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "Pattern guards start with `and` and refine a case with a Bool condition.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "unknown",
+      "note": "The records tour documents construction, access and matching but no update/copy syntax.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "standard_library",
+      "note": "List is an immutable Nil/Cons datatype, so operations return new lists and leave old versions intact; complexity guarantees are not documented.",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "Array is a mutable 0-indexed fixed-size array with constant-time get/set.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "unknown",
+      "note": "array resize returns a new array; no growable vector type was found in the inspected modules.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "unknown",
+      "note": "array sliced returns a new array (a copy); no non-copying view type was found in the inspected modules.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Array get/set abort the program out of bounds (JS throws, LLVM exits); list get raises Exception[OutOfBounds]; unsafeAllocate leaves elements undefined.",
+      "sources": [
+        "S28",
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "array(size, init) fills every slot with one value; fill overwrites in place.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "Map is an ordered immutable balanced binary tree using the comparison stored at construction; foreach/keys/toList traverse in key order.",
+      "sources": [
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Set is an ordered immutable balanced tree; uniqueness follows the stored comparison function (Equal), not a hash.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "array sort reorders the array in place with a caller-supplied Ordering function.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "list sortBy is a stable mergesort returning a new list; the source notes it is not stack-safe.",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "partial",
+      "note": "array sort is documented as unstable quicksort; no time or memory bound is stated.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "partial",
+      "note": "Callers supply lessOrEqual (list) or an Ordering function (array); behavior for inconsistent comparisons is not documented.",
+      "sources": [
+        "S27",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "list find returns the first match as Option (None if absent); indexOf takes an eq block and returns Option[Int].",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "partial",
+      "note": "list partition returns a new pair (satisfying, rest); order preservation is not stated.",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Blocks may update outer var bindings; a boxed closure over a region variable carries the region in its capture set and may be unboxed only while the region is in scope; the ref module gives heap references that may escape.",
+      "sources": [
+        "S4",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "partial",
+      "note": "Name-based implicit parameters (e.g. ?compare) are filled from a same-named binding at the call site and propagate; there are no class/instance declarations and ambiguity rules are not documented.",
+      "sources": [
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "partial",
+      "note": "Type arguments are inferred at call sites, but value parameters must be annotated, type parameters are declared explicitly and recursive functions need return annotations.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "partial",
+      "note": "No bounded type parameters are documented; required operations are passed as (implicit) block parameters such as ?compare.",
+      "sources": [
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "language",
+      "note": "Exception effects appear in result effect sets (e.g. Double / { Exception }) and programs with unhandled effects do not type-check.",
+      "sources": [
+        "S24",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Result[A, E] (Error(exception, msg) / Success(a)) is the reification of Exception[E].",
+      "sources": [
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "Exception[E] propagates through effect typing; value(r) re-raises a Result error into the effect and result{...} reifies it. No ?-style operator.",
+      "sources": [
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "standard_library",
+      "note": "panic is 'a fatal runtime error that cannot be caught', distinct from handled Exception[E] effects.",
+      "sources": [
+        "S18",
+        "S30"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "constructible",
+      "note": "A handler may resume the raising computation with a value (or not), so restart-style recovery can be encoded with ordinary effects; no condition/restart library.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "raise carries a value of user type E plus a message; the library defines no cause-chain helper.",
+      "sources": [
+        "S30"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "partial",
+      "note": "An empty effect set is relative and does not establish purity; boxed values track captures (`at {}`), which System C uses to track degree of impurity.",
+      "sources": [
+        "S3",
+        "S26"
       ]
     }
   ]

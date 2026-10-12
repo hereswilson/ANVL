@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/ada-spark.md) · [Detail owner](../details/ada-spark.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Ada 2022 ARM and AdaCore tutorials; SPARK verification is an explicitly smaller analyzable subset.
+Reviewed: 2026-10-12 UTC. Scope: Ada 2022 ARM (AdaCore-hosted) and AdaCore tutorials read 2026-10-12; SPARK User's Guide 28.0w; SPARK verification is an explicitly smaller analyzable subset.
 
-Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees.
+Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees. 2026-10-12 check: rechecked 8 priority-family claims plus negatives and versions; corrected 2 (F24.contracts and F24.invariants: tooling → language, from RM 6.1.1/7.3.2, D27/D28); filled 25 priority-family questions (plus F04.unstable_sort recorded as unknown), F19 ownership and F28.derivation from S2/S6 and D2, D22-D37; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,17 +50,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | Record types declare named typed components with optional defaults; values are built with positional or named aggregates. | [D32](#source-d32) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Discriminated records with variant parts carry different component sets per discriminant value; reading a component absent from the current variant raises Constraint_Error at run time. | [D33](#source-d33) |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Enumeration types declare named literals; they are distinct discrete types, not integers, and work as case selectors and loop ranges. | [D34](#source-d34) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | partial | case selects on a discrete value and variant parts select components by discriminant; there is no structural pattern matching that binds parts of composite values. | [D23](#source-d23), [D33](#source-d33) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | Case statements must cover every value of the selector's subtype (or base range) exactly once, explicitly or by a final others; integer-like formal selectors require others. An uncovered run-time value raises Constraint_Error. | [D23](#source-d23) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Ada 2022 delta aggregates (Base with delta Field => Value) copy a base value and assign selected record or array components, with discriminant and index checks. | [D24](#source-d24) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | A discrete_choice_list combines several static choices for one alternative (when 3 \| 4 =>); no bindings are involved. | [D23](#source-d23) |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F04
@@ -69,7 +69,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | Constrained arrays have fixed discrete bounds and contiguous elements; unconstrained array types acquire bounds for each object. | [D3](#source-d3) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | Generic container families include vectors and hashed/ordered maps and sets; each has its own cursor rules. | [S12](../profiles/ada-spark.md#source-s12) |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | language | A slice denotes consecutive components of a one-dimensional array; a slice of a variable is a variable (assignable view), of a constant a constant. Non-null slices outside the prefix's index range raise Constraint_Error. | [D36](#source-d36) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | standard_library | Ada.Containers.Doubly_Linked_Lists provides bidirectional cursors and front/back operations; not automatically SPARK-admissible. | [D2](#source-d2) |
@@ -79,17 +79,17 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Generic container families include vectors and hashed/ordered maps and sets; each has its own cursor rules. | [S12](../profiles/ada-spark.md#source-s12) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Generic container families include vectors and hashed/ordered maps and sets; each has its own cursor rules. | [S12](../profiles/ada-spark.md#source-s12) |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | Ada.Containers.Doubly_Linked_Lists provides bidirectional cursors and front/back operations; not automatically SPARK-admissible. | [D2](#source-d2) |
-| [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | standard_library | Containers.Unbounded_Priority_Queues provides a task-safe protected queue ordered by Get_Priority/Before; equivalent priorities stay FIFO, and Dequeue_Only_High_Priority removes conditionally. | [D37](#source-d37) |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | standard_library | Tampering prohibitions protect active cursors/references; forbidden mutations can raise Program_Error. | [D2](#source-d2) |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Containers.Vectors.To_Vector (New_Item, Length) fills a new vector with copies of New_Item; To_Vector (Length) uses empty elements. | [D26](#source-d26) |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | Generic_Array_Sort, Generic_Constrained_Array_Sort, Generic_Sort (index-based Before/Swap) and Vectors.Generic_Sorting.Sort reorder in place; Implementation Advice asks for worst case O(N**2) or better and minimal copying/Swap calls. Allocation is not specified. | [D25](#source-d25), [D26](#source-d26) |
 | [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | Doubly_Linked_Lists.Generic_Sorting.Sort: "The sort is stable", and sorting a list never copies elements (nodes are relinked). | [D2](#source-d2) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | Array sorts (A.18.26) and Vectors.Generic_Sorting.Sort state no stability property either way; only the list sort is declared stable. | [D25](#source-d25), [D26](#source-d26) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | The "<" actual should define a strict weak ordering; otherwise Generic_Array_Sort's behavior is unspecified. The number of calls is unspecified and exceptions raised by "<" propagate to the caller. | [D25](#source-d25), [D26](#source-d26) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | Vectors.Find/Find_Index and List Find/Reverse_Find return the first equal element in search order, or No_Element/No_Index when none is found. | [D26](#source-d26), [D2](#source-d2) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -140,12 +140,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Access-to-subprogram types designate subprograms via P'Access and can be stored or passed as parameters; generic formal subprograms are a second route. SPARK allows access-to-subprogram types but their designated subprograms cannot have global inputs or outputs. | [D31](#source-d31), [D22](#source-d22) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Nested subprograms see enclosing declarations and can be passed as anonymous access-to-subprogram parameters (downward closures), e.g. for iterators or numerical integration. | [D31](#source-d31) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | absent | "The accessibility level of P shall not be statically deeper than that of S": access values to nested subprograms cannot outlive their enclosing scope, so only downward closures exist. Implementation-defined attributes were not reviewed. | [D31](#source-d31) |
+| [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Access-to-subprogram types designate subprograms via P'Access and can be stored or passed as parameters; generic formal subprograms are a second route. SPARK allows access-to-subprogram types but their designated subprograms cannot have global inputs or outputs. | [D31](#source-d31), [D22](#source-d22) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -208,7 +208,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | partial | Generic formal subprograms (with function "<" ...) supply operations as explicit evidence at instantiation (new); there is no implicit instance resolution. | [S6](../profiles/ada-spark.md#source-s6) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -243,7 +243,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Generic packages/subprograms instantiate formal types and operations under matching rules. | [S6](../profiles/ada-spark.md#source-s6) |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Generic formal objects (in or in out) parameterize generic units over values, alongside formal types and subprograms; instantiation is explicit. | [S6](../profiles/ada-spark.md#source-s6) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -293,14 +293,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F19.affine_ownership](../detail-features/f19.md#f19affine_ownership) Affine ownership | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.moves](../detail-features/f19.md#f19moves) Ownership moves | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.shared_borrow](../detail-features/f19.md#f19shared_borrow) Shared read borrows | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.exclusive_borrow](../detail-features/f19.md#f19exclusive_borrow) Exclusive mutable borrows | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F19.moves](../detail-features/f19.md#f19moves) Ownership moves | tooling | SPARK's ownership policy ("As in Rust"): assigning a named access-to-variable moves ownership and the source loses read/write access until reassigned; anonymous access-to-variable borrows exclusively; access-to-constant observers share read-only access; the owner is unusable while borrowers or observers are in scope. GNATprove also checks leaks. Full Ada is not restricted this way. | [D22](#source-d22) |
+| [F19.shared_borrow](../detail-features/f19.md#f19shared_borrow) Shared read borrows | tooling | SPARK's ownership policy ("As in Rust"): assigning a named access-to-variable moves ownership and the source loses read/write access until reassigned; anonymous access-to-variable borrows exclusively; access-to-constant observers share read-only access; the owner is unusable while borrowers or observers are in scope. GNATprove also checks leaks. Full Ada is not restricted this way. | [D22](#source-d22) |
+| [F19.exclusive_borrow](../detail-features/f19.md#f19exclusive_borrow) Exclusive mutable borrows | tooling | SPARK's ownership policy ("As in Rust"): assigning a named access-to-variable moves ownership and the source loses read/write access until reassigned; anonymous access-to-variable borrows exclusively; access-to-constant observers share read-only access; the owner is unusable while borrowers or observers are in scope. GNATprove also checks leaks. Full Ada is not restricted this way. | [D22](#source-d22) |
 | [F19.lifetimes](../detail-features/f19.md#f19lifetimes) Lifetime relations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F19.regions](../detail-features/f19.md#f19regions) Region based allocation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F19.copy_semantics](../detail-features/f19.md#f19copy_semantics) Implicit copy contracts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F19.inout](../detail-features/f19.md#f19inout) Inout parameters | language | Parameter modes distinguish in, out and in out; this alone is not a general borrow checker. | [S3](../profiles/ada-spark.md#source-s3) |
-| [F19.alias_control](../detail-features/f19.md#f19alias_control) Alias restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F19.alias_control](../detail-features/f19.md#f19alias_control) Alias restrictions | tooling | SPARK's ownership policy ("As in Rust"): assigning a named access-to-variable moves ownership and the source loses read/write access until reassigned; anonymous access-to-variable borrows exclusively; access-to-constant observers share read-only access; the owner is unusable while borrowers or observers are in scope. GNATprove also checks leaks. Full Ada is not restricted this way. | [D22](#source-d22) |
 
 ## F20
 
@@ -346,26 +346,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Exceptions are declared objects, raised with optional messages and handled in exception parts of any block; unhandled ones propagate to callers. Predefined: Constraint_Error, Program_Error, Storage_Error, Tasking_Error. | [D30](#source-d30) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | partial | "Ada does not require that a subprogram declare every exception it can potentially raise." SPARK assumes subprograms propagate no exceptions unless Exceptional_Cases names them, and GNATprove checks that. | [D30](#source-d30), [S2](../profiles/ada-spark.md#source-s2) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | partial | Propagation is implicit; inside a handler raise; or Ada.Exceptions.Reraise_Occurrence re-raises explicitly. No standard typed result type or forwarding operator was found. | [D30](#source-d30), [D29](#source-d29) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | partial | Exception_Occurrence keeps the identity, a message and implementation-defined information and can be saved or re-raised; the RM does not document cause chaining. | [D29](#source-d29) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | tooling | SPARK checks contracts, invariants and Global/Depends flow specifications for its supported subset; assumptions remain explicit. | [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | tooling | SPARK checks contracts, invariants and Global/Depends flow specifications for its supported subset; assumptions remain explicit. | [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | tooling | SPARK checks contracts, invariants and Global/Depends flow specifications for its supported subset; assumptions remain explicit. | [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | language | 2026-10-12 correction (was grouped as SPARK tooling): Ada 2022 itself defines Pre/Post (and Pre'Class/Post'Class) with 'Old and 'Result; enabled checks run at the call and on return and raise Assertion_Error, subject to the assertion policy. SPARK/GNATprove can additionally prove them for its subset. | [D27](#source-d27), [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | language | 2026-10-12 correction (was grouped as SPARK tooling): Type_Invariant/Type_Invariant'Class on private types are checked after default initialization, conversion and return from boundary subprograms when the policy enables them; documented gaps include function in parameters. SPARK can prove them for its subset. | [D28](#source-d28), [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | tooling | SPARK checks Global/Depends flow specifications (and proves contracts) for its supported subset; assumptions remain explicit. (2026-10-12: contracts and invariants split out as language claims.) | [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | tooling | SPARK checks contracts, invariants and Global/Depends flow specifications for its supported subset; assumptions remain explicit. | [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
+| [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | tooling | SPARK Depends contracts state which outputs depend on which inputs; GNATprove generates missing ones conservatively (all outputs depend on all inputs) and checks the code against them. | [S2](../profiles/ada-spark.md#source-s2) |
+| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | tooling | SPARK checks Global/Depends flow specifications (and proves contracts) for its supported subset; assumptions remain explicit. (2026-10-12: contracts and invariants split out as language claims.) | [S1](../profiles/ada-spark.md#source-s1), [S2](../profiles/ada-spark.md#source-s2) |
 
 ## F25
 
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | = and /= are predefined for every nonlimited type and compose from components and primitive (possibly user-defined) equality of record components; ordering operators are predefined only for scalar and discrete array types (lexicographic). No user-extensible derivation. | [D35](#source-d35) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -710,3 +710,131 @@ Limits: Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile
 Inspected: Conditions and Loops sections: if/case, no case fallthrough, explicit short-circuit forms versus and/or, inclusive/null/reverse ranges and array for-of.
 
 Limits: Current primary tutorial observed 2026-10-03; Ada 2022 ARM entries own normative scope, not a cross-toolchain run.
+
+## Source D22
+
+[SPARK User's Guide 28.0w: pointers and ownership](https://docs.adacore.com/spark2014-docs/html/ug/en/source/access.html)
+
+Inspected: Ownership policy: moves on named access-to-variable assignment, borrowing via anonymous access-to-variable, observing via access-to-constant, leak checks, access-to-subprogram restrictions.
+
+Limits: SPARK User's Guide 28.0w page read 2026-10-12; rolling documentation, not a pinned release or proof run; SPARK is not all Ada.
+
+## Source D23
+
+[Ada 2022 RM 5.4 case statements](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-4.html)
+
+Inspected: Coverage and no-overlap legality rules, others placement, | choice lists, Constraint_Error for uncovered values.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D24
+
+[Ada 2022 RM 4.3.4 delta aggregates](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-3-4.html)
+
+Inspected: Record/array delta aggregates copy a base value then assign selected components; discriminant and index checks.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D25
+
+[Ada 2022 RM A.18.26 array sorting](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-26.html)
+
+Inspected: Generic_Array_Sort, Generic_Constrained_Array_Sort, Generic_Sort; strict weak ordering requirement, unspecified behaviour otherwise, exception propagation, complexity advice.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run. Implementation Advice is not a requirement.
+
+## Source D26
+
+[Ada 2022 RM A.18.2 Containers.Vectors](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-2.html)
+
+Inspected: Generic_Sorting.Sort, Find/Find_Index, To_Vector repetition, Reserve_Capacity growth on insert, tampering checks and ambiguous cursors.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D27
+
+[Ada 2022 RM 6.1.1 preconditions and postconditions](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-6-1-1.html)
+
+Inspected: Pre/Post and class-wide forms, 'Old/'Result, call-site Assertion_Error, assertion-policy enablement.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D28
+
+[Ada 2022 RM 7.3.2 type invariants](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-7-3-2.html)
+
+Inspected: Type_Invariant/Type_Invariant'Class on private types, check points at initialization, conversion and boundary-subprogram return, documented unchecked cases.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D29
+
+[Ada 2022 RM 11.4.1 Ada.Exceptions](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-11-4-1.html)
+
+Inspected: Exception_Occurrence, message and implementation-defined information, Save_Occurrence, Reraise_Occurrence, Raise_Exception.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run. Says nothing about cause chaining.
+
+## Source D30
+
+[Ada exceptions (AdaCore)](https://learn.adacore.com/courses/intro-to-ada/chapters/exceptions.html)
+
+Inspected: Declaring/raising/handling exceptions, propagation, predefined exceptions, no requirement to declare raised exceptions.
+
+Limits: Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution.
+
+## Source D31
+
+[Ada 2022 RM 3.10.2 accessibility](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-3-10-2.html)
+
+Inspected: P'Access accessibility rule for subprograms; downward closures through anonymous access-to-subprogram parameters; generic formal subprograms as alternative.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D32
+
+[Ada records (AdaCore)](https://learn.adacore.com/courses/intro-to-ada/chapters/records.html)
+
+Inspected: Record declarations, default component values, positional/named aggregates.
+
+Limits: Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution.
+
+## Source D33
+
+[More about records (AdaCore)](https://learn.adacore.com/courses/intro-to-ada/chapters/more_about_records.html)
+
+Inspected: Discriminants, variant records, Constraint_Error on absent variant components, constant simple discriminants.
+
+Limits: Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution.
+
+## Source D34
+
+[Strongly typed language (AdaCore)](https://learn.adacore.com/courses/intro-to-ada/chapters/strongly_typed_language.html)
+
+Inspected: Enumeration types as distinct non-integer discrete types usable in case and for.
+
+Limits: Current AdaCore tutorial read 2026-10-12; the Ada 2022 RM owns normative scope; no execution.
+
+## Source D35
+
+[Ada 2022 RM 4.5.2 relational operators](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-5-2.html)
+
+Inspected: Predefined equality for nonlimited types, component/primitive-equality composition, ordering for scalar and discrete array types (lexicographic).
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D36
+
+[Ada 2022 RM 4.1.2 slices](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-1-2.html)
+
+Inspected: Slice of consecutive components, variable/constant view preservation, null slices, Constraint_Error bounds check.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.
+
+## Source D37
+
+[Ada 2022 RM A.18.30 unbounded priority queues](https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-30.html)
+
+Inspected: Protected task-safe priority queue with Get_Priority/Before, FIFO among equivalent priorities, Dequeue_Only_High_Priority.
+
+Limits: Ada 2022 normative text read 2026-10-12; not a compiler/profile conformance run.

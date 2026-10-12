@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/fortran.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Draft Fortran 2023 J3/23-007r1; rolling Flang/GNU/fpm implementation documentation, with dated and inconsistent support notes retained.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Fortran 2023 (ISO/IEC 1539-1:2023, published November 2023; Corrigendum 1 is WG5 N2244), with clause text read from the J3/23-007r1 draft; next revision (Fortran 202Y, labelled Fortran 2028 on the WG5 site; committee draft N2258 July 2026, not public) not yet a standard. Rolling Flang/GNU/fpm/stdlib implementation documentation, with dated and inconsistent support notes retained. 2026-10-12 check: publication status corrected from draft-only wording, F03/F15 notes updated for enumeration types and accepted 202Y templates; no execution.
 
 [Source record](../records/fortran.json)
 
@@ -54,7 +54,7 @@ Scoped source semantics now include failure detection and reflection subsets. Pr
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, numeric expressions, procedures. | [S1](#source-s1) |
 | [F02](../features/f02.md) | language | DO, concurrent iterations, exits. | [S1](#source-s1) |
-| [F03](../features/f03.md) | partial | Derived records; exhaustive variants unestablished. | [S1](#source-s1) |
+| [F03](../features/f03.md) | partial | Derived records and Fortran 2023 enumeration types; SELECT TYPE/SELECT CASE dispatch, but no closed payload-carrying variants or exhaustiveness checking established. | [S1](#source-s1), [S8](#source-s8) |
 | [F04](../features/f04.md) | partial | Arrays, allocatables, shapes; maps/sets library-specific. | [S1](#source-s1) |
 | [F05](../features/f05.md) | partial | Character operations; Unicode/regex unreviewed. | [S1](#source-s1) |
 | [F06](../features/f06.md) | partial | Numeric kinds/IEEE; big/decimal unreviewed. | [S1](#source-s1), [S5](#source-s5) |
@@ -66,7 +66,7 @@ Scoped source semantics now include failure detection and reflection subsets. Pr
 | [F12](../features/f12.md) | partial | Abstract interfaces; full constrained polymorphism unreviewed. | [S1](#source-s1) |
 | [F13](../features/f13.md) | partial | Polymorphic derived types; plugins unreviewed. | [S1](#source-s1) |
 | [F14](../features/f14.md) | partial | Type extension; full mixin/delegation unestablished. | [S1](#source-s1) |
-| [F15](../features/f15.md) | partial | Generic interfaces/kind parameters, not general templates. | [S1](#source-s1) |
+| [F15](../features/f15.md) | partial | Generic interfaces/kind and length parameters, not general templates; template-based generic programming with requirements is an accepted Fortran 202Y work item (N2261), not part of Fortran 2023. | [S1](#source-s1), [S9](#source-s9) |
 | [F16](../features/f16.md) | partial | Type/rank selection; nullable safety unreviewed. | [S1](#source-s1) |
 | [F17](../features/f17.md) | partial | Kind/length type parameters; GADTs unestablished. | [S1](#source-s1) |
 | [F18](../features/f18.md) | language | Modules/submodules and visibility. | [S1](#source-s1) |
@@ -142,3 +142,19 @@ Limits: Not supply-chain or ABI certification.
 Inspected: Descriptor/shape/numeric comparison routes.
 
 Limits: No Fortran execution.
+
+## Source S8
+
+[WG5 Fortran 2023 page](https://wg5-fortran.org/f2023.html)
+
+Inspected: States Fortran 2023, ISO/IEC 1539-1:2023, is the current standard, published November 2023; links Corrigendum 1 (N2244) and Reid N2212.
+
+Limits: Status page; the ISO text itself was not purchased or read.
+
+## Source S9
+
+[WG5 N2261 Fortran 202Y work item list](https://wg5-fortran.org/N2251-N2300/N2261.txt)
+
+Inspected: June 2026 list: US17 generic programming templates with strong requirements ACCEPTED, JP01 generic subprograms, enumeration I/O/scoped access, non-blocking collectives; polymorphic coarrays removed.
+
+Limits: Work items are plans for the next revision, not standardized features or compiler support.

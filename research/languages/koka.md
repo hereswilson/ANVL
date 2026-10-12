@@ -67,3 +67,16 @@ zero/one/multiple resumption and abandoned-resource obligations are not intercha
 ANVL retains closed summaries now. B3/B5/B6 must compare a real callback/task/search
 consumer before admitting rows/handlers. New host cleanup witnesses are Java,
 not Koka execution, Perceus measurements or evidence of ANVL handler support.
+
+## 2026-10-12 check
+
+No corrections to existing statements. Version detail added: the rolling book
+announces v3.2.8 (2026-09-17, initial `std/async`), but the GitHub README and
+Releases sidebar still listed v3.2.3 (2026-03-17) as the latest published
+release on 2026-10-12. The book's linear-effect and named/scoped-handler
+sections are still TODO; the spec grammar still lists `interface`, `break`,
+`continue` and `unsafe` as future reserved words. New detail claims cover
+match guards, copy-constructor update, run-time pattern-match failure
+(`ExnPattern`), fixed-length vectors with `at` returning `maybe`, and
+compiler-resolved implicit parameters (`?cmp`) with unique-solution resolution
+(PLDI'26). No execution.

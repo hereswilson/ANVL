@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/elixir.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Elixir/Mix docs displayed 1.20.4; OTP is a separately pinned runtime. Typespecs and emerging gradual set-theoretic checking must not be conflated.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Elixir/Mix docs displayed 1.20.4 (released 2026-08-28; v1.20.0 on 2026-06-03 made every program gradually type checked by inference, with user signatures still future); OTP is a separately pinned runtime. Typespecs and set-theoretic checking must not be conflated. 2026-10-12 check: versions confirmed, F16/F17 notes updated for the v1.20 stage, no support changes.
 
 [Source record](../records/elixir.json)
 
@@ -46,7 +46,7 @@ Hypothesis: consistent tooling and exact expanded forms reduce guessing. Test ve
 
 ## Open questions
 
-Exact current compiler inference limits and prior GenServer/OTP timeout disagreement need a pinned replay. Hex source/key configuration and BEAM TLS are documented; registry integrity does not prove package behavior safe.
+v1.20 infers types for all constructs, but typed structs and set-theoretic function signatures remain future milestones, so ANVL comparisons must not assume declared Elixir types. [S3](#source-s3), [S16](#source-s16), [S17](#source-s17) Exact current compiler inference limits and prior GenServer/OTP timeout disagreement need a pinned replay. Hex source/key configuration and BEAM TLS are documented; registry integrity does not prove package behavior safe.
 
 ## Feature detail
 
@@ -67,7 +67,7 @@ Exact current compiler inference limits and prior GenServer/OTP timeout disagree
 | [F13](../features/f13.md) | language | Protocol dispatch selects an implementation by data type; it is distinct from remote process messaging. | [S4](#source-s4), [S15](#source-s15) |
 | [F14](../features/f14.md) | partial | Protocol-based extension is an alternative to class inheritance, not identical semantics. | [S4](#source-s4) |
 | [F15](../features/f15.md) | tooling | Parameterized typespecs describe reusable type relationships; compiler/checker coverage differs from dynamic execution. | [S2](#source-s2), [S3](#source-s3) |
-| [F16](../features/f16.md) | partial | Set-theoretic unions/intersections refine clauses; dynamic ranges can permit calls that work for only a subset, and inference is best-effort. | [S3](#source-s3) |
+| [F16](../features/f16.md) | partial | Since v1.20 every program is gradually type checked by inference: set-theoretic unions/intersections refine clauses and dynamic() ranges permit calls valid for only a subset; inference is best-effort and user-written signatures are not yet available. | [S3](#source-s3), [S17](#source-s17) |
 | [F17](../features/f17.md) | partial | The developing set-theoretic system computes type intersections/unions; this does not establish associated/GADT-style dependent guarantees. | [S3](#source-s3) |
 | [F18](../features/f18.md) | language | Modules/private definitions and compiler-managed organization. | [S1](#source-s1), [S5](#source-s5) |
 | [F19](../features/f19.md) | partial | Inherited immutable-term runtime; not static borrow/lifetime checking. | [S8](#source-s8) |
@@ -206,3 +206,19 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Spawn, nonblocking send, selective receive/timeouts and explicit failure links; illustrative scale claims not independently measured.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S16
+
+[Elixir v1.20 changelog](https://github.com/elixir-lang/elixir/blob/v1.20/CHANGELOG.md)
+
+Inspected: v1.20.0 (2026-06-03) to v1.20.4 (2026-08-28) headings and 1.20.0 type-system enhancements.
+
+Limits: Changelog text; no compiler execution in this pass.
+
+## Source S17
+
+[Elixir v1.20.0 release announcement](https://elixir-lang.org/blog/2026/06/03/elixir-v1-20-0-released/)
+
+Inspected: Gradual type checking of every program by inference; roadmap to typed structs and signatures.
+
+Limits: Release announcement; performance claims not measured.

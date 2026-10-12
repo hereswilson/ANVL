@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/cobol.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: GnuCOBOL 3.2-Final guide revised 2026-09-08 (3.3/4.0 material explicitly tentative), older 3.1 guide and compiler manual; separate RM/COBOL 12.17 May2020 arithmetic, historical Micro Focus ISO2002 OO, and Visual COBOL 4.0 JVM examples in a 2021 vendor book. Dialects are not one composite implementation; IBM arithmetic is not qualified.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: GnuCOBOL 3.2-Final guide revised 2026-09-08 (3.3/4.0 material explicitly tentative), older 3.1 guide and compiler manual; separate RM/COBOL 12.17 May2020 arithmetic, historical Micro Focus ISO2002 OO, and Visual COBOL 4.0 JVM examples in a 2021 vendor book. Dialects are not one composite implementation; IBM arithmetic is not qualified. 2026-10-12 check: ISO/IEC 1989:2023 (edition 3, published 2023-01, marked to be revised) is the current standard, but GnuCOBOL 3.2 (28 Jul 2023) is still the current release and claims only selected COBOL 2014/2023 items, not 2023 conformance [S9,S10,S11]; added table search/sort, bounds-check and declaratives evidence; no execution.
 
 [Source record](../records/cobol.json)
 
@@ -46,7 +46,7 @@ Agent-generated copybook adapters cannot infer business rounding or encoding fro
 
 ## Open questions
 
-Documented within the named dialect/version scope, not all COBOL products. IBM precision remains unqualified because its page body was inaccessible; RM12.17 is an explicit alternate, not a substitute [S3](#source-s3), [S5](#source-s5). Advanced type computation, structured concurrency, distributed recovery and agent advantage remain unestablished. Current vendor releases require refreshed sources before selection [S8](#source-s8).
+Documented within the named dialect/version scope, not all COBOL products. IBM precision remains unqualified because its page body was inaccessible; RM12.17 is an explicit alternate, not a substitute [S3](#source-s3), [S5](#source-s5). Advanced type computation, structured concurrency, distributed recovery and agent advantage remain unestablished. Current vendor releases require refreshed sources before selection [S8](#source-s8). ISO/IEC 1989:2023 is the current standard, yet the current GnuCOBOL release predates it and claims only selected 2014/2023 items; standard-level claims must not be read as GnuCOBOL behavior [S9](#source-s9), [S10](#source-s10).
 
 ## Feature detail
 
@@ -55,7 +55,7 @@ Documented within the named dialect/version scope, not all COBOL products. IBM p
 | [F01](../features/f01.md) | language | Bindings/arithmetic/conditions/procedures. | [S1](#source-s1) |
 | [F02](../features/f02.md) | language | PERFORM repetition and explicit exits. | [S1](#source-s1) |
 | [F03](../features/f03.md) | partial | Records/REDEFINES; overlays not checked variants. | [S1](#source-s1) |
-| [F04](../features/f04.md) | partial | OCCURS tables; map/set suite unreviewed. | [S1](#source-s1) |
+| [F04](../features/f04.md) | partial | OCCURS tables with sequential SEARCH, binary SEARCH ALL and a table form of SORT; subscript checks depend on --debug/-fec options; no standard map/set suite established. | [S1](#source-s1), [S2](#source-s2) |
 | [F05](../features/f05.md) | partial | Strings, packed/display data and encoding-sensitive records; current guide documents JSON generation but says JSON PARSE is not implemented in the runtime. Unicode/regex breadth unqualified. | [S1](#source-s1), [S7](#source-s7) |
 | [F06](../features/f06.md) | partial | Decimal/rounding/size errors; precision vendor-specific. | [S1](#source-s1), [S5](#source-s5) |
 | [F07](../features/f07.md) | partial | PROGRAM-POINTER can target program/function/entry; this is not the unsupported FUNCTION-POINTER spelling, nor evidence of lexical closures. | [S7](#source-s7) |
@@ -150,3 +150,27 @@ Limits: Selected sections of 852 pages; 3.3/4.0 additions tentative, not a runti
 Inspected: 2021 book: Visual COBOL 4.0 scope, JVM compilation, managed metadata/GC, iterator lowering, Java interoperation and Maven packaging.
 
 Limits: Selected chapters; historical vendor/version, not current product qualification or GnuCOBOL facilities.
+
+## Source S9
+
+[ISO/IEC 1989:2023 catalogue entry](https://www.iso.org/standard/74527.html)
+
+Inspected: Fetched 2026-10-12: edition 3 published 2023-01, replaces ISO/IEC 1989:2014, stage 90.92 "to be revised" with a DIS 1989 expected; abstract scope and exclusions.
+
+Limits: Catalogue abstract only; the standard text was not read and no implementation conformance follows.
+
+## Source S10
+
+[GnuCOBOL project home page](https://gnucobol.sourceforge.io/)
+
+Inspected: Fetched 2026-10-12: current release 3.2 (released 28 July 2023) recommended for all users; NIST COBOL 85 test claim; COBOL 2014 compiler-directing feature set; LINE SEQUENTIAL file I/O changes "per COBOL2023".
+
+Limits: Project self-description; no claim of COBOL 2014 or COBOL 2023 conformance and no conformance certification.
+
+## Source S11
+
+[GnuCOBOL release folders](https://sourceforge.net/projects/gnucobol/files/gnucobol/)
+
+Inspected: Fetched 2026-10-12: release folders up to 3.2 (2023-07-28); no 3.3 folder; nightly_snapshots folder modified 2025-12-15.
+
+Limits: Folder listing only; snapshot contents and tentative 3.3/4.0 features not qualified.

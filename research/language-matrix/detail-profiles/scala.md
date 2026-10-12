@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/scala.md) · [Detail owner](../details/scala.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Scala 3 rolling reference (displayed 3.9.0); JVM, Scala Native and third-party Akka are separated.
+Reviewed: 2026-10-12 UTC. Scope: Scala 3.10.0 is the current release (2026-10-12) and 3.9.0 the current LTS line; Scala 3 reference/book pages displaying 3.10.0, the Scala 3.4 specification, and Scala 2.13.16 standard-library API pages inspected 2026-10-12; JVM, Scala Native and third-party Akka remain separated.
 
-Stable core features are not conflated with experimental capture/effect features. List/Vector/ArrayBuffer representations stay distinct.
+Stable core features are not conflated with experimental capture/effect features. List/Vector/ArrayBuffer representations stay distinct. 2026-10-12 check: rechecked 9 existing priority-family claims, corrected F12.type_classes (constructible -> language, D8), split F19.alias_control from F24.effect_types with experimental-status sources, filled 30 priority-family questions from D7-D23; no execution. Also filled F28.derivation (D9, D10).
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,18 +50,18 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | Case classes have public immutable fields and generate unapply, copy (update-as-you-copy, original unchanged), structural equals/hashCode and toString. | [D10](#source-d10) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Enums/ADTs, tuples and patterns support typed alternatives and products. | [S1](../profiles/scala.md#source-s1) |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Enums/ADTs, tuples and patterns support typed alternatives and products. | [S1](../profiles/scala.md#source-s1) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Enums/ADTs, tuples and patterns support typed alternatives and products. | [S1](../profiles/scala.md#source-s1) |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Patterns decompose values, and extractor patterns call a user-defined unapply/unapplySeq so matching can use a computed view without exposing representation; an extractor never matches null. | [D11](#source-d11) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Enums/ADTs, tuples and patterns support typed alternatives and products. | [S1](../profiles/scala.md#source-s1) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | For sealed classes, union types and Java records the compiler 'can emit warnings' for non-exhaustive matches; a failing match throws scala.MatchError at run time. Erased typed patterns give unchecked warnings. | [D11](#source-d11) |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | A guard is evaluated only if its pattern matches; a false guard makes the case non-matching and matching continues. | [D11](#source-d11) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Case classes have public immutable fields and generate unapply, copy (update-as-you-copy, original unchanged), structural equals/hashCode and toString. | [D10](#source-d10) |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | partial | Pattern alternatives combine alternatives but may not bind variables other than wildcards. | [D11](#source-d11) |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | language | Patterns decompose values, and extractor patterns call a user-defined unapply/unapplySeq so matching can use a computed view without exposing representation; an extractor never matches null. | [D11](#source-d11) |
 
 ## F04
 
@@ -76,25 +76,25 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | standard_library | Immutable List uses Nil/cons and shares tails; indexed lookup and append traverse. | [D2](#source-d2) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Mutable/immutable map/set families offer different representations; selected class defines actual cost/order. | [S7](../profiles/scala.md#source-s7) |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Immutable TreeMap/TreeSet are red-black trees with logarithmic operations that iterate in sorted order; hash maps iterate in no particular order and VectorMap keeps insertion order. | [D20](#source-d20), [D19](#source-d19) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Mutable/immutable map/set families offer different representations; selected class defines actual cost/order. | [S7](../profiles/scala.md#source-s7) |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | mutable.ArrayDeque is a resizable-array sequence with efficient adds at both front and end; immutable Queue is FIFO with constant-time enqueue/dequeue. | [D19](#source-d19), [D20](#source-d20) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | scala.util.Sorting.quickSort sorts an array in place without extra memory beyond boxing; Sorting.stableSort is a merge sort 'preserving the original ordering where possible' (array overloads return Unit; Seq overloads return a new array). | [D13](#source-d13) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | sorted, sortWith(lt) and sortBy(f) return new sequences; sortBy compares by mapping f over both elements, so keys may be recomputed per comparison; sortWith uses lt as the comparison. Ordering obligations and stability are not stated on this page. | [D12](#source-d12) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | scala.util.Sorting.quickSort sorts an array in place without extra memory beyond boxing; Sorting.stableSort is a merge sort 'preserving the original ordering where possible' (array overloads return Unit; Seq overloads return a new array). | [D13](#source-d13) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | standard_library | sorted, sortWith(lt) and sortBy(f) return new sequences; sortBy compares by mapping f over both elements, so keys may be recomputed per comparison; sortWith uses lt as the comparison. Ordering obligations and stability are not stated on this page. | [D12](#source-d12) |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | sorted, sortWith(lt) and sortBy(f) return new sequences; sortBy compares by mapping f over both elements, so keys may be recomputed per comparison; sortWith uses lt as the comparison. Ordering obligations and stability are not stated on this page. | [D12](#source-d12) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | indexOf/indexWhere return the index of the first element equal to x or satisfying p; the not-found value was not quoted in the inspected overview. | [D12](#source-d12) |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | partial | search tests whether a sorted sequence contains an element, 'possibly in a more efficient way than contains'; complexity, result shape and unsorted-input behaviour were not verified in today's fetch. | [D12](#source-d12) |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | distinct and distinctBy(f) return a subsequence with no duplicated elements (by == after applying f); which occurrence survives is not stated in the inspected pages. | [D12](#source-d12) |
 
 ## F05
 
@@ -205,11 +205,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Traits can require/provide methods and bounded abstract type members. | [S14](../profiles/scala.md#source-s14) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | Structural refinement types are satisfied by values whose members match without a declared supertype; access goes through Selectable, and for ordinary classes through reflectiveSelectable runtime reflection, which is slow and only as safe as the declared type. | [D23](#source-d23) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Traits can require/provide methods and bounded abstract type members. | [S14](../profiles/scala.md#source-s14) |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | constructible | Traits plus given instances encode dictionary-style type classes; implicit selection/coherence requires explicit design. | [S3](../profiles/scala.md#source-s3), [S14](../profiles/scala.md#source-s14) |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | A given instance can make a type the programmer does not own (standard or third-party) satisfy a type-class trait. | [D8](#source-d8) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | language | Type classes are parameterized traits whose instances are given definitions selected by using clauses/context bounds; implicit selection follows the resolution rules, so coherence still needs explicit design. 2026-10-12 correction: was constructible, but the Scala 3 book presents given/using as the language's type-class mechanism. | [S3](../profiles/scala.md#source-s3), [S14](../profiles/scala.md#source-s14), [D8](#source-d8) |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | partial | No global uniqueness rule is documented; candidate givens are ranked by nesting, specificity and (since 3.5) a most-general-given rule, and remaining ambiguity is reported as an error propagated to the caller. | [D22](#source-d22) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -241,10 +241,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Type parameters and inference support reuse; backend specialization costs are not inferred. | [S1](../profiles/scala.md#source-s1) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Type parameters and inference support reuse; backend specialization costs are not inferred. | [S1](../profiles/scala.md#source-s1) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Type parameters and inference support reuse; backend specialization costs are not inferred. | [S1](../profiles/scala.md#source-s1) |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | partial | Scala infers local types and method result types in specified cases, but recursive methods need declared result types; no global Hindley-Milner-style generalization is claimed in the inspected definitions chapter. | [D4](#source-d4) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Type parameters can carry bounds (as in bounded abstract type members) and context bounds such as [A: Showable] that require a given type-class instance. | [D8](#source-d8), [S14](../profiles/scala.md#source-s14) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | language | Type parameters are invariant by default or declared covariant (+T) or contravariant (-T); the compiler checks that annotated parameters appear only in compatible positions; Function[-A, +B]. | [D21](#source-d21) |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F16
@@ -300,7 +300,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F19.regions](../detail-features/f19.md#f19regions) Region based allocation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F19.copy_semantics](../detail-features/f19.md#f19copy_semantics) Implicit copy contracts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F19.inout](../detail-features/f19.md#f19inout) Inout parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F19.alias_control](../detail-features/f19.md#f19alias_control) Alias restrictions | partial | Capture checking and CanThrow-related directions are experimental, not universal stable ownership/effect safety. | [S1](../profiles/scala.md#source-s1) |
+| [F19.alias_control](../detail-features/f19.md#f19alias_control) Alias restrictions | partial | Experimental separation checking (an extension of experimental capture checking, enabled by its own language import) enforces un-aliased access to capabilities; not stable or on by default. 2026-10-12: split from F24.effect_types. | [S1](../profiles/scala.md#source-s1), [D14](#source-d14), [D15](#source-d15) |
 
 ## F20
 
@@ -344,11 +344,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Option/Some/None represents absence instead of null; Try/Success/Failure and Either represent recoverable failures as values. | [D17](#source-d17) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | Option/Some/None represents absence instead of null; Try/Success/Failure and Either represent recoverable failures as values. | [D17](#source-d17) |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | throw/try/catch exceptions exist and by default are 'not reflected in the type system'. | [D16](#source-d16) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | partial | Not checked by default; experimental saferExceptions requires a CanThrow[E] capability (often via a throws clause) for checked Exception subtypes that are not RuntimeException; documented escape hatches and scope limitations remain. | [D16](#source-d16) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | for-expressions over Option (and other monadic types such as Either/Try) chain steps and stop at None without a dedicated ? operator. | [D17](#source-d17) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -357,12 +357,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | standard_library | Predef require and ensuring express design-by-contract pre/postconditions checked at run time; assert throws AssertionError and can be elided at compile time (-Xdisable-assertions/-Xelide-below). | [D18](#source-d18) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | partial | Capture checking and CanThrow-related directions are experimental, not universal stable ownership/effect safety. | [S1](../profiles/scala.md#source-s1) |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | partial | Capture checking and saferExceptions (CanThrow/throws) are experimental opt-in imports; by default exceptions and effects are not reflected in types. 2026-10-12: split from F19.alias_control. | [S1](../profiles/scala.md#source-s1), [D15](#source-d15), [D16](#source-d16) |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | Experimental CanThrow[E] capabilities gate throwing, and experimental capture/separation checking track capabilities in types; not enabled by default and ambient authority is not removed. | [D14](#source-d14), [D16](#source-d16) |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | language | Inline/quotes/splices generate typed code under stage constraints. | [S4](../profiles/scala.md#source-s4) |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | Case classes automatically generate structural equals/hashCode, toString, copy and unapply; derives clauses request type-class instances such as derives CanEqual (equivalent to given CanEqual[T, T] = CanEqual.derived). Under default universal equality == calls equals; strictEquality makes CanEqual instances required. | [D9](#source-d9), [D10](#source-d10) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | language | Inline/quotes/splices generate typed code under stage constraints. | [S4](../profiles/scala.md#source-s4) |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -590,3 +590,139 @@ Limits: Selected documentary review; no execution or benchmark.
 Inspected: Reduction, disjointness and recursive static type computations.
 
 Limits: Selected documentary review; no execution or benchmark.
+
+## Source D7
+
+[Scala all-versions download page](https://www.scala-lang.org/download/all.html)
+
+Inspected: Current Scala 3 lines: 3.10.0 (released 2026-10-12), 3.9.0 current 3.9.x LTS (2026-09-03), 3.3.8 current 3.3.x LTS (2026-06-10).
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D8
+
+[Scala 3 book: type classes](https://docs.scala-lang.org/scala3/book/ca-type-classes.html)
+
+Inspected: Type classes as parameterized traits with given instances, extension methods, context bounds, instances for types the programmer does not own.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D9
+
+[Scala 3 book: multiversal equality](https://docs.scala-lang.org/scala3/book/ca-multiversal-equality.html)
+
+Inspected: Default universal ==, strictEquality with CanEqual instances, derives CanEqual and CanEqual.derived, == implemented through equals.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D10
+
+[Scala 3 book: domain modeling tools](https://docs.scala-lang.org/scala3/book/domain-modeling-tools.html)
+
+Inspected: Case classes generating unapply, copy, structural equals/hashCode and toString; immutable public fields; simple and parameterized enums; case objects.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D11
+
+[Scala 3.4 specification ch.8 pattern matching](https://www.scala-lang.org/files/archive/spec/3.4/08-pattern-matching.html)
+
+Inspected: Pattern alternatives that may not bind variables, extractor (unapply/unapplySeq) patterns, guards evaluated only after a match, possible non-exhaustiveness warnings for sealed/union/Java-record selectors, MatchError, erased typed patterns.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D12
+
+[Scala collections overview: sequence traits](https://docs.scala-lang.org/overviews/collections-2.13/seqs.html)
+
+Inspected: sorted/sortWith/sortBy returning new sequences, sortBy mapping f over both compared elements, search on sorted sequences, indexOf/indexWhere, distinct/distinctBy, updated/patch copies, LinearSeq versus IndexedSeq costs.
+
+Limits: Collections overview written for the 2.13 collections library; not a per-method API audit. Documentary only; no execution.
+
+## Source D13
+
+[Scala 2.13.16 scala.util.Sorting](https://www.scala-lang.org/api/2.13.16/scala/util/Sorting$.html)
+
+Inspected: Wrappers for java.util.Arrays.sort, in-place quickSort (no extra memory beyond boxing), stableSort 'preserving the original ordering where possible'.
+
+Limits: Scala 2.13 standard-library API page; Scala 3's own Predef/Sorting pages were not separately inspected. Documentary only; no execution.
+
+## Source D14
+
+[Scala 3 experimental: separation checking](https://scala-lang.org/api/3.x/docs/experimental/capture-checking/separation-checking.html)
+
+Inspected: Experimental extension of capture checking enforcing un-aliased access to capabilities (consume parameters, fresh results, SharedCapability exemption), separate import because 'less mature'; page shows 3.10.0.
+
+Limits: Experimental feature documentation fetched 2026-10-12; not stable language semantics; no execution.
+
+## Source D15
+
+[Scala 3 experimental: using capture checking](https://scala-lang.org/api/3.x/docs/experimental/capture-checking/how-to-use.html)
+
+Inspected: Enabling via import language.experimental.captureChecking or -language flag, nightly compiler recommended, separationChecking import; page shows 3.10.0.
+
+Limits: Experimental feature documentation fetched 2026-10-12; not stable language semantics; no execution.
+
+## Source D16
+
+[Scala 3 reference: CanThrow capabilities](https://docs.scala-lang.org/scala3/reference/experimental/canthrow.html)
+
+Inspected: Exceptions not reflected in types by default; experimental saferExceptions with CanThrow[E] capabilities and throws clauses for checked (non-RuntimeException) exceptions; limitations; page shows 3.10.0.
+
+Limits: Experimental feature documentation fetched 2026-10-12; not stable language semantics; no execution.
+
+## Source D17
+
+[Scala 3 book: functional error handling](https://docs.scala-lang.org/scala3/book/fp-functional-error-handling.html)
+
+Inspected: Option/Some/None replacing null, Try/Success/Failure and Either, for-expressions chaining Option values.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D18
+
+[Scala 2.13.16 Predef](https://www.scala-lang.org/api/2.13.16/scala/Predef$.html)
+
+Inspected: Assertions section: assert/assume/require/ensuring, require and ensuring as design-by-contract pre/postconditions, assert elision via -Xdisable-assertions/-Xelide-below, AssertionError.
+
+Limits: Scala 2.13 standard-library API page; Scala 3's own Predef/Sorting pages were not separately inspected. Documentary only; no execution.
+
+## Source D19
+
+[Scala collections overview: concrete mutable classes](https://docs.scala-lang.org/overviews/collections-2.13/concrete-mutable-collection-classes.html)
+
+Inspected: ArrayBuffer amortized constant append, ListBuffer, ArrayDeque efficient at both ends, Queue/Stack, hash tables with unspecified iteration order, WeakHashMap, BitSet.
+
+Limits: Collections overview written for the 2.13 collections library; not a per-method API audit. Documentary only; no execution.
+
+## Source D20
+
+[Scala collections overview: concrete immutable classes](https://docs.scala-lang.org/overviews/collections-2.13/concrete-immutable-collection-classes.html)
+
+Inspected: Vector path-copying updates, immutable Queue, CHAMP HashMap/HashSet, red-black TreeMap/TreeSet iterating in sorted order, VectorMap/ListMap.
+
+Limits: Collections overview written for the 2.13 collections library; not a per-method API audit. Documentary only; no execution.
+
+## Source D21
+
+[Scala 3 book: variance](https://docs.scala-lang.org/scala3/book/types-variance.html)
+
+Inspected: Invariant default, covariant +T and contravariant -T parameters, Function[-A, +B], compiler checking of variance positions.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D22
+
+[Scala 3 reference: changes in implicit resolution](https://docs.scala-lang.org/scala3/reference/changed-features/implicit-resolution.html)
+
+Inspected: Nesting preference, package-prefix scope change, ambiguity propagated as an error, most-general-given rule since 3.5, NotGiven; page shows 3.10.0.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.
+
+## Source D23
+
+[Scala 3 reference: programmatic structural types](https://docs.scala-lang.org/scala3/reference/changed-features/structural-types.html)
+
+Inspected: Refinement types accessed through Selectable selectDynamic/applyDynamic, reflectiveSelectable runtime reflection for unrelated classes, cost and typing limits; page shows 3.10.0.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler/runtime execution or benchmark.

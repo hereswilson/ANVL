@@ -1,8 +1,8 @@
 {
   "id": "oberon",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Oberon-07 report plus Project Oberon system/compiler; not Oberon-2 or later dialect unions.",
-  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Oberon-07 report plus Project Oberon system/compiler; not Oberon-2 or later dialect unions. 2026-10-12 check: report revision 1.10.2013 / 3.5.2016 reconfirmed.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked 19 existing claims against the Oberon-07 report (revision 1.10.2013 / 3.5.2016), no corrections; filled 37 priority-family questions from S1 (35 classified plus 2 investigated unknowns: F03.exhaustiveness, F04.bounds_checking); no execution.",
   "sources": [],
   "claims": [
     {
@@ -215,6 +215,205 @@
       "note": "The Project Oberon compiler emits its documented RISC target's machine code; not universal target qualification.",
       "sources": [
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums",
+        "F03.tuples",
+        "F03.destructuring"
+      ],
+      "support": "absent",
+      "note": "The report's complete type grammar is type = qualident | ArrayType | RecordType | PointerType | ProcedureType, with a fixed set of basic types; there is no enumeration, tuple or destructuring declaration. Named integer CONSTs are the usual substitute.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "Record extension gives open alternatives: an extension adds fields to a base record, and IS tests, type guards (abort on mismatch) and type CASE recover the extension. The family is open and has no closed set of alternatives.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "CASE selects on INTEGER/CHAR labels and ranges, or on the dynamic type of a record/pointer case variable; in an arm labelled Ti the case variable is considered of type Ti. No structural decomposition of fields.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "A case label list combines several labels and ranges (CaseLabelList = LabelRange {',' LabelRange}) for one arm; there are no binding patterns to reconcile.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards",
+        "F03.view_patterns"
+      ],
+      "support": "absent",
+      "note": "The complete CASE grammar has labels and ranges only, with no guard clause, ELSE or extractor/view protocol; further tests are ordinary IF statements inside an arm.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "unknown",
+      "note": "The CASE grammar has no ELSE, but the report does not say what happens when no label matches and describes no static coverage check. Compiler/run-time behavior (Project Oberon) was not inspected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Record assignment copies a record value (the source may be an extension of the destination type, which assigns only the destination's fields), after which individual fields can be assigned. There is no with/update expression.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "unknown",
+      "note": "The report says array elements are designated by indices between 0 and length minus 1 but does not state the effect of an out-of-range index; it names only type guards and ASSERT as aborting checks. Compiler traps were not inspected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas",
+        "F07.partial_application",
+        "F07.once_callable",
+        "F07.continuations"
+      ],
+      "support": "absent",
+      "note": "The complete Oberon-07 grammar declares procedures only by name; procedure variables hold a global (non-local) procedure or NIL. There is no procedure literal, argument binding, once-only procedure type or continuation capture.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Procedure types (e.g. PROCEDURE (x: INTEGER): INTEGER) can type parameters and variables, so procedures can be passed to other procedures; only non-local, non-standard procedures are assignable and results cannot be records or arrays.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "Procedure values capture no environment (nested local procedures cannot be assigned), so there is no captured state to mutate; shared state is a global or a VAR/pointer parameter.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "constructible",
+      "note": "There is no interface declaration, but record fields may have procedure types (FieldList = IdentList ':' type), so a record of procedure variables can name required operations that extensions or clients fill. Nothing checks that every field is set.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance",
+        "F12.type_classes",
+        "F12.retroactive_conformance"
+      ],
+      "support": "absent",
+      "note": "Oberon-07 has no interface, trait or constraint declarations and no generics, so conformance is either record extension (nominal, declared) or manual assignment of procedure fields.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.value_parameters",
+        "F15.global_inference",
+        "F15.specialization"
+      ],
+      "support": "absent",
+      "note": "The complete procedure and type grammar has no type or constant parameters, so there are no generic functions, constraints, value parameters, generalized inference or specialization.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions",
+        "F23.conditions_restarts",
+        "F23.error_propagation",
+        "F23.error_causes"
+      ],
+      "support": "absent",
+      "note": "The complete statement grammar has no raise/try/handler or propagation construct; failed type guards and ASSERT abort, and recoverable failure must be returned explicitly (BOOLEAN results or VAR parameters).",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "ASSERT(b) aborts if b is false and a failed type guard aborts program execution; NEW yields NIL on allocation failure. There is no recoverable error type, so the distinction is between abort and explicitly returned status.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "ASSERT(b) aborts when b is false, so pre- and postconditions can be checked at run time by convention. There is no declaration-level contract syntax or proof.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers",
+        "F24.purity"
+      ],
+      "support": "absent",
+      "note": "Procedure headings carry only parameters (value or VAR) and a result type; the report has no effect annotations, effect handlers or enforced pure procedures. Function procedures may have side effects.",
+      "sources": [
+        "S1"
       ]
     }
   ]

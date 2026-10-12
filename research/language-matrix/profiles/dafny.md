@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/dafny.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Dafny 4 language family; rolling reference/stdlib inspected 2026-10-03, with explicitly dated 2023 architecture rationale and version-limited integration examples. No compiler/solver/backend version newly executed.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Dafny 4 language family; rolling reference/stdlib inspected 2026-10-03, with explicitly dated 2023 architecture rationale and version-limited integration examples. No compiler/solver/backend version newly executed. 2026-10-12 check: latest GitHub release Dafny 4.11.0 (25 Aug, after 4.10.0 of 04 Feb; nightlies continue to 2026-10-05); reference still says Dafny 4.0 (Feb 2023) is the latest major language version; no record corrections.
 
 [Source record](../records/dafny.json)
 

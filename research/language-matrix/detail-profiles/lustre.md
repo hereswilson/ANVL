@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/lustre.md) · [Detail owner](../details/lustre.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Lustre V4/V6 documents and separately scoped Vélus compiler proof; not all Lustre implementations.
+Reviewed: 2026-10-12 UTC. Scope: Lustre V4 tutorial and V6 reference v6.112.1 (cover 01-10-25, re-read 2026-10-12) plus separately scoped Vélus compiler proof; not Scade and not all Lustre implementations.
 
-Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.
+Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits. 2026-10-12 check: rechecked 12 claims (priority families, absent claims, versions) against the V6 manual; corrected 0; filled 9 priority-family questions and recorded 2 as unknown from D1; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -52,11 +52,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | V6 defines records, tuples and enumerated data. | [S2](../profiles/lustre.md#source-s2) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | V6 defines records, tuples and enumerated data. | [S2](../profiles/lustre.md#source-s2) |
-| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | absent | V6 structured types are enumerations, structures and arrays; none carries a payload per alternative (enumerations are payload-free). | [D1](#source-d1) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | V6 defines records, tuples and enumerated data. | [S2](../profiles/lustre.md#source-s2) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | partial | merge selects, per tick, among streams by the value of a Boolean or enumerated clock (a generalisation of current); there is no structural pattern matching that binds components. | [D1](#source-d1) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | The merge grammar allows any number of cases and the examples cover all values, but the manual text read does not state that every enumeration value must be covered. | [D1](#source-d1) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -69,7 +69,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | language | Static arrays and nested arrays support constant-size construction/iteration. | [S2](../profiles/lustre.md#source-s2) |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | absent | The reviewed type grammar uses static extents, not growable vectors. | [S2](../profiles/lustre.md#source-s2) |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | language | Array slices such as a[2..5] are expressions over array-valued streams; sizes must be compile-time constants. No view/aliasing semantics arise because streams are values. | [D1](#source-d1) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | language | Static arrays and nested arrays support constant-size construction/iteration. | [S2](../profiles/lustre.md#source-s2) |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -80,7 +80,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | unknown | Examples use constant indices and slices with compile-time sizes; the manual text read does not specify dynamic indexing or out-of-bounds behaviour. | [D1](#source-d1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | language | Static arrays and nested arrays support constant-size construction/iteration. | [S2](../profiles/lustre.md#source-s2) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -140,7 +140,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Nodes and functions can be static parameters of models and of array iterators (map, red, fill), resolved at compile time; they are not runtime values. | [D1](#source-d1) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,7 +204,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | partial | A package header lists the constants, types, nodes and functions it provides; a model additionally declares its formal parameters in a needs section. This is static module interfacing, not runtime dispatch. | [D1](#source-d1) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -238,8 +238,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | "A model is a parametric package; it can have as parameters a type, a constant, or a node", so types and nodes are generic through compile-time model instantiation. | [D1](#source-d1) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | "A model is a parametric package; it can have as parameters a type, a constant, or a node", so types and nodes are generic through compile-time model instantiation. | [D1](#source-d1) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -357,13 +357,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | assert takes Boolean expressions over streams as environment assumptions; tools may use or ignore them (Lesar cuts state-graph paths, interpreters warn on violation). No pre/postcondition syntax for nodes was found. | [D1](#source-d1) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | partial | "A memoryless node must be declared as a function"; an extern declared as a function that has memory makes program behaviour unpredictable. The manual does not say whether the compiler checks memorylessness. | [D1](#source-d1) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | tooling | Vélus proves trace-preserving compilation for its supported normalized language through Clight/CompCert; wrappers and environment remain outside. | [S3](../profiles/lustre.md#source-s3), [S4](../profiles/lustre.md#source-s4), [S5](../profiles/lustre.md#source-s5) |
 
@@ -542,3 +542,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | Verified compilation is not evidence of measured agent productivity or task success. | [S3](../profiles/lustre.md#source-s3), [S5](../profiles/lustre.md#source-s5) |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[Lustre V6 reference manual (sections re-read)](https://www-verimag.imag.fr/DIST-TOOLS/SYNCHRONE/lustre-v6/doc/lv6-ref-man.pdf)
+
+Inspected: Cover v6.112.1 (01-10-25); 2.4 static array sizes and slices, 2.9 assertions, function versus node, 3.2 merge over Boolean/enumerated clocks, 3.5 structured types (enumerations, structures, arrays), 3.6 array iterators, 3.7 packages and models (provided entities, needs, type/const/node parameters).
+
+Limits: Lustre V6 (Verimag) manual only, read 2026-10-12; not V4, Scade or Vélus semantics; no execution. Dynamic indexing and bounds behaviour are not specified in the text read.

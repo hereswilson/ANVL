@@ -1,9 +1,87 @@
 {
   "id": "roc",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Current main/new Zig compiler documentation, explicitly pre-0.1; not the older alpha4 language.",
-  "coverage_note": "Fresh new-compiler tutorial review. Missing implementation/platform pieces and differences from older Roc remain visible. No runtime conformance or comparison benchmark was executed.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "roc-lang/roc main docs fetched 2026-10-12 (docs/mini-tutorial-new-compiler.md and docs/langref/*.md; docs commit not pinned by the fetch) describing the new Zig compiler; newest new-compiler nightly nightly-2026-10-11-7d256b9. Pre-0.1, no numbered release. Old Rust-compiler facts (alpha2 to alpha4-rolling releases, roc-lang.org abilities page) and langref 'not implemented yet' items are labelled in the notes.",
+  "coverage_note": "Fresh new-compiler tutorial review. Missing implementation/platform pieces and differences from older Roc remain visible. No runtime conformance or comparison benchmark was executed. 2026-10-12 check (supersedes an earlier same-day attempt blocked by HTTP 429): rechecked all 26 existing claims; corrected 1 (F04.dynamic_array partial -> standard_library); split F03.exhaustiveness into its own claim and re-noted/re-sourced 8 (F01.conditionals group, F02.do_while, F04 doubly/intrusive group, F07.function_values group, F07.mutable_capture, F15.type_inference group, F23.result group, F24.effect_types); filled 41 priority-family questions (57 of 81 now known) and 13 others from S7-S19 and D1-D11; recorded 22 checked-but-unestablished keys as unknown; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Language reference: Pattern Matching (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/pattern-matching.md",
+      "inspected": "match, exhaustiveness error and redundancy warning, if guards (not counted as covering), | alternatives with equal bindings, list patterns with one .., as patterns, irrefutable destructuring in = and function arguments, records and tuples.",
+      "limits": "WIP reference; no view or active patterns discussed."
+    },
+    {
+      "id": "D2",
+      "title": "Language reference: Records (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/records.md",
+      "inspected": "Structural records, layout sorted by alignment then name, update replacing existing fields of the same type, structural == on records, open record types with .. extension, optional ?: fields read with .? as Try, defaulted ?? fields, nominal and opaque records.",
+      "limits": "WIP reference; does not say whether records are hashable; optional/defaulted field implementation status not stated."
+    },
+    {
+      "id": "D3",
+      "title": "Language reference: Tag Unions (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/tag-unions.md",
+      "inspected": "Tags with optional payloads, payload-free enumerations, structural extensible unions, open [.., ] unions, nominal := and opaque :: unions, recursion only for nominal unions with each recursive reference heap-allocated, inline layout with 0-2 byte discriminant.",
+      "limits": "Notes that the ..[] syntax is not implemented yet; equality derivation is in S7."
+    },
+    {
+      "id": "D4",
+      "title": "Language reference: Tuples (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/tuples.md",
+      "inspected": "Heterogeneous fixed-size tuples, .0 access with literal indexes (out-of-range index is a compile-time error), destructuring, inline layout possibly reordered by alignment.",
+      "limits": "WIP reference."
+    },
+    {
+      "id": "D5",
+      "title": "Language reference: Dictionaries and Sets (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/dictionaries-and-sets.md",
+      "inspected": "Dict as hash table over an entry list in iteration order, keys need is_eq and to_hash, random hash seed at runtime, insertion-order iteration with removal moving the last-inserted key into the gap, Set(a) = Dict(a, {}).",
+      "limits": "Hash algorithm not named; no sorted map, deque or priority queue mentioned."
+    },
+    {
+      "id": "D6",
+      "title": "Language reference: Iterators (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/iterators.md",
+      "inspected": "Lazy Iter values, Iter.custom with size hints, next returns a new iterator, pure Iter versus effectful Stream consumed by for!.",
+      "limits": "Does not discuss snapshots of the source list."
+    },
+    {
+      "id": "D7",
+      "title": "Language reference: Operators (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/operators.md",
+      "inspected": "== and != desugar to is_eq; < <= > >= to is_lt/is_lte/is_gt/is_gte; ? and ??; |> pipeline; subscript [...] marked 'This has not been implemented yet.'",
+      "limits": "Does not say which types support equality or ordering."
+    },
+    {
+      "id": "D8",
+      "title": "Language reference: Modules (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/modules.md",
+      "inspected": "Type, package, app and platform modules; items hidden unless exposed as associated items of the module's type; exposing imports; alias modules not implemented yet.",
+      "limits": "No module params section; silent on adding methods to another module's type."
+    },
+    {
+      "id": "D9",
+      "title": "Roc builtin docs index (main)",
+      "url": "https://www.roc-lang.org/docs/main/",
+      "inspected": "Navigation index of builtin modules: List (93 entries incl. sort, sort_by, sort_with, *_reversed, find_first/last(_index), contains, repeat, get, get_wrap, subscript, keep_if, drop_if), Dict (39), Iter (22), Bool, Box.",
+      "limits": "Names only: every fetched builtin page truncates inside this navigation, so no function documentation text was read; modules after Num (e.g. Str, Set, Try) not visible."
+    },
+    {
+      "id": "D10",
+      "title": "Language reference: Compile-Time Evaluation (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/compile-time.md",
+      "inspected": "Top-level and top-level-equivalent expressions evaluated at compile time; effectful functions never run at compile time; code with errors crashes when its value is used.",
+      "limits": "No macros or reflection discussed; compile-time loop hang noted in S10."
+    },
+    {
+      "id": "D11",
+      "title": "Language reference: Numbers (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/numbers.md",
+      "inspected": "Integer, Dec and float types; integer overflow and integer/Dec division by zero crash, with _try, _wrap and _saturated alternatives; float division by zero gives infinities.",
+      "limits": "Float hashing and NaN equality not discussed."
+    }
+  ],
   "claims": [
     {
       "ids": [
@@ -41,11 +119,10 @@
     {
       "ids": [
         "F01.conditionals",
-        "F03.pattern_matching",
-        "F03.exhaustiveness"
+        "F03.pattern_matching"
       ],
       "support": "language",
-      "note": "Conditional/match forms include exhaustiveness checking.",
+      "note": "if and match forms select branches; match selects on the structure of tags, lists, literals and records.",
       "sources": [
         "S1"
       ]
@@ -62,13 +139,13 @@
     },
     {
       "ids": [
-        "F02.while",
-        "F02.do_while",
-        "F02.tail_calls"
+        "F02.do_while"
       ],
       "support": "unknown",
-      "note": "This pass did not establish these loop forms or a guaranteed tail-call contract for the new compiler.",
-      "sources": []
+      "note": "No body-first loop form is documented; the loops reference shows while True with a mid-body break for exits checked in the middle. Earlier group with while/tail_calls split 2026-10-12.",
+      "sources": [
+        "S10"
+      ]
     },
     {
       "ids": [
@@ -86,21 +163,22 @@
       "ids": [
         "F04.dynamic_array"
       ],
-      "support": "partial",
-      "note": "List operations are documented; allocation growth/invalidation remain unqualified.",
+      "support": "standard_library",
+      "note": "Builtin List is a contiguous refcounted heap array (24-byte value with capacity); capacity grows 1.5-2x and an empty list grows to at least 64 bytes; set/append/concat/sort/map change it in place only when nothing else refers to it, otherwise copy first. 2026-10-12 correction: was partial (growth and invalidation unqualified).",
       "sources": [
-        "S1"
+        "S12"
       ]
     },
     {
       "ids": [
-        "F04.singly_linked_list",
         "F04.doubly_linked_list",
         "F04.intrusive_list"
       ],
       "support": "unknown",
-      "note": "List's name does not establish a node-linked representation.",
-      "sources": []
+      "note": "List is documented as an array, not a linked list; no doubly linked or intrusive representation is documented, and values are immutable without user pointers.",
+      "sources": [
+        "S12"
+      ]
     },
     {
       "ids": [
@@ -110,9 +188,10 @@
         "F07.higher_order"
       ],
       "support": "language",
-      "note": "Functions/lambdas capture lexical values and can be passed around.",
+      "note": "Functions/lambdas (|x| ... is the only function syntax) capture lexical values and can be passed and returned.",
       "sources": [
-        "S1"
+        "S1",
+        "S8"
       ]
     },
     {
@@ -120,9 +199,10 @@
         "F07.mutable_capture"
       ],
       "support": "absent",
-      "note": "An inner closure cannot mutate an outer $ variable in the documented new-compiler model.",
+      "note": "An inner closure cannot reassign an outer $ var: vars can only be reassigned in the function that declared them, and closures capture the immutable value itself.",
       "sources": [
-        "S1"
+        "S1",
+        "S8"
       ]
     },
     {
@@ -131,9 +211,10 @@
         "F15.generic_functions"
       ],
       "support": "language",
-      "note": "Function types and polymorphic parameters are inferred.",
+      "note": "Annotations are optional: Hindley-Milner inference finds the most general type of every definition, including polymorphic function parameters.",
       "sources": [
-        "S1"
+        "S1",
+        "S11"
       ]
     },
     {
@@ -186,9 +267,11 @@
         "F23.error_propagation"
       ],
       "support": "language",
-      "note": "Try/Ok/Err and propagation represent ordinary failure explicitly.",
+      "note": "Try(ok, err) with Ok/Err represents ordinary failure; postfix ? returns the Err early (sugar for a match), error tag unions from several ? uses merge automatically, and expr ? Tag wraps the error. The old compiler used Result with ? from alpha2.",
       "sources": [
-        "S1"
+        "S1",
+        "S9",
+        "S15"
       ]
     },
     {
@@ -196,9 +279,10 @@
         "F24.effect_types"
       ],
       "support": "partial",
-      "note": "Effectful functions are distinguished; this is not arbitrary algebraic-handler parity.",
+      "note": "Function types use -> (pure) or => (effectful); purity is inferred and calling an effectful function from code annotated pure is rejected (currently as a type mismatch error rather than the intended warning). The distinction is binary; which effects exist is set by the platform; no algebraic-handler parity.",
       "sources": [
-        "S1"
+        "S1",
+        "S8"
       ]
     },
     {
@@ -282,6 +366,604 @@
       "support": "unknown",
       "note": "The tutorial allows running reachable code despite some type errors; use checking as a separate gate, not an assumed execution precondition.",
       "sources": []
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "A match that omits a possible value is a compile-time error and unreachable branches warn; guarded branches count as covering nothing; numbers and strings practically need _; patterns in = and function arguments must be irrefutable. The langref says the dedicated exhaustiveness error for for-loop patterns is not implemented yet.",
+      "sources": [
+        "S1",
+        "D1",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Fixed-size heterogeneous tuples with literal .0 indexes (out-of-range index is a compile-time error) and destructuring.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Payload-free tag unions such as [Red, Green, Blue] (a 1-byte discriminant), structural or nominal (Color := [Red, Green, Blue]).",
+      "sources": [
+        "S1",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Records, tuples and other irrefutable patterns can appear on the left of = and as function arguments; refutable patterns there are a compile-time error.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "A branch pattern may be followed by an if guard.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Nominal tag unions can be recursive, each recursive reference stored in its own heap allocation; structural tag unions cannot be recursive.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "| combines patterns in one branch; all alternatives must bind the same names with the same types.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "Builtin List is an array, not a linked list; a cons list can be declared as a recursive nominal tag union, with each recursive reference heap-allocated.",
+      "sources": [
+        "S12",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "Functions returning part of a list (drop_first, sublist, ...) share the original elements without copying; the slice keeps the whole original allocation alive.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "constructible",
+      "note": "No builtin multidimensional type is documented; the Lists reference recommends one flat List with computed indexes for grids.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "partial",
+      "note": "Old List values stay valid because values are immutable, but a shared list is copied before an update; no structural-sharing persistent representation is documented beyond non-copying slices.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Dict is a hash table over an entry list; keys need is_eq and to_hash methods, and runtime-built dicts use a random hash seed per run.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "partial",
+      "note": "Dict iterates in insertion order, except that remove moves the most recently inserted key into the removed key's position; no sorted map is documented.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Set(a) is Dict(a, {}); uniqueness uses the element type's is_eq and to_hash.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "List.get returns Try with Err(OutOfBounds); the reference says Roc has no index-out-of-bounds crash. The [...] subscript operator is not implemented yet (call the subscript method); no unchecked indexing is documented. Tuple indexes are checked at compile time.",
+      "sources": [
+        "S12",
+        "D7",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "not_applicable",
+      "note": "Lists are immutable values and in-place updates happen only when nothing else refers to the list; iterators are values (next returns a new iterator), so no mutation can invalidate a traversal or reference.",
+      "sources": [
+        "S12",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "sort is among the functions that reorder a list in place when nothing else refers to it; a shared list is copied first and the copy sorted, leaving the original unchanged. Auxiliary allocation and comparator-failure contracts were not read.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort",
+        "F04.unstable_sort",
+        "F04.sort_key",
+        "F04.sort_comparator",
+        "F04.linear_search",
+        "F04.array_repetition"
+      ],
+      "support": "unknown",
+      "note": "The builtin index lists List.sort, sort_by, sort_with, the *_reversed variants, find_first/find_last(_index), contains and repeat, but their documentation text could not be read on 2026-10-12, so stability, key extraction, comparator obligations, not-found results and repetition semantics are unverified.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.binary_search",
+        "F04.search_boundaries",
+        "F04.partition",
+        "F04.selection",
+        "F04.deduplication",
+        "F04.deque",
+        "F04.priority_queue"
+      ],
+      "support": "unknown",
+      "note": "No builtin with these roles appears in the List/Dict/Iter index read on 2026-10-12 and the collection langref pages do not mention them; packages and user implementations were not reviewed.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "Closures can be returned (make_adder = |amount| |n| n + amount). Function values are stored like a tag union of the possible functions and their captures without heap allocation, except functions crossing the platform boundary, which are heap-allocated with their captures.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "absent",
+      "note": "The reference states there is no automatic currying or partial application; write a closure instead. The FAQ explains the uncurried design.",
+      "sources": [
+        "S8",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "absent",
+      "note": "Function types are only -> (pure) or => (effectful), and the FAQ plans never to add linear or uniqueness types, so no call-count restriction exists.",
+      "sources": [
+        "S8",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Where clauses, and named where aliases such as a.Showable : where [a.to_str : a -> Str], state required methods separately from their implementations in nominal types' .{ } blocks; the reference says these are not interfaces or traits a type implements. The old compiler used declared abilities instead.",
+      "sources": [
+        "S7",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "language",
+      "note": "A type satisfies a where clause or alias just by having a method with the right name and type; no declaration is needed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "Where aliases carry signatures only and no user default-implementation mechanism is documented. The compiler writes is_eq, to_hash, parser_for, encoder_for, map and map! for records, tuples and structural tag unions when all contents support them; nominal types opt in with method : _, and an explicit implementation overrides the derived one.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "language",
+      "note": "Where clauses select each type's method implementations at compile time: constrained functions are compiled separately per type and no method table is passed at runtime, so the evidence is static rather than a runtime dictionary. Dynamic dispatch is unsupported by design.",
+      "sources": [
+        "S7",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "value.method(a) means Type.method(value, a) for the value's type, defined in that nominal type's .{ } block (structural types get only compiler-derived methods), so each type/method name has one candidate and a missing method is a compile error. No separate overlap rule is stated, and the docs do not say whether another module can add methods.",
+      "sources": [
+        "S7",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "unknown",
+      "note": "Conformance is structural, so an existing type that already has the method satisfies a new where alias, but methods are declared in the nominal type's own .{ } block and the docs read do not say whether another module can add a missing method.",
+      "sources": [
+        "S7",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws"
+      ],
+      "support": "absent",
+      "note": "Laws are stated, not checked: whenever two values are equal they must feed the same data to the hasher, and violating this can make dictionaries miss keys.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "language",
+      "note": "Type constructors such as List(a) and user nominal types with parameters (Tree(a) := ...).",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "language",
+      "note": "Hindley-Milner inference gives the most general type with no annotations; only functions are generalized, and a var is never generalized.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "where [a.method : type] clauses (and where aliases) require methods of type variables.",
+      "sources": [
+        "S1",
+        "S7",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "not_applicable",
+      "note": "No type is a subtype of another, so there is no variance.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "language",
+      "note": "The compiler copies each generalized function for every combination of types used (monomorphization); --specialize=no is an experimental alternative. No user-written specializations are documented.",
+      "sources": [
+        "S11",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "language",
+      "note": "No Option or null by design; absence is a Try with a descriptive error tag (List.first gives Err(ListWasEmpty)) or an explicit tag union, and optional record fields ?: are read with .? as a Try.",
+      "sources": [
+        "S4",
+        "S9",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "absent",
+      "note": "The errors reference states that Roc doesn't have exceptions.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "not_applicable",
+      "note": "There are no exceptions; the analogous checked contract is the inferred Try error tag union in the function's type.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "crash is for states impossible in a correct program and 'not for error handling', Try for expected failures; what happens after a crash is up to the platform. Integer overflow and integer division by zero crash, with _try/_wrap/_saturated alternatives.",
+      "sources": [
+        "S1",
+        "S9",
+        "S19",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "expr ? Tag wraps the original error as a tag payload (Err(InvalidSecond(BadNumStr))) and map_err transforms errors; no dedicated cause-chain or backtrace type is documented.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "Only inline expect assertions, which are for development and omitted from optimized builds; no declarative pre/postconditions are documented. The langref says a failed inline expect does not stop the program, while the mini tutorial says block expects act like crash under roc test or a debug build.",
+      "sources": [
+        "S19",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "absent",
+      "note": "'By design, Roc has no syntax for either pure or effectful'; higher-order APIs come in pairs such as Try.map_ok and Try.map_ok!.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_handlers"
+      ],
+      "support": "absent",
+      "note": "Roc code performs side effects only by calling functions the platform provides; no in-language handler or resumption construct is documented.",
+      "sources": [
+        "S8",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "The platform decides which I/O primitives exist (a browser platform can omit file I/O) and the reference says there are no escape hatches around them; inside an application, effectful code calls platform functions directly rather than through granted values, though effectful functions can be passed as arguments.",
+      "sources": [
+        "S17",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Purity is inferred and pure code cannot call effectful functions; effectful functions never run at compile time. Escape hatches: dbg and expect are allowed in pure functions, and pure functions may crash or loop forever. roc can still run code that has type errors (exiting nonzero), so a check gate is separate.",
+      "sources": [
+        "S8",
+        "D10",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns",
+        "F07.continuations",
+        "F15.value_parameters",
+        "F23.conditions_restarts",
+        "F24.invariants",
+        "F24.information_flow",
+        "F24.formal_verification"
+      ],
+      "support": "unknown",
+      "note": "Not documented in the langref pages, mini tutorial or FAQ read on 2026-10-12; unknown is not absence.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "while cond { ... } checks the condition before each iteration.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break",
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "break exits the innermost loop; while True with break or return is the documented unconditional loop.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.continue"
+      ],
+      "support": "absent",
+      "note": "The statements reference marks continue 'This has not been implemented yet.' (planned).",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "language",
+      "note": "A tail call reuses the caller's stack space; the reference says this is guaranteed, including calls through function values, and self tail calls become loops. Non-tail recursion can still overflow.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Self and mutually recursive functions are supported.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing"
+      ],
+      "support": "language",
+      "note": "Nominal types declared with := (or opaque ::) differ from every other type.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F16.row_polymorphism"
+      ],
+      "support": "language",
+      "note": "Open record types ({ name : Str, ..others }) and open tag unions ([..]) abstract over remaining fields or tags.",
+      "sources": [
+        "D2",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F17.rank_polymorphism",
+        "F17.linear_types",
+        "F17.refinement_types"
+      ],
+      "support": "absent",
+      "note": "The FAQ plans to stay with rank-1 types indefinitely and never to add linear or refinement types.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "support": "language",
+      "note": "Top-level and top-level-equivalent expressions are evaluated at compile time; effectful functions never run then.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "The compiler derives is_eq, to_hash, parser_for, encoder_for, map and map! from a type's shape (automatic for structural types, opt-in for nominal ones).",
+      "sources": [
+        "S7"
+      ]
     }
   ]
 }

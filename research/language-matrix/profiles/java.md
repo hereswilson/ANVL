@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/java.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Java SE/JDK 25 specification and API; StructuredTaskScope explicitly preview in this version. Historical JDK 11 cleanup results remain inherited, not rerun.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Java SE/JDK 25 specification and API; StructuredTaskScope explicitly preview in this version. Historical JDK 11 cleanup results remain inherited, not rerun. 2026-10-12 check: Java SE/JDK 25 (GA 2025-09-16) remains the pinned specification/API scope; JDK 26 (release notes dated 2026-03-17) and JDK 27 (2026-09-15) have since shipped [S11,S12]. Their JEP lists keep structured concurrency in preview (sixth/seventh), primitive types in patterns in preview (fourth/fifth), lazy constants in preview and the Vector API incubating; scoped values were finalized in 25 (JEP 506); JEP 401 value classes are not in either release. F25 note updated; F15.specialization detail corrected from unknown; no compiler executed.
 
 [Source record](../records/java.json)
 
@@ -76,7 +76,7 @@ Pin collector, package repository/plugin authority and deployment target for con
 | [F22](../features/f22.md) | partial | Foreign-memory segments/arenas expose controlled native memory; native callees and restricted operations still require trust. | [S7](#source-s7), [S6](#source-s6) |
 | [F23](../features/f23.md) | language | Exceptions and checked propagation rules with explicit resource-failure policy. | [S3](#source-s3) |
 | [F24](../features/f24.md) | partial | Assertions provide selected runtime checks; no complete effect/authority typing established. | [S3](#source-s3) |
-| [F25](../features/f25.md) | partial | JDK 25 structured tasks are preview and cooperatively canceled. | [S5](#source-s5) |
+| [F25](../features/f25.md) | partial | JDK 25 structured tasks are preview and cooperatively canceled; they remain preview in JDK 26 and 27. | [S5](#source-s5), [S11](#source-s11), [S12](#source-s12) |
 | [F26](../features/f26.md) | partial | Locks and atomic/concurrent libraries; not automatic actor isolation. | [S4](#source-s4), [S6](#source-s6) |
 | [F27](../features/f27.md) | partial | Akka Typed provides explicit supervision strategies; actors stop by default and durability/rolling upgrade are separate contracts. | [S9](#source-s9) |
 | [F28](../features/f28.md) | partial | Constant expressions and compiler-facing metadata exist; general hygienic compile-time macros are not established. | [S1](#source-s1), [S2](#source-s2) |
@@ -166,3 +166,19 @@ Limits: Library behavior, not language guarantee or licensing recommendation.
 Inspected: UTF-16 code-unit indexing versus code-point operations and locale-independent default comparisons.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S11
+
+[JDK 26 release notes](https://www.oracle.com/java/technologies/javase/26-relnote-issues.html)
+
+Inspected: Release notes dated 2026-03-17 and JEP list: 530 primitive patterns fourth preview, 526 lazy constants second preview, 525 structured concurrency sixth preview, 529 Vector API eleventh incubator, 517 HTTP/3, 504 Applet API removal.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Oracle JDK release notes; JEP final/preview labels taken from the page.
+
+## Source S12
+
+[JDK 27 release notes](https://www.oracle.com/java/technologies/javase/27-relnote-issues.html)
+
+Inspected: Release notes dated 2026-09-15 and JEP list: 532 primitive patterns fifth preview, 531 lazy constants third preview, 533 structured concurrency seventh preview, 537 Vector API twelfth incubator, 523 G1 default everywhere, 534 compact object headers by default, 527 post-quantum TLS key exchange. No JEP 401 or scoped-values entry.
+
+Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution.

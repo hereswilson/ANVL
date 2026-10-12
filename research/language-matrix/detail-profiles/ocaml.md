@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/ocaml.md) · [Detail owner](../details/ocaml.json)
 
-Reviewed: 2026-10-03 UTC. Scope: OCaml 5.4 language/standard library; opam and Dune remain separately scoped tools.
+Reviewed: 2026-10-12 UTC. Scope: OCaml 5.5.1 is current (2026-09-05); 5.5 manual and standard library inspected 2026-10-12 for detail claims, earlier 5.4 sources retained; opam and Dune remain separately scoped tools.
 
-Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.
+Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating. 2026-10-12 check: rechecked 16 existing priority-family claims (no contradictions; refreshed F24.effect_types and F07.continuations with 5.5 sources), split F28.derivation (third_party, ppx_deriving) from F28.procedural_macros and F04.hash_map (Hashtbl, D9) from the Map/Set claim, added F10.object_identity, filled 19 priority-family questions from D4-D22; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -61,7 +61,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Expressions include records, constructors, ordered matches, guards and compatible alternative patterns. | [S1](../profiles/ocaml.md#source-s1) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | Expressions include records, constructors, ordered matches, guards and compatible alternative patterns. | [S1](../profiles/ocaml.md#source-s1) |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | absent | The 5.5 core pattern grammar has no form that applies a function during matching (when guards and lazy patterns are separate). Extension chapters (effects, first-class modules, labelled tuples) were not reviewed for such a form; ppx rewriters are separate tools. | [D19](#source-d19) |
 
 ## F04
 
@@ -75,26 +75,26 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | language | Immutable Nil/Cons lists preserve prior tails; list elements can themselves be mutable. | [D2](#source-d2) |
-| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Stdlib exports Hashtbl, Map and Set; detailed operation costs remain unmeasured. | [S12](../profiles/ocaml.md#source-s12) |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Stdlib exports Hashtbl, Map and Set; detailed operation costs remain unmeasured. | [S12](../profiles/ocaml.md#source-s12) |
-| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Stdlib exports Hashtbl, Map and Set; detailed operation costs remain unmeasured. | [S12](../profiles/ocaml.md#source-s12) |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | standard_library | Hashtbl's generic interface uses polymorphic equality (=) and Hashtbl.hash, which is consistent with = and compare and terminates on cycles; Hashtbl.Make takes custom equal/hash. Randomized seeding is opt-in (~random or OCAMLRUNPARAM R); iteration order is unspecified, and modifying a table during iteration is unspecified. | [S12](../profiles/ocaml.md#source-s12), [D9](#source-d9) |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | Map.Make and Set.Make build purely applicative balanced binary trees over a caller-supplied total ordering; set membership and uniqueness follow that compare (Stdlib.compare is a common choice), and Map iteration/bindings are in increasing key order. Detailed operation costs remain unmeasured. 2026-10-12: hash_map split out. | [S12](../profiles/ocaml.md#source-s12), [D12](#source-d12), [D13](#source-d13) |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | Map.Make and Set.Make build purely applicative balanced binary trees over a caller-supplied total ordering; set membership and uniqueness follow that compare (Stdlib.compare is a common choice), and Map iteration/bindings are in increasing key order. Detailed operation costs remain unmeasured. 2026-10-12: hash_map split out. | [S12](../profiles/ocaml.md#source-s12), [D12](#source-d12), [D13](#source-d13) |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | Stdlib Queue is a mutable FIFO (add at the end, take/peek at the front) with no documented front insertion; no double-ended standard collection was found in the inspected pages. | [D14](#source-d14) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | Checked get/set raise Invalid_argument; Array.make repeats the same value and may alias mutable elements. | [D1](#source-d1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | standard_library | Array.to_seq observes later mutations; operations spanning multiple elements are not atomic. | [D1](#source-d1) |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | Checked get/set raise Invalid_argument; Array.make repeats the same value and may alias mutable elements. | [D1](#source-d1) |
-| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | standard_library | Array.sort sorts in place with heap sort in constant heap space and at most logarithmic stack space; it is not documented as stable (stable_sort is 'Same as Array.sort, but ... stable'). Behaviour when the comparator raises or is not an order is not documented. | [D11](#source-d11) |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | List.sort/stable_sort return a new sorted list and leave the immutable input unchanged (current implementation: merge sort with logarithmic stack). Arrays have no copying sort; copy then sort in place. | [D10](#source-d10), [D11](#source-d11) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | List.stable_sort and Array.stable_sort keep equal elements in their original order; Array.stable_sort uses a temporary array of length n/2; Array.stable_sort_sub (5.5) sorts a subrange. | [D10](#source-d10), [D11](#source-d11) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | standard_library | Array.sort sorts in place with heap sort in constant heap space and at most logarithmic stack space; it is not documented as stable (stable_sort is 'Same as Array.sort, but ... stable'). Behaviour when the comparator raises or is not an order is not documented. | [D11](#source-d11) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | Sorts take an int-returning comparison; Array.sort states antisymmetry/transitivity requirements, and Stdlib compare is a total order that treats nan as equal to itself and below every other float. Behaviour for invalid comparators is not documented. | [D10](#source-d10), [D11](#source-d11), [D8](#source-d8) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | List.find (Not_found), find_opt, find_index and find_map return the first match; Array.find_opt/find_index likewise; mem uses structural equality and memq physical equality. | [D10](#source-d10), [D11](#source-d11) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | standard_library | Map/Set find_first and find_first_opt take a monotonically increasing predicate and return the lowest matching key (find_last for decreasing predicates) without requiring the key to be present; split separates keys below and above a key. | [D12](#source-d12) |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | List.partition returns two new lists and preserves input order; no Array partition is documented. | [D10](#source-d10), [D11](#source-d11) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | List.sort_uniq sorts and keeps only the first of equal elements (guaranteed since 5.4; earlier releases kept an unspecified one). Adjacent-run compaction without sorting was not found in the inspected List/Array pages. | [D10](#source-d10) |
 
 ## F05
 
@@ -143,12 +143,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Curried lexical functions are first-class; captured refs permit shared mutation. | [S1](../profiles/ocaml.md#source-s1) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Curried lexical functions are first-class; captured refs permit shared mutation. | [S1](../profiles/ocaml.md#source-s1) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Curried lexical functions are first-class; captured refs permit shared mutation. | [S1](../profiles/ocaml.md#source-s1) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Closures may capture refs and mutable record fields and update them; under parallel domains, unsynchronized mutation is a data race and needs atomics or [@atomic] fields (5.4). | [S1](../profiles/ocaml.md#source-s1), [S4](../profiles/ocaml.md#source-s4), [D18](#source-d18) |
 | [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Curried lexical functions are first-class; captured refs permit shared mutation. | [S1](../profiles/ocaml.md#source-s1) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Curried lexical functions are first-class; captured refs permit shared mutation. | [S1](../profiles/ocaml.md#source-s1) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Curried lexical functions are first-class; captured refs permit shared mutation. | [S1](../profiles/ocaml.md#source-s1) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Effect handlers capture one-shot continuations; repeated resumption is invalid. | [S5](../profiles/ocaml.md#source-s5) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Effect handlers capture one-shot continuations (5.0; deep-handler match syntax since 5.3); resuming a continuation twice raises Continuation_already_resumed. | [S5](../profiles/ocaml.md#source-s5), [D6](#source-d6) |
 
 ## F08
 
@@ -185,7 +185,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F10.field_visibility](../detail-features/f10.md#f10field_visibility) Field visibility | language | Module signatures can hide type representations. | [S2](../profiles/ocaml.md#source-s2) |
 | [F10.opaque_types](../detail-features/f10.md#f10opaque_types) Opaque abstract types | language | Module signatures can hide type representations. | [S2](../profiles/ocaml.md#source-s2) |
 | [F10.value_semantics](../detail-features/f10.md#f10value_semantics) Value semantics | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F10.object_identity](../detail-features/f10.md#f10object_identity) Reference identity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F10.object_identity](../detail-features/f10.md#f10object_identity) Reference identity | language | (==) is physical equality and (=) structural equality (aliases of Repr.phys_equal and Repr.equal); for mutable values physical equality means a modification of one is visible through the other, while for immutable values it is implementation-dependent but implies compare = 0. | [D7](#source-d7), [D8](#source-d8) |
 | [F10.composition](../detail-features/f10.md#f10composition) Component composition | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F11
@@ -205,10 +205,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Signatures and parameterized module functors constrain implementations. | [S2](../profiles/ocaml.md#source-s2) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | A structure need not declare the signature it satisfies: it matches when it provides the required components, so existing modules can be restricted by a later signature or passed to a functor written independently (the Set functor accepts any module with an element type and compare). | [D20](#source-d20) |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | A structure need not declare the signature it satisfies: it matches when it provides the required components, so existing modules can be restricted by a later signature or passed to a functor written independently (the Set functor accepts any module with an element type and compare). | [D20](#source-d20) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | constructible | No implicit instance resolution in the 5.5 language; dictionary-style evidence is passed explicitly as functor arguments or, since 5.5, module-dependent functions (modular explicits) that accept only statically known modules. The 5.5 changelog does not mention modular implicits. | [S2](../profiles/ocaml.md#source-s2), [D5](#source-d5) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -244,7 +244,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | language | Polymorphic inference/generalization has value-restriction and annotation boundaries. | [S1](../profiles/ocaml.md#source-s1), [S14](../profiles/ocaml.md#source-s14) |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Signatures and parameterized module functors constrain implementations. | [S2](../profiles/ocaml.md#source-s2) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | language | Type parameters take +/- variance annotations, inferred for abbreviations/variants/records and required for abstract types (invariant if omitted); mutable fields are non-variant. Variance matters for object, polymorphic-variant and private-type subtyping. | [D18](#source-d18) |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F16
@@ -347,8 +347,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Option and Result supply explicit alternatives. | [S12](../profiles/ocaml.md#source-s12) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | Option and Result supply explicit alternatives. | [S12](../profiles/ocaml.md#source-s12) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Exceptions and one-shot effect resumptions have distinct control behavior. | [S1](../profiles/ocaml.md#source-s1), [S5](../profiles/ocaml.md#source-s5) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | Arrow types have no exception component in the 5.5 type grammar, so exceptions a function may raise are not part of its type. | [D17](#source-d17) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | language | Binding operators (let*, and*, since 4.08) desugar to library functions, e.g. Result.bind passes Error through unchanged; Result and Option provide Syntax submodules of binding operators in 5.5. | [D15](#source-d15), [D16](#source-d16), [D5](#source-d5) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -357,10 +357,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | assert e raises Assert_failure with the source location when e is false, and -noassert removes the checks (assert false always raises). The manual offers no declarative pre/postconditions; third-party specification tools were not reviewed. | [D21](#source-d21) |
 | [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | OCaml 5 effects are not statically tracked in ordinary function types. | [S5](../profiles/ocaml.md#source-s5) |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | absent | OCaml 5 effects are not statically tracked in ordinary function types; the 5.5 manual states the compiler does not ensure performed effects are handled (Effect.Unhandled is raised at run time), and arrow types carry no effect annotation. | [S5](../profiles/ocaml.md#source-s5), [D6](#source-d6), [D17](#source-d17) |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | not_applicable | Effects are not part of OCaml function types, so there is no static effect set to preserve or abstract. Dynamically, an effect performed inside a callback passed to a higher-order function reaches the nearest enclosing handler; unhandled effects raise Effect.Unhandled. | [D6](#source-d6), [D17](#source-d17) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | language | Exceptions and one-shot effect resumptions have distinct control behavior. | [S1](../profiles/ocaml.md#source-s1), [S5](../profiles/ocaml.md#source-s5) |
 | [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -414,8 +414,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.const_evaluation](../detail-features/f28.md#f28const_evaluation) Compile time evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | tooling | PPX tools generate syntax from attributes/extension points; not proof-preserving automatically. | [S9](../profiles/ocaml.md#source-s9) |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | tooling | PPX tools generate syntax from attributes/extension points; not proof-preserving automatically. | [S9](../profiles/ocaml.md#source-s9) |
+| [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | tooling | PPX tools generate syntax from attributes/extension points; not proof-preserving automatically. 2026-10-12: F28.derivation split out because derivers are a third-party package. | [S9](../profiles/ocaml.md#source-s9) |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | third_party | Deriving equality, ordering, printing and traversals from type declarations comes from the separate ppx_deriving opam package (show, eq, ord, enum, iter, map, fold, make), run as a PPX; not part of the compiler. Its eq/ord plugins use monomorphized (=) and module compare functions for builtin types. | [S9](../profiles/ocaml.md#source-s9), [D22](#source-d22) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -566,3 +566,155 @@ Limits: Documentary semantics only; no comparator execution, benchmark or produc
 Inspected: Resizable indexed arrays and mutation/invalidation contract.
 
 Limits: Documentary semantics only; no comparator execution, benchmark or production qualification.
+
+## Source D4
+
+[OCaml releases index](https://ocaml.org/releases)
+
+Inspected: Release list: 5.5.1 (2026-09-05), 5.5.0 (2026-06-19), 5.4.1 (2026-02-17), 5.4.0 (2025-10-09, labelled tuples, immutable arrays), 5.3.0 (2025-01-08, deep effect handler syntax).
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D5
+
+[OCaml 5.5.0 release changelog](https://ocaml.org/changelog/2026-06-19-ocaml-550)
+
+Inspected: Module-dependent functions (modular explicits) with explicitly passed modules applicable only to statically known modules; polymorphic function parameters; standard-library additions such as Array.stable_sort_sub.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D6
+
+[OCaml 5.5 manual: effect handlers](https://ocaml.org/manual/5.5/effects.html)
+
+Inspected: Deep-handler match/try syntax (since 5.3) and Effect.Deep/Shallow, one-shot continuations raising Continuation_already_resumed on reuse, and the statement that the compiler does not statically ensure effects are handled (Effect.Unhandled at run time).
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D7
+
+[OCaml 5.5 Stdlib comparisons](https://ocaml.org/manual/5.5/api/Stdlib.html)
+
+Inspected: (=), compare, (==) as aliases of Repr functions; structural ordering compatible with equality, mutable structures compared by contents, Invalid_argument on functional values, possible nontermination on cycles; nan comparisons return false.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D8
+
+[OCaml 5.5 Repr module](https://ocaml.org/manual/5.5/api/Repr.html)
+
+Inspected: Repr (since 5.4) equal/compare/phys_equal/min/max: structural equality, Invalid_argument on functional values, cycles, compare treating nan as equal to itself and less than any other float, unspecified min/max with nan.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D9
+
+[OCaml 5.5 Hashtbl](https://ocaml.org/manual/5.5/api/Hashtbl.html)
+
+Inspected: Generic interface using polymorphic equality and Hashtbl.hash (consistent with (=) and compare, terminating on cycles, bounded traversal), seeded/randomized mode, functorial Make interface, unspecified iteration order and unspecified behaviour when modified during iteration.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D10
+
+[OCaml 5.5 List](https://ocaml.org/manual/5.5/api/List.html)
+
+Inspected: sort (merge sort, comparator contract), stable_sort, fast_sort, sort_uniq keeping the first equal element (since 5.4), find/find_opt/find_index/find_map, order-preserving partition, nth/nth_opt errors, mem/memq, non-tail-recursive functions.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D11
+
+[OCaml 5.5 Array](https://ocaml.org/manual/5.5/api/Array.html)
+
+Inspected: In-place heap-sort sort with comparator requirements and constant heap space, stable_sort with n/2 temporary array, stable_sort_sub (5.5), fast_sort, find_opt/find_index, structural mem, fresh-copy sub, aliasing make, init, checked get; no binary search or partition documented.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D12
+
+[OCaml 5.5 Map.S](https://ocaml.org/manual/5.5/api/Map.S.html)
+
+Inspected: find_first/find_first_opt with monotonically increasing predicates, find_last, increasing-key iter and bindings, split, min_binding, union/merge.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D13
+
+[OCaml 5.5 Map and Set](https://ocaml.org/manual/5.5/api/Map.html)
+
+Inspected: Map.Make over a totally ordered key type, balanced binary trees, purely applicative operations; the companion Set page (https://ocaml.org/manual/5.5/api/Set.html) states the same total-ordering, balanced-tree and applicative contract for sets.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D14
+
+[OCaml 5.5 Queue](https://ocaml.org/manual/5.5/api/Queue.html)
+
+Inspected: Mutable FIFO queue: add/push at the end, take/pop/peek at the front; unspecified behaviour when modified during to_seq iteration.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D15
+
+[OCaml 5.5 manual: binding operators](https://ocaml.org/manual/5.5/bindingops.html)
+
+Inspected: let<op>/and<op> binding operators (since 4.08), desugaring, option-monad short-circuit example.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D16
+
+[OCaml 5.5 Result](https://ocaml.org/manual/5.5/api/Result.html)
+
+Inspected: Ok/Error type, bind passing errors through unchanged, Syntax submodule of binding operators, get_ok/error_to_failure exceptions.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D17
+
+[OCaml 5.5 manual: type expressions](https://ocaml.org/manual/5.5/types.html)
+
+Inspected: Type-expression grammar: labelled/optional arrows with no exception or effect annotation, tuples, constructed, polymorphic-variant, object and polytype forms.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D18
+
+[OCaml 5.5 manual: type and exception definitions](https://ocaml.org/manual/5.5/typedecl.html)
+
+Inspected: Variance (+/-) and injectivity (!) annotations, inference versus required annotations for abstract types, mutable fields non-variant and [@atomic] mutable fields since 5.4.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D19
+
+[OCaml 5.5 manual: patterns](https://ocaml.org/manual/5.5/patterns.html)
+
+Inspected: Core pattern grammar (alias, or, constructor, variant, tuple, record, array, list, range, lazy, exception, local open); or-pattern sides bind the same identifiers at the same types; no pattern form applying a function.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D20
+
+[OCaml 5.5 manual: the module system](https://ocaml.org/manual/5.5/moduleexamples.html)
+
+Inspected: Structures restricted by signatures without declaring them in advance, functors accepting any module that provides the required components, hiding components and type equalities.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D21
+
+[OCaml 5.5 manual: expressions](https://ocaml.org/manual/5.5/expr.html)
+
+Inspected: assert raising Assert_failure and -noassert (except assert false), shallow record copy-with-update, unspecified evaluation order, try/with re-raising when no handler matches, Match_failure.
+
+Limits: Documentary semantics only (fetched 2026-10-12); no compiler execution, benchmark or production qualification.
+
+## Source D22
+
+[ppx_deriving package page](https://ocaml.org/p/ppx_deriving/latest)
+
+Inspected: Separate opam package (6.2.0, 2026-09-14) for type-driven code generation with show/eq/ord/enum/iter/map/fold/make plugins; eq uses monomorphized (=) for builtins and ord the module compare; abstract types need equal_/compare_ functions.
+
+Limits: Third-party package description fetched 2026-10-12; plugin semantics for floats/functions not stated; no execution.

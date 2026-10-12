@@ -57,3 +57,18 @@ not a claim about all older interpreters or adoption history. Historical adoptio
 causes and alternative-checker diagnostics remain unassessed. During B3/B6 review,
 select the repeated mutable-default versus factory and early-close cases if they
 distinguish ANVL choices; do not wait for a new concurrent runtime to study calls.
+
+## 2026-10-12 check
+
+No corrections to this note; the statements above stay scoped to the 3.14
+documentation. (Matrix: F12 now credits the `abc` module, not only checker
+Protocols.)
+Python 3.15.0 was [released](https://www.python.org/downloads/release/python-3150/)
+on 2026-10-09 and docs.python.org/3/ now shows 3.15.0. [What's New in 3.15](https://docs.python.org/3/whatsnew/3.15.html)
+adds explicit `lazy` imports, a UTF-8 default for text I/O without an encoding,
+a built-in `frozendict` (hashable only when its contents are, order-insensitive
+equality) and a `sentinel` builtin. The 3.14 `finally` warning cited above is
+unaffected. The 3.15 execution model still states the termination model of
+error handling (no resume-and-retry from a handler). Typing, exceptions and
+Hypothesis pages could not be fetched today (rate limit), so those remain
+open questions in the matrix. No interpreter was run.

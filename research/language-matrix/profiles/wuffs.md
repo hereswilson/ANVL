@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/wuffs.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Current official repository docs; stable library v0.3 noted by project, not a pinned compiler revision.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Current official repository docs; stable library v0.3 noted by project, not a pinned compiler revision. 2026-10-12 check: README (updated November 2023) and release/c README still name v0.3 (April 2023) as latest stable; the GitHub page lists no releases; docs re-read, no compilation.
 
 [Source record](../records/wuffs.json)
 
@@ -55,7 +55,7 @@ Exact fact invalidation contains a documented TODO, and the project acknowledges
 | [F01](../features/f01.md) | language | Bindings, arithmetic and conditions. | [S2](#source-s2) |
 | [F02](../features/f02.md) | language | Labeled loops, break/continue and return. | [S2](#source-s2) |
 | [F03](../features/f03.md) | partial | Structs/statuses; algebraic variants unestablished. | [S2](#source-s2) |
-| [F04](../features/f04.md) | partial | Fixed arrays/slices; dynamic allocation excluded. | [S2](#source-s2), [S6](#source-s6) |
+| [F04](../features/f04.md) | partial | Fixed arrays/slices and 2-D tables; dynamic allocation excluded; indexing must be proved in bounds at compile time [S1]. | [S1](#source-s1), [S2](#source-s2), [S6](#source-s6) |
 | [F05](../features/f05.md) | partial | Byte processing; no general String type. | [S2](#source-s2) |
 | [F06](../features/f06.md) | partial | Bounded unsigned arithmetic/refinements; broad numerics excluded. | [S2](#source-s2), [S5](#source-s5) |
 | [F07](../features/f07.md) | absent | No user callbacks; functions are methods. | [S2](#source-s2), [S3](#source-s3) |
@@ -74,7 +74,7 @@ Exact fact invalidation contains a documented TODO, and the project acknowledges
 | [F20](../features/f20.md) | not_applicable | No source allocation/free; host owns lifecycle. | [S6](#source-s6) |
 | [F21](../features/f21.md) | absent | No allocation or retained dynamic-pointer graph. | [S3](#source-s3), [S6](#source-s6) |
 | [F22](../features/f22.md) | partial | C ABI output; no source atomics/thread control. | [S1](#source-s1), [S6](#source-s6) |
-| [F23](../features/f23.md) | partial | Statuses including suspension/error. | [S2](#source-s2), [S4](#source-s4) |
+| [F23](../features/f23.md) | partial | Statuses (ok/note/suspension/error, no payload); no panics or exceptions [S3]. | [S2](#source-s2), [S3](#source-s3), [S4](#source-s4) |
 | [F24](../features/f24.md) | language | Effects, facts, loop invariants and hermetic restrictions. | [S3](#source-s3), [S5](#source-s5) |
 | [F25](../features/f25.md) | partial | Coroutines only; no task scheduler. | [S4](#source-s4) |
 | [F26](../features/f26.md) | partial | Separate objects may run independently; same object unsafe. | [S6](#source-s6) |

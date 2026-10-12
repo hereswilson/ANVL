@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/racket.md) · [Detail owner](../details/racket.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Racket 9.3-labelled rolling Guide/Reference; Typed Racket dialect and CS/BC differences identified.
+Reviewed: 2026-10-12 UTC. Scope: Racket 9.3 (August 2026 release) with 9.3-labelled rolling Guide/Reference rechecked 2026-10-12; Typed Racket dialect and CS/BC differences identified (BC bundles no longer distributed since 8.18).
 
-Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.
+Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct. 2026-10-12 check: rechecked version statements and all F03/F04/F07/F12/F15/F23/F24 claims against current docs (spot fetches of Equality, interface, threads, effect-racket and release notes); no contradictions found, enriched F03.records (struct equal?/hash protocol, D74) and F03.pattern_matching (9.2 match change, D177); 11 priority unknowns left unknown for lack of a primary witness; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -50,12 +50,12 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F03.records](../detail-features/f03.md#f03records) Record product types | language | struct declares a named product with constructor, predicate and field accessors. Fields are immutable unless declared mutable; guards check values at construction, not a static field type system. Transparent/prefab/subtype options change observability and identity rules. | [D14](#source-d14) |
+| [F03.records](../detail-features/f03.md#f03records) Record product types | language | struct declares a named product with constructor, predicate and field accessors. Fields are immutable unless declared mutable; guards check values at construction, not a static field type system. Transparent/prefab/subtype options change observability and identity rules. 2026-10-12: equal? on instances of the same transparent (inspectable) structure type compares fields with equal?, while opaque types fall back to eq?; gen:equal+hash/gen:equal-mode+hash let a type supply equality plus primary/secondary hash procedures that must agree with it (not checked). | [D14](#source-d14), [D74](#source-d74) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | standard_library | Pairs contain two arbitrary values; vectors are heterogeneous positional products with fixed extent. These are representations, not a distinct statically typed tuple syntax. | [D1](#source-d1), [D18](#source-d18) |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | partial | PLAI's define-type declares alternatives with separately contracted payload fields and generated constructors/predicates/accessors. Payload contracts run dynamically. This is #lang plai/plai-lib, not a closed native base-Racket ADT or a blanket Typed Racket guarantee. | [D17](#source-d17) |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | partial | PLAI define-type permits zero-field variants, supplying a finite declared family of named alternatives. Constructors still create variant values; singleton identity and base-Racket enum syntax are not implied. | [D17](#source-d17) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | racket/match binding forms decompose lists, vectors and structures into lexical bindings; failed matching is an error, not a static type proof. Structure patterns need the corresponding structure information binding. | [D15](#source-d15), [D14](#source-d14) |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | racket/match tries clauses in order against structural patterns and evaluates the first successful body. No matching clause raises exn:misc:match?; ordered fallthrough is not static coverage checking. | [D15](#source-d15) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | racket/match tries clauses in order against structural patterns and evaluates the first successful body. No matching clause raises exn:misc:match?; ordered fallthrough is not static coverage checking. Racket 9.2 changed match so repeated pattern variables under ... must match equal values; this may change older programs. | [D15](#source-d15), [D177](#source-d177) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | PLAI type-case reports missing declared variants at expansion when there is no else, and rejects unreachable else after every variant is covered. This resolves only the named PLAI datatype mechanism; general racket/match patterns remain dynamically checked. | [D17](#source-d17), [D15](#source-d15) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | A #:when expression restricts a matched clause using its bindings. Guard code must not mutate the matched object before failing; effects are not rolled back. | [D15](#source-d15) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Lists have a concrete recursive definition: null or a pair whose cdr is a list. Structure fields can also hold structures; cyclic immutable pair graphs require the documented reader/graph mechanism rather than ordinary forward references. | [D1](#source-d1), [D14](#source-d14) |
@@ -1950,3 +1950,11 @@ Limits: Base logging is not a durable exporter or a bound on queued event memory
 Inspected: UDP setup, counter/gauge/histogram with tags/sample rates and make-buffered example retaining tail.
 
 Limits: Third-party rolling client; external agent aggregates/exports, no delivery/cardinality bound asserted.
+
+## Source D177
+
+[Racket release announcements v8.18-v9.3](https://blog.racket-lang.org/)
+
+Inspected: Release summaries: v9.2 match now checks that repeated pattern variables under ... match equal values (may break code); v9.1 struct inspector flag and exn-classify-errno; v9.0 parallel threads; v8.18 no BC bundles.
+
+Limits: Announcement summaries; semantics checked against reference pages where cited.

@@ -1,8 +1,8 @@
 {
   "id": "python",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Python 3.14.8 reference/stdlib; CPython 3.14 implementation details, mypy 2.4.0, NumPy 2.5, more-itertools 11.1.0, Pyrsistent v0.20.0 and regex 2026.9.29 are separately scoped and not runtime-qualified.",
-  "coverage_note": "Explicit subfeature review, not broad-row inheritance. The 2026-10-03 pilot's twelve F01/F02 claims are preserved; checkpoint 003 freshly reviews the other sixteen F01/F02 plus all forty F03/F04 questions. Intrusive ownership/lifetime remains an investigated unknown, alongside the pilot's loop-contract unknown. Documentation is not execution or whole-language completion. Checkpoint 004 freshly reviews all thirty F05/F06 questions, including seven inherited cells; saturation and exposed SIMD lanes remain investigated unknowns, and locale collation is host/data-version partial.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Python 3.14.8 reference/stdlib; CPython 3.14 implementation details, mypy 2.4.0, NumPy 2.5, more-itertools 11.1.0, Pyrsistent v0.20.0 and regex 2026.9.29 are separately scoped and not runtime-qualified. 2026-10-12 check: Python 3.15.0 released 2026-10-09 (D60); 3.15 What is New, execution model, functools and abc pages inspected as D59-D63 (some 3.15 pages still displayed rc headers); existing claims remain scoped to 3.14.8 documentation unless noted. No interpreter executed.",
+  "coverage_note": "Explicit subfeature review, not broad-row inheritance. The 2026-10-03 pilot's twelve F01/F02 claims are preserved; checkpoint 003 freshly reviews the other sixteen F01/F02 plus all forty F03/F04 questions. Intrusive ownership/lifetime remains an investigated unknown, alongside the pilot's loop-contract unknown. Documentation is not execution or whole-language completion. Checkpoint 004 freshly reviews all thirty F05/F06 questions, including seven inherited cells; saturation and exposed SIMD lanes remain investigated unknowns, and locale collation is host/data-version partial. 2026-10-12 check: rechecked all priority-family claims plus absent/unknown and version statements against Python 3.15 release material; corrected F12.interfaces (tooling to standard_library, split from its Protocol group, D63); added 3.15 notes to F04.ordered_map and F05.encoding_conversion; filled 30 previously missing priority questions (16 with support, 14 investigated unknowns) from D59-D63 and existing sources. Several targeted pages (typing spec/docs, exceptions, mypy, Hypothesis, PEP 695) were rate-limited and are listed as gaps. No execution.",
   "sources": [
     {
       "id": "D6",
@@ -409,6 +409,41 @@
       "url": "https://docs.python.org/3.14/tutorial/errors.html#handling-exceptions",
       "inspected": "2026-10-03 UTC; Python 3.14.8: 8.3 Handling Exceptions, documented int(input) and file-text conversion ValueError handlers.",
       "limits": "Illustrative failure handling, not a run in this packet."
+    },
+    {
+      "id": "D59",
+      "title": "What is new in Python 3.15",
+      "url": "https://docs.python.org/3/whatsnew/3.15.html",
+      "inspected": "Lazy imports, comprehension unpacking, UTF-8 default (PEP 686), unary plus literal patterns, frozendict (PEP 814: not a dict subclass, order-insensitive equality, hashable when contents are), sentinel builtin (PEP 661, usable with | in type expressions), abi3t free-threaded stable ABI.",
+      "limits": "Release summary; typing PEPs 728/747/800 only named."
+    },
+    {
+      "id": "D60",
+      "title": "Python 3.15.0 release page and schedule",
+      "url": "https://www.python.org/downloads/release/python-3150/",
+      "inspected": "Stable release 3.15.0 dated 2026-10-09; PEP 790 schedule lists final 2026-10-09.",
+      "limits": "Release metadata only."
+    },
+    {
+      "id": "D61",
+      "title": "Python 3.15 execution model",
+      "url": "https://docs.python.org/3.15/reference/executionmodel.html",
+      "inspected": "Header 3.15.0: binding/name resolution, free variables resolved at runtime (late-binding example), nonlocal rebinding of nearest enclosing function scope, class-scope exclusion, and 4.3 Exceptions termination model (handler cannot repair and retry the failing operation).",
+      "limits": "Language reference; CPython cell representation not described."
+    },
+    {
+      "id": "D62",
+      "title": "Python functools (3.15 documentation)",
+      "url": "https://docs.python.org/3.15/library/functools.html",
+      "inspected": "partial (frozen positional/keyword arguments; Placeholder sentinel since 3.14), singledispatch generic functions dispatching on the first argument type with MRO fallback and ABC registration, singledispatchmethod.",
+      "limits": "Fetched page displayed a 3.15.0rc1 header; ambiguity handling between registered ABCs not covered by the fetched excerpt."
+    },
+    {
+      "id": "D63",
+      "title": "Python abc (3.15 documentation)",
+      "url": "https://docs.python.org/3.15/library/abc.html",
+      "inspected": "ABCMeta.register virtual subclasses (isinstance/issubclass true, not in MRO, no method check, abstractmethod not enforced), abstract methods with callable implementations via super(), non-instantiation until abstract members are overridden.",
+      "limits": "Fetched page displayed a 3.15.0rc2 header."
     }
   ],
   "claims": [
@@ -649,7 +684,6 @@
     },
     {
       "ids": [
-        "F12.interfaces",
         "F12.structural_conformance",
         "F15.generic_types",
         "F15.generic_functions",
@@ -1167,9 +1201,10 @@
         "F04.ordered_map"
       ],
       "support": "language",
-      "note": "dict guarantees insertion order since 3.7, not sorted order; updating preserves position, deleting/reinserting moves the key last.",
+      "note": "dict guarantees insertion order since 3.7, not sorted order; updating preserves position, deleting/reinserting moves the key last. 2026-10-12: Python 3.15 adds built-in frozendict, which keeps insertion order but compares and hashes order-insensitively (hashable only when keys and values are).",
       "sources": [
-        "D16"
+        "D16",
+        "D59"
       ]
     },
     {
@@ -1522,10 +1557,11 @@
         "F05.encoding_conversion"
       ],
       "support": "standard_library",
-      "note": "str.encode, bytes.decode and codecs name encodings and error policies: strict raises Unicode errors; ignore/replace are lossy; surrogateescape/pass have special round-trip/invalid-scalar implications. Codec lookup can fail and registered error handlers execute callbacks. Incremental decoders retain incomplete input and require final=True to flush or report terminal errors. Whole-buffer conversion and streaming state have different memory/lifecycle costs; no automatic normalization.",
+      "note": "str.encode, bytes.decode and codecs name encodings and error policies: strict raises Unicode errors; ignore/replace are lossy; surrogateescape/pass have special round-trip/invalid-scalar implications. Codec lookup can fail and registered error handlers execute callbacks. Incremental decoders retain incomplete input and require final=True to flush or report terminal errors. Whole-buffer conversion and streaming state have different memory/lifecycle costs; no automatic normalization. 2026-10-12: from Python 3.15, open() and similar text I/O without an encoding use UTF-8 instead of the locale encoding (PEP 686), revertible with PYTHONUTF8=0.",
       "sources": [
         "D36",
-        "D55"
+        "D55",
+        "D59"
       ]
     },
     {
@@ -1697,6 +1733,218 @@
       "note": "statistics supplies mean/fmean, population/sample variance and quantiles. mean and pvariance reject empty input; variance needs two values and uses N-1, while pvariance uses N. quantiles selects exclusive/inclusive interpolation and accepts a singleton since 3.13. mean supports Decimal/Fraction; fmean converts to float. Mixed-type collections are unspecified, NaNs disrupt sorting/counting statistics, and caller-supplied means are not validated. Exact uniform accuracy or streaming-memory bounds are not promised.",
       "sources": [
         "D47"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "A nested function can rebind a variable of the nearest enclosing function scope with nonlocal; without it, assignment creates a local. Free variables are resolved at run time, so closures observe later rebinding (late binding) rather than a snapshot. No synchronization is implied; shared mutation across threads needs locks.",
+      "sources": [
+        "D61",
+        "D1",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "A nested function object can be returned or stored and still resolve its enclosing-function bindings after the outer call returns; the function retains them through its closure cells. Retention lasts while the function object is reachable; CPython frees via reference counting/cycle collection.",
+      "sources": [
+        "D61",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "standard_library",
+      "note": "functools.partial freezes positional and keyword arguments and returns a callable; extra call arguments append and keywords extend/override. Since 3.14 the Placeholder sentinel reserves positional slots, and calling with unfilled placeholders raises TypeError.",
+      "sources": [
+        "D62"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "Generators and coroutines suspend one frame at yield/await and resume once per step; there is no first-class multi-shot or whole-stack continuation capture in the inspected reference.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "standard_library",
+      "note": "abc ABCs can supply concrete methods inherited by subclasses, and an abstract method may itself carry an implementation reachable through super(). Subclasses cannot be instantiated until all abstract members are overridden.",
+      "sources": [
+        "D63"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "standard_library",
+      "note": "ABCMeta.register makes a preexisting class a virtual subclass of a preexisting ABC (issubclass/isinstance become true) without checking any methods, without entering its MRO and without enforcing abstract methods. typing.Protocol additionally gives checker-only structural conformance.",
+      "sources": [
+        "D63",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "partial",
+      "note": "functools.singledispatch selects an implementation from a registry keyed by the runtime type of the first argument, including types registered against ABCs. This is runtime dynamic dispatch, not static constraint-selected evidence.",
+      "sources": [
+        "D62"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "partial",
+      "note": "Ordinary method lookup follows one method-resolution order; singledispatch falls back along the argument type's MRO to a more generic registered implementation. ABC registration performs no conformance check, so a registered class can lack required methods. Ambiguity between several matching registered ABCs is not covered by the inspected excerpt.",
+      "sources": [
+        "D62",
+        "D63",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "partial",
+      "note": "There is no static generic specialization. functools.singledispatch lets a generic function register explicit per-type implementations chosen at run time by the first argument's type (MRO fallback); singledispatchmethod dispatches on the first argument after self/cls.",
+      "sources": [
+        "D62",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "tooling",
+      "note": "None is an ordinary value; Optional[T] / T | None annotations make absence an explicit alternative that static checkers enforce, with no runtime enforcement. 3.15 adds a sentinel builtin for distinct markers usable with | in type expressions.",
+      "sources": [
+        "S3",
+        "D59"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "constructible",
+      "note": "Success and failure can be modelled as separate classes (for example dataclasses) in a union and selected with match class patterns; nothing forces callers to inspect the result, and exceptions remain the standard failure route.",
+      "sources": [
+        "D22",
+        "S3",
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Function definitions have no exception-specification clause, and an unhandled exception simply propagates to callers; propagated exception families are not part of a checked call contract.",
+      "sources": [
+        "S2",
+        "D61"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Exceptions propagate implicitly to enclosing handlers and can be re-raised with preserved context; typed failure values have no dedicated forwarding operator in the inspected reference and must be returned explicitly.",
+      "sources": [
+        "D61",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "absent",
+      "note": "The reference states that Python uses the termination model of error handling: a handler can find out what happened and continue at an outer level, but cannot repair the cause and retry the failing operation except by re-entering the code from the top.",
+      "sources": [
+        "D61"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "assert statements check conditions at run time in debug mode and are omitted under -O; there are no pre/postcondition clauses or proof in the language reference.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "constructible",
+      "note": "Dataclass __post_init__ validation runs at construction (and again for replace), and frozen dataclasses block ordinary attribute assignment; this emulated discipline does not check invariants after arbitrary mutation of referenced objects.",
+      "sources": [
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable",
+        "F12.behavioral_laws",
+        "F15.type_inference",
+        "F15.global_inference",
+        "F15.value_parameters",
+        "F15.variance",
+        "F23.panic_abort"
+      ],
+      "support": "unknown",
+      "note": "Not established from sources read on 2026-10-12. Checker inference/variance/Literal rules (typing documentation and specification, mypy inference pages), the exceptions reference (BaseException versus Exception) and Hypothesis property testing were targeted but the fetches were rate-limited (HTTP 429). Investigated gap, not absence.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers",
+        "F24.capabilities",
+        "F24.purity",
+        "F24.information_flow",
+        "F24.formal_verification"
+      ],
+      "support": "unknown",
+      "note": "The inspected reference and standard-library pages establish no effect typing, effect handlers, capability discipline, purity enforcement, information-flow control or verifier; third-party providers were not qualified in this pass. Investigated gap, not absence.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "standard_library",
+      "note": "2026-10-12 correction (was tooling in a Protocol-only group): abc ABCs declare abstract methods/properties separately from implementations, and a subclass cannot be instantiated until all are overridden. typing.Protocol separately declares checker-only structural interfaces; runtime_checkable tests attribute presence only.",
+      "sources": [
+        "D63",
+        "S3"
       ]
     }
   ]

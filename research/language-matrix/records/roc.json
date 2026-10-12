@@ -1,8 +1,8 @@
 {
   "id": "roc",
   "name": "Roc",
-  "version_scope": "Current main/new Zig-compiler docs, explicitly pre-0.1; alpha4 examples are separate and not assumed compatible.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Current main/new Zig-compiler docs as fetched 2026-10-12: docs/mini-tutorial-new-compiler.md and the docs/langref markdown on the roc-lang/roc main branch (the fetch does not pin a docs commit); newest new-compiler nightly at check time nightly-2026-10-11-7d256b9 (roc commit 7d256b9). Explicitly pre-0.1 with no numbered release; the author reported feature parity with the Rust compiler in July 2026 and plans 0.1.0 later in 2026. Old Rust-compiler facts (last release alpha4-rolling, commit d73ea10; the roc-lang.org abilities page) and items the langref marks unimplemented are labelled separately; alpha4 examples are not assumed compatible. 2026-10-12 check: an earlier same-day attempt was blocked by HTTP 429; this pass rechecked all 34 cells and the review, refined F02/F04/F07/F09/F12/F14/F23/F24/F25/F28 notes and sources, corrected the implementation citation, no support value changed, no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -45,6 +45,97 @@
       "url": "../../languages/roc.md",
       "inspected": "2026-09-29 platform/authority and migration comparisons.",
       "limits": "No Roc runtime execution."
+    },
+    {
+      "id": "S7",
+      "title": "Language reference: Static Dispatch (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/static-dispatch.md",
+      "inspected": "Methods in nominal types' .{ } blocks, value.method = Type.method, special method names (is_eq, to_hash, is_lt..., iter), compiler-derived is_eq/to_hash/parser_for/encoder_for/map/map! for structural types and nominal opt-in, where clauses and where aliases, structural satisfaction, no runtime method tables, per-type compilation, hash/equality agreement obligation.",
+      "limits": "Langref is marked heavily WIP; describes the new-compiler language design and does not mark every unimplemented part. The rendered roc-lang.org page could not be read past its builtin navigation."
+    },
+    {
+      "id": "S8",
+      "title": "Language reference: Functions (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/functions.md",
+      "inspected": "Lambda-only syntax, closures and make_adder, function-value representation, no currying/partial application, pure -> versus effectful =>, ! suffix warning, purity inference, no either-pure-or-effectful syntax (map_ok/map_ok!), side effects only via platform functions, dbg/expect/crash allowed in pure code, guaranteed tail calls.",
+      "limits": "WIP reference; it says purity warnings are not fully implemented and wrong purity annotations are currently reported as type mismatch errors."
+    },
+    {
+      "id": "S9",
+      "title": "Language reference: Errors (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/errors.md",
+      "inspected": "Try Ok/Err, ? early return, automatic union of error tags across ? uses, expr ? Tag wrapping, map_err, ??, crash versus Try, 'Roc doesn't have exceptions'.",
+      "limits": "WIP reference; no execution."
+    },
+    {
+      "id": "S10",
+      "title": "Language reference: Loops (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/loops.md",
+      "inspected": "for over iterators and ranges, for! over streams, while, break, while True infinite loops, return inside loops.",
+      "limits": "WIP reference; notes the dedicated exhaustiveness error for for-patterns and compile-time infinite-loop handling are unfinished."
+    },
+    {
+      "id": "S11",
+      "title": "Language reference: Types (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/types.md",
+      "inspected": "Hindley-Milner inference of most general types, only functions generalized, var never generalized, type variables and parameterized nominal types, where clauses, no subtyping, no higher-kinded or higher-rank variables, per-type copies (monomorphization) and experimental --specialize=no, alias/nominal/opaque declarations.",
+      "limits": "WIP reference; const generics and dependent types not discussed."
+    },
+    {
+      "id": "S12",
+      "title": "Language reference: Lists (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/lists.md",
+      "inspected": "Contiguous refcounted heap array, capacity and growth factor, in-place update when unshared and copy when shared, get returning Try with OutOfBounds, non-copying slices that keep the original alive, flat-list advice for grids.",
+      "limits": "Individual List function contracts (sort stability, search) are not in this page."
+    },
+    {
+      "id": "S13",
+      "title": "How our Rust-to-Zig rewrite is going (Richard Feldman)",
+      "url": "https://rtfeldman.com/rust-to-zig",
+      "inspected": "Dated 2026-07-15: new Zig compiler reached feature parity with the original Rust compiler; not a formal release; 0.1.0 targeted later in 2026; expect bugs, incomplete features and unfinished docs.",
+      "limits": "Language author's personal blog, not roc-lang.org; does not list remaining gaps or individual language changes."
+    },
+    {
+      "id": "S14",
+      "title": "roc-lang/nightlies latest release",
+      "url": "https://github.com/roc-lang/nightlies/releases/latest",
+      "inspected": "nightly-2026-10-11-7d256b9: 'Nightly build of new Roc compiler from roc-lang/roc commit 7d256b9'.",
+      "limits": "Release metadata only; binaries not downloaded or run."
+    },
+    {
+      "id": "S15",
+      "title": "roc-lang/roc releases (alpha1 to alpha4 rolling)",
+      "url": "https://github.com/roc-lang/roc/releases",
+      "inspected": "Old-compiler releases: alpha2 migration (Task removed for effectful ! functions, snake_case, ? on Result, Result.map_ok); alpha4-rolling (commit d73ea10, published 26 Aug, year not displayed) points to roc-lang/nightlies for the new compiler with limited platform support.",
+      "limits": "Old Rust compiler only; release notes, not a language reference."
+    },
+    {
+      "id": "S16",
+      "title": "Abilities (roc-lang.org, old compiler)",
+      "url": "https://www.roc-lang.org/abilities",
+      "inspected": "Old-compiler abilities: Eq, Hash, Inspect, Encoding, Decoding builtin abilities; automatic derivation for numbers, records and tags; opaque types opt in with implements [Eq, Hash]; Eq not derived for F32/F64; Sort ability a proposal not started.",
+      "limits": "Page still served but uses older camelCase naming and no compiler notice; the new langref says static dispatch is Roc's only ad hoc polymorphism, so this describes the old compiler only."
+    },
+    {
+      "id": "S17",
+      "title": "Language reference: Platforms (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/platforms.md",
+      "inspected": "Exactly one platform per application, platform-provided I/O and allocation, host starts first, identical platform version and content hash for packages, foreign calls only through the platform, security benefits ('no escape hatches'), concurrent scheduling pieces not yet built.",
+      "limits": "Markdown source of S2; contains no alpha4/nightly wording on 2026-10-12. Does not discuss host trust."
+    },
+    {
+      "id": "S18",
+      "title": "Language reference README (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/README.md",
+      "inspected": "Section list (26 pages) and status: 'This is heavily WIP!'; missing sections and outdated information become bugs only once complete.",
+      "limits": "Status statement only."
+    },
+    {
+      "id": "S19",
+      "title": "Language reference: Statements (markdown source)",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/langref/statements.md",
+      "inspected": "var reassignment, return, crash (after-crash behaviour platform-defined), top-level and inline expect (inline omitted from optimized builds; failure does not stop the program), dbg, import, continue marked 'This has not been implemented yet.'",
+      "limits": "WIP reference; its inline-expect failure rule differs from the mini tutorial's wording (S1)."
     }
   ],
   "features": {
@@ -57,24 +148,28 @@
     },
     "F02": {
       "support": "language",
-      "note": "for, mutable locals and early return.",
+      "note": "for and while loops, break, var locals and early return; tail calls guaranteed; continue not yet implemented.",
       "sources": [
-        "S1"
+        "S1",
+        "S8",
+        "S10",
+        "S19"
       ]
     },
     "F03": {
       "support": "language",
-      "note": "Records, tag unions and exhaustive match.",
+      "note": "Records, tuples, tag unions and match with guards, alternatives and exhaustiveness errors.",
       "sources": [
         "S1"
       ]
     },
     "F04": {
       "support": "partial",
-      "note": "Lists and collection builtins; individual contracts unreviewed.",
+      "note": "Builtin contiguous refcounted List, insertion-ordered hash Dict, Set and lazy Iter; no sorted map, deque or priority queue documented; sort/search contracts unread.",
       "sources": [
         "S1",
-        "S3"
+        "S3",
+        "S12"
       ]
     },
     "F05": {
@@ -93,9 +188,10 @@
     },
     "F07": {
       "support": "language",
-      "note": "First-class closures/functions.",
+      "note": "First-class closures/functions; no currying or partial application.",
       "sources": [
-        "S1"
+        "S1",
+        "S8"
       ]
     },
     "F08": {
@@ -107,9 +203,10 @@
     },
     "F09": {
       "support": "partial",
-      "note": "Fixed-arity calls; named/default facilities unreviewed.",
+      "note": "Fixed-arity calls; no currying or partial application; named/default facilities not established.",
       "sources": [
-        "S4"
+        "S4",
+        "S8"
       ]
     },
     "F10": {
@@ -129,9 +226,11 @@
     },
     "F12": {
       "support": "language",
-      "note": "Method requirements constrain type variables.",
+      "note": "Static dispatch: where clauses require methods, satisfied structurally and resolved at compile time; replaces the old compiler's abilities.",
       "sources": [
-        "S1"
+        "S1",
+        "S7",
+        "S16"
       ]
     },
     "F13": {
@@ -144,16 +243,18 @@
     },
     "F14": {
       "support": "absent",
-      "note": "Value/type-module model has no class inheritance.",
+      "note": "Value/type-module model has no class inheritance; no type is a subtype of another.",
       "sources": [
-        "S3"
+        "S3",
+        "S11"
       ]
     },
     "F15": {
       "support": "language",
-      "note": "Parameterized types and inference.",
+      "note": "Parameterized types, Hindley-Milner inference and per-type specialization.",
       "sources": [
-        "S1"
+        "S1",
+        "S11"
       ]
     },
     "F16": {
@@ -207,24 +308,27 @@
     },
     "F23": {
       "support": "language",
-      "note": "Try with explicit error tags and propagation.",
+      "note": "Try with explicit error tags and ? propagation; crash for bugs; no exceptions.",
       "sources": [
-        "S1"
+        "S1",
+        "S9"
       ]
     },
     "F24": {
       "support": "partial",
-      "note": "Pure/effectful distinction and platform I/O boundary.",
+      "note": "Inferred pure/effectful (-> / =>) distinction, no effect polymorphism, platform I/O boundary.",
       "sources": [
         "S1",
-        "S2"
+        "S2",
+        "S8"
       ]
     },
     "F25": {
       "support": "partial",
       "note": "Platform scheduling architecture incomplete.",
       "sources": [
-        "S2"
+        "S2",
+        "S17"
       ]
     },
     "F26": {
@@ -244,9 +348,10 @@
     },
     "F28": {
       "support": "partial",
-      "note": "Constant evaluation; macros unestablished.",
+      "note": "Constant evaluation and compiler-derived methods; macros unestablished.",
       "sources": [
-        "S1"
+        "S1",
+        "S7"
       ]
     },
     "F29": {
@@ -291,16 +396,16 @@
     }
   },
   "review": {
-    "design": "A small inferred functional/value language separates application logic from a single domain-specific platform; explicit failure tags preserve error meaning [S1,S2,S4].",
-    "implementation": "The new compiler is in Zig. Host code controls entry, allocation and I/O; public docs distinguish it from alpha4 and acknowledge unfinished concurrent scheduling [S2,S5].",
+    "design": "A small inferred functional/value language separates application logic from a single domain-specific platform; explicit failure tags preserve error meaning [S1,S2,S4]. Ad hoc polymorphism is compile-time static dispatch on methods with where clauses, which replaced the old compiler's abilities, and purity is inferred as a binary pure/effectful distinction [S7,S8,S16].",
+    "implementation": "The new compiler is a Zig rewrite of the original Rust compiler; its author reported feature parity in July 2026 but there is still no numbered release [S13]. Nightlies are new-compiler builds, while alpha4-rolling remains the last old-compiler release [S14,S15]. Host code controls entry, allocation and I/O, and the platforms reference acknowledges unfinished concurrent scheduling [S2,S17]. 2026-10-12 correction: this sentence previously cited only [S2,S5], which do not state the Zig rewrite.",
     "strengths": "Coherent platform APIs can eliminate inapplicable operations, while explicit imports and method constraints make source dependencies more inspectable [S2,S4].",
-    "tradeoffs": "One platform cannot simply compose with another. Native hosts remain trusted, and version/content identity constrains platform-specific packages. Stronger advanced type systems are deliberately outside scope [S2,S4].",
+    "tradeoffs": "One platform cannot simply compose with another. Native hosts remain trusted, and version/content identity constrains platform-specific packages. Stronger advanced type systems are deliberately outside scope [S2,S4]. With no effect polymorphism, higher-order APIs come in pure and effectful pairs such as map_ok and map_ok! [S8].",
     "boundary": "Worked case: a package tied to platform version/hash A cannot silently use B's differently authorized file API. Also roc may run reachable code despite type errors and exit nonzero; an execution-authorizing workflow must gate with roc check first [S1,S2].",
     "alternatives": "Compare one domain host, explicit capability adapters and separately sandboxed plugins. ANVL need not copy Roc's single-platform rule to obtain visible authority boundaries [S6].",
-    "anvl_action": "F18/F23/F24/F30/F31/F33 route B6/B7/B8/B9/B10; reuse platform/host-identity gates. New host runtime or compatibility commitments still require approval [S6].",
+    "anvl_action": "F18/F23/F24/F30/F31/F33 route B6/B7/B8/B9/B10; reuse platform/host-identity gates. New host runtime or compatibility commitments still require approval [S6]. For derived equality/hashing and effect forwarding, compare Roc's compiler-derived is_eq/to_hash with nominal opt-in, its unchecked hash-equality agreement rule and its pure/effectful API pairs [S7,S8].",
     "experiment": "Proposed B7/B9: swap host identity, omit authority, mismatch package hash, fail allocation and inject invalid source. Require fail-closed approval and independently checked outcomes before scoring wrapper overhead [S6].",
     "ai_native": "P02/P09 can borrow explicit error/type context and deterministic formatting. Type errors that do not stop evaluation are a concrete reason to separate exploration from authorized execution [S1].",
-    "open_questions": "Current main is evolving, not production-qualified. Concurrent scheduling and host construction documentation remain incomplete; these are documented product limits. No stability, universal safety or AI-performance claim follows [S2,S5]."
+    "open_questions": "Current main is evolving, not production-qualified. Concurrent scheduling and host construction documentation remain incomplete; these are documented product limits. The langref is heavily WIP and marks only some gaps as unimplemented (continue, subscript, alias modules) [S18,S19]. No stability, universal safety or AI-performance claim follows [S2,S5]."
   },
   "review_status": "documented_review",
   "executed": false

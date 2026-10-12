@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/typescript.md) · [Detail owner](../details/typescript.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling official handbook/design/configuration pages inspected 2026-10-03, with TypeScript 2.0/2.7 introduction documentation for initialization checks. Inherited JavaScript follows the rolling ECMAScript draft displayed 2027; checker options, compiler version, emitted target and runtime support are distinct and unexecuted. F03/F04 checkpoint 003 adds rolling ECMAScript/official TS sections, Immutable.js v5 documentation, and upstream package manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0; source snapshots are not installed release qualification. F05/F06 checkpoint 004 uses fixed ECMAScript 2025 and ECMA-402 2025 editions; Node v24.10.0 TextDecoder docs and moving v24 Buffer docs displayed v24.21.0; provider docs/manifests report decimal.js 10.6.0, fraction.js 5.3.4, complex.js 2.4.3 and d3-array 3.2.4. Historical V8/WebAssembly sources qualify boundaries, not present deployment. Official TS checker/lib/target documentation is separate from shared runtime behavior. No runtime or package installation was executed.
+Reviewed: 2026-10-12 UTC. Scope: Rolling official handbook/design/configuration pages inspected 2026-10-03, with TypeScript 2.0/2.7 introduction documentation for initialization checks. Inherited JavaScript follows the rolling ECMAScript draft displayed 2027; checker options, compiler version, emitted target and runtime support are distinct and unexecuted. F03/F04 checkpoint 003 adds rolling ECMAScript/official TS sections, Immutable.js v5 documentation, and upstream package manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0; source snapshots are not installed release qualification. F05/F06 checkpoint 004 uses fixed ECMAScript 2025 and ECMA-402 2025 editions; Node v24.10.0 TextDecoder docs and moving v24 Buffer docs displayed v24.21.0; provider docs/manifests report decimal.js 10.6.0, fraction.js 5.3.4, complex.js 2.4.3 and d3-array 3.2.4. Historical V8/WebAssembly sources qualify boundaries, not present deployment. Official TS checker/lib/target documentation is separate from shared runtime behavior. No runtime or package installation was executed. 2026-10-12 check: TypeScript 6.0 (2026-03-23) and native Go TypeScript 7.0 (2026-07-08) release posts inspected; ES5 target/downlevelIteration are deprecated in 6.0 and rejected by 7.0; strict is default from 6.0. Inherited ECMAScript draft still displays 2027. No compiler or package executed.
 
-Inherited JavaScript mechanisms are named individually; erased checker features are not runtime validation. Checkpoint 002 reviews all 28 F01/F02 questions, including inherited cells; loop contracts remain investigated unknown. Receipt: experiments/process-018/js-ts-basics-review-002.json. Checkpoint 003 reviews all 40 F03/F04 questions per language, including inherited entries, with scoped library alternatives and explicit unresolved cells. No dependency is selected for ANVL. Receipt: experiments/process-018/js-ts-collections-review-003.json. Checkpoint 004 freshly reviews all 30 F05/F06 questions per language, including inherited cells. Checked arithmetic remains investigated unknown; partial labels retain data-version, scalar, saturation or SIMD limits. This documentary coverage is not runtime/provider qualification or an adoption request. Receipt: experiments/process-018/js-ts-text-numeric-review-004.json.
+Inherited JavaScript mechanisms are named individually; erased checker features are not runtime validation. Checkpoint 002 reviews all 28 F01/F02 questions, including inherited cells; loop contracts remain investigated unknown. Receipt: experiments/process-018/js-ts-basics-review-002.json. Checkpoint 003 reviews all 40 F03/F04 questions per language, including inherited entries, with scoped library alternatives and explicit unresolved cells. No dependency is selected for ANVL. Receipt: experiments/process-018/js-ts-collections-review-003.json. Checkpoint 004 freshly reviews all 30 F05/F06 questions per language, including inherited cells. Checked arithmetic remains investigated unknown; partial labels retain data-version, scalar, saturation or SIMD limits. This documentary coverage is not runtime/provider qualification or an adoption request. Receipt: experiments/process-018/js-ts-text-numeric-review-004.json. 2026-10-12 check: rechecked all F03/F04/F07/F12/F15/F23/F24 claims plus every absent/unknown claim and version statement; corrected 4 version-sensitive notes (F02.for_each, F05.scalar_iteration, F01.definite_initialization, F33.aot_native) for TypeScript 6.0/7.0; filled 29 previously missing priority questions (23 with support, 6 investigated unknowns) from D77-D92 and existing S sources; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -17,7 +17,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F01.lexical_scope](../detail-features/f01.md#f01lexical_scope) Lexical scope | language | Variables follow JavaScript lexical/function scope; functions retain their definition environments. TypeScript checking and downleveling preserve the intended source relationships, not a dynamic caller-chain scope. | [D3](#source-d3), [D4](#source-d4), [D6](#source-d6), [S5](../profiles/typescript.md#source-s5) |
 | [F01.dynamic_scope](../detail-features/f01.md#f01dynamic_scope) Dynamic scope | absent | Ordinary JavaScript identifier lookup uses captured outer environments, not caller locals. Direct eval and non-strict with are separate lexical-environment mechanisms, not ordinary dynamic binding. TypeScript types add no caller-chain lookup; strict emission forbids with. | [D4](#source-d4), [D7](#source-d7), [D8](#source-d8), [D14](#source-d14), [S5](../profiles/typescript.md#source-s5) |
 | [F01.shadowing](../detail-features/f01.md#f01shadowing) Name shadowing | language | Nested let/const bindings can shadow outer names, including loop indices. Same-scope lexical redeclarations and conflicts with var/parameters are rejected; repeated compatible var declarations reuse a binding. | [D3](#source-d3), [D7](#source-d7) |
-| [F01.definite_initialization](../detail-features/f01.md#f01definite_initialization) Definite initialization | partial | With strictNullChecks, locals whose types exclude undefined need assignment on every preceding path; strictPropertyInitialization separately checks class fields. Definite-assignment ! can bypass analysis. Native JS temporal-dead-zone checks remain distinct; unchecked/downlevel execution is not guaranteed initialized. | [D3](#source-d3), [D10](#source-d10), [D11](#source-d11), [D15](#source-d15), [S5](../profiles/typescript.md#source-s5) |
+| [F01.definite_initialization](../detail-features/f01.md#f01definite_initialization) Definite initialization | partial | With strictNullChecks, locals whose types exclude undefined need assignment on every preceding path; strictPropertyInitialization separately checks class fields. Definite-assignment ! can bypass analysis. Native JS temporal-dead-zone checks remain distinct; unchecked/downlevel execution is not guaranteed initialized. 2026-10-12: strict, which enables these checks, is the default from TypeScript 6.0. | [D3](#source-d3), [D10](#source-d10), [D11](#source-d11), [D15](#source-d15), [S5](../profiles/typescript.md#source-s5), [D78](#source-d78) |
 | [F01.constants](../detail-features/f01.md#f01constants) Named constants | language | Constant enum expressions form a restricted compile-time subset, and const-enum uses can be inlined, distinct from runtime const bindings. preserveConstEnums changes emitted declarations; ambient const enums have isolatedModules and dependency-version-skew limits. This is not general consteval or deep immutability. | [D13](#source-d13) |
 | [F01.conditionals](../detail-features/f01.md#f01conditionals) Conditional branches | language | JavaScript if/else, switch and value-producing ?: remain; static narrowing does not replace truthiness or switch fall-through at runtime. | [D7](#source-d7), [D5](#source-d5), [S5](../profiles/typescript.md#source-s5) |
 | [F01.short_circuit](../detail-features/f01.md#f01short_circuit) Short circuit boolean evaluation | language | JavaScript &&, \|\|, ?? and optional chains skip unneeded evaluation; operand values need not be Boolean. Type checking/erasure does not make falsy and nullish tests equivalent. | [D5](#source-d5), [S5](../profiles/typescript.md#source-s5) |
@@ -34,7 +34,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F02.while](../detail-features/f02.md#f02while) While loops | language | while tests truthiness before each iteration, permitting zero body executions. | [S6](../profiles/typescript.md#source-s6) |
 | [F02.do_while](../detail-features/f02.md#f02do_while) Postcondition loops | language | do/while executes its body before testing. A matching continue still reaches that test; break or return does not. | [S6](../profiles/typescript.md#source-s6) |
 | [F02.for_counted](../detail-features/f02.md#f02for_counted) Counted or range for loops | language | for(init; test; update) supports numeric iteration; the programmer's test chooses inclusive/exclusive endpoints. A matching continue runs the update before the next test. | [S6](../profiles/typescript.md#source-s6) |
-| [F02.for_each](../detail-features/f02.md#f02for_each) Collection for loops | language | for...of is a source form; native targets use JavaScript iteration, while ES5 emission depends on downlevelIteration and runtime Symbol.iterator. Without the protocol, index-based iteration can split surrogate pairs. for...in instead traverses property names. | [S6](../profiles/typescript.md#source-s6), [D12](#source-d12), [D15](#source-d15) |
+| [F02.for_each](../detail-features/f02.md#f02for_each) Collection for loops | language | for...of is a source form; native targets use JavaScript iteration, while ES5 emission depends on downlevelIteration and runtime Symbol.iterator. Without the protocol, index-based iteration can split surrogate pairs. for...in instead traverses property names. 2026-10-12: TypeScript 6.0 deprecates target ES5 and downlevelIteration and 7.0 rejects them, so the ES5 emission route applies only to pre-7.0 compilers. | [S6](../profiles/typescript.md#source-s6), [D12](#source-d12), [D15](#source-d15), [D78](#source-d78), [D77](#source-d77) |
 | [F02.infinite_loop](../detail-features/f02.md#f02infinite_loop) Unconditional loops | language | for(;;) omits the test and repeats until an abrupt exit; it is native grammar, not a new loop keyword or termination guarantee. | [S6](../profiles/typescript.md#source-s6) |
 | [F02.break](../detail-features/f02.md#f02break) Loop break | language | break exits the nearest loop or switch; a label can target an enclosing labelled statement. It cannot cross a function boundary. | [S6](../profiles/typescript.md#source-s6), [D7](#source-d7) |
 | [F02.continue](../detail-features/f02.md#f02continue) Loop continue | language | continue targets iteration, not an arbitrary labelled block. Its next step depends on the loop form: while test, do/while bottom test, or for update then test. | [S6](../profiles/typescript.md#source-s6), [D7](#source-d7) |
@@ -102,7 +102,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F05.byte_string](../detail-features/f05.md#f05byte_string) Byte sequences | standard_library | Uint8Array stores arbitrary 8-bit unsigned elements over an ArrayBuffer, distinct from UTF-16 String. Reading a byte yields Number; writing converts modulo 256, so a byte container is not an encoding validator. Length/index, detached or resized storage and resource limits remain separate from character decoding. Uint8Array declarations describe the same runtime container; they do not make number a byte-refined type or validate an encoding. | [D57](#source-d57), [D58](#source-d58), [D39](#source-d39) |
 | [F05.unicode_text](../detail-features/f05.md#f05unicode_text) Unicode text | language | String is a sequence of 16-bit unsigned code units, with a specified maximum length of 2^53-1 units, not a promise that an engine can allocate that size. Lone surrogates are permitted. A stored string therefore guarantees neither Unicode scalar well-formedness nor normalization; length and ordinary indexing count UTF-16 units. The string annotation supplies no additional well-formedness, normalization or size proof. | [D52](#source-d52), [D39](#source-d39) |
-| [F05.scalar_iteration](../detail-features/f05.md#f05scalar_iteration) Unicode scalar iteration | partial | String iteration combines a valid surrogate pair into one iteration result but also emits a lone surrogate unchanged. Thus it traverses code points/code-unit leftovers, not guaranteed Unicode scalar values, and does not segment grapheme clusters. Validation or repair must be an explicit upstream policy. Additionally, downlevel for-of can use UTF-16 index iteration unless downlevelIteration and a working Symbol.iterator route are present; checker acceptance alone does not preserve pair handling. | [D53](#source-d53), [D52](#source-d52), [D12](#source-d12), [D75](#source-d75) |
+| [F05.scalar_iteration](../detail-features/f05.md#f05scalar_iteration) Unicode scalar iteration | partial | String iteration combines a valid surrogate pair into one iteration result but also emits a lone surrogate unchanged. Thus it traverses code points/code-unit leftovers, not guaranteed Unicode scalar values, and does not segment grapheme clusters. Validation or repair must be an explicit upstream policy. Additionally, downlevel for-of can use UTF-16 index iteration unless downlevelIteration and a working Symbol.iterator route are present; checker acceptance alone does not preserve pair handling. 2026-10-12: that downlevel route is deprecated in 6.0 and removed in 7.0. | [D53](#source-d53), [D52](#source-d52), [D12](#source-d12), [D75](#source-d75), [D78](#source-d78), [D77](#source-d77) |
 | [F05.graphemes](../detail-features/f05.md#f05graphemes) Grapheme segmentation | partial | Intl.Segmenter with granularity 'grapheme' supplies locale-aware segmentation and returns code-unit indices. ECMA-402 leaves boundary determination and locale data implementation-dependent, recommending Unicode segmentation with possible tailoring. A specific Unicode/ICU data version is not established by this source, so user-perceived character boundaries cannot be frozen from a language edition alone. A suitable lib declaration and host Segmenter implementation are both required; target/lib do not pin segmentation data. | [D60](#source-d60), [D39](#source-d39) |
 | [F05.normalization](../detail-features/f05.md#f05normalization) Unicode normalization | standard_library | String.prototype.normalize explicitly selects NFC (default), NFD, NFKC or NFKD; an unsupported form throws RangeError. Ordinary storage, comparison, searching and slicing do not implicitly normalize. The edition refers to Unicode normalization rather than pinning a deployed engine's data; canonical equivalence and compatibility normalization remain different consumer choices. A string type does not encode a normalization form, and lib availability does not install this method. | [D53](#source-d53), [D39](#source-d39) |
 | [F05.interpolation](../detail-features/f05.md#f05interpolation) String interpolation | language | An ordinary template literal evaluates substitutions in specified order and concatenates their ToString results with template text. Conversion can invoke user code and throw; interpolation is neither escaping nor a side-effect-free formatting contract. Tagged templates are a distinct call protocol rather than this ordinary concatenation rule. Emission target can change the generated syntax, but annotations do not suppress conversion effects or add escaping. | [D59](#source-d59), [D55](#source-d55), [D39](#source-d39) |
@@ -142,13 +142,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | language | Function types describe JS callables, with parameter/return relationships checked before erasure. | [S1](../profiles/typescript.md#source-s1), [S9](../profiles/typescript.md#source-s9) |
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Function types describe JS callables, with parameter/return relationships checked before erasure. | [S1](../profiles/typescript.md#source-s1), [S9](../profiles/typescript.md#source-s9) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Emitted functions are JavaScript closures: each function is bundled with references to its definition-time lexical environment when created. Checking adds no different capture rule; captured bindings are referenced, not copied. | [D83](#source-d83), [S5](../profiles/typescript.md#source-s5) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Closures can update captured let/var bindings; functions created over one environment share its state, while each factory call creates a separate environment. var loop variables are shared by all closures, let/const give per-iteration bindings. JS agents run a closure on one thread; workers exchange messages, not closures. | [D83](#source-d83), [S14](../profiles/typescript.md#source-s14) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | A returned inner function keeps access to outer bindings after its defining call returns; the environment is retained while reachable and reclaimed by the engine collector, with implementation-specific timing and a documented memory cost per closure. | [D83](#source-d83), [S13](../profiles/typescript.md#source-s13) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Function types describe JS callables, with parameter/return relationships checked before erasure. | [S1](../profiles/typescript.md#source-s1), [S9](../profiles/typescript.md#source-s9) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | standard_library | Function.prototype.bind returns a bound function with fixed this and prepended leading arguments; new ignores the bound this and rebinding cannot replace it. Only a leading prefix can be bound; arbitrary argument holes need an explicit wrapper lambda. | [D84](#source-d84) |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | Function types in the inspected handbook describe parameters and results only; no invocation-count or consuming callable type was found. This is an investigated gap, not an absence claim. | [S9](../profiles/typescript.md#source-s9), [D80](#source-d80) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | partial | Generators (and async functions) supply one-shot, frame-local suspension: next(value) resumes the paused yield with a value, re-entering a running generator throws TypeError, and a finished generator only reports done. The inspected sources describe no first-class multi-shot or whole-stack continuation capture. | [D86](#source-d86), [S6](../profiles/typescript.md#source-s6) |
 
 ## F08
 
@@ -206,11 +206,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Structural interfaces drive assignability with documented unsound compatibility relaxations. | [S3](../profiles/typescript.md#source-s3) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | language | Structural interfaces drive assignability with documented unsound compatibility relaxations. | [S3](../profiles/typescript.md#source-s3) |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | partial | Interfaces are type-only: an implements clause only checks the class and does not change its type or methods. Reusable implementations come from base classes, including abstract classes whose concrete methods call abstract members; mixins are a separate pattern. | [D91](#source-d91), [S8](../profiles/typescript.md#source-s8) |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | Structural compatibility lets a preexisting class or object type satisfy an interface declared later without any declaration. Module/global augmentation can also add members to existing interface declarations as if declared in the original file; the runtime method must be patched separately. Augmentations cannot add top-level declarations or augment default exports, and global patches are unscoped. | [S3](../profiles/typescript.md#source-s3), [D91](#source-d91), [D87](#source-d87) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | Types are erased and design non-goals exclude emitting different code from type-system results, so a constraint cannot select an implementation. Passing an explicit dictionary/strategy object is an ordinary constructible pattern, not constraint-selected evidence. | [S5](../profiles/typescript.md#source-s5), [S4](../profiles/typescript.md#source-s4) |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | not_applicable | No implementation is selected from types (F12.type_classes), so there is no instance-uniqueness rule to enforce. Overlapping interfaces are each checked structurally; merged interface declarations reject conflicting non-function member types and order function members as overloads. | [S5](../profiles/typescript.md#source-s5), [S3](../profiles/typescript.md#source-s3), [D87](#source-d87) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | third_party | Separately installed fast-check generates inputs, checks a stated property over many cases and shrinks failures to small counterexamples. This samples chosen laws; it is not a proof. The checker itself checks signatures, and soundness/provable correctness is a design non-goal. | [D88](#source-d88), [S5](../profiles/typescript.md#source-s5) |
 
 ## F13
 
@@ -241,11 +241,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Generics relate arguments and inferred results; parameters erase and do not specialize execution. | [S4](../profiles/typescript.md#source-s4), [S9](../profiles/typescript.md#source-s9), [S5](../profiles/typescript.md#source-s5) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Generics relate arguments and inferred results; parameters erase and do not specialize execution. | [S4](../profiles/typescript.md#source-s4), [S9](../profiles/typescript.md#source-s9), [S5](../profiles/typescript.md#source-s5) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Generics relate arguments and inferred results; parameters erase and do not specialize execution. | [S4](../profiles/typescript.md#source-s4), [S9](../profiles/typescript.md#source-s9), [S5](../profiles/typescript.md#source-s5) |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | partial | Local initializer and return types are inferred, and generic call arguments are inferred at call sites, but an unannotated parameter without contextual typing defaults to any (reported under noImplicitAny); parameter types are not inferred from later uses. No whole-program principal-type generalization is documented. | [S1](../profiles/typescript.md#source-s1), [S9](../profiles/typescript.md#source-s9) |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Generics relate arguments and inferred results; parameters erase and do not specialize execution. | [S4](../profiles/typescript.md#source-s4), [S9](../profiles/typescript.md#source-s9), [S5](../profiles/typescript.md#source-s5) |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | partial | Literal types (string, number, boolean literals and template-literal types) can be supplied as type arguments, giving compile-time value-indexed types; they are checker-only and do not provide arithmetic-checked or runtime-retained value parameters. | [S1](../profiles/typescript.md#source-s1), [S4](../profiles/typescript.md#source-s4), [S5](../profiles/typescript.md#source-s5) |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | language | Generic types are compared structurally. With strictFunctionTypes (on under default strict from 6.0), function-syntax parameters are checked contravariantly, but method-syntax parameters stay bivariant for compatibility with existing hierarchies. TS 4.7 in/out/in out annotations are checked against actual use and can force invariance; they mainly document and speed variance computation. | [D80](#source-d80), [D79](#source-d79), [D78](#source-d78), [S3](../profiles/typescript.md#source-s3) |
+| [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | absent | Generic functions erase to one emitted JavaScript function, and design non-goals exclude emitting different code from type results. Conditional types compute type-level results only; overload signatures choose a checker signature, not separate implementations. | [S5](../profiles/typescript.md#source-s5), [S19](../profiles/typescript.md#source-s19), [S9](../profiles/typescript.md#source-s9) |
 
 ## F16
 
@@ -347,25 +347,25 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | constructible | Discriminated unions can encode absence and typed success/failure; callers must preserve runtime tag contracts. | [S2](../profiles/typescript.md#source-s2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | constructible | Discriminated unions can encode absence and typed success/failure; callers must preserve runtime tag contracts. | [S2](../profiles/typescript.md#source-s2) |
 | [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | JavaScript throw/try semantics remain after type erasure. | [S6](../profiles/typescript.md#source-s6) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | There is no throws clause: catch variables are any or unknown because any value can be thrown, and the team closed and locked the throws-clause/typed-catch suggestion as concluded. Thrown failures are therefore not part of a checked signature. | [D81](#source-d81), [D82](#source-d82) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | partial | Thrown values propagate implicitly through JavaScript abrupt completion without types. Typed union results must be narrowed and returned explicitly; the inspected sources show no dedicated propagation operator. Library combinators (for example Effect) are separate. | [S6](../profiles/typescript.md#source-s6), [S2](../profiles/typescript.md#source-s2), [D90](#source-d90) |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | platform_api | Language failures are ordinary catchable thrown values. On Node, process.abort exits immediately with a core file, process.exit terminates synchronously after exit listeners and abandons pending async work, and an uncaught exception by default prints and exits with code 1. Other hosts differ; the type system adds no distinction. | [D89](#source-d89), [S6](../profiles/typescript.md#source-s6) |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | absent | ECMAScript throw creates an abrupt completion that unwinds to an enclosing try; catch runs after unwinding and cannot resume or select a continuation at the throw site. Generator throw/next injection is a different, cooperative protocol, not failure-site restarts. | [S6](../profiles/typescript.md#source-s6), [D7](#source-d7), [D86](#source-d86) |
+| [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | standard_library | Error accepts options.cause (any value) for wrapping and re-throwing; SuppressedError relates disposal and body failures and AggregateError groups several errors. A cause exists only when the wrapper supplies it; lib/target must declare these APIs. | [D85](#source-d85), [S10](../profiles/typescript.md#source-s10) |
 
 ## F24
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | partial | Assertion functions (asserts condition / asserts val is T) let a user-written runtime check narrow types after a returning call; the checker trusts the declared signature. This is precondition-style narrowing, not checked postconditions or proof. | [D92](#source-d92) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | constructible | Class invariants can be maintained by #private runtime-private fields plus checks in constructors and methods; TypeScript private and readonly are checker-only views. No declared invariant clause was found in the inspected handbook. | [S8](../profiles/typescript.md#source-s8), [S15](../profiles/typescript.md#source-s15), [D91](#source-d91) |
+| [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | third_party | Separately installed Effect types a lazy computation as Effect<Success, Error, Requirements>, tracking expected errors and required context, executed by the Effect runtime. Ordinary TypeScript function types are not constrained by it, so it is a library discipline, not a language effect system. | [D90](#source-d90) |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | Inspected TypeScript handbook, design goals and the Effect type page do not establish effect-row polymorphism, resumable effect handlers, enforced purity, information-flow labels or a maintained verifier for TypeScript. Investigated gap, not an absence claim. | unreviewed |
+| [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | Inspected TypeScript handbook, design goals and the Effect type page do not establish effect-row polymorphism, resumable effect handlers, enforced purity, information-flow labels or a maintained verifier for TypeScript. Investigated gap, not an absence claim. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | Closures and #private fields can hold authority so that only holders of a function/object can perform an operation, but imports and host globals remain ambient. Node permission flags restrict process-wide operations and are explicitly not a malicious-code sandbox. | [D83](#source-d83), [S7](../profiles/typescript.md#source-s7) |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | Inspected TypeScript handbook, design goals and the Effect type page do not establish effect-row polymorphism, resumable effect handlers, enforced purity, information-flow labels or a maintained verifier for TypeScript. Investigated gap, not an absence claim. | unreviewed |
+| [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | Inspected TypeScript handbook, design goals and the Effect type page do not establish effect-row polymorphism, resumable effect handlers, enforced purity, information-flow labels or a maintained verifier for TypeScript. Investigated gap, not an absence claim. | unreviewed |
+| [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | unknown | Inspected TypeScript handbook, design goals and the Effect type page do not establish effect-row polymorphism, resumable effect handlers, enforced purity, information-flow labels or a maintained verifier for TypeScript. Investigated gap, not an absence claim. | unreviewed |
 
 ## F25
 
@@ -517,7 +517,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F33.aot_native](../detail-features/f33.md#f33aot_native) Ahead of time native compilation | absent | The TypeScript compiler's documented output is JavaScript, not native machine code; downstream runtimes are separate. | [S5](../profiles/typescript.md#source-s5) |
+| [F33.aot_native](../detail-features/f33.md#f33aot_native) Ahead of time native compilation | absent | The TypeScript compiler's documented output is JavaScript, not native machine code; downstream runtimes are separate. 2026-10-12: the 7.0 compiler implementation is itself a native Go port; that does not change its JavaScript output. | [S5](../profiles/typescript.md#source-s5), [D77](#source-d77) |
 | [F33.jit](../detail-features/f33.md#f33jit) Just in time compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.bytecode_vm](../detail-features/f33.md#f33bytecode_vm) Bytecode virtual machines | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.wasm](../detail-features/f33.md#f33wasm) WebAssembly targets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -1150,3 +1150,131 @@ Limits: Rolling official handbook inspected 2026-10-03; compiler version and pac
 Inspected: BigInt subsection: bigint/number assignment and mixed-arithmetic checks, explicit conversions, typeof narrowing and historical downleveling limitations.
 
 Limits: Historical TS 3.2 introduction; its then-ESNext target restriction is not transplanted into current compiler requirements. No current compiler execution.
+
+## Source D77
+
+[TypeScript 7.0 native port release](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+
+Inspected: 2026-07-08 post: Go native port, 6.0-compatible checking claim and exceptions, hard errors for ES5 target/downlevelIteration/alwaysStrict false, strict and other default changes, no API until 7.1.
+
+Limits: Author-reported compatibility/speed; no compiler execution or parity test.
+
+## Source D78
+
+[TypeScript 6.0 release and deprecations](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/)
+
+Inspected: 2026-03-23 post: last JS-codebase release; strict default true; target es5, downlevelIteration, node10 resolution and alwaysStrict false deprecated; es2025 target/lib and Temporal declarations.
+
+Limits: Release post, not a pinned compiler qualification.
+
+## Source D79
+
+[TypeScript 4.7 variance annotations](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-7.html)
+
+Inspected: Optional Variance Annotations for Type Parameters: out/in/in out markers, checked against use, structural-model rationale and cycle/performance motivation; instantiation expressions.
+
+Limits: Versioned introduction; current checker behaviour not executed.
+
+## Source D80
+
+[TypeScript strictFunctionTypes option](https://www.typescriptlang.org/tsconfig/strictFunctionTypes.html)
+
+Inspected: Function-syntax parameter checking example and explicit method-syntax exception motivated by unsafe existing hierarchies including DOM.
+
+Limits: Rolling option page; default comes from strict (D78), not this page.
+
+## Source D81
+
+[TypeScript useUnknownInCatchVariables option](https://www.typescriptlang.org/tsconfig/useUnknownInCatchVariables.html)
+
+Inspected: Catch variable typed unknown instead of any (support since 4.0) because a thrown value cannot be guaranteed to be an Error.
+
+Limits: Rolling option page; no compiler execution.
+
+## Source D82
+
+[TypeScript throws-clause suggestion #13219](https://github.com/microsoft/TypeScript/issues/13219)
+
+Inspected: Issue "Suggestion: throws clause and typed catch clause": closed and locked by the TypeScript team as concluded, not to be reopened; reconsideration criteria quoted by commenters.
+
+Limits: Project issue tracker decision, not specification text; linked rationale comment was not itself rendered.
+
+## Source D83
+
+[MDN closures guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures)
+
+Inspected: Closure definition, creation at function creation, makeFunc outliving its caller, shared versus per-call environments, var/let loop capture and memory/performance note. Page modified 2025-11-04.
+
+Limits: Secondary reference describing ECMAScript behaviour; engine closure representation not specified.
+
+## Source D84
+
+[MDN Function.prototype.bind](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind)
+
+Inspected: Bound function return value, fixed this, prepended leading arguments (Partially applied functions), new ignores bound this, rebinding ignored. Page modified 2026-05-22.
+
+Limits: Secondary reference; only leading arguments can be bound.
+
+## Source D85
+
+[MDN Error cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause)
+
+Inspected: options.cause on Error construction, any-value cause, re-throw wrapping examples, property attributes; specification link InstallErrorCause in ECMAScript 2027 draft. Page modified 2026-01-21.
+
+Limits: Secondary reference; presence depends on the wrapping code supplying a cause.
+
+## Source D86
+
+[MDN Generator.prototype.next](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/next)
+
+Inspected: next(value) supplies the paused yield result, first value discarded, done:true after completion, TypeError if already running.
+
+Limits: Secondary reference; no multi-shot or whole-stack continuation facility is described.
+
+## Source D87
+
+[TypeScript declaration merging](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)
+
+Inspected: Interface merging rules (non-function conflicts, overload ordering), module augmentation with runtime prototype patch example, global augmentation, no new top-level declarations, default exports and class merging disallowed.
+
+Limits: Rolling handbook; augmentations change checker declarations only, runtime patching is separate.
+
+## Source D88
+
+[fast-check introduction](https://fast-check.dev/docs/introduction/)
+
+Inspected: Property-based testing for JavaScript/TypeScript: generated inputs, property checked over hundreds of cases, shrinking to smallest failing input.
+
+Limits: Third-party testing library; version and default run count not shown; checks samples, not proofs.
+
+## Source D89
+
+[Node.js process termination APIs](https://nodejs.org/api/process.html)
+
+Inspected: Node v26.11.1: process.abort immediate exit with core file, process.exit synchronous termination abandoning pending work, default uncaughtException print-and-exit-1 and unsafe-resume warning.
+
+Limits: Host API for Node only; browsers and other hosts differ.
+
+## Source D90
+
+[Effect type (Effect 4 documentation)](https://effect.website/docs/v4/getting-started/the-effect-type)
+
+Inspected: Effect<Success, Error, Requirements> parameters, lazy immutable descriptions executed by the Effect runtime, Requirements as Context data.
+
+Limits: Third-party library documentation; composition/accumulation rules and default services not covered by this page.
+
+## Source D91
+
+[TypeScript classes: implements, abstract and structural class comparison](https://www.typescriptlang.org/docs/handbook/2/classes.html)
+
+Inspected: implements clause cautions, abstract members/classes with concrete printName example, Relationships Between Classes structural comparison.
+
+Limits: Rolling handbook re-read 2026-10-12 for these sections; supplements S8.
+
+## Source D92
+
+[TypeScript 3.7 assertion functions](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html)
+
+Inspected: Assertion Functions: asserts condition and asserts val is T signatures, throwing example bodies and narrowing after a returning call.
+
+Limits: Versioned introduction; the checker relies on the declared signature, while the runtime check is ordinary user code.

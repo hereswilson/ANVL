@@ -68,3 +68,19 @@ optimizer qualification. Scalar strictness remains ANVL authority; compiler flag
 cannot silently relax it. Reopen on a real kernel/interop need or contract failure.
 Freeze target/compiler/options, corpus and budgets; new dependencies, public ABI
 and semantic changes require approval. Shared host witnesses do not execute Fortran.
+
+## 2026-10-12 check
+
+- Correction of emphasis: Fortran 2023 is a published standard (ISO/IEC 1539-1:2023,
+  November 2023; Corrigendum 1 is WG5 N2244, per the
+  [WG5 Fortran 2023 page](https://wg5-fortran.org/f2023.html)). J3/23-007r1 above
+  is the draft whose clause text was read; "draft" describes the document
+  inspected, not the standard's status.
+- Next revision: WG5's June 2026 work item list
+  ([N2261](https://wg5-fortran.org/N2251-N2300/N2261.txt)) accepts generic
+  programming templates with strong requirements (US17) and generic subprograms
+  (JP01) for Fortran 202Y; the WG5 site lists a non-public Fortran 2028 committee
+  draft (N2258, July 2026). These are plans, not current standard features.
+- The matrix details now add enumeration types (Fortran 2023), abstract types with
+  deferred bindings, procedure pointers/internal procedures, FINDLOC and the
+  experimental fortran-lang stdlib sorting/hash maps, each labelled by scope.

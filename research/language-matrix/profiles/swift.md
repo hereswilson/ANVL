@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/swift.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling official Swift book sources; SE-0306 implementation baseline Swift 5.5, not a claim that proposal text covers all current isolation modes.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling official Swift book sources (book main declares Swift 6.4; Swift 6.4 released 2026-09-15 and confirmed current on 2026-10-12); SE-0306 implementation baseline Swift 5.5, not a claim that proposal text covers all current isolation modes. 2026-10-12 check: F04/F19 notes extended for Span and noncopyable UniqueArray; no cell support changed; no execution.
 
 [Source record](../records/swift.json)
 
@@ -55,7 +55,7 @@ Source access gaps are resolved for packages, macros, exclusivity and C++ bridgi
 | [F01](../features/f01.md) | language | Bindings, functions, checked arithmetic. | [S1](#source-s1), [S6](#source-s6) |
 | [F02](../features/f02.md) | language | Loops, guard and early exits. | [S7](#source-s7) |
 | [F03](../features/f03.md) | language | Tuples/enum patterns and exhaustive switch. | [S1](#source-s1), [S7](#source-s7) |
-| [F04](../features/f04.md) | library | Array/Set/Dictionary; detailed cost unreviewed. | [S1](#source-s1) |
+| [F04](../features/f04.md) | library | Array/Set/Dictionary; Span views (6.2) and noncopyable UniqueArray (6.4); detailed cost unreviewed. | [S1](#source-s1), [S17](#source-s17) |
 | [F05](../features/f05.md) | partial | String/interpolation; regex/packing library unreviewed. | [S1](#source-s1) |
 | [F06](../features/f06.md) | partial | Fixed numerics; decimal/big-number bundle unreviewed. | [S1](#source-s1) |
 | [F07](../features/f07.md) | language | Function values and capturing closures. | [S4](#source-s4), [S6](#source-s6) |
@@ -70,7 +70,7 @@ Source access gaps are resolved for packages, macros, exclusivity and C++ bridgi
 | [F16](../features/f16.md) | partial | Optionals and pattern narrowing; structural unions unestablished. | [S1](#source-s1), [S7](#source-s7) |
 | [F17](../features/f17.md) | partial | Associated types/where constraints; dependent types unestablished. | [S8](#source-s8) |
 | [F18](../features/f18.md) | language | Module/package/file access levels. | [S14](#source-s14) |
-| [F19](../features/f19.md) | partial | Value semantics, inout exclusivity; noncopyable coverage separate. | [S6](#source-s6), [S15](#source-s15) |
+| [F19](../features/f19.md) | partial | Value semantics, inout exclusivity; noncopyable types, Span and 6.4 noncopyable containers documented, coverage separate. | [S6](#source-s6), [S15](#source-s15), [S17](#source-s17) |
 | [F20](../features/f20.md) | language | defer cleanup on scope exits. | [S9](#source-s9) |
 | [F21](../features/f21.md) | partial | ARC with explicit weak/unowned cycle management. | [S4](#source-s4) |
 | [F22](../features/f22.md) | partial | C/C++ bridging with view/lifetime obligations. | [S13](#source-s13) |
@@ -214,3 +214,11 @@ Limits: Unsafe interop and all noncopyable extensions not covered.
 Inspected: Foundation portability and split Foundation ecosystem.
 
 Limits: Platform library availability differs; not every Apple API portable.
+
+## Source S17
+
+[Swift 6.4 release announcement](https://www.swift.org/blog/swift-6.4-released/)
+
+Inspected: Read 2026-10-12: Swift 6.4 released 2026-09-15; ownership/noncopyable additions (UniqueArray, UniqueBox, Ref/MutableRef, noncopyable Equatable/Comparable/Hashable), async defer, cancellation shields, Embedded Swift existentials and untyped throws.
+
+Limits: Release summary; proposal texts carry the normative detail. No Swift execution.

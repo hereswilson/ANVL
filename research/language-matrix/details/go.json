@@ -1,11 +1,23 @@
 {
   "id": "go",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "F01-F04: go1.27 specification (May 26, 2026 heading), official package pages displaying go1.27.1, independently scoped historical implementation accounts and named external providers; reviewed 2026-10-03 UTC, no new execution. Outside-packet claims retain their previous source scope. F05-F06 checkpoint 004 uses the same go1.27/go1.27.1 baseline; separately versioned providers and GOEXPERIMENT=simd are explicitly scoped in sources.",
-  "coverage_note": "Checkpoint003 revisits all 68 exact F01-F04 questions: 66 classified and 2 investigated unknowns, with language, library, tooling and documented construction boundaries. This is not a compiler audit, whole-language completion or ANVL adoption; 53 outside-packet child claims are preserved. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 3 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "F01-F04: go1.27 specification (May 26, 2026 heading), official package pages displaying go1.27.1, independently scoped historical implementation accounts and named external providers; reviewed 2026-10-03 UTC, no new execution. Outside-packet claims retain their previous source scope. F05-F06 checkpoint 004 uses the same go1.27/go1.27.1 baseline; separately versioned providers and GOEXPERIMENT=simd are explicitly scoped in sources. 2026-10-12 check: spec heading still go1.27 (May 26, 2026); go1.27.2 (2026-10-08) is the current release and the errors page displays go1.27.2. Package claims labelled go1.27.1 were not all re-read; no API change between go1.27.1 and go1.27.2 was assumed or found in the claims checked.",
+  "coverage_note": "Checkpoint003 revisits all 68 exact F01-F04 questions: 66 classified and 2 investigated unknowns, with language, library, tooling and documented construction boundaries. This is not a compiler audit, whole-language completion or ANVL adoption; 53 outside-packet child claims are preserved. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 3 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004. 2026-10-12 check: reviewed all 79 F03/F04/F07/F12/F15/F23/F24 claims and the 14 absent claims elsewhere against the go1.27 specification, Go 1.26/1.27 release notes, release history and errors page read today (third-party provider pages were not re-fetched); no support level changed; updated 7 notes (F15.generic_constraints twice: self-reference and comparable) for Go 1.26/1.27 changes (F15.generic_functions, F15.type_inference, F15.generic_constraints, F12.interfaces, F11.methods, F23.error_causes, F21.tracing_gc) from S1, D38 and D97-D99; the 4 investigated priority unknowns (F03.view_patterns, F07.once_callable, F23.conditions_restarts, F24.effect_polymorphism) stay open; no execution.",
   "sources": [
-    {"id":"D2","title":"Go slices algorithms","url":"https://pkg.go.dev/slices","inspected":"Go 1.27.1: Sort/SortFunc/SortStableFunc examples and contracts, Sorted/SortedFunc/Values, Index/IndexFunc, BinarySearch/Func, Repeat and Compact/CompactFunc.","limits":"Selected algorithm APIs only; no benchmark or runtime execution; no uninspected allocation or complexity guarantee."},
-    {"id":"D3","title":"Go net/http clients and servers","url":"https://pkg.go.dev/net/http","inspected":"Client, Transport, CheckRedirect, Timeout and ListenAndServe/Handler boundaries.","limits":"Documented API scope, not production qualification, security audit or execution."},
+    {
+      "id": "D2",
+      "title": "Go slices algorithms",
+      "url": "https://pkg.go.dev/slices",
+      "inspected": "Go 1.27.1: Sort/SortFunc/SortStableFunc examples and contracts, Sorted/SortedFunc/Values, Index/IndexFunc, BinarySearch/Func, Repeat and Compact/CompactFunc.",
+      "limits": "Selected algorithm APIs only; no benchmark or runtime execution; no uninspected allocation or complexity guarantee."
+    },
+    {
+      "id": "D3",
+      "title": "Go net/http clients and servers",
+      "url": "https://pkg.go.dev/net/http",
+      "inspected": "Client, Transport, CheckRedirect, Timeout and ListenAndServe/Handler boundaries.",
+      "limits": "Documented API scope, not production qualification, security audit or execution."
+    },
     {
       "id": "D1",
       "title": "container/list",
@@ -13,22 +25,118 @@
       "inspected": "Go 1.27.1 doubly linked List/Element, Next/Prev, Front/Back/PushFront/PushBack/Remove, zero-value initialization and any payloads.",
       "limits": "Targeted documentary review; no new execution."
     },
-    {"id":"D4","title":"Effective Go: documented constructions","url":"https://go.dev/doc/effective_go","inspected":"Control structures/For, Maps attended set, Constants/iota, Interface conversions/type assertions and Errors PathError+ENOSPC guard.","limits":"Rolling official guide read 2026-10-03; examples are documentation, not freshly executed tests. Not exhaustive modern-Go documentation."},
-    {"id":"D5","title":"Go FAQ: variant types","url":"https://go.dev/doc/faq#variant_types","inspected":"Why does Go not have variant types? Closed alternatives contrasted with interfaces and error/AST type switches.","limits":"Rolling FAQ; no survey of generated or third-party sum types."},
-    {"id":"D6","title":"Go tail-call proposal #22624","url":"https://github.com/golang/go/issues/22624","inspected":"Ian Lance Taylor's 2017 proposal explains missing tail-call semantics, runtime.Callers/backtrace interaction and proposed become. Current page is closed; checked alongside current spec call/return grammar.","limits":"Historical rationale plus current grammar, not a current compiler optimization audit or evidence every backend lacks tail transformations."},
-    {"id":"D7","title":"Gobra tutorial and proof scope","url":"https://github.com/viperproject/gobra/blob/master/docs/tutorial.md","inspected":"First sum example; Partial/Total Correctness; invariant and decreases; loop preservation and termination distinctions. Repository README identifies prototype annotated-Go verifier and Java/SBT/Z3/Viper setup.","limits":"Rolling master tutorial and README inspected; no pinned verifier version, build, proof run or full-Go compatibility claim."},
-    {"id":"D8","title":"container/heap priority queue","url":"https://pkg.go.dev/container/heap","inspected":"Go 1.27.1 overview, IntHeap/PriorityQueue examples, Interface, Init/Push/Pop/Fix complexity and ordering.","limits":"Requires caller-supplied storage/interface; no execution, stable tie-order, allocation or whole-program-cost qualification."},
-    {"id":"D9","title":"benbjohnson/immutable collections","url":"https://pkg.go.dev/github.com/benbjohnson/immutable","inspected":"Displayed v0.4.3: README List snapshot updates/builders, List Append/Prepend/Set/Slice contracts, SortedMap B+tree/Comparer ordering. API Set example distinguishes valid index 1 from a README typo using index 2 on a two-element list.","limits":"Separate Ben Johnson external Go module, not stdlib. Source-file/raw/tag-tree fetches failed; persistence API established, exact List tree/sharing layout not inspected. Snapshot safety is not deep immutability or measured performance."},
-    {"id":"D10","title":"gVisor intrusive ilist","url":"https://pkg.go.dev/gvisor.dev/gvisor/pkg/ilist","inspected":"Displayed 2026-02-24 pseudo-version ending 573d5e7; source links select 573d5e7127a8. Entry embedded-field use, Linker, intrusive List, PushBackList/PushFrontList source-emptying contract.","limits":"Separate gVisor module maintained in google/gvisor, not Go stdlib. Pinned GitHub/raw implementation fetches failed; ownership/membership misuse checks and deployment/build boundary not qualified, hence partial."},
-    {"id":"D11","title":"samber/lo tuples and partition","url":"https://pkg.go.dev/github.com/samber/lo","inspected":"Displayed v1.53.0: Tuple2[A,B], T2 and Unpack; FilterReject API and example; Uniq inspected as an alternative to adjacent compaction.","limits":"Separate samber/lo external module (Go 1.18+ generic API). Selected docs only; no dependency installation or execution. Documented examples do not independently validate behavior."},
-    {"id":"D12","title":"samber/lo FilterReject implementation","url":"https://github.com/samber/lo/blob/v1.53.0/slice.go","inspected":"FilterReject source: two make(Slice,0,len(collection)) outputs, ordered traversal, predicate branch and append.","limits":"Pinned tag source inspection supports allocating stable partition construction, not benchmark or callback-failure atomicity."},
-    {"id":"D13","title":"nishanths/exhaustive analyzer","url":"https://pkg.go.dev/github.com/nishanths/exhaustive","inspected":"Displayed v0.13.0: enum definition, exhaustiveness, same/external package membership, default-arm behavior, type parameters and flags.","limits":"Separately installed analyzer; no Go compiler exhaustiveness guarantee, tool execution or arbitrary structural/type-switch pattern coverage."},
-    {"id":"D14","title":"Go sort contracts","url":"https://pkg.go.dev/sort","inspected":"Go 1.27.1 Sort/Stable call-count contracts; Search/Find monotone first-boundary and presence examples; Float64Slice NaN ordering.","limits":"Library contracts, not benchmarks. Search logarithmic mechanism does not bound callback cost; memory and panic rollback not established."},
-    {"id":"D15","title":"Go bufio body-before-test loop source","url":"https://go.dev/src/bufio/bufio.go","inspected":"Reader.collectFragments source lines 440-468: unconditional for reads a fragment before conditional exits on success or error.","limits":"Rolling official source observed 2026-10-03, not immutable release snapshot. Demonstrates a construction, not exported do-while API, compiler qualification or an automatic continue rewrite."},
-    {"id":"D16","title":"wangjohn/quickselect selection contracts","url":"https://pkg.go.dev/github.com/wangjohn/quickselect","inspected":"Displayed 2024-09-03 pseudo-version ending 6fa78e8: README expected O(n), smallest-k/Reverse examples, QuickSelect mutation, k-domain, Interface.","limits":"Separate external module; untagged revision, no go.mod badge on inspected page. API prose drops README's expected qualifier; no worst-case bound or advertised speedup adopted. Pinned source link failed; invalid-input mutation/NaN/ties remain open."},
-    {"id":"D17","title":"Go context values are explicit propagation","url":"https://pkg.go.dev/context","inspected":"Go 1.27.1 package guidance, Context.Value and WithValue parent/child lookup; explicit first-argument passing and request-scoped-data limits.","limits":"A bounded avenue for dynamic-scope question, not evidence of implicit dynamic name lookup. No custom goroutine-local library audited."},
-    {"id":"D18","title":"Go map implementation account","url":"https://go.dev/blog/swisstable","inspected":"Official Go 1.24 built-in map redesign: Swiss open-addressed hash tables; hashing/collisions and growth sections.","limits":"Implementation account scoped to Go 1.24, not language-mandated representation, performance measurement here or every compiler/version's layout."},
-    {"id":"D19","title":"Go pattern matcher candidate","url":"https://github.com/PhakornKiong/go-pattern-match","inspected":"Rolling README: Patterner Match(any) bool, When predicate, Union, and Slice HeadPattern/TailPattern examples.","limits":"Candidate inspected only for computed-view question; no tagged version, extractor binding protocol or execution qualified. When's printed match(100) comment conflicts with >100 predicate, so examples are not test proof."},
+    {
+      "id": "D4",
+      "title": "Effective Go: documented constructions",
+      "url": "https://go.dev/doc/effective_go",
+      "inspected": "Control structures/For, Maps attended set, Constants/iota, Interface conversions/type assertions and Errors PathError+ENOSPC guard.",
+      "limits": "Rolling official guide read 2026-10-03; examples are documentation, not freshly executed tests. Not exhaustive modern-Go documentation."
+    },
+    {
+      "id": "D5",
+      "title": "Go FAQ: variant types",
+      "url": "https://go.dev/doc/faq#variant_types",
+      "inspected": "Why does Go not have variant types? Closed alternatives contrasted with interfaces and error/AST type switches.",
+      "limits": "Rolling FAQ; no survey of generated or third-party sum types."
+    },
+    {
+      "id": "D6",
+      "title": "Go tail-call proposal #22624",
+      "url": "https://github.com/golang/go/issues/22624",
+      "inspected": "Ian Lance Taylor's 2017 proposal explains missing tail-call semantics, runtime.Callers/backtrace interaction and proposed become. Current page is closed; checked alongside current spec call/return grammar.",
+      "limits": "Historical rationale plus current grammar, not a current compiler optimization audit or evidence every backend lacks tail transformations."
+    },
+    {
+      "id": "D7",
+      "title": "Gobra tutorial and proof scope",
+      "url": "https://github.com/viperproject/gobra/blob/master/docs/tutorial.md",
+      "inspected": "First sum example; Partial/Total Correctness; invariant and decreases; loop preservation and termination distinctions. Repository README identifies prototype annotated-Go verifier and Java/SBT/Z3/Viper setup.",
+      "limits": "Rolling master tutorial and README inspected; no pinned verifier version, build, proof run or full-Go compatibility claim."
+    },
+    {
+      "id": "D8",
+      "title": "container/heap priority queue",
+      "url": "https://pkg.go.dev/container/heap",
+      "inspected": "Go 1.27.1 overview, IntHeap/PriorityQueue examples, Interface, Init/Push/Pop/Fix complexity and ordering.",
+      "limits": "Requires caller-supplied storage/interface; no execution, stable tie-order, allocation or whole-program-cost qualification."
+    },
+    {
+      "id": "D9",
+      "title": "benbjohnson/immutable collections",
+      "url": "https://pkg.go.dev/github.com/benbjohnson/immutable",
+      "inspected": "Displayed v0.4.3: README List snapshot updates/builders, List Append/Prepend/Set/Slice contracts, SortedMap B+tree/Comparer ordering. API Set example distinguishes valid index 1 from a README typo using index 2 on a two-element list.",
+      "limits": "Separate Ben Johnson external Go module, not stdlib. Source-file/raw/tag-tree fetches failed; persistence API established, exact List tree/sharing layout not inspected. Snapshot safety is not deep immutability or measured performance."
+    },
+    {
+      "id": "D10",
+      "title": "gVisor intrusive ilist",
+      "url": "https://pkg.go.dev/gvisor.dev/gvisor/pkg/ilist",
+      "inspected": "Displayed 2026-02-24 pseudo-version ending 573d5e7; source links select 573d5e7127a8. Entry embedded-field use, Linker, intrusive List, PushBackList/PushFrontList source-emptying contract.",
+      "limits": "Separate gVisor module maintained in google/gvisor, not Go stdlib. Pinned GitHub/raw implementation fetches failed; ownership/membership misuse checks and deployment/build boundary not qualified, hence partial."
+    },
+    {
+      "id": "D11",
+      "title": "samber/lo tuples and partition",
+      "url": "https://pkg.go.dev/github.com/samber/lo",
+      "inspected": "Displayed v1.53.0: Tuple2[A,B], T2 and Unpack; FilterReject API and example; Uniq inspected as an alternative to adjacent compaction.",
+      "limits": "Separate samber/lo external module (Go 1.18+ generic API). Selected docs only; no dependency installation or execution. Documented examples do not independently validate behavior."
+    },
+    {
+      "id": "D12",
+      "title": "samber/lo FilterReject implementation",
+      "url": "https://github.com/samber/lo/blob/v1.53.0/slice.go",
+      "inspected": "FilterReject source: two make(Slice,0,len(collection)) outputs, ordered traversal, predicate branch and append.",
+      "limits": "Pinned tag source inspection supports allocating stable partition construction, not benchmark or callback-failure atomicity."
+    },
+    {
+      "id": "D13",
+      "title": "nishanths/exhaustive analyzer",
+      "url": "https://pkg.go.dev/github.com/nishanths/exhaustive",
+      "inspected": "Displayed v0.13.0: enum definition, exhaustiveness, same/external package membership, default-arm behavior, type parameters and flags.",
+      "limits": "Separately installed analyzer; no Go compiler exhaustiveness guarantee, tool execution or arbitrary structural/type-switch pattern coverage."
+    },
+    {
+      "id": "D14",
+      "title": "Go sort contracts",
+      "url": "https://pkg.go.dev/sort",
+      "inspected": "Go 1.27.1 Sort/Stable call-count contracts; Search/Find monotone first-boundary and presence examples; Float64Slice NaN ordering.",
+      "limits": "Library contracts, not benchmarks. Search logarithmic mechanism does not bound callback cost; memory and panic rollback not established."
+    },
+    {
+      "id": "D15",
+      "title": "Go bufio body-before-test loop source",
+      "url": "https://go.dev/src/bufio/bufio.go",
+      "inspected": "Reader.collectFragments source lines 440-468: unconditional for reads a fragment before conditional exits on success or error.",
+      "limits": "Rolling official source observed 2026-10-03, not immutable release snapshot. Demonstrates a construction, not exported do-while API, compiler qualification or an automatic continue rewrite."
+    },
+    {
+      "id": "D16",
+      "title": "wangjohn/quickselect selection contracts",
+      "url": "https://pkg.go.dev/github.com/wangjohn/quickselect",
+      "inspected": "Displayed 2024-09-03 pseudo-version ending 6fa78e8: README expected O(n), smallest-k/Reverse examples, QuickSelect mutation, k-domain, Interface.",
+      "limits": "Separate external module; untagged revision, no go.mod badge on inspected page. API prose drops README's expected qualifier; no worst-case bound or advertised speedup adopted. Pinned source link failed; invalid-input mutation/NaN/ties remain open."
+    },
+    {
+      "id": "D17",
+      "title": "Go context values are explicit propagation",
+      "url": "https://pkg.go.dev/context",
+      "inspected": "Go 1.27.1 package guidance, Context.Value and WithValue parent/child lookup; explicit first-argument passing and request-scoped-data limits.",
+      "limits": "A bounded avenue for dynamic-scope question, not evidence of implicit dynamic name lookup. No custom goroutine-local library audited."
+    },
+    {
+      "id": "D18",
+      "title": "Go map implementation account",
+      "url": "https://go.dev/blog/swisstable",
+      "inspected": "Official Go 1.24 built-in map redesign: Swiss open-addressed hash tables; hashing/collisions and growth sections.",
+      "limits": "Implementation account scoped to Go 1.24, not language-mandated representation, performance measurement here or every compiler/version's layout."
+    },
+    {
+      "id": "D19",
+      "title": "Go pattern matcher candidate",
+      "url": "https://github.com/PhakornKiong/go-pattern-match",
+      "inspected": "Rolling README: Patterner Match(any) bool, When predicate, Union, and Slice HeadPattern/TailPattern examples.",
+      "limits": "Candidate inspected only for computed-view question; no tagged version, extractor binding protocol or execution qualified. When's printed match(100) comment conflicts with >100 predicate, so examples are not test proof."
+    },
     {
       "id": "D20",
       "title": "Go strings and UTF-8 explanation",
@@ -567,78 +675,742 @@
       "url": "https://github.com/edwingeng/live",
       "inspected": "Rolling upstream README inspected 2026-10-04: Usage wraps questInfo1 then unwraps into questInfo2, preserving the new Desc field's initialized value; Unsupported Types and live tag exception.",
       "limits": "Concrete provider conversion for hot-reload data, not automatic arbitrary heap or active-frame migration; no current toolchain compatibility or runtime qualification claimed."
+    },
+    {
+      "id": "D97",
+      "title": "Go errors package (2026-10-12 view)",
+      "url": "https://pkg.go.dev/errors",
+      "inspected": "Displayed go1.27.2: As/Is/Unwrap (go1.13), Join (go1.20), AsType[E error](err error) (E, bool) added in go1.26.0, ErrUnsupported.",
+      "limits": "API index and doc openings; no execution."
+    },
+    {
+      "id": "D98",
+      "title": "Go 1.26 release notes",
+      "url": "https://go.dev/doc/go1.26",
+      "inspected": "Language: new(expr) and lifted restriction on a generic type referring to itself in its type parameter list (Adder[A Adder[A]]); errors.AsType; Green Tea GC default.",
+      "limits": "Release summary; spec remains normative."
+    },
+    {
+      "id": "D99",
+      "title": "Go generic methods proposal #77273",
+      "url": "https://github.com/golang/go/issues/77273",
+      "inspected": "Closed 2026-05-26 as implemented (Proposal-Accepted, Go1.27): concrete methods may declare type parameters; interface methods unchanged; a generic concrete method does not satisfy an interface method.",
+      "limits": "Design record; the go1.27 specification Method declarations section was read separately."
     }
   ],
   "claims": [
-    {"ids":["F30.http_client"],"support":"standard_library","note":"net/http Client sends requests and exposes status, headers and response body. Client support alone does not qualify server behavior.","sources":["D3"]},
-    {"ids":["F30.http_server"],"support":"standard_library","note":"ListenAndServe and Handler/ServeMux provide listening and request dispatch. Deployment limits, TLS and shutdown still require application configuration and qualification.","sources":["D3"]},
-    {"ids":["F30.http_pooling"],"support":"standard_library","note":"Client/Transport support concurrent reuse and configurable idle connections; reusable clients are recommended. Body lifecycle and idle policies remain caller obligations.","sources":["D3"]},
-    {"ids":["F30.http_timeouts"],"support":"standard_library","note":"Client.Timeout covers connection, redirects and body reading; zero means no timeout. Transport has separate header, handshake and idle controls; no universal safe default follows.","sources":["D3"]},
-    {"ids":["F30.http_redirects"],"support":"standard_library","note":"Client.CheckRedirect supplies redirect policy; destination and credential policies still require deliberate application choices.","sources":["D3"]},
-    {"ids":["F01.mutable_binding"],"support":"language","note":"Assignment replaces a variable's stored value; struct fields and array/slice elements may also be addressable variables. Rebinding a slice descriptor is distinct from mutating shared backing storage.","sources":["S1"]},
-    {"ids":["F01.immutable_binding"],"support":"partial","note":"const names cannot be reassigned, but only constant boolean, numeric and string values qualify. This is not a read-only binding form for arbitrary runtime results, structs, slices or maps, nor a deep-freeze mechanism.","sources":["S1"]},
-    {"ids":["F01.lexical_scope"],"support":"language","note":"Blocks and source declaration position determine identifier scope; package-level function names have package scope. Calls do not change the declaration to which an ordinary name refers.","sources":["S1"]},
-    {"ids":["F01.dynamic_scope"],"support":"unknown","note":"The inspected lexical-scope rules and explicit context.Context/WithValue propagation do not establish implicit lookup through active caller bindings. Bounded primary-source search found context passing, not a qualifying dynamic-name facility; no ecosystem-wide absence is claimed. Next check: a named provider with nested binding, unwinding and goroutine-isolation semantics.","sources":["S1","D17"]},
-    {"ids":["F01.shadowing"],"support":"language","note":"Inner blocks may redeclare a name. Same-block declarations generally may not; := may reuse same-typed variables only with at least one new nonblank variable, and that reuse assigns the existing variable rather than introducing a shadow.","sources":["S1"]},
-    {"ids":["F01.definite_initialization"],"support":"language","note":"Declared storage without an explicit initializer is initialized recursively to its type's zero value. Thus an in-scope read is not a read of uninitialized storage; there is no need for branch-sensitive definite-assignment rejection. A branch that omits an intended assignment can still yield valid zero/nil, which is not proof of application intent.","sources":["S1"]},
-    {"ids":["F01.constants"],"support":"language","note":"const declarations denote compile-time boolean, numeric or string constants, typed or untyped, with constant-expression and representability rules; they are distinct from variables initialized by runtime calls.","sources":["S1"]},
-    {"ids":["F01.conditionals"],"support":"language","note":"if/else statements choose blocks from a boolean condition and may have an initializer statement; expression and type switches select among cases. These are statements, not general value-yielding conditional expressions.","sources":["S1"]},
-    {"ids":["F01.short_circuit"],"support":"language","note":"&& and || evaluate the left operand first and evaluate the right only when required; an unneeded right-hand call or receive does not execute.","sources":["S1"]},
-    {"ids":["F01.direct_functions"],"support":"language","note":"Named func declarations specify typed parameters and zero, one or multiple results; direct calls evaluate arguments before entry and obey assignability rules. A result-bearing body must end in a terminating statement.","sources":["S1"]},
-    {"ids":["F01.early_return"],"support":"language","note":"return may terminate a function before subsequent statements and supplies the required results; deferred calls run before returning to the caller. It does not return from a surrounding caller or another goroutine.","sources":["S1"]},
-    {"ids":["F01.recursion"],"support":"language","note":"Package-scoped named functions can call themselves or one another under the ordinary name-resolution and call rules. This claim is for ordinary nongeneric calls, not arbitrarily expanding generic instantiations or bounded stack use.","sources":["S1"]},
-    {"ids":["F01.assignment_expression"],"support":"absent","note":"In the inspected language grammar, =, compound assignment, := and ++/-- are statements, not value-producing operands. Multi-assignment does not make an assignment expression.","sources":["S1"]},
-    {"ids":["F01.evaluation_order"],"support":"language","note":"Calls, method calls, receives and binary logical operations within an expression/assignment/return are ordered lexically left-to-right, subject to short circuit. This does not totally order ordinary variable reads and indexing relative to calls; the spec's []int{a,f()} can produce either stated result. Package initialization has dependency ordering.","sources":["S1"]},
-    {"ids":["F02.while","F02.infinite_loop"],"support":"language","note":"for condition tests before each iteration and may run zero times; for with no condition repeats unconditionally until control exits. Neither depends on a keyword named while.","sources":["S1"]},
-    {"ids":["F02.do_while"],"support":"constructible","note":"An unconditional for with body work followed by conditional break supplies body-before-test repetition. The inspected bufio.Reader.collectFragments source calls ReadSlice before inspecting its result and deciding to break. This is a source construction, not native do-while syntax; moving a continue before the test skips it and requires deliberate restructuring.","sources":["S1","D15"]},
-    {"ids":["F02.for_counted"],"support":"language","note":"A three-clause for has explicit initializer, boolean test and post statement. Integer range (Go 1.22+) yields 0 through n-1, with no iterations for n<=0; array/slice range indices similarly stop before len. Declared iteration variables are distinct per iteration in Go 1.22+.","sources":["S1"]},
-    {"ids":["F02.for_each"],"support":"language","note":"range covers arrays, slices, strings, maps, channels and, since Go 1.23, supported yield-function signatures. A function iterator must stop calling yield after it returns false on early loop termination. Channel range waits for close; nil channels block, and map traversal order is unspecified.","sources":["S1"]},
-    {"ids":["F02.break"],"support":"language","note":"Unlabeled break exits the innermost for, switch or select in the same function; a switch nested in a loop changes which construct it exits.","sources":["S1"]},
-    {"ids":["F02.continue"],"support":"language","note":"continue advances to the end of the selected enclosing for block and then its next iteration, including the post statement when present. It is not an exit from the function and cannot target another function.","sources":["S1"]},
-    {"ids":["F02.labeled_exit","F02.nested_loops"],"support":"language","note":"Nested loops have block-scoped bindings; labels explicitly select an enclosing for for continue or an enclosing for/switch/select for break. Labels are function-local and cannot cross a nested function boundary. The spec supplies nested OuterLoop/RowLoop examples.","sources":["S1"]},
-    {"ids":["F02.loop_value"],"support":"absent","note":"Go's for is a statement and break accepts only an optional label, not a result expression. Assigning an outer variable before break is not a value carried by the exit construct.","sources":["S1"]},
-    {"ids":["F02.tail_calls"],"support":"absent","note":"No language guarantee of bounded-stack tail calls is established for current Go: the go1.27 call/return grammar has no become construct, and the Go team's historical proposal #22624 explicitly identifies the missing tail-call semantics and stack-observation issue. This does not assert that every compiler misses every optional optimization.","sources":["S1","D6"]},
-    {"ids":["F02.loop_else"],"support":"absent","note":"The complete ForStmt grammar has no exhaustion-else clause. An explicit status variable and later if can distinguish outcomes but is not the syntactic normal-exhaustion construct asked about.","sources":["S1"]},
-    {"ids":["F02.loop_contracts"],"support":"tooling","note":"Gobra's separately installed prototype verifier accepts annotated Go-subset loops with invariant and decreases clauses. Its tutorial distinguishes partial correctness from termination and checks loop preservation/progress through Viper backends. This is not ordinary Go compiler checking, a runtime assertion facility, or a proof of arbitrary Go/library code; no verifier release or run is qualified here.","sources":["D7"]},
-    {"ids":["F02.goto"],"support":"language","note":"goto transfers to a label in the same function. It may not introduce variables into scope by skipping their creation, and a jump from outside a block may not enter it. Labels do not cross nested function boundaries.","sources":["S1"]},
-    {"ids":["F03.records"],"support":"language","note":"struct declares an ordered sequence of named, typed fields, including optional embedding and tags. Value fields form products, while pointer/slice/map fields retain their own reference semantics; this is not a portable packed-memory ABI claim.","sources":["S1"]},
-    {"ids":["F03.tuples","F03.destructuring"],"support":"third_party","note":"github.com/samber/lo v1.53.0 supplies heterogeneous Tuple2[A,B] products, a positional T2(a,b) constructor and Unpack() (A,B) for binding components with multiple assignment; higher arities are separate types. Go multiple results alone are not first-class tuples, and neither this provider nor ordinary multi-assignment supplies native nested struct/array patterns. Separate external module, not Go stdlib.","sources":["D11","S1"]},
-    {"ids":["F03.variants"],"support":"partial","note":"Interface values hold typed dynamic payloads and a type switch can discriminate them, as the Go FAQ's error/AST discussion explains. This is an open interface/type-discrimination mechanism, not a language declaration of a closed sum containing only selected alternatives; the FAQ explicitly distinguishes those variant types.","sources":["S1","D5"]},
-    {"ids":["F03.enums"],"support":"constructible","note":"The specification's named TimeZone integer type with typed const/iota members is a documented enum-like construction. The names are finite, but the type still admits other representable integer values; it is not a closed enumeration or automatic exhaustiveness check.","sources":["S1","D4"]},
-    {"ids":["F03.pattern_matching"],"support":"partial","note":"Type switches select cases by an interface value's dynamic type and bind a value with the single case type. Expression switches select by equality. This establishes shallow type/value discrimination, not recursive product/constructor decomposition; the separately searched matcher ecosystem is not inferred from switch syntax.","sources":["S1","D5"]},
-    {"ids":["F03.exhaustiveness"],"support":"tooling","note":"nishanths/exhaustive v0.13.0 is a separate static analyzer for switches over its defined enum-like constant types (and optionally map literal keys). Same-package checking includes all members; external-package checking requires exported members. By default a default arm alone does not satisfy it. Not built-in checking of open interface/type switches or arbitrary structural patterns; not executed here.","sources":["D13"]},
-    {"ids":["F03.pattern_guards"],"support":"constructible","note":"Effective Go's PathError example binds a successful type assertion and then restricts it with ok && e.Err == syscall.ENOSPC. This inspected if construction supplies a guarded typed-alternative test, not a type-switch case guard or automatic fall-through to the next pattern.","sources":["D4","S1"]},
-    {"ids":["F03.recursive_data"],"support":"language","note":"The specification's TreeNode and generic next-pointer List examples allow recursive pointer-linked products. Direct or indirect self-containment through only struct/array components is invalid; pointer, slice and other reference-bearing routes break that size recursion. This does not choose an ownership or cycle-reclamation policy.","sources":["S1"]},
-    {"ids":["F03.record_update"],"support":"language","note":"Struct assignment copies the stored product value, after which addressable selected fields may be assigned independently; keyed literals also reconstruct products. Embedded references are copied, not deep-cloned, so mutating a referenced slice/map can affect both records. No record-spread/update shorthand or immutable-update guarantee is claimed.","sources":["S1"]},
-    {"ids":["F03.or_patterns"],"support":"partial","note":"One type-switch clause may list several alternative types (the spec uses case bool, string). Its declared binder then retains the guard's interface type rather than a common concrete payload type. This is combined shallow type alternatives, not arbitrary OR-composition of nested binding patterns.","sources":["S1"]},
-    {"ids":["F03.view_patterns"],"support":"unknown","note":"The spec's type/expression switches and the inspected go-pattern-match README's Patterner/When predicates do not demonstrate matching through a representation-hiding computed view. A generic predicate hook alone does not establish that mechanism. Next inspect a concrete provider's computed-view and failure example; no ecosystem-wide absence is claimed.","sources":["S1","D19"]},
-    {"ids":["F04.fixed_array"],"support":"language","note":"[N]T has nonnegative constant extent N as part of its type and indexes 0 through N-1. Distinct array values have distinct element storage; copying an array does not deep-copy references inside its elements.","sources":["S1"]},
-    {"ids":["F04.dynamic_array"],"support":"language","note":"Slices plus append provide dynamic length. append reuses capacity when sufficient and otherwise allocates a new backing array; callers retain the returned slice. Existing aliases stay attached to their prior array, not invalid raw pointers; the growth factor and allocation cost are not language guarantees.","sources":["S1"]},
-    {"ids":["F04.slice"],"support":"language","note":"Slicing arrays or slices creates a descriptor sharing the underlying array; its length and capacity delimit indexing/reslicing. This does not copy elements or transfer ownership, and surviving aliases can observe element mutation.","sources":["S1"]},
-    {"ids":["F04.multidimensional_array"],"support":"language","note":"Nested array types such as [3][5]int provide fixed rectangular dimensions and successive indexing; nested slices can instead be ragged and require initializing each inner slice. No general tensor layout, strided view or dynamic-rank API is implied.","sources":["S1"]},
-    {"ids":["F04.singly_linked_list"],"support":"constructible","note":"The specification explicitly constructs type List[T any] struct { next *List[T]; value T }, a one-successor linked representation. It is programmer-defined storage, not a named standard-library singly linked container or a qualified insertion/removal implementation.","sources":["S1"]},
-    {"ids":["F04.doubly_linked_list","F04.deque"],"support":"standard_library","note":"container/list supplies doubly linked Element.Next/Prev and List.Front/Back, PushFront/PushBack and Remove, hence both-end insertion/removal. Zero-value List is usable; payloads are any. Remove requires nonnil Element. This is a linked deque mechanism, not a contiguous ring-buffer or generic payload container.","sources":["D1"]},
-    {"ids":["F04.intrusive_list"],"support":"partial","note":"The external gVisor ilist docs at revision 573d5e7127a8 explicitly describe an intrusive List and an Entry embedded in user structs; Linker exposes next/previous links. Transfer operations empty the source list. Membership, copying-while-linked and lifetime misuse enforcement were not established from the inspected API and the pinned source fetch failed, so this does not claim a safe ownership contract or drop-in portable dependency qualification.","sources":["D10"]},
-    {"ids":["F04.persistent_sequence"],"support":"third_party","note":"benbjohnson/immutable v0.4.3 List.Append/Prepend/Set return new collection snapshots and leave the old list available; mutation builders are a different API and become invalid after List(). This is persistent collection state, not deep immutability of pointer-valued elements. The docs warn of CPU/memory overhead; tree layout, sharing granularity and measured costs remain unqualified.","sources":["D9"]},
-    {"ids":["F04.hash_map"],"support":"language","note":"map[K]V supplies associative lookup with comparable keys; missing entries yield the value zero plus an optional found boolean, nil-map writes panic, and order is unspecified. The official Go 1.24 implementation account documents Swiss hash tables, separately from the language contract, which does not mandate that layout or a worst-case constant-time bound.","sources":["S1","D18"]},
-    {"ids":["F04.ordered_map"],"support":"third_party","note":"benbjohnson/immutable v0.4.3 SortedMap is a B+tree with traversal sorted by its Comparer, not insertion order. Keys comparing equal address one entry. This is a separate external dependency; built-in Go maps do not gain ordering. Custom comparison laws and referent mutation remain caller obligations.","sources":["D9"]},
-    {"ids":["F04.set"],"support":"constructible","note":"Effective Go constructs a set using map[string]bool: true denotes membership, indexing an absent key is false, and delete removes it. Uniqueness follows Go key equality/comparability, not an arbitrary user equality function. This is a documented map construction, not a supplied generic Set type.","sources":["D4","S1"]},
-    {"ids":["F04.priority_queue"],"support":"standard_library","note":"container/heap supplies heap operations over caller-implemented heap.Interface and documents a priority-queue example using Less for priority. Pop removes the minimum under Less; reversing priority yields a max-priority queue. Push/Pop/Fix are documented O(log n), Init O(n); storage, tie order and allocation depend on the supplied implementation.","sources":["D8"]},
-    {"ids":["F04.bounds_checking"],"support":"language","note":"Array/slice/string index bounds are checked statically where required for constants and otherwise invalid indexing panics; slice-expression bounds have distinct length/capacity rules. A missing map key instead yields zero/found=false. This ordinary-language claim does not qualify unsafe pointer constructions as checked indexing.","sources":["S1"]},
-    {"ids":["F04.iterator_invalidation"],"support":"language","note":"range evaluates its source before iteration except specified constant-length cases. For maps, deleting an unreached entry suppresses it and newly added entries may or may not appear; there is no snapshot/order promise. Slice append can detach the returned descriptor while prior aliases remain valid. These rules are not borrow-checker exclusion of mutation or permission for unsynchronized concurrent access; custom iterators have separate contracts.","sources":["S1"]},
-    {"ids":["F04.array_repetition"],"support":"standard_library","note":"slices.Repeat (Go 1.23+) builds a new slice from repeated copies of an input slice, including a one-element seed. It does not rerun the seed expression per output element or deep-copy references. Length and capacity are len(input)*count; the seed argument is evaluated even for zero count, which yields nonnil empty output, and negative count or product overflow panics. No fixed-array repetition syntax is implied.","sources":["D2","S1"]},
-    {"ids":["F04.sort_in_place"],"support":"standard_library","note":"slices.Sort/SortFunc reorder the supplied slice, so aliases see mutations. The inspected API does not promise transactional rollback if a comparison panics or zero auxiliary allocation; callback allocation/side effects are additional concerns.","sources":["D2"]},
-    {"ids":["F04.sort_copy"],"support":"standard_library","note":"slices.Sorted(slices.Values(input)) collects into a new slice and sorts that result; empty input yields nil. For custom elements use SortedFunc with a comparator. Stored element values are copied, not their referenced data, and an effectful custom iterator/comparator can still mutate external state.","sources":["D2"]},
-    {"ids":["F04.stable_sort"],"support":"standard_library","note":"slices.SortStableFunc preserves the original relative order of elements comparing equal. This ordering guarantee is separate from deep copying, allocation and callback-failure rollback.","sources":["D2"]},
-    {"ids":["F04.unstable_sort"],"support":"standard_library","note":"slices.SortFunc and sort.Sort may reorder equal elements. sort.Sort documents O(n log n) Less/Swap calls and one Len call; that bound is not a measured runtime claim for expensive callbacks, nor an allocation bound transferred to slices.SortFunc. Auxiliary memory and panic rollback are not newly qualified.","sources":["D2","D14"]},
-    {"ids":["F04.sort_key"],"support":"constructible","note":"The slices.SortFunc CaseInsensitive/MultiField examples compute strings.ToLower or selected fields inside the comparison callback. That documented construction supplies key-derived sorting but may recompute keys per comparison; it does not promise once-per-element extraction or key caching.","sources":["D2"]},
-    {"ids":["F04.sort_comparator"],"support":"standard_library","note":"slices.SortFunc accepts a comparison returning negative/zero/positive and requires a strict weak ordering, with zero for incomparable elements. slices.Sort places NaNs before other floats; a custom comparator must supply its own consistent NaN policy. No diagnosed error or meaningful sorted result is promised for violated ordering laws.","sources":["D2","D14"]},
-    {"ids":["F04.linear_search"],"support":"standard_library","note":"slices.Index returns the first equal-element index and IndexFunc the first predicate-satisfying index; both return -1 when absent. Equality follows the element comparison, so NaN is not equal to itself; predicate effects are caller-controlled.","sources":["D2","S1"]},
-    {"ids":["F04.binary_search"],"support":"standard_library","note":"slices.BinarySearch requires increasing input and returns the earliest matching index or insertion position plus found. BinarySearchFunc must agree with that ordering. sort.Search documents a binary-search first-true boundary over a monotone predicate; this supports logarithmic probing, not a total-time guarantee for arbitrary-cost comparisons.","sources":["D2","D14"]},
-    {"ids":["F04.search_boundaries"],"support":"standard_library","note":"sort.Search returns the first index in [0,n) satisfying a false-then-true predicate or n; the documented >= target construction gives the lower insertion bound and does not establish presence. Using a monotone > target predicate gives the upper bound (an application of that contract); slices.BinarySearch returns the earliest duplicate match.","sources":["D2","D14"]},
-    {"ids":["F04.partition"],"support":"third_party","note":"samber/lo v1.53.0 FilterReject returns kept and rejected slices. The inspected slice.go implementation allocates each with input-length capacity, traverses in order and appends to the selected output, preserving relative order in each partition and not reordering the input itself. Predicate side effects/panics and referenced payload mutation are not isolated or rolled back.","sources":["D11","D12"]},
-    {"ids":["F04.selection"],"support":"third_party","note":"wangjohn/quickselect revision 6fa78e8 mutates an indexed collection so its first k positions contain the k smallest items, not necessarily sorted; Reverse selects largest items. README states expected O(n), which is not a worst-case guarantee (the API prose abbreviates it to O(n)). Docs require 0<=k<len and return an error outside the domain. Failure mutation, equal-key survivors, NaN policy and source-level complexity audit remain unqualified.","sources":["D16"]},
-    {"ids":["F04.deduplication"],"support":"standard_library","note":"slices.Compact removes adjacent equal runs in place, not globally separated duplicates; CompactFunc retains the first member under its equality callback. The returned shorter slice must be used and the discarded tail is zeroed. Global uniqueness needs an additional ordering/set strategy or a separate provider.","sources":["D2"]},
+    {
+      "ids": [
+        "F30.http_client"
+      ],
+      "support": "standard_library",
+      "note": "net/http Client sends requests and exposes status, headers and response body. Client support alone does not qualify server behavior.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_server"
+      ],
+      "support": "standard_library",
+      "note": "ListenAndServe and Handler/ServeMux provide listening and request dispatch. Deployment limits, TLS and shutdown still require application configuration and qualification.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_pooling"
+      ],
+      "support": "standard_library",
+      "note": "Client/Transport support concurrent reuse and configurable idle connections; reusable clients are recommended. Body lifecycle and idle policies remain caller obligations.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_timeouts"
+      ],
+      "support": "standard_library",
+      "note": "Client.Timeout covers connection, redirects and body reading; zero means no timeout. Transport has separate header, handshake and idle controls; no universal safe default follows.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_redirects"
+      ],
+      "support": "standard_library",
+      "note": "Client.CheckRedirect supplies redirect policy; destination and credential policies still require deliberate application choices.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "Assignment replaces a variable's stored value; struct fields and array/slice elements may also be addressable variables. Rebinding a slice descriptor is distinct from mutating shared backing storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "const names cannot be reassigned, but only constant boolean, numeric and string values qualify. This is not a read-only binding form for arbitrary runtime results, structs, slices or maps, nor a deep-freeze mechanism.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "Blocks and source declaration position determine identifier scope; package-level function names have package scope. Calls do not change the declaration to which an ordinary name refers.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "unknown",
+      "note": "The inspected lexical-scope rules and explicit context.Context/WithValue propagation do not establish implicit lookup through active caller bindings. Bounded primary-source search found context passing, not a qualifying dynamic-name facility; no ecosystem-wide absence is claimed. Next check: a named provider with nested binding, unwinding and goroutine-isolation semantics.",
+      "sources": [
+        "S1",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Inner blocks may redeclare a name. Same-block declarations generally may not; := may reuse same-typed variables only with at least one new nonblank variable, and that reuse assigns the existing variable rather than introducing a shadow.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "language",
+      "note": "Declared storage without an explicit initializer is initialized recursively to its type's zero value. Thus an in-scope read is not a read of uninitialized storage; there is no need for branch-sensitive definite-assignment rejection. A branch that omits an intended assignment can still yield valid zero/nil, which is not proof of application intent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "const declarations denote compile-time boolean, numeric or string constants, typed or untyped, with constant-expression and representability rules; they are distinct from variables initialized by runtime calls.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "if/else statements choose blocks from a boolean condition and may have an initializer statement; expression and type switches select among cases. These are statements, not general value-yielding conditional expressions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "&& and || evaluate the left operand first and evaluate the right only when required; an unneeded right-hand call or receive does not execute.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Named func declarations specify typed parameters and zero, one or multiple results; direct calls evaluate arguments before entry and obey assignability rules. A result-bearing body must end in a terminating statement.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "return may terminate a function before subsequent statements and supplies the required results; deferred calls run before returning to the caller. It does not return from a surrounding caller or another goroutine.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Package-scoped named functions can call themselves or one another under the ordinary name-resolution and call rules. This claim is for ordinary nongeneric calls, not arbitrarily expanding generic instantiations or bounded stack use.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "absent",
+      "note": "In the inspected language grammar, =, compound assignment, := and ++/-- are statements, not value-producing operands. Multi-assignment does not make an assignment expression.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "language",
+      "note": "Calls, method calls, receives and binary logical operations within an expression/assignment/return are ordered lexically left-to-right, subject to short circuit. This does not totally order ordinary variable reads and indexing relative to calls; the spec's []int{a,f()} can produce either stated result. Package initialization has dependency ordering.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "for condition tests before each iteration and may run zero times; for with no condition repeats unconditionally until control exits. Neither depends on a keyword named while.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "constructible",
+      "note": "An unconditional for with body work followed by conditional break supplies body-before-test repetition. The inspected bufio.Reader.collectFragments source calls ReadSlice before inspecting its result and deciding to break. This is a source construction, not native do-while syntax; moving a continue before the test skips it and requires deliberate restructuring.",
+      "sources": [
+        "S1",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "A three-clause for has explicit initializer, boolean test and post statement. Integer range (Go 1.22+) yields 0 through n-1, with no iterations for n<=0; array/slice range indices similarly stop before len. Declared iteration variables are distinct per iteration in Go 1.22+.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "range covers arrays, slices, strings, maps, channels and, since Go 1.23, supported yield-function signatures. A function iterator must stop calling yield after it returns false on early loop termination. Channel range waits for close; nil channels block, and map traversal order is unspecified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "Unlabeled break exits the innermost for, switch or select in the same function; a switch nested in a loop changes which construct it exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.continue"
+      ],
+      "support": "language",
+      "note": "continue advances to the end of the selected enclosing for block and then its next iteration, including the post statement when present. It is not an exit from the function and cannot target another function.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Nested loops have block-scoped bindings; labels explicitly select an enclosing for for continue or an enclosing for/switch/select for break. Labels are function-local and cannot cross a nested function boundary. The spec supplies nested OuterLoop/RowLoop examples.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "absent",
+      "note": "Go's for is a statement and break accepts only an optional label, not a result expression. Assigning an outer variable before break is not a value carried by the exit construct.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "absent",
+      "note": "No language guarantee of bounded-stack tail calls is established for current Go: the go1.27 call/return grammar has no become construct, and the Go team's historical proposal #22624 explicitly identifies the missing tail-call semantics and stack-observation issue. This does not assert that every compiler misses every optional optimization.",
+      "sources": [
+        "S1",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "absent",
+      "note": "The complete ForStmt grammar has no exhaustion-else clause. An explicit status variable and later if can distinguish outcomes but is not the syntactic normal-exhaustion construct asked about.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "tooling",
+      "note": "Gobra's separately installed prototype verifier accepts annotated Go-subset loops with invariant and decreases clauses. Its tutorial distinguishes partial correctness from termination and checks loop preservation/progress through Viper backends. This is not ordinary Go compiler checking, a runtime assertion facility, or a proof of arbitrary Go/library code; no verifier release or run is qualified here.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.goto"
+      ],
+      "support": "language",
+      "note": "goto transfers to a label in the same function. It may not introduce variables into scope by skipping their creation, and a jump from outside a block may not enter it. Labels do not cross nested function boundaries.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "struct declares an ordered sequence of named, typed fields, including optional embedding and tags. Value fields form products, while pointer/slice/map fields retain their own reference semantics; this is not a portable packed-memory ABI claim.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F03.destructuring"
+      ],
+      "support": "third_party",
+      "note": "github.com/samber/lo v1.53.0 supplies heterogeneous Tuple2[A,B] products, a positional T2(a,b) constructor and Unpack() (A,B) for binding components with multiple assignment; higher arities are separate types. Go multiple results alone are not first-class tuples, and neither this provider nor ordinary multi-assignment supplies native nested struct/array patterns. Separate external module, not Go stdlib.",
+      "sources": [
+        "D11",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "Interface values hold typed dynamic payloads and a type switch can discriminate them, as the Go FAQ's error/AST discussion explains. This is an open interface/type-discrimination mechanism, not a language declaration of a closed sum containing only selected alternatives; the FAQ explicitly distinguishes those variant types.",
+      "sources": [
+        "S1",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "constructible",
+      "note": "The specification's named TimeZone integer type with typed const/iota members is a documented enum-like construction. The names are finite, but the type still admits other representable integer values; it is not a closed enumeration or automatic exhaustiveness check.",
+      "sources": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "partial",
+      "note": "Type switches select cases by an interface value's dynamic type and bind a value with the single case type. Expression switches select by equality. This establishes shallow type/value discrimination, not recursive product/constructor decomposition; the separately searched matcher ecosystem is not inferred from switch syntax.",
+      "sources": [
+        "S1",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "tooling",
+      "note": "nishanths/exhaustive v0.13.0 is a separate static analyzer for switches over its defined enum-like constant types (and optionally map literal keys). Same-package checking includes all members; external-package checking requires exported members. By default a default arm alone does not satisfy it. Not built-in checking of open interface/type switches or arbitrary structural patterns; not executed here.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "constructible",
+      "note": "Effective Go's PathError example binds a successful type assertion and then restricts it with ok && e.Err == syscall.ENOSPC. This inspected if construction supplies a guarded typed-alternative test, not a type-switch case guard or automatic fall-through to the next pattern.",
+      "sources": [
+        "D4",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "The specification's TreeNode and generic next-pointer List examples allow recursive pointer-linked products. Direct or indirect self-containment through only struct/array components is invalid; pointer, slice and other reference-bearing routes break that size recursion. This does not choose an ownership or cycle-reclamation policy.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Struct assignment copies the stored product value, after which addressable selected fields may be assigned independently; keyed literals also reconstruct products. Embedded references are copied, not deep-cloned, so mutating a referenced slice/map can affect both records. No record-spread/update shorthand or immutable-update guarantee is claimed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "partial",
+      "note": "One type-switch clause may list several alternative types (the spec uses case bool, string). Its declared binder then retains the guard's interface type rather than a common concrete payload type. This is combined shallow type alternatives, not arbitrary OR-composition of nested binding patterns.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "unknown",
+      "note": "The spec's type/expression switches and the inspected go-pattern-match README's Patterner/When predicates do not demonstrate matching through a representation-hiding computed view. A generic predicate hook alone does not establish that mechanism. Next inspect a concrete provider's computed-view and failure example; no ecosystem-wide absence is claimed.",
+      "sources": [
+        "S1",
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "language",
+      "note": "[N]T has nonnegative constant extent N as part of its type and indexes 0 through N-1. Distinct array values have distinct element storage; copying an array does not deep-copy references inside its elements.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "language",
+      "note": "Slices plus append provide dynamic length. append reuses capacity when sufficient and otherwise allocates a new backing array; callers retain the returned slice. Existing aliases stay attached to their prior array, not invalid raw pointers; the growth factor and allocation cost are not language guarantees.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "Slicing arrays or slices creates a descriptor sharing the underlying array; its length and capacity delimit indexing/reslicing. This does not copy elements or transfer ownership, and surviving aliases can observe element mutation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Nested array types such as [3][5]int provide fixed rectangular dimensions and successive indexing; nested slices can instead be ragged and require initializing each inner slice. No general tensor layout, strided view or dynamic-rank API is implied.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "The specification explicitly constructs type List[T any] struct { next *List[T]; value T }, a one-successor linked representation. It is programmer-defined storage, not a named standard-library singly linked container or a qualified insertion/removal implementation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "container/list supplies doubly linked Element.Next/Prev and List.Front/Back, PushFront/PushBack and Remove, hence both-end insertion/removal. Zero-value List is usable; payloads are any. Remove requires nonnil Element. This is a linked deque mechanism, not a contiguous ring-buffer or generic payload container.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "support": "partial",
+      "note": "The external gVisor ilist docs at revision 573d5e7127a8 explicitly describe an intrusive List and an Entry embedded in user structs; Linker exposes next/previous links. Transfer operations empty the source list. Membership, copying-while-linked and lifetime misuse enforcement were not established from the inspected API and the pinned source fetch failed, so this does not claim a safe ownership contract or drop-in portable dependency qualification.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "third_party",
+      "note": "benbjohnson/immutable v0.4.3 List.Append/Prepend/Set return new collection snapshots and leave the old list available; mutation builders are a different API and become invalid after List(). This is persistent collection state, not deep immutability of pointer-valued elements. The docs warn of CPU/memory overhead; tree layout, sharing granularity and measured costs remain unqualified.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "language",
+      "note": "map[K]V supplies associative lookup with comparable keys; missing entries yield the value zero plus an optional found boolean, nil-map writes panic, and order is unspecified. The official Go 1.24 implementation account documents Swiss hash tables, separately from the language contract, which does not mandate that layout or a worst-case constant-time bound.",
+      "sources": [
+        "S1",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "third_party",
+      "note": "benbjohnson/immutable v0.4.3 SortedMap is a B+tree with traversal sorted by its Comparer, not insertion order. Keys comparing equal address one entry. This is a separate external dependency; built-in Go maps do not gain ordering. Custom comparison laws and referent mutation remain caller obligations.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "constructible",
+      "note": "Effective Go constructs a set using map[string]bool: true denotes membership, indexing an absent key is false, and delete removes it. Uniqueness follows Go key equality/comparability, not an arbitrary user equality function. This is a documented map construction, not a supplied generic Set type.",
+      "sources": [
+        "D4",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "container/heap supplies heap operations over caller-implemented heap.Interface and documents a priority-queue example using Less for priority. Pop removes the minimum under Less; reversing priority yields a max-priority queue. Push/Pop/Fix are documented O(log n), Init O(n); storage, tie order and allocation depend on the supplied implementation.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Array/slice/string index bounds are checked statically where required for constants and otherwise invalid indexing panics; slice-expression bounds have distinct length/capacity rules. A missing map key instead yields zero/found=false. This ordinary-language claim does not qualify unsafe pointer constructions as checked indexing.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "language",
+      "note": "range evaluates its source before iteration except specified constant-length cases. For maps, deleting an unreached entry suppresses it and newly added entries may or may not appear; there is no snapshot/order promise. Slice append can detach the returned descriptor while prior aliases remain valid. These rules are not borrow-checker exclusion of mutation or permission for unsynchronized concurrent access; custom iterators have separate contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "slices.Repeat (Go 1.23+) builds a new slice from repeated copies of an input slice, including a one-element seed. It does not rerun the seed expression per output element or deep-copy references. Length and capacity are len(input)*count; the seed argument is evaluated even for zero count, which yields nonnil empty output, and negative count or product overflow panics. No fixed-array repetition syntax is implied.",
+      "sources": [
+        "D2",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "slices.Sort/SortFunc reorder the supplied slice, so aliases see mutations. The inspected API does not promise transactional rollback if a comparison panics or zero auxiliary allocation; callback allocation/side effects are additional concerns.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "slices.Sorted(slices.Values(input)) collects into a new slice and sorts that result; empty input yields nil. For custom elements use SortedFunc with a comparator. Stored element values are copied, not their referenced data, and an effectful custom iterator/comparator can still mutate external state.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "slices.SortStableFunc preserves the original relative order of elements comparing equal. This ordering guarantee is separate from deep copying, allocation and callback-failure rollback.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "standard_library",
+      "note": "slices.SortFunc and sort.Sort may reorder equal elements. sort.Sort documents O(n log n) Less/Swap calls and one Len call; that bound is not a measured runtime claim for expensive callbacks, nor an allocation bound transferred to slices.SortFunc. Auxiliary memory and panic rollback are not newly qualified.",
+      "sources": [
+        "D2",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "constructible",
+      "note": "The slices.SortFunc CaseInsensitive/MultiField examples compute strings.ToLower or selected fields inside the comparison callback. That documented construction supplies key-derived sorting but may recompute keys per comparison; it does not promise once-per-element extraction or key caching.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "slices.SortFunc accepts a comparison returning negative/zero/positive and requires a strict weak ordering, with zero for incomparable elements. slices.Sort places NaNs before other floats; a custom comparator must supply its own consistent NaN policy. No diagnosed error or meaningful sorted result is promised for violated ordering laws.",
+      "sources": [
+        "D2",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "slices.Index returns the first equal-element index and IndexFunc the first predicate-satisfying index; both return -1 when absent. Equality follows the element comparison, so NaN is not equal to itself; predicate effects are caller-controlled.",
+      "sources": [
+        "D2",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "standard_library",
+      "note": "slices.BinarySearch requires increasing input and returns the earliest matching index or insertion position plus found. BinarySearchFunc must agree with that ordering. sort.Search documents a binary-search first-true boundary over a monotone predicate; this supports logarithmic probing, not a total-time guarantee for arbitrary-cost comparisons.",
+      "sources": [
+        "D2",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "sort.Search returns the first index in [0,n) satisfying a false-then-true predicate or n; the documented >= target construction gives the lower insertion bound and does not establish presence. Using a monotone > target predicate gives the upper bound (an application of that contract); slices.BinarySearch returns the earliest duplicate match.",
+      "sources": [
+        "D2",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "third_party",
+      "note": "samber/lo v1.53.0 FilterReject returns kept and rejected slices. The inspected slice.go implementation allocates each with input-length capacity, traverses in order and appends to the selected output, preserving relative order in each partition and not reordering the input itself. Predicate side effects/panics and referenced payload mutation are not isolated or rolled back.",
+      "sources": [
+        "D11",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.selection"
+      ],
+      "support": "third_party",
+      "note": "wangjohn/quickselect revision 6fa78e8 mutates an indexed collection so its first k positions contain the k smallest items, not necessarily sorted; Reverse selects largest items. README states expected O(n), which is not a worst-case guarantee (the API prose abbreviates it to O(n)). Docs require 0<=k<len and return an error outside the domain. Failure mutation, equal-key survivors, NaN policy and source-level complexity audit remain unqualified.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "slices.Compact removes adjacent equal runs in place, not globally separated duplicates; CompactFunc retains the first member under its equality callback. The returned shorter slice must be used and the discarded tail is zeroed. Global uniqueness needs an additional ordering/set strategy or a separate provider.",
+      "sources": [
+        "D2"
+      ]
+    },
     {
       "ids": [
         "F05.byte_string"
@@ -1290,9 +2062,10 @@
         "F11.methods"
       ],
       "support": "language",
-      "note": "Method declarations have an explicit receiver; T and *T method sets differ. A receiver's base type must be defined in the same package and cannot be a pointer or interface type. Method calls through interfaces use the dynamic implementation, subject to method-set compatibility.",
+      "note": "Method declarations have an explicit receiver; T and *T method sets differ. A receiver's base type must be defined in the same package and cannot be a pointer or interface type. Method calls through interfaces use the dynamic implementation, subject to method-set compatibility. Since Go 1.27 a method may also declare its own type parameters (generic method); interface methods may not.",
       "sources": [
-        "S1"
+        "S1",
+        "D38"
       ]
     },
     {
@@ -1364,9 +2137,11 @@
         "F12.interfaces"
       ],
       "support": "language",
-      "note": "Interfaces declare required method signatures separately from implementation types. A type's method set determines satisfaction; general interfaces can additionally specify type sets for constraints, but non-basic interfaces are not usable as ordinary runtime value types.",
+      "note": "Interfaces declare required method signatures separately from implementation types. A type's method set determines satisfaction; general interfaces can additionally specify type sets for constraints, but non-basic interfaces are not usable as ordinary runtime value types. Interface methods cannot declare type parameters (Go 1.27), so a generic concrete method never satisfies an interface method.",
       "sources": [
-        "S1"
+        "S1",
+        "D38",
+        "D99"
       ]
     },
     {
@@ -1578,9 +2353,11 @@
         "F15.generic_functions"
       ],
       "support": "language",
-      "note": "Functions declare type parameters and are instantiated before calling or using them as values. The inspected Go 1.27 specification also includes generic methods; historical pre-1.27 method restrictions are not imported into this claim.",
+      "note": "Functions declare type parameters and are instantiated before calling or using them as values. Go 1.27 adds generic methods: a concrete method may declare its own type parameters and must likewise be instantiated; interface methods may not declare type parameters and cannot be implemented by generic methods. Rechecked 2026-10-12 against the go1.27 Method declarations section and release notes.",
       "sources": [
-        "S1"
+        "S1",
+        "D38",
+        "D99"
       ]
     },
     {
@@ -1588,9 +2365,10 @@
         "F15.generic_constraints"
       ],
       "support": "language",
-      "note": "Interface constraints specify permissible type sets and available operations; they may express method requirements, ~underlying-type terms and relationships such as S~[]E. Instantiation fails when arguments do not satisfy the substituted constraints.",
+      "note": "Interface constraints specify permissible type sets and available operations; they may express method requirements, ~underlying-type terms and relationships such as S~[]E. Instantiation fails when arguments do not satisfy the substituted constraints. Since Go 1.26 a generic type may refer to itself in its own type parameter list, so constraints such as Adder[A Adder[A]] are valid. The predeclared comparable constraint denotes the strictly comparable non-interface types; interface types satisfy but do not implement it (Go 1.20 exception), so == on such type arguments can still panic at run time.",
       "sources": [
-        "S1"
+        "S1",
+        "D98"
       ]
     },
     {
@@ -1609,9 +2387,10 @@
         "F15.type_inference"
       ],
       "support": "language",
-      "note": "Generic function/method type arguments can be inferred in calls, typed assignments, argument and result contexts through specified type equations. Failed unification or unresolved cyclic arguments makes inference fail; generic type arguments remain explicit. Inference instantiates an existing contract rather than weakening it.",
+      "note": "Generic function/method type arguments can be inferred in calls, typed assignments, argument and result contexts through specified type equations. Failed unification or unresolved cyclic arguments makes inference fail; generic type arguments remain explicit. Inference instantiates an existing contract rather than weakening it. Go 1.27 generalizes function type inference to every context where a generic function is assigned or converted to a matching function type.",
       "sources": [
-        "S1"
+        "S1",
+        "D38"
       ]
     },
     {
@@ -2142,10 +2921,11 @@
         "F21.tracing_gc"
       ],
       "support": "tooling",
-      "note": "Current runtime/mgc.go describes concurrent, precise, non-generational, non-compacting mark-and-sweep with barriers, mutator assists and stop-the-world phases. This is an implementation mechanism, not a language requirement for a particular collector and not a no-pause guarantee.",
+      "note": "Current runtime/mgc.go describes concurrent, precise, non-generational, non-compacting mark-and-sweep with barriers, mutator assists and stop-the-world phases. This is an implementation mechanism, not a language requirement for a particular collector and not a no-pause guarantee. Go 1.26 made the Green Tea collector the default (GOEXPERIMENT=nogreenteagc opt-out); the GC guide still describes Go 1.19-era behavior.",
       "sources": [
         "D58",
-        "S3"
+        "S3",
+        "D98"
       ]
     },
     {
@@ -2338,9 +3118,10 @@
         "F23.error_causes"
       ],
       "support": "standard_library",
-      "note": "Errors can implement Unwrap for one cause or multiple children; %w wrapping and errors.Is/As traverse the resulting tree. Plain errors.New holds only text, so retaining structured causes is a deliberate wrapping contract rather than automatic stack capture.",
+      "note": "Errors can implement Unwrap for one cause or multiple children; %w wrapping and errors.Is/As traverse the resulting tree. Plain errors.New holds only text, so retaining structured causes is a deliberate wrapping contract rather than automatic stack capture. Go 1.26 adds the generic errors.AsType[E] (E, bool) as a type-safe form of As over the same tree.",
       "sources": [
-        "D68"
+        "D68",
+        "D97"
       ]
     },
     {

@@ -49,3 +49,17 @@ write annotations, but does not establish assumptions or make proof maintenance 
 - Current evidence is source/analytical screening. No ANVL improvement or proof
   of host behavior follows from a SPARK citation. Follow the
   [existing evidence workflow](README.md#evidence-and-disposition).
+
+## 2026-10-12 check
+
+One correction in the matrix detail record: Pre/Post and Type_Invariant are
+Ada 2022 language aspects (RM 6.1.1, 7.3.2) with call-site/boundary run-time
+checks under the assertion policy, so the `F24.contracts` and `F24.invariants`
+claims moved from SPARK-only "tooling" to "language" (SPARK still proves them
+for its subset). The SPARK User's Guide is still 28.0w; its pointer chapter
+confirms the Rust-like move/borrow/observe ownership policy for access types.
+Newly cited: case-statement coverage, delta aggregates, slices, predefined
+equality/ordering (RM 4.5.2), array/vector/list sorting contracts, priority
+queues, accessibility of subprogram access values (downward closures only),
+exceptions and SPARK `Exceptional_Cases`. The broad record's F23 cell moved
+from partial to language.

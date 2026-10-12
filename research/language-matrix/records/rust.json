@@ -1,8 +1,8 @@
 {
   "id": "rust",
   "name": "Rust",
-  "version_scope": "Rolling stable Reference and std page identified 1.99.0; earlier executed Rust 1.96.0 probes inherited, not conflated.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling stable Reference and std page identified 1.99.0; earlier executed Rust 1.96.0 probes inherited, not conflated. 2026-10-12 check: 1.99.0 (2026-10-01) confirmed current stable; F03 and F09 notes updated for 1.95 if-let guards and 1.99 C-variadic definitions; other cells unchanged; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -108,6 +108,13 @@
       "url": "https://doc.rust-lang.org/reference/patterns.html",
       "inspected": "Destructuring, refutability, binding modes and move/reference interactions.",
       "limits": "Targeted rules, not an exhaustiveness algorithm proof."
+    },
+    {
+      "id": "S16",
+      "title": "Rust 1.95.0-1.99.0 release announcements",
+      "url": "https://blog.rust-lang.org/releases/",
+      "inspected": "Read 2026-10-12: release index (1.99.0 dated 2026-10-01 is newest) and the 1.95.0-1.99.0 posts: if-let guards and cfg_select! (1.95), Range types (1.96), no language changes in 1.97/1.98, C-variadic definitions (1.99).",
+      "limits": "Announcements summarize stabilizations; normative rules remain the Reference/std pages. No execution."
     }
   ],
   "features": {
@@ -128,9 +135,10 @@
     },
     "F03": {
       "support": "language",
-      "note": "Structs/enums/tuples and binding-aware patterns.",
+      "note": "Structs/enums/tuples and binding-aware patterns; if-let match guards since 1.95.",
       "sources": [
-        "S15"
+        "S15",
+        "S16"
       ]
     },
     "F04": {
@@ -170,10 +178,11 @@
     },
     "F09": {
       "support": "partial",
-      "note": "Foreign C variadics; named/default ordinary calls unestablished.",
+      "note": "C variadics (calls; C-ABI definitions stable since 1.99); named/default ordinary calls unestablished.",
       "sources": [
         "S2",
-        "S5"
+        "S5",
+        "S16"
       ]
     },
     "F10": {

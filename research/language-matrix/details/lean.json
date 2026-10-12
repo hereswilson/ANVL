@@ -1,8 +1,8 @@
 {
   "id": "lean",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Lean 4 reference and library documentation; not a pinned proof/runtime qualification.",
-  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Rolling Lean 4 reference and library documentation read 2026-10-12 (latest stable v4.34.1, v4.35.0-rc4 pre-release); not a pinned proof/runtime qualification and not the ANVL 4.33.1 test pin.",
+  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution. 2026-10-12 check: rechecked 22 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions), corrected 0, extended F04.bounds_checking with Array access rules (D2); filled 24 priority-family questions and F28.derivation from S16/S18 and D2-D13; no execution.",
   "sources": [
     {
       "id": "D2",
@@ -24,6 +24,83 @@
       "url": "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
       "inspected": "List nil/cons nodes, shared tails, prefix-copying updates and uniqueness-based compiled reuse.",
       "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D4",
+      "title": "Lean reference: deriving instances",
+      "url": "https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/",
+      "inspected": "deriving clause and deriving instance command; built-in handlers BEq, DecidableEq, Hashable, Inhabited, LawfulBEq, Nonempty, Ord, ReflBEq, Repr, SizeOf, TypeName; registerDerivingHandler.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin. The page does not describe the generated instances' semantics."
+    },
+    {
+      "id": "D5",
+      "title": "Lean reference: pattern matching",
+      "url": "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/",
+      "inspected": "match alternatives with one or more pattern sequences, named patterns, h : e = p equations, if let, match_pattern unfolding.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D6",
+      "title": "Theorem Proving in Lean 4: induction and recursion",
+      "url": "https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/",
+      "inspected": "Equation compiler raises an error when patterns fail to exhaust the cases; overlapping equations use the first applicable one.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D7",
+      "title": "Lean reference: redundantMatchAlt error",
+      "url": "https://lean-lang.org/doc/reference/latest/Error-Explanations/About___--redundantMatchAlt/",
+      "inspected": "Unreachable match alternatives are errors unless match.ignoreUnusedAlts is set.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D8",
+      "title": "Lean reference: instance declarations",
+      "url": "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/",
+      "inspected": "Global/local/scoped instance attributes, priorities, default_instance.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin. States no orphan rule either way."
+    },
+    {
+      "id": "D9",
+      "title": "Lean API: Init.Data.List.Sort.Basic",
+      "url": "https://lean-lang.org/doc/api/Init/Data/List/Sort/Basic.html",
+      "inspected": "List.merge and List.mergeSort docstrings: stable merge sort replaced at runtime by a proven-equivalent implementation.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D10",
+      "title": "Lean reference: subtypes",
+      "url": "https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/",
+      "inspected": "Subtype {x // p x}: constructor needs a proof; run-time representation identical to the base type.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D11",
+      "title": "Lean reference: IO logical model",
+      "url": "https://lean-lang.org/doc/reference/latest/IO/Logical-Model/",
+      "inspected": "IO, EIO ε and BaseIO error capabilities; IO.Error; throw/try/catch via MonadExceptOf; clearly-marked unsafe operators.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D12",
+      "title": "Lean reference: lifting monads",
+      "url": "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/",
+      "inspected": "Automatic MonadLift insertion; MonadLiftT as an instance-implicit parameter of monad-polymorphic functions.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D13",
+      "title": "Lean reference: recursive definitions",
+      "url": "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/",
+      "inspected": "Structural and well-founded recursion, partial def as kernel-opaque constants needing an inhabited return type, unsafe def restrictions and propagation.",
+      "limits": "Rolling 'latest' Lean reference/API read 2026-10-12 (latest stable v4.34.1); no execution. Rolling pages may describe features newer than the ANVL 4.33.1 test pin."
+    },
+    {
+      "id": "D14",
+      "title": "Lean 4 GitHub releases",
+      "url": "https://github.com/leanprover/lean4/releases",
+      "inspected": "v4.34.1 marked Latest (24 Sep 2026); v4.35.0-rc4 pre-release (06 Oct 2026); v4.33.1 (21 Aug 2026).",
+      "limits": "Release list read 2026-10-12; release notes not audited."
     }
   ],
   "claims": [
@@ -130,9 +207,10 @@
         "F04.bounds_checking"
       ],
       "support": "standard_library",
-      "note": "List access APIs distinguish proved-valid indices, optional results and failure variants; access is linear in position.",
+      "note": "List access APIs distinguish proved-valid indices, optional results and failure variants; access is linear in position. 2026-10-12 addition: Array has the same split (a[i]? Option, a[i]! panic, getD fallback); Array.set takes an in-bounds proof and performs no run-time check, and uget is a low-level unchecked read.",
       "sources": [
-        "D1"
+        "D1",
+        "D2"
       ]
     },
     {
@@ -429,6 +507,264 @@
       "note": "Documented proof-checking sandbox scope must not be generalized to arbitrary Lake build scripts.",
       "sources": [
         "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "The equation compiler \"raises an error if the patterns fail to exhaust the cases\" and reports what is uncovered; unreachable alternatives are also errors unless match.ignoreUnusedAlts is set.",
+      "sources": [
+        "D6",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Structure update { x with f := v } builds a new value; \"every field not specified is copied from the value that is being updated.\"",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "\"Each alternative contains one or more comma-separated sequences of patterns\", so one right-hand side can serve several patterns; the reference does not state the binding-compatibility rule.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Std.HashMap/DHashMap/ExtHashMap compare keys with BEq and hash with Hashable; == should be an equivalence and lawful instances are needed for expected behavior. Array-backed: a shared map is copied on update, so linear use is advised.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "Std.TreeMap/DTreeMap are balanced trees that \"store data in order and thus support ordered traversals\"; shared updates copy only the root-to-node path.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Std.HashSet (hash table), Std.TreeSet (balanced tree) and Std.ExtHashSet (extensional finite-set semantics); uniqueness follows the BEq/Hashable or ordering instances supplied.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "Subarray (an abbreviation for Std.Slice) and a[i:j] syntax view a region of an underlying array without copying (ten[2:6].array == ten); invalid bounds are clamped, and Array.ofSubarray allocates a copy.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Array.replicate n v (and List.replicate) builds n repetitions of one immutable value; no per-element reevaluation is involved.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "Array.qsort is documented as an \"In-place quicksort\" of as[lo..=hi]; Array values are copied in full before modification when the reference is not unique, so in-place behavior depends on uniqueness. Pure code has no mutation-on-failure case.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "qsort/qsortOrd/insertionSort return an Array value and List.mergeSort returns a new list; a still-shared input stays unchanged because the sort copies first (linear-time copy for arrays).",
+      "sources": [
+        "D2",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "List.mergeSort is \"A stable merge sort\"; stability is stated through zipIdxLE-based theorems and the simple definition is replaced at run time by a proven-equivalent efficient implementation.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "qsort/insertionSort take lt : α → α → Bool (default <), qsortOrd uses Ord.compare and mergeSort takes le; the sort docstrings state no ordering obligation or behavior for inconsistent comparators.",
+      "sources": [
+        "D2",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "Array.find? returns the first element satisfying p or none; Array.findIdx? returns the first matching index or none.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "standard_library",
+      "note": "Array.binSearch requires the array sorted by lt, which \"should be a total order\", and returns Option of an element equivalent to k (which duplicate is unspecified); binSearchContains returns Bool; binInsert keeps a sorted array and skips present elements.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "Array.partition returns a new pair of arrays (elements satisfying p, the rest); no in-place variant was reviewed and relative order is not stated.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "Array.eraseReps (BEq) erases repeated elements \"keeping the first element of each run\" in O(|as|); this is adjacent-run compaction, not global uniqueness.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "Instance declarations are separate commands and the instance attribute can be global, local or scoped; selection prefers higher priority. The reference states no orphan rule, so coherence across modules rests on the synthesis rules in F12.coherence.",
+      "sources": [
+        "D8",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Types can be indexed by values: Vector α n carries a proof that the array length equals n, and dependent function types let result types depend on arguments.",
+      "sources": [
+        "D3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Option encodes absence explicitly; Array/List lookups return Option (a[i]?, find?).",
+      "sources": [
+        "S4",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "standard_library",
+      "note": "IO actions may throw IO.Error; throw and try/catch in do-notation use the MonadExceptOf class.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "The exception type is part of the monad: EIO ε throws ε, IO fixes IO.Error and BaseIO \"cannot throw exceptions\". This tracks one error type per monad, not per-call exception families.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "language",
+      "note": "Preconditions can be proof arguments (Array.set requires a proof that the index is in bounds) and results can be Subtypes carrying a proposition; checks happen at elaboration and the proofs are erased at run time.",
+      "sources": [
+        "D2",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "language",
+      "note": "Subtype {x // p x} and proof fields in structures/classes attach invariants that construction must prove; run-time representation drops the proof.",
+      "sources": [
+        "D10",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "standard_library",
+      "note": "Monad-polymorphic functions take instance-implicit MonadLiftT parameters so they run in a caller-chosen monad, and lifts are inserted automatically. Effects are monad-encoded, not an effect-row system.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "deriving clauses and deriving instance generate instances; built-in handlers cover BEq, DecidableEq, Hashable, Inhabited, LawfulBEq, Nonempty, Ord, ReflBEq, Repr, SizeOf and TypeName, and registerDerivingHandler adds custom handlers. The page does not specify the generated ordering or hash.",
+      "sources": [
+        "D4"
       ]
     }
   ]

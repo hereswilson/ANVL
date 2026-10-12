@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/idris2.md) · [Detail owner](../details/idris2.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling Idris 2 tutorials and selected 0.8.0 generated APIs; backend snapshots need not coincide.
+Reviewed: 2026-10-12 UTC. Scope: Idris 2 v0.8.0 (latest GitHub release, 2025-10-31); generated base/prelude/contrib APIs labelled 0.8.0-b6cbc25d5 (earlier claims cite 0.8.0 snapshots) and rolling tutorials, read 2026-10-12; backend snapshots need not coincide.
 
-Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.
+Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees. 2026-10-12 check: rechecked 33 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions), corrected 0, extended F04.bounds_checking with IOArray checked access (D1); filled 24 priority-family questions (plus F04.stable_sort recorded as unknown) and F28.derivation from S1/S4/S12 and D2-D12; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -57,11 +57,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Dependent datatypes/records and constructor patterns describe structured values. | [S1](../profiles/idris2.md#source-s1) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Dependent datatypes/records and constructor patterns describe structured values. | [S1](../profiles/idris2.md#source-s1) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | Default covering checks reject missing cases; PARTIAL can opt out. | [S1](../profiles/idris2.md#source-s1) |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | partial | A with clause can scrutinise a computed value (including a Bool test) and if/then/else selects on conditions; the reviewed tutorial pages show no separate inline guard clause on a pattern. | [S1](../profiles/idris2.md#source-s1), [D2](#source-d2) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Dependent datatypes/records and constructor patterns describe structured values. | [S1](../profiles/idris2.md#source-s1) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | language | Record update syntax { field := value } replaces a field and $= applies a function to it, producing an updated record value. | [S1](../profiles/idris2.md#source-s1) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | language | The with rule matches an extra computed argument; a view such as Parity has a covering function whose dependent result refines how earlier arguments are matched. | [D2](#source-d2) |
 
 ## F04
 
@@ -77,24 +77,24 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | standard_library | List uses Nil/Cons head-tail constructors; dependent Vect is also inductive, not a contiguous array. | [S1](../profiles/idris2.md#source-s1) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | SortedMap provides ordered lookup/merge with caller duplicate handling. | [S18](../profiles/idris2.md#source-s18) |
-| [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.set](../detail-features/f04.md#f04set) Sets | standard_library | SortedSet wraps SortedMap k (); uniqueness follows the Ord k ordering supplied at construction (empty/fromList), not a separate equality relation. | [D8](#source-d8) |
+| [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | standard_library | contrib Data.Seq.Unsized is a finger-tree two-ended sequence with documented O(1) cons/snoc/viewl/viewr and O(log(min(i,n-i))) index. contrib ships with the compiler but is outside base/prelude. | [D9](#source-d9) |
 | [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | language | Fin n indices exclude out-of-range Vect access statically when trusted typing assumptions hold. | [S1](../profiles/idris2.md#source-s1), [S16](../profiles/idris2.md#source-s16) |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | language | Fin n indices exclude out-of-range Vect access statically when trusted typing assumptions hold. Base IOArray is dynamically checked instead: readArray returns Nothing and writeArray returns False outside 0..maxSize-1 (2026-10-12 addition). | [S1](../profiles/idris2.md#source-s1), [S16](../profiles/idris2.md#source-s16), [D1](#source-d1) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | sort (Ord a) and sortBy (a -> a -> Ordering) return a new List; the immutable input is unchanged. Docs state no allocation bound, no comparator-consistency obligation and no behavior for inconsistent comparisons. | [D7](#source-d7) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | Data.List sort/sortBy docs do not state whether equal elements keep their order. | [D7](#source-d7) |
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | sort (Ord a) and sortBy (a -> a -> Ordering) return a new List; the immutable input is unchanged. Docs state no allocation bound, no comparator-consistency obligation and no behavior for inconsistent comparisons. | [D7](#source-d7) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | find returns the first element satisfying the predicate as Maybe; findIndex returns Maybe (Fin (length xs)), an index carrying its bound; lookup searches association lists by Eq. | [D7](#source-d7) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | partition : (a -> Bool) -> List a -> (List a, List a) builds two new lists (satisfying, rest); in-place partitioning is not offered for List. | [D7](#source-d7) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | nub/nubBy remove duplicates globally and keep the first occurrence (nubBy documented O(n^2)); group/groupBy collect adjacent equal runs into List1 groups without removing them. | [D7](#source-d7) |
 
 ## F05
 
@@ -144,9 +144,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Higher-order lexical functions interact with erased/linear/unrestricted quantities. | [S1](../profiles/idris2.md#source-s1), [S2](../profiles/idris2.md#source-s2) |
 | [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | Higher-order lexical functions interact with erased/linear/unrestricted quantities. | [S1](../profiles/idris2.md#source-s1), [S2](../profiles/idris2.md#source-s2) |
 | [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | language | Lambdas are ordinary values that can be returned and stored; environment retention is left to the backend memory system (Scheme/JavaScript managed runtimes, experimental RefC reference counting) rather than a separate closure-lifetime contract. | [S1](../profiles/idris2.md#source-s1), [S5](../profiles/idris2.md#source-s5), [S10](../profiles/idris2.md#source-s10) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Higher-order lexical functions interact with erased/linear/unrestricted quantities. | [S1](../profiles/idris2.md#source-s1), [S2](../profiles/idris2.md#source-s2) |
-| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Functions are curried; operator sections such as (*2) and calls such as map (*2) bind some arguments to produce a function. | [S1](../profiles/idris2.md#source-s1), [S4](../profiles/idris2.md#source-s4) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | language | Multiplicity one restricts consumption; erased zero and unrestricted uses differ. | [S2](../profiles/idris2.md#source-s2) |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -207,10 +207,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Interfaces supply constrained operations/defaults and selected implementations. | [S4](../profiles/idris2.md#source-s4) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | language | Interfaces supply constrained operations/defaults and selected implementations. | [S4](../profiles/idris2.md#source-s4) |
-| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | language | The tutorial implements Show for Prelude types (Show Nat, Show (Vect n a)) outside their defining module; only one unnamed implementation per type is allowed, and orphan/module placement rules are not stated there. | [S4](../profiles/idris2.md#source-s4) |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | language | Interfaces supply constrained operations/defaults and selected implementations. | [S4](../profiles/idris2.md#source-s4) |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | language | "Only one implementation of an interface can be given for a type - implementations may not overlap"; alternative named implementations ([myord] Ord Nat) are chosen explicitly with @{myord}. Determining parameters restrict resolution. | [S4](../profiles/idris2.md#source-s4) |
+| [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | partial | DecEq's decEq returns Dec (x1 = x2), so an implementation must produce a proof or refutation of equality. Eq/Ord methods return Bool/Ordering and carry no law obligations; laws for other interfaces are only expressible by adding proof methods. | [D10](#source-d10), [S4](../profiles/idris2.md#source-s4) |
 
 ## F13
 
@@ -241,7 +241,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | language | Dependent types and inferred implicit arguments parameterize values/types. | [S1](../profiles/idris2.md#source-s1) |
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Dependent types and inferred implicit arguments parameterize values/types. | [S1](../profiles/idris2.md#source-s1) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Dependent types and inferred implicit arguments parameterize values/types. | [S1](../profiles/idris2.md#source-s1) |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | absent | "Idris requires type declarations for all functions", including where-clause functions; inference covers implicit arguments and expressions, not generalised types across definitions. | [S1](../profiles/idris2.md#source-s1) |
 | [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | language | Interfaces supply constrained operations/defaults and selected implementations. | [S4](../profiles/idris2.md#source-s4) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | language | Dependent types and inferred implicit arguments parameterize values/types. | [S1](../profiles/idris2.md#source-s1) |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -346,10 +346,10 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | Maybe/Either and typed IO error alternatives require explicit handling. | [S1](../profiles/idris2.md#source-s1), [S19](../profiles/idris2.md#source-s19) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | Maybe/Either and typed IO error alternatives require explicit handling. | [S1](../profiles/idris2.md#source-s1), [S19](../profiles/idris2.md#source-s19) |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | standard_library | Control.App throw/catch transfer failure to a handler for any error type in the App error list; handle discharges one error type. Core IO is separate. | [S12](../profiles/idris2.md#source-s12), [D3](#source-d3) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | standard_library | App es tracks the throwable error types; throw/catch require HasErr err es, and run accepts only App Init, whose only error type AppHasIO is empty, so top-level programs cannot throw. Library discipline over IO, not a built-in exception system. | [S12](../profiles/idris2.md#source-s12), [D3](#source-d3) |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | Control.App typed error lists/state constrain application effects, not all foreign behavior. | [S12](../profiles/idris2.md#source-s12) |
-| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | partial | idris_crash : String -> a (no totality label) and partial functions failing at runtime on uncovered cases are distinct from Maybe/Either/App errors, but no documented abort/unwind contract was found. | [D5](#source-d5), [S1](../profiles/idris2.md#source-s1) |
 | [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -357,13 +357,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.contracts](../detail-features/f24.md#f24contracts) Preconditions and postconditions | language | Requirements and results are stated as dependent types and proof arguments (Fin n indices, length-indexed append, equality proofs) and checked at elaboration. No separate pre/post clause syntax or runtime contract mode. | [S1](../profiles/idris2.md#source-s1), [S3](../profiles/idris2.md#source-s3) |
+| [F24.invariants](../detail-features/f24.md#f24invariants) State invariants | language | Indexed datatypes carry invariants in their types (Vect n a fixes length) and constructors can require proof arguments; checking is static, under the totality/universe caveats of the formal-verification claim. | [S1](../profiles/idris2.md#source-s1), [S3](../profiles/idris2.md#source-s3) |
 | [F24.effect_types](../detail-features/f24.md#f24effect_types) Checked effect signatures | standard_library | Control.App typed error lists/state constrain application effects, not all foreign behavior. | [S12](../profiles/idris2.md#source-s12) |
-| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.effect_polymorphism](../detail-features/f24.md#f24effect_polymorphism) Effect polymorphism | standard_library | App code is written generically in the error list with interface constraints (helloCount : Has [Console, State Counter Int] es => App es ()), so callers choose the concrete effect/error list. | [D3](#source-d3) |
 | [F24.effect_handlers](../detail-features/f24.md#f24effect_handlers) Algebraic effect handlers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F24.capabilities](../detail-features/f24.md#f24capabilities) Capability based authority | partial | App interfaces (Console, FileIO, PrimIO) restrict available operations through constraints on the error list, not possession of a value; PrimIO's primIO can invoke any IO action, so ambient IO authority remains. | [D4](#source-d4) |
+| [F24.purity](../detail-features/f24.md#f24purity) Checked purity | language | Expressions are side-effect free and IO values describe actions for the runtime. Escape hatches remain: unsafePerformIO : IO a -> a, believe_me ("Subvert the type checker"), assert_total, and trusted FFI declarations. | [S1](../profiles/idris2.md#source-s1), [D6](#source-d6), [D5](#source-d5), [S8](../profiles/idris2.md#source-s8) |
 | [F24.information_flow](../detail-features/f24.md#f24information_flow) Information flow controls | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F24.formal_verification](../detail-features/f24.md#f24formal_verification) Specification based verification | partial | Totality supports proofs under explicit assumptions; documented universe/implementation warnings limit trust. | [S3](../profiles/idris2.md#source-s3), [S16](../profiles/idris2.md#source-s16) |
 
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | language | Type-level computation and Elab quotation/checking/declarations occur during elaboration. | [S1](../profiles/idris2.md#source-s1), [S17](../profiles/idris2.md#source-s17) |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | standard_library | Base Deriving modules generate Show, Functor, Foldable and Traversable implementations by elaborator reflection (treeShow = %runElab derive). The base module index lists no deriver for Eq, Ord or DecEq. | [D11](#source-d11), [D12](#source-d12) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | partial | Elaborator file access exists; checked terms do not imply sandboxed compile-time authority. | [S17](../profiles/idris2.md#source-s17) |
@@ -550,3 +550,99 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Fixed maxSize allocation, checked access and explicit newArrayCopy allocation/copy semantics.
 
 Limits: Generated base source reviewed without execution; backend primitive layout is not independently qualified.
+
+## Source D2
+
+[Views and the with rule](https://idris2.readthedocs.io/en/latest/tutorial/views.html)
+
+Inspected: with rule as an added matched argument, Parity view and covering function refining earlier patterns.
+
+Limits: Rolling tutorial page read 2026-10-12 without compiler execution; examples are not a full language reference.
+
+## Source D3
+
+[Introducing App](https://idris2.readthedocs.io/en/latest/app/introapp.html)
+
+Inspected: App type with error list, Has constraints, Init/AppHasIO and run's no-top-level-throw statement.
+
+Limits: Rolling tutorial page read 2026-10-12 without compiler execution; examples are not a full language reference.
+
+## Source D4
+
+[Defining Interfaces (App)](https://idris2.readthedocs.io/en/latest/app/interfaces.html)
+
+Inspected: Console/FileIO/PrimIO interfaces over error lists; primIO invokes arbitrary IO.
+
+Limits: Rolling tutorial page read 2026-10-12 without compiler execution; examples are not a full language reference.
+
+## Source D5
+
+[Builtin (prelude) API](https://www.idris-lang.org/Idris2/prelude/docs/Builtin.html)
+
+Inspected: idris_crash, assert_total, assert_smaller, believe_me, assert_linear signatures and totality labels.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release.
+
+## Source D6
+
+[PrimIO (prelude) API](https://www.idris-lang.org/Idris2/prelude/docs/PrimIO.html)
+
+Inspected: IO representation, unsafePerformIO, fromPrim/toPrim.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release.
+
+## Source D7
+
+[Data.List (base) API](https://www.idris-lang.org/Idris2/base/docs/Data.List.html)
+
+Inspected: sort/sortBy, merge/mergeBy, find/findIndex, lookup, partition, nub/nubBy, group/groupBy, splitAt/take/drop doc comments.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release. Docs give no sort algorithm, stability or complexity statement.
+
+## Source D8
+
+[Data.SortedSet (base) API](https://www.idris-lang.org/Idris2/base/docs/Data.SortedSet.html)
+
+Inspected: SortedSet as SetWrapper over SortedMap k (); Ord k on empty/fromList; insert/delete/contains.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release.
+
+## Source D9
+
+[Data.Seq.Unsized (contrib) API](https://www.idris-lang.org/Idris2/contrib/docs/Data.Seq.Unsized.html)
+
+Inspected: Finger-tree two-ended sequence with documented O(1) cons/snoc/viewl/viewr and logarithmic index/split.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release. contrib is shipped with the compiler but is not base/prelude.
+
+## Source D10
+
+[Decidable.Equality.Core (base) API](https://www.idris-lang.org/Idris2/base/docs/Decidable.Equality.Core.html)
+
+Inspected: DecEq interface: decEq returns Dec (x1 = x2).
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release.
+
+## Source D11
+
+[Deriving.Show (base) API](https://www.idris-lang.org/Idris2/base/docs/Deriving.Show.html)
+
+Inspected: Reflection-based Show derivation via %runElab derive.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release.
+
+## Source D12
+
+[Idris 2 base package index](https://www.idris-lang.org/Idris2/base/)
+
+Inspected: Module list: Deriving.Common/Foldable/Functor/Show/Traversable, Decidable.Equality, Data.SortedMap/SortedSet, Data.IOArray; no hash-map module listed.
+
+Limits: Generated 0.8.0-b6cbc25d5 documentation read 2026-10-12 without compiler execution; rolling docs may move ahead of the release. A module list does not exclude third-party packages.
+
+## Source D13
+
+[Idris 2 GitHub releases](https://github.com/idris-lang/Idris2/releases)
+
+Inspected: Latest release v0.8.0 (31 Oct 2025); previous v0.7.0 (22 Dec 2023).
+
+Limits: Release page read 2026-10-12; release notes body not audited.

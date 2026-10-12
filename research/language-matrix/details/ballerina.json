@@ -1,9 +1,17 @@
 {
   "id": "ballerina",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Rolling Swan Lake guides; numeric/string detail scoped to 2023R1 specification; natural expressions are experimental 2201.13.0-m3+.",
-  "coverage_note": "Fresh basics inspection and source-qualified earlier record review. Linked-list construction is distinguished from built-in collections; JVM/native-image and experimental LLM profiles are not conflated. Unlisted subfeatures remain unqualified.",
-  "sources": [],
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Swan Lake Update 13 (2201.13.0 release notes; 2201.13.6 newest in their navigation); master spec still self-identifies as 2022R4 preview; numeric/string detail scoped to 2023R1 specification; natural expressions remain experimental (--experimental flag).",
+  "coverage_note": "Fresh basics inspection and source-qualified earlier record review. Linked-list construction is distinguished from built-in collections; JVM/native-image and experimental LLM profiles are not conflated. Unlisted subfeatures remain unqualified. 2026-10-12 check: corrected F04.ordered_map (partial -> language, insertion-order iteration per master spec S1); rechecked structural typing, records, errors and arrays against the master spec and advanced guide; answered 11 more priority-family questions from D1, S1, S2, S4, S5 and S6; language-basics, by-example and lang.array pages could not be read (rate limit/permission), so sorting, enums, closures mutation and match guards stay unknown; no execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Swan Lake Update 13 (2201.13.0) release notes",
+      "url": "https://ballerina.io/downloads/swan-lake-release-notes/swan-lake-2201.13.0/",
+      "inspected": "Swan Lake Update 13; experimental natural expressions (--experimental flag) and compile-time code generation; navigation lists 2201.13.6 as newest.",
+      "limits": "Release note; no date shown; no execution."
+    }
+  ],
   "claims": [
     {
       "ids": [
@@ -131,11 +139,10 @@
     },
     {
       "ids": [
-        "F04.hash_map",
-        "F04.ordered_map"
+        "F04.hash_map"
       ],
       "support": "partial",
-      "note": "map values provide string-keyed access and mutation; these sources do not establish hashing or sorted/order-preservation guarantees.",
+      "note": "map values provide string-keyed access and mutation; these sources do not establish a hashing implementation.",
       "sources": [
         "S2",
         "S3"
@@ -427,6 +434,132 @@
       "support": "unknown",
       "note": "Typed experimental natural-expression output is not measured agent-task success or semantic correctness evidence.",
       "sources": []
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "language",
+      "note": "2026-10-12 correction (was partial, grouped with hash_map): the master spec requires a map value's iteration order to follow the order in which fields were added (insertion order, not sorted); other mappings are implementation-dependent. Tables also keep members in order, with key uniqueness checked by DeepEquals.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "language",
+      "note": "Union types admit a value belonging to any member type, so alternatives can be record, error or singleton types with different payloads; subtyping is semantic (types as sets of values).",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "match statements select clauses by patterns, including binding patterns such as var {x, y, ...rest}. Guards, alternative patterns and exhaustiveness were not in the inspected text.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "partial",
+      "note": "Mapping constructors can spread an existing record ({...x}) into a new value; the guide says duplicate field names from open-record spreads are rejected at compile time, so this is copy-construction rather than a documented replace-field update.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Object types are definitions without implementation, like Java interfaces; a class that includes an object type must implement its methods.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "absent",
+      "note": "Object types carry no implementations and the guide states that implementation inheritance is not supported, so including an object type supplies no reusable method bodies.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "Because object typing is structural, an existing class whose methods match a later object type already belongs to it, unless the object type is distinct (nominal).",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "partial",
+      "note": "Built-in type descriptors are parameterized (arrays, map<T>, table<R>, error<T>, typedesc<T>, futures, streams); the inspected guide and spec text show no user-declared type parameters.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions"
+      ],
+      "support": "partial",
+      "note": "Functions can take a typedesc parameter whose value determines the return type (ensureType); this restricted dependent typing is the documented route rather than general type-parameterized functions.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "panic transfers control abnormally with an error value and trap stops a panic and yields that error; ordinary failures are error values returned and propagated with check.",
+      "sources": [
+        "S4",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "language",
+      "note": "Every error value has a message, an optional cause that is another error, and an immutable detail mapping; the cause is passed positionally to the error constructor and error types can add detail fields.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "A function type can carry the isolated qualifier, and only isolated function values belong to it, restricting access to shared mutable state; remote methods mark network interactions. Other effects (I/O, panics) are not tracked in signatures.",
+      "sources": [
+        "S1",
+        "S5",
+        "S6"
+      ]
     }
   ]
 }

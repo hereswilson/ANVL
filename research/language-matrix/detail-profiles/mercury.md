@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/mercury.md) · [Detail owner](../details/mercury.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Current Mercury release documentation plus rolling standard list implementation; grade-specific runtime distinctions retained.
+Reviewed: 2026-10-12 UTC. Scope: Mercury 22.01.9 (current stable per download index) doc-release reference and library read 2026-10-12, plus rolling master list/array sources; ROTD 2026-10-11 not reviewed; grade-specific runtime distinctions retained.
 
-Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.
+Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution. 2026-10-12 check: rechecked 9 claims (all F03/F04/F07/F12/F15/F23/F24 claims plus negatives and versions; S5 one-mode closure statement reconfirmed), corrected 0, extended F04.bounds_checking with array access rules (D12); filled 20 priority-family questions and F28.derivation from D5-D14; hash_table page fetch failed, so hash maps stay unknown; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -56,7 +56,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Discriminated unions support constructor matching and named field selectors, including recursive/polymorphic definitions. | [S3](../profiles/mercury.md#source-s3) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | Discriminated unions support constructor matching and named field selectors, including recursive/polymorphic definitions. | [S3](../profiles/mercury.md#source-s3) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Discriminated unions support constructor matching and named field selectors, including recursive/polymorphic definitions. | [S3](../profiles/mercury.md#source-s3) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | "A switch can fail if the various arms of the switch do not cover all the function symbols"; if the declared determinism (e.g. det) is greater than or not comparable to the inferred one, it is an error. Coverage is enforced through determinism declarations rather than a separate match check. | [D10](#source-d10) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Discriminated unions support constructor matching and named field selectors, including recursive/polymorphic definitions. | [S3](../profiles/mercury.md#source-s3) |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -69,32 +69,32 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | --- | --- | --- | --- |
 | [F04.fixed_array](../detail-features/f04.md#f04fixed_array) Fixed length arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.dynamic_array](../detail-features/f04.md#f04dynamic_array) Growable contiguous sequences | standard_library | array.resize expands or shrinks storage, initializing new entries. The inspected C backend allocates/copies contiguous element slots; callers must respect documented alias/ordering limitations because uniqueness is not fully enforced. | [D2](#source-d2) |
-| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.slice](../detail-features/f04.md#f04slice) Slices and array views | partial | array.fetch_items copies an inclusive index range into a new list (throwing on out-of-range bounds); no non-copying slice view was found in the array module. | [D12](#source-d12) |
 | [F04.multidimensional_array](../detail-features/f04.md#f04multidimensional_array) Multidimensional arrays | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.singly_linked_list](../detail-features/f04.md#f04singly_linked_list) Singly linked lists | partial | The library defines recursive nil/cons head-tail lists; concrete pointer layout is backend-dependent and was not audited. | [D1](#source-d1) |
 | [F04.doubly_linked_list](../detail-features/f04.md#f04doubly_linked_list) Doubly linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.intrusive_list](../detail-features/f04.md#f04intrusive_list) Intrusive linked lists | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.persistent_sequence](../detail-features/f04.md#f04persistent_sequence) Persistent sequences | unknown | Pure list APIs preserve logical values, but this review does not establish a backend-specific sharing representation contract. | [D1](#source-d1) |
 | [F04.hash_map](../detail-features/f04.md#f04hash_map) Hash maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.ordered_map](../detail-features/f04.md#f04ordered_map) Ordered maps | standard_library | map is implemented by balanced 2-3-4 trees; sorted_keys returns keys in sorted order and foldl is an in-order (ascending key) traversal, while plain keys/member state no order. | [D13](#source-d13) |
 | [F04.set](../detail-features/f04.md#f04set) Sets | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.deque](../detail-features/f04.md#f04deque) Double ended queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | List indexing distinguishes semidet failure and det-error APIs; this is not unchecked array indexing. | [D1](#source-d1) |
+| [F04.priority_queue](../detail-features/f04.md#f04priority_queue) Priority queues | standard_library | pqueue removes the item with the lowest key and fails when empty; insertion/removal is not guaranteed stable and no complexity is documented. | [D14](#source-d14) |
+| [F04.bounds_checking](../detail-features/f04.md#f04bounds_checking) Checked indexing | standard_library | List indexing distinguishes semidet failure and det-error APIs; this is not unchecked array indexing. 2026-10-12 addition: array lookup/set throw index_out_of_bounds, semidet_lookup fails, and unsafe_lookup/unsafe_set perform no check (out-of-range use is an error). | [D1](#source-d1), [D12](#source-d12) |
 | [F04.iterator_invalidation](../detail-features/f04.md#f04iterator_invalidation) Iterator invalidation contract | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.array_repetition](../detail-features/f04.md#f04array_repetition) Array repetition construction | standard_library | array.init(Size, Init) creates bounds 0..Size-1 with every element initialised to the one value Init (throws if Size < 0); list.duplicate(Count, Elem) builds Count copies. No per-element reevaluation is involved. | [D12](#source-d12), [D11](#source-d11) |
 | [F04.sort_in_place](../detail-features/f04.md#f04sort_in_place) In place sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_copy](../detail-features/f04.md#f04sort_copy) Sorted copies | standard_library | list.sort/2 (standard ordering) and sort/3 (comparison predicate) are pure and return a new sorted list; the input list is unchanged. | [D11](#source-d11) |
+| [F04.stable_sort](../detail-features/f04.md#f04stable_sort) Stable sorting | standard_library | list.sort/3 states that equivalent elements keep their input order ("the sort is stable"); the sort/2 comment does not mention stability. | [D11](#source-d11) |
+| [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | standard_library | array.sort is documented as "not stable"; the algorithm, time and memory contract are not stated. | [D12](#source-d12) |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | standard_library | list.sort/3, merge/4 and sort_and_remove_dups/3 take a comparison_pred; the docs speak of "the ordering" defined by it but state no total-order obligation or behaviour for inconsistent comparisons. | [D11](#source-d11) |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | find_first_match returns the first element satisfying a semidet closure and fails if none; find_index_of_match returns the first matching index; member/2 is semidet in (in, in) and nondet in (out, in). | [D11](#source-d11) |
+| [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | standard_library | array.binary_search requires ascending order (builtin ordering or a supplied comparison), allows duplicates with an unspecified matching index, and fails when the element is absent. | [D12](#source-d12) |
+| [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | standard_library | map lower_bound_search/upper_bound_search return the nearest lower/higher key when the key is absent (semidet; *_lookup variants throw); array.approx_binary_search returns the largest smaller element's index when the value is absent. | [D13](#source-d13), [D12](#source-d12) |
+| [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | standard_library | list.filter/4 puts each element in TrueList iff the semidet predicate succeeds and in FalseList otherwise, returning new lists; no in-place variant. | [D11](#source-d11) |
 | [F04.selection](../detail-features/f04.md#f04selection) Partial ordering and selection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.deduplication](../detail-features/f04.md#f04deduplication) Duplicate elimination | standard_library | remove_dups deletes second and later occurrences anywhere (first occurrence survives); remove_adjacent_dups collapses runs; sort_and_remove_dups keeps the first of equivalent elements. | [D11](#source-d11) |
 
 ## F05
 
@@ -205,11 +205,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | language | Parametric types and type-class constraints select explicitly declared operations. | [S3](../profiles/mercury.md#source-s3), [S12](../profiles/mercury.md#source-s12) |
-| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | absent | "A type is an instance only if it has an explicit instance declaration, even when the class has no methods." | [D5](#source-d5) |
+| [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | absent | Each instance must define every method of its typeclass; the reference provides no default method implementations. | [D5](#source-d5) |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | language | Parametric types and type-class constraints select explicitly declared operations. | [S3](../profiles/mercury.md#source-s3), [S12](../profiles/mercury.md#source-s12) |
-| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | language | For each typeclass at most one instance declaration may apply to any type; instance types must be type constructors applied to distinct type variables (list(T), not list(int) or T), and supertype instances do not extend to subtypes. | [D5](#source-d5) |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F13
@@ -344,9 +344,9 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | standard_library | maybe(T) ---> no ; yes(T) represents absence explicitly; semidet predicates offer the alternative of logical failure. | [D9](#source-d9), [S1](../profiles/mercury.md#source-s1) |
+| [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | standard_library | maybe_error(T, E) ---> ok(T) ; error(E) and maybe_errors(T, E) (with a list of further errors) carry typed failures as values. | [D9](#source-d9) |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | standard_library | throw/1 (determinism erroneous) unwinds to exception.try/try_io, which return succeeded/failed/exception(univ) and are cc_multi; finally/6 rethrows after cleanup. Exceptions cannot cross the C interface. | [D8](#source-d8) |
 | [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | language | builtin compare/3 and unify/2 work at every type using the standard ordering without declarations; discriminated-union or foreign types can override with where equality/comparison. Given only a comparison the compiler generates equality; given only equality, the generated comparison throws software_error. Equivalence/total-order obligations are not checked. | [D7](#source-d7), [D6](#source-d6) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -558,3 +558,99 @@ Limits: Targeted documentary review; no new execution.
 Inspected: Recursive nil/cons declaration, head/tail, indexing, map/fold and mode-specific APIs.
 
 Limits: Selected declaration/API sections, not a complete backend representation audit.
+
+## Source D3
+
+[Mercury downloads index](http://dl.mercurylang.org/index.html)
+
+Inspected: 22.01.9 listed as current stable release; latest ROTD mercury-srcdist-rotd-2026-10-11.
+
+Limits: Download index read 2026-10-12; no release date shown for 22.01.9; nothing installed.
+
+## Source D4
+
+[Mercury library reference index](https://www.mercurylang.org/information/doc-release/mercury_library/index.html)
+
+Inspected: Module list for 22.01.9 (array, array2d, hash_table, list, map, maybe, exception, pqueue, queue, set variants, version_array, thread.*).
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ. A module name alone is not a contract.
+
+## Source D5
+
+[Mercury reference: instance declarations](https://www.mercurylang.org/information/doc-release/mercury_ref/Instance-declarations.html)
+
+Inspected: Instance type restrictions, at most one applicable instance per class, explicit declaration required, every method must be defined, implementation-section placement.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D6
+
+[Mercury reference: user-defined equality and comparison](https://www.mercurylang.org/information/doc-release/mercury_ref/User_002ddefined-equality-and-comparison.html)
+
+Inspected: where equality/comparison overrides, generated equality from comparison, throwing generated comparison, unchecked equivalence/total-order obligations.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D7
+
+[Mercury library: builtin](https://www.mercurylang.org/information/doc-release/mercury_library/builtin.html)
+
+Inspected: compare/3 in the standard ordering for any T, unify/2, comparison_result, unsafe_promise_unique warning.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ. The page does not define the standard ordering's constructor/argument rules.
+
+## Source D8
+
+[Mercury library: exception](https://www.mercurylang.org/information/doc-release/mercury_library/exception.html)
+
+Inspected: throw (erroneous), try/try_io (cc_multi) with exception_result, finally/6 rethrow rule, software_error, no exceptions across the C interface.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D9
+
+[Mercury library: maybe](https://www.mercurylang.org/information/doc-release/mercury_library/maybe.html)
+
+Inspected: maybe(T), maybe_error(T, E), maybe_errors(T, E) and helpers.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D10
+
+[Mercury reference: determinism checking and inference](https://www.mercurylang.org/information/doc-release/mercury_ref/Determinism-checking-and-inference.html)
+
+Inspected: Switch definition, non-covering switches can fail, declared-versus-inferred determinism error rule.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D11
+
+[Mercury library: list](https://www.mercurylang.org/information/doc-release/mercury_library/list.html)
+
+Inspected: sort/2 and stable sort/3, sort_and_remove_dups, remove_dups, remove_adjacent_dups, merge, find_first_match, find_index_of_match, member, index0/det_index0, filter/4, take/drop, duplicate/3.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D12
+
+[Mercury library: array](https://www.mercurylang.org/information/doc-release/mercury_library/array.html)
+
+Inspected: Non-unique arrays caveat, checked/semidet/unsafe lookup and set, init/3, resize, fetch_items, unstable sort, binary_search and approx_binary_search.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D13
+
+[Mercury library: map](https://www.mercurylang.org/information/doc-release/mercury_library/map.html)
+
+Inspected: 2-3-4 tree implementation, sorted_keys and in-order folds, search fails versus lookup throws, lower/upper bound searches.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ.
+
+## Source D14
+
+[Mercury library: pqueue](https://www.mercurylang.org/information/doc-release/mercury_library/pqueue.html)
+
+Inspected: Priority queue insert/remove of the lowest key; insertion/removal not guaranteed stable.
+
+Limits: doc-release pages (library index labelled 22.01.9) read 2026-10-12; no execution; ROTD/master behaviour may differ. No complexity statement.

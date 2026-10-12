@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/dhall.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Dhall standard/tutorial/safety material and Haskell implementation documentation; GHC 9.12.2 runtime reference is a selected host example, not every interpreter. Rolling standard additions are not certified across released implementations. No implementation executed.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Dhall standard/tutorial/safety material and Haskell implementation documentation; GHC 9.12.2 runtime reference is a selected host example, not every interpreter. Rolling standard additions are not certified across released implementations. No implementation executed. 2026-10-12 check: latest tagged standard release is v23.1.0 (year not shown on the releases page) [S11]; docs.dhall-lang.org could not be fetched (provenance approval timed out), so safety claims were rechecked from the repository source [S12]; no corrections.
 
 [Source record](../records/dhall.json)
 
@@ -74,8 +74,8 @@ The scoped standard/host/tooling review is documented. Cross-implementation conf
 | [F20](../features/f20.md) | not_applicable | Application resource handles/raw pointers are not configuration-language facilities. | [S1](#source-s1), [S3](#source-s3) |
 | [F21](../features/f21.md) | partial | Haskell implementation uses its GHC runtime's managed heap; collector configuration varies. Other interpreters need separate accounting. | [S8](#source-s8), [S9](#source-s9), [S10](#source-s10) |
 | [F22](../features/f22.md) | not_applicable | Application resource handles/raw pointers are not configuration-language facilities. | [S1](#source-s1), [S3](#source-s3) |
-| [F23](../features/f23.md) | partial | Optional/union modeling and import alternatives; valid pure evaluation differs from recoverable host runtime failures. | [S2](#source-s2), [S3](#source-s3) |
-| [F24](../features/f24.md) | partial | Restricted effects and checked schemas; importer authority and resource budgets still matter. | [S3](#source-s3) |
+| [F23](../features/f23.md) | partial | Optional/union modeling and import alternatives; well-typed expressions are documented never to throw or crash, so there is no exception mechanism. Recoverable host runtime failures are separate. | [S2](#source-s2), [S3](#source-s3), [S12](#source-s12) |
+| [F24](../features/f24.md) | partial | Restricted effects and checked schemas; importer authority and resource budgets still matter. | [S3](#source-s3), [S12](#source-s12) |
 | [F25](../features/f25.md) | not_applicable | Application task/channel/supervision contracts are outside the total configuration evaluator. | [S1](#source-s1), [S3](#source-s3) |
 | [F26](../features/f26.md) | not_applicable | Application task/channel/supervision contracts are outside the total configuration evaluator. | [S1](#source-s1), [S3](#source-s3) |
 | [F27](../features/f27.md) | not_applicable | Application task/channel/supervision contracts are outside the total configuration evaluator. | [S1](#source-s1), [S3](#source-s3) |
@@ -166,3 +166,19 @@ Limits: Conditional on the GHC-built implementation/configuration; not a languag
 Inspected: Native bindings versus external format converters versus pure text rendering; higher-order functions need native integration.
 
 Limits: Documents alternatives, not equal maturity or security of all host bindings.
+
+## Source S11
+
+[dhall-lang standard releases](https://github.com/dhall-lang/dhall-lang/releases)
+
+Inspected: Fetched 2026-10-12: latest tagged standard v23.1.0 (dated 16 Jan; binary Natural/Integer literals, Prelude.Function.composeList, grammar fixes), preceded by v23.0.0, v22.0.0, v21.1.0.
+
+Limits: The releases page shows day and month but not the year; implementation adoption of each standard version is not qualified.
+
+## Source S12
+
+[Safety guarantees (repository source)](https://github.com/dhall-lang/dhall-lang/blob/master/docs/discussions/Safety-guarantees.md)
+
+Inspected: Fetched 2026-10-12 as the source of S3: not Turing-complete, type-checking and evaluation of well-typed expressions finish, finite is not fast, no language support for recursion, imports as the only outside interaction, normal-form integrity hashes, remote/CORS import limits, well-typed files should never throw or crash.
+
+Limits: Design guarantees as documented; no implementation conformance or resource-bound test.

@@ -84,3 +84,14 @@ collector benchmark occurred. Reuse the explicit lifetime/context contract lesso
 under B5/B7, not Go's restrictions wholesale. The owned-codec experiment and
 current host replays distinguish validated representation from permission;
 actual foreign callbacks, allocator pairing and native targets remain consumer gates.
+
+## 2026-10-12 check
+
+No statement above is wrong, but one needs context: the GC guide still says it
+describes the collector as of Go 1.19, while [Go 1.26](https://go.dev/doc/go1.26)
+made the Green Tea collector the default. Treat the guide's cost model as
+historical for current releases. The current release is go1.27.2 (2026-10-08,
+[release history](https://go.dev/doc/devel/release)). [Go 1.27](https://go.dev/doc/go1.27)
+adds generic methods; interface methods still cannot declare type parameters,
+so a generic method never satisfies an interface. Go 1.26 added
+`errors.AsType`. No Go was executed.

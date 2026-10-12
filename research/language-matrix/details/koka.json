@@ -1,10 +1,16 @@
 {
   "id": "koka",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Koka v3.2.8 rolling book/tour/core docs; historical Perceus results remain implementation-scoped.",
-  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Koka v3.2.8 rolling book/tour/spec/core docs (repository still lists v3.2.3 as latest release on 2026-10-12); historical Perceus results remain implementation-scoped.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees. 2026-10-12 check: rechecked 9 existing priority-family claims plus version statements; no support level changed (notes refined for F07.function_values, F07.continuations, F12.interfaces); filled 22 priority-family questions (F03.pattern_guards, record_update, exhaustiveness, or_patterns, view_patterns; F04.fixed_array, bounds_checking, array_repetition, slice, linear_search, partition; F07.partial_application, mutable_capture; F12.type_classes, coherence; F15.generic_constraints; F23.result, error_propagation, checked_exceptions, error_causes, conditions_restarts; F24.capabilities) from record S7-S13 and D1/D3/D4; no execution.",
   "sources": [
-    {"id":"D3","title":"Koka core numeric iteration","url":"https://koka-lang.github.io/koka/doc/std_core.html","inspected":"Core for and range/for endpoints, empty ranges and effect-polymorphic callbacks.","limits":"Rolling documentation inspected without execution; no backend timing guarantee."},
+    {
+      "id": "D3",
+      "title": "Koka core numeric iteration",
+      "url": "https://koka-lang.github.io/koka/doc/std_core.html",
+      "inspected": "Core for and range/for endpoints, empty ranges and effect-polymorphic callbacks.",
+      "limits": "Rolling documentation inspected without execution; no backend timing guarantee."
+    },
     {
       "id": "D1",
       "title": "Koka core lists",
@@ -13,15 +19,72 @@
       "limits": "Documentary source review; no compiler execution, benchmarks or production guarantee."
     },
     {
-      "id":"D2","title":"Koka primitive types","url":"https://koka-lang.github.io/koka/doc/std_core_types.html","inspected":"Nil/Cons representation, primitive byte/text/numeric types, short-circuit operators, effects and constructor contexts.","limits":"Current generated API documentation; no backend execution or performance qualification."
+      "id": "D2",
+      "title": "Koka primitive types",
+      "url": "https://koka-lang.github.io/koka/doc/std_core_types.html",
+      "inspected": "Nil/Cons representation, primitive byte/text/numeric types, short-circuit operators, effects and constructor contexts.",
+      "limits": "Current generated API documentation; no backend execution or performance qualification."
+    },
+    {
+      "id": "D4",
+      "title": "Koka std/core/sslice API",
+      "url": "https://koka-lang.github.io/koka/doc/std_core_sslice.html",
+      "inspected": "2026-10-12: 'Efficient views on strings'; sslice has start position and character count; string(slice) copies.",
+      "limits": "String slices only; generated API docs; no execution."
     }
   ],
   "claims": [
-    {"ids":["F02.for_counted"],"support":"standard_library","note":"Core for visits [0,n), while range/for includes both endpoints; reversed ranges perform no callback. These are functions, not native FOR statements.","sources":["D3"]},
-    {"ids":["F01.short_circuit"],"support":"language","note":"Boolean conjunction/disjunction are compiled specially to skip unneeded second operands.","sources":["D2"]},
-    {"ids":["F05.byte_string"],"support":"standard_library","note":"BYTES is an immutable byte sequence distinct from Unicode character values.","sources":["D2"]},
-    {"ids":["F01.early_return"],"support":"language","note":"RETURN exits the enclosing function; distinct from future-reserved loop BREAK.","sources":["S1"]},
-    {"ids":["F07.continuations"],"support":"language","note":"Handlers capture/resume effect continuations with operation-specific control clauses.","sources":["S4"]},
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "standard_library",
+      "note": "Core for visits [0,n), while range/for includes both endpoints; reversed ranges perform no callback. These are functions, not native FOR statements.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "Boolean conjunction/disjunction are compiled specially to skip unneeded second operands.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "standard_library",
+      "note": "BYTES is an immutable byte sequence distinct from Unicode character values.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "RETURN exits the enclosing function; distinct from future-reserved loop BREAK.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "language",
+      "note": "Handlers capture/resume effect continuations: ctl clauses get a first-class resume (zero, one or many calls); fun/val clauses are tail-resumptive; raw ctl leaves resumption/finalization to the programmer.",
+      "sources": [
+        "S4",
+        "S2"
+      ]
+    },
     {
       "ids": [
         "F01.mutable_binding",
@@ -118,7 +181,7 @@
         "F07.higher_order"
       ],
       "support": "language",
-      "note": "Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified.",
+      "note": "Lexical higher-order functions and closures retain definition environments; underscore partial-application sugar is a separate claim (2026-10-12).",
       "sources": [
         "S2"
       ]
@@ -173,9 +236,10 @@
         "F12.interfaces"
       ],
       "support": "absent",
-      "note": "INTERFACE is future-reserved; current overloading is a different mechanism.",
+      "note": "INTERFACE is listed among future reserved words in the spec grammar; current overloading/implicits are a different mechanism.",
       "sources": [
-        "S1"
+        "S1",
+        "S7"
       ]
     },
     {
@@ -386,6 +450,225 @@
       "note": "C generation is documented; current cross-target semantics/performance remain unmeasured.",
       "sources": [
         "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "Match rules accept an optional `| expr` guard before the arrow.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "p(field = v) is sugar for the generated copy constructor whose fields are optional arguments defaulting to the old values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "The compiler uses error-pattern/ExnPattern for pattern-match failure, so an incomplete match can fail at run time through exn; a static coverage error was not established in the inspected docs.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns",
+        "F03.view_patterns"
+      ],
+      "support": "absent",
+      "note": "The spec pattern grammar has identifier, as, constructor, tuple, list, literal and wildcard forms only; `|` in a match rule introduces a guard, not an alternative.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "vector<a> has a length fixed at construction (vector, vector-init) with indexed access; no resizing API is documented.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "vector `at` returns Nothing when the index is out of bounds; other indexing forms were not inspected.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "vector(n, default) repeats one value; vector-init(n, f) calls f per index and f may have control effects.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "sslice is a documented non-copying view on strings (bslice exists for bytes); no vector or list view is documented.",
+      "sources": [
+        "D4",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "list find returns the first match as maybe; index-of returns -1 when nothing matches.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "partial",
+      "note": "list partition returns a new pair (matching, non-matching); relative-order preservation is not stated.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Since v3.2.0 an underscore argument eta-expands, e.g. [1].map(inc(_)).",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Local var may be used by function expressions but a type error results if it escapes through one; heap ref cells can be captured and updated with heap/st<h> effects, and run discards st<h> when the heap cannot escape.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "language",
+      "note": "Implicit parameters such as ?cmp and ?(==) are filled by the compiler from scope (dictionary-like evidence) without class or instance declarations.",
+      "sources": [
+        "S1",
+        "S10",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "Since v3.2.0 implicit resolution must find a unique solution, taking scoping into account; the PLDI'26 paper proves the elaboration coherent.",
+      "sources": [
+        "S1",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Generic functions require operations through implicit parameters (e.g. ?cmp : (a, a) -> order); no bounded type-variable syntax is used.",
+      "sources": [
+        "S10",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "error<a> is result<a,exception>; error/try reifies the exn effect into it.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "exn propagates implicitly through effect typing; untry rethrows an Error result into exn. No ?-style operator is documented.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "exn is part of inferred/declared effect types and must be handled for a total type, but it is one effect label: exception kinds are open exception-info values, not distinct types.",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "partial",
+      "note": "exception carries a message and an open, extensible exception-info; prepend edits the message. No cause-chain field is defined.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "constructible",
+      "note": "A ctl operation's handler can resume at the operation site with a chosen value, so restart-style recovery can be encoded; no condition/restart library is documented.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Named handlers bind first-class handler names (rank-2 typing keeps them from escaping) used to invoke operations; the book section is TODO. This is not OS authority.",
+      "sources": [
+        "S7",
+        "S11"
       ]
     }
   ]

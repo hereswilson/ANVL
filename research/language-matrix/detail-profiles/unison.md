@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/unison.md) · [Detail owner](../details/unison.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Rolling official docs and release1.1.1 notes; development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f separately pinned; 2022 JIT work historical only.
+Reviewed: 2026-10-12 UTC. Scope: Rolling official docs re-read 2026-10-12 (latest stable release/1.3.0; 1.0 in Nov 2025); release 1.1.1 notes and development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f remain separately pinned; 2022 JIT work historical only.
 
-Fresh collection/looping sources and existing qualified runtime review. Content hashes are separated from security/provenance, ability typing from OS authority, and bytecode compilation from native AOT.
+Fresh collection/looping sources and existing qualified runtime review. Content hashes are separated from security/provenance, ability typing from OS authority, and bytecode compilation from native AOT. 2026-10-12 check: rechecked 11 existing priority-family claims and all version statements; current release corrected to release/1.3.0 (record/version scope), notes refined for F07.continuations, F12.type_classes and F11.properties/F03.record_update; filled 4 priority-family questions (F03.exhaustiveness, F03.enums, F12.interfaces, F15.generic_constraints) from S2, S5, S21, S22 and D2-D4. Unison Share API pages (Universal equality/compare, List/Map docs) were rate-limited and not read, so collection sort/search and derived equality remain unknown; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -53,13 +53,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.records](../detail-features/f03.md#f03records) Record product types | language | Records, parameterized constructors and guarded matching represent structured and recursive data. | [S3](../profiles/unison.md#source-s3), [S4](../profiles/unison.md#source-s4) |
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | language | Records, parameterized constructors and guarded matching represent structured and recursive data. | [S3](../profiles/unison.md#source-s3), [S4](../profiles/unison.md#source-s4) |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | language | Records, parameterized constructors and guarded matching represent structured and recursive data. | [S3](../profiles/unison.md#source-s3), [S4](../profiles/unison.md#source-s4) |
-| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | Types are unique by default and constructors may carry no data, giving named enumerations; `structural` opts into shape-based identity. | [S22](../profiles/unison.md#source-s22) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Records, parameterized constructors and guarded matching represent structured and recursive data. | [S3](../profiles/unison.md#source-s3), [S4](../profiles/unison.md#source-s4) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | Non-exhaustive matches fail typechecking ('Pattern match doesn't cover all possible cases'), via a Lower-Your-Guards coverage checker that also flags redundant patterns. The language-reference match page still says run time (stale). | [S21](../profiles/unison.md#source-s21), [D3](#source-d3), [D2](#source-d2) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | Records, parameterized constructors and guarded matching represent structured and recursive data. | [S3](../profiles/unison.md#source-s3), [S4](../profiles/unison.md#source-s4) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | language | Records, parameterized constructors and guarded matching represent structured and recursive data. | [S3](../profiles/unison.md#source-s3), [S4](../profiles/unison.md#source-s4) |
-| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | tooling | Record declarations generate accessor/update helpers; these are not a class inheritance mechanism. | [S4](../profiles/unison.md#source-s4) |
+| [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | tooling | Record declarations generate accessor and .set/.modify helpers returning new records; there is no record update syntax. Not a class inheritance mechanism. | [S4](../profiles/unison.md#source-s4), [D4](#source-d4) |
 | [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -148,7 +148,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | language | Lexical functions are curried values; partial application and higher-order composition use ordinary function application. | [S9](../profiles/unison.md#source-s9) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | language | Lexical functions are curried values; partial application and higher-order composition use ordinary function application. | [S9](../profiles/unison.md#source-s9) |
 | [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Ability handlers receive resumptions for the remaining computation; this is delimited effect handling, not unrestricted call/cc parity. | [S2](../profiles/unison.md#source-s2) |
+| [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | language | Ability handlers receive the continuation and may call it zero, one or several times; this is delimited effect handling, not unrestricted call/cc parity. | [S2](../profiles/unison.md#source-s2) |
 
 ## F08
 
@@ -193,7 +193,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F11.methods](../detail-features/f11.md#f11methods) Receiver methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F11.properties](../detail-features/f11.md#f11properties) Computed properties | tooling | Record declarations generate accessor/update helpers; these are not a class inheritance mechanism. | [S4](../profiles/unison.md#source-s4) |
+| [F11.properties](../detail-features/f11.md#f11properties) Computed properties | tooling | Record declarations generate accessor and .set/.modify helpers returning new records; there is no record update syntax. Not a class inheritance mechanism. | [S4](../profiles/unison.md#source-s4), [D4](#source-d4) |
 | [F11.extension_methods](../detail-features/f11.md#f11extension_methods) Extension methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.operator_overloading](../detail-features/f11.md#f11operator_overloading) Operator overloading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.overload_resolution](../detail-features/f11.md#f11overload_resolution) Function overloading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -204,11 +204,11 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F12.interfaces](../detail-features/f12.md#f12interfaces) Interfaces traits or protocols | partial | An ability declares operations separately from handlers that implement them; this is effect interpretation, not a type-indexed interface/instance system. | [S2](../profiles/unison.md#source-s2) |
 | [F12.structural_conformance](../detail-features/f12.md#f12structural_conformance) Structural conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.default_methods](../detail-features/f12.md#f12default_methods) Default interface methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.retroactive_conformance](../detail-features/f12.md#f12retroactive_conformance) Retroactive conformance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | The FAQ excludes automatic Haskell-style type-class resolution in the reviewed design; passed records/abilities offer different abstractions. | [S5](../profiles/unison.md#source-s5) |
+| [F12.type_classes](../detail-features/f12.md#f12type_classes) Type classes or implicit dictionaries | absent | The FAQ answers 'No, or at least, not yet' to type classes; bounded polymorphism via an ability or a passed record is under consideration. Passed records/abilities are the current alternatives. | [S5](../profiles/unison.md#source-s5) |
 | [F12.coherence](../detail-features/f12.md#f12coherence) Coherence and overlap rules | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F12.behavioral_laws](../detail-features/f12.md#f12behavioral_laws) Enforced interface laws | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -242,7 +242,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | language | Data/function parameters and inferred types combine with polymorphic ability requirements. | [S2](../profiles/unison.md#source-s2), [S4](../profiles/unison.md#source-s4), [S5](../profiles/unison.md#source-s5) |
 | [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | language | Data/function parameters and inferred types combine with polymorphic ability requirements. | [S2](../profiles/unison.md#source-s2), [S4](../profiles/unison.md#source-s4), [S5](../profiles/unison.md#source-s5) |
 | [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | The FAQ says Unison has no type classes 'not yet' and is still considering how to express bounded polymorphism. | [S5](../profiles/unison.md#source-s5) |
 | [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -550,3 +550,27 @@ No new runtime execution is asserted by this documentary refinement. All missing
 Inspected: Recursion/folds instead of imperative loop syntax; tail-call elimination including mutually recursive functions.
 
 Limits: Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark.
+
+## Source D2
+
+[Match expressions and pattern matching (language reference)](https://www.unison-lang.org/docs/language-reference/match-expressions-and-pattern-matching)
+
+Inspected: 2026-10-12: match form, guard patterns `p | g`, `cases` sugar; states the no-match error occurs at runtime 'in this version' and should become compile-time.
+
+Limits: Reference text appears older than the fundamentals page and the trunk coverage checker; kept for history.
+
+## Source D3
+
+[Unison pattern-match coverage checker source](https://github.com/unisonweb/unison/blob/trunk/parser-typechecker/src/Unison/PatternMatchCoverage.hs)
+
+Inspected: 2026-10-12: module comment: detects non-exhaustive, redundant and inaccessible patterns following 'Lower Your Guards' and reports uncovered example values.
+
+Limits: Trunk source; no UCM run.
+
+## Source D4
+
+[Record types (language reference)](https://www.unison-lang.org/docs/language-reference/record-type)
+
+Inspected: 2026-10-12: record declaration generates accessor, `.set` and `.modify` functions returning new records; no special syntax for creating, matching or decomposing records.
+
+Limits: Rolling primary documentation/source re-read 2026-10-12; no UCM or runtime execution.

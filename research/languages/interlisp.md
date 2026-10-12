@@ -66,3 +66,14 @@ budgets and allowed actions; obtain scoped authorization for any new agent/user
 trial. Live runtime mutation, arbitrary undo or authority changes need explicit
 design approval. Historical causes of adoption and comparative productivity remain
 unknown. This meets scoped C1, not B8/B9 deep-review closure.
+
+## 2026-10-12 check
+
+No corrections. Current-versus-historical context: the Medley Interlisp Project is
+an active restoration with rolling releases (latest
+[medley-260810](https://github.com/Interlisp/medley/releases), August 2026). Its
+[2024 annual report](https://interlisp.org/project/status/2024medleyannualreport/)
+lists Medley Online, automated installers, an experimental WASM build, LOOPS revival
+work and an initial Common Lisp LOOP macro, while TCP/IP and older-release images
+remain unfinished. The DWIM/history/File Package statements above remain
+historical-environment evidence, not claims about every current build.

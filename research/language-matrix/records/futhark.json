@@ -1,8 +1,8 @@
 {
   "id": "futhark",
   "name": "Futhark",
-  "version_scope": "Stable manual 0.27.0; dated 2022–2024 design corrections are historical rationale.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Current release 0.28.1 (11 Oct 2026) [S9]; versioned 0.28.1 language reference [S10]. The readthedocs \"stable\" manual (S1) still identifies 0.27.0. Dated 2022-2026 design posts are rationale, not release notes. 2026-10-12 check: recursion corrected (self-recursion now allowed), uniqueness-design updates noted; no execution.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -59,6 +59,48 @@
       "url": "../../languages/futhark.md",
       "inspected": "2026-09-29 array/foreign-boundary screening and proposed comparisons.",
       "limits": "No Futhark execution."
+    },
+    {
+      "id": "S9",
+      "title": "Futhark release archive",
+      "url": "https://futhark-lang.org/releases/",
+      "inspected": "Fetched 2026-10-12: futhark-0.28.1 (11 Oct 2026), 0.27.1 (19 Aug 2026), 0.26.4 (4 Jul 2026); nightly 12 Oct 2026.",
+      "limits": "File listing only; GitHub releases page still marked 0.26.4 as latest the same day."
+    },
+    {
+      "id": "S10",
+      "title": "Language reference, Futhark 0.28.1",
+      "url": "https://futhark.readthedocs.io/en/v0.28.1/language-reference.html",
+      "inspected": "Recursion constraints (3.9), higher-order restrictions (3.7), exhaustive match, record update, type-parameter lifting kinds, module types/ascription/parametric modules, Hindley-Milner-style inference limits, == on compound values, assert.",
+      "limits": "Versioned reference; the readthedocs \"stable\" alias still served 0.27.0 text that forbids recursion, and \"latest\" serves 0.29.0 development text. No compiler run."
+    },
+    {
+      "id": "S11",
+      "title": "Finally adding recursive functions to Futhark",
+      "url": "https://futhark-lang.org/blog/2026-08-05-recursion.html",
+      "inspected": "Self-recursion only, CPU direct implementation versus GPU flattening, higher-order recursion restriction, size-polymorphic but not type-polymorphic recursion.",
+      "limits": "Author design post written before release; the 0.27.1/0.28.1 references control current rules."
+    },
+    {
+      "id": "S12",
+      "title": "Do not let your type system reason about aliasing",
+      "url": "https://futhark-lang.org/blog/2026-09-22-aliasing.html",
+      "inspected": "Author account of alias-tracking complexity, a soundness hole via abstract types and self-aliased tuples, and the tentative plan that keeps * consumption/freshness notation.",
+      "limits": "Design commentary; plan explicitly tentative, not a release note."
+    },
+    {
+      "id": "S13",
+      "title": "What we ended up doing about alias propagation",
+      "url": "https://futhark-lang.org/blog/2026-10-11-what-we-did-about-aliasing.html",
+      "inspected": "Inferred freshness for fully applied polymorphic higher-order functions without new user-facing types; Rocq soundness proof covers a tiny subset; Haskell implementation separately written.",
+      "limits": "No version number given; not a proof of the compiler."
+    },
+    {
+      "id": "S14",
+      "title": "Prelude SOACs",
+      "url": "https://futhark-lang.org/docs/prelude/doc/prelude/soacs.html",
+      "inspected": "Fetched 2026-10-12: map, reduce/reduce_comm (non-associative op gives an unspecified result), hist/reduce_by_index, scan/exscan, spread/scatter (in-bounds duplicates unspecified, out-of-bounds ignored for spread), filter, partition, flatmap; work/span statements.",
+      "limits": "Rolling prelude documentation; ordering of filter/partition results is not stated; no execution."
     }
   ],
   "features": {
@@ -78,9 +120,10 @@
     },
     "F03": {
       "support": "language",
-      "note": "Records, tuples, sums and matching.",
+      "note": "Records, tuples, anonymous sum types and match; a match missing a case is a type error.",
       "sources": [
-        "S1"
+        "S1",
+        "S10"
       ]
     },
     "F04": {
@@ -106,9 +149,10 @@
     },
     "F07": {
       "support": "partial",
-      "note": "Higher-order functions prohibit function arrays.",
+      "note": "Higher-order functions with restrictions: no arrays of functions, no functions returned from if, no function loop parameters, constrained recursive higher-order calls.",
       "sources": [
-        "S1"
+        "S1",
+        "S10"
       ]
     },
     "F08": {
@@ -141,9 +185,10 @@
     },
     "F12": {
       "support": "partial",
-      "note": "Module signatures/functors constrain abstraction.",
+      "note": "Module types declare required components; ascription checks a module and hides extra parts; parametric modules constrain abstraction. No user-defined overloaded operators or type classes are described.",
       "sources": [
-        "S1"
+        "S1",
+        "S10"
       ]
     },
     "F13": {
@@ -190,9 +235,11 @@
     },
     "F19": {
       "support": "language",
-      "note": "Consumption/uniqueness enables reuse.",
+      "note": "Consumption/uniqueness enables in-place reuse; 2026 author posts report an alias-tracking soundness hole and revised inference while keeping the * notation.",
       "sources": [
-        "S2"
+        "S2",
+        "S12",
+        "S13"
       ]
     },
     "F20": {
@@ -241,9 +288,10 @@
     },
     "F26": {
       "support": "partial",
-      "note": "Data parallelism; actors not supplied.",
+      "note": "Data parallelism through SOACs (map, reduce with an associative operator, scan, hist, scatter with unspecified in-bounds duplicates) and compiler lowering; actors not supplied.",
       "sources": [
-        "S3"
+        "S3",
+        "S14"
       ]
     },
     "F27": {
@@ -310,7 +358,7 @@
     "anvl_action": "B2/B3/B5/B6/B7/B10 own F04/F07/F19/F24/F33. Preserve the current semantics; treat uniqueness syntax or GPU adoption as approval-gated [S8].",
     "experiment": "Proposed: scalar oracle, overlap, duplicate writes, shape mismatch and numeric reduction cases; ablate each optimization and count copies/transfers. Two documented withdrawn optimizations show why independent semantic oracles matter [S5,S6,S8].",
     "ai_native": "B8/P04 should offer legality/cost evidence for a proposed fusion or reuse plan. Successful compilation alone cannot validate a numeric transformation or host lifecycle [S4,S5,S6].",
-    "open_questions": "No local backend/GPU or library benchmark was run. Test-runner page fetch failed, so tooling detail is limited; this does not block the bounded design/runtime review. Full service applications need a separately reviewed host [S3,S4]."
+    "open_questions": "No local backend/GPU or library benchmark was run. Test-runner page fetch failed, so tooling detail is limited; this does not block the bounded design/runtime review. Full service applications need a separately reviewed host [S3,S4]. Self-recursion arrived in the 0.27.x reference and alias/freshness checking is being revised on the road to 1.0; only a tiny subset of the alias rules has a mechanized soundness proof [S10,S11,S12,S13]."
   },
   "review_status": "documented_review",
   "executed": false

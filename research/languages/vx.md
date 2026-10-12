@@ -4,7 +4,8 @@ Added 2026-10-05 at owner request. This is a **partial documentary screening**,
 not a compiler audit, executed benchmark or hardware qualification. The
 [source record](../language-matrix/records/vx.json) owns inspected passages and
 limits; the [exact questions](../language-matrix/details/vx.json) classify ten
-subfeatures and leave the rest unreviewed. See the [generated profile](../language-matrix/profiles/vx.md).
+subfeatures on 2026-10-05 (91 after the 2026-10-12 check) and leave the rest
+unreviewed. See the [generated profile](../language-matrix/profiles/vx.md).
 No ANVL support, accepted semantics or LOG-005 prerequisite changes.
 
 ## Findings and limits
@@ -52,3 +53,32 @@ machine models and backend qualification. The present disposition is **retain as
 a comparator; defer implementation changes until an existing consumer needs them**.
 Neither hardware-for-AI positioning nor structured diagnostics establish an
 AI-authoring advantage. Frozen checkpoint 021 retains its original scope.
+
+## 2026-10-12 check
+
+Re-read the overview, README, memory-algebra analysis and roadmap, and read the
+Vx Book (tour, control flow, ownership, generics, comptime, contracts,
+unsafe/FFI, topologies, standard library reference, compiler and editor pages,
+print view) plus the releases page. No execution. The record stays a **partial
+review**: Vx is a v0.0.x research compiler without a specification, and its
+README, book and roadmap still disagree.
+
+- Corrections: counted `for` loops, tensors as multidimensional arrays and
+  moves are now `language` (half-open ranges, shape-typed `Tensor`, E4001 are
+  documented in the book); JIT/native output are `tooling`, split from the
+  accelerator/cross-target group, which stays partial.
+- Version: the raw main README shows a v0.0.3 badge; the releases page lists
+  v0.0.2 (2449328, 21 Sep) as latest; the install chapter uses v0.0.3 as a pin
+  example. A GitHub-rendered README read the same day showed different wording
+  (v0.0.1, "There is no `while` loop") and could not be re-fetched (HTTP 429).
+- Conflicts kept explicit: the book documents `while` and `impl Drop`, while the
+  README lists `while` loops and RAII destructors as in development; the roadmap
+  leaves autodiff unchecked although the book documents Enzyme-based `grad`;
+  the roadmap calls traits "purely static dispatch" while the generics chapter
+  allows opt-in dynamic dispatch without showing syntax.
+- New facts used: requires/ensures and loop invariants are proved per function
+  with z3 (E8xxx); there is no garbage collector or package manager; `spawn on`
+  has no Future or `await`; v0.0.2 adds `macro_rules` in item position.
+- Still undocumented (record unknown): implementation inheritance (F14; the
+  stdlib reference says there are no supertraits yet), concurrency primitives (F26), recovery
+  (F27), reflection (F29) and agent-facing contracts (F34).

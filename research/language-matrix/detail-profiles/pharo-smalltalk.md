@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/pharo-smalltalk.md) · [Detail owner](../details/pharo-smalltalk.json)
 
-Reviewed: 2026-10-03 UTC. Scope: Pharo 9 book/source chapters, 2020 uFFI, 2021 concurrency, 2023 deep reference; pharo-12 VM and 2026 study are separate scopes.
+Reviewed: 2026-10-12 UTC. Scope: Pharo 9 book/source chapters, 2020 uFFI, 2021 concurrency, 2023 deep reference (exceptions chapter also read through its LibreTexts copy); pharo-12 VM and 2026 study are separate scopes. Current stable release is Pharo 13.1; Pharo 14 unreleased as of 2026-10-12.
 
-Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.
+Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct. 2026-10-12 check: recorded current release context (Pharo 13.1 stable, 14 unreleased); split F23.conditions_restarts from F23.exceptions and lowered it to partial (no failure-site restarts); filled 10 previously unknown priority-family questions from D1-D5; no execution.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -89,7 +89,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F04.unstable_sort](../detail-features/f04.md#f04unstable_sort) Unstable sorting option | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_key](../detail-features/f04.md#f04sort_key) Sorting by extracted keys | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.sort_comparator](../detail-features/f04.md#f04sort_comparator) Custom sort comparisons | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F04.linear_search](../detail-features/f04.md#f04linear_search) Linear collection search | standard_library | detect: returns the first element satisfying the block; detect:ifNone: evaluates its second block when nothing matches, making the not-found path explicit. | [D2](#source-d2) |
 | [F04.binary_search](../detail-features/f04.md#f04binary_search) Binary search | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.search_boundaries](../detail-features/f04.md#f04search_boundaries) Sorted insertion boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F04.partition](../detail-features/f04.md#f04partition) Predicate partitioning | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -238,13 +238,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | absent | Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. | [S11](../profiles/pharo-smalltalk.md#source-s11) |
-| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F15.variance](../detail-features/f15.md#f15variance) Variance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F15.generic_types](../detail-features/f15.md#f15generic_types) Generic types | absent | Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim. | [D1](#source-d1), [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F15.generic_functions](../detail-features/f15.md#f15generic_functions) Generic functions | absent | Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim. | [D1](#source-d1), [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F15.type_inference](../detail-features/f15.md#f15type_inference) Local type inference | absent | Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. Rechecked 2026-10-12: Pharo 9 syntax declares locals by name with no type annotations (D1). | [S11](../profiles/pharo-smalltalk.md#source-s11), [D1](#source-d1) |
+| [F15.global_inference](../detail-features/f15.md#f15global_inference) Generalized type inference | absent | Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim. | [D1](#source-d1), [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F15.generic_constraints](../detail-features/f15.md#f15generic_constraints) Generic constraints | absent | Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim. | [D1](#source-d1), [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F15.value_parameters](../detail-features/f15.md#f15value_parameters) Value or constant parameters | absent | Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim. | [D1](#source-d1), [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F15.variance](../detail-features/f15.md#f15variance) Variance | absent | Pharo declares variables, temporaries and arguments by name only, with no type annotations, and selects behavior by dynamic message lookup; the inspected core therefore has no type parameters, constraints, generalized inference or variance rules. Optional external type checkers are outside this claim. | [D1](#source-d1), [S11](../profiles/pharo-smalltalk.md#source-s11) |
 | [F15.specialization](../detail-features/f15.md#f15specialization) Generic specialization | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F16
@@ -255,7 +255,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F16.structural_typing](../detail-features/f16.md#f16structural_typing) Structural typing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.union_types](../detail-features/f16.md#f16union_types) Union types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.intersection_types](../detail-features/f16.md#f16intersection_types) Intersection types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F16.nullability](../detail-features/f16.md#f16nullability) Checked nullability | absent | Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. | [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F16.nullability](../detail-features/f16.md#f16nullability) Checked nullability | absent | Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. Rechecked 2026-10-12: Pharo 9 syntax declares locals by name with no type annotations (D1). | [S11](../profiles/pharo-smalltalk.md#source-s11), [D1](#source-d1) |
 | [F16.flow_narrowing](../detail-features/f16.md#f16flow_narrowing) Flow sensitive narrowing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.gradual_typing](../detail-features/f16.md#f16gradual_typing) Gradual typing boundaries | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F16.row_polymorphism](../detail-features/f16.md#f16row_polymorphism) Row polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -268,7 +268,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F17.gadts](../detail-features/f17.md#f17gadts) Generalized algebraic data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.higher_kinded](../detail-features/f17.md#f17higher_kinded) Higher kinded types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.rank_polymorphism](../detail-features/f17.md#f17rank_polymorphism) Higher rank polymorphism | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F17.dependent_types](../detail-features/f17.md#f17dependent_types) Dependent types | absent | Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. | [S11](../profiles/pharo-smalltalk.md#source-s11) |
+| [F17.dependent_types](../detail-features/f17.md#f17dependent_types) Dependent types | absent | Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible. Rechecked 2026-10-12: Pharo 9 syntax declares locals by name with no type annotations (D1). | [S11](../profiles/pharo-smalltalk.md#source-s11), [D1](#source-d1) |
 | [F17.refinement_types](../detail-features/f17.md#f17refinement_types) Refinement types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.type_level_functions](../detail-features/f17.md#f17type_level_functions) Type level computation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F17.linear_types](../detail-features/f17.md#f17linear_types) Linear use checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -344,13 +344,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F23.option](../detail-features/f23.md#f23option) Typed absence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.option](../detail-features/f23.md#f23option) Typed absence | partial | Absence is conventionally nil (tested with ifNil:) or handled by an alternative block such as detect:ifNone:, which evaluates its second block when no element matches. No checked option type. | [D2](#source-d2) |
 | [F23.result](../detail-features/f23.md#f23result) Typed recoverable errors | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | Handlers may resume/pass/return before eventual unwind; not only unwind-and-catch behavior. | [S14](../profiles/pharo-smalltalk.md#source-s14) |
-| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F23.exceptions](../detail-features/f23.md#f23exceptions) Exceptions | language | signal/signal: searches the stack for an on:do: handler matching the exception class or a subclass; handlers may return:, retry, resume (resumable exceptions), pass or outer before eventual unwind, so this is not only unwind-and-catch behavior. | [S14](../profiles/pharo-smalltalk.md#source-s14), [D3](#source-d3), [D5](#source-d5) |
+| [F23.checked_exceptions](../detail-features/f23.md#f23checked_exceptions) Checked exception declarations | absent | Methods declare untyped arguments and temporaries and no signaled exception classes; handlers select by class at run time, so propagated exception families are not part of a checked call contract. | [D1](#source-d1), [D5](#source-d5) |
+| [F23.error_propagation](../detail-features/f23.md#f23error_propagation) Error propagation shorthand | standard_library | Inside a handler, pass forwards the exception to the next applicable handler, outer does so but returns to the outer send point on resumption, and resignalAs: replaces it with another exception. Unhandled exceptions propagate implicitly; there is no Result-forwarding shorthand. | [D3](#source-d3), [D4](#source-d4) |
 | [F23.panic_abort](../detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | language | Handlers may resume/pass/return before eventual unwind; not only unwind-and-catch behavior. | [S14](../profiles/pharo-smalltalk.md#source-s14) |
+| [F23.conditions_restarts](../detail-features/f23.md#f23conditions_restarts) Conditions and restarts | partial | A handler chooses among fixed protocol actions on the exception object: resume: (only for resumable exceptions) returns a value at the signal point, retry/retryUsing: re-run the protected block, return: ends it. The signaling site does not publish named recovery choices as Common Lisp restarts do. 2026-10-12: split from F23.exceptions and lowered from language to partial for that reason. | [D3](#source-d3), [D4](#source-d4) |
 | [F23.error_causes](../detail-features/f23.md#f23error_causes) Error cause chains | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F24
@@ -542,3 +542,43 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | partial | 2026 completion study separates executable method tests from repository similarity metrics. | [S15](../profiles/pharo-smalltalk.md#source-s15) |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+
+## Source D1
+
+[Pharo 9 by Example: Syntax in a nutshell (raw chapter source)](https://raw.githubusercontent.com/SquareBracketAssociates/NewPharoByExample9/master/Chapters/SyntaxNutshell/SyntaxNutshell.pillar)
+
+Inspected: Locals declared by name between bars with no type annotations; six pseudo-variables; blocks are BlockClosure objects evaluated with value/value:; ^ inside a block.
+
+Limits: Pharo 9 book source; does not state how far ^ exits.
+
+## Source D2
+
+[Pharo 9 by Example: Collections (raw chapter source)](https://raw.githubusercontent.com/SquareBracketAssociates/NewPharoByExample9/master/Chapters/Collections/Collections.md)
+
+Inspected: Fixed-size Array/Interval, growable OrderedCollection (add:/addFirst:/addLast:), Set/Dictionary needing = and hash, IdentityDictionary, SortedCollection sortBlock, Bag, LinkedList, detect:/detect:ifNone:, no removal while iterating, new: fills nil.
+
+Limits: Pharo 9 book source; removal at both ends, sort:/sorted: and bounds errors not covered by the inspected text.
+
+## Source D3
+
+[Deep into Pharo 12.9: Handling exceptions](https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Book%3A_Deep_into_Pharo_(Bergel_Cassou_Ducasse_and_Laval)/12%3A_Handling_Exceptions/12.09%3A_Handling_Exceptions)
+
+Inspected: Handler actions: abandon, return:, retry/retryUsing:, resume: for resumable exceptions, pass to the next handler, resignalAs:.
+
+Limits: LibreTexts copy of Deep into Pharo (Bergel, Cassou, Ducasse, Laval), the same book as S14; examples are dated Pharo-era text, not current-release qualification.
+
+## Source D4
+
+[Deep into Pharo 12.10: Comparing outer with pass](https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Book%3A_Deep_into_Pharo_(Bergel_Cassou_Ducasse_and_Laval)/12%3A_Handling_Exceptions/12.10%3A_Comparing_outer_With_pass)
+
+Inspected: outer and pass both run the enclosing handler; a resume returns to the original signal point after pass but to the outer send point after outer.
+
+Limits: LibreTexts copy of Deep into Pharo (Bergel, Cassou, Ducasse, Laval), the same book as S14; examples are dated Pharo-era text, not current-release qualification.
+
+## Source D5
+
+[Deep into Pharo 12.18: Chapter summary](https://eng.libretexts.org/Bookshelves/Computer_Science/Programming_Languages/Book%3A_Deep_into_Pharo_(Bergel_Cassou_Ducasse_and_Laval)/12%3A_Handling_Exceptions/12.18%3A_Chapter_Summary)
+
+Inspected: signal/signal:, stack search for a handler by exception class or subclass, on:do:, ensure:, ifCurtailed:, return:, retry, retryUsing:, resumable notifications and Halt.
+
+Limits: LibreTexts copy of Deep into Pharo (Bergel, Cassou, Ducasse, Laval), the same book as S14; examples are dated Pharo-era text, not current-release qualification.

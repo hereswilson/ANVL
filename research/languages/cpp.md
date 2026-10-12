@@ -69,3 +69,17 @@ B7 for foreign unwind containment, B8 for diagnostics and B10 for cost/lowering.
 Freeze equal workload, identities and budgets; reject semantic mismatches before
 timing. New semantics/dependencies retain approval gates. Reopen on a real consumer,
 missed resource trace or measured specialization/diagnostic bottleneck, not popularity.
+
+## 2026-10-12 check
+
+No corrections; the C++20/23 scope above stands. Status added: WG21 completed
+C++26 technical work in March 2026 and sent it for its international approval
+ballot ([Sutter trip report](https://herbsutter.com/2026/03/29/c26-is-done-trip-report-march-2026-iso-c-standards-meeting-london-croydon-uk/));
+ISO publication was not verified. C++26 adds contract assertions (P2900R14),
+static reflection (P2996R13), erroneous behaviour for uninitialized reads
+(P2795R5), std::execution (P2300R10), a hardened standard library (P3471R4)
+and std::inplace_vector (P0843R14) ([cppreference](https://en.cppreference.com/w/cpp/compiler_support/26)).
+Pattern matching is not in C++26. [GCC 16.1](https://isocpp.org/blog/2026/04/gcc-16.1)
+implements reflection (behind -freflection) and contracts. The draft-text
+caution above now applies to these C++26 clauses; matrix support levels remain
+C++23-scoped. No C++ was executed in this check.

@@ -53,3 +53,15 @@ multi-version sections; no PHP interpreter ran and no framework throughput or
 permission model was assessed. Version evolution and adoption history remain
 unresolved beyond explicit source annotations. Select common adapter/conflict
 probes in the existing batches; do not manufacture one implementation per language.
+
+## 2026-10-12 check
+
+No corrections. The current release line is PHP 8.5 (released 20 November
+2025: pipe operator `|>`, `clone` with property updates, URI extension,
+`#[\NoDiscard]`), and PHP 8.6.0 RC3 was available for testing
+([release page](https://www.php.net/releases/8.5/en.php)). Enums (singleton
+cases; backed enums attach one scalar value), strict-identity `match` with a run-time
+`UnhandledMatchError`, property hooks (8.4, incompatible with `readonly`) and
+stable in-place sorting (since 8.0) were added as evidence. Generics remain an
+external analyzer convention; the [PHP Foundation](https://thephp.foundation/blog/2025/08/05/compile-generics/)
+described compile-time generics as experimental with no RFC (August 2025). No execution.

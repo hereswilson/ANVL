@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/python.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: CPython/Python 3.14 documentation displayed 3.14.8; implementation-specific behavior is separated from the language and optional checker contracts.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: CPython/Python 3.14 documentation displayed 3.14.8; implementation-specific behavior is separated from the language and optional checker contracts. 2026-10-12 check: Python 3.15.0 was released 2026-10-09 and docs.python.org/3/ now displays 3.15.0 [S11]; claims stay scoped to the 3.14 documentation unless a 3.15 change is noted (built-in frozendict PEP 814, sentinel PEP 661, explicit lazy imports PEP 810, UTF-8 default PEP 686, comprehension unpacking PEP 798, TypedDict extra items PEP 728) [S12]. F04/F05/F18 notes extended; F12 corrected from tooling to library (abc) [S13]; priority detail questions filled; no interpreter executed.
 
 [Source record](../records/python.json)
 
@@ -55,21 +55,21 @@ Pinned extension/free-threaded behavior and target-specific deployment require w
 | [F01](../features/f01.md) | language | Dynamic bindings, expression evaluation and functions define ordinary sequential programs. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | language | For/while iteration, break/continue and loop-else have defined control-flow behavior; return exits the function. | [S2](#source-s2) |
 | [F03](../features/f03.md) | partial | Tuple/class destructuring and match; static exhaustiveness is not a language guarantee. | [S2](#source-s2) |
-| [F04](../features/f04.md) | language | Lists, dictionaries, sets and slicing; additional collections in libraries. | [S1](#source-s1), [S6](#source-s6) |
-| [F05](../features/f05.md) | partial | str is immutable Unicode code-point text; bytes/bytearray are separate binary sequences. Code points are not grapheme clusters; regex/packing are libraries. | [S9](#source-s9), [S6](#source-s6) |
+| [F04](../features/f04.md) | language | Lists, dictionaries, sets and slicing; additional collections in libraries. 3.15 adds a built-in frozendict that keeps insertion order, compares order-insensitively and is hashable only when its contents are. | [S1](#source-s1), [S6](#source-s6), [S12](#source-s12) |
+| [F05](../features/f05.md) | partial | str is immutable Unicode code-point text; bytes/bytearray are separate binary sequences. Code points are not grapheme clusters; regex/packing are libraries. From 3.15, text I/O without an explicit encoding defaults to UTF-8. | [S9](#source-s9), [S6](#source-s6), [S12](#source-s12) |
 | [F06](../features/f06.md) | partial | Integers have arbitrary precision; float/complex use finite floating arithmetic. Decimal adds explicit precision, rounding and signal/trap policy. | [S9](#source-s9), [S10](#source-s10) |
 | [F07](../features/f07.md) | language | Functions are values; closures and callable objects implement higher-order APIs through the call protocol. | [S1](#source-s1), [S2](#source-s2) |
 | [F08](../features/f08.md) | language | Generators suspend execution at yield; comprehensions and async iteration support other traversal forms with distinct consumption behavior. | [S1](#source-s1), [S2](#source-s2) |
 | [F09](../features/f09.md) | language | Positional-only, keyword-only, default and variadic parameters coexist; default expressions run at definition time rather than each call. | [S2](#source-s2) |
 | [F10](../features/f10.md) | language | Classes construct instances and hold attributes; naming conventions and name mangling are not hostile-code security boundaries. | [S1](#source-s1), [S2](#source-s2) |
 | [F11](../features/f11.md) | language | Functions bind as methods; descriptor hooks implement property-like access and can execute user code during lookup. | [S1](#source-s1) |
-| [F12](../features/f12.md) | tooling | Protocol expresses structural interfaces for static checkers; runtime_checkable inspects attribute presence, not signatures. | [S3](#source-s3) |
+| [F12](../features/f12.md) | library | abc ABCs declare abstract operations enforced at instantiation and allow unchecked virtual-subclass registration; typing.Protocol expresses structural interfaces for static checkers, and runtime_checkable inspects attribute presence, not signatures. (2026-10-12: corrected from tooling.) | [S13](#source-s13), [S3](#source-s3) |
 | [F13](../features/f13.md) | language | Attribute lookup selects methods dynamically; heterogeneous collections can contain values following the same call protocol. | [S1](#source-s1) |
 | [F14](../features/f14.md) | language | Classes support multiple inheritance and a defined method-resolution order; metaclasses can customize creation. | [S1](#source-s1), [S2](#source-s2) |
 | [F15](../features/f15.md) | tooling | Type parameters and TypeVar bounds relate generic arguments for checkers; they do not specialize or validate ordinary runtime values. | [S3](#source-s3) |
 | [F16](../features/f16.md) | tooling | Union/Optional and TypedDict describe alternatives and keyed shapes; Required/NotRequired govern expected keys, not runtime decoding. | [S3](#source-s3) |
 | [F17](../features/f17.md) | partial | ParamSpec preserves callable parameter relationships and TypeVarTuple expresses variadic type sequences for checkers; not general dependent proof. | [S3](#source-s3) |
-| [F18](../features/f18.md) | partial | Module objects/import facilities; environment/package resolution is distinct. | [S1](#source-s1), [S6](#source-s6) |
+| [F18](../features/f18.md) | partial | Module objects/import facilities; environment/package resolution is distinct. 3.15 adds explicit module-scope lazy imports whose failures surface at first use. | [S1](#source-s1), [S6](#source-s6), [S12](#source-s12) |
 | [F19](../features/f19.md) | partial | Aliasing/mutability documented; no general static borrow enforcement established. | [S1](#source-s1) |
 | [F20](../features/f20.md) | language | With/finally provide explicit scoped cleanup; GC timing is not that contract. | [S1](#source-s1), [S2](#source-s2) |
 | [F21](../features/f21.md) | partial | CPython reference counting plus cyclic collection; language permits other collection strategies. | [S1](#source-s1) |
@@ -166,3 +166,27 @@ Limits: Python 3.14.8 documentation; selected sections, not all methods or a run
 Inspected: Precision/rounding/signals/traps, exact conversion of binary floats and construction-versus-arithmetic precision.
 
 Limits: Selected documentary review, no runtime execution.
+
+## Source S11
+
+[Python 3.15.0 release](https://www.python.org/downloads/release/python-3150/)
+
+Inspected: Stable release page dated 2026-10-09 with headline features (sentinel, UTF-8 default, lazy imports, frozendict, free-threading packaging and stable ABI work, JIT, TypedDict extra items).
+
+Limits: Fetched 2026-10-12; documentary review only, no interpreter execution. Release summary; details in What is New.
+
+## Source S12
+
+[What is new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html)
+
+Inspected: Lazy imports (module scope only), comprehension unpacking, UTF-8 default encoding, unary plus in literal patterns, frozendict hashing/equality and dict relationship, sentinel builtin, error-message changes, abi3t stable ABI for free-threaded builds; PEP 728/747/800 named.
+
+Limits: Fetched 2026-10-12; documentary review only, no interpreter execution. Typing PEP details (728, 747, 800) were not described in the fetched excerpt.
+
+## Source S13
+
+[Abstract base classes (3.15 documentation)](https://docs.python.org/3.15/library/abc.html)
+
+Inspected: ABCMeta.register virtual subclasses without method checks, abstract methods with implementations, non-instantiation until abstract members are overridden.
+
+Limits: Fetched 2026-10-12 (page header displayed 3.15.0rc2); documentary review only, no interpreter execution.

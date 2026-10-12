@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/ballerina.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-03 UTC. Scope: Rolling Swan Lake guides; old master spec identifies itself as 2022R4 preview; LLM natural expressions tutorial requires experimental 2201.13.0-m3+.
+State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling Swan Lake guides; current line is Swan Lake Update 13 (2201.13.0 release notes, 2201.13.6 newest patch listed) [S15]; old master spec identifies itself as 2022R4 preview; the LLM natural expressions tutorial was written for experimental 2201.13.0-m3+ milestones, and natural expressions shipped in 2201.13.0 but remain experimental behind --experimental. 2026-10-12 check: F04 note gained map insertion order; F34 note updated; no support changes.
 
 [Source record](../records/ballerina.json)
 
@@ -55,7 +55,7 @@ Exact compiler/spec/experimental-LLM version alignment must be pinned before tri
 | [F01](../features/f01.md) | language | Typed bindings/functions and expression evaluation form ordinary computation. | [S1](#source-s1), [S2](#source-s2) |
 | [F02](../features/f02.md) | language | While/foreach plus break/continue/return provide conventional repetition and exits. | [S1](#source-s1), [S2](#source-s2) |
 | [F03](../features/f03.md) | language | Records, tuples and binding-pattern matching. | [S2](#source-s2), [S4](#source-s4) |
-| [F04](../features/f04.md) | language | Arrays/maps and keyed tables with structural keys. | [S3](#source-s3) |
+| [F04](../features/f04.md) | language | Arrays/maps and keyed tables with structural keys; map iteration follows field-insertion order and tables keep member order. | [S3](#source-s3), [S1](#source-s1) |
 | [F05](../features/f05.md) | partial | The 2023R1 spec defines immutable Unicode-scalar strings and Unicode-mode regex semantics; binary/host conversions retain explicit boundary rules. | [S13](#source-s13) |
 | [F06](../features/f06.md) | partial | 2023R1 defines signed64 int, binary64 float and decimal values; not a general SIMD/arbitrary-precision promise. | [S13](#source-s13) |
 | [F07](../features/f07.md) | language | Function values/closures and object methods. | [S4](#source-s4) |
@@ -85,7 +85,7 @@ Exact compiler/spec/experimental-LLM version alignment must be pinned before tri
 | [F31](../features/f31.md) | tooling | Central package tooling and dependency graph/semver commands; default lock policy allows upgrades. | [S7](#source-s7), [S9](#source-s9) |
 | [F32](../features/f32.md) | tooling | Integrated build/test/format/doc; shell/profiler marked experimental in CLI listing. | [S9](#source-s9) |
 | [F33](../features/f33.md) | partial | Default build emits an uber JAR; --graalvm makes a host-local AOT executable containing runtime/dependencies and warns for incompatible packages. | [S11](#source-s11) |
-| [F34](../features/f34.md) | partial | Experimental natural expressions return typed data or error; correctness, prompt safety and repair gains unproven. | [S10](#source-s10) |
+| [F34](../features/f34.md) | partial | Natural expressions (released in 2201.13.0 but still experimental behind --experimental) return typed data or error; correctness, prompt safety and repair gains unproven. | [S10](#source-s10), [S15](#source-s15) |
 
 ## Source S1
 
@@ -198,3 +198,11 @@ Limits: Selected historical release spec; rolling guide/extensions may be newer.
 Inspected: Inherited JVM dynamic allocation/reachability/reclamation model.
 
 Limits: Host-runtime evidence only; no Ballerina-specific collector audit.
+
+## Source S15
+
+[Swan Lake Update 13 (2201.13.0) release notes](https://ballerina.io/downloads/swan-lake-release-notes/swan-lake-2201.13.0/)
+
+Inspected: Update 13 release; natural expressions and compile-time code generation are experimental behind --experimental; navigation lists 2201.13.6.
+
+Limits: Release note; no date shown; no execution.

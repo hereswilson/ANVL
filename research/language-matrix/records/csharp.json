@@ -1,8 +1,8 @@
 {
   "id": "csharp",
   "name": "C#",
-  "version_scope": "Rolling C# specification and tour; .NET Native AOT and CLR documentation inspected 2026-10-03. Baseline is not a claim about every historical compiler.",
-  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling C# specification and tour; .NET Native AOT and CLR documentation inspected 2026-10-03. Baseline is not a claim about every historical compiler. 2026-10-12 check: C# 14 with .NET 10 is the current released language (extension members, field-backed properties, null-conditional assignment, implicit span conversions, partial constructors/events, user-defined compound assignment) [S18]; C# 15 is a preview with the .NET 11 preview SDK (union types, closed hierarchies, collection-expression arguments, extension indexers, labeled break/continue, memory-safety changes) [S19]. Preview features are noted, not credited as released support. F03 note extended; no compiler executed.",
+  "reviewed_on": "2026-10-12",
   "sources": [
     {
       "id": "S1",
@@ -122,6 +122,20 @@
       "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/strings/",
       "inspected": "Immutable string operations, escaping and interpolation/formatting syntax.",
       "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S18",
+      "title": "What is new in C# 14",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14",
+      "inspected": "C# 14 ships with and is supported on .NET 10: extension blocks/members, field keyword, null-conditional assignment, implicit span conversions, partial constructors/events, user-defined compound assignment, lambda parameter modifiers without types, nameof unbound generics.",
+      "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution."
+    },
+    {
+      "id": "S19",
+      "title": "What is new in C# 15 (preview)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15",
+      "inspected": "Page updated 2026-09-14: C# 15 is the latest preview, requiring the .NET 11 preview SDK or Visual Studio 2026 Insiders; union types (runtime types from .NET 11 Preview 5, some specification features not yet implemented), closed hierarchies, collection-expression arguments, extension indexers, labeled break/continue, memory-safety changes.",
+      "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution. Preview features can change before release."
     }
   ],
   "features": {
@@ -143,9 +157,10 @@
     },
     "F03": {
       "support": "partial",
-      "note": "Records synthesize equality; tuples group individually typed fields and patterns inspect values. This is not unrestricted algebraic variants.",
+      "note": "Records synthesize equality; tuples group individually typed fields and patterns inspect values. This is not unrestricted algebraic variants; C# 15 preview union types and closed hierarchies are not yet released.",
       "sources": [
-        "S1"
+        "S1",
+        "S19"
       ]
     },
     "F04": {

@@ -1,17 +1,69 @@
 {
   "id": "self",
-  "reviewed_on": "2026-10-03",
-  "version_scope": "Self Handbook 2024.1 and historical optimization papers; VM/platform examples not requalified.",
-  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.",
+  "reviewed_on": "2026-10-12",
+  "version_scope": "Self Handbook 2024.1 (latest release Self 2024.1, August 2024, confirmed 2026-10-12) and historical optimization papers; VM/platform examples not requalified.",
+  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct. 2026-10-12 check: confirmed Self 2024.1 is still the latest release, re-read the block-extent rule behind the F07.escaping_closure absence (no change) and filled 7 priority-family questions from D2 (rechecked) and D4; no execution.",
   "sources": [
-    {"id":"D1","title":"Self blocks and control structures","url":"https://handbook.selflanguage.org/2024.1/blocks.html","inspected":"Boolean block dispatch and precondition whileTrue:/whileFalse: semantics.","limits":"Default-world library protocols; not new control-flow grammar or execution qualification."},
-    {"id":"D2","title":"Self default-world collections","url":"https://handbook.selflanguage.org/2024.1/collections.html","inspected":"Collection do:/with:Do: protocols and explicitly circular doubly-linked list representation.","limits":"No inferred singly-linked-list or vector growth contract; not executed."},
-    {"id":"D3","title":"Self integer iteration","url":"https://handbook.selflanguage.org/2024.1/numbers.html","inspected":"Named integer subrange iteration selectors.","limits":"Overview does not establish exact endpoints or step-error contracts."}
+    {
+      "id": "D1",
+      "title": "Self blocks and control structures",
+      "url": "https://handbook.selflanguage.org/2024.1/blocks.html",
+      "inspected": "Boolean block dispatch and precondition whileTrue:/whileFalse: semantics.",
+      "limits": "Default-world library protocols; not new control-flow grammar or execution qualification."
+    },
+    {
+      "id": "D2",
+      "title": "Self default-world collections",
+      "url": "https://handbook.selflanguage.org/2024.1/collections.html",
+      "inspected": "Collection do:/with:Do: protocols and explicitly circular doubly-linked list representation. 2026-10-12 recheck: hashed sets/dictionaries require hash and =, sharedSet/sharedDictionary add locking, tree set/bag variants ordered by compare:IfLess:Equal:Greater:, priority queue with highest priority at the front (default <), includes:/occurrencesOf:/findFirst:IfPresent:IfAbsent:, mapBy:Into:/filterBy:Into:.",
+      "limits": "No inferred singly-linked-list or vector growth contract; not executed."
+    },
+    {
+      "id": "D3",
+      "title": "Self integer iteration",
+      "url": "https://handbook.selflanguage.org/2024.1/numbers.html",
+      "inspected": "Named integer subrange iteration selectors.",
+      "limits": "Overview does not establish exact endpoints or step-error contracts."
+    },
+    {
+      "id": "D4",
+      "title": "Self guide to programming style",
+      "url": "https://handbook.selflanguage.org/2024.1/progguid.html",
+      "inspected": "5.4 single returned object and inline-object/block workarounds; 5.6 null objects instead of nil and copySize:FillingWith:; 5.7 equal objects must have equal hashes and hashes must not change while stored; 5.8 equality vs identity vs indistinguishability.",
+      "limits": "Style guidance in the 2024.1 handbook, not enforced language rules."
+    }
   ],
   "claims": [
-    {"ids":["F01.conditionals"],"support":"standard_library","note":"Boolean ifTrue:/ifFalse:/ifTrue:False: messages evaluate the selected argument block; conditionals are default-world protocols.","sources":["D1"]},
-    {"ids":["F02.for_counted"],"support":"partial","note":"Integer to:Do:, to:By:Do:, upTo:Do: and downTo:Do: provide subrange iteration; exact endpoints and step-error cases remain unqualified.","sources":["D3"]},
-    {"ids":["F04.doubly_linked_list"],"support":"standard_library","note":"The default-world list is explicitly circular and doubly linked; middle removal requires search.","sources":["D2"]},
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "standard_library",
+      "note": "Boolean ifTrue:/ifFalse:/ifTrue:False: messages evaluate the selected argument block; conditionals are default-world protocols.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "partial",
+      "note": "Integer to:Do:, to:By:Do:, upTo:Do: and downTo:Do: provide subrange iteration; exact endpoints and step-error cases remain unqualified.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "standard_library",
+      "note": "The default-world list is explicitly circular and doubly linked; middle removal requires search.",
+      "sources": [
+        "D2"
+      ]
+    },
     {
       "ids": [
         "F01.mutable_binding",
@@ -75,7 +127,16 @@
         "D1"
       ]
     },
-    {"ids":["F02.for_each"],"support":"standard_library","note":"Collection do: and with:Do: invoke blocks with value/key pairs or paired collections; extra block arguments may be ignored.","sources":["D2"]},
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "standard_library",
+      "note": "Collection do: and with:Do: invoke blocks with value/key pairs or paired collections; extra block arguments may be ignored.",
+      "sources": [
+        "D2"
+      ]
+    },
     {
       "ids": [
         "F03.records",
@@ -137,7 +198,7 @@
         "F07.escaping_closure"
       ],
       "support": "absent",
-      "note": "Reference forbids evaluating a block after its enclosing activation has returned.",
+      "note": "Reference forbids evaluating a block after its enclosing activation has returned. Rechecked 2026-10-12: langref 3.1.7 says evaluating a block method after its lexically enclosing activation has returned is an error (a non-LIFO block), a restriction made to allow stack-allocated activations.",
       "sources": [
         "S1"
       ]
@@ -359,6 +420,69 @@
         "S2",
         "S3",
         "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Default-world sets and dictionaries are hashed: elements or keys must understand hash and =, equal objects must hash equally and hashes must not change while stored (style guide rule, not checked). sharedSet/sharedDictionary add locking.",
+      "sources": [
+        "D2",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "Tree-based sorted collections keep elements ordered by explicit keys when present (otherwise values) using compare:IfLess:Equal:Greater:; the set variant ignores duplicates and the bag variant keeps them. No complexity bound was stated.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "The default world supplies a priority queue whose highest-priority element is always at the front, compared with < by default; the collections chapter also mentions heapsort through it.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "includes:, occurrencesOf: and findFirst:IfPresent:IfAbsent: test for values, the last taking explicit present/absent blocks for the first match and the not-found case.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "copySize:FillingWith: creates a vector of a given size filled with one supplied object (recommended instead of nil-filled vectors); copying or re-evaluation per element is not stated.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "The style guide recommends behavior-bearing null objects instead of testing against nil, and collection searches take explicit IfAbsent: blocks. These are conventions; nil remains an ordinary object and no checked option type exists.",
+      "sources": [
+        "D4",
+        "D2"
       ]
     }
   ]
