@@ -126,6 +126,29 @@ fn scratch_limit_accepts_four_mib_and_rejects_one_more_word() {
         }
     }
 }
+
+#[test]
+fn borrowed_array_snapshots_keep_the_previous_native_scratch_requirement() {
+    let source = "module main; struct Pair { left: u64, right: u64, } fn main(seed: u64) -> u64 !{panic} { let item = Pair { left: seed, right: seed, }; let items = [item; 40960]; var i = 0_usize; while i < 1_usize { let seen = items[i]; i = i + 1_usize; }; seed }";
+    let mut fuel = AdmissionBudget::new(AdmissionLimits::new(2_000_000, 10_000, 128).unwrap());
+    let compiled =
+        compile_source_with_admission(source.as_bytes(), TargetPointerWidth::W64, &mut fuel)
+            .unwrap();
+    let native = admit(compiled.program, &mut fuel).unwrap();
+    let artifact = lower_scalar_with_layouts(&native, &mut fuel).unwrap();
+    // Constructor + header/exit parameters + entry/backedge/exit buffers:
+    // six arrays * 40,960 pairs * 16 bytes = 3.75 MiB, plus small Pair slots.
+    // A seventh full array for a borrowed snapshot exceeds the 4 MiB gate.
+    assert_eq!(
+        artifact
+            .ir()
+            .matches("alloca [40960 x { i64, i64 }]")
+            .count(),
+        6
+    );
+    assert!(artifact.scratch_bytes() < 4_194_304);
+}
+
 #[test]
 fn full_shape_and_loop_snapshots_use_memory_not_wide_array_values() {
     let old: serde_json::Value = serde_json::from_str(OLD).unwrap();

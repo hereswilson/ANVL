@@ -478,7 +478,14 @@ fn lower_function<'a>(
             for result in instruction.results() {
                 match types[&result.id()] {
                     NativeType::Aggregate(index)
-                        if !acyclic
+                        if (!acyclic
+                            && !matches!(
+                                instruction.operation(),
+                                Operation::Pure {
+                                    operation: PureOperation::ArraySnapshot,
+                                    ..
+                                }
+                            ))
                             || matches!(
                                 instruction.operation(),
                                 Operation::Pure {
@@ -731,6 +738,23 @@ fn lower_function<'a>(
             match instruction.operation() {
                 Operation::BeginAccess { .. } => {
                     writeln!(ir, "  %v{id} = add i64 0, 0").unwrap();
+                    continue;
+                }
+                Operation::Pure {
+                    operation: PureOperation::ArraySnapshot,
+                    arguments,
+                    ..
+                } => {
+                    let [base] = arguments.as_ref() else {
+                        return Err(EmitError::UnsupportedOperation);
+                    };
+                    // Native updates preserve old SSA storage; snapshots borrow that version.
+                    writeln!(
+                        ir,
+                        "  %v{id} = getelementptr i8, ptr %v{}, i64 0",
+                        base.get()
+                    )
+                    .unwrap();
                     continue;
                 }
                 Operation::Pure {

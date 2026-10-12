@@ -496,7 +496,9 @@ impl RuntimeValue {
                 (ValueProjection::Field(ordinal), Self::Record { fields, .. }) => {
                     fields.get(*ordinal as usize)?
                 }
-                (ValueProjection::Index(index), Self::Array(values)) => values.get(*index)?,
+                (ValueProjection::Index(index), Self::Array(values) | Self::Tuple(values)) => {
+                    values.get(*index)?
+                }
                 _ => return None,
             };
         }
