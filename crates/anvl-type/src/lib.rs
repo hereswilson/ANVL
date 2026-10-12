@@ -5308,6 +5308,42 @@ fn check_source_call_inner(
     {
         return None;
     }
+    // shortcut: evidence needs a complete argument type; extend for mutually incomplete constructors.
+    for (template, argument) in function.generic.parameters.iter().zip(arguments) {
+        if substitutions.iter().all(Option::is_some) {
+            break;
+        }
+        let argument_expression = child(argument, SyntaxKind::Expression)?;
+        let mut probe = checker.clone();
+        let mut probe_environment = environment.clone();
+        let contextual = template.instantiate(&substitutions);
+        let actual = check_source_expression(
+            &argument_expression,
+            contextual.as_ref(),
+            module,
+            generics,
+            &mut probe_environment,
+            &mut probe,
+        );
+        if !checker.charge_operations(
+            probe
+                .metrics
+                .operations
+                .saturating_sub(checker.metrics.operations),
+        ) {
+            return None;
+        }
+        if let Some(actual) = actual
+            && !checker.collect_evidence(
+                template,
+                &actual,
+                &expression_id(module.module_path(), argument),
+                &mut substitutions,
+            )
+        {
+            return None;
+        }
+    }
     for ((template, mode), argument) in function
         .generic
         .parameters

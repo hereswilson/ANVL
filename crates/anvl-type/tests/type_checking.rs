@@ -1268,3 +1268,46 @@ fn indexed_assignment_requires_panic_unless_bounds_are_proved() {
         }
     }
 }
+
+#[test]
+fn generic_calls_infer_from_later_arguments_before_contextual_constructors() {
+    let checked = check_source(
+        &include_str!("../../../examples/basics/programs/11_generic_helpers.anvl")
+            .replace("module main;", "module test;"),
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let helper = "fn unwrap_or<T>(take o:Option<T>,take fallback:T)->T !{} { match take o { Option::Some(v)=>take v, Option::None=>take fallback, } }";
+    for body in [
+        "let q=unwrap_or(Option::None,40_u64); q",
+        "let q=unwrap_or(Option::None,answer()); q",
+        "let q=unwrap_or(Option::None,40_u64+2_u64); q",
+        "unwrap_or(Option::None,40)",
+        "let q=unwrap_or(Option::Some(2_u64),99_u64); q",
+    ] {
+        let source = format!(
+            "module test; {helper} fn answer()->u64 !{{}} {{ 42_u64 }} fn main()->u64 !{{panic}} {{ {body} }}"
+        );
+        let checked = check_source(&source, CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+    let source = format!(
+        "module test; {helper} fn main()->u64 !{{}} {{ unwrap_or(Option::Some(true),40_u64) }}"
+    );
+    let checked = check_source(&source, CheckMode::Build);
+    assert!(!checked.is_build_accepted());
+    assert!(
+        checked.diagnostic_codes().contains(&"T3001"),
+        "{:?}",
+        checked.diagnostics()
+    );
+    let checked = check_source(
+        "module test; fn id<T>(take value:Option<T>)->Option<T> !{} { take value } fn main()->bool !{} { let x=id(Option::None); true }",
+        CheckMode::Build,
+    );
+    assert_eq!(checked.diagnostic_codes(), ["T3004"]);
+}
