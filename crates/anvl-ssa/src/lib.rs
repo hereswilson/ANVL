@@ -371,6 +371,8 @@ pub enum PureOperation {
     PatternProject {
         path: Box<[PatternStep]>,
     },
+    /// Fail closed if a manually built executable match has no matching arm.
+    MatchFailure,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -3708,10 +3710,7 @@ impl<'graph> Lowerer<'graph> {
             let mut arm_environment = cursor_environment.clone();
             let arm_arguments = self.transfer_affine(arm_block, &mut arm_environment)?;
             let mut next_environment = cursor_environment.clone();
-            let next = if last {
-                if !pattern_irrefutable(arm.pattern()) || arm.guard().is_some() {
-                    return Err(LoweringError::Signature);
-                }
+            let next = if last && pattern_irrefutable(arm.pattern()) && arm.guard().is_none() {
                 self.block_mut(cursor)?.terminator = Some(Terminator::Jump(Edge::new(
                     EdgeId::new(0),
                     arm_block,
@@ -3808,6 +3807,20 @@ impl<'graph> Lowerer<'graph> {
             if let Some(next) = next {
                 cursor = next;
                 cursor_environment = next_environment;
+                if last {
+                    let value = self.emit(
+                        cursor,
+                        node,
+                        Operation::Pure {
+                            operation: PureOperation::MatchFailure,
+                            arguments: Box::new([]),
+                            result_type: result_type.clone(),
+                        },
+                        result_type.clone(),
+                        Ownership::Copy,
+                    )?;
+                    outcomes.push((cursor, value, cursor_environment.clone()));
+                }
             }
         }
 
@@ -6727,6 +6740,7 @@ fn valid_pure_operation(
                 && result_type == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool))
         }
         PureOperation::PatternProject { .. } => types.len() == 1 && result_type.is_language(),
+        PureOperation::MatchFailure => types.is_empty() && result_type.is_language(),
     }
 }
 

@@ -1233,6 +1233,8 @@ pub struct TypeChecker {
     source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     source_indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
+    source_variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
+    source_postfix_types: BTreeMap<Box<str>, CanonicalType>,
     effect_state: effects::State,
     in_contract: bool,
 }
@@ -1271,6 +1273,8 @@ impl TypeChecker {
             source_field_assignment_targets: BTreeMap::new(),
             source_indexed_places: BTreeMap::new(),
             source_direct_calls: BTreeMap::new(),
+            source_variant_constructors: BTreeMap::new(),
+            source_postfix_types: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
         })
@@ -2996,6 +3000,13 @@ pub enum CheckedMatchPattern {
     },
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CheckedVariantConstructor {
+    pub symbol: Box<str>,
+    pub ordinal: u32,
+    pub tuple_payload: bool,
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CheckedLoweringFacts {
     match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
@@ -3011,9 +3022,17 @@ pub struct CheckedLoweringFacts {
     field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     direct_calls: BTreeMap<Box<str>, Box<str>>,
+    variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
+    postfix_types: BTreeMap<Box<str>, CanonicalType>,
 }
 
 impl CheckedLoweringFacts {
+    pub fn postfix_type(&self, suffix: &str) -> Option<&CanonicalType> {
+        self.postfix_types.get(suffix)
+    }
+    pub fn variant_constructor(&self, expression: &str) -> Option<&CheckedVariantConstructor> {
+        self.variant_constructors.get(expression)
+    }
     pub fn match_pattern(&self, pattern: &str) -> Option<&CheckedMatchPattern> {
         self.match_patterns.get(pattern)
     }
@@ -5205,6 +5224,10 @@ fn check_source_postfix(
             }
             return None;
         }
+        checker.source_postfix_types.insert(
+            expression_id(module.module_path(), suffix).into(),
+            current.clone()?,
+        );
     }
     check_synthesized(
         current?,
@@ -6305,6 +6328,8 @@ pub fn check_modules(
         field_assignment_targets: checker.source_field_assignment_targets,
         indexed_places: checker.source_indexed_places,
         direct_calls: checker.source_direct_calls,
+        variant_constructors: checker.source_variant_constructors,
+        postfix_types: checker.source_postfix_types,
     };
     let source_snapshots = inputs
         .iter()

@@ -168,13 +168,22 @@ fn elaborate_module(
     {
         return Err(ElaborationError::Unsupported("public_record_interface"));
     }
+    if module
+        .symbols()
+        .iter()
+        .any(|symbol| symbol.kind() == DeclarationKind::Enum && symbol.is_public())
+    {
+        return Err(ElaborationError::Unsupported("public_enum_interface"));
+    }
     if module.package_id() != input.package_id
         || module.module_path() != input.module_path
         || (!module.bindings().is_empty() && checked.trusted_log_stream().is_none())
-        || module
-            .symbols()
-            .iter()
-            .any(|symbol| !matches!(symbol.kind(), DeclarationKind::Fn | DeclarationKind::Struct))
+        || module.symbols().iter().any(|symbol| {
+            !matches!(
+                symbol.kind(),
+                DeclarationKind::Fn | DeclarationKind::Struct | DeclarationKind::Enum
+            )
+        })
     {
         return Err(ElaborationError::Unsupported("module_shape"));
     }
@@ -905,7 +914,20 @@ impl Lowerer<'_> {
         }
         let id = source_expression_id(self.module_path, node);
         let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
+        if matches!(kind, SyntaxKind::PathPrimary | SyntaxKind::Postfix)
+            && child(node, SyntaxKind::TrySuffix).is_none()
+            && let Some(constructor) = self
+                .checked
+                .lowering_facts()
+                .variant_constructor(&id)
+                .cloned()
+        {
+            return self.lower_variant(node, &constructor, depth);
+        }
         match kind {
+            SyntaxKind::Postfix if child(node, SyntaxKind::TrySuffix).is_some() => {
+                Err(ElaborationError::Unsupported("try_suffix"))
+            }
             SyntaxKind::Block => self.lower_block(node, depth + 1),
             SyntaxKind::TupleOrGroup if children(node, SyntaxKind::Expression).is_empty() => self
                 .emit_checked(
@@ -1261,92 +1283,9 @@ impl Lowerer<'_> {
                 Ok(base)
             }
             SyntaxKind::Postfix if child(node, SyntaxKind::CallSuffix).is_some() => {
-                let result = self
-                    .checked
-                    .expression(&id)
-                    .ok_or(ElaborationError::MissingFact("call_result_type"))?
-                    .ty();
-                if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_copy(result) {
-                    return Err(ElaborationError::Unsupported("call_result_type"));
-                }
-                let suffixes = node
-                    .children()
-                    .filter(|child| syntax_kind(child) == Some(SyntaxKind::CallSuffix))
-                    .collect::<Vec<_>>();
-                if suffixes.len() != 1 {
-                    return Err(ElaborationError::Unsupported("postfix"));
-                }
-                let suffix = &suffixes[0];
-                let target = self
-                    .checked
-                    .lowering_facts()
-                    .direct_call(&id)
-                    .ok_or(ElaborationError::MissingFact("direct_call"))?;
-                let subject = self
-                    .semantic
-                    .subject(target)
-                    .ok_or(ElaborationError::MissingFact("call_target"))?;
-                let operation = self
-                    .semantic
-                    .nominal_context()
-                    .and_then(|context| context.log_stream_operation(subject));
-                if operation != self.checked.external_function(target) {
-                    return Err(ElaborationError::InvalidInput);
-                }
-                let CanonicalType::Function { parameters, .. } = self
-                    .checked
-                    .declaration(target)
-                    .and_then(|declaration| declaration.ty())
-                    .ok_or(ElaborationError::MissingFact("call_signature"))?
-                else {
-                    return Err(ElaborationError::Unsupported("call_signature"));
-                };
-                let argument_nodes = arguments(suffix);
-                if argument_nodes.len() != parameters.len() {
-                    return Err(ElaborationError::InvalidInput);
-                }
-                let arguments = argument_nodes
-                    .into_iter()
-                    .zip(parameters)
-                    .map(|(argument, parameter)| {
-                        let mode = runtime_parameter_mode(parameter.mode)?;
-                        let value = self.lower_expression(&argument, depth + 1)?;
-                        // Read arguments carry values, not copyback places. The
-                        // checked source has already enforced whole-call access.
-                        let place = if mode == RuntimeParameterMode::Inout {
-                            Some(binder(
-                                self.root_read(&argument)
-                                    .ok_or(ElaborationError::Unsupported("inout_place"))?,
-                                self.semantic,
-                            )?)
-                        } else {
-                            None
-                        };
-                        Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, place))
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
-                let call = if let Some(operation) = operation {
-                    if arguments
-                        .iter()
-                        .any(|arg| arg.mode() != RuntimeParameterMode::Read)
-                    {
-                        return Err(ElaborationError::InvalidInput);
-                    }
-                    SemanticOp::HostCall {
-                        capability: "log-stream-0.1".into(),
-                        operation: operation.name().into(),
-                        arguments: arguments.iter().map(CallArgument::value).collect(),
-                    }
-                } else {
-                    SemanticOp::Call {
-                        definition: *self
-                            .indexes
-                            .get(target)
-                            .ok_or(ElaborationError::MissingFact("call_target"))?,
-                        arguments: arguments.into_boxed_slice(),
-                    }
-                };
-                self.emit_checked(node, AccessTransition::None, call)
+                let suffix =
+                    child(node, SyntaxKind::CallSuffix).ok_or(ElaborationError::InvalidInput)?;
+                self.lower_call(node, &suffix, depth)
             }
             SyntaxKind::MatchExpression => {
                 let scrutinee = self.lower_expression(
@@ -1467,6 +1406,165 @@ impl Lowerer<'_> {
                 self.lower_single(node, depth)
             }
             _ => Err(ElaborationError::Unsupported(kind.as_str())),
+        }
+    }
+
+    fn emit_postfix_step(
+        &mut self,
+        node: &SyntaxNode,
+        suffix: &SyntaxNode,
+        operation: SemanticOp,
+    ) -> Result<Lowered, ElaborationError> {
+        let ty = self
+            .checked
+            .lowering_facts()
+            .postfix_type(&source_expression_id(self.module_path, suffix))
+            .ok_or(ElaborationError::MissingFact("postfix_type"))?
+            .clone();
+        let effects = self
+            .checked
+            .expression(&source_expression_id(self.module_path, node))
+            .ok_or(ElaborationError::MissingFact("postfix_effects"))?
+            .effects()
+            .into();
+        self.emit(ty, effects, AccessTransition::None, operation)
+    }
+
+    fn lower_call(
+        &mut self,
+        node: &SyntaxNode,
+        suffix: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let result = self
+            .checked
+            .lowering_facts()
+            .postfix_type(&source_expression_id(self.module_path, suffix))
+            .ok_or(ElaborationError::MissingFact("call_result_type"))?;
+        if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_copy(result) {
+            return Err(ElaborationError::Unsupported("call_result_type"));
+        }
+        let target = self
+            .checked
+            .lowering_facts()
+            .direct_call(&source_expression_id(self.module_path, node))
+            .ok_or(ElaborationError::MissingFact("direct_call"))?;
+        let subject = self
+            .semantic
+            .subject(target)
+            .ok_or(ElaborationError::MissingFact("call_target"))?;
+        let operation = self
+            .semantic
+            .nominal_context()
+            .and_then(|context| context.log_stream_operation(subject));
+        if operation != self.checked.external_function(target) {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let CanonicalType::Function { parameters, .. } = self
+            .checked
+            .declaration(target)
+            .and_then(|declaration| declaration.ty())
+            .ok_or(ElaborationError::MissingFact("call_signature"))?
+        else {
+            return Err(ElaborationError::Unsupported("call_signature"));
+        };
+        let argument_nodes = arguments(suffix);
+        if argument_nodes.len() != parameters.len() {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let arguments = argument_nodes
+            .into_iter()
+            .zip(parameters)
+            .map(|(argument, parameter)| {
+                let mode = runtime_parameter_mode(parameter.mode)?;
+                let value = self.lower_expression(&argument, depth + 1)?;
+                // Read arguments carry values, not copyback places. The
+                // checked source has already enforced whole-call access.
+                let place = if mode == RuntimeParameterMode::Inout {
+                    Some(binder(
+                        self.root_read(&argument)
+                            .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                        self.semantic,
+                    )?)
+                } else {
+                    None
+                };
+                Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, place))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let call = if let Some(operation) = operation {
+            if arguments
+                .iter()
+                .any(|arg| arg.mode() != RuntimeParameterMode::Read)
+            {
+                return Err(ElaborationError::InvalidInput);
+            }
+            SemanticOp::HostCall {
+                capability: "log-stream-0.1".into(),
+                operation: operation.name().into(),
+                arguments: arguments.iter().map(CallArgument::value).collect(),
+            }
+        } else {
+            SemanticOp::Call {
+                definition: *self
+                    .indexes
+                    .get(target)
+                    .ok_or(ElaborationError::MissingFact("call_target"))?,
+                arguments: arguments.into_boxed_slice(),
+            }
+        };
+        self.emit_postfix_step(node, suffix, call)
+    }
+
+    fn lower_variant(
+        &mut self,
+        node: &SyntaxNode,
+        constructor: &anvl_type::CheckedVariantConstructor,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let definition = self
+            .semantic
+            .subject(&constructor.symbol)
+            .ok_or(ElaborationError::MissingFact("variant_definition"))?
+            .clone();
+        let payload = if constructor.tuple_payload {
+            let suffix =
+                child(node, SyntaxKind::CallSuffix).ok_or(ElaborationError::InvalidInput)?;
+            let fields = arguments(&suffix)
+                .iter()
+                .map(|field| self.lower_expression(field, depth + 1))
+                .collect::<Result<Vec<_>, _>>()?;
+            Some(if fields.len() == 1 {
+                fields[0].index
+            } else {
+                self.emit(
+                    CanonicalType::Tuple(fields.iter().map(|field| field.ty.clone()).collect()),
+                    fields
+                        .iter()
+                        .fold(Box::new([]) as Box<[Effect]>, |effects, field| {
+                            merge_effects(&effects, &field.effects)
+                        }),
+                    AccessTransition::None,
+                    SemanticOp::Tuple(fields.iter().map(|field| field.index).collect()),
+                )?
+                .index
+            })
+        } else {
+            None
+        };
+        let operation = SemanticOp::ConstructVariant {
+            definition,
+            variant_ordinal: constructor.ordinal,
+            payload,
+        };
+        if constructor.tuple_payload {
+            self.emit_postfix_step(
+                node,
+                &child(node, SyntaxKind::CallSuffix).ok_or(ElaborationError::InvalidInput)?,
+                operation,
+            )
+        } else {
+            self.emit_checked(node, AccessTransition::None, operation)
         }
     }
 
@@ -1876,76 +1974,30 @@ fn supported_copy_type(
     max_nodes: usize,
     max_depth: usize,
 ) -> bool {
-    fn visit(
-        ty: &CanonicalType,
-        context: &anvl_semantic::CheckedNominalContext,
-        nodes: &mut usize,
-        depth: usize,
-    ) -> bool {
-        if *nodes == 0 || depth == 0 {
-            return false;
-        }
-        *nodes -= 1;
-        match ty {
-            CanonicalType::Primitive(
-                PrimitiveType::U8
-                | PrimitiveType::U16
-                | PrimitiveType::U32
-                | PrimitiveType::U64
-                | PrimitiveType::I8
-                | PrimitiveType::I16
-                | PrimitiveType::I32
-                | PrimitiveType::I64
-                | PrimitiveType::I128
-                | PrimitiveType::Usize
-                | PrimitiveType::Unit
-                | PrimitiveType::Bool,
-            ) => true,
-            CanonicalType::Array { element, .. } => visit(element, context, nodes, depth - 1),
-            CanonicalType::Tuple(elements) => elements
-                .iter()
-                .all(|element| visit(element, context, nodes, depth - 1)),
-            CanonicalType::Nominal { symbol, arguments } if arguments.is_empty() => {
-                let Some(declaration) = context.declaration(symbol) else {
-                    return false;
-                };
-                if declaration.generic_arity() != 0 {
-                    return false;
-                }
-                use anvl_type::{
-                    CheckedDeclarationPayload as Payload, CheckedDeclarationShape as Shape,
-                };
-                match declaration.shape() {
-                    Shape::Record(fields) => fields
-                        .iter()
-                        .all(|(_, field)| visit(field, context, nodes, depth - 1)),
-                    Shape::Enum(variants) if context.is_log_stream_type(symbol) => {
-                        variants.iter().all(|(_, payload)| {
-                            // Only the four authenticated, fixed, nonrecursive library
-                            // enums enter this existing bounded Copy subset filter.
-                            match payload {
-                                Payload::Unit => true,
-                                Payload::Tuple(fields) => fields
-                                    .iter()
-                                    .all(|field| visit(field, context, nodes, depth - 1)),
-                                Payload::Record(fields) => fields
-                                    .iter()
-                                    .all(|(_, field)| visit(field, context, nodes, depth - 1)),
-                            }
-                        })
-                    }
-                    _ => false,
-                }
-            }
-            _ => false,
-        }
+    let Some(context) = semantic.nominal_context() else {
+        return false;
+    };
+    if let CanonicalType::Nominal { symbol, arguments } = ty
+        && !arguments.is_empty()
+        && context.declaration(symbol).is_some_and(|declaration| {
+            matches!(
+                declaration.shape(),
+                anvl_type::CheckedDeclarationShape::Record(_)
+            )
+        })
+    {
+        // shortcut: generic record construction is not lowered; remove with source generic support.
+        return false;
     }
-    // Borrow checked declarations instead of expanding/cloning nominal shapes.
-    // This source-subset filter is bounded; checked admission still owns runtime fuel.
-    let mut nodes = max_nodes;
-    semantic
-        .nominal_context()
-        .is_some_and(|context| visit(ty, &context, &mut nodes, max_depth))
+    let Some(limits) = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth) else {
+        return false;
+    };
+    context.is_copy_type_at_depth(
+        ty,
+        context.target_pointer_width(),
+        &mut anvl_semantic::AdmissionBudget::new(limits),
+        1,
+    ) == Ok(true)
 }
 
 fn runtime_parameter_mode(mode: ParameterMode) -> Result<RuntimeParameterMode, ElaborationError> {

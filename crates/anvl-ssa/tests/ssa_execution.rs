@@ -2630,3 +2630,72 @@ fn source_and_ssa_agree_when_inout_mutates_before_panic() {
 
     assert_eq!(source.semantic_observation(), ssa);
 }
+
+#[test]
+fn a_refutable_final_arm_is_tested_and_missing_matches_fail_closed() {
+    use anvl_runtime::{CheckedPattern, MatchArm, Outcome};
+    for flag in [true, false] {
+        let owner = subject('a');
+        let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+        let value = builder
+            .add_typed_node(
+                owner.clone(),
+                facts(PrimitiveType::Bool, [], 0),
+                SemanticOp::Literal(RuntimeValue::Bool(flag)),
+            )
+            .unwrap();
+        let seven = RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 7,
+        };
+        let answer = builder
+            .add_typed_node(
+                owner.clone(),
+                facts(PrimitiveType::U8, [], 1),
+                SemanticOp::Literal(seven.clone()),
+            )
+            .unwrap();
+        let body = builder
+            .add_typed_node(
+                owner.clone(),
+                facts(PrimitiveType::U8, [], 2),
+                SemanticOp::Match {
+                    scrutinee: value,
+                    arms: Box::new([MatchArm::new(
+                        CheckedPattern::Literal(RuntimeValue::Bool(true)),
+                        None,
+                        answer,
+                    )]),
+                },
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, [], body))
+            .unwrap();
+        let graph = builder.finish(entry).unwrap();
+        let program = lower_program(
+            &graph,
+            [(
+                entry,
+                LoweringSignature::new(
+                    [],
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8)),
+                    [],
+                ),
+            )],
+            limits(),
+        )
+        .unwrap();
+        let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+        let reference = Interpreter::new(&graph, input.clone())
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new(&program, input).run();
+        assert_eq!(reference, ssa);
+        if flag {
+            assert_eq!(ssa.outcome(), Some(&Outcome::Return(seven)));
+        } else {
+            assert_eq!(ssa.invalid(), Some(&InvalidInput::TypeMismatch));
+        }
+    }
+}
