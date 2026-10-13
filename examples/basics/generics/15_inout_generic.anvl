@@ -1,0 +1,10 @@
+module main;
+// An inout parameter of type T is overwritten through the generic body.
+fn overwrite<T>(inout slot: T, take v: T) -> unit { slot = take v; }
+fn main() -> u32 !{panic} {
+    var x = 1_u32;
+    overwrite(inout x, 70009_u32);
+    var f = false;
+    overwrite(inout f, true);
+    if f { x } else { 0_u32 }
+}

@@ -1,0 +1,4 @@
+module main;
+fn keep_bool(x: bool, n: u32) -> bool !{panic} { if n == 0_u32 { x } else { keep_bool(x, n - 1_u32) } }
+fn keep_u32(x: u32, n: u32) -> u32 !{panic} { if n == 0_u32 { x } else { keep_u32(x, n - 1_u32) } }
+fn main() -> u32 !{panic} { if keep_bool(true, 3_u32) { keep_u32(70011_u32, 5_u32) } else { 0_u32 } }

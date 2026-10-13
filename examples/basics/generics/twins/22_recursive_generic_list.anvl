@@ -1,0 +1,10 @@
+module main;
+enum ListU { Nil, Cons(u32, Box<ListU>), }
+enum ListT { Nil, Cons(text, Box<ListT>), }
+fn count_u(take l: ListU) -> u32 !{panic} { match take l { ListU::Nil => 0_u32, ListU::Cons(head, rest) => 1_u32 + count_u(unbox(take rest)), } }
+fn count_t(take l: ListT) -> u32 !{panic} { match take l { ListT::Nil => 0_u32, ListT::Cons(head, rest) => 1_u32 + count_t(unbox(take rest)), } }
+fn main() -> u32 !{alloc, panic} {
+    let a = ListU::Cons(70000_u32, box(ListU::Cons(2_u32, box(ListU::Nil))));
+    let b = ListT::Cons("x", box(ListT::Nil));
+    count_u(take a) * 10_u32 + count_t(take b)
+}

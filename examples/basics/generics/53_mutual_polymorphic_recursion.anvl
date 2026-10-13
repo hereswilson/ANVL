@@ -1,0 +1,5 @@
+module main;
+// a<T> calls b<T>, which calls a<Option<T>>: the cycle grows T through two functions.
+fn a<T>(take x: T, n: u32) -> u32 !{panic} { if n == 0_u32 { 0_u32 } else { 1_u32 + b(take x, n - 1_u32) } }
+fn b<T>(take x: T, n: u32) -> u32 !{panic} { a(Option::Some(take x), n) }
+fn main() -> u32 !{panic} { a(1_u32, 3_u32) }

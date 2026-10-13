@@ -1,0 +1,7 @@
+module main;
+// Each call wraps T in one more Option: grow<u32>, grow<Option<u32>>, ...
+// The depth is only known at run time.
+fn grow<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n == 0_u32 { 0_u32 } else { 1_u32 + grow(Option::Some(take x), n - 1_u32) }
+}
+fn main() -> u32 !{panic} { grow(1_u32, 3_u32) }

@@ -1,0 +1,10 @@
+module main;
+fn overwrite_u32(inout slot: u32, v: u32) -> unit { slot = v; }
+fn overwrite_bool(inout slot: bool, v: bool) -> unit { slot = v; }
+fn main() -> u32 !{panic} {
+    var x = 1_u32;
+    overwrite_u32(inout x, 70009_u32);
+    var f = false;
+    overwrite_bool(inout f, true);
+    if f { x } else { 0_u32 }
+}

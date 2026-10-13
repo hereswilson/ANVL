@@ -1,0 +1,3 @@
+module main;
+fn double<T>(take x: T) -> T { x + x }
+fn main() -> u32 !{panic} { 1_u32 }

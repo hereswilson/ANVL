@@ -1,0 +1,29 @@
+module main;
+// Each level calls the next at two different types: 127 copies under per-type compilation.
+enum One<T> { It(T), }
+fn l0<T>(take x: T, n: u32) -> u32 { 0_u32 }
+fn l1<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l0(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l2<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l1(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l3<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l2(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l4<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l3(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l3(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l5<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l4(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l4(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l6<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l5(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l5(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn main() -> u32 !{panic} { l6(1_u32, 13_u32) }

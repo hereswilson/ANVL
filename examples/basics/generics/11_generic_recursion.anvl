@@ -1,0 +1,6 @@
+module main;
+// A generic function that calls itself at the same type.
+fn keep<T>(take x: T, n: u32) -> T !{panic} {
+    if n == 0_u32 { take x } else { keep(take x, n - 1_u32) }
+}
+fn main() -> u32 !{panic} { if keep(true, 3_u32) { keep(70011_u32, 5_u32) } else { 0_u32 } }

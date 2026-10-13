@@ -1,0 +1,3 @@
+module main;
+fn id_u32(x: u32) -> u32 { x }
+fn main() -> u32 !{panic} { id_u32(5_u32) }

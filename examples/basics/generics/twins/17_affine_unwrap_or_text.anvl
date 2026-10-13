@@ -1,0 +1,9 @@
+module main;
+fn unwrap_or_text(take o: Option<text>, take fallback: text) -> text {
+    match take o { Option::Some(v) => take v, Option::None => take fallback, }
+}
+fn main() -> u32 !{panic} {
+    let a = unwrap_or_text(Option::Some("chosen"), "fallback");
+    let b = unwrap_or_text(Option::None, "fallback");
+    if a == "chosen" && b == "fallback" { 17_u32 } else { 0_u32 }
+}

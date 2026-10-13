@@ -1,0 +1,7 @@
+module main;
+fn wrap_bool(x: bool) -> Option<bool> { Option::Some(x) }
+fn wrap_u32(x: u32) -> Option<u32> { Option::Some(x) }
+fn main() -> u32 !{panic} {
+    let flag = match wrap_bool(true) { Option::Some(b) => b, Option::None => false, };
+    if flag { match wrap_u32(70006_u32) { Option::Some(v) => v, Option::None => 0_u32, } } else { 1_u32 }
+}

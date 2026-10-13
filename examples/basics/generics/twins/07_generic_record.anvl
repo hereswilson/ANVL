@@ -1,0 +1,10 @@
+module main;
+struct PairUB { first: u32, second: bool, }
+struct PairBU { first: bool, second: u32, }
+fn mk_ub(a: u32, b: bool) -> PairUB { PairUB { first: a, second: b } }
+fn mk_bu(a: bool, b: u32) -> PairBU { PairBU { first: a, second: b } }
+fn main() -> u32 !{panic} {
+    let p = mk_ub(70000_u32, true);
+    let q = mk_bu(false, 80000_u32);
+    if p.second { if q.first { 0_u32 } else { p.first + q.second } } else { 0_u32 }
+}

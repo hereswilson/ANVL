@@ -1,0 +1,3 @@
+module main;
+fn same<T>(take x: T) -> bool { x == x }
+fn main() -> u32 !{panic} { 1_u32 }

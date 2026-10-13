@@ -1,0 +1,3 @@
+module main;
+fn keep<T>(x: T) -> T { take x }
+fn main() -> u32 !{panic} { 1_u32 }

@@ -1,0 +1,3 @@
+module main;
+fn id_text(take x: text) -> text { take x }
+fn main() -> text !{panic} { id_text("hello") }

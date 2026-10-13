@@ -1,0 +1,13 @@
+module main;
+// `?` inside a generic function over both type parameters of Result.
+fn pass<T, E>(take r: Result<T, E>) -> Result<T, E> {
+    let v = (take r)?;
+    Result::Ok(take v)
+}
+fn main() -> u32 !{panic} {
+    let ok: Result<u32, bool> = Result::Ok(70008_u32);
+    let bad: Result<u32, bool> = Result::Err(true);
+    let a = match pass(ok) { Result::Ok(v) => v, Result::Err(_) => 0_u32, };
+    let b = match pass(bad) { Result::Ok(_) => 0_u32, Result::Err(flag) => if flag { 30_u32 } else { 1_u32 }, };
+    a + b
+}

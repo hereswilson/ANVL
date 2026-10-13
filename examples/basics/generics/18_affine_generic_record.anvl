@@ -1,0 +1,13 @@
+module main;
+// A generic record holding text, built and swapped by generic functions.
+struct Pair<A, B> { first: A, second: B, }
+fn mk<A, B>(take a: A, take b: B) -> Pair<A, B> { Pair { first: take a, second: take b } }
+fn swap<A, B>(take p: Pair<A, B>) -> Pair<B, A> {
+    match take p {
+        Pair { first, second } => Pair { first: take second, second: take first },
+    }
+}
+fn main() -> u32 !{panic} {
+    let p = swap(mk("label", 70002_u32));
+    p.first
+}

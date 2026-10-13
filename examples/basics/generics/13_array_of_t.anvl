@@ -1,0 +1,8 @@
+module main;
+// Fixed arrays whose element type is the parameter.
+fn keep_array<T>(take a: [T; 2]) -> [T; 2] { take a }
+fn main() -> u32 !{panic} {
+    let a = keep_array([70001_u32, 2_u32]);
+    let b = keep_array([true, false]);
+    if b[0_usize] { a[0_usize] + a[1_usize] } else { 0_u32 }
+}

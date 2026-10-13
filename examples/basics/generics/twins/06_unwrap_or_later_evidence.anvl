@@ -1,0 +1,13 @@
+module main;
+fn unwrap_or_u64(o: Option<u64>, fallback: u64) -> u64 {
+    match o { Option::Some(v) => v, Option::None => fallback, }
+}
+fn unwrap_or_bool(o: Option<bool>, fallback: bool) -> bool {
+    match o { Option::Some(v) => v, Option::None => fallback, }
+}
+fn main() -> u64 !{panic} {
+    let q = unwrap_or_u64(Option::None, 4294967296_u64);
+    let r = unwrap_or_u64(Option::Some(5_u64), 99_u64);
+    let b = unwrap_or_bool(Option::None, true);
+    if b { q + r } else { 0_u64 }
+}

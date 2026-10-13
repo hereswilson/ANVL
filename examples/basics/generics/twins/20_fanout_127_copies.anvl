@@ -1,0 +1,319 @@
+module main;
+enum One<T> { It(T), }
+fn l6_base(x: u32, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l5_O(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l5_I(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l5_O(x: Option<u32>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l4_OO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l4_OI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l4_OO(x: Option<Option<u32>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l3_OOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l3_OOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l3_OOO(x: Option<Option<Option<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_OOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_OOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_OOOO(x: Option<Option<Option<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OOOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OOOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OOOOO(x: Option<Option<Option<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOOOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOOOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOOOOO(x: Option<Option<Option<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOOOOI(x: One<Option<Option<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OOOOI(x: One<Option<Option<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOOOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOOOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOOOIO(x: Option<One<Option<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOOOII(x: One<One<Option<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_OOOI(x: One<Option<Option<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OOOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OOOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OOOIO(x: Option<One<Option<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOOIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOOIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOOIOO(x: Option<Option<One<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOOIOI(x: One<Option<One<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OOOII(x: One<One<Option<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOOIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOOIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOOIIO(x: Option<One<One<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOOIII(x: One<One<One<Option<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l3_OOI(x: One<Option<Option<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_OOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_OOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_OOIO(x: Option<One<Option<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OOIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OOIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OOIOO(x: Option<Option<One<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOIOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOIOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOIOOO(x: Option<Option<Option<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOIOOI(x: One<Option<Option<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OOIOI(x: One<Option<One<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOIOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOIOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOIOIO(x: Option<One<Option<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOIOII(x: One<One<Option<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_OOII(x: One<One<Option<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OOIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OOIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OOIIO(x: Option<One<One<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOIIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOIIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOIIOO(x: Option<Option<One<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOIIOI(x: One<Option<One<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OOIII(x: One<One<One<Option<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OOIIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OOIIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OOIIIO(x: Option<One<One<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OOIIII(x: One<One<One<One<Option<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l4_OI(x: One<Option<u32>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l3_OIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l3_OII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l3_OIO(x: Option<One<Option<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_OIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_OIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_OIOO(x: Option<Option<One<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OIOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OIOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OIOOO(x: Option<Option<Option<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIOOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIOOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIOOOO(x: Option<Option<Option<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIOOOI(x: One<Option<Option<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OIOOI(x: One<Option<Option<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIOOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIOOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIOOIO(x: Option<One<Option<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIOOII(x: One<One<Option<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_OIOI(x: One<Option<One<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OIOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OIOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OIOIO(x: Option<One<Option<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIOIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIOIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIOIOO(x: Option<Option<One<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIOIOI(x: One<Option<One<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OIOII(x: One<One<Option<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIOIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIOIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIOIIO(x: Option<One<One<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIOIII(x: One<One<One<Option<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l3_OII(x: One<One<Option<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_OIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_OIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_OIIO(x: Option<One<One<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OIIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OIIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OIIOO(x: Option<Option<One<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIIOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIIOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIIOOO(x: Option<Option<Option<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIIOOI(x: One<Option<Option<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OIIOI(x: One<Option<One<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIIOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIIOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIIOIO(x: Option<One<Option<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIIOII(x: One<One<Option<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_OIII(x: One<One<One<Option<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_OIIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_OIIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_OIIIO(x: Option<One<One<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIIIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIIIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIIIOO(x: Option<Option<One<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIIIOI(x: One<Option<One<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_OIIII(x: One<One<One<One<Option<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_OIIIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_OIIIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_OIIIIO(x: Option<One<One<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_OIIIII(x: One<One<One<One<One<Option<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l5_I(x: One<u32>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l4_IO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l4_II(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l4_IO(x: Option<One<u32>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l3_IOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l3_IOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l3_IOO(x: Option<Option<One<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_IOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_IOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_IOOO(x: Option<Option<Option<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IOOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IOOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IOOOO(x: Option<Option<Option<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOOOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOOOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOOOOO(x: Option<Option<Option<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOOOOI(x: One<Option<Option<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IOOOI(x: One<Option<Option<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOOOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOOOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOOOIO(x: Option<One<Option<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOOOII(x: One<One<Option<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_IOOI(x: One<Option<Option<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IOOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IOOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IOOIO(x: Option<One<Option<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOOIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOOIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOOIOO(x: Option<Option<One<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOOIOI(x: One<Option<One<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IOOII(x: One<One<Option<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOOIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOOIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOOIIO(x: Option<One<One<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOOIII(x: One<One<One<Option<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l3_IOI(x: One<Option<One<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_IOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_IOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_IOIO(x: Option<One<Option<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IOIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IOIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IOIOO(x: Option<Option<One<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOIOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOIOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOIOOO(x: Option<Option<Option<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOIOOI(x: One<Option<Option<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IOIOI(x: One<Option<One<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOIOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOIOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOIOIO(x: Option<One<Option<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOIOII(x: One<One<Option<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_IOII(x: One<One<Option<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IOIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IOIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IOIIO(x: Option<One<One<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOIIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOIIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOIIOO(x: Option<Option<One<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOIIOI(x: One<Option<One<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IOIII(x: One<One<One<Option<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IOIIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IOIIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IOIIIO(x: Option<One<One<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IOIIII(x: One<One<One<One<Option<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l4_II(x: One<One<u32>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l3_IIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l3_III(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l3_IIO(x: Option<One<One<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_IIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_IIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_IIOO(x: Option<Option<One<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IIOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IIOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IIOOO(x: Option<Option<Option<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIOOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIOOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIOOOO(x: Option<Option<Option<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIOOOI(x: One<Option<Option<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IIOOI(x: One<Option<Option<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIOOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIOOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIOOIO(x: Option<One<Option<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIOOII(x: One<One<Option<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_IIOI(x: One<Option<One<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IIOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IIOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IIOIO(x: Option<One<Option<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIOIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIOIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIOIOO(x: Option<Option<One<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIOIOI(x: One<Option<One<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IIOII(x: One<One<Option<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIOIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIOIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIOIIO(x: Option<One<One<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIOIII(x: One<One<One<Option<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l3_III(x: One<One<One<u32>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2_IIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l2_IIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l2_IIIO(x: Option<One<One<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IIIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IIIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IIIOO(x: Option<Option<One<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIIOOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIIOOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIIOOO(x: Option<Option<Option<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIIOOI(x: One<Option<Option<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IIIOI(x: One<Option<One<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIIOIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIIOII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIIOIO(x: Option<One<Option<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIIOII(x: One<One<Option<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l2_IIII(x: One<One<One<One<u32>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1_IIIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l1_IIIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l1_IIIIO(x: Option<One<One<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIIIOO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIIIOI(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIIIOO(x: Option<Option<One<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIIIOI(x: One<Option<One<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l1_IIIII(x: One<One<One<One<One<u32>>>>>, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0_IIIIIO(Option::Some(x), n / 2_u32) }
+    else { 3_u32 * l0_IIIIII(One::It(x), n / 2_u32) + 1_u32 }
+}
+fn l0_IIIIIO(x: Option<One<One<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn l0_IIIIII(x: One<One<One<One<One<One<u32>>>>>>, n: u32) -> u32 { 0_u32 }
+fn main() -> u32 !{panic} { l6_base(1_u32, 13_u32) }

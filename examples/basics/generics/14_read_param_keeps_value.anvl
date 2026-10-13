@@ -1,0 +1,8 @@
+module main;
+// A read parameter of type T does not consume the caller's affine value.
+fn probe<T>(x: T) -> u32 { 1_u32 }
+fn main() -> u32 !{panic} {
+    let t = "hello";
+    let n = probe(t);
+    n + probe(t) + probe(5_u32)
+}

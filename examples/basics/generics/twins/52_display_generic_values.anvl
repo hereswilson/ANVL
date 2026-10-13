@@ -1,0 +1,4 @@
+module main;
+struct Meters { v: u32, }
+struct Pair { first: Option<Meters>, second: Option<u32>, }
+fn main() -> Pair !{panic} { Pair { first: Option::Some(Meters { v: 3_u32 }), second: Option::Some(3_u32) } }

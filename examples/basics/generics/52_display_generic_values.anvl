@@ -1,0 +1,7 @@
+module main;
+// Display of generic instantiations with the provisional CLI format.
+struct Pair<A, B> { first: A, second: B, }
+struct Meters { v: u32, }
+fn wrap<T>(take x: T) -> Option<T> { Option::Some(take x) }
+fn mk<A, B>(take a: A, take b: B) -> Pair<A, B> { Pair { first: take a, second: take b } }
+fn main() -> Pair<Option<Meters>, Option<u32>> !{panic} { mk(wrap(Meters { v: 3_u32 }), wrap(3_u32)) }

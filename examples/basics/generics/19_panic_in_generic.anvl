@@ -1,0 +1,6 @@
+module main;
+// A panic inside a generic body reaches the caller unchanged.
+fn checked_keep<T>(take x: T, n: u32) -> T !{panic} {
+    if n + 1_u32 > 0_u32 { take x } else { take x }
+}
+fn main() -> u32 !{panic} { checked_keep(1_u32, 4294967295_u32) }

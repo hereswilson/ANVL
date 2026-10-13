@@ -1,0 +1,3 @@
+module main;
+fn id_u32(x: u32) -> u32 { x }
+fn main() -> u32 !{panic} { let a = 70000_u32; let b = id_u32(a); a + b }

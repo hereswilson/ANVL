@@ -1,0 +1,10 @@
+module main;
+fn discard_bt(take x: Box<text>) -> u32 { 1_u32 }
+fn keep_bu(take x: Box<u64>) -> Box<u64> { take x }
+fn keep_bt(take x: Box<text>) -> Box<text> { take x }
+fn main() -> u32 !{alloc, panic} {
+    let a = keep_bu(box(70000_u64));
+    let b = keep_bt(box("heap text"));
+    let n = unbox(take a);
+    discard_bt(take b) + (if n == 70000_u64 { 70000_u32 } else { 0_u32 })
+}

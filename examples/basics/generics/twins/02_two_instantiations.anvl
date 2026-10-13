@@ -1,0 +1,4 @@
+module main;
+fn id_bool(x: bool) -> bool { x }
+fn id_u32(x: u32) -> u32 { x }
+fn main() -> u32 !{panic} { if id_bool(true) { id_u32(70000_u32) } else { 0_u32 } }

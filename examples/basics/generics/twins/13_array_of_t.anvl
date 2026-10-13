@@ -1,0 +1,8 @@
+module main;
+fn keep_array_u32(a: [u32; 2]) -> [u32; 2] { a }
+fn keep_array_bool(a: [bool; 2]) -> [bool; 2] { a }
+fn main() -> u32 !{panic} {
+    let a = keep_array_u32([70001_u32, 2_u32]);
+    let b = keep_array_bool([true, false]);
+    if b[0_usize] { a[0_usize] + a[1_usize] } else { 0_u32 }
+}

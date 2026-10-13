@@ -1,0 +1,8 @@
+module main;
+// Hand-unrolled for n = 3 only; deeper n would need more copies, which is why
+// per-type compilation must reject the generic version.
+fn grow0(x: u32, n: u32) -> u32 !{panic} { if n == 0_u32 { 0_u32 } else { 1_u32 + grow1(Option::Some(x), n - 1_u32) } }
+fn grow1(x: Option<u32>, n: u32) -> u32 !{panic} { if n == 0_u32 { 0_u32 } else { 1_u32 + grow2(Option::Some(x), n - 1_u32) } }
+fn grow2(x: Option<Option<u32>>, n: u32) -> u32 !{panic} { if n == 0_u32 { 0_u32 } else { 1_u32 + grow3(Option::Some(x), n - 1_u32) } }
+fn grow3(x: Option<Option<Option<u32>>>, n: u32) -> u32 !{panic} { if n == 0_u32 { 0_u32 } else { 0_u32 - 1_u32 } }
+fn main() -> u32 !{panic} { grow0(1_u32, 3_u32) }
