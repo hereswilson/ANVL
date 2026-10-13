@@ -161,21 +161,6 @@ fn elaborate_module(
     let module = resolved
         .module(input.package_id, input.module_path)
         .ok_or(ElaborationError::InvalidInput)?;
-    // Public nominal exports require complete interface shape metadata first.
-    if module
-        .symbols()
-        .iter()
-        .any(|symbol| symbol.kind() == DeclarationKind::Struct && symbol.is_public())
-    {
-        return Err(ElaborationError::Unsupported("public_record_interface"));
-    }
-    if module
-        .symbols()
-        .iter()
-        .any(|symbol| symbol.kind() == DeclarationKind::Enum && symbol.is_public())
-    {
-        return Err(ElaborationError::Unsupported("public_enum_interface"));
-    }
     if module.package_id() != input.package_id
         || module.module_path() != input.module_path
         || (!module.bindings().is_empty() && checked.trusted_log_stream().is_none())

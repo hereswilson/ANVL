@@ -140,21 +140,19 @@ fn combined_scan_rejects_malformed_and_read_only_mutations() {
 }
 
 #[test]
-fn record_signature_support_keeps_generic_and_public_boundaries() {
+fn record_signature_support_executes_public_records_and_keeps_generic_boundary() {
     check_observation(
         "module main; struct Label { value:text, } fn inspect(take value:Label)->bool !{} { true } fn main()->bool !{} { inspect(Label { value:\"owned\" }) }",
         None,
     );
-    for (source, reason) in [
-        (
-            "module main; struct Holder<T> { value: T, } fn inspect(value: Holder<u32>) -> bool !{} { true } fn main() -> bool !{} { true }",
-            "signature",
-        ),
-        (
-            "module main; pub struct Row { value: u32, } fn main() -> bool !{} { true }",
-            "public_record_interface",
-        ),
-    ] {
+    check_observation(
+        "module main; pub struct Row { value:u32, } fn main()->bool !{} { let row=Row { value:7_u32, }; row.value==7_u32 }",
+        None,
+    );
+    for (source, reason) in [(
+        "module main; struct Holder<T> { value: T, } fn inspect(value: Holder<u32>) -> bool !{} { true } fn main() -> bool !{} { true }",
+        "signature",
+    )] {
         for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
             let mut budget =
                 AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());

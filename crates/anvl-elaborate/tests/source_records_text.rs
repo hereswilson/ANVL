@@ -395,14 +395,14 @@ fn shorthand_does_not_silently_copy_affine_fields() {
 }
 
 #[test]
-fn public_record_exports_wait_for_complete_interface_shape_metadata() {
-    let error = compile_source(
-        b"module main; pub struct Pair { value: u32, } fn main() -> u32 !{} { 0_u32 }",
-        TargetPointerWidth::W64,
-    )
-    .err()
-    .expect("public nominal shape must not be omitted from the interface");
-    assert!(error.contains("Unsupported"), "{error}");
+fn public_record_fields_execute_with_checked_interface_metadata() {
+    check(
+        "module main; pub struct Pair { value:u32, } fn main()->u32 !{} { let value=Pair { value:7_u32, }; value.value }",
+        RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W32,
+            value: 7,
+        },
+    );
 }
 
 #[test]
