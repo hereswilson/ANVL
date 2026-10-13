@@ -344,6 +344,36 @@ fn collect_nominals(
     max_depth: usize,
 ) -> Result<BTreeMap<Box<str>, ConstNominalDefinition>, TypeError> {
     let mut definitions = BTreeMap::new();
+    for nominal in PRELUDE_NOMINAL_TYPES
+        .iter()
+        .filter(|nominal| nominal.kind == PreludeNominalKind::Enum)
+    {
+        definitions.insert(
+            nominal.symbol.into(),
+            ConstNominalDefinition {
+                name: nominal.name.into(),
+                generic_arity: nominal.generic_arity,
+                excluded: false,
+                shape: ConstNominalShape::Variants(
+                    nominal
+                        .variants
+                        .iter()
+                        .map(|variant| ConstVariantDefinition {
+                            name: variant.name.into(),
+                            fields: variant
+                                .parameter_ordinals
+                                .iter()
+                                .map(|ordinal| ConstFieldDefinition {
+                                    name: None,
+                                    ty: TypeTemplate::Parameter(*ordinal),
+                                })
+                                .collect(),
+                        })
+                        .collect(),
+                ),
+            },
+        );
+    }
     for module in resolved.modules() {
         let declarations = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
@@ -1221,6 +1251,15 @@ impl ConstBuilder<'_> {
                 self.module
                     .binding(local)
                     .map(|binding| binding.target_id())
+            })
+            .or_else(|| {
+                if path.len() != 1 {
+                    return None;
+                }
+                PRELUDE_NOMINAL_TYPES
+                    .iter()
+                    .find(|nominal| nominal.name == local.as_ref())
+                    .map(|nominal| nominal.symbol)
             })?;
         if resolved_symbol != symbol.as_ref() {
             return None;

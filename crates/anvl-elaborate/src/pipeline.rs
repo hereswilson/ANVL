@@ -701,7 +701,7 @@ fn compile_pipeline(
                 .declaration(symbol.id())
                 .and_then(|decl| decl.ty())
                 .ok_or("missing interface type")?;
-            Ok(anvl_semantic::SourceInterfaceEntry::new(
+            let mut entry = anvl_semantic::SourceInterfaceEntry::new(
                 symbol.is_public(),
                 symbol.normalized_name(),
                 symbol.id(),
@@ -709,11 +709,22 @@ fn compile_pipeline(
                     anvl_resolve::DeclarationKind::Fn => anvl_semantic::DeclarationKind::Function,
                     anvl_resolve::DeclarationKind::Struct => anvl_semantic::DeclarationKind::Struct,
                     anvl_resolve::DeclarationKind::Enum => anvl_semantic::DeclarationKind::Enum,
-                    _ => return Err("unsupported interface declaration".into()),
+                    anvl_resolve::DeclarationKind::Const => anvl_semantic::DeclarationKind::Const,
+                    anvl_resolve::DeclarationKind::Type => anvl_semantic::DeclarationKind::Type,
                 },
                 symbol.generic_arity() as u32,
                 ty.clone(),
-            ))
+            );
+            if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Const {
+                let constant = checked
+                    .constant(symbol.id())
+                    .ok_or("missing interface constant")?;
+                entry = entry.constant_value(
+                    anvl_semantic::checked_constant_transcript(constant, limits.semantic)
+                        .map_err(debug)?,
+                );
+            }
+            Ok(entry)
         })
         .collect::<Result<Vec<_>, String>>()?;
     let interface =
