@@ -1,0 +1,12 @@
+module main;
+struct PairUB { first: u64, second: bool, }
+struct PairBU { first: bool, second: u64, }
+fn swap_ub(p: PairUB) -> PairBU { PairBU { first: p.second, second: p.first } }
+fn swap_bu(p: PairBU) -> PairUB { PairUB { first: p.second, second: p.first } }
+fn main() -> u64 !{panic} {
+    let original = PairUB { first: 4294967303_u64, second: true };
+    let s = swap_ub(original);
+    let ok = s.first && s.second == 4294967303_u64;
+    let back = swap_bu(s);
+    if ok && back.second { back.first } else { 0_u64 }
+}

@@ -1,0 +1,11 @@
+module main;
+// Box<u64> and Box<text> have the same size and both need cleanup, but different
+// cleanup. A strategy that shares code by size alone would free them the same way.
+fn discard<T>(take x: T) -> u32 { 1_u32 }
+fn keep<T>(take x: T) -> T { take x }
+fn main() -> u32 !{alloc, panic} {
+    let a = keep(box(70000_u64));
+    let b = keep(box("heap text"));
+    let n = unbox(take a);
+    discard(take b) + (if n == 70000_u64 { 70000_u32 } else { 0_u32 })
+}

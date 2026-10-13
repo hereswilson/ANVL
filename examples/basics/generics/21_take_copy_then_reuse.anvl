@@ -1,0 +1,4 @@
+module main;
+// OWN-005: `take` of a Copy place keeps the caller's value usable.
+fn id<T>(take x: T) -> T { take x }
+fn main() -> u32 !{panic} { let a = 70000_u32; let b = id(take a); a + b }

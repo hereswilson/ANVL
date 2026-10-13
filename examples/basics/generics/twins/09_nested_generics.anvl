@@ -1,0 +1,13 @@
+module main;
+struct PairOU { first: Option<u32>, second: u32, }
+fn wrap2_u32(x: u32) -> Option<Option<u32>> { Option::Some(Option::Some(x)) }
+fn pack_u32(a: u32, b: u32) -> PairOU { PairOU { first: Option::Some(a), second: b } }
+fn main() -> u32 !{panic} {
+    let n = match wrap2_u32(70005_u32) {
+        Option::Some(inner) => match inner { Option::Some(v) => v, Option::None => 0_u32, },
+        Option::None => 0_u32,
+    };
+    let p = pack_u32(70010_u32, 70020_u32);
+    let f = match p.first { Option::Some(v) => v, Option::None => 0_u32, };
+    n + f + p.second
+}

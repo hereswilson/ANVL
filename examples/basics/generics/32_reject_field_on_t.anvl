@@ -1,0 +1,3 @@
+module main;
+fn first_field<T>(take x: T) -> u32 { x.first }
+fn main() -> u32 !{panic} { 1_u32 }

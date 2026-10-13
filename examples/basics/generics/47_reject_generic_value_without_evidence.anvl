@@ -1,0 +1,3 @@
+module main;
+fn id<T>(take x: T) -> T { take x }
+fn main() -> u32 !{panic} { let f = id; 1_u32 }

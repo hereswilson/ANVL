@@ -1,0 +1,36 @@
+module main;
+struct P { x: u32, y: u32, }
+enum Shape { Circle(u32), Square(u32), }
+fn id_u8(x: u8) -> u8 { x }
+fn id_u16(x: u16) -> u16 { x }
+fn id_u32(x: u32) -> u32 { x }
+fn id_u64(x: u64) -> u64 { x }
+fn id_i32(x: i32) -> i32 { x }
+fn id_bool(x: bool) -> bool { x }
+fn id_char(x: char) -> char { x }
+fn id_p(x: P) -> P { x }
+fn id_shape(x: Shape) -> Shape { x }
+fn id_tuple(x: (u32, bool)) -> (u32, bool) { x }
+fn id_array(x: [u32; 2]) -> [u32; 2] { x }
+fn id_option(x: Option<u32>) -> Option<u32> { x }
+
+fn main() -> u32 !{panic} {
+    let a = id_u8(255_u8);
+    let b = id_u16(65535_u16);
+    let c = id_u32(70000_u32);
+    let d = id_u64(4294967301_u64);
+    let e = id_i32(-2147483647_i32);
+    let f = id_bool(true);
+    let g = id_char('\u{10FFFF}');
+    let p = id_p(P { x: 300000_u32, y: 7_u32 });
+    let s = id_shape(Shape::Square(90000_u32));
+    let t = id_tuple((100000_u32, false));
+    let arr = id_array([1000000_u32, 2_u32]);
+    let o = id_option(Option::Some(5000000_u32));
+    var total = c + p.x + p.y;
+    if a == 255_u8 && b == 65535_u16 && d == 4294967301_u64 && e == -2147483647_i32 && f && g == '\u{10FFFF}' { total = total + 100_u32; };
+    let sv = match s { Shape::Square(w) => w, Shape::Circle(r) => r, };
+    let tv = match t { (n, flag) => if flag { 0_u32 } else { n }, };
+    let ov = match o { Option::Some(v) => v, Option::None => 0_u32, };
+    total + sv + tv + arr[0_usize] + arr[1_usize] + ov
+}

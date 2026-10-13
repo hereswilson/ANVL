@@ -1,0 +1,3 @@
+module main;
+fn none<T>() -> Option<T> { Option::None }
+fn main() -> u32 !{panic} { let x = none(); 1_u32 }

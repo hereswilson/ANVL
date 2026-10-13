@@ -1,0 +1,9 @@
+module main;
+// A generic record built by a generic function at two different argument orders.
+struct Pair<A, B> { first: A, second: B, }
+fn mk<A, B>(take a: A, take b: B) -> Pair<A, B> { Pair { first: take a, second: take b } }
+fn main() -> u32 !{panic} {
+    let p = mk(70000_u32, true);
+    let q = mk(false, 80000_u32);
+    if p.second { if q.first { 0_u32 } else { p.first + q.second } } else { 0_u32 }
+}

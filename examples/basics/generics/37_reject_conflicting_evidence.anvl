@@ -1,0 +1,3 @@
+module main;
+fn same<T>(take a: T, take b: T) -> T { take a }
+fn main() -> u32 !{panic} { same(1_u32, true) }

@@ -1,0 +1,6 @@
+module main;
+fn id_bool(x: bool) -> bool { x }
+fn id_u32(x: u32) -> u32 { x }
+fn twice_bool(x: bool) -> bool { id_bool(id_bool(x)) }
+fn twice_u32(x: u32) -> u32 { id_u32(id_u32(x)) }
+fn main() -> u32 !{panic} { if twice_bool(false) { 0_u32 } else { twice_u32(70001_u32) } }

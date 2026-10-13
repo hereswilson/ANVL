@@ -1,0 +1,4 @@
+module main;
+// One generic function, one Copy instantiation.
+fn id<T>(take x: T) -> T { take x }
+fn main() -> u32 !{panic} { id(5_u32) }

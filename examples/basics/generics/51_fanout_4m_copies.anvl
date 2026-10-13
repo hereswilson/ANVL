@@ -1,0 +1,89 @@
+module main;
+// Each level calls the next at two different types: 4194303 copies under per-type compilation.
+enum One<T> { It(T), }
+fn l0<T>(take x: T, n: u32) -> u32 { 0_u32 }
+fn l1<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l0(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l0(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l2<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l1(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l1(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l3<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l2(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l2(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l4<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l3(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l3(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l5<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l4(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l4(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l6<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l5(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l5(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l7<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l6(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l6(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l8<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l7(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l7(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l9<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l8(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l8(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l10<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l9(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l9(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l11<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l10(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l10(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l12<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l11(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l11(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l13<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l12(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l12(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l14<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l13(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l13(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l15<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l14(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l14(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l16<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l15(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l15(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l17<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l16(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l16(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l18<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l17(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l17(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l19<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l18(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l18(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l20<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l19(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l19(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn l21<T>(take x: T, n: u32) -> u32 !{panic} {
+    if n % 2_u32 == 0_u32 { 3_u32 * l20(Option::Some(take x), n / 2_u32) }
+    else { 3_u32 * l20(One::It(take x), n / 2_u32) + 1_u32 }
+}
+fn main() -> u32 !{panic} { l21(1_u32, 13_u32) }

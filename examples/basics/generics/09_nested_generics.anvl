@@ -1,0 +1,14 @@
+module main;
+// Type parameters nested inside other generic types.
+struct Pair<A, B> { first: A, second: B, }
+fn wrap2<T>(take x: T) -> Option<Option<T>> { Option::Some(Option::Some(take x)) }
+fn pack<T>(take a: T, take b: T) -> Pair<Option<T>, T> { Pair { first: Option::Some(take a), second: take b } }
+fn main() -> u32 !{panic} {
+    let n = match wrap2(70005_u32) {
+        Option::Some(inner) => match inner { Option::Some(v) => v, Option::None => 0_u32, },
+        Option::None => 0_u32,
+    };
+    let p = pack(70010_u32, 70020_u32);
+    let f = match p.first { Option::Some(v) => v, Option::None => 0_u32, };
+    n + f + p.second
+}

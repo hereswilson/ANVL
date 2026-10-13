@@ -1,0 +1,15 @@
+module main;
+enum Either<L, R> { Left(L), Right(R), }
+fn flip_ub(e: Either<u32, bool>) -> Either<bool, u32> {
+    match e { Either::Left(l) => Either::Right(l), Either::Right(r) => Either::Left(r), }
+}
+fn flip_bu(e: Either<bool, u32>) -> Either<u32, bool> {
+    match e { Either::Left(l) => Either::Right(l), Either::Right(r) => Either::Left(r), }
+}
+fn main() -> u32 !{panic} {
+    let e: Either<u32, bool> = Either::Left(70005_u32);
+    let g: Either<bool, u32> = Either::Left(true);
+    let a = match flip_ub(e) { Either::Right(v) => v, Either::Left(_) => 100_u32, };
+    let b = match flip_bu(g) { Either::Right(x) => if x { 1_u32 } else { 2_u32 }, Either::Left(_) => 200_u32, };
+    a + b
+}

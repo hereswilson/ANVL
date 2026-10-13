@@ -1,0 +1,12 @@
+module main;
+fn pass_ub(r: Result<u32, bool>) -> Result<u32, bool> {
+    let v = r?;
+    Result::Ok(v)
+}
+fn main() -> u32 !{panic} {
+    let ok: Result<u32, bool> = Result::Ok(70008_u32);
+    let bad: Result<u32, bool> = Result::Err(true);
+    let a = match pass_ub(ok) { Result::Ok(v) => v, Result::Err(_) => 0_u32, };
+    let b = match pass_ub(bad) { Result::Ok(_) => 0_u32, Result::Err(flag) => if flag { 30_u32 } else { 1_u32 }, };
+    a + b
+}

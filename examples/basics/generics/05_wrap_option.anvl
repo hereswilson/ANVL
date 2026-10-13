@@ -1,0 +1,7 @@
+module main;
+// A generic function returning a generic enum of its parameter.
+fn wrap<T>(take x: T) -> Option<T> { Option::Some(take x) }
+fn main() -> u32 !{panic} {
+    let flag = match wrap(true) { Option::Some(b) => b, Option::None => false, };
+    if flag { match wrap(70006_u32) { Option::Some(v) => v, Option::None => 0_u32, } } else { 1_u32 }
+}

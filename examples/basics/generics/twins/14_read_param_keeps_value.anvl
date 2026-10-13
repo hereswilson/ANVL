@@ -1,0 +1,8 @@
+module main;
+fn probe_text(x: text) -> u32 { 1_u32 }
+fn probe_u32(x: u32) -> u32 { 1_u32 }
+fn main() -> u32 !{panic} {
+    let t = "hello";
+    let n = probe_text(t);
+    n + probe_text(t) + probe_u32(5_u32)
+}

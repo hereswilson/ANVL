@@ -1,0 +1,14 @@
+module main;
+// A recursive generic type through Box, at a Copy and an affine element type.
+enum List<T> { Nil, Cons(T, Box<List<T>>), }
+fn count<T>(take l: List<T>) -> u32 !{panic} {
+    match take l {
+        List::Nil => 0_u32,
+        List::Cons(head, rest) => 1_u32 + count(unbox(take rest)),
+    }
+}
+fn main() -> u32 !{alloc, panic} {
+    let a: List<u32> = List::Cons(70000_u32, box(List::Cons(2_u32, box(List::Nil))));
+    let b: List<text> = List::Cons("x", box(List::Nil));
+    count(take a) * 10_u32 + count(take b)
+}

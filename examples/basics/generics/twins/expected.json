@@ -1,0 +1,252 @@
+[
+  {
+    "file": "01_identity_u32.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "02_two_instantiations.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "03_many_types.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "6560109"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "04_generic_calls_generic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "05_wrap_option.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70006"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "06_unwrap_or_later_evidence.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "07_generic_record.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "150000"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "08_swap_roundtrip.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967303"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin; uses field reads instead of a destructuring move (same result for Copy fields)."
+  },
+  {
+    "file": "09_nested_generics.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210035"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "10_user_generic_enum.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70006"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "11_generic_recursion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70011"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "12_result_propagation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70038"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "13_array_of_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70003"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "14_read_param_keeps_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "15_inout_generic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70009"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "16_affine_identity_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "hello"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "17_affine_unwrap_or_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "17"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "18_affine_generic_record.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70002"
+    },
+    "provisional": true,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe. Needs record-pattern lowering (destructuring an affine record), which does not run at 68d794a."
+  },
+  {
+    "file": "19_panic_in_generic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "20_fanout_127_copies.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "37"
+    },
+    "provisional": false,
+    "note": "Generated twin with all 127 concrete copies."
+  },
+  {
+    "file": "21_take_copy_then_reuse.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "22_recursive_generic_list.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "21"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "23_same_size_different_cleanup.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Hand-specialized twin: one concrete copy per instantiation. Must give the same answer as the generic probe."
+  },
+  {
+    "file": "50_polymorphic_recursion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": true,
+    "note": "Reference only, not a twin: what shared code would print for n = 3. Per-type compilation must reject probe 50, so this file shows why: each extra level of n needs another hand-written copy."
+  },
+  {
+    "file": "52_display_generic_values.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Pair { first: Option::Some(Meters { v: 3 }), second: Option::Some(3) }"
+    },
+    "provisional": true,
+    "note": "Non-generic twin with a concrete struct named Pair; checks the expected display string today."
+  }
+]

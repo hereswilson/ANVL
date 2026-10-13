@@ -1,0 +1,2 @@
+module main;
+fn main<T>() -> u32 !{panic} { 1_u32 }

@@ -1,0 +1,11 @@
+module main;
+struct PairTU { first: text, second: u32, }
+struct PairUT { first: u32, second: text, }
+fn mk_tu(take a: text, b: u32) -> PairTU { PairTU { first: take a, second: b } }
+fn swap_tu(take p: PairTU) -> PairUT {
+    match take p { PairTU { first, second } => PairUT { first: second, second: take first }, }
+}
+fn main() -> u32 !{panic} {
+    let p = swap_tu(mk_tu("label", 70002_u32));
+    p.first
+}

@@ -1,0 +1,5 @@
+module main;
+// A generic function that calls another generic function with its own parameter.
+fn id<T>(take x: T) -> T { take x }
+fn twice<T>(take x: T) -> T { id(id(take x)) }
+fn main() -> u32 !{panic} { if twice(false) { 0_u32 } else { twice(70001_u32) } }

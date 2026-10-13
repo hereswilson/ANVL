@@ -1,0 +1,15 @@
+module main;
+// The result type swaps the type arguments; swapping twice returns the original type.
+struct Pair<A, B> { first: A, second: B, }
+fn swap<A, B>(take p: Pair<A, B>) -> Pair<B, A> {
+    match take p {
+        Pair { first, second } => Pair { first: take second, second: take first },
+    }
+}
+fn main() -> u64 !{panic} {
+    let original: Pair<u64, bool> = Pair { first: 4294967303_u64, second: true };
+    let s = swap(original);
+    let ok = s.first && s.second == 4294967303_u64;
+    let back = swap(s);
+    if ok && back.second { back.first } else { 0_u64 }
+}

@@ -1,0 +1,16 @@
+module main;
+// A user-defined generic enum whose type arguments swap.
+enum Either<L, R> { Left(L), Right(R), }
+fn flip<L, R>(take e: Either<L, R>) -> Either<R, L> {
+    match take e {
+        Either::Left(l) => Either::Right(take l),
+        Either::Right(r) => Either::Left(take r),
+    }
+}
+fn main() -> u32 !{panic} {
+    let e: Either<u32, bool> = Either::Left(70005_u32);
+    let g: Either<bool, u32> = Either::Left(true);
+    let a = match flip(e) { Either::Right(v) => v, Either::Left(_) => 100_u32, };
+    let b = match flip(g) { Either::Right(x) => if x { 1_u32 } else { 2_u32 }, Either::Left(_) => 200_u32, };
+    a + b
+}

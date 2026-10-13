@@ -1,0 +1,4 @@
+module main;
+fn g(x: u32) -> u32 { x }
+fn f<T>(take x: T) -> u32 { g(take x) }
+fn main() -> u32 !{panic} { 1_u32 }

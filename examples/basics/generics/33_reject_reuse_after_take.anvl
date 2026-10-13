@@ -1,0 +1,4 @@
+module main;
+struct Pair<A, B> { first: A, second: B, }
+fn dup<T>(take x: T) -> Pair<T, T> { Pair { first: take x, second: take x } }
+fn main() -> u32 !{panic} { 1_u32 }

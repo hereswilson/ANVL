@@ -1,0 +1,27 @@
+module main;
+// One generic function at twelve types: integers of several widths, signed,
+// bool, char, a record, an enum, a tuple, an array and Option.
+struct P { x: u32, y: u32, }
+enum Shape { Circle(u32), Square(u32), }
+fn id<T>(take x: T) -> T { take x }
+
+fn main() -> u32 !{panic} {
+    let a = id(255_u8);
+    let b = id(65535_u16);
+    let c = id(70000_u32);
+    let d = id(4294967301_u64);
+    let e = id(-2147483647_i32);
+    let f = id(true);
+    let g = id('\u{10FFFF}');
+    let p = id(P { x: 300000_u32, y: 7_u32 });
+    let s = id(Shape::Square(90000_u32));
+    let t = id((100000_u32, false));
+    let arr = id([1000000_u32, 2_u32]);
+    let o = id(Option::Some(5000000_u32));
+    var total = c + p.x + p.y;
+    if a == 255_u8 && b == 65535_u16 && d == 4294967301_u64 && e == -2147483647_i32 && f && g == '\u{10FFFF}' { total = total + 100_u32; };
+    let sv = match s { Shape::Square(w) => w, Shape::Circle(r) => r, };
+    let tv = match t { (n, flag) => if flag { 0_u32 } else { n }, };
+    let ov = match o { Option::Some(v) => v, Option::None => 0_u32, };
+    total + sv + tv + arr[0_usize] + arr[1_usize] + ov
+}

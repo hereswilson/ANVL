@@ -1,0 +1,462 @@
+[
+  {
+    "file": "01_identity_u32.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "Simplest generic call."
+  },
+  {
+    "file": "02_two_instantiations.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Catches a strategy that reuses the first instantiation for every type; 70000 does not fit in a byte or 16 bits."
+  },
+  {
+    "file": "03_many_types.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "6560109"
+    },
+    "provisional": false,
+    "note": "Every value fills its width: 70000+300000+7, +100 when the u8/u16/u64/i32/bool/char values survive intact, +90000 +100000 +1000002 +5000000."
+  },
+  {
+    "file": "04_generic_calls_generic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Instantiation must flow through a generic caller."
+  },
+  {
+    "file": "05_wrap_option.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70006"
+    },
+    "provisional": false,
+    "note": ""
+  },
+  {
+    "file": "06_unwrap_or_later_evidence.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Same shape as programs/11, plus a bool instantiation; 2^32 + 5 needs all 64 bits."
+  },
+  {
+    "file": "07_generic_record.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "150000"
+    },
+    "provisional": false,
+    "note": "Pair<u32,bool> and Pair<bool,u32> must stay distinct."
+  },
+  {
+    "file": "08_swap_roundtrip.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967303"
+    },
+    "provisional": false,
+    "note": "A swap that forgot to swap gives 0."
+  },
+  {
+    "file": "09_nested_generics.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210035"
+    },
+    "provisional": false,
+    "note": "70005 + 70010 + 70020."
+  },
+  {
+    "file": "10_user_generic_enum.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70006"
+    },
+    "provisional": false,
+    "note": "70005 + 1."
+  },
+  {
+    "file": "11_generic_recursion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70011"
+    },
+    "provisional": false,
+    "note": "Ordinary recursion: one copy per type, no growth."
+  },
+  {
+    "file": "12_result_propagation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70038"
+    },
+    "provisional": false,
+    "note": "70008 from the Ok path + 30 from the Err path."
+  },
+  {
+    "file": "13_array_of_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70003"
+    },
+    "provisional": false,
+    "note": "Element size differs between the two copies (4 bytes vs 1)."
+  },
+  {
+    "file": "14_read_param_keeps_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "Text is affine; reading it twice must be allowed."
+  },
+  {
+    "file": "15_inout_generic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70009"
+    },
+    "provisional": false,
+    "note": ""
+  },
+  {
+    "file": "16_affine_identity_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "hello"
+    },
+    "provisional": false,
+    "note": "Top-level text prints unquoted."
+  },
+  {
+    "file": "17_affine_unwrap_or_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "17"
+    },
+    "provisional": false,
+    "note": ""
+  },
+  {
+    "file": "18_affine_generic_record.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70002"
+    },
+    "provisional": false,
+    "note": "Pair<text,u32> swapped to Pair<u32,text>; the text is dropped at the end."
+  },
+  {
+    "file": "19_panic_in_generic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "n + 1 overflows u32."
+  },
+  {
+    "file": "20_fanout_127_copies.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "37"
+    },
+    "provisional": false,
+    "note": "Binary digits of 13 (1101) re-read in base 3: 1 + 9 + 27 = 37. Per-type compilation needs 127 copies; type nesting reaches depth 7."
+  },
+  {
+    "file": "21_take_copy_then_reuse.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "The generic body treats T as affine; the u32 caller keeps its value."
+  },
+  {
+    "file": "22_recursive_generic_list.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "21"
+    },
+    "provisional": false,
+    "note": "2 elements * 10 + 1 element. Needs Box and affine enum payloads (programs/10 work) as well as generics."
+  },
+  {
+    "file": "23_same_size_different_cleanup.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Correct answer plus a clean exit; a wrong drop routine shows up as a crash or leak in native code."
+  },
+  {
+    "file": "30_reject_equality_on_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:33: T3040"
+    },
+    "provisional": false,
+    "note": "GEN-003: equality on an unconstrained parameter is rejected."
+  },
+  {
+    "file": "31_reject_arithmetic_on_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:32: T3040"
+    },
+    "provisional": false,
+    "note": "GEN-003: arithmetic on an unconstrained parameter is rejected."
+  },
+  {
+    "file": "32_reject_field_on_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:40: T3001"
+    },
+    "provisional": false,
+    "note": "GEN-003: field lookup on an unconstrained parameter is rejected (reported today as a type mismatch)."
+  },
+  {
+    "file": "33_reject_reuse_after_take.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:73: O4001"
+    },
+    "provisional": false,
+    "note": "T is potentially affine in the generic body, so it cannot be duplicated even if every caller uses a Copy type."
+  },
+  {
+    "file": "34_reject_move_without_take.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:30: O4002"
+    },
+    "provisional": false,
+    "note": "Moving a named T needs `take`."
+  },
+  {
+    "file": "35_reject_read_param_escape.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:30: O4005"
+    },
+    "provisional": false,
+    "note": "A read parameter cannot be moved out of the call."
+  },
+  {
+    "file": "36_reject_underconstrained.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:37: T3004"
+    },
+    "provisional": false,
+    "note": "Nothing fixes T."
+  },
+  {
+    "file": "37_reject_conflicting_evidence.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:41: T3001"
+    },
+    "provisional": false,
+    "note": "T cannot be both u32 and bool."
+  },
+  {
+    "file": "38_reject_repeat_of_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:34: T3001"
+    },
+    "provisional": false,
+    "note": "Array repeat needs a Copy element; T is not known to be Copy (reported today as a type mismatch, as for text)."
+  },
+  {
+    "file": "39_reject_explicit_type_arguments.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:33: P1102"
+    },
+    "provisional": false,
+    "note": "Explicit type arguments are not Core-0 surface syntax."
+  },
+  {
+    "file": "40_reject_literal_pattern_on_t.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:44: T3001"
+    },
+    "provisional": false,
+    "note": "A u32 pattern cannot match an unconstrained T."
+  },
+  {
+    "file": "41_reject_t_passed_as_concrete.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:36: T3001"
+    },
+    "provisional": false,
+    "note": "T is not u32 inside the generic body, whatever the caller passes."
+  },
+  {
+    "file": "42_reject_unrelated_result_parameter.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "2:41: T3001"
+    },
+    "provisional": false,
+    "note": "Two different parameters are never equal."
+  },
+  {
+    "file": "43_reject_type_parameter_out_of_scope.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "N2001"
+    },
+    "provisional": false,
+    "note": "T is not declared here. Fails today: the annotation is silently ignored and the program runs."
+  },
+  {
+    "file": "44_reject_undeclared_parameter_in_signature.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "N2001"
+    },
+    "provisional": false,
+    "note": "A signature that uses T without declaring <T>. Fails today with an unreadable internal error: Source(\"InvalidCanonicalType\")."
+  },
+  {
+    "file": "45_reject_caller_missing_take.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:54: O4002"
+    },
+    "provisional": false,
+    "note": "The caller must write `take` to move an affine value into a take parameter."
+  },
+  {
+    "file": "46_reject_caller_take_twice.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:79: O4001"
+    },
+    "provisional": false,
+    "note": "The text was already moved by the first call."
+  },
+  {
+    "file": "47_reject_generic_value_without_evidence.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "T3004"
+    },
+    "provisional": false,
+    "note": "GEN-002: a let binding is monomorphic, and nothing fixes T. Fails today: the checker accepts it."
+  },
+  {
+    "file": "50_polymorphic_recursion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "instantiation"
+    },
+    "provisional": true,
+    "note": "Decision-dependent. Per-type copies cannot compile this (unbounded copies), so the recommended rule rejects it at compile time with an instantiation-cycle diagnostic; replace \"instantiation\" with that code once it exists. With shared code it would run and print 3."
+  },
+  {
+    "file": "51_fanout_4m_copies.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "instantiation"
+    },
+    "provisional": true,
+    "note": "Decision-dependent. 2^22 - 1 = 4,194,303 copies under per-type compilation; the recommended rule rejects it with a copy-budget diagnostic. With shared code it would run and print 37, like probe 20."
+  },
+  {
+    "file": "53_mutual_polymorphic_recursion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "instantiation"
+    },
+    "provisional": true,
+    "note": "Decision-dependent, like 50, but the growth goes through two functions; cycle detection must follow calls between generic functions. With shared code it would print 3."
+  },
+  {
+    "file": "54_generic_main.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "entry point"
+    },
+    "provisional": true,
+    "note": "Open question: the type checker accepts a generic main today, but nothing can supply T. Expected: a readable rejection saying the entry point cannot be generic; replace \"entry point\" with the real code once chosen."
+  },
+  {
+    "file": "52_display_generic_values.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Pair { first: Option::Some(Meters { v: 3 }), second: Option::Some(3) }"
+    },
+    "provisional": true,
+    "note": "Provisional display format. Display follows main's declared type, so this checks printing of generic instantiations, not identity inside generic bodies (GEN-003 hides it)."
+  }
+]
