@@ -200,6 +200,217 @@ mod verification_tests {
             Err(VerificationError::Incomplete(SsaLimit::PathWork))
         );
     }
+    fn lowering_test_graph() -> (ExecutableGraph, NodeIndex) {
+        let owner =
+            DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"a".repeat(64))
+                .unwrap();
+        let mut builder =
+            anvl_runtime::ExecutableGraphBuilder::new(anvl_runtime::EXECUTABLE_GRAPH_SCHEMA);
+        let node = builder
+            .add_typed_node(
+                owner.clone(),
+                anvl_runtime::ExecutableNodeFacts::new(
+                    CanonicalType::Primitive(PrimitiveType::U8),
+                    [],
+                    anvl_semantic::ValueCategory::Value,
+                    anvl_semantic::AccessTransition::None,
+                    0,
+                ),
+                SemanticOp::Literal(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: 3,
+                }),
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(anvl_runtime::ExecutableDefinition::new(owner, [], node))
+            .unwrap();
+        (builder.finish(entry).unwrap(), node)
+    }
+
+    #[test]
+    fn lowering_definition_lookup_cost_does_not_grow_with_the_prefix() {
+        let (graph, node) = lowering_test_graph();
+        let byte = SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8));
+        let mut lowerer = Lowerer::new(&graph, 100_000, [], byte.clone());
+        let mut last = ValueId::new(0);
+        for _ in 0..20_000 {
+            last = lowerer
+                .emit(
+                    BlockId::new(0),
+                    node,
+                    Operation::Constant(Constant::Unsigned { width: 8, value: 3 }),
+                    byte.clone(),
+                    Ownership::Copy,
+                )
+                .unwrap();
+        }
+        let measure = |id| {
+            let start = std::time::Instant::now();
+            for _ in 0..20_000 {
+                let value = lowerer.value_definition(std::hint::black_box(id)).unwrap();
+                std::hint::black_box(value.id());
+            }
+            start.elapsed()
+        };
+        let first = measure(ValueId::new(0));
+        let tail = measure(last);
+        eprintln!("20,000 lookups: first {first:?}, tail {tail:?}");
+        assert!(
+            tail <= first * 32 + std::time::Duration::from_millis(50),
+            "definition lookup scans the instruction prefix: first {first:?}, tail {tail:?}"
+        );
+        let mut measure_updates = |id| {
+            let start = std::time::Instant::now();
+            for _ in 0..20_000 {
+                lowerer
+                    .set_value_ownership(
+                        std::hint::black_box(id),
+                        std::hint::black_box(Ownership::Affine),
+                    )
+                    .unwrap();
+            }
+            start.elapsed()
+        };
+        let first = measure_updates(ValueId::new(0));
+        let tail = measure_updates(last);
+        eprintln!("20,000 ownership updates: first {first:?}, tail {tail:?}");
+        assert!(
+            tail <= first * 32 + std::time::Duration::from_millis(50),
+            "ownership updates scan the instruction prefix: first {first:?}, tail {tail:?}"
+        );
+        lowerer
+            .set_value_ownership(last, Ownership::Affine)
+            .unwrap();
+        assert_eq!(
+            lowerer.value_definition(last).unwrap().ownership(),
+            Ownership::Affine
+        );
+        assert!(lowerer.value_definition(ValueId::new(u32::MAX)).is_none());
+        assert_eq!(
+            lowerer.set_value_ownership(ValueId::new(u32::MAX), Ownership::Affine),
+            Err(LoweringError::Signature)
+        );
+    }
+
+    #[test]
+    fn lowering_index_tracks_parameters_multiple_results_and_checked_successes() {
+        let (graph, node) = lowering_test_graph();
+        let byte = SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8));
+        let boolean = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
+        let mut lowerer = Lowerer::new(&graph, 10_000, [], byte.clone());
+        let entry = BlockId::new(0);
+        let parameter = lowerer
+            .add_parameter(entry, byte.clone(), Ownership::Copy)
+            .unwrap();
+        let other = lowerer
+            .new_block(Some((boolean.clone(), Ownership::Copy)))
+            .unwrap();
+        let other_parameter = lowerer.blocks[other.get() as usize].parameters[0].id;
+        let extra_parameter = lowerer
+            .add_parameter(other, byte.clone(), Ownership::Copy)
+            .unwrap();
+        assert_eq!(lowerer.value_definition(parameter).unwrap().ty(), &byte);
+        assert_eq!(
+            lowerer.value_definition(other_parameter).unwrap().ty(),
+            &boolean
+        );
+        assert_eq!(
+            lowerer.value_definition(extra_parameter).unwrap().ty(),
+            &byte
+        );
+        lowerer
+            .set_value_ownership(extra_parameter, Ownership::Affine)
+            .unwrap();
+        assert_eq!(
+            lowerer
+                .value_definition(extra_parameter)
+                .unwrap()
+                .ownership(),
+            Ownership::Affine
+        );
+
+        let token = lowerer
+            .emit(
+                entry,
+                node,
+                Operation::BeginAccess {
+                    root: parameter,
+                    mode: AccessMode::Read,
+                },
+                SsaType::AccessToken,
+                Ownership::Affine,
+            )
+            .unwrap();
+        lowerer
+            .emit_no_result(entry, node, Operation::EndAccess { token })
+            .unwrap();
+        assert_eq!(
+            lowerer.set_value_ownership(token, Ownership::Copy),
+            Err(LoweringError::Signature)
+        );
+        let results = lowerer
+            .emit_results(
+                entry,
+                node,
+                Operation::UnpackPattern {
+                    value: parameter,
+                    paths: vec![Vec::<PatternStep>::new().into_boxed_slice(); 2].into(),
+                },
+                [
+                    (byte.clone(), Ownership::Copy),
+                    (byte.clone(), Ownership::Copy),
+                ],
+            )
+            .unwrap();
+        for id in results.iter().copied() {
+            assert_eq!(lowerer.value_definition(id).unwrap().id(), id);
+            assert_eq!(lowerer.value_definition(id).unwrap().ty(), &byte);
+        }
+        lowerer
+            .set_value_ownership(results[1], Ownership::Affine)
+            .unwrap();
+        assert_eq!(
+            lowerer.value_definition(results[0]).unwrap().ownership(),
+            Ownership::Copy
+        );
+        assert_eq!(
+            lowerer.value_definition(results[1]).unwrap().ownership(),
+            Ownership::Affine
+        );
+
+        let (success, result) = lowerer
+            .compile_checked_with_cleanup(
+                node,
+                entry,
+                CheckedOperation::Binary(BinaryOperator::Add),
+                [parameter, results[0]],
+                byte,
+                [],
+                &mut BTreeMap::new(),
+            )
+            .unwrap()
+            .open()
+            .unwrap();
+        lowerer
+            .set_value_ownership(result, Ownership::Affine)
+            .unwrap();
+        assert_eq!(
+            lowerer.blocks[success.get() as usize].parameters[0].ownership(),
+            Ownership::Affine
+        );
+        let Some(Terminator::CheckedSwitch { outcome, .. }) = &lowerer.blocks[0].terminator else {
+            panic!("checked switch missing");
+        };
+        let (site, _) = lowerer.value_sites[outcome.get() as usize].unwrap();
+        assert!(matches!(
+            lowerer.blocks[site.block].instructions[site.instruction.unwrap()].operation,
+            Operation::Checked {
+                result_ownership: Ownership::Affine,
+                ..
+            }
+        ));
+    }
 }
 
 macro_rules! ordinal {
@@ -2395,6 +2606,8 @@ struct Lowerer<'graph> {
     result_type: SsaType,
     blocks: Vec<DraftBlock>,
     next_value: u32,
+    value_sites: Vec<Option<(DefinitionSite, usize)>>,
+    checked_success_origins: Vec<Option<ValueId>>,
     work: anvl_semantic::AdmissionBudget,
     loops: Vec<LoopContext>,
     source_subjects: BTreeMap<u32, NodeSubject>,
@@ -2424,6 +2637,8 @@ impl<'graph> Lowerer<'graph> {
                 terminator: None,
             }],
             next_value: 0,
+            value_sites: Vec::new(),
+            checked_success_origins: Vec::new(),
             work: anvl_semantic::AdmissionBudget::new(
                 anvl_semantic::AdmissionLimits::new(path_work, path_work, MAX_SAFE_LOWERING_DEPTH)
                     .expect("validated positive lowering limits"),
@@ -2529,6 +2744,8 @@ impl<'graph> Lowerer<'graph> {
             .next_value
             .checked_add(1)
             .ok_or(VerificationError::Incomplete(SsaLimit::Values))?;
+        self.value_sites.push(None);
+        self.checked_success_origins.push(None);
         Ok(ResultDef::new(id, ty, ownership))
     }
 
@@ -2539,11 +2756,20 @@ impl<'graph> Lowerer<'graph> {
         let id = u32::try_from(self.blocks.len())
             .map(BlockId::new)
             .map_err(|_| VerificationError::Incomplete(SsaLimit::Blocks))?;
-        let parameters = parameter
+        let parameters: Vec<_> = parameter
             .map(|(ty, ownership)| self.value(ty, ownership))
             .transpose()?
             .into_iter()
             .collect();
+        for (ordinal, parameter) in parameters.iter().enumerate() {
+            self.value_sites[parameter.id.get() as usize] = Some((
+                DefinitionSite {
+                    block: id.get() as usize,
+                    instruction: None,
+                },
+                ordinal,
+            ));
+        }
         self.blocks.push(DraftBlock {
             parameters,
             instructions: Vec::new(),
@@ -2560,24 +2786,26 @@ impl<'graph> Lowerer<'graph> {
     ) -> Result<ValueId, LoweringError> {
         let parameter = self.value(ty, ownership)?;
         let id = parameter.id;
+        let ordinal = self.block_mut(block)?.parameters.len();
         self.block_mut(block)?.parameters.push(parameter);
+        self.value_sites[id.get() as usize] = Some((
+            DefinitionSite {
+                block: block.get() as usize,
+                instruction: None,
+            },
+            ordinal,
+        ));
         Ok(id)
     }
 
     fn value_definition(&self, value: ValueId) -> Option<&ResultDef> {
-        self.blocks.iter().find_map(|block| {
-            block
-                .parameters
-                .iter()
-                .find(|result| result.id == value)
-                .or_else(|| {
-                    block
-                        .instructions
-                        .iter()
-                        .flat_map(|instruction| instruction.results.iter())
-                        .find(|result| result.id == value)
-                })
-        })
+        let (site, ordinal) = self.value_sites.get(value.get() as usize)?.as_ref()?;
+        let block = self.blocks.get(site.block)?;
+        if let Some(instruction) = site.instruction {
+            block.instructions.get(instruction)?.results.get(*ordinal)
+        } else {
+            block.parameters.get(*ordinal)
+        }
     }
 
     fn set_value_ownership(
@@ -2585,67 +2813,36 @@ impl<'graph> Lowerer<'graph> {
         value: ValueId,
         ownership: Ownership,
     ) -> Result<(), LoweringError> {
-        let mut parameter_site = None;
-        for (block_index, block) in self.blocks.iter_mut().enumerate() {
-            if let Some(parameter_index) = block
-                .parameters
-                .iter()
-                .position(|result| result.id == value)
-            {
-                let result = block
-                    .parameters
-                    .get_mut(parameter_index)
-                    .ok_or(LoweringError::InvalidNode)?;
-                if !result.ty.is_language() {
-                    return Err(LoweringError::Signature);
-                }
-                result.ownership = ownership;
-                parameter_site = Some((block_index, parameter_index));
-                break;
-            }
-            if let Some(result) = block
-                .instructions
-                .iter_mut()
-                .flat_map(|instruction| instruction.results.iter_mut())
-                .find(|result| result.id == value)
-            {
-                if !result.ty.is_language() {
-                    return Err(LoweringError::Signature);
-                }
-                result.ownership = ownership;
-                return Ok(());
-            }
-        }
-        let Some((block_index, parameter_index)) = parameter_site else {
-            return Err(LoweringError::Signature);
-        };
-        let target = BlockId::new(
-            u32::try_from(block_index)
-                .map_err(|_| VerificationError::Incomplete(SsaLimit::Blocks))?,
-        );
-        let outcomes = self
+        let (site, ordinal) = self
+            .value_sites
+            .get(value.get() as usize)
+            .copied()
+            .flatten()
+            .ok_or(LoweringError::Signature)?;
+        let block = self
             .blocks
-            .iter()
-            .filter_map(|block| block.terminator.as_ref())
-            .flat_map(Terminator::edges)
-            .filter(|edge| edge.target == target)
-            .filter_map(|edge| edge.arguments.get(parameter_index))
-            .filter_map(|argument| match argument {
-                EdgeArgument::CheckedSuccess(outcome) => Some(*outcome),
-                _ => None,
-            })
-            .collect::<BTreeSet<_>>();
-        for outcome in outcomes {
+            .get_mut(site.block)
+            .ok_or(LoweringError::InvalidNode)?;
+        let result = if let Some(instruction) = site.instruction {
+            block
+                .instructions
+                .get_mut(instruction)
+                .and_then(|instruction| instruction.results.get_mut(ordinal))
+        } else {
+            block.parameters.get_mut(ordinal)
+        }
+        .ok_or(LoweringError::InvalidNode)?;
+        if !result.ty.is_language() {
+            return Err(LoweringError::Signature);
+        }
+        result.ownership = ownership;
+        if let Some(outcome) = self.checked_success_origins[value.get() as usize] {
+            let (site, _) =
+                self.value_sites[outcome.get() as usize].ok_or(LoweringError::InvalidNode)?;
             let instruction = self
                 .blocks
-                .iter_mut()
-                .flat_map(|block| block.instructions.iter_mut())
-                .find(|instruction| {
-                    instruction
-                        .results
-                        .first()
-                        .is_some_and(|result| result.id == outcome)
-                })
+                .get_mut(site.block)
+                .and_then(|block| block.instructions.get_mut(site.instruction?))
                 .ok_or(LoweringError::InvalidNode)?;
             let Operation::Checked {
                 result_ownership, ..
@@ -2744,6 +2941,14 @@ impl<'graph> Lowerer<'graph> {
             .ok_or(LoweringError::InvalidNode)?;
         let result = self.value(ty, ownership)?;
         let id = result.id;
+        let position = self.block_mut(block)?.instructions.len();
+        self.value_sites[id.get() as usize] = Some((
+            DefinitionSite {
+                block: block.get() as usize,
+                instruction: Some(position),
+            },
+            0,
+        ));
         let instruction = Instruction::new(
             [result],
             operation,
@@ -2769,6 +2974,16 @@ impl<'graph> Lowerer<'graph> {
             .into_iter()
             .map(|(ty, ownership)| self.value(ty, ownership))
             .collect::<Result<Vec<_>, _>>()?;
+        let position = self.block_mut(block)?.instructions.len();
+        for (ordinal, result) in results.iter().enumerate() {
+            self.value_sites[result.id.get() as usize] = Some((
+                DefinitionSite {
+                    block: block.get() as usize,
+                    instruction: Some(position),
+                },
+                ordinal,
+            ));
+        }
         let ids = results.iter().map(ResultDef::id).collect();
         let instruction = Instruction::new(
             results,
@@ -5290,6 +5505,7 @@ impl<'graph> Lowerer<'graph> {
         let success_value = self.block_mut(success)?.parameters[0].id;
         let panic_value = self.block_mut(panic)?.parameters[0].id;
         let mut success_arguments = vec![EdgeArgument::CheckedSuccess(outcome)];
+        self.checked_success_origins[success_value.get() as usize] = Some(outcome);
         let mut panic_arguments = vec![EdgeArgument::CheckedPanic(outcome)];
         let mut panic_environment = environment.clone();
         let active_binders = self.cleanup_scopes.clone();
@@ -5557,9 +5773,9 @@ pub fn lower_definition(
     );
     let mut environment = BTreeMap::new();
     for parameter in &signature.parameters {
-        let result = lowerer.value(parameter.ty.clone(), parameter.ownership)?;
-        environment.insert(LoweringBinding::Source(parameter.binder.clone()), result.id);
-        lowerer.blocks[0].parameters.push(result);
+        let id =
+            lowerer.add_parameter(BlockId::new(0), parameter.ty.clone(), parameter.ownership)?;
+        environment.insert(LoweringBinding::Source(parameter.binder.clone()), id);
         if parameter.mode != RuntimeParameterMode::Inout && parameter.ownership == Ownership::Affine
         {
             lowerer
