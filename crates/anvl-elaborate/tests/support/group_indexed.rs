@@ -81,6 +81,7 @@ fn native_prerequisite_inventory() {
                     Operation::Copy { .. } => "copy",
                     Operation::Move { .. } => "move",
                     Operation::Drop { .. } => "drop",
+                    Operation::UnpackPattern { .. } => "unpack_pattern",
                     Operation::Allocate { .. } => "allocate",
                     Operation::MakePanic { .. } => "make_panic",
                 };

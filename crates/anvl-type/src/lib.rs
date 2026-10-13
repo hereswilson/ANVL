@@ -1236,6 +1236,7 @@ pub struct TypeChecker {
     source_variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
     source_postfix_types: BTreeMap<Box<str>, CanonicalType>,
     source_text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
+    source_builtin_calls: BTreeMap<Box<str>, CheckedBuiltinCall>,
     effect_state: effects::State,
     in_contract: bool,
 }
@@ -1277,6 +1278,7 @@ impl TypeChecker {
             source_variant_constructors: BTreeMap::new(),
             source_postfix_types: BTreeMap::new(),
             source_text_queries: BTreeMap::new(),
+            source_builtin_calls: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
         })
@@ -3017,6 +3019,13 @@ pub enum CheckedTextQuery {
     ScalarAt,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CheckedBuiltinCall {
+    Box,
+    Unbox,
+    TextConcat,
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CheckedLoweringFacts {
     match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
@@ -3035,9 +3044,13 @@ pub struct CheckedLoweringFacts {
     variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
     postfix_types: BTreeMap<Box<str>, CanonicalType>,
     text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
+    builtin_calls: BTreeMap<Box<str>, CheckedBuiltinCall>,
 }
 
 impl CheckedLoweringFacts {
+    pub fn builtin_call(&self, expression: &str) -> Option<CheckedBuiltinCall> {
+        self.builtin_calls.get(expression).copied()
+    }
     pub fn text_query(&self, expression: &str) -> Option<CheckedTextQuery> {
         self.text_queries.get(expression).copied()
     }
@@ -5440,6 +5453,15 @@ fn check_source_call_inner(
         return None;
     }
     if let Some(operation) = function.prelude {
+        for (name, arity, call) in [
+            ("box", 1, CheckedBuiltinCall::Box),
+            ("unbox", 1, CheckedBuiltinCall::Unbox),
+            ("text::concat", 0, CheckedBuiltinCall::TextConcat),
+        ] {
+            if function.generic.symbol() == effects::prelude_symbol("fn", name, arity) {
+                checker.source_builtin_calls.insert(expression.into(), call);
+            }
+        }
         for (name, query) in [
             ("text::byte_len", CheckedTextQuery::ByteLen),
             ("text::scalar_count", CheckedTextQuery::ScalarCount),
@@ -6367,6 +6389,7 @@ pub fn check_modules(
         variant_constructors: checker.source_variant_constructors,
         postfix_types: checker.source_postfix_types,
         text_queries: checker.source_text_queries,
+        builtin_calls: checker.source_builtin_calls,
     };
     let source_snapshots = inputs
         .iter()

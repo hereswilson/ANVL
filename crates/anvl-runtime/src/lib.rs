@@ -638,6 +638,9 @@ pub enum SemanticOp {
     Copy {
         operand: NodeIndex,
     },
+    Unbox {
+        operand: NodeIndex,
+    },
     Move {
         binder: BinderId,
     },
@@ -677,6 +680,7 @@ impl SemanticOp {
             Self::LocalWrite { value, .. }
             | Self::ArrayRepeat { seed: value, .. }
             | Self::Copy { operand: value }
+            | Self::Unbox { operand: value }
             | Self::ReplaceDrop { value, .. }
             | Self::Loop { body: value }
             | Self::Propagate { operand: value, .. }
@@ -1325,8 +1329,8 @@ fn validate_operation(
                     .zip(arguments)
                     .any(|(parameter, argument)| parameter.mode != argument.mode)
                 || arguments.iter().any(|argument| {
-                    matches!(argument.mode, ParameterMode::Inout | ParameterMode::Take)
-                        != argument.place.is_some()
+                    (argument.mode == ParameterMode::Inout && argument.place.is_none())
+                        || (argument.mode == ParameterMode::Read && argument.place.is_some())
                 })
             {
                 return Err(GraphError::InvalidCall);
@@ -1880,6 +1884,7 @@ pub struct MachineInput {
     allocator: Box<[AllocationTranscriptEntry]>,
     host: Box<[HostTranscriptEntry]>,
     limits: MachineLimits,
+    sufficient_resources: bool,
 }
 
 impl MachineInput {
@@ -1922,6 +1927,7 @@ impl MachineInput {
             allocator: allocator.into_boxed_slice(),
             host: host.into_boxed_slice(),
             limits,
+            sufficient_resources: false,
         })
     }
 
@@ -1931,6 +1937,17 @@ impl MachineInput {
 
     pub fn allocator(&self) -> &[AllocationTranscriptEntry] {
         &self.allocator
+    }
+
+    /// Supply successful infallible allocations within the existing machine limits.
+    /// Explicit transcript entries and fallible allocations retain strict replay.
+    pub fn with_sufficient_resources(mut self) -> Self {
+        self.sufficient_resources = true;
+        self
+    }
+
+    pub const fn sufficient_resources(&self) -> bool {
+        self.sufficient_resources
     }
 
     pub fn host(&self) -> &[HostTranscriptEntry] {
@@ -2245,6 +2262,7 @@ enum Signal {
 
 #[derive(Clone, Debug)]
 enum Continuation {
+    Unbox,
     ProjectedReadIndex {
         base: StoredValue,
         path: Vec<ValueProjection>,
@@ -2527,6 +2545,7 @@ struct Machine<'graph, 'host> {
     graph: &'graph ExecutableGraph,
     allocator: Box<[AllocationTranscriptEntry]>,
     allocator_cursor: usize,
+    sufficient_resources: bool,
     allocation_events: Vec<AllocationTranscriptEntry>,
     host: Box<[HostTranscriptEntry]>,
     host_cursor: usize,
@@ -2577,6 +2596,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             graph,
             allocator: input.allocator,
             allocator_cursor: 0,
+            sufficient_resources: input.sufficient_resources,
             allocation_events: Vec::new(),
             host: input.host,
             host_cursor: 0,
@@ -2964,6 +2984,10 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*operand),
                 ),
+            SemanticOp::Unbox { operand } => self.push(Continuation::Unbox).map_or_else(
+                |limit| Step::Signal(Signal::Limit(limit)),
+                |_| Step::Control(*operand),
+            ),
             SemanticOp::ContractCheck {
                 phase,
                 ordinal,
@@ -3083,6 +3107,10 @@ impl<'graph, 'host> Machine<'graph, 'host> {
 
     fn resume(&mut self, continuation: Continuation, value: RuntimeValue) -> Step {
         match continuation {
+            Continuation::Unbox => match value {
+                RuntimeValue::LogicalBox { value, .. } => self.value(*value),
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
             Continuation::TextQueryText { operation, index } => {
                 if let Some(index) = index {
                     self.push(Continuation::TextQueryIndex {
@@ -3330,15 +3358,10 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 self.value(RuntimeValue::Unit)
             }
             Continuation::ReplaceDrop { binder } => {
-                if self
-                    .environment
-                    .insert(binder.clone(), value.clone())
-                    .is_none()
-                {
-                    return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                if self.environment.insert(binder.clone(), value).is_some() {
+                    self.record_drop(binder);
                 }
-                self.record_drop(binder);
-                self.value(value)
+                self.value(RuntimeValue::Unit)
             }
             Continuation::LoopBody { body } => {
                 self.push(Continuation::LoopBody { body }).map_or_else(
@@ -3859,10 +3882,9 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 .iter()
                 .zip(arguments)
                 .any(|(parameter, argument)| parameter.mode != argument.mode)
-            || arguments.iter().any(|argument| {
-                matches!(argument.mode, ParameterMode::Inout | ParameterMode::Take)
-                    && argument.place.is_none()
-            })
+            || arguments
+                .iter()
+                .any(|argument| argument.mode == ParameterMode::Inout && argument.place.is_none())
         {
             return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
         }
@@ -3903,13 +3925,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             }
         }
         for ((parameter, argument), value) in parameters.iter().zip(arguments).zip(values) {
-            if argument.mode == ParameterMode::Take {
-                let Some(place) = &argument.place else {
-                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
-                };
-                if self.environment.remove(place).is_none() {
-                    return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
-                }
+            if argument.mode == ParameterMode::Take
+                && let Some(place) = &argument.place
+                && self.environment.remove(place).is_none()
+            {
+                return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
             }
             let previous = self.environment.insert(parameter.binder.clone(), value);
             saved.push((parameter.binder.clone(), previous));
@@ -4020,7 +4040,21 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         if self.allocator_cursor >= self.limits.allocator_requests {
             return Step::Signal(Signal::Limit(EvaluationLimit::AllocatorRequests));
         }
-        let Some(entry) = self.allocator.get(self.allocator_cursor).cloned() else {
+        let Some(entry) = self
+            .allocator
+            .get(self.allocator_cursor)
+            .cloned()
+            .or_else(|| {
+                (self.sufficient_resources && !operation.is_fallible()).then(|| {
+                    AllocationTranscriptEntry::new(
+                        self.allocator_cursor as u64,
+                        operation,
+                        extent,
+                        AllocationResponse::Success,
+                    )
+                })
+            })
+        else {
             return Step::Signal(Signal::Invalid(InvalidInput::MissingAllocatorResponse));
         };
         let request = AllocationRequest {
@@ -4696,7 +4730,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         } else if matches!(signal, Signal::Panic(_)) && self.limits.report_frames == 0 {
             Signal::Limit(EvaluationLimit::ReportFrames)
         } else if !matches!(signal, Signal::Limit(_) | Signal::Invalid(_))
-            && self.allocator_cursor != self.allocator.len()
+            && self.allocator_cursor < self.allocator.len()
         {
             Signal::Invalid(InvalidInput::ExtraAllocatorResponse)
         } else if !matches!(signal, Signal::Limit(_) | Signal::Invalid(_))
