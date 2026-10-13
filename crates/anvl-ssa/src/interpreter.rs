@@ -1143,6 +1143,15 @@ impl<'program> SsaInterpreter<'program> {
                             .expect("verified field projection");
                         insert_single(&mut frame, instruction, MachineValue::Language(value));
                     }
+                    Operation::UnpackPattern { value, paths } => {
+                        let value = frame.language(*value);
+                        for (result, path) in instruction.results().iter().zip(paths) {
+                            frame.values.insert(
+                                result.id(),
+                                MachineValue::language(project_pattern(&value, path)),
+                            );
+                        }
+                    }
                     Operation::Pure {
                         operation,
                         arguments,
@@ -1311,7 +1320,23 @@ impl<'program> SsaInterpreter<'program> {
                                 root_inout(&frame, &continuations),
                             );
                         }
-                        let Some(entry) = self.input.allocator().get(allocation_cursor) else {
+                        let Some(entry) = self
+                            .input
+                            .allocator()
+                            .get(allocation_cursor)
+                            .cloned()
+                            .or_else(|| {
+                                (self.input.sufficient_resources() && !operation.is_fallible())
+                                    .then(|| {
+                                        anvl_runtime::AllocationTranscriptEntry::new(
+                                            allocation_cursor as u64,
+                                            *operation,
+                                            extent,
+                                            AllocationResponse::Success,
+                                        )
+                                    })
+                            })
+                        else {
                             return halted(
                                 None,
                                 Some(InvalidInput::MissingAllocatorResponse),
@@ -1868,7 +1893,7 @@ fn finish_complete(
             inout,
         );
     }
-    let invalid = if allocation_cursor != input.allocator().len() {
+    let invalid = if allocation_cursor < input.allocator().len() {
         Some(InvalidInput::ExtraAllocatorResponse)
     } else if host_cursor != input.host().len() {
         Some(InvalidInput::ExtraHostResponse)
@@ -2461,6 +2486,12 @@ fn checked_machine_outcome(
 
 fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> RuntimeValue {
     match operation {
+        PureOperation::Unbox => {
+            let RuntimeValue::LogicalBox { value, .. } = arguments.into_vec().remove(0) else {
+                unreachable!("verified unbox")
+            };
+            *value
+        }
         PureOperation::Binary(operator) => {
             pure_binary(*operator, arguments[0].clone(), arguments[1].clone())
         }

@@ -340,21 +340,20 @@ fn preflight_function(
     else {
         return Err(ElaborationError::Unsupported("function_type"));
     };
-    let supports_copy = |ty| supported_copy_type(ty, semantic, limits.max_nodes, limits.max_depth);
+    let supports_value =
+        |ty| supported_value_type(ty, semantic, limits.max_nodes, limits.max_depth);
     if types.len() != parameters(node).len()
         || types.iter().any(|parameter| {
-            runtime_parameter_mode(parameter.mode).is_err()
-                || !(supports_copy(&parameter.ty)
-                    || (parameter.mode == ParameterMode::Read
-                        && parameter.ty == CanonicalType::Primitive(PrimitiveType::Text)))
+            runtime_parameter_mode(parameter.mode).is_err() || !supports_value(&parameter.ty)
         })
-        || !(supports_copy(result)
+        || !(supports_value(result)
             || matches!(
                 **result,
                 CanonicalType::Primitive(PrimitiveType::Text | PrimitiveType::Unit)
             ))
         || effects.iter().any(|effect| {
             *effect != Effect::Panic
+                && *effect != Effect::Alloc
                 && !(*effect == Effect::Io && checked.trusted_log_stream().is_some())
         })
     {
@@ -591,17 +590,25 @@ impl Lowerer<'_> {
                             .ok_or(ElaborationError::InvalidInput)?,
                         depth + 1,
                     )?;
-                    if !self.supports_copy(&value.ty) {
+                    if !self.supports_value(&value.ty) {
                         return Err(ElaborationError::Unsupported("assignment_type"));
                     }
+                    let operation = if self.supports_copy(&value.ty) {
+                        SemanticOp::LocalWrite {
+                            binder: target,
+                            value: value.index,
+                        }
+                    } else {
+                        SemanticOp::ReplaceDrop {
+                            binder: target,
+                            value: value.index,
+                        }
+                    };
                     let assignment = self.emit(
                         CanonicalType::Primitive(PrimitiveType::Unit),
                         value.effects,
                         AccessTransition::Assign,
-                        SemanticOp::LocalWrite {
-                            binder: target,
-                            value: value.index,
-                        },
+                        operation,
                     )?;
                     bindings.push((None, assignment));
                     continue;
@@ -661,7 +668,7 @@ impl Lowerer<'_> {
                         binder,
                         initializer: initializer.index,
                         body: body.index,
-                        affine: initializer.ty == CanonicalType::Primitive(PrimitiveType::Text),
+                        affine: !self.supports_copy(&initializer.ty),
                     },
                 ),
                 None => (
@@ -1003,7 +1010,7 @@ impl Lowerer<'_> {
                         &child(field, SyntaxKind::Expression).unwrap_or_else(|| field.clone()),
                         depth + 1,
                     )?;
-                    if !self.supports_copy(&value.ty) {
+                    if !self.supports_value(&value.ty) {
                         return Err(ElaborationError::Unsupported("record_field_type"));
                     }
                     lowered.push((*ordinal, value.index));
@@ -1139,7 +1146,7 @@ impl Lowerer<'_> {
                     .expression(&id)
                     .ok_or(ElaborationError::MissingFact("take_type"))?
                     .ty();
-                let operation = if *ty == CanonicalType::Primitive(PrimitiveType::Text) {
+                let operation = if !self.supports_copy(ty) && self.supports_value(ty) {
                     SemanticOp::Move { binder: target }
                 } else if self.supports_copy(ty) {
                     SemanticOp::LocalRead { binder: target }
@@ -1297,7 +1304,7 @@ impl Lowerer<'_> {
                     &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
-                if !self.supports_copy(&scrutinee.ty) {
+                if !self.supports_value(&scrutinee.ty) {
                     return Err(ElaborationError::Unsupported("affine_match"));
                 }
                 let mut arms = Vec::new();
@@ -1579,6 +1586,13 @@ impl Lowerer<'_> {
         suffix: &SyntaxNode,
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
+        if let Some(call) = self
+            .checked
+            .lowering_facts()
+            .builtin_call(&source_expression_id(self.module_path, node))
+        {
+            return self.lower_builtin_call(node, suffix, call, depth);
+        }
         if let Some(query) = self
             .checked
             .lowering_facts()
@@ -1591,7 +1605,7 @@ impl Lowerer<'_> {
             .lowering_facts()
             .postfix_type(&source_expression_id(self.module_path, suffix))
             .ok_or(ElaborationError::MissingFact("call_result_type"))?;
-        if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_copy(result) {
+        if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_value(result) {
             return Err(ElaborationError::Unsupported("call_result_type"));
         }
         let target = self
@@ -1664,6 +1678,50 @@ impl Lowerer<'_> {
             }
         };
         self.emit_postfix_step(node, suffix, call)
+    }
+
+    fn lower_builtin_call(
+        &mut self,
+        node: &SyntaxNode,
+        suffix: &SyntaxNode,
+        call: anvl_type::CheckedBuiltinCall,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let operation = match call {
+            anvl_type::CheckedBuiltinCall::TextConcat => {
+                anvl_runtime::AllocationOperation::TextConcat
+            }
+            anvl_type::CheckedBuiltinCall::Box => anvl_runtime::AllocationOperation::Box,
+            anvl_type::CheckedBuiltinCall::Unbox => {
+                let values = arguments(suffix);
+                let [value] = values.as_slice() else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                let value = self.lower_expression(value, depth + 1)?;
+                return self.emit_postfix_step(
+                    node,
+                    suffix,
+                    SemanticOp::Unbox {
+                        operand: value.index,
+                    },
+                );
+            }
+        };
+        let arguments = arguments(suffix)
+            .iter()
+            .map(|argument| {
+                self.lower_expression(argument, depth + 1)
+                    .map(|value| value.index)
+            })
+            .collect::<Result<_, _>>()?;
+        self.emit_postfix_step(
+            node,
+            suffix,
+            SemanticOp::Allocate {
+                operation,
+                arguments,
+            },
+        )
     }
 
     fn lower_variant(
@@ -1854,6 +1912,9 @@ impl Lowerer<'_> {
 
     fn supports_copy(&self, ty: &CanonicalType) -> bool {
         supported_copy_type(ty, self.semantic, self.max_nodes, self.max_depth)
+    }
+    fn supports_value(&self, ty: &CanonicalType) -> bool {
+        supported_value_type(ty, self.semantic, self.max_nodes, self.max_depth)
     }
 
     fn lower_single(
@@ -2121,6 +2182,44 @@ fn scalar_literal(literal: CheckedScalarLiteral) -> RuntimeValue {
     RuntimeValue::Unsigned { width, value }
 }
 
+fn supported_value_type(
+    ty: &CanonicalType,
+    semantic: &BuildGraph,
+    max_nodes: usize,
+    max_depth: usize,
+) -> bool {
+    let Some(context) = semantic.nominal_context() else {
+        return false;
+    };
+    if matches!(
+        ty,
+        CanonicalType::Function { .. } | CanonicalType::Parameter { .. }
+    ) {
+        return false;
+    }
+    if let CanonicalType::Nominal { symbol, arguments } = ty
+        && !arguments.is_empty()
+        && context.declaration(symbol).is_some_and(|declaration| {
+            matches!(
+                declaration.shape(),
+                anvl_type::CheckedDeclarationShape::Record(_)
+            )
+        })
+    {
+        return false;
+    }
+    let Some(limits) = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth) else {
+        return false;
+    };
+    context
+        .validate_closed_type(
+            ty,
+            context.target_pointer_width(),
+            &mut anvl_semantic::AdmissionBudget::new(limits),
+        )
+        .is_ok()
+}
+
 fn supported_copy_type(
     ty: &CanonicalType,
     semantic: &BuildGraph,
@@ -2156,8 +2255,8 @@ fn supported_copy_type(
 fn runtime_parameter_mode(mode: ParameterMode) -> Result<RuntimeParameterMode, ElaborationError> {
     match mode {
         ParameterMode::Read => Ok(RuntimeParameterMode::Read),
+        ParameterMode::Take => Ok(RuntimeParameterMode::Take),
         ParameterMode::Write => Ok(RuntimeParameterMode::Inout),
-        _ => Err(ElaborationError::Unsupported("parameter_mode")),
     }
 }
 

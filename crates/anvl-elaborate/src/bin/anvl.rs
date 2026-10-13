@@ -224,7 +224,8 @@ fn run() -> Result<(), String> {
             _ => String::new(),
         };
         format!("invalid execution input: {error:?}{hint}")
-    })?;
+    })?
+    .with_sufficient_resources();
     let direct = Interpreter::new_with_admitted_input(&graph, input.clone())
         .map_err(|error| {
             format!(

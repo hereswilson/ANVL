@@ -173,18 +173,75 @@ fn source_text_lowering_has_checked_affine_ownership() {
 }
 
 #[test]
-fn consuming_text_match_is_explicitly_unsupported_in_source_lowering() {
+fn consuming_text_match_has_checked_affine_ownership() {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-        for source in [
-            "module main; fn main() -> text !{} { let word = \"hello\"; match take word { value => take value, } }",
-            "module main; fn main() -> text !{} { let word = \"hello\"; match take word { value if false => take value, value => take value, } }",
-        ] {
-            // This is a capability boundary, not evidence of match execution.
-            // Replace with checked execution witnesses when source lowering is added.
-            let error = compile_source(source.as_bytes(), target)
-                .err()
-                .unwrap_or_else(|| panic!("unsupported source unexpectedly compiled: {source}"));
-            assert_eq!(error, "Unsupported(\"affine_match\")", "{source}");
+        let compiled = compile_source(b"module main; fn main() -> text !{} { let word = \"hello\"; match take word { value => take value, } }",target).unwrap();
+        assert!(
+            compiled
+                .program
+                .functions()
+                .iter()
+                .flat_map(|function| function.function().blocks_ref())
+                .flat_map(|block| block.instructions())
+                .any(|instruction| matches!(
+                    instruction.operation(),
+                    anvl_ssa::Operation::UnpackPattern { .. }
+                ))
+        );
+        let error=compile_source(b"module main; fn main() -> text !{} { let word = \"hello\"; match take word { value if false => take value, value => take value, } }",target).err().unwrap();
+        assert_eq!(error, "Unsupported(\"guarded_match\")");
+    }
+}
+
+#[test]
+fn owned_pattern_unpack_rejects_overlapping_paths_and_wrong_field_types() {
+    use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimits};
+    use anvl_ssa::{Block, Instruction, Operation, SsaLimits, verify};
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled=compile_source(br#"module main; enum Pair { Values(text,text), } fn main()->text !{} { match Pair::Values("left","right") { Pair::Values(left,right)=>if left=="left" { take right } else { take left }, } }"#,target).unwrap();
+        let function=compiled.program.functions().iter().find(|function| function.function().blocks_ref().iter().flat_map(|block| block.instructions()).any(|instruction| matches!(instruction.operation(),Operation::UnpackPattern { paths,.. } if paths.len()==2))).unwrap().function();
+        for fault in [false, true] {
+            let raw = function
+                .clone()
+                .blocks(function.blocks_ref().iter().map(|block| {
+                    Block::new(
+                        block.id(),
+                        block.parameters().to_vec(),
+                        block.instructions().iter().map(|instruction| {
+                            let mut operation = instruction.operation().clone();
+                            if let Operation::UnpackPattern { paths, .. } = &mut operation {
+                                if fault {
+                                    paths[1] = paths[0].clone();
+                                } else {
+                                    paths[1] = Box::new([]);
+                                }
+                            }
+                            Instruction::new(
+                                instruction.results().to_vec(),
+                                operation,
+                                instruction.semantic_subject().cloned(),
+                                instruction.report_provenance(),
+                            )
+                        }),
+                        block.terminator().clone(),
+                    )
+                }));
+            let verified = verify(
+                raw,
+                SsaLimits::new(
+                    1000, 1000, 1000, 1000, 1000, 1000, 1000, 100_000, 1000, 1000,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(
+                verified.admit_operations(
+                    &compiled.program.nominal_context().unwrap(),
+                    target,
+                    &mut AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap())
+                ),
+                Err(AdmissionError::TypeMismatch)
+            );
         }
     }
 }

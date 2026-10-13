@@ -329,10 +329,8 @@ fn source_elaboration_assurance_excluded_forms_and_limits_fail_closed() {
         "module task; fn main() -> u8 !{} { let (x, y,) = (1_u8, 2_u8,); 1_u8 }",
         // Decision 0048 shifts now have positive execution cases in authority_clarifications.
         // Unary execution is covered positively in source_signed.
-        // Copy tuple results are covered positively in source_tuples.
-        "module task; fn main() -> (u8, text,) !{} { (1_u8, \"affine\",) }",
+        // Affine tuples and take parameters have execution cases in source_records_text.
         "module task; fn main() -> u8 !{panic} requires true; { 1_u8 }",
-        "module task; fn main(take value: u8) -> u8 !{} { take value }",
         "module task; fn main<T>(take value: T) -> T !{} { take value }",
     ];
     for source in excluded {

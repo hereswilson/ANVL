@@ -140,12 +140,12 @@ fn combined_scan_rejects_malformed_and_read_only_mutations() {
 }
 
 #[test]
-fn copy_record_signature_support_does_not_admit_affine_generic_or_public_records() {
+fn record_signature_support_keeps_generic_and_public_boundaries() {
+    check_observation(
+        "module main; struct Label { value:text, } fn inspect(take value:Label)->bool !{} { true } fn main()->bool !{} { inspect(Label { value:\"owned\" }) }",
+        None,
+    );
     for (source, reason) in [
-        (
-            "module main; struct Label { value: text, } fn inspect(value: Label) -> bool !{} { true } fn main() -> bool !{} { true }",
-            "signature",
-        ),
         (
             "module main; struct Holder<T> { value: T, } fn inspect(value: Holder<u32>) -> bool !{} { true } fn main() -> bool !{} { true }",
             "signature",

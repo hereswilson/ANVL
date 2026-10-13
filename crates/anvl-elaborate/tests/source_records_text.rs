@@ -8,8 +8,8 @@ use anvl_ssa::SsaInterpreter;
 fn check(source: &str, expected: RuntimeValue) {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
-        let compiled =
-            compile_source_with_admission(source.as_bytes(), target, &mut budget).unwrap();
+        let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget)
+            .unwrap_or_else(|error| panic!("{source}: {error:?}"));
         let input = MachineInput::from_typed(
             vec![],
             [],
@@ -20,7 +20,8 @@ fn check(source: &str, expected: RuntimeValue) {
             target,
             &mut budget,
         )
-        .unwrap();
+        .unwrap()
+        .with_sufficient_resources();
         let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
             .unwrap()
             .run()
@@ -62,6 +63,180 @@ fn text_locals_move_explicitly_and_can_be_compared_without_consuming() {
     );
     check(
         r#"module main; fn main() -> bool !{} { let value = "héllo"; value == "héllo" }"#,
+        RuntimeValue::Bool(true),
+    );
+}
+
+#[test]
+fn take_text_parameters_move_returns_and_drop_unselected_values() {
+    for source in [
+        r#"module main; fn identity(take value:text)->text !{} { take value } fn main()->text !{} { let first=identity("héllo"); identity(take first) }"#,
+        r#"module main; fn choose(take left:text,take right:text,flag:bool)->text !{} { if flag { take left } else { take right } } fn main()->text !{} { choose("discard","héllo",false) }"#,
+        r#"module main; fn identity(take value:text)->text !{} { return take value; } fn main()->text !{} { identity("héllo") }"#,
+        r#"module main; fn choose(take value:text,flag:bool)->text !{} { if flag { take value } else { "other" } } fn main()->text !{} { choose("héllo",if true { true } else { false }) }"#,
+    ] {
+        check(source, RuntimeValue::Text("héllo".into()));
+    }
+}
+
+#[test]
+fn take_text_calls_reject_implicit_moves_and_double_moves() {
+    for (body, code) in [
+        ("identity(value)", "O4002"),
+        (
+            "let first=identity(take value); identity(take value)",
+            "O4001",
+        ),
+    ] {
+        let source = format!(
+            "module main; fn identity(take value:text)->text !{{}} {{ take value }} fn main()->text !{{}} {{ let value=\"x\"; {body} }}"
+        );
+        let error = compile_source(source.as_bytes(), TargetPointerWidth::W64)
+            .err()
+            .unwrap();
+        assert!(error.contains(code), "{source}: {error}");
+    }
+}
+
+#[test]
+fn concat_reads_both_operands_and_returns_owned_utf8() {
+    check(
+        r#"module main; fn main()->text !{alloc} { let left="hé"; let right="🦀"; let joined=text::concat(left,right); if left=="hé" && right=="🦀" { take joined } else { "wrong" } }"#,
+        RuntimeValue::Text("hé🦀".into()),
+    );
+    for body in [
+        r#"let left="hé"; text::concat(left,if true { "🦀" } else { "wrong" })"#,
+        r#"text::concat("hé",if true { "🦀" } else { "wrong" })"#,
+    ] {
+        check(
+            &format!("module main; fn main()->text !{{alloc}} {{ {body} }}"),
+            RuntimeValue::Text("hé🦀".into()),
+        );
+    }
+}
+
+#[test]
+fn boxes_move_through_parameters_and_unbox_once() {
+    for source in [
+        "module main; fn main()->u32 !{alloc} { let value=box(5_u32); unbox(take value) }",
+        "module main; fn identity(take value:Box<u32>)->Box<u32> !{} { take value } fn main()->u32 !{alloc} { unbox(identity(box(5_u32))) }",
+        "module main; enum Pair { Values(Box<u32>,bool), } fn main()->u32 !{alloc} { match Pair::Values(box(5_u32),if true { true } else { false }) { Pair::Values(value,_)=>unbox(take value), } }",
+    ] {
+        check(
+            source,
+            RuntimeValue::Unsigned {
+                width: anvl_runtime::IntegerWidth::W32,
+                value: 5,
+            },
+        );
+    }
+}
+
+#[test]
+fn sufficient_resources_is_opt_in_and_explicit_allocation_failure_wins() {
+    use anvl_runtime::{
+        AllocationOperation, AllocationResponse, AllocationTranscriptEntry, InvalidInput,
+        ResourceAbort,
+    };
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+        let compiled = compile_source_with_admission(
+            b"module main; fn main()->u32 !{alloc} { unbox(box(5_u32)) }",
+            target,
+            &mut budget,
+        )
+        .unwrap();
+        for (sufficient, failure) in [(false, false), (true, false), (true, true)] {
+            let entries = failure.then(|| {
+                AllocationTranscriptEntry::new(
+                    0,
+                    AllocationOperation::Box,
+                    1,
+                    AllocationResponse::Failure,
+                )
+            });
+            let mut input = MachineInput::from_typed(
+                vec![],
+                entries,
+                [],
+                MachineLimits::generous(),
+                compiled.program.nominal_context().unwrap(),
+                compiled.program.entry(),
+                target,
+                &mut budget,
+            )
+            .unwrap();
+            if sufficient {
+                input = input.with_sufficient_resources();
+            }
+            let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+                .unwrap()
+                .run()
+                .semantic_observation();
+            let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+                .unwrap()
+                .run();
+            assert_eq!(direct, ssa);
+            if failure {
+                assert_eq!(
+                    direct.outcome(),
+                    Some(&Outcome::ResourceAbort(ResourceAbort::OutOfMemory))
+                );
+            } else if sufficient {
+                assert_eq!(
+                    direct.outcome(),
+                    Some(&Outcome::Return(RuntimeValue::Unsigned {
+                        width: anvl_runtime::IntegerWidth::W32,
+                        value: 5
+                    }))
+                );
+            } else {
+                assert_eq!(
+                    direct.invalid(),
+                    Some(&InvalidInput::MissingAllocatorResponse)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn affine_enum_match_moves_disjoint_fields_and_drops_unused_fields() {
+    for source in [
+        r#"module main; enum Pair { Empty, Values(text,text), } fn choose(take value:Pair)->text !{} { match take value { Pair::Empty=>"empty", Pair::Values(left,right)=> { if true { take right } else { take left } }, } } fn main()->text !{} { choose(Pair::Values("discard","héllo")) }"#,
+        r#"module main; enum Pair { Values(text,text), } fn main()->text !{} { let value=Pair::Values("héllo","discard"); match take value { Pair::Values(left,_)=>take left, } }"#,
+        r#"module main; fn main()->text !{} { var value="discard"; value="héllo"; take value }"#,
+        r#"module main; fn main()->text !{} { var value="héllo"; value=take value; take value }"#,
+    ] {
+        check(source, RuntimeValue::Text("héllo".into()));
+    }
+}
+
+#[test]
+fn affine_tuple_returns_and_copy_take_parameters_execute() {
+    check(
+        r#"module main; fn main()->(u8,text) !{} { (1_u8,"affine") }"#,
+        RuntimeValue::Tuple(Box::new([
+            RuntimeValue::Unsigned {
+                width: anvl_runtime::IntegerWidth::W8,
+                value: 1,
+            },
+            RuntimeValue::Text("affine".into()),
+        ])),
+    );
+    check(
+        "module main; fn identity(take value:u32)->u32 !{} { take value } fn main()->u32 !{} { let value=5_u32; identity(take value) }",
+        RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W32,
+            value: 5,
+        },
+    );
+}
+
+#[test]
+fn affine_records_move_through_parameters_and_returns() {
+    check(
+        r#"module main; struct Label { value:text, flag:bool, } fn identity(take value:Label)->Label !{} { take value } fn main()->bool !{} { let label=Label { value:"héllo", flag:if true { true } else { false } }; let result=identity(take label); result.flag && text::byte_len(result.value)==6_usize }"#,
         RuntimeValue::Bool(true),
     );
 }
@@ -151,7 +326,7 @@ fn record_failure_stops_later_fields_and_preserves_prior_side_effects() {
 }
 
 #[test]
-fn text_moves_are_explicit_and_unsupported_aggregate_ownership_stays_closed() {
+fn text_moves_are_explicit_and_affine_arrays_stay_closed() {
     for body in [
         r#"let value = "x"; value"#,
         r#"let value = "x"; let first = take value; take value"#,
@@ -165,15 +340,13 @@ fn text_moves_are_explicit_and_unsupported_aggregate_ownership_stays_closed() {
             "{error}"
         );
     }
-    for source in [
-        r#"module main; fn main() -> bool !{} { let values = ["x"]; true }"#,
-        r#"module main; struct Label { value: text, } fn main() -> bool !{} { let label = Label { value: "x" }; true }"#,
-    ] {
-        let error = compile_source(source.as_bytes(), TargetPointerWidth::W64)
-            .err()
-            .unwrap();
-        assert!(error.contains("Unsupported"), "{error}");
-    }
+    let error = compile_source(
+        br#"module main; fn main() -> bool !{} { let values = ["x"]; true }"#,
+        TargetPointerWidth::W64,
+    )
+    .err()
+    .unwrap();
+    assert!(error.contains("Unsupported"), "{error}");
     let compiled = compile_source(
         br#"module main; fn main() -> text !{} { let value = "x"; take value }"#,
         TargetPointerWidth::W64,
