@@ -32,7 +32,7 @@ use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
 use anvl_type::{
     CanonicalType, CheckedBinderDescriptor, CheckedGraph, CheckedMatchPattern,
-    CheckedScalarLiteral, Effect, ParameterMode, PrimitiveType, source_expression_id,
+    CheckedScalarLiteral, ConstValue, Effect, ParameterMode, PrimitiveType, source_expression_id,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -181,7 +181,11 @@ fn elaborate_module(
         || module.symbols().iter().any(|symbol| {
             !matches!(
                 symbol.kind(),
-                DeclarationKind::Fn | DeclarationKind::Struct | DeclarationKind::Enum
+                DeclarationKind::Fn
+                    | DeclarationKind::Struct
+                    | DeclarationKind::Enum
+                    | DeclarationKind::Const
+                    | DeclarationKind::Type
             )
         })
     {
@@ -1026,6 +1030,20 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::PathPrimary | SyntaxKind::FieldInit => {
+                if let Some(symbol) = self.checked.lowering_facts().constant_read(&id) {
+                    let constant = self
+                        .checked
+                        .constant(symbol)
+                        .ok_or(ElaborationError::MissingFact("constant_value"))?
+                        .clone();
+                    return self.lower_constant(
+                        constant.value(),
+                        constant
+                            .ty()
+                            .ok_or(ElaborationError::MissingFact("constant_type"))?,
+                        depth + 1,
+                    );
+                }
                 let descriptor = self
                     .checked
                     .lowering_facts()
@@ -1727,6 +1745,234 @@ impl Lowerer<'_> {
         )
     }
 
+    fn lower_constant(
+        &mut self,
+        value: &ConstValue,
+        ty: &CanonicalType,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let context = self
+            .semantic
+            .nominal_context()
+            .ok_or(ElaborationError::MissingFact("constant_context"))?;
+        let operation = match value {
+            ConstValue::Unit => SemanticOp::Literal(RuntimeValue::Unit),
+            ConstValue::Bool(value) => SemanticOp::Literal(RuntimeValue::Bool(*value)),
+            ConstValue::Char(value) => SemanticOp::Literal(RuntimeValue::Character(*value)),
+            ConstValue::F32(value) => SemanticOp::Literal(RuntimeValue::Float32(*value)),
+            ConstValue::F64(value) => SemanticOp::Literal(RuntimeValue::Float64(*value)),
+            ConstValue::Signed(value) => SemanticOp::Literal(RuntimeValue::Signed {
+                width: constant_integer_width(ty, context.target_pointer_width())
+                    .ok_or(ElaborationError::InvalidInput)?,
+                value: *value,
+            }),
+            ConstValue::Unsigned(value) => SemanticOp::Literal(RuntimeValue::Unsigned {
+                width: constant_integer_width(ty, context.target_pointer_width())
+                    .ok_or(ElaborationError::InvalidInput)?,
+                value: *value,
+            }),
+            ConstValue::Tuple(values) => {
+                let CanonicalType::Tuple(types) = ty else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                if values.len() != types.len() {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                SemanticOp::Tuple(
+                    values
+                        .iter()
+                        .zip(types)
+                        .map(|(value, ty)| {
+                            self.lower_constant(value, ty, depth + 1)
+                                .map(|value| value.index)
+                        })
+                        .collect::<Result<_, _>>()?,
+                )
+            }
+            ConstValue::Array(values) => {
+                let CanonicalType::Array { element, length } = ty else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                if *length != values.len() as u64 {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                SemanticOp::Array(
+                    values
+                        .iter()
+                        .map(|value| {
+                            self.lower_constant(value, element, depth + 1)
+                                .map(|value| value.index)
+                        })
+                        .collect::<Result<_, _>>()?,
+                )
+            }
+            ConstValue::Record { symbol, fields } => {
+                let CanonicalType::Nominal {
+                    symbol: expected,
+                    arguments,
+                } = ty
+                else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                if symbol != expected {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                if !arguments.is_empty() {
+                    return Err(ElaborationError::Unsupported("generic_record"));
+                }
+                let anvl_type::CheckedDeclarationShape::Record(types) = context
+                    .declaration(symbol)
+                    .ok_or(ElaborationError::MissingFact("constant_record"))?
+                    .shape()
+                else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                if fields.len() != types.len() {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                let mut lowered = Vec::new();
+                for (ordinal, (name, template)) in types.iter().enumerate() {
+                    let value = &fields
+                        .iter()
+                        .find(|(field, _)| field == name)
+                        .ok_or(ElaborationError::InvalidInput)?
+                        .1;
+                    let ty = self.constant_field_type(template, arguments, depth)?;
+                    lowered.push((
+                        ordinal as u32,
+                        self.lower_constant(value, &ty, depth + 1)?.index,
+                    ));
+                }
+                SemanticOp::ConstructRecord {
+                    definition: self
+                        .semantic
+                        .subject(symbol)
+                        .ok_or(ElaborationError::MissingFact("constant_definition"))?
+                        .clone(),
+                    field_count: types.len() as u32,
+                    fields_in_evaluation_order: lowered.into_boxed_slice(),
+                }
+            }
+            ConstValue::Variant {
+                symbol,
+                name,
+                fields,
+            } => {
+                let CanonicalType::Nominal {
+                    symbol: expected,
+                    arguments,
+                } = ty
+                else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                if symbol != expected {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                let anvl_type::CheckedDeclarationShape::Enum(variants) = context
+                    .declaration(symbol)
+                    .ok_or(ElaborationError::MissingFact("constant_enum"))?
+                    .shape()
+                else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                let (ordinal, (_, shape)) = variants
+                    .iter()
+                    .enumerate()
+                    .find(|(_, (variant, _))| variant == name)
+                    .ok_or(ElaborationError::InvalidInput)?;
+                let mut lowered = Vec::new();
+                let mut types = Vec::new();
+                match shape {
+                    anvl_type::CheckedDeclarationPayload::Unit => {
+                        if !fields.is_empty() {
+                            return Err(ElaborationError::InvalidInput);
+                        }
+                    }
+                    anvl_type::CheckedDeclarationPayload::Tuple(templates) => {
+                        if fields.len() != templates.len() {
+                            return Err(ElaborationError::InvalidInput);
+                        }
+                        for ((name, value), template) in fields.iter().zip(templates) {
+                            if name.is_some() {
+                                return Err(ElaborationError::InvalidInput);
+                            }
+                            let ty = self.constant_field_type(template, arguments, depth)?;
+                            lowered.push(self.lower_constant(value, &ty, depth + 1)?.index);
+                            types.push(ty);
+                        }
+                    }
+                    anvl_type::CheckedDeclarationPayload::Record(templates) => {
+                        if fields.len() != templates.len() {
+                            return Err(ElaborationError::InvalidInput);
+                        }
+                        for (name, template) in templates {
+                            let value = &fields
+                                .iter()
+                                .find(|(field, _)| field.as_ref() == Some(name))
+                                .ok_or(ElaborationError::InvalidInput)?
+                                .1;
+                            let ty = self.constant_field_type(template, arguments, depth)?;
+                            lowered.push(self.lower_constant(value, &ty, depth + 1)?.index);
+                            types.push(ty);
+                        }
+                    }
+                }
+                let payload = match shape {
+                    anvl_type::CheckedDeclarationPayload::Unit => None,
+                    anvl_type::CheckedDeclarationPayload::Tuple(_) if lowered.len() == 1 => {
+                        Some(lowered[0])
+                    }
+                    _ => Some(
+                        self.emit(
+                            CanonicalType::Tuple(types.into_boxed_slice()),
+                            Box::new([]),
+                            AccessTransition::None,
+                            SemanticOp::Tuple(lowered.into_boxed_slice()),
+                        )?
+                        .index,
+                    ),
+                };
+                SemanticOp::ConstructVariant {
+                    definition: self
+                        .semantic
+                        .subject(symbol)
+                        .ok_or(ElaborationError::MissingFact("constant_definition"))?
+                        .clone(),
+                    variant_ordinal: ordinal as u32,
+                    payload,
+                }
+            }
+        };
+        self.emit(ty.clone(), Box::new([]), AccessTransition::None, operation)
+    }
+
+    fn constant_field_type(
+        &self,
+        template: &CanonicalType,
+        arguments: &[CanonicalType],
+        depth: usize,
+    ) -> Result<CanonicalType, ElaborationError> {
+        let context = self
+            .semantic
+            .nominal_context()
+            .ok_or(ElaborationError::MissingFact("constant_context"))?;
+        let limits =
+            anvl_semantic::AdmissionLimits::new(self.max_nodes, self.max_nodes, self.max_depth)
+                .ok_or(ElaborationError::InvalidInput)?;
+        context
+            .instantiate_closed_type_at_depth(
+                template,
+                arguments,
+                context.target_pointer_width(),
+                &mut anvl_semantic::AdmissionBudget::new(limits),
+                depth + 1,
+            )
+            .map_err(|_| ElaborationError::InvalidInput)
+    }
+
     fn lower_variant(
         &mut self,
         node: &SyntaxNode,
@@ -2183,6 +2429,22 @@ fn scalar_literal(literal: CheckedScalarLiteral) -> RuntimeValue {
         _ => unreachable!("signed and boolean literals handled above"),
     };
     RuntimeValue::Unsigned { width, value }
+}
+
+fn constant_integer_width(ty: &CanonicalType, target: u16) -> Option<IntegerWidth> {
+    let CanonicalType::Primitive(primitive) = ty else {
+        return None;
+    };
+    Some(match primitive {
+        PrimitiveType::I8 | PrimitiveType::U8 => IntegerWidth::W8,
+        PrimitiveType::I16 | PrimitiveType::U16 => IntegerWidth::W16,
+        PrimitiveType::I32 | PrimitiveType::U32 => IntegerWidth::W32,
+        PrimitiveType::I64 | PrimitiveType::U64 => IntegerWidth::W64,
+        PrimitiveType::I128 | PrimitiveType::U128 => IntegerWidth::W128,
+        PrimitiveType::Usize if target == 32 => IntegerWidth::Pointer32,
+        PrimitiveType::Usize if target == 64 => IntegerWidth::Pointer64,
+        _ => return None,
+    })
 }
 
 fn supported_value_type(

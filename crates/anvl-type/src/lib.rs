@@ -1228,6 +1228,7 @@ pub struct TypeChecker {
     source_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_parameter_copy: BTreeMap<Box<str>, Box<[bool]>>,
     source_local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    source_constant_reads: BTreeMap<Box<str>, Box<str>>,
     source_assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
     source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
@@ -1270,6 +1271,7 @@ impl TypeChecker {
             source_binders: BTreeMap::new(),
             source_parameter_copy: BTreeMap::new(),
             source_local_reads: BTreeMap::new(),
+            source_constant_reads: BTreeMap::new(),
             source_assignment_targets: BTreeMap::new(),
             source_index_assignment_targets: BTreeMap::new(),
             source_field_assignment_targets: BTreeMap::new(),
@@ -2703,7 +2705,7 @@ impl CheckedDeclaration {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-enum ConstValue {
+pub enum ConstValue {
     Unit,
     Bool(bool),
     Signed(i128),
@@ -2734,6 +2736,11 @@ pub struct CheckedConstant {
 }
 
 impl CheckedConstant {
+    /// The immutable result of bounded checking, never a runtime initializer.
+    pub fn value(&self) -> &ConstValue {
+        &self.value
+    }
+
     pub fn symbol(&self) -> &str {
         &self.symbol
     }
@@ -3036,6 +3043,7 @@ pub struct CheckedLoweringFacts {
     field_projections: BTreeMap<Box<str>, u32>,
     binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    constant_reads: BTreeMap<Box<str>, Box<str>>,
     assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
     field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
@@ -3092,6 +3100,10 @@ impl CheckedLoweringFacts {
 
     pub fn local_read(&self, expression: &str) -> Option<&CheckedBinderDescriptor> {
         self.local_reads.get(expression)
+    }
+
+    pub fn constant_read(&self, expression: &str) -> Option<&str> {
+        self.constant_reads.get(expression).map(AsRef::as_ref)
     }
 
     /// The checked root binder, not a spelling that a later stage must resolve again.
@@ -3374,6 +3386,7 @@ struct SourceEnvironment {
     // copy every module item); `values` layers local names over module values.
     values: ScopedValues,
     constant_values: Arc<BTreeMap<Box<str>, Arc<ConstValue>>>,
+    constant_symbols: Arc<BTreeMap<Box<str>, Box<str>>>,
     functions: Arc<BTreeMap<Box<str>, SourceFunction>>,
     equality_definitions: Box<[EqualityDefinition]>,
     copy_definitions: Arc<[ownership::CopyDefinition]>,
@@ -4422,6 +4435,10 @@ fn check_source_record(
                 checker
                     .source_local_reads
                     .insert(field_id.into(), binder.clone());
+            } else if let Some(symbol) = environment.constant_symbols.get(&name) {
+                checker
+                    .source_constant_reads
+                    .insert(field_id.into(), symbol.clone());
             }
         }
     }
@@ -4658,12 +4675,16 @@ fn check_source_expression_inner(
                 return None;
             };
             let result = check_synthesized(ty, expected, &id, checker);
-            if result.is_some()
-                && let Some(descriptor) = environment.local_binders.get(local_name)
-            {
-                checker
-                    .source_local_reads
-                    .insert(id.into(), descriptor.clone());
+            if result.is_some() {
+                if let Some(descriptor) = environment.local_binders.get(local_name) {
+                    checker
+                        .source_local_reads
+                        .insert(id.into(), descriptor.clone());
+                } else if let Some(symbol) = environment.constant_symbols.get(local_name) {
+                    checker
+                        .source_constant_reads
+                        .insert(id.into(), symbol.clone());
+                }
             }
             result
         }
@@ -6288,6 +6309,8 @@ pub fn check_modules(
             {
                 Arc::make_mut(&mut environment.constant_values)
                     .insert(symbol.name().into(), constant.value.clone());
+                Arc::make_mut(&mut environment.constant_symbols)
+                    .insert(symbol.name().into(), symbol.id().into());
             }
             if matches!(
                 symbol.kind(),
@@ -6316,6 +6339,8 @@ pub fn check_modules(
             {
                 Arc::make_mut(&mut environment.constant_values)
                     .insert(binding.name().into(), constant.value.clone());
+                Arc::make_mut(&mut environment.constant_symbols)
+                    .insert(binding.name().into(), binding.target_id().into());
             }
             if pattern_definitions
                 .iter()
@@ -6381,6 +6406,7 @@ pub fn check_modules(
         field_projections: checker.source_field_projections,
         binders: checker.source_binders,
         local_reads: checker.source_local_reads,
+        constant_reads: checker.source_constant_reads,
         assignment_targets: checker.source_assignment_targets,
         index_assignment_targets: checker.source_index_assignment_targets,
         field_assignment_targets: checker.source_field_assignment_targets,

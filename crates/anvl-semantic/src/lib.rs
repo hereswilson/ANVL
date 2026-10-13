@@ -3497,6 +3497,94 @@ impl SourceInterfaceEntry {
     }
 }
 
+/// Canonical evaluated value bytes for the existing interface constant slot.
+/// Record field evaluation order is irrelevant after const checking; tuple
+/// positions and enum identity remain significant. Work and output are bounded.
+pub fn checked_constant_transcript(
+    constant: &anvl_type::CheckedConstant,
+    limits: SemanticLimits,
+) -> Result<Box<[u8]>, SemanticError> {
+    use anvl_type::ConstValue;
+    let mut encoder = Encoder::new(limits.max_transcript_bytes);
+    encoder.field(0x01, b"anvl-checked-constant/1")?;
+    let mut pending = vec![(constant.value(), 1usize)];
+    let mut nodes = 0usize;
+    while let Some((value, depth)) = pending.pop() {
+        nodes += 1;
+        if nodes > limits.max_nodes {
+            return Err(SemanticError::LimitExceeded(GraphLimit::Nodes));
+        }
+        if depth > limits.max_decoder_depth {
+            return Err(SemanticError::LimitExceeded(GraphLimit::DecoderDepth));
+        }
+        let count = match value {
+            ConstValue::Tuple(values) | ConstValue::Array(values) => values.len(),
+            ConstValue::Record { fields, .. } => fields.len(),
+            ConstValue::Variant { fields, .. } => fields.len(),
+            _ => 0,
+        };
+        if count > limits.max_nodes.saturating_sub(nodes + pending.len()) {
+            return Err(SemanticError::LimitExceeded(GraphLimit::Nodes));
+        }
+        match value {
+            ConstValue::Unit => encoder.field(0x10, &[])?,
+            ConstValue::Bool(value) => encoder.field(0x11, &[u8::from(*value)])?,
+            ConstValue::Signed(value) => encoder.field(0x12, &value.to_be_bytes())?,
+            ConstValue::Unsigned(value) => encoder.field(0x13, &value.to_be_bytes())?,
+            ConstValue::F32(value) => encoder.field(0x14, &value.to_be_bytes())?,
+            ConstValue::F64(value) => encoder.field(0x15, &value.to_be_bytes())?,
+            ConstValue::Char(value) => encoder.field(0x16, &u32::from(*value).to_be_bytes())?,
+            ConstValue::Tuple(values) | ConstValue::Array(values) => {
+                encoder.field(
+                    if matches!(value, ConstValue::Tuple(_)) {
+                        0x20
+                    } else {
+                        0x21
+                    },
+                    &(count as u64).to_be_bytes(),
+                )?;
+                pending.extend(values.iter().rev().map(|value| (value.as_ref(), depth + 1)));
+            }
+            ConstValue::Record { symbol, fields } => {
+                encoder.field(0x22, symbol.as_bytes())?;
+                encoder.field(0x25, &(count as u64).to_be_bytes())?;
+                let mut fields = fields.iter().collect::<Vec<_>>();
+                fields.sort_by(|left, right| left.0.cmp(&right.0));
+                for (name, _) in &fields {
+                    encoder.field(0x26, name.as_bytes())?;
+                }
+                pending.extend(
+                    fields
+                        .into_iter()
+                        .rev()
+                        .map(|(_, value)| (value.as_ref(), depth + 1)),
+                );
+            }
+            ConstValue::Variant {
+                symbol,
+                name,
+                fields,
+            } => {
+                encoder.field(0x23, symbol.as_bytes())?;
+                encoder.field(0x24, name.as_bytes())?;
+                encoder.field(0x25, &(count as u64).to_be_bytes())?;
+                let mut fields = fields.iter().collect::<Vec<_>>();
+                fields.sort_by(|left, right| left.0.cmp(&right.0));
+                for (name, _) in &fields {
+                    encoder.field(0x26, name.as_ref().map_or(&[][..], |name| name.as_bytes()))?;
+                }
+                pending.extend(
+                    fields
+                        .into_iter()
+                        .rev()
+                        .map(|(_, value)| (value.as_ref(), depth + 1)),
+                );
+            }
+        }
+    }
+    Ok(encoder.finish().into_boxed_slice())
+}
+
 pub fn source_interface_fingerprint(
     context: &HashContext,
     entries: &[SourceInterfaceEntry],
