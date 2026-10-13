@@ -693,6 +693,26 @@ fn compile_pipeline(
         })
         .collect::<Result<Vec<_>, &str>>()?;
     let program = lower_program(&graph, signatures, limits.ssa).map_err(debug)?;
+    let expression_hashes = semantic
+        .nodes()
+        .iter()
+        .filter_map(|node| {
+            let anvl_semantic::ProvenanceOrigin::Source(origin) =
+                semantic.provenance().get(node.provenance().get())?
+            else {
+                return None;
+            };
+            Some((
+                (
+                    origin.document().to_owned(),
+                    origin.byte_start(),
+                    origin.byte_end(),
+                ),
+                node.content_hash(),
+            ))
+        })
+        .collect::<BTreeMap<_, _>>();
+    let function_nodes = crate::function_nodes(&parsed.root());
     let interface_entries = module
         .symbols()
         .iter()
@@ -723,6 +743,37 @@ fn compile_pipeline(
                     anvl_semantic::checked_constant_transcript(constant, limits.semantic)
                         .map_err(debug)?,
                 );
+            }
+            if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Fn {
+                let function = function_nodes
+                    .iter()
+                    .find(|node| {
+                        let range = node.text_range();
+                        range.start <= symbol.span().start && symbol.span().start < range.end
+                    })
+                    .ok_or("missing interface function")?;
+                for clause in crate::children(function, anvl_spec::SyntaxKind::ContractClause) {
+                    let fact = checked
+                        .lowering_facts()
+                        .contract(&anvl_type::source_expression_id(input.module_path, &clause))
+                        .ok_or("missing interface contract")?;
+                    let phase = match fact.phase() {
+                        anvl_type::CheckedContractPhase::Requires => "requires",
+                        anvl_type::CheckedContractPhase::Ensures => "ensures",
+                    };
+                    let condition =
+                        crate::child(&clause, anvl_spec::SyntaxKind::ContractExpression)
+                            .ok_or("missing interface condition")?;
+                    let range = condition.text_range();
+                    let hash = expression_hashes
+                        .get(&(
+                            format!("{}:{}", input.package_id, input.module_path),
+                            range.start,
+                            range.end,
+                        ))
+                        .ok_or("missing interface contract hash")?;
+                    entry = entry.contract(format!("{phase}:{}", hash.qualified()).into_bytes());
+                }
             }
             Ok(entry)
         })

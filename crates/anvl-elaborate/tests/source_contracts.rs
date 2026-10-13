@@ -1,0 +1,312 @@
+use anvl_elaborate::{compile_source, compile_source_with_admission};
+use anvl_runtime::{
+    ContractPhase, ContractProofStatus, IntegerWidth, Interpreter, MachineInput, MachineLimits,
+    Outcome, PanicPayload, RuntimeValue, SemanticOp, TargetPointerWidth, ValidatedValue,
+};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use anvl_ssa::SsaInterpreter;
+
+fn check(source: &str, expected: Result<u8, PanicPayload>) {
+    check_entry(source, &[], expected, &[]);
+}
+
+fn byte(value: u8) -> RuntimeValue {
+    RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value: u128::from(value),
+    }
+}
+
+fn check_entry(source: &str, arguments: &[u8], expected: Result<u8, PanicPayload>, inout: &[u8]) {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+        let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget)
+            .unwrap_or_else(|error| panic!("{source}: {error:?}"));
+        let context = compiled.program.nominal_context().unwrap();
+        let anvl_type::CanonicalType::Function { parameters, .. } =
+            context.function_type(compiled.program.entry()).unwrap()
+        else {
+            panic!("entry is not a function");
+        };
+        assert_eq!(arguments.len(), parameters.len());
+        let arguments = arguments
+            .iter()
+            .zip(parameters)
+            .map(|(value, parameter)| {
+                ValidatedValue::from_untyped(
+                    byte(*value),
+                    parameter.ty.clone(),
+                    context.clone(),
+                    target,
+                    &mut budget,
+                )
+                .unwrap()
+            })
+            .collect::<Vec<_>>();
+        let input = MachineInput::from_typed(
+            arguments,
+            [],
+            [],
+            MachineLimits::generous(),
+            compiled.program.nominal_context().unwrap(),
+            compiled.program.entry(),
+            target,
+            &mut budget,
+        )
+        .unwrap();
+        let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+            .unwrap()
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+            .unwrap()
+            .run();
+        assert_eq!(reference, ssa, "{source}");
+        assert!(reference.complete(), "{source}: {reference:?}");
+        assert_eq!(
+            reference.inout_outputs(),
+            inout.iter().map(|value| byte(*value)).collect::<Vec<_>>()
+        );
+        match &expected {
+            Ok(value) => assert_eq!(
+                reference.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: u128::from(*value)
+                }))
+            ),
+            Err(payload) => assert!(
+                matches!(reference.outcome(),
+                Some(Outcome::Panic(info)) if info.payload()==payload),
+                "{source}: {reference:?}"
+            ),
+        }
+    }
+}
+
+fn violation(ordinal: u32) -> PanicPayload {
+    PanicPayload::ContractViolation {
+        phase: ContractPhase::Requires,
+        ordinal,
+    }
+}
+
+#[test]
+fn requires_run_before_the_body_in_source_order() {
+    check(
+        "module main; fn divide(a:u8,b:u8)->u8 !{panic} requires b!=0_u8; { a/b } fn main()->u8 !{panic} { divide(10_u8,2_u8) }",
+        Ok(5),
+    );
+    for (first, second, expected) in [(false, false, 0), (true, false, 1)] {
+        check(
+            &format!(
+                "module main; fn checked(a:bool,b:bool)->u8 !{{panic}} requires a; requires b; {{ 1_u8/0_u8 }} fn main()->u8 !{{panic}} {{ checked({first},{second}) }}"
+            ),
+            Err(violation(expected)),
+        );
+    }
+    check(
+        "module main; fn main()->u8 !{panic} requires false; { 1_u8/0_u8 }",
+        Err(violation(0)),
+    );
+}
+
+#[test]
+fn arguments_are_evaluated_before_requires() {
+    check(
+        "module main; fn checked(value:u8)->u8 !{panic} requires false; { value } fn main()->u8 !{panic} { checked(1_u8/0_u8) }",
+        Err(PanicPayload::DivideByZero),
+    );
+    check(
+        "module main; fn set(inout value:u8)->u8 !{} { value=7_u8; value } fn checked(value:u8)->u8 !{panic} requires value==7_u8; { value } fn main()->u8 !{panic} { var value=0_u8; checked(set(inout value)) }",
+        Ok(7),
+    );
+}
+
+#[test]
+fn failed_requires_preserve_argument_updates_and_prevent_body_updates() {
+    check_entry(
+        "module main; fn set(inout value:u8)->u8 !{} { value=3_u8; value } fn checked(argument:u8,inout value:u8)->u8 !{panic} requires value==4_u8; { value=9_u8; argument } fn main(inout value:u8)->u8 !{panic} { checked(set(inout value),inout value) }",
+        &[1],
+        Err(violation(0)),
+        &[3],
+    );
+    check_entry(
+        "module main; fn main(inout value:u8)->u8 !{panic} requires value==3_u8; { value=7_u8; value }",
+        &[3],
+        Ok(7),
+        &[7],
+    );
+    check_entry(
+        "module main; fn main(inout value:u8)->u8 !{panic} requires value==3_u8; { value=7_u8; value }",
+        &[2],
+        Err(violation(0)),
+        &[2],
+    );
+}
+
+#[test]
+fn constants_proofs_and_parameter_projections_are_read_only() {
+    check(
+        "module main; const LIMIT:u8=10_u8; struct Item { value:u8, } fn checked(item:Item)->u8 !{panic} requires item.value<=LIMIT; { item.value } fn main()->u8 !{panic} { checked(Item { value:10_u8, }) }",
+        Ok(10),
+    );
+    check(
+        "module main; const YES:bool=true; fn checked()->u8 !{panic} requires YES; requires 2_u8+3_u8==5_u8; { 7_u8 } fn main()->u8 !{panic} { checked() }",
+        Ok(7),
+    );
+    check(
+        "module main; fn checked(take word:text)->u8 !{panic} requires word==\"hello\"; { if word==\"hello\" { 7_u8 } else { 9_u8 } } fn main()->u8 !{panic} { checked(\"hello\") }",
+        Ok(7),
+    );
+    check(
+        "module main; fn checked(take word:text)->u8 !{panic} requires word==\"hello\"; { 1_u8/0_u8 } fn main()->u8 !{panic} { checked(\"wrong\") }",
+        Err(violation(0)),
+    );
+}
+
+#[test]
+fn requires_borrow_parameters_and_unwind_owned_values() {
+    check(
+        "module main; fn checked(inout value:u8)->u8 !{panic} requires value==3_u8; { value=7_u8; value } fn main()->u8 !{panic} { var value=3_u8; let result=checked(inout value); if value==7_u8 { result } else { 0_u8 } }",
+        Ok(7),
+    );
+    check(
+        "module main; struct Item { word:text,value:u8, } fn checked(item:Item)->u8 !{panic} requires item.word==\"hello\"; requires item.value==3_u8; { item.value } fn main()->u8 !{panic} { let item=Item { word:\"hello\",value:3_u8, }; let result=checked(item); if item.word==\"hello\" { result } else { 0_u8 } }",
+        Ok(3),
+    );
+    for (word, expected) in [("hello", Ok(7)), ("wrong", Err(violation(0)))] {
+        check(
+            &format!(
+                "module main; fn checked(take word:text)->u8 !{{panic}} requires word==\"hello\"; {{ 7_u8 }} fn main()->u8 !{{panic}} {{ checked(\"{word}\") }}"
+            ),
+            expected,
+        );
+    }
+}
+
+#[test]
+fn contracts_reject_partial_operators_calls_and_wrong_scope() {
+    for (source, code, reason) in [
+        (
+            "module main; fn main()->u8 !{panic} requires 1_u8/0_u8==0_u8; { 7_u8 }",
+            "E5002",
+            "partial_operator",
+        ),
+        (
+            "module main; fn yes()->bool !{} { true } fn main()->u8 !{panic} requires yes(); { 7_u8 }",
+            "E5002",
+            "call",
+        ),
+        (
+            "module main; fn main()->u8 !{panic} requires result==7_u8; { 7_u8 }",
+            "C6002",
+            "result_scope",
+        ),
+        (
+            "module main; fn main()->u8 !{panic} ensures true; requires true; { 7_u8 }",
+            "C6002",
+            "phase_order",
+        ),
+    ] {
+        let error = compile_source(source.as_bytes(), TargetPointerWidth::W64)
+            .err()
+            .expect("invalid contract accepted");
+        assert!(
+            error.contains(code) && error.contains(reason),
+            "{source}: {error}"
+        );
+    }
+}
+
+#[test]
+fn public_contract_fingerprints_include_ordered_conditions() {
+    let compile = |name: &str, clauses: &str, body: &str| {
+        compile_source(format!(
+            "module main; pub fn checked({name}:u8)->u8 !{{panic}} {clauses} {{ {body} }} fn main()->u8 !{{panic}} {{ checked(7_u8) }}"
+        ).as_bytes(), TargetPointerWidth::W64).unwrap_or_else(|error| panic!("{name} {clauses} {body}: {error}"))
+    };
+    let baseline = compile("value", "requires value<=10_u8;", "value");
+    let changed = compile("value", "requires value<=20_u8;", "value");
+    let renamed = compile("item", "requires /* trivia */ item <= 10_u8;", "item");
+    let body_changed = compile("value", "requires value<=10_u8;", "9_u8");
+    assert_ne!(
+        baseline.interface.fingerprint(),
+        changed.interface.fingerprint()
+    );
+    assert_eq!(
+        baseline.interface.fingerprint(),
+        renamed.interface.fingerprint()
+    );
+    assert_eq!(
+        baseline.interface.fingerprint(),
+        body_changed.interface.fingerprint()
+    );
+    let first = compile(
+        "value",
+        "requires value>0_u8; requires value<10_u8;",
+        "value",
+    );
+    let reversed = compile(
+        "value",
+        "requires value<10_u8; requires value>0_u8;",
+        "value",
+    );
+    assert_ne!(
+        first.interface.fingerprint(),
+        reversed.interface.fingerprint()
+    );
+}
+
+#[test]
+fn exact_proof_metadata_survives_lowering_without_skipping_runtime_checks() {
+    let source = "module main; const YES:bool=true; fn checked(flag:bool)->u8 !{panic} requires /* trivia */ YES; requires 2_u8+3_u8==5_u8; requires flag; { 7_u8 } fn main()->u8 !{panic} { checked(false) }";
+    let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
+    let statuses = compiled
+        .graph
+        .nodes()
+        .iter()
+        .filter_map(|node| match node.operation() {
+            SemanticOp::ContractCheck { proof_status, .. } => Some(*proof_status),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        statuses,
+        [
+            ContractProofStatus::Discharged,
+            ContractProofStatus::Discharged,
+            ContractProofStatus::Unknown
+        ]
+    );
+    check(source, Err(violation(2)));
+    for condition in ["false && true", "!true", "true == false"] {
+        let source =
+            format!("module main; fn main()->u8 !{{panic}} requires {condition}; {{ 7_u8 }}");
+        let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
+        assert!(compiled.graph.nodes().iter().any(|node| matches!(
+            node.operation(),
+            SemanticOp::ContractCheck {
+                proof_status: ContractProofStatus::Unknown,
+                ..
+            }
+        )));
+        check(&source, Err(violation(0)));
+    }
+}
+
+#[test]
+fn requires_count_against_the_lowering_budget() {
+    let limits = anvl_elaborate::CompilationLimits {
+        elaboration: anvl_elaborate::ElaborationLimits::new(8, 4, 128),
+        ..Default::default()
+    };
+    let error = anvl_elaborate::compile_source_with_compilation_limits(
+        b"module main; fn main()->u8 !{panic} requires true; requires true; { 7_u8 }",
+        TargetPointerWidth::W64,
+        limits,
+    )
+    .err()
+    .expect("contract nodes exceeded the admitted budget");
+    assert!(error.contains("LimitExceeded(\"nodes\")"), "{error}");
+}
