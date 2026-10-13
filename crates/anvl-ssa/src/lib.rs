@@ -372,6 +372,9 @@ pub enum PureOperation {
     PatternProject {
         path: Box<[PatternStep]>,
     },
+    PatternBorrow {
+        path: Box<[PatternStep]>,
+    },
     /// Fail closed if a manually built executable match has no matching arm.
     MatchFailure,
     TextQuery {
@@ -1939,8 +1942,9 @@ impl VerifiedFunction {
                             budget,
                         )?;
                     }
-                    PureOperation::PatternProject { path } => {
-                        let [base] = arguments.as_ref() else {
+                    PureOperation::PatternProject { path }
+                    | PureOperation::PatternBorrow { path } => {
+                        let Some(base) = arguments.first() else {
                             return Err(AdmissionError::TypeMismatch);
                         };
                         let SsaType::Language(actual) = result_type else {
@@ -4106,6 +4110,116 @@ impl<'graph> Lowerer<'graph> {
         )?;
         Ok((current, returned))
     }
+    fn bind_match_pattern(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        environment: &mut LoweringEnvironment,
+        base: ValueId,
+        bindings: &[(BinderId, Vec<PatternStep>, SsaType)],
+        owned: bool,
+    ) -> Result<Vec<(LoweringBinding, Option<ValueId>)>, LoweringError> {
+        let affine = self
+            .value_definition(base)
+            .is_some_and(|value| value.ownership == Ownership::Affine);
+        let token = if affine && !owned && !bindings.is_empty() {
+            let token = self.emit(
+                block,
+                node,
+                Operation::BeginAccess {
+                    root: base,
+                    mode: AccessMode::Read,
+                },
+                SsaType::AccessToken,
+                Ownership::Affine,
+            )?;
+            let binding = LoweringBinding::Reservation(token);
+            environment.insert(binding.clone(), token);
+            self.cleanup_scopes.push(binding);
+            Some(token)
+        } else {
+            None
+        };
+        let unpacked = if owned {
+            self.emit_results(
+                block,
+                node,
+                Operation::UnpackPattern {
+                    value: base,
+                    paths: bindings
+                        .iter()
+                        .map(|(_, path, _)| path.clone().into_boxed_slice())
+                        .collect(),
+                },
+                bindings
+                    .iter()
+                    .map(|(_, _, ty)| (ty.clone(), Ownership::Copy)),
+            )?
+        } else {
+            Box::new([])
+        };
+        let mut previous = Vec::new();
+        for (index, (binder, path, ty)) in bindings.iter().enumerate() {
+            let value = if owned {
+                unpacked[index]
+            } else {
+                self.emit(
+                    block,
+                    node,
+                    Operation::Pure {
+                        operation: if token.is_some() {
+                            PureOperation::PatternBorrow {
+                                path: path.clone().into_boxed_slice(),
+                            }
+                        } else {
+                            PureOperation::PatternProject {
+                                path: path.clone().into_boxed_slice(),
+                            }
+                        },
+                        arguments: std::iter::once(base).chain(token).collect(),
+                        result_type: ty.clone(),
+                    },
+                    ty.clone(),
+                    Ownership::Copy,
+                )?
+            };
+            let binding = LoweringBinding::Source(binder.clone());
+            if self
+                .value_definition(value)
+                .is_some_and(|value| value.ownership == Ownership::Affine)
+            {
+                self.cleanup_scopes.push(binding.clone());
+            }
+            previous.push((binding.clone(), environment.insert(binding, value)));
+        }
+        Ok(previous)
+    }
+
+    fn close_match_bindings(
+        &mut self,
+        node: NodeIndex,
+        block: Option<BlockId>,
+        environment: &mut LoweringEnvironment,
+        depth: usize,
+        previous: Vec<(LoweringBinding, Option<ValueId>)>,
+    ) -> Result<(), LoweringError> {
+        if let Some(block) = block {
+            self.emit_scope_cleanup(block, node, environment, depth)?;
+        }
+        for binding in &self.cleanup_scopes[depth..] {
+            environment.remove(binding);
+        }
+        self.cleanup_scopes.truncate(depth);
+        for (binding, value) in previous {
+            if let Some(value) = value {
+                environment.insert(binding, value);
+            } else {
+                environment.remove(&binding);
+            }
+        }
+        Ok(())
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn compile_match(
         &mut self,
@@ -4124,12 +4238,14 @@ impl<'graph> Lowerer<'graph> {
         let affine = self
             .value_definition(scrutinee)
             .is_some_and(|value| value.ownership == Ownership::Affine);
-        let scrutinee_binding = LoweringBinding::Temporary(scrutinee);
-        if affine {
+        let existing = environment
+            .iter()
+            .find(|(_, value)| **value == scrutinee)
+            .map(|(binding, _)| binding.clone());
+        let owned = affine && existing.is_none();
+        let scrutinee_binding = existing.unwrap_or(LoweringBinding::Temporary(scrutinee));
+        if owned {
             // Keep the owned scrutinee alive through failed pattern tests.
-            if environment.values().any(|value| *value == scrutinee) {
-                return Err(LoweringError::UnsupportedOperation);
-            }
             environment.insert(scrutinee_binding.clone(), scrutinee);
             self.cleanup_scopes.push(scrutinee_binding.clone());
         }
@@ -4191,109 +4307,141 @@ impl<'graph> Lowerer<'graph> {
                     Err(error) => Some(Err(error)),
                 })
                 .collect::<Result<Vec<_>, _>>()?;
-            let arm_scrutinee = if affine {
-                arm_environment
-                    .remove(&scrutinee_binding)
-                    .ok_or(LoweringError::Signature)?
-            } else {
-                scrutinee
-            };
-            let unpacked = if affine {
-                self.emit_results(
-                    arm_block,
-                    node,
-                    Operation::UnpackPattern {
-                        value: arm_scrutinee,
-                        paths: bindings
-                            .iter()
-                            .map(|(_, path, _)| path.clone().into_boxed_slice())
-                            .collect(),
-                    },
-                    bindings
-                        .iter()
-                        .map(|(_, _, ty)| (ty.clone(), Ownership::Copy)),
-                )?
-            } else {
-                Box::new([])
-            };
             let arm_cleanup_depth = self.cleanup_scopes.len();
-            let mut previous_bindings = Vec::new();
-            for (index, (binder, path, binding_type)) in bindings.into_iter().enumerate() {
-                let value = if affine {
-                    unpacked[index]
-                } else {
-                    self.emit(
-                        arm_block,
-                        node,
-                        Operation::Pure {
-                            operation: PureOperation::PatternProject {
-                                path: path.into_boxed_slice(),
-                            },
-                            arguments: Box::new([arm_scrutinee]),
-                            result_type: binding_type.clone(),
-                        },
-                        binding_type,
-                        Ownership::Copy,
-                    )?
-                };
-                let binding = LoweringBinding::Source(binder);
-                if self
-                    .value_definition(value)
-                    .is_some_and(|value| value.ownership == Ownership::Affine)
-                {
-                    self.cleanup_scopes.push(binding.clone());
-                }
-                previous_bindings.push((binding.clone(), arm_environment.insert(binding, value)));
-            }
             let body_start = if let Some(guard) = arm.guard() {
+                let base = if affine {
+                    *arm_environment
+                        .get(&scrutinee_binding)
+                        .ok_or(LoweringError::Signature)?
+                } else {
+                    scrutinee
+                };
+                let previous = self.bind_match_pattern(
+                    node,
+                    arm_block,
+                    &mut arm_environment,
+                    base,
+                    &bindings,
+                    false,
+                )?;
                 let next = next.ok_or(LoweringError::Signature)?;
-                let (guard_end, guard_value) = self
-                    .compile(guard, arm_block, &mut arm_environment)?
-                    .open()?;
-                let body = self.new_block(None)?;
-                let mut fallback_arguments = Vec::new();
-                for (binder, value) in &next_environment {
-                    if self
-                        .value_definition(*value)
-                        .is_some_and(|definition| definition.ownership == Ownership::Affine)
-                    {
-                        fallback_arguments.push(EdgeArgument::Value(
-                            *arm_environment
-                                .get(binder)
-                                .ok_or(LoweringError::Signature)?,
-                        ));
+                match self.compile(guard, arm_block, &mut arm_environment)? {
+                    CompileFlow::Terminated => {
+                        self.close_match_bindings(
+                            node,
+                            None,
+                            &mut arm_environment,
+                            arm_cleanup_depth,
+                            previous,
+                        )?;
+                        None
+                    }
+                    CompileFlow::Open(guard_end, guard_value) => {
+                        self.close_match_bindings(
+                            node,
+                            Some(guard_end),
+                            &mut arm_environment,
+                            arm_cleanup_depth,
+                            previous,
+                        )?;
+                        let keys = next_environment.keys().cloned().collect::<Vec<_>>();
+                        for binding in keys {
+                            let before = *cursor_environment
+                                .get(&binding)
+                                .ok_or(LoweringError::Signature)?;
+                            let after = *arm_environment
+                                .get(&binding)
+                                .ok_or(LoweringError::Signature)?;
+                            let definition = self
+                                .value_definition(before)
+                                .cloned()
+                                .ok_or(LoweringError::Signature)?;
+                            if definition.ownership == Ownership::Copy && before != after {
+                                let parameter =
+                                    self.add_parameter(next, definition.ty, Ownership::Copy)?;
+                                next_environment.insert(binding, parameter);
+                                let Some(Terminator::Branch { else_edge, .. }) =
+                                    &mut self.block_mut(cursor)?.terminator
+                                else {
+                                    return Err(LoweringError::Signature);
+                                };
+                                let mut arguments =
+                                    std::mem::take(&mut else_edge.arguments).into_vec();
+                                arguments.push(EdgeArgument::Value(before));
+                                else_edge.arguments = arguments.into_boxed_slice();
+                            }
+                        }
+                        let body = self.new_block(None)?;
+                        let fallback_arguments = self
+                            .block_mut(next)?
+                            .parameters
+                            .iter()
+                            .map(|parameter| {
+                                let binding = next_environment
+                                    .iter()
+                                    .find(|(_, value)| **value == parameter.id)
+                                    .map(|(binding, _)| binding)
+                                    .ok_or(LoweringError::Signature)?;
+                                Ok(EdgeArgument::Value(
+                                    *arm_environment
+                                        .get(binding)
+                                        .ok_or(LoweringError::Signature)?,
+                                ))
+                            })
+                            .collect::<Result<Vec<_>, LoweringError>>()?;
+                        let body_arguments = self.transfer_affine(body, &mut arm_environment)?;
+                        self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                            condition: guard_value,
+                            then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                            else_edge: Edge::new(EdgeId::new(0), next, fallback_arguments),
+                        });
+                        Some(body)
                     }
                 }
-                let body_arguments = self.transfer_affine(body, &mut arm_environment)?;
-                self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
-                    condition: guard_value,
-                    then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
-                    else_edge: Edge::new(EdgeId::new(0), next, fallback_arguments),
-                });
-                body
             } else {
-                arm_block
+                Some(arm_block)
             };
-            let flow = self.compile(arm.body(), body_start, &mut arm_environment)?;
-            if let CompileFlow::Open(end, _) = flow {
-                self.emit_scope_cleanup(end, node, &arm_environment, arm_cleanup_depth)?;
-            }
-            self.cleanup_scopes.truncate(arm_cleanup_depth);
-            for (binder, previous) in previous_bindings {
-                if let Some(previous) = previous {
-                    arm_environment.insert(binder, previous);
+            if let Some(body_start) = body_start {
+                let base = if affine {
+                    *arm_environment
+                        .get(&scrutinee_binding)
+                        .ok_or(LoweringError::Signature)?
                 } else {
-                    arm_environment.remove(&binder);
+                    scrutinee
+                };
+                if owned {
+                    arm_environment.remove(&scrutinee_binding);
+                }
+                let previous_bindings = self.bind_match_pattern(
+                    node,
+                    body_start,
+                    &mut arm_environment,
+                    base,
+                    &bindings,
+                    owned,
+                )?;
+                let flow = self.compile(arm.body(), body_start, &mut arm_environment)?;
+                let end = match flow {
+                    CompileFlow::Open(end, _) => Some(end),
+                    CompileFlow::Terminated => None,
+                };
+                self.close_match_bindings(
+                    node,
+                    end,
+                    &mut arm_environment,
+                    arm_cleanup_depth,
+                    previous_bindings,
+                )?;
+                if let CompileFlow::Open(end, value) = flow {
+                    outcomes.push((end, value, arm_environment));
                 }
             }
-            if let CompileFlow::Open(end, value) = flow {
-                outcomes.push((end, value, arm_environment));
-            }
+
             if let Some(next) = next {
                 cursor = next;
                 cursor_environment = next_environment;
                 if last {
-                    if let Some(value) = cursor_environment.remove(&scrutinee_binding) {
+                    if owned && let Some(value) = cursor_environment.remove(&scrutinee_binding) {
                         self.emit_no_result(cursor, node, Operation::Drop { value })?;
                     }
                     let value = self.emit(
@@ -7323,6 +7471,12 @@ fn valid_pure_operation(
                 && matches!(types[0], SsaType::Language(CanonicalType::Nominal { arguments, .. }) if arguments.len() == 1 && result_type == &SsaType::Language(arguments[0].clone()))
         }
         PureOperation::PatternProject { .. } => types.len() == 1 && result_type.is_language(),
+        PureOperation::PatternBorrow { .. } => {
+            types.len() == 2
+                && types[0].is_language()
+                && types[1] == &SsaType::AccessToken
+                && result_type.is_language()
+        }
         PureOperation::MatchFailure => types.is_empty() && result_type.is_language(),
         PureOperation::TextQuery { operation, .. } => {
             let text = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text));
@@ -7720,6 +7874,111 @@ fn access_token_origins(
     Ok(origins)
 }
 
+type AccessOrigins = BTreeMap<ValueId, BTreeSet<(ValueId, AccessMode)>>;
+
+fn pattern_borrow_origins(
+    function: &Function,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    access: &AccessOrigins,
+    budget: &mut Budget,
+) -> Result<AccessOrigins, VerificationError> {
+    if !function
+        .blocks
+        .iter()
+        .flat_map(|block| &block.instructions)
+        .any(|instruction| {
+            matches!(
+                instruction.operation,
+                Operation::Pure {
+                    operation: PureOperation::PatternBorrow { .. },
+                    ..
+                }
+            )
+        })
+    {
+        return Ok(BTreeMap::new());
+    }
+    let mut origins = AccessOrigins::new();
+    let mut transfers = BTreeMap::<ValueId, Vec<ValueId>>::new();
+    let mut pending = Vec::new();
+    for block in &function.blocks {
+        budget.charge()?;
+        for instruction in &block.instructions {
+            budget.charge()?;
+            if let Operation::Pure {
+                operation: PureOperation::PatternBorrow { .. },
+                arguments,
+                ..
+            } = &instruction.operation
+            {
+                let facts = access
+                    .get(&arguments[1])
+                    .ok_or_else(|| invalid(VerificationCode::Access))?;
+                if facts.is_empty()
+                    || facts
+                        .iter()
+                        .any(|(root, mode)| *root != arguments[0] || *mode != AccessMode::Read)
+                {
+                    return Err(invalid(VerificationCode::Access));
+                }
+                for result in &instruction.results {
+                    if result.ownership == Ownership::Affine {
+                        for (root, mode) in facts {
+                            origins.entry(result.id).or_default().insert((*root, *mode));
+                            pending.push((result.id, *root, *mode));
+                        }
+                    }
+                }
+            }
+            if let Operation::Pure {
+                operation: PureOperation::ProjectField { .. } | PureOperation::PatternProject { .. },
+                arguments,
+                ..
+            }
+            | Operation::Checked {
+                operation: CheckedOperation::Bounds,
+                arguments,
+                ..
+            } = &instruction.operation
+            {
+                for result in &instruction.results {
+                    if result.ownership == Ownership::Affine {
+                        transfers.entry(arguments[0]).or_default().push(result.id);
+                    }
+                }
+            }
+        }
+        for edge in block.terminator.edges() {
+            for (argument, parameter) in edge
+                .arguments
+                .iter()
+                .zip(&function.blocks[edge.target.get() as usize].parameters)
+            {
+                budget.charge()?;
+                if parameter.ownership == Ownership::Affine
+                    && definitions.contains_key(&edge_argument_id(argument))
+                {
+                    transfers
+                        .entry(edge_argument_id(argument))
+                        .or_default()
+                        .push(parameter.id);
+                }
+            }
+        }
+    }
+    while let Some((value, root, mode)) = pending.pop() {
+        if let Some(targets) = transfers.get(&value) {
+            for target in targets {
+                budget.charge()?;
+                if origins.entry(*target).or_default().insert((root, mode)) {
+                    pending.push((*target, root, mode));
+                }
+            }
+        }
+    }
+    Ok(origins)
+}
+
 fn verify_ownership_and_access(
     function: &Function,
     definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
@@ -7733,6 +7992,7 @@ fn verify_ownership_and_access(
     } else {
         BTreeMap::new()
     };
+    let borrowed = pattern_borrow_origins(function, definitions, &origins, budget)?;
     for (block_index, block) in function.blocks.iter().enumerate() {
         let mut live = BTreeSet::new();
         let mut access_tokens = BTreeMap::<ValueId, BTreeSet<(ValueId, AccessMode)>>::new();
@@ -7752,6 +8012,16 @@ fn verify_ownership_and_access(
         }
         for instruction in &block.instructions {
             for operand in instruction.operation.operands() {
+                if !matches!(instruction.operation, Operation::Drop { .. })
+                    && let Some(roots) = borrowed.get(&operand)
+                {
+                    for root in roots {
+                        budget.charge()?;
+                        if !access_tokens.values().any(|active| active.contains(root)) {
+                            return Err(invalid(VerificationCode::Access));
+                        }
+                    }
+                }
                 if definitions
                     .get(&operand)
                     .is_some_and(|definition| definition.0.ownership == Ownership::Affine)
@@ -7771,6 +8041,17 @@ fn verify_ownership_and_access(
                 Operation::Move { value }
                 | Operation::Drop { value }
                 | Operation::UnpackPattern { value, .. } => {
+                    if access_tokens
+                        .values()
+                        .any(|active| active.iter().any(|(root, _)| root == value))
+                    {
+                        return Err(invalid(VerificationCode::Access));
+                    }
+                    if !matches!(instruction.operation, Operation::Drop { .. })
+                        && borrowed.contains_key(value)
+                    {
+                        return Err(invalid(VerificationCode::Access));
+                    }
                     if definitions.get(value).is_some_and(|definition| {
                         definition.1.block == block_index
                             && definition.0.ownership == Ownership::Affine
@@ -7820,6 +8101,9 @@ fn verify_ownership_and_access(
                     ..
                 } => {
                     for argument in arguments {
+                        if borrowed.contains_key(argument) {
+                            return Err(invalid(VerificationCode::Access));
+                        }
                         if definitions
                             .get(argument)
                             .is_some_and(|definition| definition.0.ownership == Ownership::Affine)
@@ -7845,6 +8129,9 @@ fn verify_ownership_and_access(
                         .filter(|(_, mode)| **mode != RuntimeParameterMode::Read)
                         .map(|(argument, _)| argument)
                     {
+                        if borrowed.contains_key(argument) {
+                            return Err(invalid(VerificationCode::Access));
+                        }
                         if definitions.get(argument).is_some_and(|definition| {
                             definition.1.block == block_index
                                 && definition.0.ownership == Ownership::Affine
@@ -7855,6 +8142,19 @@ fn verify_ownership_and_access(
                     }
                 }
                 _ => {}
+            }
+            if matches!(
+                instruction.operation,
+                Operation::CommitEntryInout { .. }
+                    | Operation::MakePanic { .. }
+                    | Operation::HostCall { .. }
+            ) && instruction
+                .operation
+                .operands()
+                .iter()
+                .any(|value| borrowed.contains_key(value))
+            {
+                return Err(invalid(VerificationCode::Access));
             }
             for result in &instruction.results {
                 if result.ownership == Ownership::Affine {
@@ -7909,6 +8209,9 @@ fn verify_ownership_and_access(
         ) {
             let mut transferred = BTreeSet::new();
             for value in block.terminator.direct_operands() {
+                if borrowed.contains_key(&value) {
+                    return Err(invalid(VerificationCode::Access));
+                }
                 if let Some(definition) = definitions.get(&value)
                     && definition.0.ownership == Ownership::Affine
                     && (!transferred.insert(value) || !live.contains(&value))

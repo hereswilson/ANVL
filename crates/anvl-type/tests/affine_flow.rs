@@ -296,7 +296,8 @@ fn match_transfer_is_whole_root_and_arm_local() {
         codes(
             "module test; fn missing(take value: text) -> text !{} { match value { item => take item, } }"
         ),
-        ["O4002"]
+        // Decision 0025: a non-consuming binding is a loan and cannot transfer its referent.
+        ["O4005"]
     );
 }
 

@@ -529,6 +529,133 @@ fn access_tokens_must_end_before_control_leaves_the_block() {
 }
 
 #[test]
+fn pattern_loans_require_a_matching_live_read_token_and_cannot_escape() {
+    for fault in 0..5 {
+        let text = ty(PrimitiveType::Text);
+        let mut instructions = vec![
+            Instruction::new(
+                [ResultDef::new(
+                    ValueId::new(1),
+                    SsaType::AccessToken,
+                    Ownership::Affine,
+                )],
+                Operation::BeginAccess {
+                    root: ValueId::new(0),
+                    mode: if fault == 1 {
+                        AccessMode::Inout
+                    } else {
+                        AccessMode::Read
+                    },
+                },
+                Some(anvl_runtime::NodeSubject::new(subject(), 0)),
+                None,
+            ),
+            Instruction::new(
+                [ResultDef::new(
+                    ValueId::new(2),
+                    text.clone(),
+                    Ownership::Affine,
+                )],
+                Operation::Pure {
+                    operation: PureOperation::PatternBorrow { path: Box::new([]) },
+                    arguments: Box::new([ValueId::new(0), ValueId::new(1)]),
+                    result_type: text.clone(),
+                },
+                None,
+                None,
+            ),
+        ];
+        if fault == 2 {
+            instructions.push(Instruction::new(
+                [],
+                Operation::EndAccess {
+                    token: ValueId::new(1),
+                },
+                None,
+                None,
+            ));
+            instructions.push(Instruction::new(
+                [],
+                Operation::Drop {
+                    value: ValueId::new(0),
+                },
+                None,
+                None,
+            ));
+            let function = Function::new(
+                subject(),
+                FunctionSignature::new([text.clone()], text.clone()),
+                [],
+            )
+            .blocks([Block::new(
+                BlockId::new(0),
+                [ResultDef::new(ValueId::new(0), text, Ownership::Affine)],
+                instructions,
+                Terminator::Return(ValueId::new(2)),
+            )]);
+            assert_eq!(verify_error(function).code(), "SSA-ACCESS");
+            continue;
+        }
+        if fault == 3 {
+            instructions.push(Instruction::new(
+                [ResultDef::new(
+                    ValueId::new(3),
+                    text.clone(),
+                    Ownership::Affine,
+                )],
+                Operation::Move {
+                    value: ValueId::new(2),
+                },
+                None,
+                None,
+            ));
+        } else if fault == 4 {
+            instructions.push(Instruction::new(
+                [],
+                Operation::Drop {
+                    value: ValueId::new(0),
+                },
+                None,
+                None,
+            ));
+        }
+        instructions.push(Instruction::new(
+            [],
+            Operation::Drop {
+                value: ValueId::new(2),
+            },
+            None,
+            None,
+        ));
+        instructions.push(Instruction::new(
+            [],
+            Operation::EndAccess {
+                token: ValueId::new(1),
+            },
+            None,
+            None,
+        ));
+        let function = Function::new(
+            subject(),
+            FunctionSignature::new([text.clone()], text.clone()),
+            [],
+        )
+        .blocks([Block::new(
+            BlockId::new(0),
+            [ResultDef::new(ValueId::new(0), text, Ownership::Affine)],
+            instructions,
+            Terminator::Return(ValueId::new(0)),
+        )]);
+        let result = verify(function, limits());
+        if fault == 0 {
+            result.unwrap();
+        } else {
+            assert_eq!(result.unwrap_err().code(), "SSA-ACCESS");
+        }
+    }
+}
+
+#[test]
 fn transferred_access_tokens_keep_their_root_and_mode() {
     for first in [AccessMode::Read, AccessMode::Inout] {
         for second in [AccessMode::Read, AccessMode::Inout] {

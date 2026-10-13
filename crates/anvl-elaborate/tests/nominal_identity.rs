@@ -188,8 +188,7 @@ fn consuming_text_match_has_checked_affine_ownership() {
                     anvl_ssa::Operation::UnpackPattern { .. }
                 ))
         );
-        let error=compile_source(b"module main; fn main() -> text !{} { let word = \"hello\"; match take word { value if false => take value, value => take value, } }",target).err().unwrap();
-        assert_eq!(error, "Unsupported(\"guarded_match\")");
+        compile_source(b"module main; fn main() -> text !{} { let word = \"hello\"; match take word { value if false => take value, value => take value, } }",target).unwrap();
     }
 }
 

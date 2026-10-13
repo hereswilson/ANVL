@@ -47,13 +47,6 @@ fn cli_reports_readable_source_errors_with_locations() {
             ":3:17:",
             "not yet supported",
         ),
-        (
-            "guarded_match",
-            "module main;\nfn main() -> u32 !{} {\n    let value = true;\n    match value { true if true => 3_u32, _ => 0_u32, }\n}\n",
-            "CLI0001",
-            ":4:5:",
-            "not yet supported",
-        ),
     ] {
         let path = std::env::temp_dir().join(format!(
             "anvl-cli-readable-{name}-{}.anvl",

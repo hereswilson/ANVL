@@ -1182,13 +1182,32 @@ fn source_match_rejects_escaping_binders_and_unqualified_pattern_routes() {
             .err()
             .unwrap();
         assert!(error.contains("N2001"), "{error}");
-        let guarded = b"module main; use log_stream::write_chunk; use log_stream::WriteResult; fn main() -> u32 !{io} { match write_chunk(1_u8, [0_u8;4096], 1_u32) { WriteResult::Accepted(n) if true => n, _ => 0_u32, } }";
-        assert_eq!(
-            compile_log_stream_source(guarded, target, CompilationLimits::default())
-                .err()
-                .unwrap(),
-            "Unsupported(\"guarded_match\")"
-        );
+        for (flag, expected) in [(true, 1), (false, 0)] {
+            let guarded = format!(
+                "module main; use log_stream::write_chunk; use log_stream::WriteResult; fn main() -> u32 !{{io}} {{ match write_chunk(1_u8, [0_u8;4096], 1_u32) {{ WriteResult::Accepted(n) if {flag} => n, _ => 0_u32, }} }}"
+            );
+            let compiled =
+                compile_log_stream_source(guarded.as_bytes(), target, CompilationLimits::default())
+                    .unwrap();
+            let transcript = HostTranscriptEntry::new(
+                0,
+                "log-stream-0.1",
+                "write_chunk",
+                [byte(1), padded(b"\0"), word(1)],
+                HostResponse::Value(nominal(&compiled, "WriteResult", 0, Some(word(1)))),
+            );
+            let observed = run(compiled, vec![transcript.clone()]);
+            assert_eq!(observed[0], observed[1]);
+            for observation in observed {
+                assert!(observation.complete());
+                assert_eq!(
+                    observation.outcome(),
+                    Some(&Outcome::Return(word(expected)))
+                );
+                assert_eq!(observation.host_events().len(), 1);
+                assert_eq!(observation.host_events()[0].request(), transcript.request());
+            }
+        }
         let unqualified = b"module main; enum Item { None, Some(u8), } fn main()->u8 !{} { match Item::None { None=>1_u8, Item::Some(n)=>n, } }";
         let error = compile_source(unqualified, target).err().unwrap();
         assert!(error.contains("T3021"), "{error}");
