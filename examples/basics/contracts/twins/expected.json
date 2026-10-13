@@ -1,0 +1,304 @@
+[
+  {
+    "file": "01_requires_true_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "02_requires_false_before_body.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "03_second_requires_checked.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "04_requires_source_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift. Clause 1 fails first; if clause 2 ran first it would panic Overflow."
+  },
+  {
+    "file": "05_ensures_result_true.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140001"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "06_ensures_result_false.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "InvalidShift"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed ensures at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "07_ensures_source_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "InvalidShift"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed ensures at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift. Ensures clause 1 fails first; if clause 2 ran first it would panic Bounds."
+  },
+  {
+    "file": "08_ensures_skipped_after_body_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer. The panic comes from the body/arguments, as in the probe."
+  },
+  {
+    "file": "09_ensures_on_explicit_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "InvalidShift"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed ensures at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "10_ensures_on_try_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "InvalidShift"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed ensures at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "11_inout_initial_and_final.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140001"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "12_inout_ensures_sees_final.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "InvalidShift"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed ensures at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "13_record_projection.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "80000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "14_affine_read_projection.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "15_affine_take_projection.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "16_array_constant_index.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "17_constant_arithmetic_bound.anvl",
+    "args": [
+      "false"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "4294901759"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "17_constant_arithmetic_bound.anvl",
+    "args": [
+      "true"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "18_recursion_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2432902008176640000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "19_recursion_violation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "20_arguments_before_requires.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer. The panic comes from the body/arguments, as in the probe."
+  },
+  {
+    "file": "21_private_inferred_effect.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "22_public_contract_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "23_entry_contract.anvl",
+    "args": [
+      "199"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "199"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "23_entry_contract.anvl",
+    "args": [
+      "200"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "24_total_bitwise.anvl",
+    "args": [
+      "false"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer."
+  },
+  {
+    "file": "24_total_bitwise.anvl",
+    "args": [
+      "true"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift."
+  },
+  {
+    "file": "25_constant_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as explicit checks; same answer. Constants inlined."
+  },
+  {
+    "file": "26_constant_violation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Bounds"
+    },
+    "provisional": false,
+    "note": "Contracts rewritten as checks: a failed requires at the same point. Twin convention: failed requires panic Bounds, failed ensures panic InvalidShift. Constants inlined."
+  }
+]

@@ -1,0 +1,10 @@
+module main;
+
+type Wide = u64;
+
+fn double(x: Wide) -> Wide !{panic} { x * 2_u64 }
+
+fn main() -> Wide !{panic} {
+    let base: Wide = 4294967301_u64;
+    double(base) + 1_u64
+}

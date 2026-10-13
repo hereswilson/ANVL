@@ -1,0 +1,312 @@
+[
+  {
+    "file": "01_apply_two_functions.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140007"
+    },
+    "provisional": false,
+    "note": "Named functions passed as values and called through a parameter (guide 6.1, 6.2 Call rule). double(35001) + add_thousand(69005). An implementation that binds the parameter to the first function seen gives 208000. Today: type-checks, stops at CLI0001 signature."
+  },
+  {
+    "file": "02_compose_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210020"
+    },
+    "provisional": false,
+    "note": "Two function-typed parameters; second(first(x)). add_five(double(35000)) * 2 + double(add_five(35000)) = 70005*2 + 70010. Swapping the parameters gives 210025. Today: type-checks, CLI0001 signature."
+  },
+  {
+    "file": "03_local_binding.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Function values bound to let locals, one inferred and one annotated, then called. triple(23335) + add_five(69990). Today: type-checks, then internal error Source(MissingFact(\"local_read\")) instead of CLI0001 (elaborator bug B1)."
+  },
+  {
+    "file": "04_record_field_call.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Function stored in a struct field; called as s.op(s.arg) (grammar: postfix = primary {call-suffix | field-suffix ...}; 6.2: the callee synthesizes a function type). Also passes the record to a read parameter. Fails today: T3001 at 9:39, the call suffix after a field suffix (checker bug B2: a call suffix is only handled directly after the primary)."
+  },
+  {
+    "file": "05_array_index_call.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70007"
+    },
+    "provisional": false,
+    "note": "Array of three function values, called as ops[i](acc) in a loop: double, triple, add_five applied in order to 11667. Reverse order gives 70032. Fails today: T3001 at 14:21, call suffix after an index suffix (checker bug B2)."
+  },
+  {
+    "file": "06_return_function_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140005"
+    },
+    "provisional": false,
+    "note": "A function returning a function value, selected by if. Written `-> fn(u32) -> u32 !{panic} !{}`: the first clause belongs to the returned type, the second to pick (see README on the grammar ambiguity). triple(23335) + add_five(69995). Today: type-checks, CLI0001 signature."
+  },
+  {
+    "file": "07_parenthesized_callee.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70008"
+    },
+    "provisional": false,
+    "note": "Callee is a parenthesized call: (pick(false))(70000) + (pick(true))(1) = 70005 + 3. Fails today: T3001 at 12:19 (the argument 70000_u32). Checker bug B3: it finds the first path inside the parentheses (pick) and checks the outer arguments against pick's own parameters."
+  },
+  {
+    "file": "08_callee_first_once.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "105003"
+    },
+    "provisional": false,
+    "note": "ACC-003/DYN-001: the callee and the arguments are evaluated left to right, exactly once. select(inout c) bumps c to 35001 and returns double; the argument c is then 35001, so r = 70002 and r + c = 105003. Arguments first gives 105001; evaluating the callee twice gives 105004 or more. Fails today: T3001 at 12:28, call suffix after a call suffix (checker bug B2)."
+  },
+  {
+    "file": "09_option_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Option<fn(u32) -> u32 !{panic}> returned from a function and matched; the payload is called. triple(23335) + (69990 + 5). Today: type-checks, then internal error Source(MissingFact(\"local_read\")) (elaborator bug B1)."
+  },
+  {
+    "file": "10_effect_widening_argument.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70006"
+    },
+    "provisional": false,
+    "note": "EFF-003: a `!{}` function passed by name where `fn(u32) -> u32 !{panic}` is expected is accepted (direct check of a function value against a contextual function type). keep_low(0xFFF00000 + 70000) = 70000, + double(3). Today: type-checks, CLI0001 signature."
+  },
+  {
+    "file": "11_effect_widening_array_literal.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "EFF-003 inside an annotated array literal: each element is checked against the contextual element type fn(u32) -> u32 !{panic}, so the `!{}` keep_low is admitted. Applies keep_low then double to 4293988720: 70000 then 140000 (reverse order overflows). Elements are passed with apply(ops[i], acc) to avoid bug B2. Today: type-checks, CLI0001 array element type."
+  },
+  {
+    "file": "12_inout_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70002"
+    },
+    "provisional": false,
+    "note": "Function type with an inout parameter, called as f(inout acc) (7.2). 17500 doubled twice, then bumped twice. A lost write-back gives 17500; swapped functions give 70008. Today: type-checks, CLI0001 signature."
+  },
+  {
+    "file": "13_take_text_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "78"
+    },
+    "provisional": false,
+    "note": "fn(take text) -> usize !{}: an affine text moved into a call through a function value (OWN-003). byte_len(\"seventy\") * 10 + byte_len(\"thousand\"). Today: type-checks, CLI0001 signature."
+  },
+  {
+    "file": "14_panic_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "A checked-arithmetic panic inside a function called through a value propagates (ERR-004, INT-001): double(2^31) overflows u32. A wrapping implementation returns 0. Today: type-checks, CLI0001 signature."
+  },
+  {
+    "file": "15_read_text_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70015"
+    },
+    "provisional": false,
+    "note": "Read (default-mode) text argument through a function value, with a user function and the prelude function text::byte_len (prelude `fn(read text) -> usize !{}` widened to !{panic}; an omitted mode is read). s stays usable after the calls. weighted(\"seventy\") * 10 + 8 + 7. Fails today: O4005 at 5:74, f(t). Checker bug B4: arguments of a call through a function value are treated as owning even when the parameter mode is read (also O4002 for a named local text)."
+  },
+  {
+    "file": "16_generic_hof_mono_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Decision 0018 #4: generic evidence is gathered structurally from argument types; inc : fn(take u32) -> u32 !{panic} fixes T = u32 for apply_any. The function value itself is monomorphic. Fails today: T3001 at 7:39 (inc), checker bug B5. Once fixed it will stop at the generic-execution CLI0001 until generics run."
+  },
+  {
+    "file": "17_copy_function_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70008"
+    },
+    "provisional": true,
+    "note": "Provisional, owner decision: are function values Copy? OWN-001 lists neither function types as Copy nor as affine; 6.1 says they have no captured environment; CST-001 lists them next to affine storage. This probe assumes Copy (let g = f leaves f usable): triple(23335) + triple(1). Today the checker treats them as affine: O4002 at 7:13. If the owner chooses affine, change this to reject O4002 at 7:13."
+  },
+  {
+    "file": "18_local_value_widening.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "9:11: T3001"
+    },
+    "provisional": true,
+    "note": "Provisional, owner decision on EFF-003 scope: the narrowing reading (and Decision 0026 V03, 'some nested conversions require an explicit binding') admits effect widening only when a function name is checked directly against the expected type, so a local already typed `!{}` cannot be passed where `!{panic}` is expected. The checker agrees: T3001 at the argument f. Annotating the local as !{panic} is accepted."
+  },
+  {
+    "file": "30_reject_wrong_arity.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:64: T3001"
+    },
+    "provisional": false,
+    "note": "Call through a function value with two arguments for a one-parameter type. No dedicated arity code exists; the checker reports T3001 at the call f(x, x). With f(x) it is accepted."
+  },
+  {
+    "file": "31_reject_wrong_argument_type.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:66: T3001"
+    },
+    "provisional": false,
+    "note": "Argument checked against the function type's parameter (6.2 Call): bool given for u32. T3001 at `true`."
+  },
+  {
+    "file": "32_reject_call_effect_excess.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:59: E5001"
+    },
+    "provisional": false,
+    "note": "EFF-003: calling a function value contributes its declared set. apply declares !{} but calls a !{panic} value: E5001 at the call f(x). With !{panic} it is accepted."
+  },
+  {
+    "file": "33_reject_argument_effect_excess.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:35: E5001"
+    },
+    "provisional": false,
+    "note": "EFF-003 inclusion only widens: double (!{panic}) passed where fn(u32) -> u32 !{} is expected. E5001 (reason function_effect_inclusion) at the argument double."
+  },
+  {
+    "file": "34_reject_inferred_effect_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:31: E5001"
+    },
+    "provisional": false,
+    "note": "EFF-001: an omitted private clause is inferred from function-value summaries, so apply gets {panic}; outer declares !{} and calls it: E5001 at apply(double, x)."
+  },
+  {
+    "file": "35_reject_equality.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:79: T3040"
+    },
+    "provisional": false,
+    "note": "8.1: function values are not equality-comparable in Core-0. T3040 at `f == g`."
+  },
+  {
+    "file": "36_reject_mode_mismatch.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:35: T3001"
+    },
+    "provisional": false,
+    "note": "EFF-003/TYP-003: parameter modes are part of the structural function type. inc takes `take u32`; the parameter expects fn(u32) (read). T3001 at inc. With a read parameter it is accepted."
+  },
+  {
+    "file": "37_reject_result_mismatch.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:35: T3001"
+    },
+    "provisional": false,
+    "note": "Result type must be identical (no conversion, TYP-002/TYP-003): fn(u32) -> u64 where fn(u32) -> u32 is expected. T3001 at widen."
+  },
+  {
+    "file": "38_reject_missing_inout_marker.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:7: T3001"
+    },
+    "provisional": false,
+    "note": "7.2: an inout parameter needs `inout` at the call site, also through a function value. f(acc) without the marker: T3001 at acc. With f(inout acc) it is accepted."
+  },
+  {
+    "file": "39_reject_built_aggregate_widening.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:51: T3001"
+    },
+    "provisional": false,
+    "note": "EFF-003 does not coerce an already-built aggregate: [fn(u32) -> u32 !{}; 1] cannot be bound as [fn(u32) -> u32 !{panic}; 1]. T3001 at the moved array."
+  },
+  {
+    "file": "40_reject_const_function_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:1: K6101"
+    },
+    "provisional": false,
+    "note": "CST-001: a const type must not contain function values. K6101 at the const declaration. A u32 const in the same place is accepted."
+  },
+  {
+    "file": "41_reject_generic_without_evidence.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:29: T3004"
+    },
+    "provisional": false,
+    "note": "GEN-001/T3004: a generic function passed to a generic higher-order function leaves both type parameters without evidence. T3004 at the call takes_any(id). The evidence-bearing variant (a monomorphic function) is probe 16, which today fails with bug B5."
+  },
+  {
+    "file": "42_reject_omitted_type_clause.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:35: E5001"
+    },
+    "provisional": true,
+    "note": "Provisional, spec gap: the grammar makes the effect clause of a function TYPE optional, but the spec never says what an omitted clause means there. The checker reads fn(u32) -> u32 as !{}, so passing the !{panic} double is E5001 at the argument. If the owner gives the omission another meaning (or forbids it), update this probe."
+  }
+]

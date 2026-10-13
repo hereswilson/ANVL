@@ -1,0 +1,3 @@
+module main;
+
+fn main(hi: u64, lo: u64) -> u64 !{panic} { hi - lo }

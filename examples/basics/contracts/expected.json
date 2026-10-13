@@ -1,0 +1,514 @@
+[
+  {
+    "file": "01_requires_true_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "CON-002: a true requires lets the body run; 140000 / 2."
+  },
+  {
+    "file": "02_requires_false_before_body.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-002: requires run before the body. The body would panic DivideByZero, so DivideByZero means the body ran first."
+  },
+  {
+    "file": "03_second_requires_checked.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-002: every requires runs, not only the first. Clause 0 holds, clause 1 (b != 0) fails before the body divides by zero. The first call (70000) succeeds."
+  },
+  {
+    "file": "04_requires_source_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation { phase: Requires, ordinal: 1 }"
+    },
+    "provisional": true,
+    "note": "CON-002/ERR-004: requires run in source order; clause 1 is the first false clause (clause 2 is also false). Provisional: the CLI's Debug rendering of the payload and the ordinal numbering (0-based within the phase, as in the anvl-ssa contract tests) are not fixed by the spec."
+  },
+  {
+    "file": "05_ensures_result_true.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140001"
+    },
+    "provisional": false,
+    "note": "CON-001/002: ensures reference `result` and parameters; 70000 + 70001."
+  },
+  {
+    "file": "06_ensures_result_false.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-002: a false ensures panics after the body; the wrong body returns 3, and 3 >= 70000 fails."
+  },
+  {
+    "file": "07_ensures_source_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation { phase: Ensures, ordinal: 1 }"
+    },
+    "provisional": true,
+    "note": "CON-002: ensures run in source order after the result; result 3, clause 0 holds, clauses 1 and 2 fail, clause 1 is reported. Provisional: Debug rendering and ordinal numbering, as in 04."
+  },
+  {
+    "file": "08_ensures_skipped_after_body_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "CON-002: ensures run only after a normal result. The ensures (x > 5) is false and does not mention result, so ContractViolation would mean it was evaluated before or instead of the body."
+  },
+  {
+    "file": "09_ensures_on_explicit_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-002: an explicit `return` is a normal result, so ensures run on it (conformance E15). Skipping them gives 70003."
+  },
+  {
+    "file": "10_ensures_on_try_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-002 + ERR-003: the early Err returned by `?` is a normal result, so `ensures ok` (false) runs and fails. Skipping ensures on `?` gives 7."
+  },
+  {
+    "file": "11_inout_initial_and_final.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140001"
+    },
+    "provisional": false,
+    "note": "CON-002: requires read the inout value on entry (70000); ensures read the final value of the place (70001) and result (70000). 70000 + 70001."
+  },
+  {
+    "file": "12_inout_ensures_sees_final.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-002: ensures run after the body, so `x == 70000` reads the updated inout place (70001) and fails. Checking against the entry value would print 70001."
+  },
+  {
+    "file": "13_record_projection.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "80000"
+    },
+    "provisional": false,
+    "note": "CON-001: nested read-only field projections in requires and ensures, and total structural record equality (`result == s`). area = 7 * 10000 = 70000, plus s.h = 10000."
+  },
+  {
+    "file": "14_affine_read_projection.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "CON-001/OWN-003: contracts read a Copy field and compare the text field of an affine record passed by read; nothing moves, so the caller still uses `n`. 70000 + 70000."
+  },
+  {
+    "file": "15_affine_take_projection.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "CON-001: requires read the `take` parameter before the body moves it (a projection transfers no affine value); ensures project the returned affine record."
+  },
+  {
+    "file": "16_array_constant_index.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "CON-001/decision 0026 V08: a constant in-bounds index cannot fail, so it is total in a contract (compare 36)."
+  },
+  {
+    "file": "17_constant_arithmetic_bound.anvl",
+    "args": [
+      "false"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "4294901759"
+    },
+    "provisional": false,
+    "note": "CON-001: `65536 * 65535` = 4294901760 is proved not to overflow, so `*` is total here (compare 35). 4294901759 is the largest passing value."
+  },
+  {
+    "file": "17_constant_arithmetic_bound.anvl",
+    "args": [
+      "true"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "Boundary: 4294901760 is not below 65536 * 65535."
+  },
+  {
+    "file": "18_recursion_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2432902008176640000"
+    },
+    "provisional": false,
+    "note": "Contracts on a recursive u64 function; 20! fills u64."
+  },
+  {
+    "file": "19_recursion_violation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "Each recursive call checks its requires; the call with n = 3 fails. Without the contract the answer is 55."
+  },
+  {
+    "file": "20_arguments_before_requires.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "CON-002 + DYN-001: arguments are evaluated before the requires. The second argument overflows; the requires (1 > 5) would fail if it ran first."
+  },
+  {
+    "file": "21_private_inferred_effect.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "EFF-001/TYP-005: a private function may omit its effect clause; contract presence puts panic in its inferred set, and the !{panic} caller allows it."
+  },
+  {
+    "file": "22_public_contract_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "TYP-005/CON-003: a public contract-bearing function declares !{panic}; a proved clause (`requires true`) is allowed. 1000 + 69000."
+  },
+  {
+    "file": "23_entry_contract.anvl",
+    "args": [
+      "199"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "199"
+    },
+    "provisional": false,
+    "note": "Contracts on `main` are checked against the run arguments; 199 passes."
+  },
+  {
+    "file": "23_entry_contract.anvl",
+    "args": [
+      "200"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "Boundary: 200 fails `x < 200`."
+  },
+  {
+    "file": "24_total_bitwise.anvl",
+    "args": [
+      "false"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "CON-001: &, |, ^, ~, !, &&, || and == never fail, so they need no proof. For even 70000 both clauses hold (x | 1 == x ^ 1 == 70001)."
+  },
+  {
+    "file": "24_total_bitwise.anvl",
+    "args": [
+      "true"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "For odd 70001 clause 0 fails."
+  },
+  {
+    "file": "25_constant_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "CON-001: requires/ensures reference constants, a constant's field (MIN.h), and constant arithmetic proved total (70000 * 61356 = 4294920000 fits u32; compare 49). Provisional: constants do not run yet (CLI0001 module shape). Settled: it depends on constants running, not on an open decision."
+  },
+  {
+    "file": "26_constant_violation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "ContractViolation"
+    },
+    "provisional": false,
+    "note": "CON-001: 70001 <= LIMIT (70000) fails. Provisional: constants do not run yet. Settled: it depends on constants running, not on an open decision."
+  },
+  {
+    "file": "30_reject_requires_after_ensures.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:5: C6002"
+    },
+    "provisional": false,
+    "note": "CON-002: a requires after an ensures is C6002 phase_order; reported at the late `requires`. The CLI does not print the reason."
+  },
+  {
+    "file": "31_reject_result_in_requires.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:5: C6002"
+    },
+    "provisional": false,
+    "note": "CON-002: `result` in a requires is C6002 result_scope, even nested in `&&`; reported at the clause."
+  },
+  {
+    "file": "32_reject_call_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:5: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: calls are forbidden even when the callee is !{}. E5002 reason `call`, reported at the clause (`requires`), not at the call."
+  },
+  {
+    "file": "33_reject_partial_division.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:14: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: `a / b` is not proved total (b may be 0). E5002 partial_operator at the division expression."
+  },
+  {
+    "file": "34_reject_partial_addition.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:14: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: `x + 1` may overflow and x is not a constant, so `+` is partial. E5002 partial_operator at the addition."
+  },
+  {
+    "file": "35_reject_constant_overflow.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:18: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: the constant proof shows 65536 * 65536 overflows u32, so `*` is partial (compare 17). E5002 partial_operator at the product."
+  },
+  {
+    "file": "36_reject_unproved_index.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:15: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: `a[i]` with a parameter index is unproved (compare 16). E5002 partial_operator at `[i]`."
+  },
+  {
+    "file": "37_reject_panic_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:5: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: contracts may not panic. E5002 reason `panic`, at the clause."
+  },
+  {
+    "file": "38_reject_try_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:5: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: contracts may not use `?`. E5002 reason `propagation`, at the clause."
+  },
+  {
+    "file": "39_reject_alloc_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:5: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: contracts may not allocate. E5002 reason `alloc`, at the clause. Core-0 cannot allocate without a call, so this is in effect a call to an allocating function; it overlaps probe 32."
+  },
+  {
+    "file": "40_reject_loop_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: contracts may not contain loops; E5002 per decision 0026 item 8 (forbidden operations remain E5002). Not produced today: the checker accepts the loop."
+  },
+  {
+    "file": "41_reject_mutation_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: contracts may not mutate; this one writes the caller's inout place before the body. E5002 as for 40. Not produced today: the checker accepts it."
+  },
+  {
+    "file": "42_reject_hole_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "A7001"
+    },
+    "provisional": true,
+    "note": "CON-001: no build-mode holes in contracts; decision 0026 item 8 says incomplete-program failures suppress contract diagnostics, so A7001. Today the CLI prints only `source rejected: []` (also for a hole in a body). Provisional: A7001 vs K6101 order for holes is unsettled (pairs with consts/50)."
+  },
+  {
+    "file": "43_reject_take_in_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "E5002"
+    },
+    "provisional": true,
+    "note": "CON-001: the contract language has no `take` and transfers no affine value; this requires moves `s`, then the body moves it again. Must be rejected. Provisional: the code is an owner decision (E5002 forbidden operation, or O4001 for the body's use after the move). Accepted today."
+  },
+  {
+    "file": "44_reject_non_bool_contract.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:14: T3030"
+    },
+    "provisional": false,
+    "note": "Decision 0026 item 8: a non-bool contract stays T3030, at the expression."
+  },
+  {
+    "file": "45_reject_contract_without_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:5: C6001"
+    },
+    "provisional": false,
+    "note": "C6001/EFF-002: an explicit clause without panic (!{alloc}) on a contract-bearing function; reported at the first contract clause."
+  },
+  {
+    "file": "46_reject_public_proved_without_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:5: C6001"
+    },
+    "provisional": false,
+    "note": "CON-003: a proof (`requires true`) never removes panic from a public contract-bearing function; !{} is C6001."
+  },
+  {
+    "file": "47_reject_public_missing_clause.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:5: E5003"
+    },
+    "provisional": false,
+    "note": "TYP-005: a public function must have an effect clause; E5003 missing_public_clause, reported at `fn`."
+  },
+  {
+    "file": "48_reject_caller_without_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "10:32: E5001"
+    },
+    "provisional": false,
+    "note": "EFF-001: contract presence is a panic observation; the inferred {panic} of checked_id exceeds the caller's !{}. E5001 at the call."
+  },
+  {
+    "file": "49_reject_constant_overflow_named.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:18: E5002"
+    },
+    "provisional": false,
+    "note": "CON-001: LIMIT * 61357 = 4294990000 overflows u32, so `*` on constants is partial (compare 25). E5002 partial_operator at the product. Rejected by the checker today even though constants do not run."
+  },
+  {
+    "file": "50_reject_ensures_reads_moved_param.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "O4001"
+    },
+    "provisional": true,
+    "note": "OWN-003/CON-002: ensures run after the body, which took `n`, so `n.count` reads an uninitialized place. Provisional: whether ensures see a moved `take` parameter (O4001) or its entry value is an owner decision. Accepted today. Probes 11 and 12 settle that ensures read current values; if that stands, a moved take parameter here is O4001 by OWN-003. Kept provisional until the owner confirms there is no entry-value (old) reading."
+  }
+]

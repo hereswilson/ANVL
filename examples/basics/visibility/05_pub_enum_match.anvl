@@ -1,0 +1,15 @@
+module main;
+
+pub enum Shape { Square(u32), Rect(u32, u32), Empty, }
+
+fn area(s: Shape) -> u32 !{panic} {
+    match s {
+        Shape::Square(n) => n * n,
+        Shape::Rect(w, h) => w * h,
+        Shape::Empty => 7_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    area(Shape::Square(200_u32)) + area(Shape::Rect(3_u32, 10000_u32)) + area(Shape::Empty)
+}

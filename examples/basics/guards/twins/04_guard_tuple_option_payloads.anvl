@@ -1,0 +1,22 @@
+module main;
+
+fn combine(a: Option<u32>, b: Option<u32>) -> u32 !{panic} {
+    let pair = (a, b);
+    match pair {
+        (Option::Some(x), Option::Some(y)) => if x > y { x - y } else { y - x + 1_u32 },
+        (Option::Some(x), Option::None) => if x == 0_u32 { 100_u32 } else { x * 2_u32 },
+        (Option::None, Option::Some(y)) => if y > 5_u32 { y } else { 7_u32 },
+        (Option::None, Option::None) => 7_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let s1 = combine(Option::Some(70000_u32), Option::Some(5_u32));
+    let s2 = combine(Option::Some(5_u32), Option::Some(70000_u32));
+    let s3 = combine(Option::Some(0_u32), Option::None);
+    let s4 = combine(Option::Some(9_u32), Option::None);
+    let s5 = combine(Option::None, Option::Some(6_u32));
+    let s6 = combine(Option::None, Option::Some(5_u32));
+    let s7 = combine(Option::None, Option::None);
+    s1 + s2 + s3 + s4 + s5 + s6 + s7
+}

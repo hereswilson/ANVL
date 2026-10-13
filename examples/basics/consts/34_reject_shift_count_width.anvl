@@ -1,0 +1,5 @@
+module main;
+
+const BAD: u32 = 1_u32 << 32_u32;
+
+fn main() -> u32 !{panic} { BAD }

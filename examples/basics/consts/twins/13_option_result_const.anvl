@@ -1,0 +1,21 @@
+module main;
+
+fn get(o: Option<u32>) -> u32 {
+    match o { Option::Some(v) => v, Option::None => 7_u32, }
+}
+
+fn flag(r: Result<u64, bool>) -> bool {
+    match r { Result::Ok(_) => false, Result::Err(f) => f, }
+}
+
+fn main() -> u64 !{panic} {
+    let some: Option<u32> = Option::Some(70000_u32);
+    let none: Option<u32> = Option::None;
+    let ok: Result<u64, bool> = Result::Ok(4294967301_u64);
+    let err: Result<u64, bool> = Result::Err(true);
+    let small = get(some) + get(none);
+    match ok {
+        Result::Ok(v) => if flag(err) && small == 70007_u32 { v + 1_u64 } else { v },
+        Result::Err(_) => 0_u64,
+    }
+}

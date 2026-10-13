@@ -1,0 +1,12 @@
+module main;
+
+const LIMIT: u32 = 70000_u32;
+
+// 70000 * 61357 = 4294990000 does not fit u32 (70000 * 61356 does; see 25).
+fn fit(x: u32) -> u32 !{panic}
+    requires x < LIMIT * 61357_u32;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { fit(70000_u32) }

@@ -1,0 +1,8 @@
+module main;
+
+struct Point { pub x: u32, y: u32, }
+
+fn main() -> u32 !{panic} {
+    let p = Point { x: 70000_u32, y: 5_u32 };
+    p.x * 3_u32 + p.y
+}

@@ -1,0 +1,9 @@
+module main;
+
+pub const BASE: u32 = 70000_u32;
+
+pub type Count = u32;
+
+pub fn bump(c: Count) -> Count !{panic} { c + 5_u32 }
+
+fn main() -> Count !{panic} { bump(BASE) }

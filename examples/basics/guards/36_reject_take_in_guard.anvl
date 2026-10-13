@@ -1,0 +1,15 @@
+module main;
+
+fn eat(take t: text) -> bool { text::byte_len(t) > 5_usize }
+
+fn pick(take o: Option<text>) -> usize !{panic} {
+    match take o {
+        Option::Some(t) if eat(take t) => 1_usize,
+        Option::Some(t) => text::byte_len(t),
+        Option::None => 7_usize,
+    }
+}
+
+fn main() -> usize !{panic} {
+    pick(Option::Some("abc"))
+}

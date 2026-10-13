@@ -1,0 +1,5 @@
+module main;
+
+type Ghost = Missing;
+
+fn main() -> u32 !{panic} { 1_u32 }

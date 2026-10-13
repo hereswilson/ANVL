@@ -1,0 +1,11 @@
+module main;
+
+type Pair = (u32, u32);
+
+fn total(take p: Pair) -> u32 !{panic} { match p { (a, b) => a + b, } }
+
+fn main() -> u32 !{panic} {
+    let p: Pair = (70000_u32, 5_u32);
+    let first = total(take p);
+    first + total(take p)
+}

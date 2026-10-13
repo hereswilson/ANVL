@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> i32 !{panic} {
+    let lo = -2147483647_i32 - 1_i32;
+    let hi = 2147483647_i32;
+    lo + hi
+}

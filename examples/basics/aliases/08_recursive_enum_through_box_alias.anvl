@@ -1,0 +1,16 @@
+module main;
+
+type Tail = Box<List>;
+enum List { Nil, Cons(u32, Tail), }
+
+fn sum(take l: List) -> u32 !{panic} {
+    match take l {
+        List::Nil => 0_u32,
+        List::Cons(head, rest) => head + sum(unbox(take rest)),
+    }
+}
+
+fn main() -> u32 !{alloc, panic} {
+    let l = List::Cons(70000_u32, box(List::Cons(5_u32, box(List::Cons(3_u32, box(List::Nil))))));
+    sum(take l)
+}

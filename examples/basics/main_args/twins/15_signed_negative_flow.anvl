@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> i32 !{panic} {
+    let a = -70000_i32;
+    let b = 3_i32;
+    if a < 0_i32 { a * b - 1_i32 } else { a - b }
+}

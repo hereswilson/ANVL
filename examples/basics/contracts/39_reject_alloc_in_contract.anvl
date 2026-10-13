@@ -1,0 +1,9 @@
+module main;
+
+fn boxed(x: u32) -> u32 !{alloc, panic}
+    requires unbox(box(x)) > 0_u32;
+{
+    x
+}
+
+fn main() -> u32 !{alloc, panic} { boxed(70000_u32) }

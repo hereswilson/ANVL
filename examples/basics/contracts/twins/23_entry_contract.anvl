@@ -1,0 +1,17 @@
+module main;
+
+// Twin convention: a failed requires panics Bounds, a failed ensures panics InvalidShift.
+// (assert(...) and panic(...) do not execute correctly at 68d794a, so they are not used.)
+fn requires_failed(ordinal: usize) -> u32 !{panic} {
+    let slots = [0_u32];
+    slots[ordinal + 1_usize]
+}
+
+fn ensures_failed(ordinal: u32) -> u32 !{panic} { 1_u32 << (ordinal + 32_u32) }
+
+fn main(x: u8) -> u8 !{panic} {
+    if !(x < 200_u8) { requires_failed(0_usize); };
+    let result = x;
+    if !(result == x) { ensures_failed(0_u32); };
+    result
+}

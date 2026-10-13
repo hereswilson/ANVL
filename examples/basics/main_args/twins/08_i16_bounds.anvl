@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> i16 !{panic} {
+    let lo = -32767_i16 - 1_i16;
+    let hi = 32767_i16;
+    lo + hi
+}

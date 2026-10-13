@@ -1,0 +1,3 @@
+module main;
+
+fn main(lo: i8, hi: i8) -> i8 !{panic} { lo + hi }

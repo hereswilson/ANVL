@@ -1,0 +1,12 @@
+module main;
+
+// A public contract-bearing function keeps panic, even when a clause is proved true.
+pub fn checked_identity(x: u32) -> u32 !{panic}
+    requires true;
+    requires x <= 1000_u32;
+    ensures result == x;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { checked_identity(1000_u32) + 69000_u32 }

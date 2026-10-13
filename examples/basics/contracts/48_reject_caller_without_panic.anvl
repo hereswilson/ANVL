@@ -1,0 +1,12 @@
+module main;
+
+// checked_id has no clause; its inferred set is {panic} only because of the contract.
+fn checked_id(x: u32) -> u32
+    requires x > 0_u32;
+{
+    x
+}
+
+fn caller(x: u32) -> u32 !{} { checked_id(x) }
+
+fn main() -> u32 !{panic} { caller(70000_u32) }

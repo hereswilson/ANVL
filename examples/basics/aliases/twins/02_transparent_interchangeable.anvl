@@ -1,0 +1,11 @@
+module main;
+
+fn speed(distance: u32, time: u32) -> u32 !{panic} { distance / time }
+
+fn main() -> u32 !{panic} {
+    let d: u32 = 70000_u32;
+    let t: u32 = 7_u32;
+    let swapped: u32 = t;
+    let plain: u32 = d;
+    speed(plain, swapped) + speed(t, 1_u32) + d
+}

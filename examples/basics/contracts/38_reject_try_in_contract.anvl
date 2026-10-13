@@ -1,0 +1,11 @@
+module main;
+
+fn first(a: Option<u32>) -> Option<u32> !{panic}
+    requires a? > 0_u32;
+{
+    a
+}
+
+fn main() -> u32 !{panic} {
+    match first(Option::Some(70000_u32)) { Option::Some(v) => v, Option::None => 0_u32, }
+}

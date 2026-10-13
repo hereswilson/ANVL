@@ -1,0 +1,16 @@
+module main;
+
+fn short_by(t: text, need: usize) -> bool !{panic} {
+    text::byte_len(t) - need > 0_usize
+}
+
+fn measure(take o: Option<text>) -> usize !{panic} {
+    match take o {
+        Option::Some(t) => if short_by(t, 10_usize) { 1_usize } else { text::byte_len(t) },
+        Option::None => 2_usize,
+    }
+}
+
+fn main() -> usize !{panic} {
+    measure(Option::Some("abc"))
+}

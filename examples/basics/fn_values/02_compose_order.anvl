@@ -1,0 +1,15 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn compose(first: fn(u32) -> u32 !{panic}, second: fn(u32) -> u32 !{panic}, x: u32) -> u32 !{panic} {
+    second(first(x))
+}
+
+fn main() -> u32 !{panic} {
+    let a = compose(double, add_five, 35000_u32);
+    let b = compose(add_five, double, 35000_u32);
+    a * 2_u32 + b
+}

@@ -1,0 +1,11 @@
+module main;
+
+// No effect clause: the private function's set is inferred, and the contract adds panic.
+fn checked_id(x: u32) -> u32
+    requires x > 0_u32;
+    ensures result == x;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { checked_id(70000_u32) }

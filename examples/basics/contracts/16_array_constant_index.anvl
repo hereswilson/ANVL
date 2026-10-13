@@ -1,0 +1,12 @@
+module main;
+
+// A constant in-bounds index cannot fail, so it is a total operator in a contract.
+fn last(a: [u32; 3]) -> u32 !{panic}
+    requires a[2] >= a[0];
+    requires a[1] < a[2];
+    ensures result == a[2];
+{
+    a[2]
+}
+
+fn main() -> u32 !{panic} { last([1_u32, 2_u32, 70000_u32]) }

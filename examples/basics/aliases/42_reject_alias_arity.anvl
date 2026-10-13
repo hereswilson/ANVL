@@ -1,0 +1,8 @@
+module main;
+
+type Pair<T> = (T, T);
+
+fn main() -> u32 !{panic} {
+    let p: Pair<u32, u32> = (70000_u32, 5_u32);
+    match p { (a, b) => a + b, }
+}

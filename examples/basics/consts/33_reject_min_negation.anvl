@@ -1,0 +1,5 @@
+module main;
+
+const BAD: i8 = -i8::MIN;
+
+fn main() -> i8 !{panic} { BAD }

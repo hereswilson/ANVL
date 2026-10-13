@@ -1,0 +1,8 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+
+const PT: Point = Point { x: 1_u32, y: 2_u32 };
+const A: u32 = PT.x;
+
+fn main() -> u32 !{panic} { A }

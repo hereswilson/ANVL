@@ -1,0 +1,11 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn same(f: fn(u32) -> u32 !{panic}, g: fn(u32) -> u32 !{panic}) -> bool !{} { f == g }
+
+fn main() -> u32 !{panic} {
+    if same(double, triple) { 1_u32 } else { 2_u32 }
+}

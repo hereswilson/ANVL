@@ -1,0 +1,9 @@
+module main;
+
+const HALF: u64 = u64::MAX / 2_u64;
+const TOP: u64 = u64::MAX - HALF;
+const BALANCE: i8 = i8::MIN + i8::MAX;
+
+fn main() -> u64 !{panic} {
+    if BALANCE == -1_i8 { TOP } else { HALF }
+}

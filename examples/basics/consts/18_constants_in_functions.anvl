@@ -1,0 +1,23 @@
+module main;
+
+const STEP: u32 = 7_u32;
+const LIMIT: u32 = 70000_u32;
+
+fn count() -> u32 !{panic} {
+    var n = 0_u32;
+    var i = 0_u32;
+    while i < LIMIT {
+        i = i + STEP;
+        n = n + 1_u32;
+    };
+    n
+}
+
+fn scaled(x: u32) -> u32 !{panic} { x * STEP }
+
+fn main() -> u32 !{panic} {
+    match LIMIT % STEP {
+        0_u32 => count() + scaled(LIMIT / STEP),
+        _ => 0_u32,
+    }
+}

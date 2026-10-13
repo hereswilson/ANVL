@@ -1,0 +1,5 @@
+module main;
+
+const B: Box<u32> = box(1_u32);
+
+fn main() -> u32 !{panic} { 1_u32 }

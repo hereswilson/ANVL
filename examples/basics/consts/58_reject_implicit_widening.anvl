@@ -1,0 +1,6 @@
+module main;
+
+const SMALL: u32 = 70000_u32;
+const WIDE: u64 = SMALL;
+
+fn main() -> u64 !{panic} { WIDE }

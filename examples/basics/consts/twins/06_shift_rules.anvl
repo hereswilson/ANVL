@@ -1,0 +1,16 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let s1 = 0b1011_0001_u8 << 3_u32;
+    let s2 = (-32767_i16 - 1_i16) >> 15_u8;
+    let s3 = 0x8000_u16 >> 15_i64;
+    let s4 = 1_i8 << 7_usize;
+    let s5 = 1_u64 << 63_u8;
+    var mask = 0_u32;
+    if s1 == 136_u8 { mask = mask + 1_u32; };
+    if s2 == -1_i16 { mask = mask + 2_u32; };
+    if s3 == 1_u16 { mask = mask + 4_u32; };
+    if s4 == -127_i8 - 1_i8 { mask = mask + 8_u32; };
+    if s5 == 9223372036854775808_u64 { mask = mask + 16_u32; };
+    mask
+}

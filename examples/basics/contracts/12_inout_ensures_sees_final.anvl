@@ -1,0 +1,15 @@
+module main;
+
+// The ensures reads the inout place after the body changed it: 70001 != 70000.
+fn bump(inout x: u32) -> u32 !{panic}
+    requires x == 70000_u32;
+    ensures x == 70000_u32;
+{
+    x = x + 1_u32;
+    x
+}
+
+fn main() -> u32 !{panic} {
+    var v = 70000_u32;
+    bump(inout v)
+}

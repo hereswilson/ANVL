@@ -1,0 +1,18 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn main() -> u32 !{panic} {
+    let ops = [double, triple, add_five];
+    var acc = 11667_u32;
+    var i = 0_usize;
+    while i < 3_usize {
+        acc = ops[i](acc);
+        i = i + 1_usize;
+    };
+    acc
+}

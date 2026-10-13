@@ -1,0 +1,10 @@
+module main;
+
+const N: i32 = -70001_i32;
+const Q: i32 = N / 4_i32;
+const R: i32 = N % 4_i32;
+const LOW: i32 = i32::MIN + 1_i32;
+const NEG: i32 = -LOW;
+const RESULT: i32 = NEG + Q * 1000_i32 + R;
+
+fn main() -> i32 !{panic} { RESULT }

@@ -1,0 +1,12 @@
+module main;
+
+enum Choice { First, Second(u32), }
+type Pick = Choice;
+
+fn score(p: Pick) -> u32 !{panic} {
+    match p {
+        Choice::First => 1_u32,
+    }
+}
+
+fn main() -> u32 !{panic} { score(Choice::First) }

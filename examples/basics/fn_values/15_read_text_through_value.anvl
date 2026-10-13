@@ -1,0 +1,11 @@
+module main;
+
+fn weighted(t: text) -> usize !{panic} { text::byte_len(t) * 1000_usize }
+
+fn measure(f: fn(text) -> usize !{panic}, t: text) -> usize !{panic} { f(t) }
+
+fn main() -> usize !{panic} {
+    let s = "seventy";
+    let u = "thousand";
+    measure(weighted, s) * 10_usize + measure(text::byte_len, u) + text::byte_len(s)
+}

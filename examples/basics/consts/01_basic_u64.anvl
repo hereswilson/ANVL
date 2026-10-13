@@ -1,0 +1,5 @@
+module main;
+
+const BIG: u64 = 4294967301_u64;
+
+fn main() -> u64 !{panic} { BIG + BIG }

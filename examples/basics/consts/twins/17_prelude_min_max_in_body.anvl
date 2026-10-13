@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let max = 18446744073709551615_u64;
+    let half = max / 2_u64;
+    max - half
+}

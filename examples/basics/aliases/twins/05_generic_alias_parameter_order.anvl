@@ -1,0 +1,11 @@
+module main;
+
+fn value(s: (u64, u32)) -> u64 !{panic} { match s { (big, _) => big, } }
+
+fn main() -> u64 !{panic} {
+    let s: (u64, u32) = (4294967296_u64, 70000_u32);
+    let k: (u32, u64) = (70000_u32, 5_u64);
+    match k {
+        (id, extra) => if id == 70000_u32 { value(s) + extra } else { 0_u64 },
+    }
+}

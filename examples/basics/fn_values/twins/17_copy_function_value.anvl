@@ -1,0 +1,7 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn main() -> u32 !{panic} {
+    triple(23335_u32) + triple(1_u32)
+}

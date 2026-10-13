@@ -1,0 +1,6 @@
+module main;
+
+const B: u32 = 1_u32;
+const A: u32 = take B;
+
+fn main() -> u32 !{panic} { A }

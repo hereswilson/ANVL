@@ -1,0 +1,9 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let max = 18446744073709551615_u64;
+    let half = max / 2_u64;
+    let top = max - half;
+    let balance = (-127_i8 - 1_i8) + 127_i8;
+    if balance == -1_i8 { top } else { half }
+}

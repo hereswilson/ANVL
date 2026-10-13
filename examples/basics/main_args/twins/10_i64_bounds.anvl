@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> i64 !{panic} {
+    let lo = -9223372036854775807_i64 - 1_i64;
+    let hi = 9223372036854775807_i64;
+    lo + hi
+}

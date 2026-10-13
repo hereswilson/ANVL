@@ -1,0 +1,14 @@
+module main;
+
+fn pick(a: u32, b: u32, first: bool) -> u32 !{} { if first { a } else { b } }
+
+fn scale(x: u32, k: u32) -> u32 !{panic} { x * k }
+
+fn boxed(x: u32) -> u32 !{alloc, panic} {
+    let b = box(x);
+    unbox(take b) + 1_u32
+}
+
+fn main() -> u32 !{alloc, panic} {
+    scale(pick(23333_u32, 5_u32, true), 3_u32) + boxed(pick(1_u32, 4_u32, false))
+}

@@ -1,0 +1,6 @@
+module main;
+
+const SIDE: u32 = 65536_u32;
+const AREA: u32 = SIDE * SIDE;
+
+fn main() -> u32 !{panic} { SIDE }

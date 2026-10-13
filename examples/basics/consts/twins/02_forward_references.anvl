@@ -1,0 +1,8 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let base = 70000_u64;
+    let offset = base - 1_u64;
+    let scaled = base * 65536_u64;
+    scaled + offset
+}

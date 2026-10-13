@@ -1,0 +1,5 @@
+module main;
+
+pub fn small(x: u32) -> u32 !{} requires x <= 5_u32; { x }
+
+fn main() -> u32 !{panic} { small(5_u32) }

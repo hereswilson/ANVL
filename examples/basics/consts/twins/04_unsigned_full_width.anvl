@@ -1,0 +1,12 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let a = 4294967296_u64 * 3_u64 + 5_u64;
+    let q = a / 7_u64;
+    let r = a % 7_u64;
+    let low = a & 0xFFFF_FFFF_u64;
+    let high = a >> 32_u32;
+    let flip = ~a;
+    let pack = (q << 8_u32) | (r ^ low);
+    flip - pack + high
+}

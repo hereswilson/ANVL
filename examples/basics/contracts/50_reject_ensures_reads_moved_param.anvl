@@ -1,0 +1,15 @@
+module main;
+
+struct Named { name: text, count: u32, }
+
+// The body takes `n`; the ensures then reads a field of the moved parameter.
+fn pass(take n: Named) -> Named !{panic}
+    ensures n.count == result.count;
+{
+    take n
+}
+
+fn main() -> u32 !{panic} {
+    let m = pass(Named { name: "abc", count: 70000_u32 });
+    m.count
+}

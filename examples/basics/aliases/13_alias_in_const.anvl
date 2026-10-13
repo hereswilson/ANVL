@@ -1,0 +1,9 @@
+module main;
+
+type Count = u32;
+type Pair<T> = (T, T);
+
+const LIMIT: Count = 70000;
+const BOTH: Pair<Count> = (LIMIT, 5_u32);
+
+fn main() -> Count !{panic} { match BOTH { (a, b) => a + b, } }

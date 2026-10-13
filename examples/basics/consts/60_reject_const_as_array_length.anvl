@@ -1,0 +1,8 @@
+module main;
+
+const N: usize = 3;
+
+fn main() -> u32 !{panic} {
+    let xs: [u32; N] = [1_u32, 2_u32, 3_u32];
+    xs[0]
+}

@@ -1,0 +1,24 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+enum Mode { Slow, Fast(u8), }
+
+fn main() -> u32 !{panic} {
+    let first = 'A';
+    let last = 'z';
+    let ordered = first < last && !(first == last);
+    let tuples_equal = (70000_u32, 'q', true) == (70000_u32, 'q', true);
+    let points_differ = Point { x: 70000_u32, y: 1_u32 } != Point { x: 70000_u32, y: 2_u32 };
+    let arrays_equal = [7_u16; 3] == [7_u16, 7_u16, 8_u16];
+    let either = arrays_equal || last >= 'z';
+    let same_mode = Mode::Fast(3_u8) == Mode::Fast(3_u8);
+    var mask = 0_u32;
+    if ordered { mask = mask + 1_u32; };
+    if tuples_equal { mask = mask + 2_u32; };
+    if points_differ { mask = mask + 4_u32; };
+    if arrays_equal { mask = mask + 8_u32; };
+    if either { mask = mask + 16_u32; };
+    if last == 'z' { mask = mask + 32_u32; };
+    if same_mode { mask = mask + 64_u32; };
+    mask
+}

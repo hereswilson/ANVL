@@ -1,0 +1,13 @@
+module main;
+
+fn bump(inout x: u32) -> unit !{panic} { x = x + 1_u32; }
+
+fn once(f: fn(inout u32) -> unit !{panic}, inout acc: u32) -> unit !{panic} {
+    f(acc);
+}
+
+fn main() -> u32 !{panic} {
+    var n = 70000_u32;
+    once(bump, inout n);
+    n
+}

@@ -1,0 +1,10 @@
+module main;
+
+type Words = text;
+
+fn main() -> usize !{panic} {
+    let a: Words = "hello";
+    let b: Words = take a;
+    let c: Words = take a;
+    text::byte_len(c)
+}

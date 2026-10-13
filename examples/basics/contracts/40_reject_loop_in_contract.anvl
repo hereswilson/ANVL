@@ -1,0 +1,9 @@
+module main;
+
+fn spin(x: u32) -> u32 !{panic}
+    requires (loop { break x > 0_u32; });
+{
+    x
+}
+
+fn main() -> u32 !{panic} { spin(70000_u32) }

@@ -1,0 +1,7 @@
+module main;
+
+fn inc(take x: u32) -> u32 !{panic} { x + 1_u32 }
+
+fn apply_any<T>(f: fn(take T) -> T !{panic}, take x: T) -> T !{panic} { f(take x) }
+
+fn main() -> u32 !{panic} { apply_any(inc, 69999_u32) }

@@ -1,0 +1,16 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+
+enum Marker { At(Point), Nowhere, }
+
+fn score(m: Marker) -> u32 !{panic} {
+    match m {
+        Marker::At(p) => p.x * p.y + p.y,
+        Marker::Nowhere => 1_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    score(Marker::At(Point { x: 70000_u32, y: 2_u32 })) + score(Marker::Nowhere)
+}

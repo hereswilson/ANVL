@@ -1,0 +1,9 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let flag = false;
+    match flag {
+        true => 1_u32,
+        false if true => 0_u32,
+    }
+}

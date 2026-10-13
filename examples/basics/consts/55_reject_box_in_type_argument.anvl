@@ -1,0 +1,8 @@
+module main;
+
+enum Maybe<T> { No, Yes(T), }
+
+// No Box value is built, but the declared type contains one.
+const M: Maybe<Box<u8>> = Maybe::No;
+
+fn main() -> u32 !{panic} { 1_u32 }

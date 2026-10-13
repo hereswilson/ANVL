@@ -1,0 +1,9 @@
+module main;
+
+fn later(x: u32) -> u32 !{panic}
+    requires ?bound;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { later(70000_u32) }

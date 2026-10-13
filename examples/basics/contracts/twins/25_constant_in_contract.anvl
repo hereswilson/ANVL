@@ -1,0 +1,24 @@
+module main;
+
+// Twin convention: a failed requires panics Bounds, a failed ensures panics InvalidShift.
+// (assert(...) and panic(...) do not execute correctly at 68d794a, so they are not used.)
+fn requires_failed(ordinal: usize) -> u32 !{panic} {
+    let slots = [0_u32];
+    slots[ordinal + 1_usize]
+}
+
+fn ensures_failed(ordinal: u32) -> u32 !{panic} { 1_u32 << (ordinal + 32_u32) }
+
+struct Size { w: u32, h: u32, }
+
+// LIMIT = 70000, LIMIT * 61356 = 4294920000, MIN.h = 4, inlined.
+fn fit(s: Size) -> u32 !{panic} {
+    if !(s.w <= 70000_u32) { requires_failed(0_usize); };
+    if !(s.w < 4294920000_u32) { requires_failed(1_usize); };
+    if !(s.h >= 4_u32) { requires_failed(2_usize); };
+    let result = s.w;
+    if !(result <= 70000_u32) { ensures_failed(0_u32); };
+    result
+}
+
+fn main() -> u32 !{panic} { fit(Size { w: 70000_u32, h: 4_u32 }) }

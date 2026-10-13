@@ -1,0 +1,14 @@
+module main;
+
+fn bump(inout v: u32) -> bool !{panic} {
+    v = v + 1_u32;
+    true
+}
+
+fn main() -> u32 !{panic} {
+    var x = 7_u32;
+    match x {
+        n if bump(inout x) => n,
+        _ => 0_u32,
+    }
+}

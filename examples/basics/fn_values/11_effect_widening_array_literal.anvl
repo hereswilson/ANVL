@@ -1,0 +1,18 @@
+module main;
+
+fn keep_low(x: u32) -> u32 !{} { x & 1048575_u32 }
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn apply(f: fn(u32) -> u32 !{panic}, x: u32) -> u32 !{panic} { f(x) }
+
+fn main() -> u32 !{panic} {
+    let ops: [fn(u32) -> u32 !{panic}; 2] = [keep_low, double];
+    var acc = 4293988720_u32;
+    var i = 0_usize;
+    while i < 2_usize {
+        acc = apply(ops[i], acc);
+        i = i + 1_usize;
+    };
+    acc
+}

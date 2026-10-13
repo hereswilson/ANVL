@@ -1,0 +1,22 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn dispatch(code: u8, x: u32) -> u32 !{panic} {
+    if code == 0_u8 { double(x) } else { if code == 1_u8 { triple(x) } else { add_five(x) } }
+}
+
+fn main() -> u32 !{panic} {
+    let ops = [0_u8, 1_u8, 2_u8];
+    var acc = 11667_u32;
+    var i = 0_usize;
+    while i < 3_usize {
+        acc = dispatch(ops[i], acc);
+        i = i + 1_usize;
+    };
+    acc
+}

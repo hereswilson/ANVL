@@ -1,0 +1,142 @@
+[
+  {
+    "file": "01_pub_struct_pub_fields.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210005"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "02_pub_struct_private_fields.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "03_pub_struct_field_assignment.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140009"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "04_pub_struct_display.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Point { x: 70000, y: 5 }"
+    },
+    "provisional": true,
+    "note": "Same program with every `pub` removed. Provisional because the probe is (display format or owner decision); the twin runs today."
+  },
+  {
+    "file": "05_pub_enum_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70007"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "06_pub_enum_display.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Shape::Rect(3, 70000)"
+    },
+    "provisional": true,
+    "note": "Same program with every `pub` removed. Provisional because the probe is (display format or owner decision); the twin runs today."
+  },
+  {
+    "file": "07_pub_fn_clauses.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70004"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "08_pub_main.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "09_private_fn_omits_clause.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "Same functions with the inferred clauses written out (add !{panic}, mask !{})."
+  },
+  {
+    "file": "10_pub_constructor_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "11_pub_enum_pub_struct_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140003"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "12_pub_field_private_struct.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210005"
+    },
+    "provisional": false,
+    "note": "Same program with every `pub` removed."
+  },
+  {
+    "file": "13_pub_const_and_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "Const and alias inlined: 70000_u32 and u32."
+  },
+  {
+    "file": "14_private_type_in_pub_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": true,
+    "note": "Same program with every `pub` removed. Provisional because the probe is (display format or owner decision); the twin runs today."
+  }
+]

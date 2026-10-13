@@ -1,0 +1,5 @@
+module main;
+
+fn bump(c: u32) -> u32 !{panic} { c + 5_u32 }
+
+fn main() -> u32 !{panic} { bump(70000_u32) }

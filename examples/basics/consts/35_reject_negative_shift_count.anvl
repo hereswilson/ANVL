@@ -1,0 +1,5 @@
+module main;
+
+const BAD: u64 = 4294967301_u64 >> -1_i8;
+
+fn main() -> u64 !{panic} { BAD }

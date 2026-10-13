@@ -1,0 +1,13 @@
+module main;
+
+const ZERO: u32 = 0_u32;
+// The right operands would fail (division by zero, u8 overflow) if evaluated.
+const GUARDED: bool = ZERO != 0_u32 && 70000_u32 / ZERO > 1_u32;
+const RESCUED: bool = ZERO == 0_u32 || 255_u8 + 1_u8 == 0_u8;
+
+fn main() -> u32 !{panic} {
+    var mask = 0_u32;
+    if GUARDED { mask = mask + 1_u32; } else { mask = mask + 2_u32; };
+    if RESCUED { mask = mask + 4_u32; } else { mask = mask + 8_u32; };
+    mask
+}

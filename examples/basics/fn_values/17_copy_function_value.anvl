@@ -1,0 +1,9 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn main() -> u32 !{panic} {
+    let f = triple;
+    let g = f;
+    f(23335_u32) + g(1_u32)
+}

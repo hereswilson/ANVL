@@ -1,0 +1,13 @@
+module main;
+
+// 65536 * 65535 = 4294901760 fits u32, so the exact constant proof makes `*` total.
+fn below(x: u32) -> u32 !{panic}
+    requires x < 65536_u32 * 65535_u32;
+{
+    x
+}
+
+fn main(edge: bool) -> u32 !{panic} {
+    let x = if edge { 4294901760_u32 } else { 4294901759_u32 };
+    below(x)
+}

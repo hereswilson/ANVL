@@ -1,0 +1,12 @@
+module main;
+
+fn small(x: u32) -> bool !{} { x < 1000_u32 }
+
+// Calls are forbidden in contracts even when the callee is typed !{}.
+fn bump(x: u32) -> u32 !{panic}
+    requires small(x);
+{
+    x + 1_u32
+}
+
+fn main() -> u32 !{panic} { bump(5_u32) }

@@ -1,0 +1,6 @@
+module main;
+
+type A = B;
+type B = A;
+
+fn main() -> u32 !{panic} { 1_u32 }

@@ -1,0 +1,17 @@
+module main;
+
+const PRIMES: [u32; 5] = [2_u32, 3_u32, 5_u32, 7_u32, LARGE];
+const LARGE: u32 = 70001_u32;
+const FILL: [u16; 3] = [65535_u16; 3];
+const LAST: usize = 4;
+
+fn main() -> u32 !{panic} {
+    var sum = 0_u32;
+    var i = 0_usize;
+    while i < 5_usize {
+        sum = sum + PRIMES[i];
+        i = i + 1_usize;
+    };
+    if FILL[2] == 65535_u16 { sum = sum + PRIMES[LAST]; };
+    sum
+}

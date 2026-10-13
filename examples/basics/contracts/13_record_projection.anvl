@@ -1,0 +1,26 @@
+module main;
+
+struct Size { w: u32, h: u32, }
+struct Rect { origin: Size, size: Size, }
+
+// Nested read-only field projections in requires and ensures.
+fn area(r: Rect) -> u32 !{panic}
+    requires r.size.w > 0_u32;
+    requires r.origin.h <= r.size.h;
+    ensures result >= r.size.h;
+{
+    r.size.w * r.size.h
+}
+
+// Structural record equality is a total operator.
+fn copy(s: Size) -> Size !{panic}
+    ensures result == s;
+{
+    Size { w: s.w, h: s.h }
+}
+
+fn main() -> u32 !{panic} {
+    let r = Rect { origin: Size { w: 1_u32, h: 2_u32 }, size: Size { w: 7_u32, h: 10000_u32 } };
+    let s = copy(r.size);
+    area(r) + s.h
+}

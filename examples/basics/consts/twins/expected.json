@@ -1,0 +1,202 @@
+[
+  {
+    "file": "01_basic_u64.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8589934602"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "02_forward_references.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4587589999"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "03_declaration_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4587566666"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer. Same arithmetic as twin 02 minus OFFSET / 3."
+  },
+  {
+    "file": "04_unsigned_full_width.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "18446743589605380599"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "05_signed_arithmetic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2129983646"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "06_shift_rules.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "31"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "07_bool_char_equality.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "119"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "08_short_circuit.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "6"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "09_tuple_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967302"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "10_array_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140019"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "11_record_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "150053"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "12_enum_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "230009"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "13_option_result_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967302"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "14_float_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "95"
+    },
+    "provisional": true,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer. Provisional: float literals are not supported by source execution at 68d794a (CLI0001); it type-checks."
+  },
+  {
+    "file": "15_runtime_overflow_panics.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "16_prelude_min_max_in_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "9223372036854775808"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer. MIN/MAX written as literals (u64::MAX = 18446744073709551615, i8::MIN = -127 - 1) because u64::MAX does not resolve in a function body today."
+  },
+  {
+    "file": "17_prelude_min_max_in_body.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "9223372036854775808"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer. MIN/MAX written as literals (u64::MAX = 18446744073709551615, i8::MIN = -127 - 1) because u64::MAX does not resolve in a function body today."
+  },
+  {
+    "file": "18_constants_in_functions.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "80000"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "19_pub_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  },
+  {
+    "file": "20_large_const_within_limits.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "480000"
+    },
+    "provisional": false,
+    "note": "Twin: constants inlined as literals or locals; must give the probe's answer."
+  }
+]

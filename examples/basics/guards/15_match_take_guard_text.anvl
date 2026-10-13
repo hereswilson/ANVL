@@ -1,0 +1,20 @@
+module main;
+
+fn long(t: text) -> bool !{panic} { text::byte_len(t) > 5_usize }
+
+fn consume(take t: text) -> usize { text::byte_len(t) }
+
+fn pick(take o: Option<text>) -> usize !{panic} {
+    match take o {
+        Option::Some(t) if long(t) => consume(take t) * 100_usize,
+        Option::Some(t) => consume(take t),
+        Option::None => 7_usize,
+    }
+}
+
+fn main() -> usize !{panic} {
+    let a = pick(Option::Some("abcdefgh"));
+    let b = pick(Option::Some("abc"));
+    let c = pick(Option::None);
+    a + b * 1000_usize + c * 100000_usize
+}

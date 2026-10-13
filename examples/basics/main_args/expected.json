@@ -1,0 +1,345 @@
+[
+  {
+    "file": "01_u8_bounds.anvl",
+    "args": [
+      "255",
+      "0"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "255"
+    },
+    "provisional": false,
+    "note": "u8 max and zero. Passes today (u8 is the one integer type the CLI accepts). Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down."
+  },
+  {
+    "file": "02_u16_bounds.anvl",
+    "args": [
+      "65535",
+      "0"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "65535"
+    },
+    "provisional": false,
+    "note": "u16 max and zero. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down."
+  },
+  {
+    "file": "03_u32_bounds.anvl",
+    "args": [
+      "4294967295",
+      "0"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "4294967295"
+    },
+    "provisional": false,
+    "note": "u32 max and zero; extends basics probe 43. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down."
+  },
+  {
+    "file": "04_u64_bounds.anvl",
+    "args": [
+      "18446744073709551615",
+      "0"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "18446744073709551615"
+    },
+    "provisional": false,
+    "note": "u64 max and zero. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down."
+  },
+  {
+    "file": "05_u128_bounds.anvl",
+    "args": [
+      "340282366920938463463374607431768211455",
+      "0"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "340282366920938463463374607431768211455"
+    },
+    "provisional": false,
+    "note": "u128 max and zero. Needs no u128 literal, so it can pass even though u128 literals do not elaborate today (see twin). Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down."
+  },
+  {
+    "file": "06_usize_bounds.anvl",
+    "args": [
+      "18446744073709551615",
+      "0"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "18446744073709551615"
+    },
+    "provisional": true,
+    "note": "usize max; the CLI always runs with TargetPointerWidth::W64. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "07_i8_bounds.anvl",
+    "args": [
+      "-128",
+      "127"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": true,
+    "note": "i8 min and max: -128 + 127. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "08_i16_bounds.anvl",
+    "args": [
+      "-32768",
+      "32767"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": true,
+    "note": "i16 min and max. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "09_i32_bounds.anvl",
+    "args": [
+      "-2147483648",
+      "2147483647"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": true,
+    "note": "i32 min and max. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "10_i64_bounds.anvl",
+    "args": [
+      "-9223372036854775808",
+      "9223372036854775807"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": true,
+    "note": "i64 min and max. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "11_i128_bounds.anvl",
+    "args": [
+      "-170141183460469231731687303715884105728",
+      "170141183460469231731687303715884105727"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": true,
+    "note": "i128 min and max. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "12_bool_order.anvl",
+    "args": [
+      "true",
+      "false"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "bool arguments bind in order (swapped gives 3). Passes today."
+  },
+  {
+    "file": "13_mixed_types_in_order.anvl",
+    "args": [
+      "70000",
+      "true",
+      "-5",
+      "255",
+      "65535"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "4295108298"
+    },
+    "provisional": true,
+    "note": "Five parameters of five types bind positionally: (70000 + 1) * 2 + 1000 + 4294967296. Each argument changes the result if lost or misplaced. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "14_args_overflow_panics.anvl",
+    "args": [
+      "70000",
+      "70000"
+    ],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Full-width u32 arguments reach checked arithmetic: 70000 * 70000 overflows u32."
+  },
+  {
+    "file": "15_signed_negative_flow.anvl",
+    "args": [
+      "-70000",
+      "3"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "-210001"
+    },
+    "provisional": true,
+    "note": "A negative i32 argument flows through comparison and multiplication: -70000 * 3 - 1. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
+  },
+  {
+    "file": "20_reject_u8_out_of_range.anvl",
+    "args": [
+      "256"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. 256 does not fit u8. Today: 'anvl: expected decimal u8 argument (0..255)', exit 1 (rejected, but without 'admission failed')."
+  },
+  {
+    "file": "21_reject_u32_out_of_range.anvl",
+    "args": [
+      "4294967296"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. 2^32 does not fit u32; must not wrap to 0 (TYP-001, TYP-002)."
+  },
+  {
+    "file": "22_reject_u64_out_of_range.anvl",
+    "args": [
+      "18446744073709551616"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. 2^64 does not fit u64; catches parsing through a 64-bit accumulator that wraps."
+  },
+  {
+    "file": "23_reject_i8_below_min.anvl",
+    "args": [
+      "-129"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. -129 does not fit i8."
+  },
+  {
+    "file": "24_reject_i64_above_max.anvl",
+    "args": [
+      "9223372036854775808"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. 2^63 does not fit i64; catches parsing as u64 and reinterpreting."
+  },
+  {
+    "file": "25_reject_negative_unsigned.anvl",
+    "args": [
+      "-1"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. -1 for u32 must not become 4294967295 (TYP-002: no signedness conversion)."
+  },
+  {
+    "file": "26_reject_malformed_integer.anvl",
+    "args": [
+      "12x"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. Trailing garbage after digits; must not parse a prefix as 12."
+  },
+  {
+    "file": "27_reject_empty_integer.anvl",
+    "args": [
+      ""
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. An empty argument is not a number; must not default to 0."
+  },
+  {
+    "file": "28_reject_malformed_bool.anvl",
+    "args": [
+      "1"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. Only true/false are bool arguments (TYP-002: no bool conversion). Today: 'anvl: expected true or false argument', exit 1."
+  },
+  {
+    "file": "29_reject_missing_argument.anvl",
+    "args": [
+      "6"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. Two parameters, one argument. The library path (pipeline.rs) already maps a count mismatch to AdmissionError::TypeMismatch. Today: 'run arguments must match read-only scalar entry parameters'."
+  },
+  {
+    "file": "30_reject_extra_argument.anvl",
+    "args": [
+      "6",
+      "7"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. One parameter, two arguments; the extra one must not be ignored."
+  },
+  {
+    "file": "31_reject_argument_to_paramless_main.anvl",
+    "args": [
+      "5"
+    ],
+    "expect": {
+      "kind": "reject",
+      "value": "argument admission failed"
+    },
+    "provisional": true,
+    "note": "Provisional: no spec, decision or CLI document defines the message or code for a bad entry argument. The expected outcome is a nonzero exit before execution, reported the way the CLI already reports typed input that fails admission ('argument admission failed: ...', bin/anvl.rs); the runner's reject check also requires the text 'admission failed'. Replace the value once the owner picks a message or code. main takes no parameters but one argument is given. With no arguments it prints 7 today."
+  }
+]

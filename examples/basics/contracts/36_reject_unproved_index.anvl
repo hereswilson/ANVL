@@ -1,0 +1,9 @@
+module main;
+
+fn at(a: [u32; 3], i: usize) -> u32 !{panic}
+    requires a[i] > 0_u32;
+{
+    a[2]
+}
+
+fn main() -> u32 !{panic} { at([1_u32, 2_u32, 70000_u32], 2_usize) }

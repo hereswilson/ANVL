@@ -1,0 +1,9 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn apply(f: fn(u32) -> u32 !{panic}, x: u32) -> u32 { f(x) }
+
+fn outer(x: u32) -> u32 !{} { apply(double, x) }
+
+fn main() -> u32 !{panic} { outer(4_u32) }

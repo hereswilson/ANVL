@@ -1,0 +1,10 @@
+module main;
+
+pub struct Counter { pub hits: u32, limit: u32, }
+
+fn main() -> u32 !{panic} {
+    var c = Counter { hits: 0_u32, limit: 70000_u32 };
+    c.hits = c.hits + 3_u32;
+    c.limit = c.limit + c.hits;
+    c.limit * 2_u32 + c.hits
+}

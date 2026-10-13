@@ -1,0 +1,5 @@
+module main;
+
+fn inc(take x: u32) -> u32 !{panic} { x + 1_u32 }
+
+fn main() -> u32 !{panic} { inc(69999_u32) }

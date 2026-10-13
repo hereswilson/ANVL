@@ -1,0 +1,6 @@
+module main;
+
+const ARR: [u32; 2] = [1_u32, 2_u32];
+const A: u32 = ARR[1];
+
+fn main() -> u32 !{panic} { A }

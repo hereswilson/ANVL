@@ -1,0 +1,13 @@
+module main;
+
+// The requires moves the affine parameter; the body then returns it again.
+fn keep(take s: text) -> text !{panic}
+    requires take s == "abc";
+{
+    take s
+}
+
+fn main() -> u32 !{panic} {
+    let t = keep("abc");
+    if t == "abc" { 1_u32 } else { 0_u32 }
+}

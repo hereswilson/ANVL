@@ -1,0 +1,8 @@
+module main;
+
+fn double(x: u64) -> u64 !{panic} { x * 2_u64 }
+
+fn main() -> u64 !{panic} {
+    let base: u64 = 4294967301_u64;
+    double(base) + 1_u64
+}

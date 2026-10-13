@@ -1,0 +1,11 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+struct Segment { start: Point, end: Point, }
+
+const START: Point = Point { x: 70000_u32, y: 3_u32 };
+const SEG: Segment = Segment { end: Point { y: 40000_u32, x: 5_u32 }, start: START };
+
+fn main() -> u32 !{panic} {
+    SEG.start.x + SEG.end.y * 2_u32 + SEG.end.x * 10_u32 + SEG.start.y
+}

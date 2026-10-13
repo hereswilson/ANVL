@@ -1,0 +1,8 @@
+module main;
+
+const A: u32 = C + 1_u32;
+const B: u32 = A * 2_u32;
+const C: u32 = B - 3_u32;
+const D: u32 = 7_u32;
+
+fn main() -> u32 !{panic} { D }

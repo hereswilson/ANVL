@@ -1,0 +1,5 @@
+module main;
+
+pub struct Point { pub x: u32, y: u32, }
+
+fn main() -> Point !{} { Point { x: 70000_u32, y: 5_u32 } }

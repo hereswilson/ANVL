@@ -1,0 +1,9 @@
+module main;
+
+fn grow(x: Total) -> Base !{panic} { x + 4294967296_u64 }
+
+type Total = Sum;
+type Sum = Base;
+type Base = u64;
+
+fn main() -> Sum !{panic} { grow(5_u64) }
