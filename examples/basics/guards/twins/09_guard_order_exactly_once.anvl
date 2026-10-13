@@ -1,0 +1,26 @@
+module main;
+
+fn tick(inout log: u32, id: u32, result: bool) -> bool !{panic} {
+    log = log * 10_u32 + id;
+    result
+}
+
+fn main() -> u32 !{panic} {
+    var log = 0_u32;
+    let x = 7_u32;
+    var r = 500_u32;
+    if tick(inout log, 1_u32, false) {
+        r = 100_u32;
+    } else {
+        if x == 5_u32 && tick(inout log, 2_u32, true) {
+            r = 200_u32;
+        } else {
+            if tick(inout log, 3_u32, true) {
+                r = 300_u32;
+            } else {
+                if tick(inout log, 4_u32, true) { r = 400_u32; };
+            };
+        };
+    };
+    r + log
+}

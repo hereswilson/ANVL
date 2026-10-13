@@ -1,0 +1,172 @@
+[
+  {
+    "file": "01_apply_two_functions.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140007"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "02_compose_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210020"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "03_local_binding.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "04_record_field_call.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. Function field replaced by an op code and a dispatch function."
+  },
+  {
+    "file": "05_array_index_call.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70007"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. Array of op codes and a dispatch function."
+  },
+  {
+    "file": "06_return_function_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140005"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. pick returns an op code instead of a function."
+  },
+  {
+    "file": "07_parenthesized_callee.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70008"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. pick returns an op code instead of a function."
+  },
+  {
+    "file": "08_callee_first_once.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "105003"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. Explicit order: select (callee) runs first, once, then the argument c is read."
+  },
+  {
+    "file": "09_option_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. Option<u8> op code instead of Option<fn>."
+  },
+  {
+    "file": "10_effect_widening_argument.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70006"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "11_effect_widening_array_literal.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140000"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values. Array of op codes and a dispatch function."
+  },
+  {
+    "file": "12_inout_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70002"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "13_take_text_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "78"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "14_panic_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "15_read_text_through_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70015"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "16_generic_hof_mono_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Direct calls instead of function values."
+  },
+  {
+    "file": "17_copy_function_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70008"
+    },
+    "provisional": true,
+    "note": "Direct calls instead of function values.  Provisional because the probe is (owner decision on Copy function values); the twin itself runs today."
+  }
+]

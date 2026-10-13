@@ -1,0 +1,25 @@
+module main;
+
+fn half(x: u32) -> Result<u32, u8> !{panic} {
+    if x % 2_u32 == 0_u32 { Result::Ok(x / 2_u32) } else { Result::Err(1_u8) }
+}
+
+fn quarter(x: u32) -> Result<u32, u8> !{panic} {
+    let h = half(x)?;
+    half(h)
+}
+
+fn find(flag: bool) -> Option<u32> {
+    if flag { Option::Some(70000_u32) } else { Option::None }
+}
+
+fn main() -> u32 !{panic} {
+    let a = match find(true) { Option::Some(v) => v, Option::None => 0_u32, };
+    let b = match find(false) { Option::Some(v) => v, Option::None => 9_u32, };
+    let c = match quarter(a) { Result::Ok(v) => v, Result::Err(_) => 0_u32, };
+    let d = match quarter(6_u32) {
+        Result::Ok(v) => v,
+        Result::Err(e) => if e == 1_u8 { 100_u32 } else { 200_u32 },
+    };
+    a + b + c + d
+}

@@ -1,0 +1,10 @@
+module main;
+
+// x + 1 can overflow for some x, and x is not a constant, so `+` is partial here.
+fn next(x: u32) -> u32 !{panic}
+    requires x + 1_u32 > x;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { next(70000_u32) }

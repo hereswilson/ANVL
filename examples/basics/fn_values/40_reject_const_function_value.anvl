@@ -1,0 +1,7 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+const OP: fn(u32) -> u32 !{panic} = double;
+
+fn main() -> u32 !{panic} { 4_u32 }

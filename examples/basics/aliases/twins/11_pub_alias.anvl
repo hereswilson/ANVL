@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let c: u32 = 70000_u32;
+    c + 1_u32
+}

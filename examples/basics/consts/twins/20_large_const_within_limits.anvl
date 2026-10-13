@@ -1,0 +1,16 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let grid = [[3_u8; 400]; 400];
+    var sum = 0_u32;
+    var r = 0_usize;
+    while r < 400_usize {
+        var c = 0_usize;
+        while c < 400_usize {
+            if grid[r][c] == 3_u8 { sum = sum + 3_u32; };
+            c = c + 1_usize;
+        };
+        r = r + 1_usize;
+    };
+    sum
+}

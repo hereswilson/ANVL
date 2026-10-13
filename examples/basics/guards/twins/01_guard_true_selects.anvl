@@ -1,0 +1,8 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let x = 70000_u32;
+    match x {
+        n => if n > 65535_u32 { n * 3_u32 } else { n },
+    }
+}

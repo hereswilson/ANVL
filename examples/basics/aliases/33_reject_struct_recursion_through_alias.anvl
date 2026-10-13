@@ -1,0 +1,6 @@
+module main;
+
+type Link = Node;
+struct Node { value: u32, next: Link, }
+
+fn main() -> u32 !{panic} { 1_u32 }

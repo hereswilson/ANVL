@@ -1,0 +1,6 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+type Spot = Point;
+
+fn main() -> Spot !{panic} { Point { x: 70000_u32, y: 3_u32 } }

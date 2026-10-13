@@ -1,0 +1,11 @@
+module main;
+
+fn keep_low(x: u32) -> u32 !{} { x & 1048575_u32 }
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn apply(f: fn(u32) -> u32 !{panic}, x: u32) -> u32 !{panic} { f(x) }
+
+fn main() -> u32 !{panic} {
+    apply(keep_low, 4293988720_u32) + apply(double, 3_u32)
+}

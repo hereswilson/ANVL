@@ -1,0 +1,10 @@
+module main;
+
+// 65536 * 65536 = 2^32 does not fit u32: the constant proof shows the operator fails.
+fn below(x: u32) -> u32 !{panic}
+    requires x < 65536_u32 * 65536_u32;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { below(70000_u32) }

@@ -1,0 +1,12 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let pair = (70000_u32, 0_u32);
+    match pair {
+        (n, d) => if d > 70000_u32 {
+            1_u32
+        } else {
+            if n / d > 2_u32 { 2_u32 } else { 3_u32 }
+        },
+    }
+}

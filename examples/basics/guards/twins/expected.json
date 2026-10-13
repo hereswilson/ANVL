@@ -1,0 +1,172 @@
+[
+  {
+    "file": "01_guard_true_selects.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210000"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "02_guard_false_falls_through.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4321"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "03_same_pattern_several_guards.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "907321"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "04_guard_tuple_option_payloads.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140129"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "05_guard_enum_two_field_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "71229"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "06_guard_option_result_payloads.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1224824"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "07_guard_pure_calls.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8765"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "08_guard_and_or_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "352345"
+    },
+    "provisional": false,
+    "note": "Twin: the guards become an if/else chain over the same `tick` calls (nested blocks instead of else-if, which does not run today)."
+  },
+  {
+    "file": "09_guard_order_exactly_once.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "313"
+    },
+    "provisional": false,
+    "note": "Twin: if/else chain; the literal pattern `5_u32` becomes `x == 5_u32 &&` in front of its guard so the guard still runs only when the pattern matches."
+  },
+  {
+    "file": "10_scrutinee_once_with_failed_guards.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1001"
+    },
+    "provisional": false,
+    "note": "Twin: the scrutinee is bound once with `let`, then an if/else chain."
+  },
+  {
+    "file": "11_unselected_guards_not_evaluated.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "139997"
+    },
+    "provisional": false,
+    "note": "Twin: one arm per pattern, each skipped guard kept behind `&&` or an else branch so it is still never evaluated."
+  },
+  {
+    "file": "12_guard_panics_divide_by_zero.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "DivideByZero"
+    },
+    "provisional": false,
+    "note": "Twin: one tuple arm with an if/else chain; same DivideByZero panic."
+  },
+  {
+    "file": "13_guard_panics_in_consuming_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Twin: guard moved into an `if` inside the single `Option::Some(t)` arm; same Overflow panic."
+  },
+  {
+    "file": "14_guard_loop_break_continue.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "157024"
+    },
+    "provisional": false,
+    "note": "Twin: one `n` arm whose body tests the guard conditions in order with `break`/`continue`."
+  },
+  {
+    "file": "15_match_take_guard_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "703800"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "16_match_take_guard_enum_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5167"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  },
+  {
+    "file": "17_guarded_arms_do_not_cover.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210004"
+    },
+    "provisional": false,
+    "note": "Twin: guards rewritten as if/else inside one arm per pattern (nested blocks instead of else-if, which does not run today). Same answer as the probe."
+  }
+]

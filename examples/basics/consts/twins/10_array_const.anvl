@@ -1,0 +1,16 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let large = 70001_u32;
+    let primes = [2_u32, 3_u32, 5_u32, 7_u32, large];
+    let fill = [65535_u16; 3];
+    let last = 4_usize;
+    var sum = 0_u32;
+    var i = 0_usize;
+    while i < 5_usize {
+        sum = sum + primes[i];
+        i = i + 1_usize;
+    };
+    if fill[2] == 65535_u16 { sum = sum + primes[last]; };
+    sum
+}

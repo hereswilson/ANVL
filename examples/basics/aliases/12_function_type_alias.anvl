@@ -1,0 +1,9 @@
+module main;
+
+type Op = fn(u32) -> u32 !{panic};
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn apply(f: Op, x: u32) -> u32 !{panic} { f(x) }
+
+fn main() -> u32 !{panic} { apply(double, 35000_u32) + 1_u32 }

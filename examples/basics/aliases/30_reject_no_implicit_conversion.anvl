@@ -1,0 +1,9 @@
+module main;
+
+type Small = u8;
+
+fn main() -> u8 !{panic} {
+    let wide: u32 = 70000_u32;
+    let s: Small = wide;
+    s
+}

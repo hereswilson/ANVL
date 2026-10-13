@@ -1,0 +1,17 @@
+module main;
+
+struct Named { name: text, count: u32, }
+
+// The contracts read a Copy field and compare the text field; neither moves `n`.
+fn count_of(n: Named) -> u32 !{panic}
+    requires n.count > 0_u32;
+    requires n.name != "";
+{
+    n.count
+}
+
+fn main() -> u32 !{panic} {
+    let n = Named { name: "abc", count: 70000_u32 };
+    let c = count_of(n);
+    if n.name == "abc" { c + n.count } else { 0_u32 }
+}

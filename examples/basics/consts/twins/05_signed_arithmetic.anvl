@@ -1,0 +1,10 @@
+module main;
+
+fn main() -> i32 !{panic} {
+    let n = -70001_i32;
+    let q = n / 4_i32;
+    let r = n % 4_i32;
+    let low = -2147483647_i32;
+    let neg = -low;
+    neg + q * 1000_i32 + r
+}

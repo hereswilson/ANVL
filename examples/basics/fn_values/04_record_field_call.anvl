@@ -1,0 +1,15 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+struct Step { op: fn(u32) -> u32 !{panic}, arg: u32, }
+
+fn run(s: Step) -> u32 !{panic} { s.op(s.arg) }
+
+fn main() -> u32 !{panic} {
+    let a = Step { op: triple, arg: 23335_u32 };
+    let b = Step { op: add_five, arg: 69990_u32 };
+    run(a) + b.op(b.arg)
+}

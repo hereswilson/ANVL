@@ -1,0 +1,19 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn dispatch(code: u8, x: u32) -> u32 !{panic} {
+    if code == 0_u8 { triple(x) } else { add_five(x) }
+}
+
+struct Step { op: u8, arg: u32, }
+
+fn run(s: Step) -> u32 !{panic} { dispatch(s.op, s.arg) }
+
+fn main() -> u32 !{panic} {
+    let a = Step { op: 0_u8, arg: 23335_u32 };
+    let b = Step { op: 1_u8, arg: 69990_u32 };
+    run(a) + dispatch(b.op, b.arg)
+}

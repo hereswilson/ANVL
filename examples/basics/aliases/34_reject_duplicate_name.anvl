@@ -1,0 +1,6 @@
+module main;
+
+type Point = u32;
+struct Point { x: u32, }
+
+fn main() -> u32 !{panic} { 1_u32 }

@@ -1,0 +1,11 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn add_thousand(x: u32) -> u32 !{panic} { x + 1000_u32 }
+
+fn apply(f: fn(u32) -> u32 !{panic}, x: u32) -> u32 !{panic} { f(x) }
+
+fn main() -> u32 !{panic} {
+    apply(double, 35001_u32) + apply(add_thousand, 69005_u32)
+}

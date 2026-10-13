@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let big = 4294967301_u64;
+    big + big
+}

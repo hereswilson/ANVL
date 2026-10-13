@@ -1,0 +1,252 @@
+[
+  {
+    "file": "01_guard_true_selects.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210000"
+    },
+    "provisional": false,
+    "note": "Basic case (grammar match-arm `pattern [if expression]`, EXP-004): a true guard selects its arm. 70000 * 3; 70000 does not fit u16."
+  },
+  {
+    "file": "02_guard_false_falls_through.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4321"
+    },
+    "provisional": false,
+    "note": "EXP-004: arms are tested top-to-bottom and a false guard falls through to the next arm, across three guarded arms on the same binding pattern. One input per arm: 1 + 20 + 300 + 4000. Guards ignored gives 4; reversed order gives a different sum."
+  },
+  {
+    "file": "03_same_pattern_several_guards.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "907321"
+    },
+    "provisional": false,
+    "note": "Several guarded arms on the same enum variant, interleaved with a guarded arm of the other variant; the unguarded `Shape::Square(w)` after them is reachable (MAT-005). 1 + 20 + 7000 + 300 + 900000."
+  },
+  {
+    "file": "04_guard_tuple_option_payloads.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140129"
+    },
+    "provisional": false,
+    "note": "Guards read bindings from a tuple of Option payloads. The guarded `(Some(x), None)` arm does not cover, so `(Some(x), _)` is still useful (MAT-005). 69995 + 69996 + 100 + 18 + 6 + 7 + 7."
+  },
+  {
+    "file": "05_guard_enum_two_field_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "71229"
+    },
+    "provisional": false,
+    "note": "Guards read both fields of a two-field enum payload, including a bool field combined with `&&`; three guarded arms share the `Event::Click(x, y)` pattern. 140 + 70 + 10 + 7 + 69999 + 1002 + 1."
+  },
+  {
+    "file": "06_guard_option_result_payloads.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1224824"
+    },
+    "provisional": false,
+    "note": "Guards on Option and Result payloads, with arms of different variants interleaved. Option part 35000 + 69901 + 7000 + 9 = 111910; Result part 35000 + 700 + 21 + 70003 = 105724; result 111910 * 10 + 105724."
+  },
+  {
+    "file": "07_guard_pure_calls.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8765"
+    },
+    "provisional": false,
+    "note": "Guards call side-effect-free functions; one callee itself uses a guarded match on a computed scrutinee (`n % 10`). 65521 is prime. 5 + 60 + 700 + 8000."
+  },
+  {
+    "file": "08_guard_and_or_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "352345"
+    },
+    "provisional": false,
+    "note": "DYN-001 inside guards: `&&`/`||` evaluate left to right and skip the right operand once decided. The log records calls in order: 1 skipped (`n < 5` false), 2 and 3 (both false), 4 (selects), 5 (true, so 6 is skipped). 3 * 100000 + 5 * 10000 + 2345."
+  },
+  {
+    "file": "09_guard_order_exactly_once.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "313"
+    },
+    "provisional": false,
+    "note": "DYN-001 + EXP-004: guards run in arm order, exactly once, only when their arm's pattern matched, and never after an arm is selected. Log 13: guard 2's pattern `5_u32` fails, guard 4 is never reached. Running the selected guard twice gives 433; running guard 2 gives 423; running guard 4 gives 434."
+  },
+  {
+    "file": "10_scrutinee_once_with_failed_guards.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1001"
+    },
+    "provisional": false,
+    "note": "DYN-001: the scrutinee is evaluated once even when guards fail and later arms are tried (Decision 0025 item 14: one scrutinee temporary). n = 1 and calls = 1, so 1 * 1000 + 1. Re-evaluating the scrutinee per arm gives 3003."
+  },
+  {
+    "file": "11_unselected_guards_not_evaluated.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "139997"
+    },
+    "provisional": false,
+    "note": "Guards whose pattern fails (`Option::None`, `Option::Some(5_u32)`, `(4_u32, b)`) and guards after the selected arm are never evaluated; each skipped guard would panic DivideByZero. 70000 + 69997."
+  },
+  {
+    "file": "12_guard_panics_divide_by_zero.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "DivideByZero"
+    },
+    "provisional": false,
+    "note": "A panic inside a guard propagates; the later `_` arm is not tried (EXP-004, DYN-001). The second guard divides 70000 by 0."
+  },
+  {
+    "file": "13_guard_panics_in_consuming_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "A panic inside a guard of a consuming match (`match take`) of an affine Option<text>: the guard's callee computes 3 - 10 in usize. The match temporary still holds the text when the panic happens (OWN-004); cleanup must not hide the panic."
+  },
+  {
+    "file": "14_guard_loop_break_continue.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "157024"
+    },
+    "provisional": false,
+    "note": "Guarded arms that `break`, `continue` and assign inside a `loop`; a guard reads an outer `var` (`limit`) that an earlier iteration changed. sum = 157, i = 24, so 157 * 1000 + 24."
+  },
+  {
+    "file": "15_match_take_guard_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "703800"
+    },
+    "provisional": false,
+    "note": "OWN-004 / Decision 0024 item 6: in `match take`, a guard reads the payload binding without consuming it; a false guard consumes nothing and the next arm receives the same text by value. 8 * 100 + 3 * 1000 + 7 * 100000."
+  },
+  {
+    "file": "16_match_take_guard_enum_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5167"
+    },
+    "provisional": false,
+    "note": "Consuming match on an enum with an affine (text) and a Copy payload; guards read both with `&&`. Failed guards leave the text for later arms; an arm that binds `name` but does not take it drops it. 5000 + 2 + 5 + 70 + 90."
+  },
+  {
+    "file": "17_guarded_arms_do_not_cover.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210004"
+    },
+    "provisional": false,
+    "note": "MAT-005 / EXP-004: guarded rows never contribute coverage, so the later unguarded `Option::Some(v)` and final `_` are reachable (no T3021) and are what make the match exhaustive. A guarded `_` does not make later arms unreachable. 70000 + 140000 + 1 + 3."
+  },
+  {
+    "file": "30_reject_guard_only_binding.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:5: T3020"
+    },
+    "provisional": false,
+    "note": "EXP-004: a guarded arm never covers a case by itself, so a match whose only arm is guarded is non-exhaustive. T3020 at `match`. Adding `_ => 0_u32,` makes it accepted."
+  },
+  {
+    "file": "31_reject_guarded_variant_uncovered.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:5: T3020"
+    },
+    "provisional": false,
+    "note": "EXP-004 / spec/pattern-analysis.json guards.contributes_coverage = false: two guards that between them accept every u32 (`w > 3`, `w <= 3`) still do not cover `Shape::Square`. T3020 at `match` (witness Shape::Square(_)). Replacing the last guard arm with `Shape::Square(w) => w,` makes it accepted."
+  },
+  {
+    "file": "32_reject_true_guard_no_coverage.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:5: T3020"
+    },
+    "provisional": false,
+    "note": "spec/pattern-analysis.json guards.evaluated_for_coverage = false (Decision 0022: guards are not evaluated or constant-folded): even `false if true` does not cover `false`. T3020 at `match`. Without the guard the program runs and prints 0."
+  },
+  {
+    "file": "33_reject_guarded_arm_unreachable.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:9: T3021"
+    },
+    "provisional": false,
+    "note": "MAT-005 / T3021: a guarded arm already covered by earlier unguarded rows (`Option::Some(v)`, `Option::None`) is unreachable; reported at the guarded arm. Without that arm the program runs and prints 7."
+  },
+  {
+    "file": "34_reject_non_bool_guard.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:14: T3001"
+    },
+    "provisional": true,
+    "note": "EXP-004: guards are checked as bool. T3001 at the guard expression `n % 2_u32`, the same code the checker gives a non-bool `if` or `while` condition. T3030 ('Condition must have type bool', used today only for contracts) would also fit; if the owner picks it, update the value. With `== 0_u32` added it is accepted. Provisional: T3030 (\"Condition must have type bool\") is an equally good code; owner to choose."
+  },
+  {
+    "file": "35_reject_guard_inout_on_bound_scrutinee.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "11:19: O4004"
+    },
+    "provisional": false,
+    "note": "MAT-003 / Decision 0025 item 13: the by-read binding `n` of the scrutinee keeps a shared access active through the guard, so `bump(inout x)` in the guard conflicts. O4004 at `inout`. With the guard `n > 3_u32` it is accepted."
+  },
+  {
+    "file": "36_reject_take_in_guard.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "O400"
+    },
+    "provisional": true,
+    "note": "Provisional: no diagnostic code is assigned. OWN-004 / Decision 0024 item 6: failed patterns and guards consume no components and only the selected arm receives by-value bindings, so a guard must not move a payload binding (`eat(take t)`). The checker accepts this today; it does track the move (using `t` again in the same arm gives O4001). O4005 (affine transfer through an access), O4006 or O4001 would all fit; 'O400' accepts any of them until the owner picks one. With `eat(t)` taking a read parameter it is accepted."
+  },
+  {
+    "file": "50_wildcard_guard_mutates_scrutinee.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1070001"
+    },
+    "provisional": true,
+    "note": "Provisional (owner decision). MAT-003 says a non-consuming match creates a read access to the scrutinee for each candidate arm, active through the guard, which would make `_ if bump(inout x)` an O4004 conflict. Decision 0025 item 14 says a wildcard without a binding creates no persistent access, and the checker accepts it today. If accepted: the guard bumps x to 70001 and returns true, so 1 * 1000000 + 70001. If the owner follows MAT-003 literally, change this to reject O4004."
+  }
+]

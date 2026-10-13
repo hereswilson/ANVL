@@ -1,0 +1,9 @@
+module main;
+
+fn guarded(x: u32) -> u32 !{panic}
+    requires x > 0_u32 || panic("zero");
+{
+    x
+}
+
+fn main() -> u32 !{panic} { guarded(70000_u32) }

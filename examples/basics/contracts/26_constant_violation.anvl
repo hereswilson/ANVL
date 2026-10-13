@@ -1,0 +1,11 @@
+module main;
+
+const LIMIT: u32 = 70000_u32;
+
+fn fit(x: u32) -> u32 !{panic}
+    requires x <= LIMIT;
+{
+    x
+}
+
+fn main() -> u32 !{panic} { fit(70001_u32) }

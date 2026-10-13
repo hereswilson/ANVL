@@ -1,0 +1,25 @@
+module main;
+
+enum Item { Named(text, u32), Anon(u32), }
+
+fn take_name(take t: text) -> usize { text::byte_len(t) }
+
+fn score(take it: Item) -> usize !{panic} {
+    match take it {
+        Item::Named(name, n) => if n > 10_u32 && text::byte_len(name) > 2_usize {
+            take_name(take name) * 1000_usize
+        } else {
+            if n == 0_u32 { 5_usize } else { take_name(take name) }
+        },
+        Item::Anon(n) => if n > 0_u32 { 70_usize } else { 90_usize },
+    }
+}
+
+fn main() -> usize !{panic} {
+    let a = score(Item::Named("hello", 70000_u32));
+    let b = score(Item::Named("hi", 70000_u32));
+    let c = score(Item::Named("abcd", 0_u32));
+    let d = score(Item::Anon(3_u32));
+    let e = score(Item::Anon(0_u32));
+    a + b + c + d + e
+}

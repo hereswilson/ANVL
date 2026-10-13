@@ -1,0 +1,12 @@
+module main;
+
+// The constants of 02 in another order, interleaved with main, plus LATE,
+// which is declared after the function that uses it.
+const OFFSET: u64 = BASE - 1_u64;
+
+fn main() -> u64 !{panic} { TOTAL - LATE }
+
+const TOTAL: u64 = SCALED + OFFSET;
+const BASE: u64 = 70000_u64;
+const LATE: u64 = OFFSET / 3_u64;
+const SCALED: u64 = BASE * 65536_u64;

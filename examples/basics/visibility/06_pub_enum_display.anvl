@@ -1,0 +1,5 @@
+module main;
+
+pub enum Shape { Square(u32), Rect(u32, u32), Empty, }
+
+fn main() -> Shape !{} { Shape::Rect(3_u32, 70000_u32) }

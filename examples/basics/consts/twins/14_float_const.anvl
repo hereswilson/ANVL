@@ -1,0 +1,17 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let tenth_sum = 0.1_f64 + 0.2_f64;
+    let inf = 1.0_f64 / 0.0_f64;
+    let nan = 0.0_f64 / 0.0_f64;
+    let neg_zero = -0.0_f64;
+    var mask = 0_u32;
+    if tenth_sum == 0.30000000000000004_f64 { mask = mask + 1_u32; };
+    if tenth_sum != 0.3_f64 { mask = mask + 2_u32; };
+    if inf > 1.0e308_f64 { mask = mask + 4_u32; };
+    if nan != nan { mask = mask + 8_u32; };
+    if 1.0_f64 / neg_zero < 0.0_f64 { mask = mask + 16_u32; };
+    if nan < inf || nan >= inf { mask = mask + 32_u32; };
+    if 3.0e38_f32 * 10.0_f32 == 3.0e38_f32 * 20.0_f32 { mask = mask + 64_u32; };
+    mask
+}

@@ -1,0 +1,10 @@
+module main;
+
+const LIMIT: u32 = 10_u32;
+
+fn main() -> u32 !{panic} {
+    let x = 5_u32;
+    match x {
+        LIMIT => 1_u32,
+    }
+}

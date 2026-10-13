@@ -1,0 +1,18 @@
+module main;
+
+// 400 * 400 + 400 + 1 = 160,401 value nodes, below the 262,144 limit.
+const GRID: [[u8; 400]; 400] = [[3_u8; 400]; 400];
+
+fn main() -> u32 !{panic} {
+    var sum = 0_u32;
+    var r = 0_usize;
+    while r < 400_usize {
+        var c = 0_usize;
+        while c < 400_usize {
+            if GRID[r][c] == 3_u8 { sum = sum + 3_u32; };
+            c = c + 1_usize;
+        };
+        r = r + 1_usize;
+    };
+    sum
+}

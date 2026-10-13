@@ -1,0 +1,25 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+enum Mode { Slow, Fast(u8), }
+
+const FIRST: char = 'A';
+const LAST: char = 'z';
+const ORDERED: bool = FIRST < LAST && !(FIRST == LAST);
+const TUPLES_EQUAL: bool = (70000_u32, 'q', true) == (70000_u32, 'q', true);
+const POINTS_DIFFER: bool = Point { x: 70000_u32, y: 1_u32 } != Point { x: 70000_u32, y: 2_u32 };
+const ARRAYS_EQUAL: bool = [7_u16; 3] == [7_u16, 7_u16, 8_u16];
+const EITHER: bool = ARRAYS_EQUAL || LAST >= 'z';
+const SAME_MODE: bool = Mode::Fast(3_u8) == Mode::Fast(3_u8);
+
+fn main() -> u32 !{panic} {
+    var mask = 0_u32;
+    if ORDERED { mask = mask + 1_u32; };
+    if TUPLES_EQUAL { mask = mask + 2_u32; };
+    if POINTS_DIFFER { mask = mask + 4_u32; };
+    if ARRAYS_EQUAL { mask = mask + 8_u32; };
+    if EITHER { mask = mask + 16_u32; };
+    if LAST == 'z' { mask = mask + 32_u32; };
+    if SAME_MODE { mask = mask + 64_u32; };
+    mask
+}

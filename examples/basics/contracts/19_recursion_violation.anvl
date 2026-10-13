@@ -1,0 +1,10 @@
+module main;
+
+// Every recursive call checks the requires; the call with n = 3 fails.
+fn sum_to(n: u32) -> u32 !{panic}
+    requires n != 3_u32;
+{
+    if n == 0_u32 { 0_u32 } else { n + sum_to(n - 1_u32) }
+}
+
+fn main() -> u32 !{panic} { sum_to(10_u32) }

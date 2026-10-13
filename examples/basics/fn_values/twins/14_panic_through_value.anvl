@@ -1,0 +1,5 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn main() -> u32 !{panic} { double(2147483648_u32) }

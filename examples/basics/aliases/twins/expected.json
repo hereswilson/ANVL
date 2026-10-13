@@ -1,0 +1,152 @@
+[
+  {
+    "file": "01_basic_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8589934603"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "02_transparent_interchangeable.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "80007"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "03_alias_chain_out_of_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "04_generic_alias_two_instantiations.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4295037301"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "05_generic_alias_parameter_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "06_alias_in_records_arrays.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70070"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "07_alias_option_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "87609"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "08_recursive_enum_through_box_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70008"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "09_affine_text_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "12"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "10_copy_alias_take_twice.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140010"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "11_pub_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer."
+  },
+  {
+    "file": "12_function_type_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer. The function value is replaced by a direct call."
+  },
+  {
+    "file": "13_alias_in_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer. The constants are inlined as a local tuple."
+  },
+  {
+    "file": "14_alias_display.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Point { x: 70000, y: 3 }"
+    },
+    "provisional": true,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer. Provisional like its probe."
+  },
+  {
+    "file": "15_unused_alias_parameter.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": true,
+    "note": "Twin: every alias replaced by its target type; must give the probe's answer. Provisional like its probe."
+  }
+]

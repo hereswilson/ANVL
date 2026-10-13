@@ -1,0 +1,19 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn select(inout calls: u32) -> u8 !{panic} {
+    calls = calls + 1_u32;
+    0_u8
+}
+
+fn dispatch(code: u8, x: u32) -> u32 !{panic} {
+    if code == 0_u8 { double(x) } else { x }
+}
+
+fn main() -> u32 !{panic} {
+    var c = 35000_u32;
+    let code = select(inout c);
+    let r = dispatch(code, c);
+    r + c
+}

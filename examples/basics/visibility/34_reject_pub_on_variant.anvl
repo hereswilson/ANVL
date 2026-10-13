@@ -1,0 +1,5 @@
+module main;
+
+pub enum Shape { pub Square(u32), Empty, }
+
+fn main() -> u32 !{panic} { 1_u32 }

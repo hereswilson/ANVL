@@ -1,0 +1,12 @@
+module main;
+
+// Clause 0 holds; clauses 1 and 2 both fail. Source order means clause 1 is reported.
+fn pick(a: u32, b: u32) -> u32 !{panic}
+    requires a > 0_u32;
+    requires b > 0_u32;
+    requires a < 10_u32;
+{
+    a / b
+}
+
+fn main() -> u32 !{panic} { pick(70000_u32, 0_u32) }

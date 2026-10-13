@@ -1,0 +1,9 @@
+module main;
+
+fn add(a: u32, b: u32) -> u32 !{panic} { a + b }
+
+fn mask(a: u32, b: u32) -> u32 !{} { a & b }
+
+fn main() -> u32 !{panic} {
+    add(mask(4294967295_u32, 70000_u32), 5_u32)
+}

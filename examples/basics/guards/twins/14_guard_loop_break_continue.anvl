@@ -1,0 +1,22 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    var i = 0_u32;
+    var sum = 0_u32;
+    var limit = 20_u32;
+    loop {
+        i = i + 1_u32;
+        match i {
+            n => {
+                if n > limit { break; };
+                if n % 3_u32 == 0_u32 { continue; };
+                if n % 5_u32 == 0_u32 {
+                    limit = limit + 1_u32;
+                } else {
+                    sum = sum + n;
+                };
+            },
+        };
+    };
+    sum * 1000_u32 + i
+}

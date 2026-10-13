@@ -1,0 +1,9 @@
+module main;
+
+// Contracts on the entry function are checked against the run arguments.
+fn main(x: u8) -> u8 !{panic}
+    requires x < 200_u8;
+    ensures result == x;
+{
+    x
+}

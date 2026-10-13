@@ -1,0 +1,11 @@
+module main;
+
+fn double(x: u32) -> u32 !{panic} { x * 2_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn main() -> u32 !{panic} {
+    let a = add_five(double(35000_u32));
+    let b = double(add_five(35000_u32));
+    a * 2_u32 + b
+}

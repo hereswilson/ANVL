@@ -1,0 +1,18 @@
+module main;
+
+struct Size { w: u32, h: u32, }
+
+const LIMIT: u32 = 70000_u32;
+const MIN: Size = Size { w: 3_u32, h: 4_u32 };
+
+// Constants, constant arithmetic (70000 * 61356 = 4294920000 fits u32), and a constant's field.
+fn fit(s: Size) -> u32 !{panic}
+    requires s.w <= LIMIT;
+    requires s.w < LIMIT * 61356_u32;
+    requires s.h >= MIN.h;
+    ensures result <= LIMIT;
+{
+    s.w
+}
+
+fn main() -> u32 !{panic} { fit(Size { w: 70000_u32, h: 4_u32 }) }

@@ -1,0 +1,8 @@
+module main;
+
+const LIMIT: u32 = 10_u32;
+
+fn main() -> u32 !{panic} {
+    LIMIT = 20_u32;
+    LIMIT
+}

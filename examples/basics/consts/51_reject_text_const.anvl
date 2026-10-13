@@ -1,0 +1,5 @@
+module main;
+
+const T: text = "hello";
+
+fn main() -> u32 !{panic} { 1_u32 }

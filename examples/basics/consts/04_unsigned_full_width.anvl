@@ -1,0 +1,12 @@
+module main;
+
+const A: u64 = 4294967296_u64 * 3_u64 + 5_u64;
+const Q: u64 = A / 7_u64;
+const R: u64 = A % 7_u64;
+const LOW: u64 = A & 0xFFFF_FFFF_u64;
+const HIGH: u64 = A >> 32_u32;
+const FLIP: u64 = ~A;
+const PACK: u64 = (Q << 8_u32) | (R ^ LOW);
+const RESULT: u64 = FLIP - PACK + HIGH;
+
+fn main() -> u64 !{panic} { RESULT }

@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> u8 !{panic} {
+    let hi = 255_u8;
+    let lo = 0_u8;
+    hi - lo
+}

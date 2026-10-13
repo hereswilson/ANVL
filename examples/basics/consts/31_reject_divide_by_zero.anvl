@@ -1,0 +1,6 @@
+module main;
+
+const ZERO: u64 = 0_u64;
+const RATIO: u64 = 4294967301_u64 / ZERO;
+
+fn main() -> u64 !{panic} { RATIO }

@@ -1,0 +1,7 @@
+module main;
+
+struct Secret { v: u32, }
+
+fn reveal(s: Secret) -> u32 !{panic} { s.v + 5_u32 }
+
+fn main() -> u32 !{panic} { reveal(Secret { v: 70000_u32 }) }

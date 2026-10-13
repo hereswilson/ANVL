@@ -1,0 +1,9 @@
+module main;
+
+fn keep(take w: text) -> text { take w }
+
+fn main() -> usize !{panic} {
+    let greeting: text = "hello, alias";
+    let moved: text = keep(take greeting);
+    text::byte_len(moved)
+}

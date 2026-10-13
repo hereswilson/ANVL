@@ -1,0 +1,17 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn pick(big: bool) -> u8 !{} {
+    if big { 0_u8 } else { 1_u8 }
+}
+
+fn dispatch(code: u8, x: u32) -> u32 !{panic} {
+    if code == 0_u8 { triple(x) } else { add_five(x) }
+}
+
+fn main() -> u32 !{panic} {
+    dispatch(pick(false), 70000_u32) + dispatch(pick(true), 1_u32)
+}

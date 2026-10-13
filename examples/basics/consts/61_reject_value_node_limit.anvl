@@ -1,0 +1,6 @@
+module main;
+
+// 1000 * 1000 + 1000 + 1 = 1,001,001 value nodes, above the 262,144 limit.
+const GRID: [[u8; 1000]; 1000] = [[0_u8; 1000]; 1000];
+
+fn main() -> u32 !{panic} { 1_u32 }

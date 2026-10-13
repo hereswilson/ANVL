@@ -1,0 +1,15 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn add_five(x: u32) -> u32 !{panic} { x + 5_u32 }
+
+fn pick(big: bool) -> fn(u32) -> u32 !{panic} !{} {
+    if big { triple } else { add_five }
+}
+
+fn main() -> u32 !{panic} {
+    let f = pick(true);
+    let g = pick(false);
+    f(23335_u32) + g(69995_u32)
+}

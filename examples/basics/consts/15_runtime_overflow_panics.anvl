@@ -1,0 +1,6 @@
+module main;
+
+const TOP: u8 = 255_u8;
+
+// The addition is in a function body, so it runs: a runtime panic, not K6103.
+fn main() -> u8 !{panic} { TOP + 1_u8 }

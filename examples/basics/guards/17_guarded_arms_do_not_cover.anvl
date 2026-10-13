@@ -1,0 +1,19 @@
+module main;
+
+fn f(o: Option<u32>, flag: bool) -> u32 !{panic} {
+    match o {
+        Option::Some(v) if flag => v,
+        Option::None if flag => 1_u32,
+        _ if flag => 2_u32,
+        Option::Some(v) => v * 2_u32,
+        _ => 3_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let a = f(Option::Some(70000_u32), true);
+    let b = f(Option::Some(70000_u32), false);
+    let c = f(Option::None, true);
+    let d = f(Option::None, false);
+    a + b + c + d
+}

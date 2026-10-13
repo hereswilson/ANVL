@@ -1,0 +1,9 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let inner = (70000_u32, true);
+    let outer = (inner, 4294967301_u64);
+    match outer {
+        ((a, flag), b) => if flag && a == 70000_u32 { b + 1_u64 } else { b },
+    }
+}

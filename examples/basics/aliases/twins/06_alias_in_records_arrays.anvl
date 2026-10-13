@@ -1,0 +1,25 @@
+module main;
+
+struct Point { x: u32, y: u32, }
+struct Grid { rows: [[u32; 3]; 2], origin: Point, }
+
+fn total(g: Grid) -> u32 !{panic} {
+    var sum = 0_u32;
+    var r = 0_usize;
+    while r < 2_usize {
+        var c = 0_usize;
+        while c < 3_usize {
+            sum = sum + g.rows[r][c];
+            c = c + 1_usize;
+        };
+        r = r + 1_usize;
+    };
+    sum + g.origin.x + g.origin.y
+}
+
+fn main() -> u32 !{panic} {
+    let first: [u32; 3] = [1_u32, 2_u32, 3_u32];
+    let spot: Point = Point { x: 70000_u32, y: 4_u32 };
+    let g = Grid { rows: [first, [10_u32, 20_u32, 30_u32]], origin: spot };
+    total(g)
+}

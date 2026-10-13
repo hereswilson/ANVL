@@ -1,0 +1,5 @@
+module main;
+
+fn main(a: bool, b: bool) -> u32 {
+    if a && !b { 70000_u32 } else { if a { 2_u32 } else { 3_u32 } }
+}

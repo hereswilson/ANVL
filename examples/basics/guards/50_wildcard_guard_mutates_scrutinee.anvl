@@ -1,0 +1,15 @@
+module main;
+
+fn bump(inout v: u32) -> bool !{panic} {
+    v = v + 1_u32;
+    v > 70000_u32
+}
+
+fn main() -> u32 !{panic} {
+    var x = 70000_u32;
+    let r = match x {
+        _ if bump(inout x) => 1_u32,
+        _ => 2_u32,
+    };
+    r * 1000000_u32 + x
+}

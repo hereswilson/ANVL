@@ -1,0 +1,15 @@
+module main;
+
+struct Meter { reading: u64, }
+
+fn meter(start: u64) -> Meter !{} { Meter { reading: start } }
+
+fn advance(inout m: Meter, by: u64) -> unit !{panic} { m.reading = m.reading + by; }
+
+fn read_meter(m: Meter) -> u64 !{} { m.reading }
+
+fn main() -> u64 !{panic} {
+    var m = meter(4294967296_u64);
+    advance(inout m, 5_u64);
+    read_meter(m)
+}

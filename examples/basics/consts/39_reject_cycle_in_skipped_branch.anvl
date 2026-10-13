@@ -1,0 +1,7 @@
+module main;
+
+// The reference to B is never evaluated, but it is still a dependency edge.
+const A: bool = false && B;
+const B: bool = A;
+
+fn main() -> u32 !{panic} { 1_u32 }

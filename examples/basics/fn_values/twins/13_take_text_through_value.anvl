@@ -1,0 +1,9 @@
+module main;
+
+fn size(take t: text) -> usize !{} { text::byte_len(t) }
+
+fn main() -> usize !{panic} {
+    let s = "seventy";
+    let u = "thousand";
+    size(take s) * 10_usize + size(take u)
+}

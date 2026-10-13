@@ -1,0 +1,9 @@
+module main;
+
+type Tagged<T> = u32;
+
+fn main() -> u32 !{panic} {
+    let a: Tagged<bool> = 70000_u32;
+    let b: Tagged<char> = a;
+    b + 1_u32
+}

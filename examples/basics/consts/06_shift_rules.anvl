@@ -1,0 +1,17 @@
+module main;
+
+const S1: u8 = 0b1011_0001_u8 << 3_u32;
+const S2: i16 = i16::MIN >> 15_u8;
+const S3: u16 = 0x8000_u16 >> 15_i64;
+const S4: i8 = 1_i8 << 7_usize;
+const S5: u64 = 1_u64 << 63_u8;
+
+fn main() -> u32 !{panic} {
+    var mask = 0_u32;
+    if S1 == 136_u8 { mask = mask + 1_u32; };
+    if S2 == -1_i16 { mask = mask + 2_u32; };
+    if S3 == 1_u16 { mask = mask + 4_u32; };
+    if S4 == -127_i8 - 1_i8 { mask = mask + 8_u32; };
+    if S5 == 9223372036854775808_u64 { mask = mask + 16_u32; };
+    mask
+}

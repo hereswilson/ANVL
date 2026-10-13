@@ -1,0 +1,152 @@
+[
+  {
+    "file": "01_u8_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "255"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "02_u16_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "65535"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "03_u32_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967295"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "04_u64_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "18446744073709551615"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "05_u128_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "340282366920938463463374607431768211455"
+    },
+    "provisional": true,
+    "note": "Twin cannot run today: every u128 literal fails elaboration with the internal error Source(\"MissingFact(\\\"integer_literal\\\")\") (even 5_u128). Provisional until u128 literals run; the expected value is u128::MAX."
+  },
+  {
+    "file": "06_usize_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "18446744073709551615"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "07_i8_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "08_i16_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "09_i32_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "10_i64_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "11_i128_bounds.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-1"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "12_bool_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70000"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "13_mixed_types_in_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4295108298"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "14_args_overflow_panics.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "15_signed_negative_flow.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-210001"
+    },
+    "provisional": false,
+    "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  }
+]

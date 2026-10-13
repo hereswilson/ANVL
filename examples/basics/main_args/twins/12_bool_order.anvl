@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> u32 {
+    let a = true;
+    let b = false;
+    if a && !b { 70000_u32 } else { if a { 2_u32 } else { 3_u32 } }
+}

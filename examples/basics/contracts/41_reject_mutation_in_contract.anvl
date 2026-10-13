@@ -1,0 +1,13 @@
+module main;
+
+// The requires writes the caller's inout place before the body runs.
+fn reset(inout x: u32) -> u32 !{panic}
+    requires { x = 5_u32; true };
+{
+    x
+}
+
+fn main() -> u32 !{panic} {
+    var v = 70000_u32;
+    reset(inout v)
+}

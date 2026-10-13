@@ -1,0 +1,14 @@
+module main;
+
+// The early return must also pass through the ensures.
+fn pick(x: u32) -> u32 !{panic}
+    ensures result < 1000_u32;
+{
+    if x > 5_u32 { return 70000_u32; };
+    x
+}
+
+fn main() -> u32 !{panic} {
+    let small = pick(3_u32);
+    small + pick(10_u32)
+}

@@ -1,0 +1,22 @@
+module main;
+
+enum Shape { Circle(u32), Square(u32), }
+
+fn score(s: Shape) -> u32 !{panic} {
+    match s {
+        Shape::Square(w) if w > 1000_u32 => 1_u32,
+        Shape::Square(w) if w > 10_u32 => 20_u32,
+        Shape::Circle(r) if r == 0_u32 => 300_u32,
+        Shape::Square(w) => w * 1000_u32,
+        Shape::Circle(r) => r * 100000_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let a = score(Shape::Square(70000_u32));
+    let b = score(Shape::Square(11_u32));
+    let c = score(Shape::Square(7_u32));
+    let d = score(Shape::Circle(0_u32));
+    let e = score(Shape::Circle(9_u32));
+    a + b + c + d + e
+}

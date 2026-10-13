@@ -1,0 +1,18 @@
+module main;
+
+enum Shape { Dot, Square(u32), Rect(u32, u32), }
+
+fn area(s: Shape) -> u32 !{panic} {
+    match s {
+        Shape::Dot => 1_u32,
+        Shape::Square(w) => w * w,
+        Shape::Rect(w, h) => w * h,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let shapes = [Shape::Dot, Shape::Square(300_u32), Shape::Rect(70000_u32, 2_u32)];
+    let default = Shape::Rect(3_u32, 5_u32);
+    let extra = match default { Shape::Rect(w, h) => w + h, _ => 0_u32, };
+    area(shapes[0]) + area(shapes[1]) + area(shapes[2]) + extra
+}

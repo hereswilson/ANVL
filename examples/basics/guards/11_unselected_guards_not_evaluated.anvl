@@ -1,0 +1,21 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let zero = 0_u32;
+    let o = Option::Some(70000_u32);
+    let r = match o {
+        Option::None if 1_u32 / zero > 0_u32 => 1_u32,
+        Option::Some(5_u32) if 2_u32 / zero > 0_u32 => 2_u32,
+        Option::Some(v) if v > 69999_u32 => v,
+        Option::Some(v) if v / zero > 0_u32 => 3_u32,
+        _ => 4_u32,
+    };
+    let t = (3_u32, 70000_u32);
+    let s = match t {
+        (4_u32, b) if b / zero > 0_u32 => 5_u32,
+        (a, b) if a < b => b - a,
+        (a, b) if a / zero > b => 6_u32,
+        _ => 7_u32,
+    };
+    r + s
+}

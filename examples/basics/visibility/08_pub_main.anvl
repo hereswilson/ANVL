@@ -1,0 +1,6 @@
+module main;
+
+pub fn main() -> u32 !{panic} {
+    let x = 35000_u32;
+    x * 2_u32 + 5_u32
+}

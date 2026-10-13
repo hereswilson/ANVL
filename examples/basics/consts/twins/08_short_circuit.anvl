@@ -1,0 +1,11 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let zero = 0_u32;
+    let guarded = zero != 0_u32 && 70000_u32 / zero > 1_u32;
+    let rescued = zero == 0_u32 || 255_u8 + 1_u8 == 0_u8;
+    var mask = 0_u32;
+    if guarded { mask = mask + 1_u32; } else { mask = mask + 2_u32; };
+    if rescued { mask = mask + 4_u32; } else { mask = mask + 8_u32; };
+    mask
+}

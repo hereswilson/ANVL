@@ -1,0 +1,15 @@
+module main;
+
+fn main() -> u64 !{panic} {
+    let a = 70000_u64;
+    let flag = true;
+    let delta = -5_i32;
+    let byte = 255_u8;
+    let wide = 65535_u16;
+    var r = a;
+    if flag { r = r + 1_u64; };
+    if delta == -5_i32 { r = r * 2_u64; };
+    if byte == 255_u8 { r = r + 1000_u64; };
+    if wide == 65535_u16 { r = r + 4294967296_u64; };
+    r
+}

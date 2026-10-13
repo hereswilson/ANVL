@@ -1,0 +1,8 @@
+module main;
+
+pub type Count = u32;
+
+fn main() -> Count !{panic} {
+    let c: Count = 70000_u32;
+    c + 1_u32
+}

@@ -1,0 +1,10 @@
+module main;
+
+fn max(a: u32, b: u32) -> u32 !{panic}
+    ensures result >= a;
+    ensures result >= b;
+{
+    if a > b { a } else { b }
+}
+
+fn main() -> u32 !{panic} { max(70000_u32, 3_u32) + max(3_u32, 70001_u32) }

@@ -1,0 +1,7 @@
+module main;
+
+struct Named { id: u32, name: text, }
+
+const N: Named = Named { id: 1_u32, name: "x" };
+
+fn main() -> u32 !{panic} { 1_u32 }

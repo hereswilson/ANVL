@@ -1,0 +1,10 @@
+module main;
+
+fn fact(n: u64) -> u64 !{panic}
+    requires n <= 20_u64;
+    ensures result >= n;
+{
+    if n == 0_u64 { 1_u64 } else { n * fact(n - 1_u64) }
+}
+
+fn main() -> u64 !{panic} { fact(20_u64) }

@@ -1,0 +1,11 @@
+module main;
+
+// A wrong body (it returns the minimum); the ensures catches it.
+fn max(a: u32, b: u32) -> u32 !{panic}
+    ensures result >= a;
+    ensures result >= b;
+{
+    if a > b { b } else { a }
+}
+
+fn main() -> u32 !{panic} { max(70000_u32, 3_u32) }

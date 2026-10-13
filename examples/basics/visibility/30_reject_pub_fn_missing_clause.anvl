@@ -1,0 +1,5 @@
+module main;
+
+pub fn mask(a: u32, b: u32) -> u32 { a & b }
+
+fn main() -> u32 !{panic} { mask(4294967295_u32, 70000_u32) }

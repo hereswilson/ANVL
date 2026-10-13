@@ -1,0 +1,11 @@
+module main;
+
+fn size(take t: text) -> usize !{} { text::byte_len(t) }
+
+fn consume(f: fn(take text) -> usize !{}, take t: text) -> usize !{} { f(take t) }
+
+fn main() -> usize !{panic} {
+    let s = "seventy";
+    let u = "thousand";
+    consume(size, take s) * 10_usize + consume(size, take u)
+}

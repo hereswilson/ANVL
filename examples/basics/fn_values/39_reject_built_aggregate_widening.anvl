@@ -1,0 +1,9 @@
+module main;
+
+fn keep_low(x: u32) -> u32 !{} { x & 1048575_u32 }
+
+fn main() -> u32 !{panic} {
+    let narrow: [fn(u32) -> u32 !{}; 1] = [keep_low];
+    let wide: [fn(u32) -> u32 !{panic}; 1] = take narrow;
+    7_u32
+}

@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> i8 !{panic} {
+    let lo = -127_i8 - 1_i8;
+    let hi = 127_i8;
+    lo + hi
+}

@@ -1,0 +1,3 @@
+module main;
+
+fn main() -> u32 { 7_u32 }

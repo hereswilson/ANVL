@@ -1,0 +1,262 @@
+[
+  {
+    "file": "01_basic_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8589934603"
+    },
+    "provisional": false,
+    "note": "Grammar type-alias; alias in a let annotation, parameter, return type and main's result. 2 * (2^32 + 5) + 1. Today: CLI0001 module shape (type-checks)."
+  },
+  {
+    "file": "02_transparent_interchangeable.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "80007"
+    },
+    "provisional": false,
+    "note": "Decision 0018 (aliases resolve to the checked target type, no nominal identity) + TYP-006: two aliases of u32 and u32 itself are the same type, so values move freely between them. A nominal (newtype) implementation rejects this. 10000 + 7 + 70000."
+  },
+  {
+    "file": "03_alias_chain_out_of_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Alias of alias of alias, each used before it is declared (declarations are collected before use)."
+  },
+  {
+    "file": "04_generic_alias_two_instantiations.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4295037301"
+    },
+    "provisional": false,
+    "note": "Grammar allows generic-params on type-alias; Pair<T> at u32 and u64 in one program. 2^32 + 70005."
+  },
+  {
+    "file": "05_generic_alias_parameter_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "Substitution order: Swap<A, B> = (B, A), and Keyed<V> = Swap<V, u32> = (u32, V). Swapped substitution makes the literals ill-typed or changes the result. 2^32 + 5."
+  },
+  {
+    "file": "06_alias_in_records_arrays.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70070"
+    },
+    "provisional": false,
+    "note": "Aliases inside struct field types and array element types, alias of a record, alias of an array of alias. 66 + 70000 + 4."
+  },
+  {
+    "file": "07_alias_option_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "87609"
+    },
+    "provisional": false,
+    "note": "Aliases of Option<u32> and a generic alias of Result<T, u8> as return types; `?` and matches use the declared prelude constructor paths. 70000 + 9 + 17500 + 100."
+  },
+  {
+    "file": "08_recursive_enum_through_box_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70008"
+    },
+    "provisional": false,
+    "note": "TYP-004 after alias expansion: List stores Tail = Box<List>, so the recursion crosses Box and is accepted."
+  },
+  {
+    "file": "09_affine_text_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "12"
+    },
+    "provisional": false,
+    "note": "OWN-001: an alias of text is affine; moved with take through a function. byte length of \"hello, alias\"."
+  },
+  {
+    "file": "10_copy_alias_take_twice.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140010"
+    },
+    "provisional": false,
+    "note": "OWN-001 / Decision 0024: aliases do not change Copy status; take of a Copy tuple alias leaves it usable. 2 * 70005."
+  },
+  {
+    "file": "11_pub_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "pub on a type alias (grammar item)."
+  },
+  {
+    "file": "12_function_type_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Alias of a function type with an effect clause, used as a parameter type. Function values also do not run yet (see basics 38)."
+  },
+  {
+    "file": "13_alias_in_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "Aliases in constant type annotations, including a generic alias of an alias; the unsuffixed 70000 is typed by Count = u32."
+  },
+  {
+    "file": "14_alias_display.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Point { x: 70000, y: 3 }"
+    },
+    "provisional": true,
+    "note": "Provisional display format. main returns an alias of a record; the alias is transparent, so the value prints with the declared struct name, not the alias name."
+  },
+  {
+    "file": "15_unused_alias_parameter.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": true,
+    "note": "Open question: the spec does not say whether an alias may ignore a type parameter (Rust rejects this, E0091). If allowed, Tagged<bool> and Tagged<char> are both u32 and interchangeable. The checker accepts it today."
+  },
+  {
+    "file": "30_reject_no_implicit_conversion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:20: T3003"
+    },
+    "provisional": false,
+    "note": "TYP-002: Small = u8 does not accept a u32 value."
+  },
+  {
+    "file": "31_reject_affine_alias_reuse.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:25: O4001"
+    },
+    "provisional": false,
+    "note": "OWN-001: an alias of text stays affine; the second take reads a moved value."
+  },
+  {
+    "file": "32_reject_undeclared_target.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "N2001"
+    },
+    "provisional": false,
+    "note": "NAM/N2001: the alias target does not resolve. Fails today with the internal error Source(\"InvalidCanonicalType\") (same as generics probe 44)."
+  },
+  {
+    "file": "33_reject_struct_recursion_through_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "T3006"
+    },
+    "provisional": false,
+    "note": "TYP-004: Node stores itself through Link = Node without Box. Code only: today's location is 1:1, as for every T3006, not the struct or field."
+  },
+  {
+    "file": "34_reject_duplicate_name.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "N2002"
+    },
+    "provisional": false,
+    "note": "NAM-004: an alias and a struct with the same name in one scope. Fails today with the internal error Source(\"RejectedInput\") (duplicate structs or constants give the same)."
+  },
+  {
+    "file": "35_reject_nonexhaustive_through_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:5: T3020"
+    },
+    "provisional": false,
+    "note": "MAT-005 after alias expansion: matching a Pick (= Choice) must cover Choice::Second."
+  },
+  {
+    "file": "40_reject_alias_cycle.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "cycle"
+    },
+    "provisional": true,
+    "note": "Open question: A = B, B = A has no finite expansion and cannot be a canonical type (TYP-006), so it must be rejected, but no diagnostic code is specified. Placeholder: a message mentioning the cycle; replace with the chosen code. Today: internal error Source(\"InvalidCanonicalType\")."
+  },
+  {
+    "file": "41_reject_recursive_alias_through_box.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "cycle"
+    },
+    "provisional": true,
+    "note": "Open question, as 40: Box makes nominal recursion legal (TYP-004) but an alias has no identity to recurse through, so Option<Box<List>> never ends. Use an enum or struct instead (see 08). Today: internal error Source(\"InvalidCanonicalType\")."
+  },
+  {
+    "file": "42_reject_alias_arity.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "T3001"
+    },
+    "provisional": true,
+    "note": "Open code: Pair<T> used with two arguments must be rejected, but the spec has no arity diagnostic; T3001 is a placeholder. Today the let annotation is accepted silently; in a signature the same mistake gives the internal error Source(\"InvalidCanonicalType\"). Nominal types have the same gap (Option<u32, u32> in a struct field is accepted)."
+  },
+  {
+    "file": "43_alias_path_variant_constructor.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:13: N2001"
+    },
+    "provisional": true,
+    "note": "Open question: can a variant be named through an alias (Pick::Second)? MAT-002 says enum variants require their declared qualified path, which reads as Choice::Second only, so this expects today's N2001. If the owner allows alias paths (as Rust does), change to value 70000."
+  },
+  {
+    "file": "44_alias_record_literal.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "7:13: N2001"
+    },
+    "provisional": true,
+    "note": "Open question, as 43, for record construction through an alias (Spot { ... }). Today: N2001. If allowed, change to value 70003."
+  }
+]

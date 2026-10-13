@@ -1,0 +1,25 @@
+module main;
+
+const TENTH_SUM: f64 = 0.1_f64 + 0.2_f64;
+const INF: f64 = 1.0_f64 / 0.0_f64;
+const NAN: f64 = 0.0_f64 / 0.0_f64;
+const NEG_ZERO: f64 = -0.0_f64;
+const C1: bool = TENTH_SUM == 0.30000000000000004_f64;
+const C2: bool = TENTH_SUM != 0.3_f64;
+const C3: bool = INF > 1.0e308_f64;
+const C4: bool = NAN != NAN;
+const C5: bool = 1.0_f64 / NEG_ZERO < 0.0_f64;
+const C6: bool = NAN < INF || NAN >= INF;
+const C7: bool = 3.0e38_f32 * 10.0_f32 == 3.0e38_f32 * 20.0_f32;
+
+fn main() -> u32 !{panic} {
+    var mask = 0_u32;
+    if C1 { mask = mask + 1_u32; };
+    if C2 { mask = mask + 2_u32; };
+    if C3 { mask = mask + 4_u32; };
+    if C4 { mask = mask + 8_u32; };
+    if C5 { mask = mask + 16_u32; };
+    if C6 { mask = mask + 32_u32; };
+    if C7 { mask = mask + 64_u32; };
+    mask
+}

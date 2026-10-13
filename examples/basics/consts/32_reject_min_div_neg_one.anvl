@@ -1,0 +1,6 @@
+module main;
+
+const LOW: i32 = i32::MIN;
+const BAD: i32 = LOW / -1_i32;
+
+fn main() -> i32 !{panic} { BAD }

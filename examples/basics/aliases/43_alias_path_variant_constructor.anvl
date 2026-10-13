@@ -1,0 +1,9 @@
+module main;
+
+enum Choice { First, Second(u32), }
+type Pick = Choice;
+
+fn main() -> u32 !{panic} {
+    let c = Pick::Second(70000_u32);
+    match c { Choice::First => 0_u32, Choice::Second(v) => v, }
+}

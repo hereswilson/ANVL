@@ -1,0 +1,12 @@
+module main;
+
+enum Shape { Circle(u32), Square(u32), }
+
+fn main() -> u32 !{panic} {
+    let s = Shape::Square(4_u32);
+    match s {
+        Shape::Circle(r) => r,
+        Shape::Square(w) if w > 3_u32 => w,
+        Shape::Square(w) if w <= 3_u32 => 0_u32,
+    }
+}

@@ -1,0 +1,5 @@
+module main;
+
+pub const ANSWER: u32 = 70000;
+
+fn main() -> u32 !{panic} { ANSWER + 1_u32 }

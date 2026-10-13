@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let answer = 70000_u32;
+    answer + 1_u32
+}

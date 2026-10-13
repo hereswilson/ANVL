@@ -1,0 +1,522 @@
+[
+  {
+    "file": "01_basic_u64.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8589934602"
+    },
+    "provisional": false,
+    "note": "CST-001/002. One u64 constant used twice; 2 * (2^32 + 5) needs all 64 bits. Today: CLI0001 module shape (type-checks)."
+  },
+  {
+    "file": "02_forward_references.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4587589999"
+    },
+    "provisional": false,
+    "note": "CST-003: forward references. Every constant refers to later ones. 70000 * 65536 = 4,587,520,000 (> u32) + 69,999."
+  },
+  {
+    "file": "03_declaration_order.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4587566666"
+    },
+    "provisional": false,
+    "note": "CST-003: declaration order does not change a value. The constants of 02 permuted and interleaved with main, plus LATE = 69999 / 3 = 23333 declared after its user: 4,587,589,999 - 23,333."
+  },
+  {
+    "file": "04_unsigned_full_width.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "18446743589605380599"
+    },
+    "provisional": false,
+    "note": "CST-004: runtime u64 rules for + * / % & | ^ ~ << >>. A = 3*2^32+5 = 12884901893, Q = 1840700270, R = 3, LOW = 5, HIGH = 3, ~A = 18446744060824649722, PACK = Q*256 | (3^5) = 471219269126; ~A - PACK + HIGH. Any 32-bit or wrong-operator evaluation changes it."
+  },
+  {
+    "file": "05_signed_arithmetic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2129983646"
+    },
+    "provisional": false,
+    "note": "CST-004 + INT-002: division truncates toward zero (-70001/4 = -17500, not -17501), remainder has the dividend's sign (-1, not 3), i32::MIN + 1 negated = 2147483647. 2147483647 - 17500000 - 1."
+  },
+  {
+    "file": "06_shift_rules.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "31"
+    },
+    "provisional": false,
+    "note": "CST-004 + INT-003 (Decision 0048): counts of other integer types, bit loss without Overflow (0xB1 << 3 = 136 in u8), arithmetic signed >> (i16::MIN >> 15 = -1), logical unsigned >>, 1_i8 << 7 = -128, 1_u64 << 63. One bit per check."
+  },
+  {
+    "file": "07_bool_char_equality.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "119"
+    },
+    "provisional": false,
+    "note": "CST-002 operators on const-safe operands: char ordering, !, &&, ||, structural == / != on tuples, records, arrays and enum variants built inside the initializer. ARRAYS_EQUAL is false (bit 8 off): 1+2+4+16+32+64. Fails today: T3001 at 11:28 (array literal as an operand) and, with that removed, K6101 at the variant constructor operand; both run in a function body (see twin)."
+  },
+  {
+    "file": "08_short_circuit.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "6"
+    },
+    "provisional": false,
+    "note": "CST-004 (runtime rules) + operators.json left_to_right_short_circuit: the skipped right operands (70000 / 0, 255_u8 + 1) are never evaluated, so no K6103. GUARDED false (+2), RESCUED true (+4)."
+  },
+  {
+    "file": "09_tuple_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967302"
+    },
+    "provisional": false,
+    "note": "Tuple construction referring to another tuple constant; nested tuple pattern on a constant scrutinee."
+  },
+  {
+    "file": "10_array_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140019"
+    },
+    "provisional": false,
+    "note": "Array literal with a forward constant element, array repeat, unsuffixed usize literal typed by the annotation, indexing a constant in a function body. 70018 + 70001."
+  },
+  {
+    "file": "11_record_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "150053"
+    },
+    "provisional": false,
+    "note": "Record construction with fields out of declaration order, nested record, a record constant inside another; field access in the body. 70000 + 80000 + 50 + 3."
+  },
+  {
+    "file": "12_enum_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "230009"
+    },
+    "provisional": false,
+    "note": "Unit and tuple variant constants in an array; a constant as match scrutinee. 1 + 90000 + 140000 + 8."
+  },
+  {
+    "file": "13_option_result_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967302"
+    },
+    "provisional": false,
+    "note": "Prelude Option/Result constants (Copy by OWN-001, variant construction allowed by CST-002). Fails today: checker bug, K6101 at 3:1 (non_copy_constant_storage) because prelude enums are missing from the constant engine's Copy table."
+  },
+  {
+    "file": "14_float_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "95"
+    },
+    "provisional": false,
+    "note": "CST-004 + FLT-001/003: strict IEEE in constant evaluation. 0.1+0.2 = 0.30000000000000004, 1/0 = +inf (float division by zero is not a checked failure), NaN != NaN, -0.0 == 0.0, ordered NaN comparisons false (bit 32 off), f32 overflow to inf (3e38*10 == 3e38*20 only in binary32). 1+2+4+8+16+64."
+  },
+  {
+    "file": "15_runtime_overflow_panics.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "INT-001: arithmetic on a constant inside a function body is runtime arithmetic: it panics, it is not a K6103 compile error."
+  },
+  {
+    "file": "16_prelude_min_max_in_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "9223372036854775808"
+    },
+    "provisional": false,
+    "note": "Generated prelude MIN/MAX in initializers (section 6.4). u64::MAX - u64::MAX / 2 = 2^63; i8::MIN + i8::MAX = -1."
+  },
+  {
+    "file": "17_prelude_min_max_in_body.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "9223372036854775808"
+    },
+    "provisional": false,
+    "note": "Prelude MIN/MAX (section 6.4, PRE-001) used in a function body. Fails today: N2001 at 4:16 (u64::MAX does not resolve outside constant initializers)."
+  },
+  {
+    "file": "18_constants_in_functions.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "80000"
+    },
+    "provisional": false,
+    "note": "Constants in a loop bound, an argument, arithmetic and a match scrutinee in several functions. 70000 / 7 = 10000 iterations + scaled(10000) = 70000."
+  },
+  {
+    "file": "19_pub_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70001"
+    },
+    "provisional": false,
+    "note": "Public constant (part of the source interface, section 6.4) with an unsuffixed literal typed by the annotation."
+  },
+  {
+    "file": "20_large_const_within_limits.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "480000"
+    },
+    "provisional": false,
+    "note": "A 400x400 repeat constant (about 160,401 value nodes, under the 262,144 node limit) is accepted and readable. Pairs with 61."
+  },
+  {
+    "file": "30_reject_overflow_unused.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:19: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004: 65536 * 65536 overflows u32. Rejected even though AREA is never used (compile time, not a lazy runtime panic). An evaluator using wider integers would miss it."
+  },
+  {
+    "file": "31_reject_divide_by_zero.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:20: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004: division by a zero constant."
+  },
+  {
+    "file": "32_reject_min_div_neg_one.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:18: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004 + INT-002: i32::MIN / -1."
+  },
+  {
+    "file": "33_reject_min_negation.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:17: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004 + INT-001: -i8::MIN."
+  },
+  {
+    "file": "34_reject_shift_count_width.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:18: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004 + INT-003: count equal to the bit width (32 for u32)."
+  },
+  {
+    "file": "35_reject_negative_shift_count.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:18: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004 + INT-003: negative i8 count, rejected before narrowing."
+  },
+  {
+    "file": "36_reject_failure_inside_array.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:29: K6103"
+    },
+    "provisional": false,
+    "note": "CST-004: failure inside an aggregate element (255_u8 + 1_u8); location is the element."
+  },
+  {
+    "file": "37_reject_self_cycle.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "K6102"
+    },
+    "provisional": false,
+    "note": "CST-003: self-reference. Code only: today's location is 1:1 (the module), not a declaration in the cycle."
+  },
+  {
+    "file": "38_reject_three_cycle.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "K6102"
+    },
+    "provisional": false,
+    "note": "CST-003: A -> C -> B -> A, with an unrelated valid D. Code only (location 1:1 today)."
+  },
+  {
+    "file": "39_reject_cycle_in_skipped_branch.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "K6102"
+    },
+    "provisional": false,
+    "note": "CST-003 + Decision 0021: edges in a short-circuited operand still count. Code only (location 1:1 today)."
+  },
+  {
+    "file": "40_reject_call.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:22: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: call. Location is the call's argument list."
+  },
+  {
+    "file": "41_reject_if.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: if."
+  },
+  {
+    "file": "42_reject_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: match."
+  },
+  {
+    "file": "43_reject_loop.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: loop."
+  },
+  {
+    "file": "44_reject_block_with_statements.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: block with statements."
+  },
+  {
+    "file": "45_reject_indexing.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: indexing a constant array."
+  },
+  {
+    "file": "46_reject_field_access.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: field access on a constant record."
+  },
+  {
+    "file": "47_reject_take.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: take."
+  },
+  {
+    "file": "48_reject_try.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: ? (propagation)."
+  },
+  {
+    "file": "49_reject_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:16: K6101"
+    },
+    "provisional": false,
+    "note": "CST-002: panic."
+  },
+  {
+    "file": "50_reject_typed_hole.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "K6101"
+    },
+    "provisional": true,
+    "note": "CST-002 / M1B-004: typed holes in an initializer fail with K6101. Fails today: no diagnostic is printed (Source(\"source rejected: []\")); a hole in a function body shows the same empty rejection. Provisional: K6101 (M1B-004) and A7001 (AGT-001) both claim typed holes; the owner must set which comes first (pairs with contracts/42)."
+  },
+  {
+    "file": "51_reject_text_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:1: K6101"
+    },
+    "provisional": false,
+    "note": "CST-001: text storage. Location is the declaration."
+  },
+  {
+    "file": "52_reject_box_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:1: K6101"
+    },
+    "provisional": false,
+    "note": "CST-001: Box storage (and allocation)."
+  },
+  {
+    "file": "54_reject_record_with_text.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:1: K6101"
+    },
+    "provisional": false,
+    "note": "CST-001: a record that contains text is affine."
+  },
+  {
+    "file": "55_reject_box_in_type_argument.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:1: K6101"
+    },
+    "provisional": false,
+    "note": "CST-001 on the declared type: Maybe<Box<u8>> holds no Box in the value Maybe::No, but the type is not Copy."
+  },
+  {
+    "file": "56_reject_missing_type.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:9: P1102"
+    },
+    "provisional": false,
+    "note": "CST-001 + grammar const-decl: the type annotation is required; parse error at '='."
+  },
+  {
+    "file": "57_reject_inferred_type.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "K6101"
+    },
+    "provisional": true,
+    "note": "CST-001 requires an explicit type; `_` parses as a type. The spec gives no code for this; K6101 is the nearest constant code. Fails today with the internal error Source(\"InvalidCanonicalType\")."
+  },
+  {
+    "file": "58_reject_implicit_widening.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:19: T3003"
+    },
+    "provisional": false,
+    "note": "CST-004 + TYP-002: a u32 constant is not a u64; constants are typed, not arbitrary-precision."
+  },
+  {
+    "file": "59_reject_const_name_in_pattern.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "8:9: N2002"
+    },
+    "provisional": false,
+    "note": "MAT-002 + NAM-005: a bare identifier pattern is always a new binding, so a constant cannot be matched by name; reusing its name is N2002."
+  },
+  {
+    "file": "60_reject_const_as_array_length.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:19: P1102"
+    },
+    "provisional": false,
+    "note": "TYP array rule + grammar array-type: the length is an integer literal, not a constant."
+  },
+  {
+    "file": "61_reject_value_node_limit.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "4:34: K6104"
+    },
+    "provisional": false,
+    "note": "CST-004 + const-eval.json: 1,001,001 materialized value nodes exceed 262,144. Pairs with 20."
+  },
+  {
+    "file": "62_reject_assign_to_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "6:5: O4007"
+    },
+    "provisional": false,
+    "note": "A constant is not a mutable place (O4007)."
+  }
+]

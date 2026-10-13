@@ -1,0 +1,13 @@
+module main;
+
+// `?` returns Err early; that is a normal result, so the ensures runs and fails.
+fn relay(r: Result<u32, u32>, ok: bool) -> Result<u32, u32> !{panic}
+    ensures ok;
+{
+    let v = r?;
+    Result::Ok(v)
+}
+
+fn main() -> u32 !{panic} {
+    match relay(Result::Err(7_u32), false) { Result::Ok(v) => v, Result::Err(e) => e, }
+}

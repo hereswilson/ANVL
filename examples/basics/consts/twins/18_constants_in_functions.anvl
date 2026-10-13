@@ -1,0 +1,20 @@
+module main;
+
+fn count() -> u32 !{panic} {
+    var n = 0_u32;
+    var i = 0_u32;
+    while i < 70000_u32 {
+        i = i + 7_u32;
+        n = n + 1_u32;
+    };
+    n
+}
+
+fn scaled(x: u32) -> u32 !{panic} { x * 7_u32 }
+
+fn main() -> u32 !{panic} {
+    match 70000_u32 % 7_u32 {
+        0_u32 => count() + scaled(70000_u32 / 7_u32),
+        _ => 0_u32,
+    }
+}

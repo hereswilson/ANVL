@@ -1,0 +1,11 @@
+module main;
+
+// The ensures does not mention result and is false, but ensures run only
+// after a normal result; the body overflows first.
+fn grow(x: u32) -> u32 !{panic}
+    ensures x > 5_u32;
+{
+    x + 4294967295_u32
+}
+
+fn main() -> u32 !{panic} { grow(1_u32) }

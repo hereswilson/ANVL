@@ -1,0 +1,15 @@
+module main;
+
+// &, |, ^, ~, !, &&, || and comparisons never fail, so no proof is needed.
+// For even x both clauses hold (x | 1 == x ^ 1 == x + 1); for odd x clause 0 fails.
+fn even(x: u32) -> u32 !{panic}
+    requires (x & 1_u32) == 0_u32 && !(x == 0_u32);
+    requires (x | 1_u32) == (x ^ 1_u32) || ~x == 0_u32;
+{
+    x
+}
+
+fn main(odd: bool) -> u32 !{panic} {
+    let x = if odd { 70001_u32 } else { 70000_u32 };
+    even(x)
+}

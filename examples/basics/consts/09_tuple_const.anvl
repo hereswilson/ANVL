@@ -1,0 +1,10 @@
+module main;
+
+const INNER: (u32, bool) = (70000_u32, true);
+const OUTER: ((u32, bool), u64) = (INNER, 4294967301_u64);
+
+fn main() -> u64 !{panic} {
+    match OUTER {
+        ((a, flag), b) => if flag && a == 70000_u32 { b + 1_u64 } else { b },
+    }
+}

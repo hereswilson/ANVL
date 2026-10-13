@@ -1,0 +1,17 @@
+module main;
+
+fn bump(inout x: u32) -> unit !{panic} { x = x + 1_u32; }
+
+fn scale(inout x: u32) -> unit !{panic} { x = x * 2_u32; }
+
+fn twice(f: fn(inout u32) -> unit !{panic}, inout acc: u32) -> unit !{panic} {
+    f(inout acc);
+    f(inout acc);
+}
+
+fn main() -> u32 !{panic} {
+    var n = 17500_u32;
+    twice(scale, inout n);
+    twice(bump, inout n);
+    n
+}

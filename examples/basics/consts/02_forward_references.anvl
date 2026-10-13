@@ -1,0 +1,9 @@
+module main;
+
+// Every constant refers to constants declared after it.
+const TOTAL: u64 = SCALED + OFFSET;
+const SCALED: u64 = BASE * 65536_u64;
+const OFFSET: u64 = BASE - 1_u64;
+const BASE: u64 = 70000_u64;
+
+fn main() -> u64 !{panic} { TOTAL }

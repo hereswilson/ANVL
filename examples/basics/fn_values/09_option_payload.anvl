@@ -1,0 +1,18 @@
+module main;
+
+fn triple(x: u32) -> u32 !{panic} { x * 3_u32 }
+
+fn choose(n: u32) -> Option<fn(u32) -> u32 !{panic}> !{} {
+    if n == 0_u32 { Option::None } else { Option::Some(triple) }
+}
+
+fn run(n: u32, x: u32) -> u32 !{panic} {
+    match choose(n) {
+        Option::Some(f) => f(x),
+        Option::None => x + 5_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    run(1_u32, 23335_u32) + run(0_u32, 69990_u32)
+}

@@ -1,0 +1,18 @@
+module main;
+
+// requires sees the value on entry; ensures sees the final value of the inout place.
+fn bump(inout x: u32) -> u32 !{panic}
+    requires x == 70000_u32;
+    ensures x == 70001_u32;
+    ensures result == 70000_u32;
+{
+    let old = x;
+    x = x + 1_u32;
+    old
+}
+
+fn main() -> u32 !{panic} {
+    var v = 70000_u32;
+    let r = bump(inout v);
+    r + v
+}

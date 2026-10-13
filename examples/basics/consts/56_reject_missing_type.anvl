@@ -1,0 +1,5 @@
+module main;
+
+const N = 5_u32;
+
+fn main() -> u32 !{panic} { N }

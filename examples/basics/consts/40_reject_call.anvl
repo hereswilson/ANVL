@@ -1,0 +1,7 @@
+module main;
+
+fn helper() -> u32 { 70000_u32 }
+
+const A: u32 = helper();
+
+fn main() -> u32 !{panic} { A }

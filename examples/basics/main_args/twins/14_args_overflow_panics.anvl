@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let a = 70000_u32;
+    let b = 70000_u32;
+    a * b
+}

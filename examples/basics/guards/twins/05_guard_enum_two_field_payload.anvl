@@ -1,0 +1,26 @@
+module main;
+
+enum Event { Key(u32, bool), Click(u32, u32), Quit, }
+
+fn weigh(e: Event) -> u32 !{panic} {
+    match e {
+        Event::Key(code, shift) => if shift && code > 64_u32 { code * 2_u32 } else { code },
+        Event::Click(x, y) => if x == y {
+            7_u32
+        } else {
+            if x > y { x - y } else { y - x + 1000_u32 }
+        },
+        Event::Quit => 1_u32,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let a = weigh(Event::Key(70_u32, true));
+    let b = weigh(Event::Key(70_u32, false));
+    let c = weigh(Event::Key(10_u32, true));
+    let d = weigh(Event::Click(4_u32, 4_u32));
+    let e = weigh(Event::Click(70000_u32, 1_u32));
+    let f = weigh(Event::Click(1_u32, 3_u32));
+    let g = weigh(Event::Quit);
+    a + b + c + d + e + f + g
+}

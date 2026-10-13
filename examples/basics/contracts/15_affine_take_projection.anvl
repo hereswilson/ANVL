@@ -1,0 +1,21 @@
+module main;
+
+struct Named { name: text, count: u32, }
+
+// requires read the owned parameter before the body takes it;
+// ensures read the returned affine value through projections.
+fn renew(take n: Named) -> Named !{panic}
+    requires n.count == 70000_u32;
+    requires n.name == "abc";
+    ensures result.count == 70001_u32;
+    ensures result.name == "abcd";
+{
+    let old = take n;
+    Named { name: "abcd", count: old.count + 1_u32 }
+}
+
+fn main() -> u32 !{panic} {
+    let n = Named { name: "abc", count: 70000_u32 };
+    let m = renew(take n);
+    if m.name == "abcd" { m.count } else { 0_u32 }
+}

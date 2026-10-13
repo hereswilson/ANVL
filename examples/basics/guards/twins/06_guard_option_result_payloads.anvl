@@ -1,0 +1,31 @@
+module main;
+
+fn describe(o: Option<u32>) -> u32 !{panic} {
+    match o {
+        Option::Some(v) => if v % 2_u32 == 0_u32 {
+            v / 2_u32
+        } else {
+            if v > 100_u32 { v - 100_u32 } else { v * 1000_u32 }
+        },
+        Option::None => 9_u32,
+    }
+}
+
+fn half(x: u32) -> Result<u32, u32> !{panic} {
+    if x % 2_u32 == 0_u32 { Result::Ok(x / 2_u32) } else { Result::Err(x) }
+}
+
+fn judge(x: u32) -> u32 !{panic} {
+    let r = half(x);
+    match r {
+        Result::Ok(v) => if v > 30000_u32 { v } else { v + 1_u32 },
+        Result::Err(e) => if e < 10_u32 { e * 100_u32 } else { e + 2_u32 },
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let o = describe(Option::Some(70000_u32)) + describe(Option::Some(70001_u32))
+        + describe(Option::Some(7_u32)) + describe(Option::None);
+    let r = judge(70000_u32) + judge(7_u32) + judge(40_u32) + judge(70001_u32);
+    o * 10_u32 + r
+}

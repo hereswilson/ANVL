@@ -1,0 +1,13 @@
+module main;
+
+type Pair<T> = (T, T);
+
+fn sum32(p: Pair<u32>) -> u32 !{panic} { match p { (a, b) => a + b, } }
+
+fn sum64(p: Pair<u64>) -> u64 !{panic} { match p { (a, b) => a + b, } }
+
+fn main() -> u64 !{panic} {
+    let small: Pair<u32> = (70000_u32, 5_u32);
+    let big: Pair<u64> = (4294967296_u64, 0_u64);
+    if sum32(small) == 70005_u32 { sum64(big) + 70005_u64 } else { 0_u64 }
+}

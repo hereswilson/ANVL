@@ -1,0 +1,8 @@
+module main;
+
+struct Account { id: u32, balance: u64, }
+
+fn main() -> u64 !{panic} {
+    let a = Account { id: 7_u32, balance: 4294967296_u64 };
+    if a.id == 7_u32 { a.balance + 5_u64 } else { 0_u64 }
+}

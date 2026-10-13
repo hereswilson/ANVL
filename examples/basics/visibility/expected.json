@@ -1,0 +1,202 @@
+[
+  {
+    "file": "01_pub_struct_pub_fields.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210005"
+    },
+    "provisional": false,
+    "note": "NAM-003 + field-decl `pub`: a pub struct with pub fields, constructed and read in its own module (same program as basics 37, wider values). x * 3 + y; swapped fields give 70015. Today: CLI0001 public record interface (the elaborator refuses any pub struct until public interface metadata exists; a single-module program needs none)."
+  },
+  {
+    "file": "02_pub_struct_private_fields.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "NAM-003: private fields of a pub struct are private to the module, so the defining module may construct and read them. 2^32 + 5 needs all 64 bits. Today: CLI0001 public record interface (the elaborator refuses any pub struct until public interface metadata exists; a single-module program needs none)."
+  },
+  {
+    "file": "03_pub_struct_field_assignment.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140009"
+    },
+    "provisional": false,
+    "note": "Assignment to a pub field and a private field of a pub struct through a var (EXP-002). hits = 3, limit = 70003, limit * 2 + hits. Today: CLI0001 public record interface (the elaborator refuses any pub struct until public interface metadata exists; a single-module program needs none)."
+  },
+  {
+    "file": "04_pub_struct_display.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Point { x: 70000, y: 5 }"
+    },
+    "provisional": true,
+    "note": "Provisional (display format, owner-approved provisional CLI format): a pub struct returned from main prints every field in declaration order, private ones included; visibility does not change display. Today: CLI0001 public record interface (the elaborator refuses any pub struct until public interface metadata exists; a single-module program needs none)."
+  },
+  {
+    "file": "05_pub_enum_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70007"
+    },
+    "provisional": false,
+    "note": "pub enum with unit and tuple variants (variants have no separate visibility), constructed and matched in its module. 200*200 + 3*10000 + 7. Today: CLI0001 public enum interface."
+  },
+  {
+    "file": "06_pub_enum_display.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Shape::Rect(3, 70000)"
+    },
+    "provisional": true,
+    "note": "Provisional (display format): a pub enum value returned from main prints with its qualified variant name. Today: CLI0001 public enum interface."
+  },
+  {
+    "file": "07_pub_fn_clauses.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70004"
+    },
+    "provisional": false,
+    "note": "TYP-005: pub functions with explicit empty (!{}), single (!{panic}) and multiple (!{alloc, panic}) clauses are accepted and run. scale(23333, 3) + boxed(4). Passes today."
+  },
+  {
+    "file": "08_pub_main.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "A pub entry point with an explicit clause. Nothing in the spec forbids pub on main. Passes today."
+  },
+  {
+    "file": "09_private_fn_omits_clause.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "TYP-005: private functions MAY omit the clause and get an inferred closed set (EFF-001): add infers {panic}, mask infers {}. Contrast with reject 30. Passes today."
+  },
+  {
+    "file": "10_pub_constructor_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4294967301"
+    },
+    "provisional": false,
+    "note": "pub constructor, mutator (inout) and accessor functions over a pub struct whose only field is private. 2^32 + 5. Today: CLI0001 public record interface (the elaborator refuses any pub struct until public interface metadata exists; a single-module program needs none)."
+  },
+  {
+    "file": "11_pub_enum_pub_struct_payload.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "140003"
+    },
+    "provisional": false,
+    "note": "pub enum whose payload is a pub struct; match binds the payload and reads its pub fields. 70000*2 + 2 + 1. Today: CLI0001 public record interface (the elaborator refuses any pub struct until public interface metadata exists; a single-module program needs none)."
+  },
+  {
+    "file": "12_pub_field_private_struct.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "210005"
+    },
+    "provisional": false,
+    "note": "A pub field on a private struct is accepted (the grammar allows it; no rule forbids it). Passes today."
+  },
+  {
+    "file": "13_pub_const_and_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": false,
+    "note": "pub const and pub type alias (item = [\"pub\"], ...); the alias does not create a new type (TYP-003/6.1). Today: CLI0001 module shape (consts and aliases do not run yet, same as basics 29/30)."
+  },
+  {
+    "file": "14_private_type_in_pub_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "70005"
+    },
+    "provisional": true,
+    "note": "Provisional, owner decision: a private struct in a pub function's signature. The spec has no private-type-in-public-interface rule, so this is accepted (and runs today). If the owner adds such a rule, this becomes a rejection."
+  },
+  {
+    "file": "30_reject_pub_fn_missing_clause.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:5: E5003"
+    },
+    "provisional": false,
+    "note": "TYP-005: a pub function MUST include an effect clause, even when its body has no effects (a & b infers {}). E5003 missing_public_clause, reported at the `fn` token of the pub item. With !{} added it runs (70000)."
+  },
+  {
+    "file": "31_reject_pub_empty_clause_bound.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:41: E5001"
+    },
+    "provisional": false,
+    "note": "TYP-005/EFF-002: explicit !{} on a pub function is an upper bound, not an omitted clause: a + b may panic, so E5001 at `a + b`. With !{panic} it runs."
+  },
+  {
+    "file": "32_reject_pub_param_clause_not_own.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:5: E5003"
+    },
+    "provisional": false,
+    "note": "TYP-005: the clause inside a parameter's function type is not the function's own clause. E5003 missing_public_clause at `fn`. With !{panic} after the return type it type-checks."
+  },
+  {
+    "file": "33_reject_pub_fn_type_return_greedy.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "5:5: E5003"
+    },
+    "provisional": false,
+    "note": "Provisional (grammar ambiguity): in `pub fn pick() -> fn(u32) -> u32 !{panic} { ... }` the EBNF lets !{panic} belong either to the returned function type or to pick. The parser attaches it to the type (innermost), so pick has no clause: E5003 at `fn`. Writing `-> fn(u32) -> u32 !{panic} !{}` is accepted. Needs an owner ruling or a grammar note. Settled 2026-10-12 review: the hand-written recursive-descent parser (Decision 0013) gives the optional effect clause to the function type, which fn_values 06-08 also rely on."
+  },
+  {
+    "file": "34_reject_pub_on_variant.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:18: P1102"
+    },
+    "provisional": false,
+    "note": "Grammar: variant-decl has no `pub`; variants share their enum's visibility. P1102 at the inner `pub`. Without it the program type-checks."
+  },
+  {
+    "file": "35_reject_pub_contract_without_panic.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "3:33: C6001"
+    },
+    "provisional": false,
+    "note": "CON-003 / Decision 0026 V08: a contract-bearing pub function always carries panic, so !{} with a requires clause is C6001 at `requires`. With !{panic} it type-checks (contracts do not run yet)."
+  }
+]
