@@ -196,6 +196,28 @@ fn function_calls_are_forbidden_in_contracts_even_when_pure() {
 }
 
 #[test]
+fn contract_loops_mutation_and_moves_are_rejected_before_checking_the_body() {
+    for (condition, reason) in [
+        ("(loop { break value > 0_u8; })", "loop"),
+        ("{ while false { }; true }", "loop"),
+        ("{ value = 5_u8; true }", "mutation"),
+        ("{ if true { value = value + 1_u8; }; true }", "mutation"),
+        ("take value == 7_u8", "ownership"),
+    ] {
+        for phase in ["requires", "ensures"] {
+            let source = format!(
+                "module test; fn bad(inout value:u8)->u8 !{{panic}} {phase} {condition}; {{ value }}"
+            );
+            let outcome = check(&source, 100_000);
+            assert_eq!(outcome.graph.diagnostic_codes(), ["E5002"], "{source}");
+            assert_eq!(outcome.graph.diagnostics()[0].reason(), Some(reason));
+            assert_eq!(outcome.graph.effect_metrics().contracts_checked, 0);
+            assert_eq!(outcome.graph.effect_metrics().contracts_proved, 0);
+        }
+    }
+}
+
+#[test]
 fn contextual_function_effect_inclusion_only_widens() {
     let accepted = check(
         "module test; fn pure() -> unit !{} { () } fn apply(callback: fn() -> unit !{panic}) -> unit !{panic} { callback(); } fn ok() -> unit !{panic} { apply(pure); }",

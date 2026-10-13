@@ -310,3 +310,19 @@ fn requires_count_against_the_lowering_budget() {
     .expect("contract nodes exceeded the admitted budget");
     assert!(error.contains("LimitExceeded(\"nodes\")"), "{error}");
 }
+
+#[test]
+fn impure_requires_never_produce_an_executable_program() {
+    for source in [
+        include_str!("../../../examples/basics/contracts/40_reject_loop_in_contract.anvl"),
+        include_str!("../../../examples/basics/contracts/41_reject_mutation_in_contract.anvl"),
+        include_str!("../../../examples/basics/contracts/43_reject_take_in_contract.anvl"),
+    ] {
+        for width in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+            let error = compile_source(source.as_bytes(), width)
+                .err()
+                .expect("impure contracts must fail before execution");
+            assert!(error.contains("E5002"), "{source}: {error}");
+        }
+    }
+}

@@ -428,6 +428,25 @@ fn references_name(node: &SyntaxNode, expected: &str) -> bool {
 }
 
 fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
+    for (kind, reason) in [
+        (SyntaxKind::LoopExpression, "loop"),
+        (SyntaxKind::WhileExpression, "loop"),
+        (SyntaxKind::AssignmentStatement, "mutation"),
+    ] {
+        let mut forbidden = Vec::new();
+        descendants(node, kind, &mut forbidden);
+        if !forbidden.is_empty() {
+            return Some(reason);
+        }
+    }
+    if node.tokens().any(|token| {
+        matches!(
+            token.leaf_kind(),
+            LeafKind::Token(TokenKind::KwTake | TokenKind::KwInout)
+        )
+    }) {
+        return Some("ownership");
+    }
     if node.tokens().any(|token| {
         matches!(
             token.leaf_kind(),
