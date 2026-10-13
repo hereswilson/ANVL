@@ -69,15 +69,9 @@ fn variant_arguments_run_once_in_order() {
 }
 
 #[test]
-fn public_enum_execution_waits_for_complete_interface_metadata() {
-    let error = anvl_elaborate::compile_source(
-        b"module main; pub enum E { V, } fn main()->bool !{} { true }",
-        TargetPointerWidth::W64,
-    )
-    .err()
-    .expect("public enum interface remains unsupported");
-    assert!(
-        error.contains("Unsupported(\"public_enum_interface\")"),
-        "{error}"
+fn public_enum_variants_execute_with_checked_interface_metadata() {
+    check(
+        "module main; pub enum E { V, } fn main()->bool !{} { match E::V { E::V=>true, } }",
+        RuntimeValue::Bool(true),
     );
 }

@@ -713,6 +713,9 @@ fn compile_pipeline(
         })
         .collect::<BTreeMap<_, _>>();
     let function_nodes = crate::function_nodes(&parsed.root());
+    let nominal_context = semantic
+        .nominal_context()
+        .ok_or("missing interface nominal context")?;
     let interface_entries = module
         .symbols()
         .iter()
@@ -741,6 +744,20 @@ fn compile_pipeline(
                     .ok_or("missing interface constant")?;
                 entry = entry.constant_value(
                     anvl_semantic::checked_constant_transcript(constant, limits.semantic)
+                        .map_err(debug)?,
+                );
+            }
+            if symbol.is_public()
+                && matches!(
+                    symbol.kind(),
+                    anvl_resolve::DeclarationKind::Struct | anvl_resolve::DeclarationKind::Enum
+                )
+            {
+                let declaration = nominal_context
+                    .declaration(symbol.id())
+                    .ok_or("missing interface nominal declaration")?;
+                entry = entry.public_shape(
+                    anvl_semantic::checked_nominal_shape_transcript(declaration, limits.semantic)
                         .map_err(debug)?,
                 );
             }

@@ -2877,6 +2877,17 @@ fn encode_nominal_shape(
     Ok(encoder.finish())
 }
 
+/// The existing nominal shape encoding, borrowed from authenticated metadata.
+pub fn checked_nominal_shape_transcript(
+    declaration: &CheckedNominalDeclaration,
+    limits: SemanticLimits,
+) -> Result<Box<[u8]>, SemanticError> {
+    Ok(
+        encode_nominal_shape(declaration.generic_arity(), declaration.shape(), &limits)?
+            .into_boxed_slice(),
+    )
+}
+
 fn all_syntax_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
     fn collect(node: &SyntaxNode, output: &mut Vec<SyntaxNode>) {
         output.push(node.clone());
