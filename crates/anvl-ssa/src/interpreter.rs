@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -297,15 +298,137 @@ enum CheckedValue {
     Panic(Box<[MachineValue]>),
 }
 
+#[derive(Default)]
+struct LiveTotals {
+    locals: usize,
+    bytes: u128,
+    elements: u128,
+    depths: BTreeMap<usize, usize>,
+    invalid32: usize,
+    invalid64: usize,
+    invalid_shapes: usize,
+    visits: u64,
+}
+
+impl LiveTotals {
+    fn update(&mut self, value: &MachineValue, adding: bool, policy: ReferenceCostPolicy) {
+        fn count(total: &mut usize, amount: usize, adding: bool) {
+            if adding {
+                *total += amount;
+            } else {
+                *total -= amount;
+            }
+        }
+        count(
+            &mut self.locals,
+            usize::from(
+                policy == ReferenceCostPolicy::ElementChargeV2 || !value.uncharged_snapshot(),
+            ),
+            adding,
+        );
+        visit_language_values(value, &mut |shape, valid32, valid64| {
+            self.visits = self.visits.saturating_add(1);
+            count(&mut self.invalid32, usize::from(!valid32), adding);
+            count(&mut self.invalid64, usize::from(!valid64), adding);
+            if let Some((bytes, elements, depth)) = shape {
+                if adding {
+                    self.bytes += bytes as u128;
+                    self.elements += elements as u128;
+                    *self.depths.entry(depth).or_default() += 1;
+                } else {
+                    self.bytes -= bytes as u128;
+                    self.elements -= elements as u128;
+                    let amount = self.depths.get_mut(&depth).expect("accounted depth");
+                    *amount -= 1;
+                    if *amount == 0 {
+                        self.depths.remove(&depth);
+                    }
+                }
+            } else {
+                count(&mut self.invalid_shapes, 1, adding);
+            }
+            Ok(())
+        })
+        .expect("accounting visits cannot fail");
+    }
+}
+
+struct ValueStore {
+    entries: BTreeMap<ValueId, MachineValue>,
+    totals: Rc<RefCell<LiveTotals>>,
+    policy: ReferenceCostPolicy,
+}
+
+impl ValueStore {
+    fn new(
+        values: impl IntoIterator<Item = (ValueId, MachineValue)>,
+        totals: Rc<RefCell<LiveTotals>>,
+        policy: ReferenceCostPolicy,
+    ) -> Self {
+        let mut store = Self {
+            entries: BTreeMap::new(),
+            totals,
+            policy,
+        };
+        for (id, value) in values {
+            store.insert(id, value);
+        }
+        store
+    }
+    fn insert(&mut self, id: ValueId, value: MachineValue) {
+        let mut totals = self.totals.borrow_mut();
+        if let Some(old) = self.entries.insert(id, value) {
+            totals.update(&old, false, self.policy);
+        }
+        totals.update(&self.entries[&id], true, self.policy);
+    }
+    fn remove(&mut self, id: &ValueId) -> Option<MachineValue> {
+        let value = self.entries.remove(id)?;
+        self.totals.borrow_mut().update(&value, false, self.policy);
+        Some(value)
+    }
+    fn get(&self, id: &ValueId) -> Option<&MachineValue> {
+        self.entries.get(id)
+    }
+    fn retain(&mut self, mut keep: impl FnMut(&ValueId, &MachineValue) -> bool) {
+        let mut totals = self.totals.borrow_mut();
+        self.entries.retain(|id, value| {
+            if keep(id, value) {
+                true
+            } else {
+                totals.update(value, false, self.policy);
+                false
+            }
+        });
+    }
+}
+
+impl std::ops::Index<&ValueId> for ValueStore {
+    type Output = MachineValue;
+    fn index(&self, id: &ValueId) -> &Self::Output {
+        &self.entries[id]
+    }
+}
+
+impl Drop for ValueStore {
+    fn drop(&mut self) {
+        let mut totals = self.totals.borrow_mut();
+        for value in self.entries.values() {
+            totals.update(value, false, self.policy);
+        }
+    }
+}
+
 struct Frame<'program> {
     function: &'program VerifiedFunction,
     block: usize,
     next_instruction: usize,
-    values: BTreeMap<ValueId, MachineValue>,
+    values: ValueStore,
     entry_inout: Box<[EntryInout]>,
     entry_inout_ids: Box<[ValueId]>,
     uses: Rc<UsePlan>,
     policy: ReferenceCostPolicy,
+    deferred_drops: BTreeSet<ValueId>,
 }
 
 enum EntryInout {
@@ -319,7 +442,9 @@ enum EntryInout {
 }
 
 struct UsePlan {
-    after: Vec<Vec<BTreeSet<ValueId>>>,
+    last_use: Vec<BTreeMap<ValueId, usize>>,
+    last_instruction_use: Vec<BTreeMap<ValueId, usize>>,
+    drops: Vec<Vec<Vec<ValueId>>>,
     live_in: Vec<BTreeSet<ValueId>>,
 }
 
@@ -357,7 +482,9 @@ impl UsePlan {
                 break;
             }
         }
-        let after = blocks
+        let mut last_instruction_use = Vec::new();
+        let mut drops = Vec::new();
+        let last_use = blocks
             .iter()
             .map(|block| {
                 let mut live = block
@@ -369,47 +496,61 @@ impl UsePlan {
                     live.extend(live_in[edge.target().get() as usize].iter().copied());
                     live.extend(edge.arguments().iter().map(super::edge_argument_id));
                 }
-                let mut sets = vec![BTreeSet::new(); block.instructions().len() + 1];
-                sets[block.instructions().len()] = live.clone();
-                for (index, instruction) in block.instructions().iter().enumerate().rev() {
-                    sets[index] = live.clone();
-                    for result in instruction.results() {
-                        live.remove(&result.id());
+                let mut last = BTreeMap::new();
+                for (index, instruction) in block.instructions().iter().enumerate() {
+                    for operand in instruction.operation().operands() {
+                        last.insert(operand, index);
                     }
-                    live.extend(instruction.operation().operands());
                 }
-                sets
+                last_instruction_use.push(last.clone());
+                for value in live {
+                    last.insert(value, block.instructions().len());
+                }
+                let mut dead = vec![Vec::new(); block.instructions().len()];
+                for (value, position) in &last {
+                    if *position < dead.len() {
+                        dead[*position].push(*value);
+                    }
+                }
+                for (index, instruction) in block.instructions().iter().enumerate() {
+                    for result in instruction.results() {
+                        if !last.contains_key(&result.id()) {
+                            dead[index].push(result.id());
+                        }
+                    }
+                }
+                drops.push(dead);
+                last
             })
             .collect();
-        Self { after, live_in }
+        Self {
+            last_use,
+            last_instruction_use,
+            drops,
+            live_in,
+        }
     }
 }
 
 impl<'program> Frame<'program> {
-    fn logical_locals(&self) -> usize {
-        if self.policy == ReferenceCostPolicy::ElementChargeV2 {
-            self.values.len()
-        } else {
-            self.values
-                .values()
-                .filter(|value| !value.uncharged_snapshot())
-                .count()
-        }
-    }
     fn new(
         function: &'program VerifiedFunction,
         arguments: impl IntoIterator<Item = StoredValue>,
         uses: Rc<UsePlan>,
         policy: ReferenceCostPolicy,
+        totals: Rc<RefCell<LiveTotals>>,
     ) -> Self {
         let arguments = arguments.into_iter().collect::<Box<[_]>>();
         let block = &function.function().blocks_ref()[0];
-        let values = block
-            .parameters()
-            .iter()
-            .zip(arguments)
-            .map(|(parameter, value)| (parameter.id(), MachineValue::Language(value)))
-            .collect();
+        let values = ValueStore::new(
+            block
+                .parameters()
+                .iter()
+                .zip(arguments)
+                .map(|(parameter, value)| (parameter.id(), MachineValue::Language(value))),
+            totals,
+            policy,
+        );
         let entry_inout = function
             .function()
             .signature()
@@ -437,6 +578,7 @@ impl<'program> Frame<'program> {
             entry_inout_ids,
             uses,
             policy,
+            deferred_drops: BTreeSet::new(),
         }
     }
 
@@ -456,7 +598,9 @@ impl<'program> Frame<'program> {
     }
 
     fn last_use(&self, value: ValueId) -> bool {
-        !self.uses.after[self.block][self.next_instruction.saturating_sub(1)].contains(&value)
+        self.uses.last_use[self.block]
+            .get(&value)
+            .is_none_or(|position| *position < self.next_instruction)
     }
 
     fn take(&mut self, value: ValueId) -> MachineValue {
@@ -480,9 +624,9 @@ impl<'program> Frame<'program> {
     }
 
     fn update_last_use(&self, value: ValueId) -> bool {
-        if self.block().instructions()[self.next_instruction..]
-            .iter()
-            .any(|instruction| instruction.operation().operands().contains(&value))
+        if self.uses.last_instruction_use[self.block]
+            .get(&value)
+            .is_some_and(|position| *position >= self.next_instruction)
         {
             return false;
         }
@@ -597,6 +741,9 @@ pub struct SsaAuditCounters {
     pub peak_value_elements: usize,
     pub peak_value_bytes: usize,
     pub array_copies: u64,
+    pub accounting_value_visits: u64,
+    pub liveness_entries: usize,
+    pub retirement_value_visits: u64,
 }
 
 /// Constructed only by an admitted SSA run, never from caller-built observations.
@@ -752,11 +899,25 @@ impl<'program> SsaInterpreter<'program> {
                 )
             })
             .collect::<BTreeMap<_, _>>();
+        audit.liveness_entries = plans
+            .values()
+            .map(|plan| {
+                plan.last_use.iter().map(BTreeMap::len).sum::<usize>()
+                    + plan
+                        .last_instruction_use
+                        .iter()
+                        .map(BTreeMap::len)
+                        .sum::<usize>()
+                    + plan.drops.iter().flatten().map(Vec::len).sum::<usize>()
+                    + plan.live_in.iter().map(BTreeSet::len).sum::<usize>()
+            })
+            .sum();
         let mut frame = Frame::new(
             entry,
             self.input.arguments().iter().cloned().map(StoredValue::new),
             plans[entry.function().subject()].clone(),
             self.policy,
+            Rc::new(RefCell::new(LiveTotals::default())),
         );
         let mut continuations = Vec::<Continuation<'program>>::new();
         let mut host_cursor = 0usize;
@@ -806,7 +967,6 @@ impl<'program> SsaInterpreter<'program> {
             audit.transitions = transitions;
             if let Some(limit) = live_value_limit(
                 &frame,
-                &continuations,
                 self.input.limits(),
                 self.program.target_pointer_width(),
                 None,
@@ -1096,7 +1256,6 @@ impl<'program> SsaInterpreter<'program> {
                         }
                         if let Some(limit) = live_value_limit(
                             &frame,
-                            &continuations,
                             self.input.limits(),
                             self.program.target_pointer_width(),
                             Some((*length, &seed)),
@@ -1543,6 +1702,15 @@ impl<'program> SsaInterpreter<'program> {
                             .iter()
                             .map(|result| result.id())
                             .collect();
+                        let totals = frame.values.totals.clone();
+                        if frame.policy == ReferenceCostPolicy::ElementChargeV2 {
+                            // Caller retirement resumes after its next instruction, as before.
+                            frame.deferred_drops.extend(
+                                frame.uses.drops[frame.block][frame.next_instruction - 1]
+                                    .iter()
+                                    .copied(),
+                            );
+                        }
                         continuations.push(Continuation {
                             caller: frame,
                             results,
@@ -1554,20 +1722,30 @@ impl<'program> SsaInterpreter<'program> {
                             arguments,
                             plans[callee.function().subject()].clone(),
                             self.policy,
+                            totals,
                         );
                     }
                 }
                 if frame.policy == ReferenceCostPolicy::ElementChargeV2
                     && frame.next_instruction != 0
                 {
-                    let live = &frame.uses.after[frame.block][frame.next_instruction - 1];
-                    frame.values.retain(|id, _| {
-                        live.contains(id)
-                            || frame
-                                .entry_inout
-                                .iter()
-                                .any(|root| matches!(root, EntryInout::Bound(value) if value == id))
-                    });
+                    let drops = &frame.uses.drops[frame.block][frame.next_instruction - 1];
+                    for id in drops
+                        .iter()
+                        .copied()
+                        .chain(std::mem::take(&mut frame.deferred_drops))
+                    {
+                        audit.retirement_value_visits += 1;
+                        if frame
+                            .entry_inout
+                            .iter()
+                            .any(|root| matches!(root, EntryInout::Bound(value) if *value == id))
+                        {
+                            frame.deferred_drops.insert(id);
+                        } else {
+                            frame.values.remove(&id);
+                        }
+                    }
                 }
                 continue;
             }
@@ -1857,18 +2035,21 @@ fn checked_projection(
     index: u32,
     last: bool,
 ) -> MachineValue {
-    let values = match frame.values.get_mut(&outcome).unwrap() {
+    let mut data = frame.values.remove(&outcome).unwrap();
+    let values = match &mut data {
         MachineValue::Checked(CheckedValue::Success(values)) if success => values,
         MachineValue::Checked(CheckedValue::Panic(values)) if !success => values,
         value => panic!("verified checked projection was invalid: {value:?}"),
     };
     let value = &mut values[usize::try_from(index).expect("verified projection index")];
-    if last {
+    let result = if last {
         let old = accounting(value);
         std::mem::replace(value, old)
     } else {
         value.clone()
-    }
+    };
+    frame.values.insert(outcome, data);
+    result
 }
 
 fn panic_info(frame: &Frame<'_>, value: ValueId) -> PanicInfo {
@@ -1931,18 +2112,14 @@ fn finish_complete(
 
 fn live_value_limit(
     frame: &Frame<'_>,
-    continuations: &[Continuation<'_>],
     limits: anvl_runtime::MachineLimits,
     target: TargetPointerWidth,
     repeat: Option<(u64, &StoredValue)>,
     audit: &mut SsaAuditCounters,
 ) -> Option<EvaluationLimit> {
-    let local_count = continuations
-        .iter()
-        .try_fold(frame.logical_locals(), |count, continuation| {
-            count.checked_add(continuation.caller.logical_locals())
-        })
-        .and_then(|count| count.checked_add(usize::from(repeat.is_some())));
+    let totals = frame.values.totals.borrow();
+    audit.accounting_value_visits = totals.visits;
+    let local_count = totals.locals.checked_add(usize::from(repeat.is_some()));
     let Some(local_count) = local_count else {
         return Some(EvaluationLimit::CounterOverflow);
     };
@@ -1965,39 +2142,29 @@ fn live_value_limit(
             seed.2.checked_add(1)?,
         ))
     };
-    let Some((mut bytes, mut elements, mut maximum_depth)) = shape() else {
+    let Some((bytes, elements, maximum_depth)) = shape() else {
         return Some(EvaluationLimit::CounterOverflow);
     };
-    for value in frame.values.values().chain(
-        continuations
-            .iter()
-            .flat_map(|continuation| continuation.caller.values.values()),
-    ) {
-        let result = visit_language_values(value, &mut |shape, valid32, valid64| {
-            if !(match target {
-                TargetPointerWidth::W32 => valid32,
-                TargetPointerWidth::W64 => valid64,
-            }) {
-                return Err(EvaluationLimit::ValueBytes);
-            }
-            let Some(shape) = shape else {
-                return Err(EvaluationLimit::CounterOverflow);
-            };
-            let Some(next_bytes) = bytes.checked_add(shape.0) else {
-                return Err(EvaluationLimit::CounterOverflow);
-            };
-            let Some(next_elements) = elements.checked_add(shape.1) else {
-                return Err(EvaluationLimit::CounterOverflow);
-            };
-            bytes = next_bytes;
-            elements = next_elements;
-            maximum_depth = maximum_depth.max(shape.2);
-            Ok(())
-        });
-        if let Err(limit) = result {
-            return Some(limit);
-        }
+    if match target {
+        TargetPointerWidth::W32 => totals.invalid32,
+        TargetPointerWidth::W64 => totals.invalid64,
+    } != 0
+    {
+        return Some(EvaluationLimit::ValueBytes);
     }
+    let bytes = totals.bytes + bytes as u128;
+    let elements = totals.elements + elements as u128;
+    if totals.invalid_shapes != 0 || bytes > usize::MAX as u128 || elements > usize::MAX as u128 {
+        return Some(EvaluationLimit::CounterOverflow);
+    }
+    let bytes = bytes as usize;
+    let elements = elements as usize;
+    let maximum_depth = maximum_depth.max(
+        totals
+            .depths
+            .last_key_value()
+            .map_or(0, |(depth, _)| *depth),
+    );
     audit.peak_value_elements = audit.peak_value_elements.max(elements);
     audit.peak_value_bytes = audit.peak_value_bytes.max(bytes);
     if maximum_depth > limits.value_depth() {
@@ -2984,6 +3151,101 @@ mod tests {
     use anvl_runtime::TargetPointerWidth;
 
     use super::{AllocationExtentError, bounded_extent};
+
+    #[test]
+    fn running_totals_charge_shared_values_and_remove_replaced_frames_exactly() {
+        use super::{
+            CheckedValue, IntegerWidth, LiveTotals, MachineValue, ReferenceCostPolicy,
+            RuntimeValue, StoredValue, ValueId, ValueStore,
+        };
+        use std::{cell::RefCell, rc::Rc};
+        let byte = RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 7,
+        };
+        let pair = RuntimeValue::Tuple(vec![RuntimeValue::Bool(true), byte.clone()].into());
+        let nested = RuntimeValue::Array(vec![pair.clone(), pair.clone()].into());
+        for policy in [
+            ReferenceCostPolicy::Legacy,
+            ReferenceCostPolicy::BorrowedIndexV1,
+            ReferenceCostPolicy::ElementChargeV2,
+        ] {
+            let totals = Rc::new(RefCell::new(LiveTotals::default()));
+            {
+                let mut caller = ValueStore::new(
+                    [(ValueId::new(0), MachineValue::language(pair.clone()))],
+                    totals.clone(),
+                    policy,
+                );
+                let mut callee = ValueStore::new(
+                    [(ValueId::new(0), MachineValue::language(byte.clone()))],
+                    totals.clone(),
+                    policy,
+                );
+                let assert_shape = |locals, bytes, elements, depth| {
+                    let totals = totals.borrow();
+                    assert_eq!(
+                        (
+                            totals.locals,
+                            totals.bytes,
+                            totals.elements,
+                            totals.depths.last_key_value().map_or(0, |(d, _)| *d)
+                        ),
+                        (locals, bytes, elements, depth)
+                    );
+                };
+                assert_shape(2, 3, 4, 2);
+                caller.insert(ValueId::new(0), MachineValue::language(nested.clone()));
+                assert_shape(2, 5, 8, 3);
+                callee.insert(
+                    ValueId::new(1),
+                    MachineValue::Checked(CheckedValue::Success(
+                        vec![
+                            MachineValue::language(pair.clone()),
+                            MachineValue::language(byte.clone()),
+                        ]
+                        .into(),
+                    )),
+                );
+                assert_shape(3, 8, 12, 3);
+                callee.remove(&ValueId::new(0));
+                assert_shape(2, 7, 11, 3);
+                caller.remove(&ValueId::new(0));
+                assert_shape(1, 3, 4, 2);
+                let snapshot = StoredValue::new(pair.clone()).snapshot(policy);
+                caller.insert(ValueId::new(2), MachineValue::Language(snapshot));
+                if policy == ReferenceCostPolicy::ElementChargeV2 {
+                    assert_shape(2, 3, 5, 2);
+                } else {
+                    assert_shape(1, 3, 4, 2);
+                }
+                caller.remove(&ValueId::new(2));
+                caller.insert(
+                    ValueId::new(3),
+                    MachineValue::language(RuntimeValue::Unsigned {
+                        width: IntegerWidth::Pointer64,
+                        value: 0,
+                    }),
+                );
+                assert_eq!(
+                    (totals.borrow().invalid32, totals.borrow().invalid64),
+                    (1, 0)
+                );
+            }
+            let totals = totals.borrow();
+            assert_eq!(
+                (
+                    totals.locals,
+                    totals.bytes,
+                    totals.elements,
+                    totals.invalid32,
+                    totals.invalid64
+                ),
+                (0, 0, 0, 0, 0)
+            );
+            assert!(totals.depths.is_empty());
+        }
+    }
 
     #[test]
     fn compact_bytes_preserve_values_shapes_snapshots_and_bounds() {

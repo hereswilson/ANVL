@@ -2374,6 +2374,161 @@ fn ty(primitive: PrimitiveType) -> SsaType {
     SsaType::Language(CanonicalType::Primitive(primitive))
 }
 
+#[test]
+fn wide_literal_accounting_and_liveness_use_linear_work_and_storage() {
+    const LENGTH: u32 = 1_200;
+    let owner = subject('a');
+    let byte = ty(PrimitiveType::U8);
+    let array = SsaType::Language(CanonicalType::Array {
+        element: Box::new(CanonicalType::Primitive(PrimitiveType::U8)),
+        length: u64::from(LENGTH),
+    });
+    let mut instructions = (0..LENGTH)
+        .map(|id| {
+            Instruction::new(
+                [ResultDef::new(
+                    ValueId::new(id),
+                    byte.clone(),
+                    Ownership::Copy,
+                )],
+                Operation::Constant(Constant::Unsigned { width: 8, value: 7 }),
+                None,
+                None,
+            )
+        })
+        .collect::<Vec<_>>();
+    instructions.push(Instruction::new(
+        [ResultDef::new(
+            ValueId::new(LENGTH),
+            array.clone(),
+            Ownership::Copy,
+        )],
+        Operation::Pure {
+            operation: PureOperation::Array,
+            arguments: (0..LENGTH).map(ValueId::new).collect(),
+            result_type: array.clone(),
+        },
+        None,
+        None,
+    ));
+    let function =
+        Function::new(owner.clone(), FunctionSignature::new([], array), []).blocks([Block::new(
+            BlockId::new(0),
+            [],
+            instructions,
+            Terminator::Return(ValueId::new(LENGTH)),
+        )]);
+    let verified = verify(
+        function,
+        SsaLimits::new(16, 16, 2_000, 2_000, 16, 16, 2_000, 100_000, 2_000, 16).unwrap(),
+    )
+    .unwrap();
+    let program = link_program(owner, TargetPointerWidth::W64, None, [verified]).unwrap();
+    let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+    let (result, audit) = SsaInterpreter::new(&program, input)
+        .with_cost_policy(anvl_runtime::ReferenceCostPolicy::ElementChargeV2)
+        .run_with_audit();
+    assert_eq!(
+        result.outcome(),
+        Some(&anvl_runtime::Outcome::Return(RuntimeValue::Array(
+            vec![
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: 7
+                };
+                LENGTH as usize
+            ]
+            .into()
+        )))
+    );
+    let bound = u64::from(LENGTH) * 16;
+    eprintln!("{LENGTH}-element literal: {audit:?}");
+    assert!(audit.accounting_value_visits <= bound, "{audit:?}");
+    assert!(audit.retirement_value_visits <= bound, "{audit:?}");
+    assert!(audit.liveness_entries <= bound as usize, "{audit:?}");
+}
+
+#[test]
+fn dead_call_results_retire_when_the_caller_resumes() {
+    let owner = subject('a');
+    let callee_owner = subject('b');
+    let byte = ty(PrimitiveType::U8);
+    let constant = |id, value| {
+        Instruction::new(
+            [ResultDef::new(
+                ValueId::new(id),
+                byte.clone(),
+                Ownership::Copy,
+            )],
+            Operation::Constant(Constant::Unsigned { width: 8, value }),
+            None,
+            None,
+        )
+    };
+    let callee = Function::new(
+        callee_owner.clone(),
+        FunctionSignature::new([], byte.clone()),
+        [],
+    )
+    .blocks([Block::new(
+        BlockId::new(0),
+        [],
+        [constant(0, 3)],
+        Terminator::Return(ValueId::new(0)),
+    )]);
+    let caller =
+        Function::new(owner.clone(), FunctionSignature::new([], byte.clone()), []).blocks([
+            Block::new(
+                BlockId::new(0),
+                [],
+                [
+                    Instruction::new(
+                        [ResultDef::new(
+                            ValueId::new(0),
+                            byte.clone(),
+                            Ownership::Copy,
+                        )],
+                        Operation::Call {
+                            callee: callee_owner,
+                            arguments: Box::new([]),
+                            argument_modes: Box::new([]),
+                            access_tokens: Box::new([]),
+                            result_type: byte.clone(),
+                            effects: Box::new([]),
+                        },
+                        Some(anvl_runtime::NodeSubject::new(owner.clone(), 0)),
+                        None,
+                    ),
+                    constant(1, 7),
+                    constant(2, 8),
+                ],
+                Terminator::Return(ValueId::new(2)),
+            ),
+        ]);
+    let program = link_program(
+        owner,
+        TargetPointerWidth::W64,
+        None,
+        [
+            verify(caller, limits()).unwrap(),
+            verify(callee, limits()).unwrap(),
+        ],
+    )
+    .unwrap();
+    let input = MachineInput::new([], [], [], MachineLimits::generous().with_locals(1)).unwrap();
+    let result = SsaInterpreter::new(&program, input)
+        .with_cost_policy(anvl_runtime::ReferenceCostPolicy::ElementChargeV2)
+        .run();
+    assert_eq!(
+        result.outcome(),
+        Some(&anvl_runtime::Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 8
+        })),
+        "{result:?}"
+    );
+}
+
 fn limits() -> SsaLimits {
     SsaLimits::new(256, 256, 512, 1024, 512, 1024, 1024, 65_536, 1024, 32).unwrap()
 }
