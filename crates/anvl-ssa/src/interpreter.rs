@@ -1166,7 +1166,13 @@ impl<'program> SsaInterpreter<'program> {
                                 root_inout(&frame, &continuations),
                             );
                         }
-                        let arguments = arguments
+                        let language_arguments =
+                            if matches!(operation, PureOperation::PatternBorrow { .. }) {
+                                &arguments[..1]
+                            } else {
+                                arguments.as_ref()
+                            };
+                        let arguments = language_arguments
                             .iter()
                             .map(|value| frame.language(*value))
                             .collect::<Box<[_]>>();
@@ -2534,7 +2540,9 @@ fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> 
         PureOperation::PatternTest { pattern } => {
             RuntimeValue::Bool(pattern_matches(pattern, &arguments[0]))
         }
-        PureOperation::PatternProject { path } => project_pattern(&arguments[0], path),
+        PureOperation::PatternProject { path } | PureOperation::PatternBorrow { path } => {
+            project_pattern(&arguments[0], path)
+        }
         PureOperation::MatchFailure => unreachable!("failed match halts before evaluation"),
         PureOperation::TextQuery { operation, target } => {
             anvl_runtime::evaluate_text_query(operation, &arguments[0], arguments.get(1), *target)

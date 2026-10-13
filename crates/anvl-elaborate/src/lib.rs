@@ -1310,16 +1310,19 @@ impl Lowerer<'_> {
                 let mut arms = Vec::new();
                 for arm in children(node, SyntaxKind::MatchArm) {
                     let expressions = children(&arm, SyntaxKind::Expression);
-                    // Guard state/ownership joins need their own source qualification.
-                    if expressions.len() != 1 {
-                        return Err(ElaborationError::Unsupported("guarded_match"));
-                    }
+                    let (guard, body) = match expressions.as_slice() {
+                        [body] => (None, body),
+                        [guard, body] => {
+                            (Some(self.lower_expression(guard, depth + 1)?.index), body)
+                        }
+                        _ => return Err(ElaborationError::InvalidInput),
+                    };
                     let pattern = self.lower_pattern(
                         &child(&arm, SyntaxKind::Pattern).ok_or(ElaborationError::InvalidInput)?,
                         depth + 1,
                     )?;
-                    let body = self.lower_expression(&expressions[0], depth + 1)?;
-                    arms.push(MatchArm::new(pattern, None, body.index));
+                    let body = self.lower_expression(body, depth + 1)?;
+                    arms.push(MatchArm::new(pattern, guard, body.index));
                 }
                 self.emit_checked(
                     node,

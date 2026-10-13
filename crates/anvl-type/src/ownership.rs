@@ -443,6 +443,27 @@ impl Walker<'_> {
             self.emit("O4005", node);
             return false;
         }
+        if context == UseContext::Take && !root.copy {
+            let place = root.capability.as_ref().map_or_else(
+                || NormalizedPlace::root(name),
+                |capability| capability.place.clone(),
+            );
+            if let Some(prior) = self
+                .active
+                .iter()
+                .find(|active| places_overlap(&active.place, &place))
+            {
+                self.checker.emit_access_conflict(
+                    &expression_id(self.module.module_path(), node),
+                    prior.mode.as_str(),
+                    &prior.source,
+                    &prior.place.display(),
+                    AccessMode::Exclusive.as_str(),
+                    &place.display(),
+                );
+                return false;
+            }
+        }
         let operation = match context {
             UseContext::Read => None,
             UseContext::Own if !root.copy => {
@@ -1269,6 +1290,7 @@ impl Walker<'_> {
         for (_, ty) in bindings.iter().flatten() {
             consuming |= !is_copy(ty, &self.environment.copy_definitions, self.checker, 1);
         }
+        consuming &= scrutinee_place.is_none();
         if self.checker.exhausted {
             return false;
         }
@@ -1281,7 +1303,7 @@ impl Walker<'_> {
             },
             flow,
         );
-        let entry = flow.clone();
+        let mut fallthrough = flow.clone();
         let mut exits = Vec::new();
         for (arm, bindings) in arms.into_iter().zip(bindings) {
             let access_start = self.active.len();
@@ -1289,8 +1311,12 @@ impl Walker<'_> {
                 .zip(scrutinee_place.as_ref())
                 .map(|(pattern, source)| pattern_binding_places(&pattern, source))
                 .unwrap_or_default();
-            let mut arm_flow = entry.clone();
+            let mut arm_flow = fallthrough.clone();
             arm_flow.begin_scope();
+            let binding_names = bindings
+                .iter()
+                .map(|(name, _)| name.clone())
+                .collect::<Vec<_>>();
             for (name, ty) in bindings {
                 let copy = is_copy(&ty, &self.environment.copy_definitions, self.checker, 1);
                 let capability = (!consuming)
@@ -1313,7 +1339,17 @@ impl Walker<'_> {
             let guarded = pattern::has_guard(&arm);
             let body = if guarded {
                 if let Some(guard) = expressions.first() {
+                    // Candidate payloads are loans until the guard selects the arm.
+                    for name in &binding_names {
+                        arm_flow.roots.get_mut(name.as_ref()).unwrap().owned = false;
+                    }
                     valid &= self.walk_expression(guard, UseContext::Read, &mut arm_flow);
+                    let mut failed_guard = arm_flow.clone();
+                    self.close_scope(&mut failed_guard, &arm);
+                    fallthrough.join_from(&[fallthrough.clone(), failed_guard]);
+                    for name in &binding_names {
+                        arm_flow.roots.get_mut(name.as_ref()).unwrap().owned = consuming;
+                    }
                 }
                 expressions.get(1)
             } else {

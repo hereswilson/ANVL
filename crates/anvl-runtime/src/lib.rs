@@ -2261,6 +2261,12 @@ enum Signal {
 }
 
 #[derive(Clone, Debug)]
+enum MatchValue {
+    Owned(RuntimeValue),
+    Place(BinderId),
+}
+
+#[derive(Clone, Debug)]
 enum Continuation {
     Unbox,
     ProjectedReadIndex {
@@ -2428,12 +2434,13 @@ enum Continuation {
     },
     MatchScrutinee {
         arms: Box<[MatchArm]>,
+        place: Option<BinderId>,
     },
     MatchScope {
         saved: Vec<(BinderId, Option<StoredValue>)>,
     },
     MatchGuard {
-        scrutinee: RuntimeValue,
+        scrutinee: MatchValue,
         arms: Box<[MatchArm]>,
         next: usize,
         body: NodeIndex,
@@ -2938,7 +2945,10 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 }
             }
             SemanticOp::Match { scrutinee, arms } => self
-                .push(Continuation::MatchScrutinee { arms: arms.clone() })
+                .push(Continuation::MatchScrutinee {
+                    arms: arms.clone(),
+                    place: self.match_read_place(*scrutinee),
+                })
                 .map_or_else(
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*scrutinee),
@@ -3649,7 +3659,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 variant_ordinal,
                 payload: Some(Box::new(value)),
             }),
-            Continuation::MatchScrutinee { arms } => self.begin_match(value, arms, 0),
+            Continuation::MatchScrutinee { arms, place } => self.begin_match(
+                place.map_or_else(|| MatchValue::Owned(value), MatchValue::Place),
+                arms,
+                0,
+            ),
             Continuation::MatchScope { saved } => {
                 self.restore_bindings(saved);
                 self.value(value)
@@ -3966,10 +3980,54 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         }
     }
 
-    fn begin_match(&mut self, value: RuntimeValue, arms: Box<[MatchArm]>, start: usize) -> Step {
+    fn match_read_place(&self, scrutinee: NodeIndex) -> Option<BinderId> {
+        let SemanticOp::LocalRead { binder } = &self.graph.nodes[scrutinee.0 as usize].operation
+        else {
+            return None;
+        };
+        // Use declared ownership, not the current payload: an enum can be
+        // affine even while its active variant contains only Copy fields.
+        let affine = self
+            .continuations
+            .iter()
+            .rev()
+            .find_map(|continuation| match continuation {
+                Continuation::LetScope {
+                    binder: bound,
+                    affine,
+                    ..
+                } if bound == binder => Some(*affine),
+                _ => None,
+            })
+            .or_else(|| {
+                (binder.scope_ordinal() == 0)
+                    .then(|| {
+                        self.graph
+                            .nominal_context
+                            .as_ref()?
+                            .function_parameter_copy(binder.owner())?
+                            .get(binder.binder_ordinal() as usize)
+                            .map(|copy| !copy)
+                    })
+                    .flatten()
+            })
+            .or_else(|| self.environment.is_affine(binder))?;
+        affine.then(|| binder.clone())
+    }
+
+    fn begin_match(&mut self, value: MatchValue, arms: Box<[MatchArm]>, start: usize) -> Step {
         for index in start..arms.len() {
             let arm = &arms[index];
-            let Some(bindings) = pattern_bindings(&arm.pattern, &value) else {
+            let scrutinee = match &value {
+                MatchValue::Owned(value) => value,
+                MatchValue::Place(binder) => {
+                    let Some(value) = self.environment.get(binder) else {
+                        return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                    };
+                    value
+                }
+            };
+            let Some(bindings) = pattern_bindings(&arm.pattern, scrutinee) else {
                 continue;
             };
             if self
