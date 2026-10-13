@@ -3033,8 +3033,31 @@ pub enum CheckedBuiltinCall {
     TextConcat,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CheckedContractPhase {
+    Requires,
+    Ensures,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CheckedContract {
+    phase: CheckedContractPhase,
+    proved: bool,
+}
+
+impl CheckedContract {
+    pub const fn phase(self) -> CheckedContractPhase {
+        self.phase
+    }
+
+    pub const fn proved(self) -> bool {
+        self.proved
+    }
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CheckedLoweringFacts {
+    contracts: BTreeMap<Box<str>, CheckedContract>,
     match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
     parameter_copy: BTreeMap<Box<str>, Box<[bool]>>,
     literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
@@ -3056,6 +3079,9 @@ pub struct CheckedLoweringFacts {
 }
 
 impl CheckedLoweringFacts {
+    pub fn contract(&self, clause: &str) -> Option<CheckedContract> {
+        self.contracts.get(clause).copied()
+    }
     pub fn builtin_call(&self, expression: &str) -> Option<CheckedBuiltinCall> {
         self.builtin_calls.get(expression).copied()
     }
@@ -4638,7 +4664,7 @@ fn check_source_expression_inner(
                 );
             }
             let path = child(node, SyntaxKind::Path)?;
-            let name = path.text().replace(char::is_whitespace, "");
+            let name = pattern::path_segments(&path).join("::");
             let local_name = name.rsplit("::").next().unwrap_or(&name);
             if matches!(local_name, "null" | "undefined" | "nil") {
                 checker.emit("T3011", &id, None, None, true);
@@ -6398,6 +6424,7 @@ pub fn check_modules(
         })
         .collect();
     let lowering_facts = CheckedLoweringFacts {
+        contracts: checker.effect_state.checked_contracts(),
         match_patterns: checker.source_match_patterns,
         parameter_copy: checker.source_parameter_copy,
         literals: checker.source_literals,

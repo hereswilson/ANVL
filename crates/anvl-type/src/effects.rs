@@ -110,6 +110,25 @@ pub(super) struct State {
 }
 
 impl State {
+    pub(super) fn checked_contracts(&self) -> BTreeMap<Box<str>, CheckedContract> {
+        self.functions
+            .values()
+            .flat_map(|function| &function.contracts)
+            .map(|contract| {
+                (
+                    contract.expression.clone(),
+                    CheckedContract {
+                        phase: match contract.phase {
+                            ContractPhase::Requires => CheckedContractPhase::Requires,
+                            ContractPhase::Ensures => CheckedContractPhase::Ensures,
+                        },
+                        proved: contract.status == ContractStatus::Proved,
+                    },
+                )
+            })
+            .collect()
+    }
+
     pub(super) fn metrics(&self) -> EffectMetrics {
         let mut metrics = self.metrics;
         for fact in self.functions.values() {
@@ -405,7 +424,7 @@ fn references_name(node: &SyntaxNode, expected: &str) -> bool {
     descendants(node, SyntaxKind::Path, &mut paths);
     paths
         .iter()
-        .any(|path| path.text().replace(char::is_whitespace, "") == expected)
+        .any(|path| pattern::path_segments(path).join("::") == expected)
 }
 
 fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
@@ -555,14 +574,41 @@ fn exact_bool(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<bool
         SyntaxKind::Expression
         | SyntaxKind::ContractExpression
         | SyntaxKind::Primary
-        | SyntaxKind::Literal
         | SyntaxKind::Postfix
         | SyntaxKind::TupleOrGroup => {
+            let mut children = node.children();
+            let first = children.next()?;
+            children
+                .next()
+                .is_none()
+                .then(|| exact_bool(&first, environment))?
+        }
+        SyntaxKind::Literal => {
             if token_text(node, TokenKind::KwTrue).is_some() {
                 return Some(true);
             }
             if token_text(node, TokenKind::KwFalse).is_some() {
                 return Some(false);
+            }
+            None
+        }
+        SyntaxKind::Unary => {
+            let value = exact_bool(&node.children().next()?, environment)?;
+            direct_operator_symbols(node, 1)
+                .iter()
+                .rev()
+                .try_fold(value, |value, symbol| {
+                    (symbol.as_ref() == "!").then_some(!value)
+                })
+        }
+        SyntaxKind::Additive
+        | SyntaxKind::Multiplicative
+        | SyntaxKind::Shift
+        | SyntaxKind::BitAnd
+        | SyntaxKind::BitOr
+        | SyntaxKind::BitXor => {
+            if !direct_operator_symbols(node, 2).is_empty() {
+                return None;
             }
             let mut children = node.children();
             let first = children.next()?;
@@ -591,6 +637,9 @@ fn exact_bool(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<bool
         SyntaxKind::Equality | SyntaxKind::Comparison => {
             let operands = node.children().collect::<Vec<_>>();
             let symbols = direct_operator_symbols(node, 2);
+            if operands.len() == 1 && symbols.is_empty() {
+                return exact_bool(&operands[0], environment);
+            }
             if operands.len() != 2 || symbols.len() != 1 {
                 return None;
             }
@@ -620,7 +669,7 @@ fn exact_bool(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<bool
         }
         SyntaxKind::PathPrimary => {
             let path = child(node, SyntaxKind::Path)?;
-            let name = path.text().replace(char::is_whitespace, "");
+            let name = pattern::path_segments(&path).join("::");
             match environment.constant_values.get(name.as_str())?.as_ref() {
                 ConstValue::Bool(value) => Some(*value),
                 _ => None,
@@ -650,7 +699,7 @@ fn exact_integer(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<i
         }
         SyntaxKind::PathPrimary => {
             let path = child(node, SyntaxKind::Path)?;
-            let name = path.text().replace(char::is_whitespace, "");
+            let name = pattern::path_segments(&path).join("::");
             match environment.constant_values.get(name.as_str())?.as_ref() {
                 ConstValue::Signed(value) => Some(*value),
                 ConstValue::Unsigned(value) => i128::try_from(*value).ok(),
@@ -743,7 +792,7 @@ fn known_integer_primitive(
         }
         SyntaxKind::PathPrimary => {
             let path = child(node, SyntaxKind::Path)?;
-            let name = path.text().replace(char::is_whitespace, "");
+            let name = pattern::path_segments(&path).join("::");
             integer_primitive(environment.values.get(name.as_str())?)
         }
         SyntaxKind::Additive

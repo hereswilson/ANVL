@@ -21,18 +21,19 @@ use std::collections::BTreeMap;
 
 use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, Symbol};
 use anvl_runtime::{
-    BinaryOperator, BinderId, CallArgument, CheckedPattern, DefinitionIndex,
-    EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph, ExecutableGraphBuilder,
-    ExecutableNodeFacts, GraphError, IntegerWidth, MatchArm, NodeIndex, Parameter,
-    ParameterMode as RuntimeParameterMode, PlaceProjection, RuntimeValue, SemanticOp,
+    BinaryOperator, BinderId, CallArgument, CheckedPattern, ContractPhase, ContractProofStatus,
+    DefinitionIndex, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph,
+    ExecutableGraphBuilder, ExecutableNodeFacts, GraphError, IntegerWidth, MatchArm, NodeIndex,
+    Parameter, ParameterMode as RuntimeParameterMode, PlaceProjection, RuntimeValue, SemanticOp,
     ShortCircuitOperator, TargetPointerWidth, UnaryOperator,
 };
 use anvl_semantic::{AccessTransition, BuildGraph, DigestDescriptor, ValueCategory};
 use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
 use anvl_type::{
-    CanonicalType, CheckedBinderDescriptor, CheckedGraph, CheckedMatchPattern,
-    CheckedScalarLiteral, ConstValue, Effect, ParameterMode, PrimitiveType, source_expression_id,
+    CanonicalType, CheckedBinderDescriptor, CheckedContractPhase, CheckedGraph,
+    CheckedMatchPattern, CheckedScalarLiteral, ConstValue, Effect, ParameterMode, PrimitiveType,
+    source_expression_id,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -273,6 +274,7 @@ fn elaborate_module(
             max_nodes: limits.max_nodes - total_nodes,
             max_depth: limits.max_depth,
         };
+        let requires = lowerer.lower_requires(&node, 1)?;
         let body = lowerer.lower_block(
             &child(&node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
             1,
@@ -302,7 +304,9 @@ fn elaborate_module(
                 ))
             })
             .collect::<Result<Vec<_>, ElaborationError>>()?;
-        definitions.push(ExecutableDefinition::new(owner, parameters, body.index));
+        definitions.push(
+            ExecutableDefinition::new(owner, parameters, body.index).contracts(requires, [], None),
+        );
     }
     for (expected, definition) in definitions.into_iter().enumerate() {
         let actual = builder.add_definition(definition)?;
@@ -326,12 +330,8 @@ fn preflight_function(
     indexes: &BTreeMap<Box<str>, DefinitionIndex>,
     limits: ElaborationLimits,
 ) -> Result<usize, ElaborationError> {
-    if symbol.generic_arity() != 0
-        || descendants(node)
-            .iter()
-            .any(|node| syntax_kind(node) == Some(SyntaxKind::ContractClause))
-    {
-        return Err(ElaborationError::Unsupported("generic_or_contract"));
+    if symbol.generic_arity() != 0 {
+        return Err(ElaborationError::Unsupported("generic_function"));
     }
     let CanonicalType::Function {
         parameters: types,
@@ -390,6 +390,7 @@ fn preflight_function(
         max_nodes: limits.max_nodes,
         max_depth: limits.max_depth,
     };
+    lowerer.lower_requires(node, 1)?;
     lowerer.lower_block(
         &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
         1,
@@ -416,6 +417,53 @@ struct Lowerer<'a> {
 }
 
 impl Lowerer<'_> {
+    fn lower_requires(
+        &mut self,
+        function: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Vec<NodeIndex>, ElaborationError> {
+        let mut requires = Vec::new();
+        for clause in children(function, SyntaxKind::ContractClause) {
+            let fact = self
+                .checked
+                .lowering_facts()
+                .contract(&source_expression_id(self.module_path, &clause))
+                .ok_or(ElaborationError::MissingFact("contract"))?;
+            if fact.phase() != CheckedContractPhase::Requires {
+                return Err(ElaborationError::Unsupported("ensures"));
+            }
+            let condition = self.lower_expression(
+                &child(&clause, SyntaxKind::ContractExpression)
+                    .ok_or(ElaborationError::InvalidInput)?,
+                depth + 1,
+            )?;
+            if condition.ty != CanonicalType::Primitive(PrimitiveType::Bool) {
+                return Err(ElaborationError::InvalidInput);
+            }
+            let ordinal = u32::try_from(requires.len())
+                .map_err(|_| ElaborationError::LimitExceeded("nodes"))?;
+            requires.push(
+                self.emit(
+                    CanonicalType::Primitive(PrimitiveType::Unit),
+                    vec![Effect::Panic].into(),
+                    AccessTransition::None,
+                    SemanticOp::ContractCheck {
+                        phase: ContractPhase::Requires,
+                        ordinal,
+                        proof_status: if fact.proved() {
+                            ContractProofStatus::Discharged
+                        } else {
+                            ContractProofStatus::Unknown
+                        },
+                        condition: condition.index,
+                    },
+                )?
+                .index,
+            );
+        }
+        Ok(requires)
+    }
+
     fn lower_block(
         &mut self,
         block: &SyntaxNode,
@@ -1413,6 +1461,7 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::Expression
+            | SyntaxKind::ContractExpression
             | SyntaxKind::Unary
             | SyntaxKind::Postfix
             | SyntaxKind::Primary
