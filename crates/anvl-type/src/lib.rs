@@ -1226,6 +1226,7 @@ pub struct TypeChecker {
     source_record_fields: BTreeMap<Box<str>, Box<[u32]>>,
     source_field_projections: BTreeMap<Box<str>, u32>,
     source_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    source_contract_results: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_parameter_copy: BTreeMap<Box<str>, Box<[bool]>>,
     source_local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_constant_reads: BTreeMap<Box<str>, Box<str>>,
@@ -1269,6 +1270,7 @@ impl TypeChecker {
             source_record_fields: BTreeMap::new(),
             source_field_projections: BTreeMap::new(),
             source_binders: BTreeMap::new(),
+            source_contract_results: BTreeMap::new(),
             source_parameter_copy: BTreeMap::new(),
             source_local_reads: BTreeMap::new(),
             source_constant_reads: BTreeMap::new(),
@@ -3065,6 +3067,7 @@ pub struct CheckedLoweringFacts {
     record_fields: BTreeMap<Box<str>, Box<[u32]>>,
     field_projections: BTreeMap<Box<str>, u32>,
     binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    contract_results: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     constant_reads: BTreeMap<Box<str>, Box<str>>,
     assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
@@ -3079,6 +3082,9 @@ pub struct CheckedLoweringFacts {
 }
 
 impl CheckedLoweringFacts {
+    pub fn contract_result(&self, symbol: &str) -> Option<&CheckedBinderDescriptor> {
+        self.contract_results.get(symbol)
+    }
     pub fn contract(&self, clause: &str) -> Option<CheckedContract> {
         self.contracts.get(clause).copied()
     }
@@ -6432,6 +6438,7 @@ pub fn check_modules(
         record_fields: checker.source_record_fields,
         field_projections: checker.source_field_projections,
         binders: checker.source_binders,
+        contract_results: checker.source_contract_results,
         local_reads: checker.source_local_reads,
         constant_reads: checker.source_constant_reads,
         assignment_targets: checker.source_assignment_targets,

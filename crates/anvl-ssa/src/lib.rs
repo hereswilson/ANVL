@@ -2590,6 +2590,7 @@ struct ReturnFinalizer {
     block: BlockId,
     result: ValueId,
     inout: Box<[ValueId]>,
+    retained: Box<[(LoweringBinding, ValueId)]>,
 }
 
 impl CompileFlow {
@@ -2677,7 +2678,20 @@ impl<'graph> Lowerer<'graph> {
                 EdgeId::new(0),
                 finalizer.block,
                 std::iter::once(EdgeArgument::Value(result))
-                    .chain(inout.into_iter().map(EdgeArgument::Value)),
+                    .chain(inout.into_iter().map(EdgeArgument::Value))
+                    .chain(
+                        finalizer
+                            .retained
+                            .iter()
+                            .map(|(binder, _)| {
+                                environment
+                                    .get(binder)
+                                    .copied()
+                                    .map(EdgeArgument::Value)
+                                    .ok_or(LoweringError::Signature)
+                            })
+                            .collect::<Result<Vec<_>, _>>()?,
+                    ),
             )));
         }
         Ok(if inout.is_empty() {
@@ -2698,6 +2712,26 @@ impl<'graph> Lowerer<'graph> {
         } else {
             Terminator::PanicWithInout { info, inout }
         })
+    }
+
+    fn emit_return_cleanup(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        result: ValueId,
+        environment: &LoweringEnvironment,
+    ) -> Result<(), LoweringError> {
+        let mut cleanup = environment.clone();
+        cleanup.retain(|binder, value| {
+            *value != result
+                && self.return_finalizer.as_ref().is_none_or(|finalizer| {
+                    !finalizer
+                        .retained
+                        .iter()
+                        .any(|(retained, _)| retained == binder)
+                })
+        });
+        self.emit_scope_cleanup(block, node, &cleanup, 0)
     }
 
     fn charge(&mut self) -> Result<(), LoweringError> {
@@ -3854,7 +3888,7 @@ impl<'graph> Lowerer<'graph> {
                     failure,
                     &mut failure_environment,
                 )?;
-                self.emit_scope_cleanup(failure, node, &failure_environment, 0)?;
+                self.emit_return_cleanup(failure, node, returned, &failure_environment)?;
                 let terminator = self.return_terminator(returned, &failure_environment)?;
                 self.block_mut(failure)?.terminator = Some(terminator);
                 let payload = self.emit(
@@ -4185,7 +4219,7 @@ impl<'graph> Lowerer<'graph> {
             }
             SemanticOp::Return(value) => {
                 let (current, value) = self.compile(*value, block, environment)?.open()?;
-                self.emit_scope_cleanup(current, node, environment, 0)?;
+                self.emit_return_cleanup(current, node, value, environment)?;
                 let terminator = self.return_terminator(value, environment)?;
                 self.block_mut(current)?.terminator = Some(terminator);
                 Ok(CompileFlow::Terminated)
@@ -5422,9 +5456,20 @@ impl<'graph> Lowerer<'graph> {
             environment.insert(LoweringBinding::Source(place.clone()), success_update);
             panic_environment.insert(LoweringBinding::Source(place.clone()), panic_update);
         }
-        let active_binders = self.cleanup_scopes.clone();
+        let mut active_binders = self.cleanup_scopes.clone();
+        active_binders.extend(
+            self.entry_inout
+                .iter()
+                .cloned()
+                .map(LoweringBinding::Source),
+        );
         let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
         for binder in active_binders {
+            // Inout call results already have distinct success/panic projections.
+            // Their destination parameters cannot be operands of the call edge.
+            if matches!(&binder, LoweringBinding::Source(source) if inout_places.contains(source)) {
+                continue;
+            }
             let Some(value) = environment.get(&binder).copied() else {
                 continue;
             };
@@ -5508,7 +5553,13 @@ impl<'graph> Lowerer<'graph> {
         self.checked_success_origins[success_value.get() as usize] = Some(outcome);
         let mut panic_arguments = vec![EdgeArgument::CheckedPanic(outcome)];
         let mut panic_environment = environment.clone();
-        let active_binders = self.cleanup_scopes.clone();
+        let mut active_binders = self.cleanup_scopes.clone();
+        active_binders.extend(
+            self.entry_inout
+                .iter()
+                .cloned()
+                .map(LoweringBinding::Source),
+        );
         let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
         for binder in active_binders {
             let Some(value) = environment.get(&binder).copied() else {
@@ -5785,6 +5836,20 @@ pub fn lower_definition(
     }
     let entry_environment = environment.clone();
     if !definition.ensures().is_empty() {
+        let mut referenced = BTreeSet::new();
+        let mut pending = definition.ensures().to_vec();
+        let mut seen = BTreeSet::new();
+        while let Some(node) = pending.pop() {
+            lowerer.charge()?;
+            if !seen.insert(node) {
+                continue;
+            }
+            let operation = graph.nodes()[node.get() as usize].operation();
+            if let SemanticOp::LocalRead { binder } = operation {
+                referenced.insert(binder.clone());
+            }
+            pending.extend(operation.child_indexes());
+        }
         let block = lowerer.new_block(None)?;
         let result = lowerer.add_parameter(block, signature.result.clone(), Ownership::Copy)?;
         let inout = signature
@@ -5795,10 +5860,25 @@ pub fn lower_definition(
                 lowerer.add_parameter(block, parameter.ty.clone(), parameter.ownership)
             })
             .collect::<Result<Box<[_]>, _>>()?;
+        let retained = signature
+            .parameters
+            .iter()
+            .filter(|parameter| {
+                parameter.mode != RuntimeParameterMode::Inout
+                    && parameter.ownership == Ownership::Affine
+                    && referenced.contains(&parameter.binder)
+            })
+            .map(|parameter| {
+                lowerer
+                    .add_parameter(block, parameter.ty.clone(), parameter.ownership)
+                    .map(|value| (LoweringBinding::Source(parameter.binder.clone()), value))
+            })
+            .collect::<Result<Box<[_]>, _>>()?;
         lowerer.return_finalizer = Some(ReturnFinalizer {
             block,
             result,
             inout,
+            retained,
         });
     }
 
@@ -5812,13 +5892,43 @@ pub fn lower_definition(
     if let CompileFlow::Open(final_block, value) =
         lowerer.compile(definition.body(), current, &mut environment)?
     {
-        let mut cleanup_environment = environment.clone();
-        cleanup_environment.retain(|_, current| *current != value);
-        lowerer.emit_scope_cleanup(final_block, definition.body(), &cleanup_environment, 0)?;
+        lowerer.emit_return_cleanup(final_block, definition.body(), value, &environment)?;
         let terminator = lowerer.return_terminator(value, &environment)?;
         lowerer.block_mut(final_block)?.terminator = Some(terminator);
     }
 
+    if let Some(finalizer) = &lowerer.return_finalizer
+        && !lowerer.blocks.iter().any(|block| {
+            block.terminator.as_ref().is_some_and(|terminator| {
+                terminator
+                    .edges()
+                    .iter()
+                    .any(|edge| edge.target == finalizer.block)
+            })
+        })
+    {
+        // A diverging body has no normal exit. Remove only its unused
+        // postcondition block, preserving verification of all other blocks.
+        let removed = finalizer.block.get() as usize;
+        for contract in definition.ensures() {
+            lowerer.charge()?;
+            let subject = graph.nodes()[contract.get() as usize].subject().clone();
+            lowerer
+                .source_subjects
+                .insert(subject.structural_ordinal(), subject);
+        }
+        lowerer.blocks.remove(removed);
+        for block in &mut lowerer.blocks {
+            if let Some(terminator) = &mut block.terminator {
+                for edge in terminator_edges_mut(terminator) {
+                    if edge.target.get() as usize > removed {
+                        edge.target = BlockId::new(edge.target.get() - 1);
+                    }
+                }
+            }
+        }
+        lowerer.return_finalizer = None;
+    }
     if let Some(finalizer) = lowerer.return_finalizer.clone() {
         let result_binder = definition
             .result_binder()
@@ -5833,7 +5943,23 @@ pub fn lower_definition(
         {
             final_environment.insert(LoweringBinding::Source(parameter.binder.clone()), value);
         }
-        final_environment.insert(LoweringBinding::Source(result_binder), finalizer.result);
+        // Only retained owned parameters survive body cleanup. Inout and read
+        // parameters remain available, and postconditions borrow the result.
+        for parameter in &signature.parameters {
+            if parameter.mode != RuntimeParameterMode::Inout
+                && parameter.ownership == Ownership::Affine
+            {
+                final_environment.remove(&LoweringBinding::Source(parameter.binder.clone()));
+            }
+        }
+        final_environment.extend(finalizer.retained.iter().cloned());
+        let result_binding = LoweringBinding::Source(result_binder);
+        final_environment.insert(result_binding.clone(), finalizer.result);
+        lowerer.cleanup_scopes.clear();
+        lowerer
+            .cleanup_scopes
+            .extend(finalizer.retained.iter().map(|(binder, _)| binder.clone()));
+        lowerer.cleanup_scopes.push(result_binding.clone());
         let mut current = finalizer.block;
         for ensures in definition.ensures() {
             let (next, _) = lowerer
@@ -5841,14 +5967,17 @@ pub fn lower_definition(
                 .open()?;
             current = next;
         }
+        let result = *final_environment
+            .get(&result_binding)
+            .ok_or(LoweringError::Signature)?;
         let inout = lowerer.terminal_inout(&final_environment)?;
+        let mut cleanup = final_environment.clone();
+        cleanup.remove(&result_binding);
+        lowerer.emit_scope_cleanup(current, definition.body(), &cleanup, 0)?;
         lowerer.block_mut(current)?.terminator = Some(if inout.is_empty() {
-            Terminator::Return(finalizer.result)
+            Terminator::Return(result)
         } else {
-            Terminator::ReturnWithInout {
-                result: finalizer.result,
-                inout,
-            }
+            Terminator::ReturnWithInout { result, inout }
         });
     }
     let lowered = lowerer.finish()?;

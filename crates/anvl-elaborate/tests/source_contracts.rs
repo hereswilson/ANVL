@@ -326,3 +326,161 @@ fn impure_requires_never_produce_an_executable_program() {
         }
     }
 }
+
+#[test]
+fn ensures_check_the_result_on_implicit_and_explicit_returns() {
+    let failed = || {
+        Err(PanicPayload::ContractViolation {
+            phase: ContractPhase::Ensures,
+            ordinal: 0,
+        })
+    };
+    check(
+        "module main; fn next(x:u8)->u8 !{panic} ensures result>x; { x+1_u8 } fn main()->u8 !{panic} { next(5_u8) }",
+        Ok(6),
+    );
+    check(
+        "module main; fn same(x:u8)->u8 !{panic} ensures result>x; { x } fn main()->u8 !{panic} { same(5_u8) }",
+        failed(),
+    );
+    for (flag, expected) in [(true, Ok(8)), (false, failed())] {
+        let source = format!(
+            "module main; fn choose(flag:bool)->u8 !{{panic}} ensures result==8_u8; {{ if flag {{ return 8_u8; }}; 9_u8 }} fn main()->u8 !{{panic}} {{ choose({flag}) }}"
+        );
+        check(&source, expected);
+    }
+    check(
+        "module main; fn fail()->u8 !{panic} ensures false; { 1_u8/0_u8 } fn main()->u8 !{panic} { fail() }",
+        Err(PanicPayload::DivideByZero),
+    );
+}
+
+#[test]
+fn ensures_run_in_order_and_observe_final_inout_values() {
+    let failed = |ordinal| {
+        Err(PanicPayload::ContractViolation {
+            phase: ContractPhase::Ensures,
+            ordinal,
+        })
+    };
+    check(
+        "module main; fn main()->u8 !{panic} ensures result==3_u8; ensures result==4_u8; ensures false; { 3_u8 }",
+        failed(1),
+    );
+    check_entry(
+        "module main; fn main(inout x:u8)->u8 !{panic} requires x==3_u8; ensures x==7_u8; ensures result==3_u8; { let old=x; x=7_u8; old }",
+        &[3],
+        Ok(3),
+        &[7],
+    );
+    check_entry(
+        "module main; fn main(inout x:u8)->u8 !{panic} ensures x==3_u8; { x=7_u8; return 8_u8; }",
+        &[3],
+        failed(0),
+        &[7],
+    );
+}
+
+#[test]
+fn ensures_borrow_affine_results_and_live_owned_parameters() {
+    check(
+        "module main; struct Named { name:text,count:u8, } fn inspect(n:Named)->u8 !{panic} ensures n.name==\"abc\"; ensures result==n.count; { n.count } fn main()->u8 !{panic} { let n=Named { name:\"abc\",count:7_u8, }; let x=inspect(n); if n.name==\"abc\" { x } else { 0_u8 } }",
+        Ok(7),
+    );
+    check(
+        "module main; struct Named { name:text,count:u8, } fn inspect(inout n:Named)->u8 !{panic} ensures n.name==\"abc\"; ensures result==n.count; { n.count } fn main()->u8 !{panic} { var n=Named { name:\"abc\",count:7_u8, }; let x=inspect(inout n); if n.name==\"abc\" { x } else { 0_u8 } }",
+        Ok(7),
+    );
+    check(
+        "module main; struct Named { name:text,count:u8, } fn renew(take n:Named)->Named !{panic} requires n.count==7_u8; ensures result.count==8_u8; ensures result.name==\"abcd\"; { let old=take n; Named { name:\"abcd\",count:old.count+1_u8, } } fn main()->u8 !{panic} { let m=renew(Named { name:\"abc\",count:7_u8, }); if m.name==\"abcd\" { m.count } else { 0_u8 } }",
+        Ok(8),
+    );
+    for body in ["8_u8", "return 8_u8;"] {
+        for (word, expected) in [
+            ("abc", Ok(8)),
+            (
+                "wrong",
+                Err(PanicPayload::ContractViolation {
+                    phase: ContractPhase::Ensures,
+                    ordinal: 0,
+                }),
+            ),
+        ] {
+            check(
+                &format!(
+                    "module main; fn keep(take word:text)->u8 !{{panic}} ensures word==\"abc\"; {{ {body} }} fn main()->u8 !{{panic}} {{ keep(\"{word}\") }}"
+                ),
+                expected,
+            );
+        }
+    }
+    check(
+        "module main; fn next(ok:bool)->Result<u8,u8> !{panic} ensures ok; { let value:Result<u8,u8> = Result::Err(7_u8); let x=value?; Result::Ok(x) } fn main()->u8 !{panic} { match next(false) { Result::Ok(x)=>x, Result::Err(e)=>e, } }",
+        Err(PanicPayload::ContractViolation {
+            phase: ContractPhase::Ensures,
+            ordinal: 0,
+        }),
+    );
+}
+
+#[test]
+fn ensures_cannot_read_a_parameter_after_a_move_on_a_normal_exit() {
+    for body in ["take n", "return take n;", "let value=take n; take value"] {
+        let source = format!(
+            "module main; struct Named {{ name:text,count:u8, }} fn pass(take n:Named)->Named !{{panic}} ensures n.count==result.count; {{ {body} }} fn main()->u8 !{{panic}} {{ let m=pass(Named {{ name:\"abc\",count:7_u8, }}); m.count }}"
+        );
+        let error = compile_source(source.as_bytes(), TargetPointerWidth::W64)
+            .err()
+            .expect("postcondition read a moved parameter");
+        assert!(error.contains("O4001"), "{source}: {error}");
+    }
+}
+
+#[test]
+fn ensures_preserve_interface_conditions_and_lowering_limits() {
+    let compile = |name: &str, bound: u8, body: &str| {
+        compile_source(
+        format!("module main; pub fn checked({name}:u8)->u8 !{{panic}} ensures result<={name}; ensures result<{bound}_u8; {{ {body} }} fn main()->u8 !{{panic}} {{ checked(7_u8) }}").as_bytes(), TargetPointerWidth::W64
+    ).unwrap()
+    };
+    let baseline = compile("x", 10, "x");
+    assert_eq!(
+        baseline.interface.fingerprint(),
+        compile("renamed", 10, "renamed").interface.fingerprint()
+    );
+    assert_eq!(
+        baseline.interface.fingerprint(),
+        compile("x", 10, "5_u8").interface.fingerprint()
+    );
+    assert_eq!(
+        baseline.interface.fingerprint(),
+        compile("x", 10, "if true { x } else { 5_u8 }")
+            .interface
+            .fingerprint()
+    );
+    assert_ne!(
+        baseline.interface.fingerprint(),
+        compile("x", 11, "x").interface.fingerprint()
+    );
+    let limits = anvl_elaborate::CompilationLimits {
+        elaboration: anvl_elaborate::ElaborationLimits::new(8, 4, 128),
+        ..Default::default()
+    };
+    let error = anvl_elaborate::compile_source_with_compilation_limits(
+        b"module main; fn main()->u8 !{panic} ensures true; ensures true; { 7_u8 }",
+        TargetPointerWidth::W64,
+        limits,
+    )
+    .err()
+    .expect("ensures must consume the node budget");
+    assert!(error.contains("LimitExceeded(\"nodes\")"), "{error}");
+}
+
+#[test]
+fn ensures_do_not_create_an_unreachable_return_for_never_bodies() {
+    compile_source(
+        b"module main; fn main()->never !{panic} ensures false; { loop {} }",
+        TargetPointerWidth::W64,
+    )
+    .unwrap();
+}

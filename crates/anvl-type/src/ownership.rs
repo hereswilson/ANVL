@@ -312,6 +312,7 @@ struct Walker<'a> {
     loops: Vec<LoopFrame>,
     active: Vec<ActiveAccess>,
     record_cleanup: bool,
+    ensures: Vec<SyntaxNode>,
 }
 
 pub(super) fn check_function(
@@ -379,8 +380,20 @@ pub(super) fn check_function(
         loops: Vec::new(),
         active: Vec::new(),
         record_cleanup: true,
+        ensures: function
+            .node
+            .as_ref()
+            .map(|node| {
+                children(node, SyntaxKind::ContractClause)
+                    .into_iter()
+                    .filter(|clause| token_text(clause, TokenKind::KwEnsures).is_some())
+                    .filter_map(|clause| child(&clause, SyntaxKind::ContractExpression))
+                    .collect()
+            })
+            .unwrap_or_default(),
     };
     walker.walk_block(&block, UseContext::Own, &mut flow);
+    walker.check_ensures(&flow);
     walker.close_scope(&mut flow, &block);
     debug_assert!(flow.scopes.is_empty());
     let cleanup = std::mem::take(&mut walker.cleanup);
@@ -397,6 +410,30 @@ pub(super) fn check_function(
 }
 
 impl Walker<'_> {
+    fn check_ensures(&mut self, flow: &Flow) -> bool {
+        if !flow.reachable {
+            return true;
+        }
+        let mut contract_flow = flow.clone();
+        // `result` is an implicit read-only binding, separate from any body local.
+        contract_flow.declare(
+            "result".into(),
+            false,
+            false,
+            false,
+            Some(Capability {
+                mode: AccessMode::Shared,
+                place: NormalizedPlace::root("result"),
+            }),
+        );
+        let clauses = self.ensures.clone();
+        let mut valid = true;
+        for clause in clauses {
+            valid &= self.walk_expression(&clause, UseContext::Read, &mut contract_flow);
+        }
+        valid
+    }
+
     fn charge(&mut self) -> bool {
         self.checker.charge_operations(1)
     }
@@ -535,8 +572,9 @@ impl Walker<'_> {
             }
             Some(SyntaxKind::AssignmentStatement) => self.walk_assignment(&node, flow),
             Some(SyntaxKind::ReturnStatement) => {
-                let valid = child(&node, SyntaxKind::Expression)
+                let mut valid = child(&node, SyntaxKind::Expression)
                     .is_none_or(|value| self.walk_expression(&value, UseContext::Own, flow));
+                valid &= self.check_ensures(flow);
                 if valid {
                     self.record_exit_drops(flow, &node, 0);
                     flow.reachable = false;
@@ -672,12 +710,24 @@ impl Walker<'_> {
             return false;
         }
         match syntax_kind(node) {
-            Some(SyntaxKind::Expression | SyntaxKind::Primary | SyntaxKind::Literal) => node
+            Some(
+                SyntaxKind::Expression
+                | SyntaxKind::ContractExpression
+                | SyntaxKind::Primary
+                | SyntaxKind::Literal,
+            ) => node
                 .children()
                 .next()
                 .is_none_or(|nested| self.walk_expression(&nested, context, flow)),
             Some(SyntaxKind::PathPrimary) => self.walk_path(node, context, flow),
-            Some(SyntaxKind::Postfix) => self.walk_postfix(node, context, flow),
+            Some(SyntaxKind::Postfix) => {
+                let valid = self.walk_postfix(node, context, flow);
+                if valid && child(node, SyntaxKind::TrySuffix).is_some() {
+                    self.check_ensures(flow)
+                } else {
+                    valid
+                }
+            }
             Some(SyntaxKind::Unary) => {
                 let operand = node.children().last();
                 let take = token_text(node, TokenKind::KwTake).is_some();

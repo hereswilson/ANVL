@@ -391,6 +391,21 @@ pub(super) fn check_contracts(
             && let Ok(result) = function.generic.result.canonical_parameterized()
         {
             contract_environment.values.insert("result".into(), result);
+            // The implicit result follows formal parameters in their scope;
+            // body-local scopes cannot change the contract's binder identity.
+            let descriptor = CheckedBinderDescriptor::new(
+                function.generic.symbol(),
+                0,
+                function.generic.parameters.len() as u32,
+            );
+            contract_environment
+                .local_binders
+                .insert("result".into(), descriptor.clone());
+            Arc::make_mut(&mut contract_environment.functions).remove("result");
+            Arc::make_mut(&mut contract_environment.constant_symbols).remove("result");
+            checker
+                .source_contract_results
+                .insert(function.generic.symbol().into(), descriptor);
         }
         let diagnostics_before = checker.diagnostics.len();
         checker.in_contract = true;

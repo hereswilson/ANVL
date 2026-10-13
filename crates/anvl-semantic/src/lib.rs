@@ -2946,7 +2946,7 @@ fn syntax_priority(node: &SyntaxNode) -> u8 {
 }
 
 /// Expressions strictly inside `start..end` that no other such expression
-/// strictly contains, ordered by node index. `by_start` holds
+/// strictly contains, ordered by source position. `by_start` holds
 /// `(start, position)` for every entry of `expressions`.
 fn direct_contained_expression_indexes(
     start: usize,
@@ -2980,7 +2980,8 @@ fn direct_contained_expression_indexes(
         reach_before_group = Some(reach_before_group.map_or(span.1, |reach| reach.max(span.1)));
         group = next;
     }
-    direct.sort_by_key(|index| index.0);
+    // Arena insertion follows subtree size. Operand order must instead follow
+    // the source, so renaming one operand cannot reverse the child hashes.
     direct
 }
 
@@ -4141,7 +4142,11 @@ mod span_lookup_tests {
             })
             .map(|expression| expression.index)
             .collect::<Vec<_>>();
-        direct.sort_by_key(|index| index.0);
+        // TSG-001/HASH-001: ordered operands, independent of arena allocation.
+        direct.sort_by_key(|index| {
+            let expression = &expressions[index.0];
+            (expression.start, std::cmp::Reverse(expression.end), index.0)
+        });
         direct
     }
 

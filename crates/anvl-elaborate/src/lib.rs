@@ -262,11 +262,17 @@ fn elaborate_module(
             constants: BTreeMap::new(),
             cache_constants: false,
         };
-        let requires = lowerer.lower_requires(&node, 1)?;
+        let requires = lowerer.lower_contracts(&node, CheckedContractPhase::Requires, 1)?;
         let body = lowerer.lower_body(
             &child(&node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
             1,
         )?;
+        let ensures = lowerer.lower_contracts(&node, CheckedContractPhase::Ensures, 1)?;
+        let result_binder = checked
+            .lowering_facts()
+            .contract_result(symbol.id())
+            .map(|descriptor| binder(descriptor, semantic))
+            .transpose()?;
         total_nodes += lowerer.ordinal as usize;
         let CanonicalType::Function {
             parameters: typed_parameters,
@@ -293,7 +299,11 @@ fn elaborate_module(
             })
             .collect::<Result<Vec<_>, ElaborationError>>()?;
         definitions.push(
-            ExecutableDefinition::new(owner, parameters, body.index).contracts(requires, [], None),
+            ExecutableDefinition::new(owner, parameters, body.index).contracts(
+                requires,
+                ensures,
+                result_binder,
+            ),
         );
     }
     for (expected, definition) in definitions.into_iter().enumerate() {
@@ -380,11 +390,12 @@ fn preflight_function(
         constants: BTreeMap::new(),
         cache_constants: false,
     };
-    lowerer.lower_requires(node, 1)?;
+    lowerer.lower_contracts(node, CheckedContractPhase::Requires, 1)?;
     lowerer.lower_body(
         &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
         1,
     )?;
+    lowerer.lower_contracts(node, CheckedContractPhase::Ensures, 1)?;
     Ok(lowerer.ordinal as usize)
 }
 
@@ -431,20 +442,22 @@ impl Lowerer<'_> {
         }
         Ok(body)
     }
-    fn lower_requires(
+    fn lower_contracts(
         &mut self,
         function: &SyntaxNode,
+        phase: CheckedContractPhase,
         depth: usize,
     ) -> Result<Vec<NodeIndex>, ElaborationError> {
-        let mut requires = Vec::new();
+        self.cache_constants = false;
+        let mut contracts = Vec::new();
         for clause in children(function, SyntaxKind::ContractClause) {
             let fact = self
                 .checked
                 .lowering_facts()
                 .contract(&source_expression_id(self.module_path, &clause))
                 .ok_or(ElaborationError::MissingFact("contract"))?;
-            if fact.phase() != CheckedContractPhase::Requires {
-                return Err(ElaborationError::Unsupported("ensures"));
+            if fact.phase() != phase {
+                continue;
             }
             let condition = self.lower_expression(
                 &child(&clause, SyntaxKind::ContractExpression)
@@ -454,15 +467,18 @@ impl Lowerer<'_> {
             if condition.ty != CanonicalType::Primitive(PrimitiveType::Bool) {
                 return Err(ElaborationError::InvalidInput);
             }
-            let ordinal = u32::try_from(requires.len())
+            let ordinal = u32::try_from(contracts.len())
                 .map_err(|_| ElaborationError::LimitExceeded("nodes"))?;
-            requires.push(
+            contracts.push(
                 self.emit(
                     CanonicalType::Primitive(PrimitiveType::Unit),
                     vec![Effect::Panic].into(),
                     AccessTransition::None,
                     SemanticOp::ContractCheck {
-                        phase: ContractPhase::Requires,
+                        phase: match phase {
+                            CheckedContractPhase::Requires => ContractPhase::Requires,
+                            CheckedContractPhase::Ensures => ContractPhase::Ensures,
+                        },
                         ordinal,
                         proof_status: if fact.proved() {
                             ContractProofStatus::Discharged
@@ -475,7 +491,7 @@ impl Lowerer<'_> {
                 .index,
             );
         }
-        Ok(requires)
+        Ok(contracts)
     }
 
     fn lower_block(
