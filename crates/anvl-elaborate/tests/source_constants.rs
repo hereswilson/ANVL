@@ -245,11 +245,128 @@ fn materialized_constants_obey_the_existing_lowering_node_limit() {
         ..Default::default()
     };
     let error = anvl_elaborate::compile_source_with_compilation_limits(
-        b"module main; const VALUES:[u8;32]=[7_u8;32]; fn main()->[u8;32] !{} { VALUES }",
+        b"module main; const VALUES:[u8;32]=[0_u8,1_u8,2_u8,3_u8,4_u8,5_u8,6_u8,7_u8,8_u8,9_u8,10_u8,11_u8,12_u8,13_u8,14_u8,15_u8,16_u8,17_u8,18_u8,19_u8,20_u8,21_u8,22_u8,23_u8,24_u8,25_u8,26_u8,27_u8,28_u8,29_u8,30_u8,31_u8]; fn main()->[u8;32] !{} { VALUES }",
         TargetPointerWidth::W64,
         limits,
     )
     .err()
     .unwrap();
     assert!(error.contains("LimitExceeded(\"nodes\")"), "{error}");
+}
+
+#[test]
+fn repeated_constants_lower_one_seed_per_dimension() {
+    let source = b"module main; const GRID:[[u8;40];40]=[[3_u8;40];40]; fn main()->[[u8;40];40] !{} { GRID }";
+    let limits = anvl_elaborate::CompilationLimits {
+        elaboration: anvl_elaborate::ElaborationLimits::new(8, 64, 128),
+        ..Default::default()
+    };
+    let compiled = anvl_elaborate::compile_source_with_compilation_limits(
+        source,
+        TargetPointerWidth::W64,
+        limits,
+    )
+    .expect("a repeat lowers its seed once, rather than 1,600 elements");
+    let repeats = compiled
+        .graph
+        .nodes()
+        .iter()
+        .filter_map(|node| match node.operation() {
+            anvl_runtime::SemanticOp::ArrayRepeat { length, .. } => Some(*length),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(repeats, [40, 40]);
+    check(std::str::from_utf8(source).unwrap(), |_, _| {
+        RuntimeValue::Array(vec![RuntimeValue::Array(vec![byte(3); 40].into()); 40].into())
+    });
+}
+
+#[test]
+fn repeated_constant_reads_share_storage_without_sharing_mutations() {
+    let source = "module main; const VALUES:[u8;32]=[3_u8;32]; fn main()->u8 !{panic} { var total=0_u8; var i=0_u8; while i<10_u8 { var a=VALUES; a[0_usize]=a[0_usize]+1_u8; total=total+a[0_usize]; i=i+1_u8; }; total }";
+    check(source, |_, _| byte(40));
+    for policy in [
+        anvl_runtime::ReferenceCostPolicy::Legacy,
+        anvl_runtime::ReferenceCostPolicy::ElementChargeV2,
+    ] {
+        let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
+        let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+        let reference = Interpreter::new(&compiled.graph, input.clone())
+            .with_cost_policy(policy)
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new(&compiled.program, input)
+            .with_cost_policy(policy)
+            .run();
+        assert_eq!(reference, ssa);
+        assert_eq!(ssa.outcome(), Some(&Outcome::Return(byte(40))));
+        assert_eq!(
+            compiled
+                .graph
+                .nodes()
+                .iter()
+                .filter(|node| matches!(
+                    node.operation(),
+                    anvl_runtime::SemanticOp::ArrayRepeat { .. }
+                ))
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn dynamic_repeat_seeds_are_rebuilt_at_each_iteration() {
+    let source = "module main; fn main()->u8 !{panic} { var total=0_u8; var i=0_u8; while i<10_u8 { let a=[i;4]; total=total+a[0_usize]; i=i+1_u8; }; total }";
+    check(source, |_, _| byte(45));
+    let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
+    let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+    let ssa = SsaInterpreter::new(&compiled.program, input).run();
+    assert_eq!(ssa.outcome(), Some(&Outcome::Return(byte(45))));
+}
+
+#[test]
+fn aggregate_constant_materialization_stays_outside_loops_and_after_requires() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let source = b"module main; const VALUES:[u8;1024]=[3_u8;1024]; fn main()->u8 !{panic} { var total=0_u8; var i=0_usize; while i<10_usize { if VALUES[i]==3_u8 { total=total+1_u8; }; i=i+1_usize; }; total }";
+        let compiled = compile_source(source, target).unwrap();
+        let input = MachineInput::new(
+            [],
+            [],
+            [],
+            MachineLimits::generous().with_value_elements(2_000),
+        )
+        .unwrap();
+        let reference = Interpreter::new(&compiled.graph, input.clone())
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::ElementChargeV2)
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new(&compiled.program, input)
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::ElementChargeV2)
+            .run();
+        assert_eq!(reference, ssa);
+        assert_eq!(ssa.outcome(), Some(&Outcome::Return(byte(10))), "{ssa:?}");
+
+        let compiled = compile_source(b"module main; const VALUES:[u8;4096]=[3_u8;4096]; fn main()->u8 !{panic} requires false; { VALUES[0_usize] }", target).unwrap();
+        let input = MachineInput::new(
+            [],
+            [],
+            [],
+            MachineLimits::generous().with_value_elements(100),
+        )
+        .unwrap();
+        let reference = Interpreter::new(&compiled.graph, input.clone())
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new(&compiled.program, input).run();
+        assert_eq!(reference, ssa);
+        assert!(
+            matches!(ssa.outcome(), Some(Outcome::Panic(info)) if info.payload() == &anvl_runtime::PanicPayload::ContractViolation {
+                phase: anvl_runtime::ContractPhase::Requires,
+                ordinal: 0,
+            }),
+            "{ssa:?}"
+        );
+    }
 }

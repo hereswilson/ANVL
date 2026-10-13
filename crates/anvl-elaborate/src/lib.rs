@@ -18,6 +18,7 @@ pub use pipeline::{
 };
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, Symbol};
 use anvl_runtime::{
@@ -258,9 +259,11 @@ fn elaborate_module(
             ordinal: 0,
             max_nodes: limits.max_nodes - total_nodes,
             max_depth: limits.max_depth,
+            constants: BTreeMap::new(),
+            cache_constants: false,
         };
         let requires = lowerer.lower_requires(&node, 1)?;
-        let body = lowerer.lower_block(
+        let body = lowerer.lower_body(
             &child(&node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
             1,
         )?;
@@ -374,9 +377,11 @@ fn preflight_function(
         ordinal: 0,
         max_nodes: limits.max_nodes,
         max_depth: limits.max_depth,
+        constants: BTreeMap::new(),
+        cache_constants: false,
     };
     lowerer.lower_requires(node, 1)?;
-    lowerer.lower_block(
+    lowerer.lower_body(
         &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
         1,
     )?;
@@ -399,9 +404,33 @@ struct Lowerer<'a> {
     ordinal: u32,
     max_nodes: usize,
     max_depth: usize,
+    constants: BTreeMap<Box<str>, (BinderId, Lowered)>,
+    cache_constants: bool,
 }
 
 impl Lowerer<'_> {
+    fn lower_body(
+        &mut self,
+        block: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        self.cache_constants = true;
+        let mut body = self.lower_block(block, depth)?;
+        for (_, (binder, initializer)) in std::mem::take(&mut self.constants).into_iter().rev() {
+            body = self.emit(
+                body.ty,
+                body.effects,
+                AccessTransition::Initialize,
+                SemanticOp::Let {
+                    binder,
+                    initializer: initializer.index,
+                    body: body.index,
+                    affine: false,
+                },
+            )?;
+        }
+        Ok(body)
+    }
     fn lower_requires(
         &mut self,
         function: &SyntaxNode,
@@ -1069,13 +1098,26 @@ impl Lowerer<'_> {
                         .constant(symbol)
                         .ok_or(ElaborationError::MissingFact("constant_value"))?
                         .clone();
-                    return self.lower_constant(
-                        constant.value(),
-                        constant
-                            .ty()
-                            .ok_or(ElaborationError::MissingFact("constant_type"))?,
-                        depth + 1,
-                    );
+                    let ty = constant
+                        .ty()
+                        .ok_or(ElaborationError::MissingFact("constant_type"))?;
+                    if self.cache_constants && !matches!(ty, CanonicalType::Primitive(_)) {
+                        if !self.constants.contains_key(symbol) {
+                            let target =
+                                BinderId::new(self.owner.clone(), u32::MAX - 1, self.ordinal);
+                            let initializer =
+                                self.lower_constant(constant.value(), ty, depth + 1)?;
+                            self.constants.insert(symbol.into(), (target, initializer));
+                        }
+                        let target = self.constants[symbol].0.clone();
+                        return self.emit(
+                            ty.clone(),
+                            Box::new([]),
+                            AccessTransition::Read,
+                            SemanticOp::LocalRead { binder: target },
+                        );
+                    }
+                    return self.lower_constant(constant.value(), ty, depth + 1);
                 }
                 let descriptor = self
                     .checked
@@ -1833,15 +1875,25 @@ impl Lowerer<'_> {
                 if *length != values.len() as u64 {
                     return Err(ElaborationError::InvalidInput);
                 }
-                SemanticOp::Array(
-                    values
-                        .iter()
-                        .map(|value| {
-                            self.lower_constant(value, element, depth + 1)
-                                .map(|value| value.index)
-                        })
-                        .collect::<Result<_, _>>()?,
-                )
+                if let Some(seed) = values.first()
+                    && values.iter().all(|value| Arc::ptr_eq(seed, value))
+                {
+                    // Constant evaluation shares the immutable seed of a repeat.
+                    SemanticOp::ArrayRepeat {
+                        seed: self.lower_constant(seed, element, depth + 1)?.index,
+                        length: *length,
+                    }
+                } else {
+                    SemanticOp::Array(
+                        values
+                            .iter()
+                            .map(|value| {
+                                self.lower_constant(value, element, depth + 1)
+                                    .map(|value| value.index)
+                            })
+                            .collect::<Result<_, _>>()?,
+                    )
+                }
             }
             ConstValue::Record { symbol, fields } => {
                 let CanonicalType::Nominal {
