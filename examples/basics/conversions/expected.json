@@ -1,0 +1,662 @@
+[
+ {
+  "file": "01_widen_unsigned.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "255"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). Widening T(x) from unsigned sources is exact: u8->u16 255, u16->u32 65535, u32->u64 2^32-1, u64->i128 2^64-1, u8->u64, and unsigned->wider signed u8->i16 255 (not -1), u16->i32 65535, u32->i64 2^32-1. One bit per check, 8 checks."
+ },
+ {
+  "file": "02_widen_signed.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "127"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). Widening from signed sources sign-extends: -128 i8->i16/i32/i128, -32768 i16->i32, -2^31 i32->i64, -2^63 i64->i128, 127 i8->i64. A zero-extending implementation gives 128, 32768, ... 7 checks."
+ },
+ {
+  "file": "03_narrow_in_range.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "1023"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). Narrowing T(x) at the edges of each destination range succeeds with the exact value (INT-001: mathematical value, then range check): u16->u8 255, u32->u16 65535, u64->u32 2^32-1, u64->u8 0, i16->i8 -128, i64->i8 127, i32->i16 -32768, i64->i32 2^31-1 and -2^31, i128->i64 -2^63. 10 checks."
+ },
+ {
+  "file": "04_signed_unsigned_in_range.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "511"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). Signedness changes keep the value when it fits: i32->u32 and u32->i32 2^31-1, i8->u8 / u8->i8 127, i64->u64 0, u64->i64 2^63-1, i64->u16 65535, i64->i8 -1, i64->u64 2^63-1. 9 checks."
+ },
+ {
+  "file": "05_narrow_u16_256_to_u8_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). u8(256_u16) is one above u8::MAX."
+ },
+ {
+  "file": "06_narrow_i16_minus129_to_i8_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). i8(-129_i16) is one below i8::MIN."
+ },
+ {
+  "file": "07_negative_i32_to_u32_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). u32(-1_i32): a negative value to an unsigned type is out of range (no bit reinterpretation)."
+ },
+ {
+  "file": "08_u32_2pow31_to_i32_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). i32(2147483648_u32): same width, different signedness, one above i32::MAX."
+ },
+ {
+  "file": "09_usize_w64.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "511"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). usize on the CLI target, which is W64 (TargetPointerWidth::W64 in crates/anvl-elaborate/src/bin/anvl.rs): u32->usize 70000, u64->usize 2^32+5, usize->u64 2^64-1, usize->u32 2^32-1, usize->i64 2^63-1, i64->usize 2^63-1, usize->u8 255, u16->usize 65535, usize->i128 2^64-1. 9 checks."
+ },
+ {
+  "file": "10_usize_index_loop.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "4295177322"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). ARR-001 indexing with usize(i) for a u32 counter, and u64(k + 1) as a weight: 2^32*1 + 3*2 + 70000*3 + 5*4."
+ },
+ {
+  "file": "11_usize_2pow32_to_u32_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). u32(4294967296_usize) on the W64 CLI target. On W32 the literal itself is T3002."
+ },
+ {
+  "file": "12_wide_128.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "8191"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, items 1 and 2. u128/i128 extremes: u64->u128, i128::MAX->u128, i128::checked_from(u128::MAX) None, i128::wrapping_from(u128::MAX) -1, u128::saturating_from(i128::MIN) 0, u128::wrapping_from(i128::MIN) 2^127, i64::saturating_from(i128::MIN) -2^63, u8::wrapping_from(u128::MAX) 255, u64::checked_from(2^64) None, u128->u64 2^64-1, usize::saturating_from(u128::MAX) 2^64-1 (W64), i128::saturating_from(u128::MAX) 2^127-1, u64::wrapping_from(2^64) 0. 13 checks. Also needs u128 literals to lower (internal MissingFact(\"integer_literal\") today)."
+ },
+ {
+  "file": "13_u128_2pow127_to_i128_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 (INT-001 constructor: T(x) is the exact value or panic Overflow). i128(2^127 as u128) is one above i128::MAX. Also needs u128 literals to lower (internal MissingFact(\"integer_literal\") today)."
+ },
+ {
+  "file": "14_checked_from.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "4095"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 2 (integer sources). T::checked_from(x) -> Option<T>, None exactly when out of range: u8 255/256, i8 -128/-129 and 127/128, u32 from -1, i32 from 2^31 and 2^31-1, u64 from 0_i8, usize from -1, and an always-in-range pair (u64 from 255_u8) still returns Some. 12 checks."
+ },
+ {
+  "file": "15_wrapping_from.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "8191"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 2 (integer sources). T::wrapping_from(x) keeps the low bits (two's complement): u8 300->44, 256->0, i8 200->-56, 128->-128, u16 -1->65535, u32 -1->2^32-1, i32 2^32-1->-1, i16 98304->-32768, i64 2^64-1->-1, u8 -1_i8->255, u8 77->77, usize -1->2^64-1 (W64), u8 70000 (literal argument)->112. 13 checks."
+ },
+ {
+  "file": "16_saturating_from.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "4095"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 2 (integer sources). T::saturating_from(x) clamps to [MIN, MAX]: u32 -1->0, u8 300->255, 254->254, i8 200->127, -129->-128, 1000->127, i16 -70000->-32768, u64 -5->0, i32 2^64-1->2^31-1, usize -1->0, i64 from usize 2^64-1->2^63-1 (W64), u16 65536 (literal argument)->65535. 12 checks."
+ },
+ {
+  "file": "17_float_to_int_truncation.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "1023"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). Formerly T(f), now a compile error (item 3, probe 55); same cases with trunc_from, which rounds toward zero and then range-checks: i32 2.9->2, -2.9->-2, u8 255.99->255, u32 -0.9->0 (rounds to -0.0, which fits), i32 2147483647.9->2147483647, -2147483648.9->-2147483648, i16 -32768.75_f32->-32768, u64 1e19 exact, i128 1e38->99999999999999997748809823456034029568 (the exact binary64 value), i8 2.5_f32->2. 10 checks. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "18_float_nan_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). i32::trunc_from(NaN) panics Overflow (NaN made as 0.0/0.0; FLT-001). Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "19_float_inf_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). i64::trunc_from(+infinity) panics Overflow (1.0/0.0). Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "20_float_2pow31_to_i32_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). i32::trunc_from(2147483648.0) panics: the named rounding does not saturate. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "21_float_minus_one_to_u8_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). u8::trunc_from(-1.0) panics: -1.0 rounds to -1. Contrast with u32::trunc_from(-0.9) = 0 in probe 17. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "22_float_checked_from.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "65535"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 5: T::checked_from(f) is exact, Some(n) only when f is finite, has no fractional part and n fits T. None: NaN, +inf, -inf (u8), 2^31 (i32), 255.9 (u8; a truncating checked_from gives Some(255)), 256.0 (u8), -0.9 (u32; truncating gives Some(0)), 2.5 (i32), 2^63 (i64; the f64 nearest i64::MAX), 2^52 - 0.5 (i64, the largest-magnitude fraction). Some: -2147483648.0 -> i32::MIN, 16777216.0_f32 -> 16777216 (u32), -0.0 -> Some(0) (u32; -0.0 made as 0.0 * (0.0 - 1.0), since 0.0 - 0.0 is +0.0), 255.0 -> 255 (u8), -2^63 -> i64::MIN, 18446744073709549568.0 (the largest f64 below 2^64) -> u64. 16 checks. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "23_float_saturating_from.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "2047"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 6: T::saturating_from(f) (Rust `as` semantics): NaN->0 (i32 and u64), +inf->i32::MAX, -inf->i32::MIN, 1e10->i32::MAX, u8 -1.5->0, 300.7->255, i64 -2.9->-2, u64 1e20->u64::MAX, i8 -200.5_f32->-128, u16 2.9->2. 11 checks. Floats: needs float literals in source execution (CLI0001 today)."
+ },
+ {
+  "file": "24_int_to_float_rounding.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "4095"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 7: f64(x)/f32(x) round to nearest, ties to even (FLT-003), compared with ==, never printed: u64 2^53+1->2^53, 2^53+3->2^53+4, i32 2^24+1->f32 2^24, 2^24+3->2^24+4, -(2^24+1)->-2^24, u64::MAX->2^64 (f64 and f32), i64::MIN exact, u32::MAX exact, 123456789012345678->123456789012345680, i128::MAX->2^127, u128::MAX->f32 +infinity (above the f32 overflow threshold; never fails). 12 checks. Floats: needs float literals in source execution (CLI0001 today). Also needs u128 literals to lower (internal MissingFact(\"integer_literal\") today)."
+ },
+ {
+  "file": "25_float_width.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "1023"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 7: f64(f32) is exact (0.1_f32 -> 0.10000000149011612); f32(f64) rounds to nearest, ties to even: 0.1->0.1_f32, 1e39->+inf, exactly 2^128-2^103 (halfway to 2^128)->+inf, the f64 just below that->f32::MAX, 16777217.0->16777216.0 (tie), 1e-45->smallest subnormal (no flush, FLT-002), 1e-50->0; NaN stays NaN both ways. 10 checks. Floats: needs float literals in source execution (CLI0001 today)."
+ },
+ {
+  "file": "26_char_to_int.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "511"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, items 1 and 7: u32(c) is the scalar value (A=65, U+10FFFF, U+00E9, U+1F600, U+D7FF, U+E000); u8(c) works up to U+00FF (255, 65, 0). 9 checks."
+ },
+ {
+  "file": "27_char_256_to_u8_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1: u8('\\u{100}') is above 255."
+ },
+ {
+  "file": "28_char_checked_from.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "511"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 7: char::checked_from(n: u32) -> Option<char>: Some for 65, 0xD7FF, 0xE000, 0x10FFFF, 0; None for the surrogates 0xD800 and 0xDFFF, 0x110000 and u32::MAX. 9 checks."
+ },
+ {
+  "file": "29_const_conversions.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "255"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 9 (CST-002 amended: conversions are allowed in const initializers; CST-004: same rules as at run time). Needs constants with conversions to admit (K6101 today, at the first call, 6:22). WIDE u64(2^32-1), SMALL u8(255_u16), WRAP 44, SAT 0, NEG -56, SCALAR u32('\\u{10FFFF}') = 1114111, SUM = WIDE + u64(SMALL) = 4294967550, ROUNDED = i32::round_from(0.0 - 2.5) = -3 (item 4, ties away from zero; ties-to-even gives -2). 8 checks. Float constants already run at d1c462c, so no float literal reaches a function body."
+ },
+ {
+  "file": "30_order_conversion_panics_first.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14. DYN-001: in u8(big) + 7_u8 / zero, the left operand runs first, so Overflow comes before DivideByZero. Pairs with probe 31."
+ },
+ {
+  "file": "31_order_division_panics_first.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "DivideByZero"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14. DYN-001: the same operands swapped give DivideByZero first."
+ },
+ {
+  "file": "32_order_exactly_once.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "123406627969"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14. DYN-001: conversions evaluate their operand exactly once, left to right, including call arguments. The log of side effects is 1234; a = 70000 + u16::wrapping_from(70000) = 70000 + 4464; b = 65535 * 100 + 5. 1234 * 10^8 + 74464 + 6553505."
+ },
+ {
+  "file": "33_pure_infallible.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "32767"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08): conversions whose source/target pair cannot fail on a 32-bit or a 64-bit target (u8->u16/i16/usize, u16/u32->usize, usize->u64/i128, u64->i128, u32->i64, char->u32) and every checked/wrapping/saturating form carry no effect, so they run in a main declared !{}. 15 checks."
+ },
+ {
+  "file": "34_pure_float_infallible.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "2047"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 and items 5-7: int->float, f32->f64, f64->f32, and checked/saturating float->int carry no effect (main is !{}). checked_from is exact (item 5): 2.9 -> None, 2.5 -> None, NaN -> None, -0.0 -> Some(0), -2147483648.0 -> Some(i32::MIN) (written ~2147483647_i32). 11 checks. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "35_float_rounding_modes.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "8388607"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). One bit per check, 23 checks: -2.7 under all four modes (trunc -2, round -3, floor -3, ceil -2); round 2.5 -> 3 and -2.5 -> -3 (ties away; ties-to-even gives 2/-2); i64 round 0.49999999999999994 -> 0 and its negation -> 0 (floor(x + 0.5) gives 1, since x + 0.5 rounds to 1.0 in binary64; sign * floor(|x| + 0.5) gives -1); -0.5: round -1, floor -1, ceil 0, u8::ceil 0 (the range check applies to the rounded value, -0.0); i32 floor 2147483647.9 -> i32::MAX; u8 ceil 254.01 -> 255; u8 round 254.5 -> 255 (ties-to-even gives 254); i8 round 2.5_f32 -> 3; i64 round 4503599627370497.0 (2^52 + 1) -> itself (floor(x + 0.5) gives 2^52 + 2); i32 ceil 2147483646.0000002 (one ulp above 2147483646) -> i32::MAX; i64 ceil 1.0000000000000002 (one ulp above 1) -> 2; i32 ceil -2147483648.5 -> i32::MIN (in range only after rounding); u64 round 18446744073709549568.0 (largest f64 below 2^64) -> itself; i64 floor -2^63 -> i64::MIN; u16 floor 65535.9_f32 -> 65535. Any panic also changes the answer. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "36_round_overflow_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). i32::round_from(-2147483648.5) rounds, ties away from zero, to -2^31 - 1, one below i32::MIN: Overflow. Ties-to-even would give i32::MIN with no panic, so this pins the tie rule at the range edge; trunc_from gives i32::MIN. Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "37_floor_negative_to_unsigned_panics.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 4 (named rounding: float source, integer target; round, then panic Overflow on NaN, infinities or a rounded value outside T). u8::floor_from(-0.5) is -1, outside u8: Overflow; u8::ceil_from(-0.5) is 0 (probe 35). Floats: needs float literals in function bodies (CLI0001 today)."
+ },
+ {
+  "file": "38_constant_overflow_runtime_panic.anvl",
+  "args": [],
+  "expect": {
+   "kind": "panic",
+   "value": "Overflow"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08): u8(300_u32) has constant operands and fails, so it contributes panic and panics Overflow at run time. Inside a function body it is not a compile error, exactly like TOP + 1_u8 in consts/15 (INT-001). Only in a const initializer is it K6103 (probe 47)."
+ },
+ {
+  "file": "40_reject_narrowing_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: u8(x) from a u32 parameter can fail, so the !{} function exceeds its declared effects. Today: N2001 at the conversion (4:31), the API is not implemented; the shim (conversion stubbed with the C4 effect) gives E5001 at 4:31."
+ },
+ {
+  "file": "41_reject_usize_to_u32_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: usize -> u32 can fail on a 64-bit target. Today: N2001 (4:33); shim E5001 at 4:33."
+ },
+ {
+  "file": "42_reject_u64_to_usize_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: fallibility is judged for the pair on 32-bit and 64-bit targets, so u64 -> usize needs panic even though the CLI target is 64-bit (settles the old open question). Today: N2001 (6:33); shim E5001 at 6:33."
+ },
+ {
+  "file": "43_constant_narrowing_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "value",
+   "value": "250"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08): a conversion whose operands are all compile-time constants contributes panic only when exact constant evaluation shows that it can fail. five() = u8(5_u32) and top() = u8(LIMIT) with const LIMIT = 255 (the top of u8) are accepted in !{} functions; main returns 255 - 5 = 250. Replaces 43_reject_literal_narrowing_in_pure_fn, which expected E5001 under a pair-only rule. Today: N2001 (9:23)."
+ },
+ {
+  "file": "44_reject_float_to_int_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: i64::trunc_from(x) of a float parameter can fail (NaN, infinities, out of range; item 4), so it needs panic. Today: N2001 (5:31); shim E5001 at 5:31."
+ },
+ {
+  "file": "45_reject_char_to_u8_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: u8(c) fails above U+00FF. Today: N2001 (4:30); shim E5001 at 4:30."
+ },
+ {
+  "file": "46_reject_inferred_panic_in_pure_caller.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 and EFF-001: shrink has no effect clause, so its effects are inferred and include panic from u8(x); calling it from a !{} main is E5001 (at the call, 7:23, by today's convention). Today: N2001 (5:27); the shim gives E5001 at 7:23."
+ },
+ {
+  "file": "47_reject_const_narrowing_overflow.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "K6103"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 9 with CST-004: u8(256_u32) in a constant is a compile-time K6103, not a runtime panic (contrast probe 38). Today: K6101 at the call (4:20), because calls are still forbidden in constants; a twin with the conversion replaced by 255_u8 + 1_u8 gives K6103 today (4:19)."
+ },
+ {
+  "file": "48_reject_const_nan_to_int.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "K6103"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, items 4 and 9 with CST-004: i32::trunc_from(NaN) in a constant is K6103. Today: K6101 (5:33); a twin with the conversion replaced by 2147483647_i32 + 1_i32 gives K6103 (5:19)."
+ },
+ {
+  "file": "49_reject_bool_to_u8.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "T3001"
+  },
+  "provisional": true,
+  "note": "Approved 2026-10-14, item 7: no bool conversions, so u8 does not accept a bool argument. Provisional: the decision assigns no code. T3001 at the argument is what today's checker gives for a bool passed to a u32 parameter (the shim gives 6:9: T3001), but the spec does not fix it: T3040 (operation not defined for the operand type) or T3003 (TYP-002 lists bool conversion among forbidden conversions) are also plausible. Today: N2001 (6:5)."
+ },
+ {
+  "file": "50_reject_u8_to_bool.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "6:5: N2001"
+  },
+  "provisional": true,
+  "note": "Approved 2026-10-14, item 7: no integer -> bool conversion; `bool(...)` is not a function. Today's checker gives 6:5: N2001 (NAM-008: the name does not resolve), and the expected value keeps it. Provisional: the decision does not say how a call on a primitive type name without a conversion is diagnosed; an implementation that resolves every primitive type name as a callee could report a type error instead."
+ },
+ {
+  "file": "51_reject_char_constructor.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "6:5: N2001"
+  },
+  "provisional": true,
+  "note": "Approved 2026-10-14, item 7: no panicking char(n); only char::checked_from. Today: 6:5: N2001, kept as the expected value. Provisional for the same reason as 50: how a call on `char` is diagnosed is not decided, and char::checked_from makes `char` a path prefix that resolves."
+ },
+ {
+  "file": "52_reject_wrapping_from_float.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "T3001"
+  },
+  "provisional": true,
+  "note": "Approved 2026-10-14, item 7: no wrapping_from from floats. Provisional: the decision assigns no code. i32::wrapping_from exists for integer sources (item 2), so a float argument is an argument type error, as for T(f) in probe 55, where the decision suggests T3001 at the argument; this probe uses the same suggestion. Alternatives: the old brief asked for N2001 (what today's checker gives, 6:5), and today's checker reports an f64 passed to an integer parameter as T3003 (the shim, with i32::wrapping_from stubbed as a function taking i64, gives T3003 at the argument, 6:24 in this file)."
+ },
+ {
+  "file": "53_reject_as_cast.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "6:7: P1102"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 7: no `x as T`. The grammar has no cast expression, so `as` is a parse error at the token (P1102), as today."
+ },
+ {
+  "file": "54_reject_result_not_widened.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "T3003"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, item 1 with TYP-002: u32(small) has type u32 exactly and is not widened to the u64 annotation; T3003 is the code today's checker gives for the same mistake without a conversion (probe 60). Today: N2001 (7:21); the shim gives T3003 at the call (7:21)."
+ },
+ {
+  "file": "55_reject_float_constructor.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "T3001"
+  },
+  "provisional": true,
+  "note": "Approved 2026-10-14, item 3: T(f) with a float argument is a compile error whose message offers trunc_from, round_from, floor_from and ceil_from. Provisional: the decision assigns no code; T3001 at the argument (6:40) is the suggested code. Note that today's checker reports an f64 passed to an integer parameter as T3003 (TYP-002 float/integer conversion): the shim, with i32(...) stubbed as a function taking i64, gives 6:40: T3003. Today: N2001 (6:36)."
+ },
+ {
+  "file": "56_reject_round_from_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: i32::round_from(x) of a float parameter can fail (item 4), so it needs panic. Today: N2001 (5:33); shim E5001 at 5:33."
+ },
+ {
+  "file": "57_reject_constant_overflow_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: u8(300_u32) has constant operands, but exact constant evaluation shows that it fails, so it contributes panic: not a compile-time error in a body (probe 38 panics at run time), but more than a !{} function allows. Today: N2001 (6:23); shim E5001 at 6:23."
+ },
+ {
+  "file": "58_reject_local_narrowing_in_pure_fn.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "E5001"
+  },
+  "provisional": false,
+  "note": "Approved 2026-10-14, C4 (Decision 0026 V08) and EFF-002: locals are not compile-time constants, even when bound to a literal, so u8(n) with a u32 local needs panic (contrast u8(5_u32) in probe 43). Today's operator rule agrees: let n = 254_u8; n + 1_u8 in a !{} function is E5001 at d1c462c. Today: N2001 (8:5); shim E5001 at 8:5."
+ },
+ {
+  "file": "60_reject_implicit_widening_let.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "4:18: T3003"
+  },
+  "provisional": false,
+  "note": "TYP-002: u32 value in a u64 let annotation, at the value."
+ },
+ {
+  "file": "61_reject_implicit_widening_argument.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "7:10: T3003"
+  },
+  "provisional": false,
+  "note": "TYP-002: u32 argument for a u64 parameter, at the argument."
+ },
+ {
+  "file": "62_reject_implicit_mixed_signedness.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "6:9: T3003"
+  },
+  "provisional": false,
+  "note": "OP-002/OP-004: i64 + u32, at the right operand."
+ },
+ {
+  "file": "63_reject_implicit_int_to_float.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "5:18: T3003"
+  },
+  "provisional": false,
+  "note": "TYP-002: i32 value in an f64 annotation."
+ },
+ {
+  "file": "64_reject_implicit_widening_assignment.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "5:13: T3003"
+  },
+  "provisional": false,
+  "note": "TYP-002: assigning a u32 to a u64 variable."
+ },
+ {
+  "file": "65_reject_implicit_widening_return.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "5:5: T3003"
+  },
+  "provisional": false,
+  "note": "TYP-002: u32 tail value for a u64 result."
+ },
+ {
+  "file": "66_reject_float_literal_needs_rounding.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "6:18: T3002"
+  },
+  "provisional": false,
+  "note": "TYP-002: contextual typing of a literal is not a conversion; 16777217 is not exactly representable in f32, so it is rejected rather than rounded (16777216 is accepted)."
+ },
+ {
+  "file": "67_reject_implicit_char_to_u32.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "5:18: T3001"
+  },
+  "provisional": false,
+  "note": "char is not numeric, so a char in a u32 annotation is a plain type mismatch; u32(c) is needed."
+ },
+ {
+  "file": "68_reject_u32_index.anvl",
+  "args": [],
+  "expect": {
+   "kind": "reject",
+   "value": "7:8: T3001"
+  },
+  "provisional": false,
+  "note": "ARR-001: an index is checked as usize with no implicit conversion; xs[usize(i)] is needed."
+ }
+]

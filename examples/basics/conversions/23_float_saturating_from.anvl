@@ -1,0 +1,29 @@
+module main;
+
+// Approved 2026-10-14: T::saturating_from(f): NaN -> 0, otherwise truncate and clamp
+// (Rust `as` semantics).
+fn main() -> u32 !{panic} {
+    let nan = 0.0_f64 / 0.0_f64;
+    let inf = 1.0_f64 / 0.0_f64;
+    let ninf = 0.0_f64 - inf;
+    let a = 1.0e10_f64;
+    let b = 0.0_f64 - 1.5_f64;
+    let c = 300.7_f64;
+    let d = 0.0_f64 - 2.9_f64;
+    let e = 1.0e20_f64;
+    let f = 0.0_f32 - 200.5_f32;
+    let g = 2.9_f64;
+    var mask = 0_u32;
+    if i32::saturating_from(nan) == 0_i32 { mask = mask + 1_u32; };
+    if i32::saturating_from(inf) == 2147483647_i32 { mask = mask + 2_u32; };
+    if i32::saturating_from(ninf) == -2147483647_i32 - 1_i32 { mask = mask + 4_u32; };
+    if i32::saturating_from(a) == 2147483647_i32 { mask = mask + 8_u32; };
+    if u8::saturating_from(b) == 0_u8 { mask = mask + 16_u32; };
+    if u8::saturating_from(c) == 255_u8 { mask = mask + 32_u32; };
+    if i64::saturating_from(d) == -2_i64 { mask = mask + 64_u32; };
+    if u64::saturating_from(e) == 18446744073709551615_u64 { mask = mask + 128_u32; };
+    if i8::saturating_from(f) == -127_i8 - 1_i8 { mask = mask + 256_u32; };
+    if u16::saturating_from(g) == 2_u16 { mask = mask + 512_u32; };
+    if u64::saturating_from(nan) == 0_u64 { mask = mask + 1024_u32; };
+    mask
+}

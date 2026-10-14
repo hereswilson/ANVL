@@ -1,0 +1,8 @@
+module main;
+
+// Approved 2026-10-14, item 3: T(f) from a float is a compile error. The rounding must
+// be named: trunc_from, round_from, floor_from or ceil_from (or checked_from or
+// saturating_from).
+fn whole(x: f64) -> i32 !{panic} { i32(x) }
+
+fn main() -> i32 !{panic} { whole(2.5_f64) }

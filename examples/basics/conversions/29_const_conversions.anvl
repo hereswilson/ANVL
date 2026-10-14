@@ -1,0 +1,27 @@
+module main;
+
+// CST-002 as amended (approved 2026-10-14, item 9): conversions are allowed in const
+// initializers and use the same rules as at run time (CST-004), including named
+// rounding of a float constant (item 4: round_from ties away from zero).
+const WIDE: u64 = u64(4294967295_u32);
+const SMALL: u8 = u8(255_u16);
+const WRAP: u8 = u8::wrapping_from(300_u32);
+const SAT: u32 = u32::saturating_from(-1_i32);
+const NEG: i8 = i8::wrapping_from(200_u8);
+const SCALAR: u32 = u32('\u{10FFFF}');
+const SUM: u64 = WIDE + u64(SMALL);
+const NEG_HALF: f64 = 0.0_f64 - 2.5_f64;
+const ROUNDED: i32 = i32::round_from(NEG_HALF);
+
+fn main() -> u32 !{panic} {
+    var mask = 0_u32;
+    if WIDE == 4294967295_u64 { mask = mask + 1_u32; };
+    if SMALL == 255_u8 { mask = mask + 2_u32; };
+    if WRAP == 44_u8 { mask = mask + 4_u32; };
+    if SAT == 0_u32 { mask = mask + 8_u32; };
+    if NEG == -56_i8 { mask = mask + 16_u32; };
+    if SCALAR == 1114111_u32 { mask = mask + 32_u32; };
+    if SUM == 4294967550_u64 { mask = mask + 64_u32; };
+    if ROUNDED == -3_i32 { mask = mask + 128_u32; };
+    mask
+}

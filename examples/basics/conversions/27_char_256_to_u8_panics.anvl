@@ -1,0 +1,7 @@
+module main;
+
+// Approved 2026-10-14: u8(c) panics Overflow above U+00FF.
+fn main() -> u8 !{panic} {
+    let c = '\u{100}';
+    u8(c)
+}

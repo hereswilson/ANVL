@@ -1,0 +1,33 @@
+module main;
+
+// Approved 2026-10-14: f64(x) and f32(x) from an integer round to nearest, ties to even,
+// and never fail. u128::MAX is above the f32 overflow threshold, so f32 of it is
+// +infinity. Results are compared, never printed (float display is provisional).
+fn main() -> u32 !{panic} {
+    let a = 9007199254740993_u64;
+    let b = 9007199254740995_u64;
+    let c = 16777217_i32;
+    let d = 16777219_i32;
+    let e = -16777217_i32;
+    let f = 18446744073709551615_u64;
+    let g = -9223372036854775807_i64 - 1_i64;
+    let h = 4294967295_u32;
+    let k = 123456789012345678_i64;
+    let m = 170141183460469231731687303715884105727_i128;
+    let n = 340282366920938463463374607431768211455_u128;
+    let inf32 = 1.0_f32 / 0.0_f32;
+    var mask = 0_u32;
+    if f64(a) == 9007199254740992.0_f64 { mask = mask + 1_u32; };
+    if f64(b) == 9007199254740996.0_f64 { mask = mask + 2_u32; };
+    if f32(c) == 16777216.0_f32 { mask = mask + 4_u32; };
+    if f32(d) == 16777220.0_f32 { mask = mask + 8_u32; };
+    if f32(e) == 0.0_f32 - 16777216.0_f32 { mask = mask + 16_u32; };
+    if f64(f) == 18446744073709551616.0_f64 { mask = mask + 32_u32; };
+    if f64(g) == 0.0_f64 - 9223372036854775808.0_f64 { mask = mask + 64_u32; };
+    if f64(h) == 4294967295.0_f64 { mask = mask + 128_u32; };
+    if f64(k) == 123456789012345680.0_f64 { mask = mask + 256_u32; };
+    if f64(m) == 170141183460469231731687303715884105728.0_f64 { mask = mask + 512_u32; };
+    if f32(n) == inf32 { mask = mask + 1024_u32; };
+    if f32(f) == 18446744073709551616.0_f32 { mask = mask + 2048_u32; };
+    mask
+}

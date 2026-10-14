@@ -1,0 +1,8 @@
+module main;
+
+// ARR-001: an index is checked as usize with no implicit conversion.
+fn main() -> u64 !{panic} {
+    let xs = [10_u64, 20_u64, 30_u64];
+    let i = 2_u32;
+    xs[i]
+}

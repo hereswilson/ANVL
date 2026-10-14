@@ -1,0 +1,9 @@
+module main;
+
+// DYN-001: the left operand is evaluated first, so the conversion's Overflow happens
+// before the division by zero on the right. Probe 31 swaps the operands.
+fn main() -> u8 !{panic} {
+    let big = 300_u32;
+    let zero = 0_u8;
+    u8(big) + 7_u8 / zero
+}

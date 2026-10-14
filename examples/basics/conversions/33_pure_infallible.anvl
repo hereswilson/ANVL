@@ -1,0 +1,46 @@
+module main;
+
+// Conversions that can never fail, and the checked/wrapping/saturating forms, carry
+// no effect, so main declares none. Everything else in main is effect-free too:
+// the mask uses `|`, and -1 is written ~0_i8 because a constant
+// operator in a `!{}` function hits checker bug 2 in README.md.
+fn none_u8(o: Option<u8>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_char(o: Option<char>, want: char) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn main() -> u32 !{} {
+    let a = 255_u8;
+    let b = 65535_u16;
+    let c = 4294967295_u32;
+    let d = 18446744073709551615_u64;
+    let n = 4294967296_usize;
+    let ch = '\u{10FFFF}';
+    let s = 1114111_u32;
+    var mask = 0_u32;
+    if u16(a) == 255_u16 { mask = mask | 1_u32; };
+    if i16(a) == 255_i16 { mask = mask | 2_u32; };
+    if usize(a) == 255_usize { mask = mask | 4_u32; };
+    if usize(b) == 65535_usize { mask = mask | 8_u32; };
+    if usize(c) == 4294967295_usize { mask = mask | 16_u32; };
+    if u64(n) == 4294967296_u64 { mask = mask | 32_u32; };
+    if i128(n) == 4294967296_i128 { mask = mask | 64_u32; };
+    if i128(d) == 18446744073709551615_i128 { mask = mask | 128_u32; };
+    if u32(ch) == 1114111_u32 { mask = mask | 256_u32; };
+    if none_u8(u8::checked_from(c)) { mask = mask | 512_u32; };
+    if u8::wrapping_from(c) == 255_u8 { mask = mask | 1024_u32; };
+    if u8::saturating_from(c) == 255_u8 { mask = mask | 2048_u32; };
+    if i8::wrapping_from(a) == ~0_i8 { mask = mask | 4096_u32; };
+    if some_char(char::checked_from(s), '\u{10FFFF}') { mask = mask | 8192_u32; };
+    if i64(c) == 4294967295_i64 { mask = mask | 16384_u32; };
+    mask
+}

@@ -1,0 +1,31 @@
+module main;
+
+// Approved 2026-10-14: T::wrapping_from(x) keeps the low bits of x (two's complement).
+fn main() -> u32 !{panic} {
+    let a = 300_u32;
+    let b = 256_u32;
+    let c = 200_u8;
+    let d = 128_u8;
+    let e = -1_i32;
+    let f = -1_i64;
+    let g = 4294967295_u32;
+    let h = 98304_i32;
+    let k = 18446744073709551615_u64;
+    let m = -1_i8;
+    let n = 77_u64;
+    var mask = 0_u32;
+    if u8::wrapping_from(a) == 44_u8 { mask = mask + 1_u32; };
+    if u8::wrapping_from(b) == 0_u8 { mask = mask + 2_u32; };
+    if i8::wrapping_from(c) == -56_i8 { mask = mask + 4_u32; };
+    if i8::wrapping_from(d) == -127_i8 - 1_i8 { mask = mask + 8_u32; };
+    if u16::wrapping_from(e) == 65535_u16 { mask = mask + 16_u32; };
+    if u32::wrapping_from(f) == 4294967295_u32 { mask = mask + 32_u32; };
+    if i32::wrapping_from(g) == -1_i32 { mask = mask + 64_u32; };
+    if i16::wrapping_from(h) == -32767_i16 - 1_i16 { mask = mask + 128_u32; };
+    if i64::wrapping_from(k) == -1_i64 { mask = mask + 256_u32; };
+    if u8::wrapping_from(m) == 255_u8 { mask = mask + 512_u32; };
+    if u8::wrapping_from(n) == 77_u8 { mask = mask + 1024_u32; };
+    if usize::wrapping_from(f) == 18446744073709551615_usize { mask = mask + 2048_u32; };
+    if u8::wrapping_from(70000_u32) == 112_u8 { mask = mask + 4096_u32; };
+    mask
+}

@@ -1,0 +1,8 @@
+module main;
+
+// Contextual typing of a literal is not a conversion: 16777217 is not exactly
+// representable in f32, so it is rejected rather than rounded (TYP-002).
+fn main() -> u32 !{panic} {
+    let x: f32 = 16777217;
+    1_u32
+}

@@ -1,0 +1,7 @@
+module main;
+
+// round_from of a non-constant float can fail (NaN, infinities, out of range), so it
+// needs `panic` (approved item 4, C4).
+fn nearest(x: f64) -> i32 !{} { i32::round_from(x) }
+
+fn main() -> i32 !{panic} { nearest(2.5_f64) }

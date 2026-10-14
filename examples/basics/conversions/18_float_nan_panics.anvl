@@ -1,0 +1,7 @@
+module main;
+
+// Approved 2026-10-14, item 4: trunc_from of NaN panics Overflow.
+fn main() -> i32 !{panic} {
+    let nan = 0.0_f64 / 0.0_f64;
+    i32::trunc_from(nan)
+}

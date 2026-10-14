@@ -1,0 +1,15 @@
+module main;
+
+// The common case: index an array with a u32 counter (ARR-001 needs usize) and use
+// the index as a u64 weight, with no parallel counters.
+fn main() -> u64 !{panic} {
+    let xs = [4294967296_u64, 3_u64, 70000_u64, 5_u64];
+    var i = 0_u32;
+    var total = 0_u64;
+    while i < 4_u32 {
+        let k = usize(i);
+        total = total + xs[k] * u64(k + 1_usize);
+        i = i + 1_u32;
+    };
+    total
+}

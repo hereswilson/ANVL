@@ -1,0 +1,7 @@
+module main;
+
+// wrapping_from is not offered for float sources.
+fn main() -> i32 !{panic} {
+    let x = 2.5_f64;
+    i32::wrapping_from(x)
+}

@@ -1,0 +1,7 @@
+module main;
+
+// There is no panicking char(n); only char::checked_from(n).
+fn main() -> char !{panic} {
+    let n = 65_u32;
+    char(n)
+}

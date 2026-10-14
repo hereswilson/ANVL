@@ -1,0 +1,7 @@
+module main;
+
+// No integer -> bool conversion: there is no `bool(...)` function.
+fn main() -> bool !{panic} {
+    let n = 1_u8;
+    bool(n)
+}

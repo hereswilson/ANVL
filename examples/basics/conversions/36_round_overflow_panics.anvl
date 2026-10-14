@@ -1,0 +1,9 @@
+module main;
+
+// Approved 2026-10-14, item 4: round_from rounds first (ties away from zero), then
+// range-checks. -2147483648.5 rounds to -2^31 - 1, one below i32::MIN: Overflow.
+// Ties-to-even would give i32::MIN with no panic; trunc_from gives i32::MIN.
+fn main() -> i32 !{panic} {
+    let x = 0.0_f64 - 2147483648.5_f64;
+    i32::round_from(x)
+}

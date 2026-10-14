@@ -1,0 +1,8 @@
+module main;
+
+// Approved 2026-10-14, item 4: 2^31 = 2147483648.0 is one above i32::MAX after rounding
+// toward zero: Overflow (not saturation to 2147483647).
+fn main() -> i32 !{panic} {
+    let x = 2147483648.0_f64;
+    i32::trunc_from(x)
+}

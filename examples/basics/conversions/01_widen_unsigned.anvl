@@ -1,0 +1,20 @@
+module main;
+
+// Approved 2026-10-14: T(x) from an unsigned source to a wider type (unsigned or signed) is exact.
+// One bit per check.
+fn main() -> u32 !{panic} {
+    let a = 255_u8;
+    let b = 65535_u16;
+    let c = 4294967295_u32;
+    let d = 18446744073709551615_u64;
+    var mask = 0_u32;
+    if u16(a) == 255_u16 { mask = mask + 1_u32; };
+    if u32(b) == 65535_u32 { mask = mask + 2_u32; };
+    if u64(c) == 4294967295_u64 { mask = mask + 4_u32; };
+    if i128(d) == 18446744073709551615_i128 { mask = mask + 8_u32; };
+    if u64(a) == 255_u64 { mask = mask + 16_u32; };
+    if i16(a) == 255_i16 { mask = mask + 32_u32; };
+    if i32(b) == 65535_i32 { mask = mask + 64_u32; };
+    if i64(c) == 4294967295_i64 { mask = mask + 128_u32; };
+    mask
+}

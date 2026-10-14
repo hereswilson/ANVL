@@ -1,0 +1,11 @@
+module main;
+
+// C4: locals are not compile-time constants, even when bound to a literal. u8(n) with
+// a u32 local can fail as far as the effect rule knows, so it needs `panic`, unlike
+// u8(5_u32) in probe 43.
+fn five() -> u8 !{} {
+    let n = 5_u32;
+    u8(n)
+}
+
+fn main() -> u8 !{panic} { five() }

@@ -1,0 +1,8 @@
+module main;
+
+// Approved 2026-10-14: 2^31 does not fit i32 (same width, different signedness): Overflow,
+// not -2147483648.
+fn main() -> i32 !{panic} {
+    let n = 2147483648_u32;
+    i32(n)
+}

@@ -1,0 +1,9 @@
+module main;
+
+// Approved 2026-10-14, item 4: floor_from(-0.5) is -1, which u8 cannot hold: Overflow.
+// u8::ceil_from(-0.5) would be 0 (probe 35): the range check applies to the rounded
+// value, not to the sign of the input.
+fn main() -> u8 !{panic} {
+    let x = 0.0_f64 - 0.5_f64;
+    u8::floor_from(x)
+}

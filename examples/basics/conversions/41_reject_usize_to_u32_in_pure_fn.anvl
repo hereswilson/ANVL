@@ -1,0 +1,6 @@
+module main;
+
+// usize -> u32 can fail on the CLI's 64-bit target, so it needs `panic`.
+fn count(n: usize) -> u32 !{} { u32(n) }
+
+fn main() -> u32 !{panic} { count(7_usize) }

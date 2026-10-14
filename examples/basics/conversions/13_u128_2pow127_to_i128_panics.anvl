@@ -1,0 +1,7 @@
+module main;
+
+// 2^127 is one above i128::MAX: Overflow.
+fn main() -> i128 !{panic} {
+    let n = 170141183460469231731687303715884105728_u128;
+    i128(n)
+}

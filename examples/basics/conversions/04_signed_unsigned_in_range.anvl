@@ -1,0 +1,25 @@
+module main;
+
+// Approved 2026-10-14: T(x) between signed and unsigned types keeps the value when it fits.
+fn main() -> u32 !{panic} {
+    let a = 2147483647_i32;
+    let b = 2147483647_u32;
+    let c = 127_i8;
+    let d = 127_u8;
+    let z = 0_i64;
+    let e = 9223372036854775807_u64;
+    let f = 65535_i64;
+    let g = -1_i64;
+    let h = 9223372036854775807_i64;
+    var mask = 0_u32;
+    if u32(a) == 2147483647_u32 { mask = mask + 1_u32; };
+    if i32(b) == 2147483647_i32 { mask = mask + 2_u32; };
+    if u8(c) == 127_u8 { mask = mask + 4_u32; };
+    if i8(d) == 127_i8 { mask = mask + 8_u32; };
+    if u64(z) == 0_u64 { mask = mask + 16_u32; };
+    if i64(e) == 9223372036854775807_i64 { mask = mask + 32_u32; };
+    if u16(f) == 65535_u16 { mask = mask + 64_u32; };
+    if i8(g) == -1_i8 { mask = mask + 128_u32; };
+    if u64(h) == 9223372036854775807_u64 { mask = mask + 256_u32; };
+    mask
+}

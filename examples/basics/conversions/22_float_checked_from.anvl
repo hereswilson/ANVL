@@ -1,0 +1,106 @@
+module main;
+
+// Approved 2026-10-14, item 5: T::checked_from(f) is exact. It is Some(n) only when f is
+// finite, has no fractional part, and n fits T; NaN, infinities, fractions (2.5, 255.9,
+// -0.9) and out-of-range values give None. -0.0 has no fractional part: Some(0).
+// -0.0 is made as 0.0 * (0.0 - 1.0); 0.0 - 0.0 would be +0.0.
+
+fn none_i32(o: Option<i32>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_i32(o: Option<i32>, want: i32) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_u8(o: Option<u8>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_u8(o: Option<u8>, want: u8) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_u32(o: Option<u32>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_u32(o: Option<u32>, want: u32) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_i64(o: Option<i64>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_i64(o: Option<i64>, want: i64) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn some_u64(o: Option<u64>, want: u64) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let nan = 0.0_f64 / 0.0_f64;
+    let inf = 1.0_f64 / 0.0_f64;
+    let ninf = 0.0_f64 - inf;
+    let a = 2147483648.0_f64;
+    let b = 0.0_f64 - 2147483648.0_f64;
+    let c = 255.9_f64;
+    let d = 256.0_f64;
+    let e = 0.0_f64 - 0.9_f64;
+    let f = 16777216.0_f32;
+    let negzero = 0.0_f64 * (0.0_f64 - 1.0_f64);
+    let half = 2.5_f64;
+    let g = 255.0_f64;
+    let h = 0.0_f64 - 9223372036854775808.0_f64;
+    let k = 9223372036854775808.0_f64;
+    let m = 18446744073709549568.0_f64;
+    let p = 4503599627370495.5_f64;
+    var mask = 0_u32;
+    if none_i32(i32::checked_from(nan)) { mask = mask + 1_u32; };
+    if none_i32(i32::checked_from(inf)) { mask = mask + 2_u32; };
+    if none_u8(u8::checked_from(ninf)) { mask = mask + 4_u32; };
+    if none_i32(i32::checked_from(a)) { mask = mask + 8_u32; };
+    if some_i32(i32::checked_from(b), -2147483647_i32 - 1_i32) { mask = mask + 16_u32; };
+    if none_u8(u8::checked_from(c)) { mask = mask + 32_u32; };
+    if none_u8(u8::checked_from(d)) { mask = mask + 64_u32; };
+    if none_u32(u32::checked_from(e)) { mask = mask + 128_u32; };
+    if some_u32(u32::checked_from(f), 16777216_u32) { mask = mask + 256_u32; };
+    if some_u32(u32::checked_from(negzero), 0_u32) { mask = mask + 512_u32; };
+    if none_i32(i32::checked_from(half)) { mask = mask + 1024_u32; };
+    if some_u8(u8::checked_from(g), 255_u8) { mask = mask + 2048_u32; };
+    if some_i64(i64::checked_from(h), -9223372036854775807_i64 - 1_i64) { mask = mask + 4096_u32; };
+    if none_i64(i64::checked_from(k)) { mask = mask + 8192_u32; };
+    if some_u64(u64::checked_from(m), 18446744073709549568_u64) { mask = mask + 16384_u32; };
+    if none_i64(i64::checked_from(p)) { mask = mask + 32768_u32; };
+    mask
+}

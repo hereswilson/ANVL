@@ -1,0 +1,28 @@
+module main;
+
+// Approved 2026-10-14, item 4: T::trunc_from(f) rounds toward zero, then range-checks
+// the rounded value. Negative floats are written 0.0 - x (no unary minus on floats needed).
+fn main() -> u32 !{panic} {
+    let a = 2.9_f64;
+    let b = 0.0_f64 - 2.9_f64;
+    let c = 255.99_f64;
+    let d = 0.0_f64 - 0.9_f64;
+    let e = 2147483647.9_f64;
+    let f = 0.0_f64 - 2147483648.9_f64;
+    let g = 0.0_f32 - 32768.75_f32;
+    let h = 1.0e19_f64;
+    let k = 1.0e38_f64;
+    let m = 2.5_f32;
+    var mask = 0_u32;
+    if i32::trunc_from(a) == 2_i32 { mask = mask + 1_u32; };
+    if i32::trunc_from(b) == -2_i32 { mask = mask + 2_u32; };
+    if u8::trunc_from(c) == 255_u8 { mask = mask + 4_u32; };
+    if u32::trunc_from(d) == 0_u32 { mask = mask + 8_u32; };
+    if i32::trunc_from(e) == 2147483647_i32 { mask = mask + 16_u32; };
+    if i32::trunc_from(f) == -2147483647_i32 - 1_i32 { mask = mask + 32_u32; };
+    if i16::trunc_from(g) == -32767_i16 - 1_i16 { mask = mask + 64_u32; };
+    if u64::trunc_from(h) == 10000000000000000000_u64 { mask = mask + 128_u32; };
+    if i128::trunc_from(k) == 99999999999999997748809823456034029568_i128 { mask = mask + 256_u32; };
+    if i8::trunc_from(m) == 2_i8 { mask = mask + 512_u32; };
+    mask
+}

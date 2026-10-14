@@ -1,0 +1,8 @@
+module main;
+
+// A failing conversion in a constant is a compile-time K6103 (CST-004), not a panic.
+const BYTE: u8 = u8(256_u32);
+
+fn main() -> u8 !{panic} {
+    BYTE
+}

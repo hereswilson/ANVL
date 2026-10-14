@@ -1,0 +1,8 @@
+module main;
+
+// DYN-001: with the operands swapped, the division by zero comes first.
+fn main() -> u8 !{panic} {
+    let big = 300_u32;
+    let zero = 0_u8;
+    7_u8 / zero + u8(big)
+}
