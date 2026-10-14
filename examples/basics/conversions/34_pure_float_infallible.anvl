@@ -1,0 +1,47 @@
+module main;
+
+// Approved 2026-10-14 (C4, items 5-7): integer-to-float, float-to-float, and the
+// checked/saturating float-to-integer forms carry no effect, so main declares none.
+// Float arithmetic has no effect either. checked_from is exact (item 5): 2.9 and 2.5
+// give None, -0.0 gives Some(0). i32::MIN is written ~2147483647_i32.
+
+fn none_i32(o: Option<i32>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_i32(o: Option<i32>, want: i32) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn main() -> u32 !{} {
+    let a = 9007199254740993_u64;
+    let b = 16777217_i32;
+    let c = 0.1_f32;
+    let d = 1.0e39_f64;
+    let e = 2.9_f64;
+    let nan = 0.0_f64 / 0.0_f64;
+    let inf32 = 1.0_f32 / 0.0_f32;
+    let big = 1.0e10_f64;
+    let negzero = 0.0_f64 * (0.0_f64 - 1.0_f64);
+    let half = 2.5_f64;
+    let low = 0.0_f64 - 2147483648.0_f64;
+    var mask = 0_u32;
+    if f64(a) == 9007199254740992.0_f64 { mask = mask | 1_u32; };
+    if f32(b) == 16777216.0_f32 { mask = mask | 2_u32; };
+    if f64(c) == 0.10000000149011612_f64 { mask = mask | 4_u32; };
+    if f32(d) == inf32 { mask = mask | 8_u32; };
+    if i32::saturating_from(nan) == 0_i32 { mask = mask | 16_u32; };
+    if i32::saturating_from(big) == 2147483647_i32 { mask = mask | 32_u32; };
+    if none_i32(i32::checked_from(e)) { mask = mask | 64_u32; };
+    if none_i32(i32::checked_from(nan)) { mask = mask | 128_u32; };
+    if some_i32(i32::checked_from(negzero), 0_i32) { mask = mask | 256_u32; };
+    if none_i32(i32::checked_from(half)) { mask = mask | 512_u32; };
+    if some_i32(i32::checked_from(low), ~2147483647_i32) { mask = mask | 1024_u32; };
+    mask
+}

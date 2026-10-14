@@ -1,0 +1,8 @@
+module main;
+
+// u64 -> usize never fails on a 64-bit target but can fail on a 32-bit one. Approved
+// rule C4 judges the pair on 32- and 64-bit targets, so it needs `panic` even though
+// the CLI target is 64-bit.
+fn index(n: u64) -> usize !{} { usize(n) }
+
+fn main() -> usize !{panic} { index(7_u64) }

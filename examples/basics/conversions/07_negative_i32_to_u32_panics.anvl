@@ -1,0 +1,8 @@
+module main;
+
+// Approved 2026-10-14: a negative value converted to an unsigned type panics Overflow
+// (no reinterpretation as 4294967295).
+fn main() -> u32 !{panic} {
+    let n = -1_i32;
+    u32(n)
+}

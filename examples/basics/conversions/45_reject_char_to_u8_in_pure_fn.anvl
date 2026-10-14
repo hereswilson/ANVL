@@ -1,0 +1,6 @@
+module main;
+
+// u8(c) fails above U+00FF, so it needs `panic`.
+fn byte(c: char) -> u8 !{} { u8(c) }
+
+fn main() -> u8 !{panic} { byte('A') }

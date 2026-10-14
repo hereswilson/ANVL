@@ -1,0 +1,9 @@
+module main;
+
+// trunc_from of NaN in a constant is K6103 at compile time (CST-004).
+const NAN: f64 = 0.0_f64 / 0.0_f64;
+const BAD: i32 = i32::trunc_from(NAN);
+
+fn main() -> i32 !{panic} {
+    BAD
+}

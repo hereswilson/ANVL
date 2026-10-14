@@ -1,0 +1,7 @@
+module main;
+
+// trunc_from can always fail for a non-constant float (NaN, infinities, out of range),
+// so it needs `panic` (approved item 4, C4).
+fn whole(x: f64) -> i64 !{} { i64::trunc_from(x) }
+
+fn main() -> i64 !{panic} { whole(2.5_f64) }

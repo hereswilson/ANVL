@@ -1,0 +1,40 @@
+module main;
+
+// Approved 2026-10-14: char::checked_from(n) -> Option<char>: None for surrogates
+// D800-DFFF and above 10FFFF.
+fn some_char(o: Option<char>, want: char) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_char(o: Option<char>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let a = 65_u32;
+    let b = 0xD7FF_u32;
+    let c = 0xD800_u32;
+    let d = 0xDFFF_u32;
+    let e = 0xE000_u32;
+    let f = 0x10FFFF_u32;
+    let g = 0x110000_u32;
+    let h = 4294967295_u32;
+    let z = 0_u32;
+    var mask = 0_u32;
+    if some_char(char::checked_from(a), 'A') { mask = mask + 1_u32; };
+    if some_char(char::checked_from(b), '\u{D7FF}') { mask = mask + 2_u32; };
+    if none_char(char::checked_from(c)) { mask = mask + 4_u32; };
+    if none_char(char::checked_from(d)) { mask = mask + 8_u32; };
+    if some_char(char::checked_from(e), '\u{E000}') { mask = mask + 16_u32; };
+    if some_char(char::checked_from(f), '\u{10FFFF}') { mask = mask + 32_u32; };
+    if none_char(char::checked_from(g)) { mask = mask + 64_u32; };
+    if none_char(char::checked_from(h)) { mask = mask + 128_u32; };
+    if some_char(char::checked_from(z), '\u{0}') { mask = mask + 256_u32; };
+    mask
+}

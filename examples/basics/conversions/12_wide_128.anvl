@@ -1,0 +1,40 @@
+module main;
+
+// u128 and i128 extremes through all four policies.
+fn none_i128(o: Option<i128>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn none_u64(o: Option<u64>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let a = 18446744073709551615_u64;
+    let b = 170141183460469231731687303715884105727_i128;
+    let c = 340282366920938463463374607431768211455_u128;
+    let d = -170141183460469231731687303715884105727_i128 - 1_i128;
+    let e = 18446744073709551616_u128;
+    let f = 18446744073709551615_u128;
+    var mask = 0_u32;
+    if u128(a) == 18446744073709551615_u128 { mask = mask + 1_u32; };
+    if u128(b) == 170141183460469231731687303715884105727_u128 { mask = mask + 2_u32; };
+    if none_i128(i128::checked_from(c)) { mask = mask + 4_u32; };
+    if i128::wrapping_from(c) == -1_i128 { mask = mask + 8_u32; };
+    if u128::saturating_from(d) == 0_u128 { mask = mask + 16_u32; };
+    if u128::wrapping_from(d) == 170141183460469231731687303715884105728_u128 { mask = mask + 32_u32; };
+    if i64::saturating_from(d) == -9223372036854775807_i64 - 1_i64 { mask = mask + 64_u32; };
+    if u8::wrapping_from(c) == 255_u8 { mask = mask + 128_u32; };
+    if none_u64(u64::checked_from(e)) { mask = mask + 256_u32; };
+    if u64(f) == 18446744073709551615_u64 { mask = mask + 512_u32; };
+    if usize::saturating_from(c) == 18446744073709551615_usize { mask = mask + 1024_u32; };
+    if i128::saturating_from(c) == 170141183460469231731687303715884105727_i128 { mask = mask + 2048_u32; };
+    if u64::wrapping_from(e) == 0_u64 { mask = mask + 4096_u32; };
+    mask
+}

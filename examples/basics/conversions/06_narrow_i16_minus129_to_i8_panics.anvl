@@ -1,0 +1,7 @@
+module main;
+
+// Approved 2026-10-14: one below i8::MIN panics Overflow.
+fn main() -> i8 !{panic} {
+    let n = -129_i16;
+    i8(n)
+}

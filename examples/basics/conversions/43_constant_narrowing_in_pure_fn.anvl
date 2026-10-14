@@ -1,0 +1,13 @@
+module main;
+
+const LIMIT: u32 = 255_u32;
+
+// Approved 2026-10-14, C4 (Decision 0026 V08): a conversion whose operands are all
+// compile-time constants (literals, named constants) contributes `panic` only when
+// exact constant evaluation shows it can fail. 5 and LIMIT = 255 fit u8, so both
+// functions are accepted with an empty effect clause. 255 - 5 = 250.
+fn five() -> u8 !{} { u8(5_u32) }
+
+fn top() -> u8 !{} { u8(LIMIT) }
+
+fn main() -> u8 !{panic} { top() - five() }

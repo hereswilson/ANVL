@@ -1,0 +1,7 @@
+module main;
+
+// No bool -> integer conversion: u8 does not accept a bool argument.
+fn main() -> u8 !{panic} {
+    let flag = true;
+    u8(flag)
+}

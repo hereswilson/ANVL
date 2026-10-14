@@ -1,0 +1,8 @@
+module main;
+
+// usize -> u32 on the CLI's 64-bit target: 2^32 does not fit, Overflow.
+// (On a 32-bit target the literal itself would be rejected with T3002.)
+fn main() -> u32 !{panic} {
+    let n = 4294967296_usize;
+    u32(n)
+}

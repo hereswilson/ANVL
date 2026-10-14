@@ -1,0 +1,33 @@
+module main;
+
+// Approved 2026-10-14: f64(x) from f32 is exact; f32(x) from f64 rounds to nearest, ties to
+// even, overflows to +infinity, keeps subnormals; NaN stays NaN.
+fn is_nan_f64(x: f64) -> bool !{} { x != x }
+
+fn is_nan_f32(x: f32) -> bool !{} { x != x }
+
+fn main() -> u32 !{panic} {
+    let a = 0.1_f32;
+    let b = 0.1_f64;
+    let c = 1.0e39_f64;
+    let d = 3.4028235677973366e38_f64;
+    let e = 3.4028235677973362e38_f64;
+    let f = 16777217.0_f64;
+    let g = 1.0e-45_f64;
+    let h = 1.0e-50_f64;
+    let nan32 = 0.0_f32 / 0.0_f32;
+    let nan64 = 0.0_f64 / 0.0_f64;
+    let inf32 = 1.0_f32 / 0.0_f32;
+    var mask = 0_u32;
+    if f64(a) == 0.10000000149011612_f64 { mask = mask + 1_u32; };
+    if f32(b) == 0.1_f32 { mask = mask + 2_u32; };
+    if f32(c) == inf32 { mask = mask + 4_u32; };
+    if f32(d) == inf32 { mask = mask + 8_u32; };
+    if f32(e) == 340282346638528859811704183484516925440.0_f32 { mask = mask + 16_u32; };
+    if f32(f) == 16777216.0_f32 { mask = mask + 32_u32; };
+    if f32(g) == 1.0e-45_f32 { mask = mask + 64_u32; };
+    if f32(h) == 0.0_f32 { mask = mask + 128_u32; };
+    if is_nan_f64(f64(nan32)) { mask = mask + 256_u32; };
+    if is_nan_f32(f32(nan64)) { mask = mask + 512_u32; };
+    mask
+}

@@ -1,0 +1,7 @@
+module main;
+
+// Approved 2026-10-14, item 1 (INT-001 narrowing constructor): one above u8::MAX panics Overflow.
+fn main() -> u8 !{panic} {
+    let n = 256_u16;
+    u8(n)
+}

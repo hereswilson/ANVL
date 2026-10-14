@@ -1,0 +1,94 @@
+module main;
+
+// Approved 2026-10-14: T::checked_from(x) -> Option<T>, None exactly when x is out of range.
+fn some_u8(o: Option<u8>, want: u8) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_u8(o: Option<u8>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_i8(o: Option<i8>, want: i8) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_i8(o: Option<i8>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn none_u32(o: Option<u32>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_i32(o: Option<i32>, want: i32) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_i32(o: Option<i32>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn some_u64(o: Option<u64>, want: u64) -> bool !{} {
+    match o {
+        Option::Some(v) => v == want,
+        Option::None => false,
+    }
+}
+
+fn none_usize(o: Option<usize>) -> bool !{} {
+    match o {
+        Option::Some(_) => false,
+        Option::None => true,
+    }
+}
+
+fn main() -> u32 !{panic} {
+    let a = 255_u32;
+    let b = 256_u32;
+    let c = -128_i32;
+    let d = -129_i32;
+    let e = 127_i32;
+    let f = 128_i32;
+    let g = -1_i64;
+    let h = 2147483648_u32;
+    let k = 2147483647_u32;
+    let z = 0_i8;
+    let m = -1_i32;
+    let w = 255_u8;
+    var mask = 0_u32;
+    if some_u8(u8::checked_from(a), 255_u8) { mask = mask + 1_u32; };
+    if none_u8(u8::checked_from(b)) { mask = mask + 2_u32; };
+    if some_i8(i8::checked_from(c), -127_i8 - 1_i8) { mask = mask + 4_u32; };
+    if none_i8(i8::checked_from(d)) { mask = mask + 8_u32; };
+    if some_i8(i8::checked_from(e), 127_i8) { mask = mask + 16_u32; };
+    if none_i8(i8::checked_from(f)) { mask = mask + 32_u32; };
+    if none_u32(u32::checked_from(g)) { mask = mask + 64_u32; };
+    if none_i32(i32::checked_from(h)) { mask = mask + 128_u32; };
+    if some_i32(i32::checked_from(k), 2147483647_i32) { mask = mask + 256_u32; };
+    if some_u64(u64::checked_from(z), 0_u64) { mask = mask + 512_u32; };
+    if none_usize(usize::checked_from(m)) { mask = mask + 1024_u32; };
+    if some_u64(u64::checked_from(w), 255_u64) { mask = mask + 2048_u32; };
+    mask
+}

@@ -1,0 +1,27 @@
+module main;
+
+// usize on the CLI's target. The CLI compiles for TargetPointerWidth::W64
+// (crates/anvl-elaborate/src/bin/anvl.rs), so usize is 64 bits here.
+// u32 -> usize and u16 -> usize can never fail; u64 -> usize, usize -> u32 and
+// usize -> i64 can fail in general but these values fit on W64.
+fn main() -> u32 !{panic} {
+    let a = 70000_u32;
+    let b = 4294967301_u64;
+    let c = 18446744073709551615_usize;
+    let d = 4294967295_usize;
+    let e = 9223372036854775807_usize;
+    let f = 9223372036854775807_i64;
+    let g = 255_usize;
+    let h = 65535_u16;
+    var mask = 0_u32;
+    if usize(a) == 70000_usize { mask = mask + 1_u32; };
+    if usize(b) == 4294967301_usize { mask = mask + 2_u32; };
+    if u64(c) == 18446744073709551615_u64 { mask = mask + 4_u32; };
+    if u32(d) == 4294967295_u32 { mask = mask + 8_u32; };
+    if i64(e) == 9223372036854775807_i64 { mask = mask + 16_u32; };
+    if usize(f) == 9223372036854775807_usize { mask = mask + 32_u32; };
+    if u8(g) == 255_u8 { mask = mask + 64_u32; };
+    if usize(h) == 65535_usize { mask = mask + 128_u32; };
+    if i128(c) == 18446744073709551615_i128 { mask = mask + 256_u32; };
+    mask
+}

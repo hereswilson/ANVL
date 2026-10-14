@@ -1,0 +1,7 @@
+module main;
+
+// Approved 2026-10-14, item 4: trunc_from of +infinity panics Overflow.
+fn main() -> i64 !{panic} {
+    let inf = 1.0_f64 / 0.0_f64;
+    i64::trunc_from(inf)
+}

@@ -1,0 +1,8 @@
+module main;
+
+// Approved 2026-10-14, item 4: -1.0 rounds toward zero to -1, which u8 cannot hold:
+// Overflow. Contrast with probe 17, where -0.9 rounds to 0 and converts to 0.
+fn main() -> u8 !{panic} {
+    let x = 0.0_f64 - 1.0_f64;
+    u8::trunc_from(x)
+}

@@ -1,0 +1,9 @@
+module main;
+
+// Approved 2026-10-14, C4 (Decision 0026 V08): a constant conversion that fails inside
+// a function body is not a compile error. It contributes `panic` and panics Overflow
+// at run time, exactly like `TOP + 1_u8` (consts/15). Only in a `const` initializer
+// is it K6103 (probe 47).
+fn main() -> u8 !{panic} {
+    u8(300_u32)
+}

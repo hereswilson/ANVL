@@ -1,0 +1,9 @@
+module main;
+
+// The result of u32(x) has type u32 exactly; it is not widened to the u64 context
+// (TYP-002).
+fn main() -> u64 !{panic} {
+    let small = 5_u8;
+    let wide: u64 = u32(small);
+    wide
+}

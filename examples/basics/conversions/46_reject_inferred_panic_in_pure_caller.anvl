@@ -1,0 +1,7 @@
+module main;
+
+// `shrink` has no effect clause, so its effects are inferred (EFF-001): the narrowing
+// gives it `panic`, and calling it from a `!{}` function is E5001.
+fn shrink(x: u32) -> u8 { u8(x) }
+
+fn main() -> u8 !{} { shrink(7_u32) }

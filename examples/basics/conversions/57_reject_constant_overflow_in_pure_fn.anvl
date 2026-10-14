@@ -1,0 +1,8 @@
+module main;
+
+// C4 (Decision 0026 V08): u8(300_u32) has constant operands, but constant evaluation
+// shows that it fails, so it contributes `panic` (it panics at run time, probe 38).
+// A `!{}` function cannot contain it: E5001, not a compile-time K6103.
+fn byte() -> u8 !{} { u8(300_u32) }
+
+fn main() -> u8 !{panic} { byte() }

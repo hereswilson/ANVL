@@ -1,0 +1,6 @@
+module main;
+
+// u32 -> u8 can fail, so u8(x) needs `panic` in the effect clause (EFF-002).
+fn shrink(x: u32) -> u8 !{} { u8(x) }
+
+fn main() -> u8 !{panic} { shrink(7_u32) }

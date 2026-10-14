@@ -1,0 +1,25 @@
+module main;
+
+// Approved 2026-10-14: u32(c) gives the Unicode scalar value and cannot fail;
+// u8(c) succeeds up to U+00FF.
+fn main() -> u32 !{panic} {
+    let a = 'A';
+    let b = '\u{10FFFF}';
+    let c = '\u{E9}';
+    let d = '\u{1F600}';
+    let e = '\u{FF}';
+    let f = '\u{D7FF}';
+    let g = '\u{E000}';
+    let h = '\u{0}';
+    var mask = 0_u32;
+    if u32(a) == 65_u32 { mask = mask + 1_u32; };
+    if u32(b) == 1114111_u32 { mask = mask + 2_u32; };
+    if u32(c) == 233_u32 { mask = mask + 4_u32; };
+    if u32(d) == 128512_u32 { mask = mask + 8_u32; };
+    if u8(e) == 255_u8 { mask = mask + 16_u32; };
+    if u8(a) == 65_u8 { mask = mask + 32_u32; };
+    if u32(f) == 55295_u32 { mask = mask + 64_u32; };
+    if u32(g) == 57344_u32 { mask = mask + 128_u32; };
+    if u8(h) == 0_u8 { mask = mask + 256_u32; };
+    mask
+}

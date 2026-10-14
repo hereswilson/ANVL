@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let c = 'a';
+    let n: u32 = c;
+    n
+}

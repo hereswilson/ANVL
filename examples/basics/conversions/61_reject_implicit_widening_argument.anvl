@@ -1,0 +1,8 @@
+module main;
+
+fn wide(take x: u64) -> u64 { x }
+
+fn main() -> u64 !{panic} {
+    let n = 70000_u32;
+    wide(n)
+}

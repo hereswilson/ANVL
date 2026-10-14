@@ -1,0 +1,7 @@
+module main;
+
+// `x as T` is not adopted; the grammar has no cast expression.
+fn main() -> u32 !{panic} {
+    let n = 7_usize;
+    n as u32
+}

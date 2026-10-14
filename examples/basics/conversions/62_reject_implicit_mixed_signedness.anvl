@@ -1,0 +1,7 @@
+module main;
+
+fn main() -> i64 !{panic} {
+    let n = 70000_u32;
+    let m = 5_i64;
+    m + n
+}
