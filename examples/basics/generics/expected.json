@@ -417,7 +417,7 @@
       "value": "instantiation"
     },
     "provisional": true,
-    "note": "Decision-dependent. Per-type copies cannot compile this (unbounded copies), so the recommended rule rejects it at compile time with an instantiation-cycle diagnostic; replace \"instantiation\" with that code once it exists. With shared code it would run and print 3."
+    "note": "Approved 2026-10-14 (G2). Rejected at compile time by the type checker's instantiation-cycle rule: a cycle in the instantiation graph that grows a type argument (Go's rule). Here grow<T> calls grow<Option<T>>, so the cycle grows T on every turn. The rule has its own diagnostic code, still to be assigned; provisional only for that reason. Replace \"instantiation\" with that code once it exists."
   },
   {
     "file": "51_fanout_4m_copies.anvl",
@@ -427,7 +427,7 @@
       "value": "instantiation"
     },
     "provisional": true,
-    "note": "Decision-dependent. 2^22 - 1 = 4,194,303 copies under per-type compilation; the recommended rule rejects it with a copy-budget diagnostic. With shared code it would run and print 37, like probe 20."
+    "note": "Approved 2026-10-14 (G3). Rejected by the per-definition cap of 8,192 copies. The instantiation graph has no cycle (l21 calls l20, ..., l1 calls l0, each at Option<T> and at One<T>), so the cycle rule (G2) does not apply. lk needs 2^(21-k) copies, so the busiest definition is l0 with 2^21 = 2,097,152 copies (256 times the cap); Option and One need 2,097,151 each; l7 (16,384) is the first function over the cap, and l8 needs exactly 8,192. 2^22 - 1 = 4,194,303 function copies in all. The cap's diagnostic code is still to be assigned; provisional only for that reason. Replace \"instantiation\" with that code once it exists."
   },
   {
     "file": "53_mutual_polymorphic_recursion.anvl",
@@ -437,7 +437,7 @@
       "value": "instantiation"
     },
     "provisional": true,
-    "note": "Decision-dependent, like 50, but the growth goes through two functions; cycle detection must follow calls between generic functions. With shared code it would print 3."
+    "note": "Approved 2026-10-14 (G2). Rejected by the type checker's instantiation-cycle rule, like 50: a cycle in the instantiation graph that grows a type argument (Go's rule). Here the cycle a<T> -> b<T> -> a<Option<T>> goes through two functions, so cycle detection must follow calls between generic functions. The rule has its own diagnostic code, still to be assigned; provisional only for that reason. Replace \"instantiation\" with that code once it exists."
   },
   {
     "file": "54_generic_main.anvl",
