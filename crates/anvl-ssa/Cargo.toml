@@ -13,4 +13,4 @@ anvl-semantic = { path = "../anvl-semantic" }
 anvl-type = { path = "../anvl-type" }
 
 [dev-dependencies]
-serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
+serde_json = { version = "=1.0.154", features = ["arbitrary_precision"] }

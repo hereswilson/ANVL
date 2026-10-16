@@ -9,5 +9,5 @@ license.workspace = true
 [dependencies]
 anvl-diagnostic = { path = "../anvl-diagnostic" }
 anvl-spec = { path = "../anvl-spec" }
-unicode-ident = "=1.0.24"
+unicode-ident = "=1.0.27"
 unicode-normalization = "=0.1.25"
