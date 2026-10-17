@@ -3,6 +3,36 @@ use std::{path::PathBuf, process::Command};
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
 #[test]
+fn compile_stage_profile_preserves_check_output() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/basics/08_nested_struct.anvl");
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .env("ANVL_PROFILE_COMPILE", "1")
+        .arg("check")
+        .arg(source)
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert_eq!(output.stdout, b"checked: main\n");
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    for stage in [
+        "parse",
+        "resolve",
+        "type check",
+        "semantic graph",
+        "elaboration",
+        "SSA",
+        "metadata",
+        "admission",
+    ] {
+        assert!(
+            stderr.contains(&format!("compile stage: {stage}: ")),
+            "{stderr}"
+        );
+    }
+}
+
+#[test]
 fn cli_nested_records_fit_the_default_process_stack() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../examples/basics/08_nested_struct.anvl");

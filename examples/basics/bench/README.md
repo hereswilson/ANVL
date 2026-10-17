@@ -68,6 +68,13 @@ rebuild, and checks both answers.
 Results are saved as JSON in `results/`. Generated sources and binaries go in
 `work/`, or wherever `--work` points.
 
+Set `ANVL_PROFILE_COMPILE=1` to print elapsed milliseconds for parsing (including
+lexing), resolution, type checking, semantic graph construction, elaboration,
+SSA lowering and verification, metadata, and admission to stderr. The normal
+check/run result stays on stdout. Times exclude file IO and final graph cleanup.
+The CLI's 4,096-declaration limit also applies to generated compile benchmarks;
+larger diagnostic measurements need the library's explicit compilation limits.
+
 ## Toolchains (bench.json)
 
 | Language | Release | Release with checks | Dev |

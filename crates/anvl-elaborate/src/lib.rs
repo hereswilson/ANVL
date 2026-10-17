@@ -18,7 +18,7 @@ pub use pipeline::{
     execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
 };
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
 use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, Symbol};
@@ -236,12 +236,18 @@ fn elaborate_module(
         .get(&(entry_symbol.into(), Box::new([])))
         .copied()
         .ok_or(ElaborationError::InvalidInput)?;
+    let operators = checked
+        .operators()
+        .iter()
+        .map(|operator| (operator.expression(), operator.symbol()))
+        .collect::<HashSet<_>>();
     let mut preflight_nodes = 0;
     for ((symbol, node, arguments), subject) in functions.iter().zip(subjects.iter()) {
         preflight_nodes += preflight_function(
             Lowerer {
                 module_path: input.module_path,
                 checked,
+                operators: &operators,
                 semantic,
                 indexes: &indexes,
                 source_symbol: symbol.id(),
@@ -270,6 +276,7 @@ fn elaborate_module(
         let mut lowerer = Lowerer {
             module_path: input.module_path,
             checked,
+            operators: &operators,
             semantic,
             indexes: &indexes,
             builder: Some(&mut builder),
@@ -342,6 +349,7 @@ fn elaborate_module(
         let mut lowerer = Lowerer {
             module_path: input.module_path,
             checked,
+            operators: &operators,
             semantic,
             indexes: &indexes,
             builder: Some(&mut builder),
@@ -484,6 +492,7 @@ struct Lowered {
 struct Lowerer<'a> {
     module_path: &'a str,
     checked: &'a CheckedGraph,
+    operators: &'a HashSet<(&'a str, &'a str)>,
     semantic: &'a BuildGraph,
     indexes: &'a std::collections::HashMap<instantiation::InstanceKey, DefinitionIndex>,
     source_symbol: &'a str,
@@ -1369,11 +1378,9 @@ impl Lowerer<'_> {
                     return self.lower_single(node, depth);
                 }
                 if operands.len() != operators.len() + 1
-                    || !operators.iter().all(|(_, spelling)| {
-                        self.checked.operators().iter().any(|operator| {
-                            operator.expression() == id && operator.symbol() == *spelling
-                        })
-                    })
+                    || !operators
+                        .iter()
+                        .all(|(_, spelling)| self.operators.contains(&(id.as_str(), *spelling)))
                 {
                     return Err(ElaborationError::MissingFact("typed_operator"));
                 }
@@ -1412,11 +1419,7 @@ impl Lowerer<'_> {
                     || !tokens
                         .iter()
                         .all(|token| token.leaf_kind() == LeafKind::Token(token_kind))
-                    || !self
-                        .checked
-                        .operators()
-                        .iter()
-                        .any(|op| op.expression() == id && op.symbol() == spelling)
+                    || !self.operators.contains(&(id.as_str(), spelling))
                 {
                     return Err(ElaborationError::MissingFact("typed_operator"));
                 }
@@ -2565,12 +2568,7 @@ impl Lowerer<'_> {
                 LeafKind::Token(TokenKind::Tilde) => (UnaryOperator::BitwiseNot, "~"),
                 _ => return Err(ElaborationError::Unsupported("unary_operator")),
             };
-            if !self
-                .checked
-                .operators()
-                .iter()
-                .any(|op| op.expression() == id && op.symbol() == spelling)
-            {
+            if !self.operators.contains(&(id, spelling)) {
                 return Err(ElaborationError::MissingFact("typed_operator"));
             }
             value = self.emit_checked(

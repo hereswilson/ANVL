@@ -50,6 +50,17 @@ fn check_outcome(source: &str, expected: Result<RuntimeValue, PanicPayload>) {
 }
 
 #[test]
+fn operator_facts_keep_each_spelling_at_shared_expression_spans() {
+    check(
+        "module main; fn main()->i32 !{panic} { if !false && true || false { 20_i32 + 8_i32 - 3_i32 * 2_i32 } else { ~(-1_i32) } }",
+        RuntimeValue::Signed {
+            width: IntegerWidth::W32,
+            value: 22,
+        },
+    );
+}
+
+#[test]
 fn float_literals_and_contextual_integers_keep_their_width() {
     check(
         "module main; fn main()->f32 { 3.25_f32 }",
