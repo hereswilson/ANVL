@@ -1185,7 +1185,7 @@ impl Lowerer<'_> {
                     AccessTransition::None,
                     SemanticOp::Literal(RuntimeValue::Unit),
                 ),
-            SyntaxKind::IntegerLiteral | SyntaxKind::CharLiteral => {
+            SyntaxKind::IntegerLiteral | SyntaxKind::FloatLiteral | SyntaxKind::CharLiteral => {
                 self.lower_integer_literal(node, &id)
             }
             SyntaxKind::Literal if bool_token(node).is_some() => {
@@ -2876,6 +2876,12 @@ fn scalar_literal(literal: CheckedScalarLiteral) -> RuntimeValue {
     if let CheckedScalarLiteral::Bool(value) = literal {
         return RuntimeValue::Bool(value);
     }
+    if let CheckedScalarLiteral::F32(bits) = literal {
+        return RuntimeValue::Float32(bits);
+    }
+    if let CheckedScalarLiteral::F64(bits) = literal {
+        return RuntimeValue::Float64(bits);
+    }
     let signed = match literal {
         CheckedScalarLiteral::I8(value) => Some((IntegerWidth::W8, i128::from(value))),
         CheckedScalarLiteral::I16(value) => Some((IntegerWidth::W16, i128::from(value))),
@@ -2892,6 +2898,7 @@ fn scalar_literal(literal: CheckedScalarLiteral) -> RuntimeValue {
         CheckedScalarLiteral::U16(value) => (IntegerWidth::W16, u128::from(value)),
         CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
         CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
+        CheckedScalarLiteral::U128(value) => (IntegerWidth::W128, value),
         CheckedScalarLiteral::Usize32(value) => (IntegerWidth::Pointer32, u128::from(value)),
         CheckedScalarLiteral::Usize64(value) => (IntegerWidth::Pointer64, u128::from(value)),
         _ => unreachable!("signed and boolean literals handled above"),

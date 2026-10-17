@@ -8072,7 +8072,9 @@ fn valid_pure_operation(
         PureOperation::Unary(UnaryOperator::BitwiseNot) => {
             types.len() == 1 && is_integer_type(types[0]) && result_type == types[0]
         }
-        PureOperation::Unary(UnaryOperator::Negate) => false,
+        PureOperation::Unary(UnaryOperator::Negate) => {
+            types.len() == 1 && is_float_type(types[0]) && result_type == types[0]
+        }
         PureOperation::Tuple => match result_type {
             SsaType::Language(CanonicalType::Tuple(elements)) => {
                 elements.len() == types.len()
