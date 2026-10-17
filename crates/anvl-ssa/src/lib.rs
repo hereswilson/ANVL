@@ -7663,8 +7663,11 @@ fn verify_instruction(
                 || (!function.source_subjects.is_empty()
                     && function
                         .source_subjects
-                        .iter()
-                        .all(|source| source != subject))
+                        .binary_search_by_key(
+                            &subject.structural_ordinal(),
+                            NodeSubject::structural_ordinal,
+                        )
+                        .is_err())
         })
     {
         return Err(invalid(VerificationCode::Subject));
