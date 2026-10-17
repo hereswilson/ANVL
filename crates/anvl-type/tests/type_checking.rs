@@ -614,6 +614,86 @@ fn check_source(source_text: &str, mode: CheckMode) -> anvl_type::CheckedGraph {
 }
 
 #[test]
+fn generic_function_uses_retain_arguments_inside_function_types() {
+    let checked = check_source(
+        "module test; fn inc(take x:u8)->u8 !{panic} { x+1_u8 } fn apply<T>(f:fn(take T)->T !{panic},take x:T)->T !{panic} { f(take x) } fn value()->u8 !{panic} { apply(inc,7_u8) }",
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    assert!(
+        checked
+            .lowering_facts()
+            .function_uses()
+            .any(|site| site.arguments() == [primitive("u8")])
+    );
+}
+
+#[test]
+fn growing_instantiation_cycles_are_rejected_even_when_uncalled() {
+    for declarations in [
+        "fn grow<T>(take x:T,n:u8)->u8 !{panic} { if n==0_u8 { 7_u8 } else { grow(Option::Some(take x),n-1_u8) } }",
+        "fn a<T>(take x:T,n:u8)->u8 !{panic} { b(take x,n) } fn b<T>(take x:T,n:u8)->u8 !{panic} { a(Option::Some(take x),n) }",
+        "fn grow<T>(take x:T,n:u8)->u8 !{panic} { panic(\"stop\"); grow(Option::Some(take x),n) }",
+        "fn grow<T>(take x:T,n:u8)->u8 !{panic} { return 7_u8; grow(Option::Some(take x),n) }",
+    ] {
+        let checked = check_source(
+            &format!("module test; {declarations} fn main()->u8 !{{}} {{ 7_u8 }}"),
+            CheckMode::Build,
+        );
+        assert!(!checked.is_build_accepted());
+        assert!(
+            checked
+                .diagnostics()
+                .iter()
+                .any(|diagnostic| diagnostic.code() == "T3008"),
+            "{:?}",
+            checked.diagnostics()
+        );
+    }
+    let checked = check_source(
+        "module test; fn change<T>(take x:T,n:u8)->u8 !{panic} { if n==0_u8 { 7_u8 } else { change(true,n-1_u8) } } fn swap<T,U>(take x:T,take y:U,n:u8)->u8 !{panic} { if n==0_u8 { 7_u8 } else { swap(take y,take x,n-1_u8) } }",
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    for source in [
+        "module test; fn main()->u8 !{} { return 7_u8; panic(\"dead\"); }",
+        "module test; fn main()->u8 !{} { loop { return 7_u8; break false; } }",
+    ] {
+        let checked = check_source(source, CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
+fn annotations_and_signatures_reject_unknown_types_and_wrong_arity() {
+    for (declarations, code) in [
+        ("fn value()->u8 !{} { let x:Missing=7_u8; x }", "N2001"),
+        ("fn value()->u8 !{} { var x:Missing=7_u8; x }", "N2001"),
+        ("fn keep(take x:T)->T { take x }", "N2001"),
+        ("struct Bad { value:Option<u8,u8>, }", "T3001"),
+        (
+            "type Pair<T> = (T,T); fn value()->u8 !{} { let p:Pair<u8,u8> = (7_u8,7_u8); 7_u8 }",
+            "T3001",
+        ),
+    ] {
+        let checked = check_source(&format!("module test; {declarations}"), CheckMode::Build);
+        assert!(!checked.is_build_accepted());
+        assert!(
+            checked
+                .diagnostics()
+                .iter()
+                .any(|diagnostic| diagnostic.code() == code),
+            "{declarations}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
 fn qualified_variant_constructors_resolve_in_function_bodies_like_constants() {
     for source in [
         "module test; enum Item { None, Some(u8), } const X: Item = Item::Some(7_u8); fn value()->Item !{} { Item::Some(7_u8) }",

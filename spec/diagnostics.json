@@ -246,6 +246,16 @@
       "summary": "Type checking exhausted a declared deterministic resource limit and produced no accepted partial result."
     },
     {
+      "category": "growing_instantiation_cycle",
+      "code": "T3008",
+      "summary": "A generic instantiation cycle grows a type argument; reported at the use closing the cycle, including in uncalled definitions."
+    },
+    {
+      "category": "generic_instantiation_limit",
+      "code": "T3009",
+      "summary": "Distinct generic instantiations exceed 8,192 for one definition or the program-wide backstop, before layout sharing or code generation."
+    },
+    {
       "category": "optional_value_requires_handling",
       "code": "T3010",
       "summary": "`Option<T>` is used where `T` is required."

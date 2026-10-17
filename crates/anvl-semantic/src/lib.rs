@@ -1311,13 +1311,14 @@ impl CheckedNominalDeclaration {
 
 /// No public constructor or mutable metadata access. Runtime admission must
 /// still validate closed types, operations, values and resource budgets.
-#[derive(Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CheckedNominalContext {
     authority: HashContext,
     sources: anvl_type::CheckedSourceBinding,
     target_pointer_width: u16,
     declarations: BTreeMap<Box<str>, CheckedNominalDeclaration>,
     functions: BTreeMap<DigestDescriptor, (CanonicalType, Box<[bool]>)>,
+    function_instantiations: BTreeMap<DigestDescriptor, (DigestDescriptor, Box<[CanonicalType]>)>,
     log_stream_operations: BTreeMap<DigestDescriptor, anvl_resolve::LogStreamOperation>,
     log_stream_types: BTreeSet<Box<str>>,
 }
@@ -1546,6 +1547,14 @@ impl CheckedNominalContext {
     /// No caller-supplied signature map or historical subject can mint this data.
     pub fn function_type(&self, subject: &DigestDescriptor) -> Option<&CanonicalType> {
         self.functions.get(subject).map(|(ty, _)| ty)
+    }
+
+    pub fn function_instantiations(
+        &self,
+    ) -> impl Iterator<Item = (&DigestDescriptor, &DigestDescriptor, &[CanonicalType])> {
+        self.function_instantiations
+            .iter()
+            .map(|(subject, (origin, arguments))| (subject, origin, arguments.as_ref()))
     }
 
     /// Authenticated operation identity, not a live host permission.
@@ -1891,6 +1900,129 @@ pub struct BuildGraph {
 impl BuildGraph {
     pub fn nominal_context(&self) -> Option<Arc<CheckedNominalContext>> {
         self.nominal_context.clone()
+    }
+
+    /// Derive closed signatures from this exact checked build, without creating
+    /// source declarations or accepting caller-supplied function signatures.
+    pub fn instantiate_functions(
+        &self,
+        checked: &CheckedGraph,
+        instances: &[(&str, &[CanonicalType])],
+        budget: &mut AdmissionBudget,
+    ) -> Result<(Arc<CheckedNominalContext>, Box<[DigestDescriptor]>), SemanticError> {
+        if !checked.is_build_accepted() || !self.matches_checker(checked) {
+            return Err(SemanticError::IncompleteBuild);
+        }
+        let original = self
+            .nominal_context()
+            .ok_or(SemanticError::IncompleteBuild)?;
+        let generic_definitions = checked
+            .lowering_facts()
+            .function_arities()
+            .filter(|(_, arity)| *arity != 0)
+            .collect::<Vec<_>>();
+        if generic_definitions.is_empty() {
+            let subjects = instances
+                .iter()
+                .map(|(symbol, arguments)| {
+                    if !arguments.is_empty()
+                        || checked.lowering_facts().function_arity(symbol) != Some(0)
+                    {
+                        return Err(SemanticError::InvalidDefinition);
+                    }
+                    self.subject(symbol)
+                        .cloned()
+                        .ok_or(SemanticError::InvalidDefinition)
+                })
+                .collect::<Result<Box<[_]>, _>>()?;
+            return Ok((original, subjects));
+        }
+        let mut context = original.as_ref().clone();
+        for (symbol, _) in generic_definitions {
+            context.functions.remove(
+                self.subject(symbol)
+                    .ok_or(SemanticError::InvalidDefinition)?,
+            );
+        }
+        let admission_error = |error| match error {
+            AdmissionError::Limit(AdmissionLimit::Depth) => {
+                SemanticError::LimitExceeded(GraphLimit::DecoderDepth)
+            }
+            AdmissionError::Limit(_) => SemanticError::LimitExceeded(GraphLimit::Nodes),
+            _ => SemanticError::InvalidNode,
+        };
+        let mut subjects = Vec::with_capacity(instances.len());
+        for (symbol, arguments) in instances {
+            if checked.lowering_facts().function_arity(symbol) != Some(arguments.len()) {
+                return Err(SemanticError::InvalidDefinition);
+            }
+            let origin = self
+                .subject(symbol)
+                .ok_or(SemanticError::InvalidDefinition)?;
+            if arguments.is_empty() {
+                if !context.functions.contains_key(origin) {
+                    return Err(SemanticError::InvalidDefinition);
+                }
+                subjects.push(origin.clone());
+                continue;
+            }
+            let arguments = arguments
+                .iter()
+                .map(|ty| {
+                    original
+                        .instantiate_closed_type(ty, &[], original.target_pointer_width, budget)
+                        .map_err(admission_error)
+                })
+                .collect::<Result<Box<[_]>, _>>()?;
+            let template = original
+                .function_type(origin)
+                .ok_or(SemanticError::InvalidDefinition)?;
+            let signature = original
+                .instantiate_closed_type(
+                    template,
+                    &arguments,
+                    original.target_pointer_width,
+                    budget,
+                )
+                .map_err(admission_error)?;
+            let CanonicalType::Function { parameters, .. } = &signature else {
+                return Err(SemanticError::InvalidDefinition);
+            };
+            let copy = parameters
+                .iter()
+                .map(|parameter| {
+                    original
+                        .is_copy_type_at_depth(
+                            &parameter.ty,
+                            original.target_pointer_width,
+                            budget,
+                            1,
+                        )
+                        .map_err(admission_error)
+                })
+                .collect::<Result<Box<[_]>, _>>()?;
+            let mut encoder = Encoder::with_header(&self.context, "definition-v2", &self.limits)?;
+            encoder.field(0x31, b"generic-instantiation-v1")?;
+            encoder.field(0x32, &origin.transcript_bytes())?;
+            let argument_bytes = arguments
+                .iter()
+                .map(|ty| canonical_type_transcript(ty, &self.limits))
+                .collect::<Result<Vec<_>, _>>()?;
+            encoder.list(0x33, argument_bytes.iter().map(Vec::as_slice))?;
+            let subject = hash_encoded("definition-v2", encoder.finish())?;
+            if let Some(existing) = context
+                .functions
+                .insert(subject.clone(), (signature.clone(), copy.clone()))
+                && existing != (signature, copy)
+            {
+                return Err(SemanticError::DuplicateDefinition);
+            }
+            context
+                .function_instantiations
+                .insert(subject.clone(), (origin.clone(), arguments));
+            subjects.push(subject);
+        }
+        Ok((Arc::new(context), subjects.into_boxed_slice()))
     }
 
     pub fn matches_checked_source(
@@ -2745,6 +2877,7 @@ pub fn materialize_checked_modules(
         target_pointer_width,
         declarations,
         functions,
+        function_instantiations: BTreeMap::new(),
         log_stream_operations,
         log_stream_types,
     }));

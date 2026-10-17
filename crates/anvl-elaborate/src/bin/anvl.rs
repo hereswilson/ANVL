@@ -135,6 +135,13 @@ fn run() -> Result<(), String> {
             format!("source admission failed: {error:?}{hint}")
         }
     })?;
+    for (name, count) in &compiled.generic_copies {
+        eprintln!("generic copies: {name}: {count}");
+    }
+    let total = compiled.generic_copies.values().sum::<usize>();
+    if total > 10_000 {
+        eprintln!("warning: {total} generic copies (more than 10,000)");
+    }
     let graph = compiled.graph;
     let program = compiled.program;
     if command == "check" {
@@ -282,6 +289,9 @@ fn run() -> Result<(), String> {
             display::display_value(value, &compiled.display_names)?
         ),
         Some(Outcome::Panic(info)) => {
+            if let Some(name) = compiled.instance_names.get(info.definition()) {
+                return Err(format!("program panicked: {:?} in {name}", info.payload()));
+            }
             return Err(format!("program panicked: {:?}", info.payload()));
         }
         Some(Outcome::ResourceAbort(reason)) => {

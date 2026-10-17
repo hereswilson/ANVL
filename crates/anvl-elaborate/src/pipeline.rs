@@ -23,6 +23,8 @@ pub struct Compilation {
     pub program: anvl_ssa::VerifiedProgram,
     /// Source spellings for provisional CLI presentation, outside semantic identity.
     pub display_names: BTreeMap<DigestDescriptor, NominalDisplay>,
+    pub generic_copies: BTreeMap<Box<str>, usize>,
+    pub instance_names: BTreeMap<DigestDescriptor, Box<str>>,
 }
 
 #[derive(Clone, Debug)]
@@ -570,6 +572,12 @@ fn compile_pipeline(
         )
     }
     .map_err(|error| {
+        if let crate::ElaborationError::GenericLimit { definition, expression, count, total } = &error {
+            let offset = expression.rsplit(':').nth(1).and_then(|offset| offset.parse().ok()).unwrap_or(0);
+            let mut issue = source_diagnostic("T3009", offset);
+            issue.message = format!("generic instantiation limit reached for {definition}: {count} copies (8,192 per definition; {total} total, limit {}).", limits.elaboration.max_instantiations);
+            *diagnostic = Some(issue);
+        }
         if let crate::ElaborationError::Unsupported(feature) = &error {
             let mut pending = vec![parsed.root()];
             let mut offset: Option<usize> = None;
@@ -791,13 +799,112 @@ fn compile_pipeline(
         anvl_semantic::source_interface(&hash_context()?, &interface_entries, limits.semantic)
             .map_err(debug)?;
     let display_names = collect_display_names(&inputs, &resolved, &semantic);
+    let mut generic_copies = BTreeMap::new();
+    let mut generic_names = BTreeMap::new();
+    let mut type_names = anvl_spec::PRELUDE_NOMINAL_TYPES
+        .iter()
+        .map(|ty| (Box::<str>::from(ty.symbol), Box::<str>::from(ty.name)))
+        .collect::<BTreeMap<_, _>>();
+    for symbol in resolved
+        .modules()
+        .iter()
+        .flat_map(|module| module.symbols())
+    {
+        type_names.insert(
+            Box::<str>::from(symbol.id()),
+            Box::<str>::from(symbol.name()),
+        );
+        if symbol.kind() == anvl_resolve::DeclarationKind::Fn && symbol.generic_arity() != 0 {
+            generic_copies.insert(Box::<str>::from(symbol.name()), 0);
+            if let Some(subject) = semantic.subject(symbol.id()) {
+                generic_names.insert(subject.clone(), symbol.name());
+            }
+        }
+    }
+    let mut instance_names = BTreeMap::new();
+    for (subject, origin, arguments) in context.function_instantiations() {
+        if let Some(name) = generic_names.get(origin) {
+            *generic_copies
+                .get_mut(*name)
+                .ok_or("missing generic definition")? += 1;
+            instance_names.insert(
+                subject.clone(),
+                format!(
+                    "{name}<{}>",
+                    arguments
+                        .iter()
+                        .map(|ty| instance_type_name(ty, &type_names))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+                .into(),
+            );
+        }
+    }
     Ok(Compilation {
         semantic,
         interface,
         graph,
         program,
         display_names,
+        generic_copies,
+        instance_names,
     })
+}
+
+fn instance_type_name(ty: &CanonicalType, names: &BTreeMap<Box<str>, Box<str>>) -> String {
+    match ty {
+        CanonicalType::Primitive(ty) => ty.as_str().into(),
+        CanonicalType::Nominal { symbol, arguments } => {
+            let name = names.get(symbol).map_or_else(
+                || symbol.rsplit(':').next().unwrap_or(symbol),
+                |name| name.as_ref(),
+            );
+            if arguments.is_empty() {
+                name.into()
+            } else {
+                format!(
+                    "{name}<{}>",
+                    arguments
+                        .iter()
+                        .map(|ty| instance_type_name(ty, names))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            }
+        }
+        CanonicalType::Array { element, length } => {
+            format!("[{}; {length}]", instance_type_name(element, names))
+        }
+        CanonicalType::Tuple(types) => format!(
+            "({})",
+            types
+                .iter()
+                .map(|ty| instance_type_name(ty, names))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        CanonicalType::Function {
+            parameters, result, ..
+        } => format!(
+            "fn({})->{}",
+            parameters
+                .iter()
+                .map(|p| format!(
+                    "{} {}",
+                    match p.mode {
+                        anvl_type::ParameterMode::Read => "read",
+                        anvl_type::ParameterMode::Take => "take",
+                        anvl_type::ParameterMode::Write => "inout",
+                    },
+                    instance_type_name(&p.ty, names)
+                ))
+                .collect::<Vec<_>>()
+                .join(", "),
+            instance_type_name(result, names)
+        ),
+        CanonicalType::Parameter { ordinal } => format!("T{ordinal}"),
+    }
 }
 
 fn collect_display_names(

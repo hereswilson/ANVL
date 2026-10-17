@@ -1046,7 +1046,7 @@ Core-0 uses two judgments: synthesis Γ ⊢ e ⇒ T, which computes a type from 
 
 ### 6.3 Generic typing
 
-| GEN-001 | Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with its own diagnostic at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with a distinct diagnostic; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050. |
+| GEN-001 | Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with T3008 at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with T3009; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050. |
 | --- | --- |
 
 
@@ -2145,6 +2145,8 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | T3005 | recursive_inference | A call-local inference variable would contain itself. |
 | T3006 | infinite_size_type | Nominal storage recursion does not cross `Box<T>`. |
 | T3007 | type_resource_limit | Type checking exhausted a declared deterministic resource limit and produced no accepted partial result. |
+| T3008 | growing_instantiation_cycle | A generic instantiation cycle grows a type argument; reported at the use closing the cycle, including in uncalled definitions. |
+| T3009 | generic_instantiation_limit | Distinct generic instantiations exceed 8,192 for one definition or the program-wide backstop, before layout sharing or code generation. |
 | T3010 | optional_value_requires_handling | `Option<T>` is used where `T` is required. |
 | T3011 | null_not_in_language | `null`/`nil`/`undefined` is not a language value. |
 | T3020 | non_exhaustive_match | A match has one deterministic source-shaped unhandled-value witness. |
