@@ -272,11 +272,11 @@ def generate(language, count, edited):
         lines.append("module main;\n")
         for i in range(count):
             m = 37 if i == edited else 31
-            lines += [f"fn f{i}(x: u64) -> u64 !{{panic}} {{", "    var acc = x;", "    var j = 0_u64;",
+            lines += [f"fn func{i}(x: u64) -> u64 !{{panic}} {{", "    var acc = x;", "    var j = 0_u64;",
                       "    while j < 3_u64 {", f"        acc = (acc * {m}_u64 + {i}_u64) % {MODULUS}_u64;",
                       "        j = j + 1_u64;", "    };", "    acc", "}", ""]
         lines += ["fn main() -> u64 !{panic} {", "    var total = 0_u64;"]
-        lines += [f"    total = total + f{i}({i}_u64);" for i in range(count)]
+        lines += [f"    total = total + func{i}({i}_u64);" for i in range(count)]
         lines += ["    total", "}"]
     elif language == "rs":
         lines.append("use std::hint::black_box;\n")
