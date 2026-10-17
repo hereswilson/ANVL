@@ -1,0 +1,518 @@
+{
+  "repeat": 5,
+  "baseline_revision": "df8d0b0f2c1dbe26196ae751c2a3f595e44d0380",
+  "method": "bench.command_compile: clean work directory, unique source stamp, independently checked clean and edited answers.",
+  "notes": [
+    "Native toolchain dependency caches are warm.",
+    "ANVL timings are check, followed by the usual interpreter correctness run.",
+    "ANVL 10,000-function rows reject the unchanged 4,096-declaration CLI limit; library scaling measurements are separate."
+  ],
+  "summary": [
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "toolchain": "c-dev",
+      "median_clean_build_s": 0.359544700011611,
+      "median_rebuild_s": 0.3493874999694526,
+      "all_ok": true
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "toolchain": "go-dev",
+      "median_clean_build_s": 0.6547496000421233,
+      "median_rebuild_s": 0.638803799985908,
+      "all_ok": true
+    },
+    {
+      "compiler": "head",
+      "functions": 1000,
+      "toolchain": "anvl-interp",
+      "median_clean_build_s": 1.7301179000060074,
+      "median_rebuild_s": 1.6759493999998085,
+      "all_ok": true
+    },
+    {
+      "compiler": "final",
+      "functions": 1000,
+      "toolchain": "anvl-interp",
+      "median_clean_build_s": 1.2711619999608956,
+      "median_rebuild_s": 1.2693854999961331,
+      "all_ok": true
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "toolchain": "c-dev",
+      "median_clean_build_s": 1.4960531000397168,
+      "median_rebuild_s": 1.4453422000515275,
+      "all_ok": true
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "toolchain": "go-dev",
+      "median_clean_build_s": 1.848001900012605,
+      "median_rebuild_s": 1.8020358000067063,
+      "all_ok": true
+    },
+    {
+      "compiler": "head",
+      "functions": 10000,
+      "toolchain": "anvl-interp",
+      "median_clean_build_s": null,
+      "median_rebuild_s": null,
+      "all_ok": false
+    },
+    {
+      "compiler": "final",
+      "functions": 10000,
+      "toolchain": "anvl-interp",
+      "median_clean_build_s": null,
+      "median_rebuild_s": null,
+      "all_ok": false
+    }
+  ],
+  "results": [
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 1,
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.6187326000072062,
+      "rebuild_s": 0.3474712000461295,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 1,
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 5.19114420004189,
+      "rebuild_s": 0.6176062999875285,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 2,
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.35649380000540987,
+      "rebuild_s": 0.3493874999694526,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 2,
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 0.6438956999918446,
+      "rebuild_s": 0.6189591999864206,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 3,
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.3623113000066951,
+      "rebuild_s": 0.34787100000539795,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 3,
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 0.6444914999883622,
+      "rebuild_s": 0.6401048999978229,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 4,
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.35243650001939386,
+      "rebuild_s": 0.35225409996928647,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 4,
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 0.6942765000276268,
+      "rebuild_s": 0.638803799985908,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 5,
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.359544700011611,
+      "rebuild_s": 0.3551840999862179,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 1000,
+      "trial": 5,
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 0.6547496000421233,
+      "rebuild_s": 0.6504978999728337,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "head",
+      "functions": 1000,
+      "trial": 1,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.8878851000335999,
+      "rebuild_s": 1.6759493999998085,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "head",
+      "functions": 1000,
+      "trial": 2,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.740097899979446,
+      "rebuild_s": 1.7322829999611713,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "head",
+      "functions": 1000,
+      "trial": 3,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.7301179000060074,
+      "rebuild_s": 1.6740235000033863,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "head",
+      "functions": 1000,
+      "trial": 4,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.6731517000007443,
+      "rebuild_s": 1.6725151999853551,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "head",
+      "functions": 1000,
+      "trial": 5,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.6639696000493132,
+      "rebuild_s": 1.677012600004673,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "final",
+      "functions": 1000,
+      "trial": 1,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.4279811999876983,
+      "rebuild_s": 1.2693854999961331,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "final",
+      "functions": 1000,
+      "trial": 2,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.2747740999911912,
+      "rebuild_s": 1.317203700018581,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "final",
+      "functions": 1000,
+      "trial": 3,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.2661596999969333,
+      "rebuild_s": 1.2507892999565229,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "final",
+      "functions": 1000,
+      "trial": 4,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.2552605999517255,
+      "rebuild_s": 1.2501285000471398,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "final",
+      "functions": 1000,
+      "trial": 5,
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": 1.2711619999608956,
+      "rebuild_s": 1.2712292000069283,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 1,
+      "toolchain": "c-dev",
+      "lines": 90008,
+      "clean_build_s": 1.6469738999730907,
+      "rebuild_s": 1.4396369000314735,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 1,
+      "toolchain": "go-dev",
+      "lines": 90008,
+      "clean_build_s": 1.8683032999979332,
+      "rebuild_s": 2.1270567000028677,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 2,
+      "toolchain": "c-dev",
+      "lines": 90008,
+      "clean_build_s": 1.4434124000254087,
+      "rebuild_s": 1.5394414000329562,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 2,
+      "toolchain": "go-dev",
+      "lines": 90008,
+      "clean_build_s": 1.9621746000484563,
+      "rebuild_s": 1.8020358000067063,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 3,
+      "toolchain": "c-dev",
+      "lines": 90008,
+      "clean_build_s": 1.5141896999557503,
+      "rebuild_s": 1.5041242999723181,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 3,
+      "toolchain": "go-dev",
+      "lines": 90008,
+      "clean_build_s": 1.848001900012605,
+      "rebuild_s": 1.7620846999925561,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 4,
+      "toolchain": "c-dev",
+      "lines": 90008,
+      "clean_build_s": 1.4960531000397168,
+      "rebuild_s": 1.4396223000367172,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 4,
+      "toolchain": "go-dev",
+      "lines": 90008,
+      "clean_build_s": 1.7790885000140406,
+      "rebuild_s": 1.7881971999886446,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 5,
+      "toolchain": "c-dev",
+      "lines": 90008,
+      "clean_build_s": 1.4480947999982163,
+      "rebuild_s": 1.4453422000515275,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "native",
+      "functions": 10000,
+      "trial": 5,
+      "toolchain": "go-dev",
+      "lines": 90008,
+      "clean_build_s": 1.823371899954509,
+      "rebuild_s": 1.8335937999654561,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "compiler": "head",
+      "functions": 10000,
+      "trial": 1,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\he"
+    },
+    {
+      "compiler": "head",
+      "functions": 10000,
+      "trial": 2,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\he"
+    },
+    {
+      "compiler": "head",
+      "functions": 10000,
+      "trial": 3,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\he"
+    },
+    {
+      "compiler": "head",
+      "functions": 10000,
+      "trial": 4,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\he"
+    },
+    {
+      "compiler": "head",
+      "functions": 10000,
+      "trial": 5,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\he"
+    },
+    {
+      "compiler": "final",
+      "functions": 10000,
+      "trial": 1,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\fi"
+    },
+    {
+      "compiler": "final",
+      "functions": 10000,
+      "trial": 2,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\fi"
+    },
+    {
+      "compiler": "final",
+      "functions": 10000,
+      "trial": 3,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\fi"
+    },
+    {
+      "compiler": "final",
+      "functions": 10000,
+      "trial": 4,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\fi"
+    },
+    {
+      "compiler": "final",
+      "functions": 10000,
+      "trial": 5,
+      "toolchain": "anvl-interp",
+      "lines": 110006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\compile-native-median-work\\fi"
+    }
+  ]
+}

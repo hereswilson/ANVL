@@ -2489,8 +2489,10 @@ pub fn materialize_checked_modules(
                 end,
             )?)?;
             let operator = operator_by_expression.get(expression.id()).copied();
+            let syntax_summary = ExpressionSyntax::new(syntax.as_ref());
             let (mut kind, mut payload, mut access) = classify_expression(
                 syntax.as_ref(),
+                &syntax_summary,
                 operator,
                 expression.ty(),
                 target_pointer_width,
@@ -2526,7 +2528,7 @@ pub fn materialize_checked_modules(
                 .lowering_facts()
                 .function_value(expression.id())
                 .map(Box::<str>::from)
-                .or_else(|| local_resolved_symbol(syntax.as_ref(), module));
+                .or_else(|| local_resolved_symbol(syntax_summary.path.as_deref(), module));
             let mut effects = expression.effects().to_vec();
             if kind == SemanticKind::ContractCheck && !effects.contains(&Effect::Panic) {
                 effects.push(Effect::Panic);
@@ -3149,8 +3151,72 @@ fn direct_contained_expression_indexes(
     direct
 }
 
+struct ExpressionSyntax {
+    kind: SemanticKind,
+    priority: u8,
+    path: Option<Box<str>>,
+    take: bool,
+}
+
+impl ExpressionSyntax {
+    fn new(node: Option<&SyntaxNode>) -> Self {
+        let mut summary = Self {
+            kind: SemanticKind::Literal,
+            priority: 10,
+            path: None,
+            take: false,
+        };
+        if let Some(node) = node {
+            summary.visit(node);
+        }
+        summary
+    }
+
+    fn visit(&mut self, node: &SyntaxNode) {
+        let selected = match node.kind() {
+            NodeKind::Syntax(SyntaxKind::ContractExpression) => {
+                Some((0, SemanticKind::ContractCheck))
+            }
+            NodeKind::Syntax(SyntaxKind::TrySuffix) => Some((1, SemanticKind::Propagate)),
+            NodeKind::Syntax(SyntaxKind::CallSuffix) => Some((2, SemanticKind::Call)),
+            NodeKind::Syntax(SyntaxKind::IndexSuffix) => Some((3, SemanticKind::CheckedIndex)),
+            NodeKind::Syntax(SyntaxKind::IfExpression) => Some((4, SemanticKind::If)),
+            NodeKind::Syntax(SyntaxKind::MatchExpression) => Some((5, SemanticKind::Match)),
+            NodeKind::Syntax(SyntaxKind::LoopExpression) => Some((6, SemanticKind::Loop)),
+            NodeKind::Syntax(SyntaxKind::WhileExpression) => Some((7, SemanticKind::While)),
+            NodeKind::Syntax(SyntaxKind::ArrayExpression) => Some((8, SemanticKind::Array)),
+            NodeKind::Syntax(SyntaxKind::PathPrimary) => Some((9, SemanticKind::Reference)),
+            _ => None,
+        };
+        if let Some((priority, kind)) = selected
+            && priority < self.priority
+        {
+            self.priority = priority;
+            self.kind = kind;
+        }
+        if node.kind() == NodeKind::Syntax(SyntaxKind::Path) && self.path.is_none() {
+            self.path = Some(
+                node.tokens()
+                    .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+                    .map(|token| token.text().to_owned())
+                    .collect::<String>()
+                    .into_boxed_str(),
+            );
+        }
+        for element in node.children_with_tokens() {
+            match element {
+                anvl_syntax::SyntaxElement::Node(child) => self.visit(&child),
+                anvl_syntax::SyntaxElement::Token(token) => {
+                    self.take |= token.leaf_kind() == LeafKind::Token(TokenKind::KwTake);
+                }
+            }
+        }
+    }
+}
+
 fn classify_expression(
     node: Option<&SyntaxNode>,
+    syntax: &ExpressionSyntax,
     operator: Option<&anvl_type::TypedOperator>,
     ty: &CanonicalType,
     target_pointer_width: u16,
@@ -3203,13 +3269,8 @@ fn classify_expression(
     if shape.kind() == NodeKind::Syntax(SyntaxKind::ArrayRepeatExpression) {
         return (SemanticKind::ArrayRepeat, None, AccessTransition::None);
     }
-    let path = semantic_path(node);
-    let kind = if contains_kind(node, SyntaxKind::ContractExpression) {
-        SemanticKind::ContractCheck
-    } else if contains_kind(node, SyntaxKind::TrySuffix) {
-        SemanticKind::Propagate
-    } else if contains_kind(node, SyntaxKind::CallSuffix) {
-        if path.as_deref().is_some_and(|value| {
+    let kind = if syntax.kind == SemanticKind::Call {
+        if syntax.path.as_deref().is_some_and(|value| {
             matches!(
                 value,
                 "box"
@@ -3224,27 +3285,10 @@ fn classify_expression(
         } else {
             SemanticKind::Call
         }
-    } else if contains_kind(node, SyntaxKind::IndexSuffix) {
-        SemanticKind::CheckedIndex
-    } else if contains_kind(node, SyntaxKind::IfExpression) {
-        SemanticKind::If
-    } else if contains_kind(node, SyntaxKind::MatchExpression) {
-        SemanticKind::Match
-    } else if contains_kind(node, SyntaxKind::LoopExpression) {
-        SemanticKind::Loop
-    } else if contains_kind(node, SyntaxKind::WhileExpression) {
-        SemanticKind::While
-    } else if contains_kind(node, SyntaxKind::ArrayExpression) {
-        SemanticKind::Array
-    } else if contains_kind(node, SyntaxKind::PathPrimary) {
-        SemanticKind::Reference
     } else {
-        SemanticKind::Literal
+        syntax.kind
     };
-    let take = node
-        .tokens()
-        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwTake));
-    let access = if take {
+    let access = if syntax.take {
         AccessTransition::Take
     } else if kind == SemanticKind::Reference {
         AccessTransition::Read
@@ -3252,9 +3296,15 @@ fn classify_expression(
         AccessTransition::None
     };
     let payload = match kind {
-        SemanticKind::Reference | SemanticKind::Call => path.map(SemanticPayload::Text),
+        SemanticKind::Reference | SemanticKind::Call => {
+            syntax.path.clone().map(SemanticPayload::Text)
+        }
         SemanticKind::AllocationBoundary => Some(SemanticPayload::Text(
-            if path.as_deref().is_some_and(|name| name.contains("try_")) {
+            if syntax
+                .path
+                .as_deref()
+                .is_some_and(|name| name.contains("try_"))
+            {
                 "alloc_error_result"
             } else {
                 "resource_abort"
@@ -3265,18 +3315,6 @@ fn classify_expression(
         _ => None,
     };
     (kind, payload, access)
-}
-
-fn semantic_path(node: &SyntaxNode) -> Option<Box<str>> {
-    let mut paths = Vec::new();
-    collect_kind(node, SyntaxKind::Path, &mut paths);
-    paths.first().map(|path| {
-        path.tokens()
-            .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
-            .map(|token| token.text().to_owned())
-            .collect::<String>()
-            .into_boxed_str()
-    })
 }
 
 fn literal_payload(
@@ -3397,17 +3435,8 @@ fn integer_layout(
     })
 }
 
-fn contains_kind(node: &SyntaxNode, expected: SyntaxKind) -> bool {
-    if node.kind() == NodeKind::Syntax(expected) {
-        return true;
-    }
-    node.children().any(|child| contains_kind(&child, expected))
-}
-
-fn local_resolved_symbol(node: Option<&SyntaxNode>, module: &ResolvedModule) -> Option<Box<str>> {
-    let node = node?;
-    let name = semantic_path(node)?;
-    let local = name.rsplit("::").next()?;
+fn local_resolved_symbol(path: Option<&str>, module: &ResolvedModule) -> Option<Box<str>> {
+    let local = path?.rsplit("::").next()?;
     module
         .symbol(local)
         .map(|symbol| symbol.id().into())
@@ -3416,15 +3445,6 @@ fn local_resolved_symbol(node: Option<&SyntaxNode>, module: &ResolvedModule) -> 
                 .binding(local)
                 .map(|binding| binding.target_id().into())
         })
-}
-
-fn collect_kind(node: &SyntaxNode, expected: SyntaxKind, output: &mut Vec<SyntaxNode>) {
-    if node.kind() == NodeKind::Syntax(expected) {
-        output.push(node.clone());
-    }
-    for child in node.children() {
-        collect_kind(&child, expected, output);
-    }
 }
 
 fn declaration_slot(kind: ResolvedDeclarationKind) -> usize {
@@ -4284,6 +4304,74 @@ fn valid_symbol(symbol: &str) -> bool {
 #[cfg(test)]
 mod span_lookup_tests {
     use super::*;
+
+    #[test]
+    fn expression_syntax_summary_matches_separate_subtree_scans() {
+        let text = "module fixture; fn probe()->u32 !{panic} requires first(1_u32)>0_u32; { let xs=[first(take seed),second(2_u32)]; let repeated=[make();2]; if true { xs[0_usize]? } else { while false { loop { break; }; }; match last() { 0_u32=>4_u32, _=>5_u32, } } }";
+        let source = SourceText::new(text.as_bytes());
+        let lexical = lex(&source, LexLimits::new(text.len())).unwrap();
+        let parsed = anvl_syntax::parse(
+            &source,
+            &lexical,
+            anvl_syntax::ParseLimits::new(
+                10_000,
+                10_000,
+                256,
+                anvl_syntax::TreeLimits::new(text.len(), 10_000, 256),
+            ),
+        )
+        .unwrap();
+        assert!(parsed.is_build_accepted(), "{:?}", parsed.diagnostics());
+        let priorities = [
+            (SyntaxKind::ContractExpression, SemanticKind::ContractCheck),
+            (SyntaxKind::TrySuffix, SemanticKind::Propagate),
+            (SyntaxKind::CallSuffix, SemanticKind::Call),
+            (SyntaxKind::IndexSuffix, SemanticKind::CheckedIndex),
+            (SyntaxKind::IfExpression, SemanticKind::If),
+            (SyntaxKind::MatchExpression, SemanticKind::Match),
+            (SyntaxKind::LoopExpression, SemanticKind::Loop),
+            (SyntaxKind::WhileExpression, SemanticKind::While),
+            (SyntaxKind::ArrayExpression, SemanticKind::Array),
+            (SyntaxKind::PathPrimary, SemanticKind::Reference),
+        ];
+        let nodes = all_syntax_nodes(&parsed.root());
+        for (kind, _) in priorities {
+            assert!(
+                nodes
+                    .iter()
+                    .any(|node| node.kind() == NodeKind::Syntax(kind)),
+                "{kind:?}"
+            );
+        }
+        for node in nodes {
+            let subtree = all_syntax_nodes(&node);
+            let expected_kind = priorities
+                .iter()
+                .find(|(kind, _)| {
+                    subtree
+                        .iter()
+                        .any(|node| node.kind() == NodeKind::Syntax(*kind))
+                })
+                .map_or(SemanticKind::Literal, |(_, kind)| *kind);
+            let expected_path = subtree
+                .iter()
+                .find(|node| node.kind() == NodeKind::Syntax(SyntaxKind::Path))
+                .map(|path| {
+                    path.tokens()
+                        .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+                        .map(|token| token.text().to_owned())
+                        .collect::<String>()
+                        .into_boxed_str()
+                });
+            let expected_take = node
+                .tokens()
+                .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwTake));
+            let actual = ExpressionSyntax::new(Some(&node));
+            assert_eq!(actual.kind, expected_kind, "{:?}", node.kind());
+            assert_eq!(actual.path, expected_path, "{:?}", node.kind());
+            assert_eq!(actual.take, expected_take, "{:?}", node.kind());
+        }
+    }
 
     /// The quadratic definition the indexed version must match exactly.
     fn naive(start: usize, end: usize, expressions: &[MaterializedExpression]) -> Vec<NodeIndex> {
