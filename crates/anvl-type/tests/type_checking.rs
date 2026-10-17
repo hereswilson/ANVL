@@ -1391,3 +1391,149 @@ fn generic_calls_infer_from_later_arguments_before_contextual_constructors() {
     );
     assert_eq!(checked.diagnostic_codes(), ["T3004"]);
 }
+
+#[test]
+fn conversion_prelude_names_reserve_every_value_binding_with_a_distinct_name_fix() {
+    // This list is the owner's C6 contract, independent of the implementation list.
+    for name in [
+        "u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128", "usize", "f32",
+        "f64", "char", "bool",
+    ] {
+        for declaration in [
+            format!("fn /* comment */ {name}()->u8 !{{}} {{0_u8}}"),
+            format!("fn f()->u8 !{{}} {{let ({name}, other)=(0_u8,1_u8); 0_u8}}"),
+            format!("fn {name}()->u8 !{{}} {{0_u8}}"),
+            format!("const {name}:u8=0_u8;"),
+            format!("fn f({name}:u8)->u8 !{{}} {{0_u8}}"),
+            format!("fn f()->u8 !{{}} {{let {name}=0_u8; 0_u8}}"),
+            format!("fn f()->u8 !{{}} {{var {name}=0_u8; 0_u8}}"),
+            format!("fn f()->u8 !{{}} {{match 0_u8 {{ {name}=>0_u8, }} }}"),
+            format!("fn double(x:u8)->u8 !{{}} {{x}} fn f()->u8 !{{}} {{let {name}=double; 0_u8}}"),
+            format!(
+                "struct S {{ {name}:u8, }} fn f(s:S)->u8 !{{}} {{match s {{S {{ {name} }}=>0_u8,}}}}"
+            ),
+        ] {
+            let source = format!("module test; {declaration}");
+            let checked = check_source(&source, CheckMode::Build);
+            assert!(!checked.is_build_accepted(), "{source}");
+            let issue = checked.diagnostics().first().expect("binding diagnostic");
+            assert_eq!(
+                issue.code(),
+                "N2002",
+                "{source}: {:?}",
+                checked.diagnostics()
+            );
+            assert_eq!(
+                issue.suggested_name(),
+                Some(format!("{name}_1").as_str()),
+                "{source}"
+            );
+            let start = issue
+                .expression()
+                .rsplit(':')
+                .nth(1)
+                .unwrap()
+                .parse::<usize>()
+                .unwrap();
+            let end = issue
+                .expression()
+                .rsplit(':')
+                .next()
+                .unwrap()
+                .parse::<usize>()
+                .unwrap();
+            let binding = &source[start..end];
+            assert!(binding.contains(name), "{source}: {binding}");
+        }
+    }
+}
+
+#[test]
+fn conversion_name_fixes_skip_visible_names_and_allow_member_names() {
+    let checked = check_source(
+        "module test; fn f(u32:u8,u32_1:u8)->u8 !{} {0_u8}",
+        CheckMode::Build,
+    );
+    assert_eq!(checked.diagnostics()[0].suggested_name(), Some("u32_2"));
+    for name in [
+        "u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128", "usize", "f32",
+        "f64", "char", "bool",
+    ] {
+        let source =
+            format!("module test; struct S {{{name}:u8,}} fn f(s:S)->u8 !{{}} {{s.{name}}}");
+        let checked = check_source(&source, CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
+fn nonconversion_type_names_remain_valid_value_bindings() {
+    for name in ["text", "unit", "never"] {
+        for declaration in [
+            format!("fn {name}()->u8 !{{}} {{0_u8}}"),
+            format!("const {name}:u8=0_u8;"),
+            format!("fn f({name}:u8)->u8 !{{}} {{{name}}}"),
+            format!("fn f()->u8 !{{}} {{let {name}=0_u8; {name}}}"),
+            format!("fn f()->u8 !{{}} {{var {name}=0_u8; {name}}}"),
+            format!("fn f()->u8 !{{}} {{match 0_u8 {{ {name}=>{name}, }} }}"),
+        ] {
+            let source = format!("module test; {declaration}");
+            let checked = check_source(&source, CheckMode::Build);
+            assert!(
+                checked.is_build_accepted(),
+                "{source}: {:?}",
+                checked.diagnostics()
+            );
+        }
+    }
+}
+
+#[test]
+fn qualified_conversion_name_segments_are_allowed_and_value_imports_are_reserved() {
+    // A path segment is parsed and resolved normally; an unknown path is N2001.
+    let checked = check_source(
+        "module test; fn f()->u8 !{} { a::u32(0_u8) }",
+        CheckMode::Build,
+    );
+    assert_eq!(checked.diagnostic_codes(), ["N2001"]);
+    for declaration in ["pub fn value()->u8 !{} {0_u8}", "pub const value:u8=0_u8;"] {
+        let sources = [
+            format!("module defs; {declaration}"),
+            "module test; use defs::value as u32; fn f()->u8 !{} {0_u8}".into(),
+        ];
+        let parsed = sources
+            .iter()
+            .map(|text| {
+                let source = SourceText::new(text.as_bytes());
+                let lexed = lex(&source, LexLimits::new(16384)).unwrap();
+                parse(
+                    &source,
+                    &lexed,
+                    ParseLimits::new(10000, 10000, 128, TreeLimits::new(16384, 10000, 128)),
+                )
+                .unwrap()
+            })
+            .collect::<Vec<_>>();
+        let inputs = [
+            ModuleInput::new("pkg:test", "defs", &parsed[0]),
+            ModuleInput::new("pkg:test", "test", &parsed[1]),
+        ];
+        let resolved =
+            resolve_graph(&inputs, ResolveLimits::new(8, 64, 64, 10000, 64, 16384)).unwrap();
+        let checked = check_modules(
+            &inputs,
+            &resolved,
+            generous_limits(),
+            CheckMode::Build,
+            anvl_type::ConstConfig::core0(64).unwrap(),
+            anvl_type::PatternConfig::core0(),
+        )
+        .unwrap();
+        assert_eq!(checked.diagnostic_codes(), ["N2002"]);
+        assert_eq!(checked.diagnostics()[0].suggested_name(), Some("u32_1"));
+    }
+}

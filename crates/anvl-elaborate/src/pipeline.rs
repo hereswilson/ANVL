@@ -529,7 +529,16 @@ fn compile_pipeline(
                 .nth(1)
                 .and_then(|offset| offset.parse().ok())
                 .unwrap_or(0);
-            *diagnostic = Some(source_diagnostic(issue.code(), offset));
+            let mut report = source_diagnostic(issue.code(), offset);
+            if let Some(name) = issue.suggested_name() {
+                report
+                    .message
+                    .push_str(&format!(" Choose a distinct name, for example `{name}`."));
+            }
+            if issue.reason() == Some("use_trunc_from_round_from_floor_from_or_ceil_from") {
+                report.message = "float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from".into();
+            }
+            *diagnostic = Some(report);
         }
         return Err(format!("program rejected: {:?}", checked.diagnostics()));
     }

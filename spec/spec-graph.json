@@ -6,7 +6,7 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:ee658cd3cdf170684694ab29c61c96fe0a007269fd4a6d54e8add1565a24460c",
+    "source_rendering_hash": "sha256:f7374f111503cc62dda9200ef929bf5941026224195a8d6c8f8470ffea1add93",
     "tool": "tools/specgen.ps1",
     "tool_hash": "sha256:d4ec66514b27667d85b1657439d7749daa0b223029dd1d405f50bbec137b5393"
   },
@@ -287,7 +287,7 @@
     {
       "kind": "decision",
       "path": "spec/decisions/0051-numeric-conversions.md",
-      "sha256": "sha256:dbc974d00e1253e41a25b3cfdd49b09d1d5a7b2e07f356f2ec200da585aef9ef"
+      "sha256": "sha256:dffbdeefc51c6c3f28828f1ee3050bf047ec147713705b62a8cd90bbcc60fe8c"
     },
     {
       "kind": "decision",
@@ -342,17 +342,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:2d41753bf236d44037ec9dcf6d8b27c17742c35960ff45a32f0a0344d7bf0f58"
+      "sha256": "sha256:99cc7d5d6ecd26997d8bd42004e5a47bfdb67b65c823ad50aec091820a4c6a1a"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:36cadff52057e7a6dca28543618cc69e4b81995d4952b78680cc267431c6850c"
+      "sha256": "sha256:e7810033406d26914a7fdcc9caa7751c789971f07984c1642c9db80e720302f9"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:3ff676c53f5d14500119f9ace8e1fde351a241c87d066fbb25459ab866a271c9"
+      "sha256": "sha256:535df988174ff8d0a0b5cf2d29b8a0f415879c266e03558309cf12006d747b04"
     },
     {
       "kind": "registry",
@@ -828,7 +828,7 @@
   "obligation_count": 312,
   "release_date": "2026-07-27",
   "rule_count": 312,
-  "rule_set_hash": "sha256:3ff676c53f5d14500119f9ace8e1fde351a241c87d066fbb25459ab866a271c9",
+  "rule_set_hash": "sha256:535df988174ff8d0a0b5cf2d29b8a0f415879c266e03558309cf12006d747b04",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",

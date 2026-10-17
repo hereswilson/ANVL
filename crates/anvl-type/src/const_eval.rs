@@ -56,6 +56,11 @@ enum ConstExprKind {
         operator: TypedOperator,
         operands: Box<[ConstExpr]>,
     },
+    Conversion {
+        target: PrimitiveType,
+        policy: ConversionPolicy,
+        operand: Box<ConstExpr>,
+    },
 }
 
 struct ConstEntry {
@@ -256,6 +261,7 @@ pub(super) fn check_constants(
                     ConstBuilder {
                         module,
                         environment: &environment,
+                        aliases,
                         nominals: &nominals,
                         equality_definitions,
                         state: &mut state,
@@ -532,6 +538,7 @@ fn instantiate_field(
 struct ConstBuilder<'a> {
     module: &'a ResolvedModule,
     environment: &'a ConstModuleEnvironment,
+    aliases: &'a BTreeMap<Box<str>, AliasDefinition>,
     nominals: &'a BTreeMap<Box<str>, ConstNominalDefinition>,
     equality_definitions: &'a [EqualityDefinition],
     state: &'a mut ConstState,
@@ -833,6 +840,47 @@ impl ConstBuilder<'_> {
             return self.build(&primary, expected, depth + 1);
         }
         if suffixes.len() == 1 && syntax_kind(&suffixes[0]) == Some(SyntaxKind::CallSuffix) {
+            if let Some((target, policy)) = direct_source_path(&primary).and_then(|path| {
+                conversion::target(
+                    &path,
+                    self.module,
+                    self.aliases,
+                    self.checker.limits.max_type_depth,
+                )
+            }) {
+                let id = expression_id(self.module.module_path(), node);
+                let arguments = child(&suffixes[0], SyntaxKind::ArgumentList)
+                    .map(|list| children(&list, SyntaxKind::Argument))
+                    .unwrap_or_default();
+                let [argument] = arguments.as_slice() else {
+                    self.checker.emit("T3001", &id, None, None, true);
+                    return None;
+                };
+                let source = child(argument, SyntaxKind::Expression)?;
+                let operand = self.build(&source, None, depth + 1)?;
+                if !matches!(operand.ty, CanonicalType::Primitive(source) if conversion_is_valid(source, target, policy))
+                {
+                    self.checker.emit_reason(
+                        "T3001",
+                        &expression_id(self.module.module_path(), &source),
+                        conversion::rejection_reason(&operand.ty, target, policy),
+                    );
+                    return None;
+                }
+                let ty = conversion::result_type(target, policy);
+                if let Some(expected) = expected {
+                    self.checker.check_value(&ty, expected, &id)?;
+                }
+                return Some(ConstExpr {
+                    ty,
+                    expression: id.into(),
+                    kind: ConstExprKind::Conversion {
+                        target,
+                        policy,
+                        operand: Box::new(operand),
+                    },
+                });
+            }
             return self.build_variant_call(&primary, &suffixes[0], expected, depth + 1);
         }
         self.invalid(
@@ -1582,6 +1630,59 @@ fn evaluate(
         }
         ConstExprKind::Reference(symbol) => {
             constants.get(symbol).cloned().ok_or(EvalError::Poisoned)
+        }
+        ConstExprKind::Conversion {
+            target,
+            policy,
+            operand,
+        } => {
+            let value = evaluate(operand, constants, state, checker)?;
+            let value = conversion::numeric_value(&value).ok_or(EvalError::Poisoned)?;
+            let result = convert_numeric(value, *target, *policy, state.config.pointer_width)
+                .ok_or(EvalError::Poisoned)?;
+            if result == ConversionResult::Overflow {
+                return Err(EvalError::Failure {
+                    expression: expression.expression.clone(),
+                    reason: "numeric_conversion_overflow".into(),
+                });
+            }
+            if *policy == ConversionPolicy::Checked {
+                let fields = match result {
+                    ConversionResult::Value(value) => vec![(
+                        None,
+                        state.value(
+                            conversion::constant_value(value),
+                            &expression.expression,
+                            checker,
+                        )?,
+                    )]
+                    .into_boxed_slice(),
+                    ConversionResult::None => Box::new([]),
+                    ConversionResult::Overflow => unreachable!(),
+                };
+                state.value(
+                    ConstValue::Variant {
+                        symbol: PRELUDE_NOMINAL_TYPES
+                            .iter()
+                            .find(|ty| ty.name == "Option")
+                            .expect("prelude Option")
+                            .symbol
+                            .into(),
+                        name: if fields.is_empty() { "None" } else { "Some" }.into(),
+                        fields,
+                    },
+                    &expression.expression,
+                    checker,
+                )
+            } else if let ConversionResult::Value(value) = result {
+                state.value(
+                    conversion::constant_value(value),
+                    &expression.expression,
+                    checker,
+                )
+            } else {
+                Err(EvalError::Poisoned)
+            }
         }
         ConstExprKind::Tuple(elements) => {
             let values = elements

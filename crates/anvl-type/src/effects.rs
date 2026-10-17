@@ -493,45 +493,8 @@ fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
     (!propagation.is_empty()).then_some("propagation")
 }
 
-pub(super) fn operator_is_exact_safe(
-    symbol: &str,
-    operands: &[SyntaxNode],
-    operand_types: &[CanonicalType],
-    environment: &SourceEnvironment,
-) -> bool {
-    let Some(primitive) = operand_types.first().and_then(integer_primitive) else {
-        return false;
-    };
-    let values = operands
-        .iter()
-        .map(|operand| exact_integer(operand, environment))
-        .collect::<Option<Vec<_>>>();
-    let Some(values) = values else {
-        return false;
-    };
-    apply_integer(symbol, &values, primitive, environment.pointer_width).is_some()
-}
-
 pub(super) fn known_usize(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<u128> {
     exact_integer(node, environment).and_then(|value| u128::try_from(value).ok())
-}
-
-pub(super) fn known_integer(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<i128> {
-    exact_integer(node, environment)
-}
-
-pub(super) fn exact_operator_result(
-    symbol: &str,
-    values: &[i128],
-    operand_types: &[CanonicalType],
-    pointer_width: u16,
-) -> Option<i128> {
-    apply_integer(
-        symbol,
-        values,
-        operand_types.first().and_then(integer_primitive)?,
-        pointer_width,
-    )
 }
 
 pub(super) fn check_typed_function_value(

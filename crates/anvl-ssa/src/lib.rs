@@ -533,6 +533,7 @@ pub enum CheckedOperation {
     },
     Binary(BinaryOperator),
     Unary(UnaryOperator),
+    Convert(anvl_runtime::NumericConversion),
     Bounds,
     ArrayUpdate,
     PlaceBounds {
@@ -566,6 +567,7 @@ pub enum PureOperation {
     Unbox,
     Binary(BinaryOperator),
     Unary(UnaryOperator),
+    Convert(anvl_runtime::NumericConversion),
     Tuple,
     Array,
     /// An indexed base is borrowed while its index expression executes.
@@ -2227,6 +2229,17 @@ impl VerifiedFunction {
                             },
                         )?;
                     }
+                    PureOperation::Convert(conversion) => {
+                        let SsaType::Language(result) = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        if arguments.len() != 1
+                            || !conversion.matches_types(value_type(&arguments[0])?, result)
+                            || !conversion.matches_context(Some(context))
+                        {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                    }
                     PureOperation::Tuple | PureOperation::Array => {
                         let SsaType::Language(ty) = result_type else {
                             return Err(AdmissionError::TypeMismatch);
@@ -3684,6 +3697,40 @@ impl<'graph> Lowerer<'graph> {
                     Ok(CompileFlow::Open(current, result))
                 }
             }
+            SemanticOp::Convert {
+                conversion,
+                operand,
+            } => {
+                let CompileFlow::Open(current, operand) =
+                    self.compile(*operand, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
+                if conversion.can_fail() {
+                    self.compile_checked(
+                        node,
+                        current,
+                        CheckedOperation::Convert(conversion.clone()),
+                        [operand],
+                        ty,
+                        environment,
+                    )
+                } else {
+                    let result = self.emit(
+                        current,
+                        node,
+                        Operation::Pure {
+                            operation: PureOperation::Convert(conversion.clone()),
+                            arguments: Box::new([operand]),
+                            result_type: ty.clone(),
+                        },
+                        ty,
+                        Ownership::Copy,
+                    )?;
+                    self.drop_read_temporaries(current, node, [operand], environment)?;
+                    Ok(CompileFlow::Open(current, result))
+                }
+            }
             SemanticOp::Unary { operator, operand } => {
                 let (current, operand) = self.compile(*operand, block, environment)?.open()?;
                 let operand_type = self
@@ -4923,6 +4970,7 @@ impl<'graph> Lowerer<'graph> {
                 SemanticOp::LocalWrite { value, .. }
                 | SemanticOp::FunctionView { operand: value }
                 | SemanticOp::Unary { operand: value, .. }
+                | SemanticOp::Convert { operand: value, .. }
                 | SemanticOp::Copy { operand: value }
                 | SemanticOp::ArrayRepeat { seed: value, .. }
                 | SemanticOp::Propagate { operand: value, .. }
@@ -8062,6 +8110,11 @@ fn valid_pure_operation(
                 BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => false,
             }
         }
+        PureOperation::Convert(conversion) => {
+            !conversion.can_fail()
+                && types.len() == 1
+                && matches!((types[0], result_type), (SsaType::Language(source), SsaType::Language(result)) if conversion.matches_types(source, result))
+        }
         PureOperation::Unary(UnaryOperator::LogicalNot) => {
             types.as_slice()
                 == [&SsaType::Language(CanonicalType::Primitive(
@@ -8207,6 +8260,11 @@ fn valid_checked_operation(
                         .get(argument)
                         .is_some_and(|(value, _)| value.ownership == Ownership::Copy)
                 })
+        }
+        CheckedOperation::Convert(conversion) => {
+            conversion.can_fail()
+                && types.len() == 1
+                && matches!((types[0], result_type), (SsaType::Language(source), SsaType::Language(result)) if conversion.matches_types(source, result))
         }
         CheckedOperation::Unary(UnaryOperator::Negate) => {
             types.len() == 1 && is_integer_type(types[0]) && result_type == types[0]
