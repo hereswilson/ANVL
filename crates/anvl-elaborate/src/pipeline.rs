@@ -874,12 +874,7 @@ fn compile_pipeline(
                 );
             }
             if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Fn {
-                let function = function_nodes
-                    .iter()
-                    .find(|node| {
-                        let range = node.text_range();
-                        range.start <= symbol.span().start && symbol.span().start < range.end
-                    })
+                let function = crate::function_node(&function_nodes, symbol.span().start)
                     .ok_or("missing interface function")?;
                 for clause in crate::children(function, anvl_spec::SyntaxKind::ContractClause) {
                     let fact = checked
