@@ -210,12 +210,7 @@ fn elaborate_module(
     let functions = functions
         .into_iter()
         .map(|symbol| {
-            let node = nodes
-                .iter()
-                .find(|node| {
-                    let range = node.text_range();
-                    range.start <= symbol.span().start && symbol.span().start < range.end
-                })
+            let node = function_node(&nodes, symbol.span().start)
                 .cloned()
                 .ok_or(ElaborationError::InvalidInput)?;
             Ok::<_, ElaborationError>((symbol, node))
@@ -2950,6 +2945,7 @@ fn children(node: &SyntaxNode, kind: SyntaxKind) -> Vec<SyntaxNode> {
         .collect()
 }
 
+#[cfg(test)]
 fn descendants(node: &SyntaxNode) -> Vec<SyntaxNode> {
     let mut output = Vec::new();
     let mut pending = node.children().collect::<Vec<_>>();
@@ -2961,10 +2957,23 @@ fn descendants(node: &SyntaxNode) -> Vec<SyntaxNode> {
 }
 
 fn function_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
-    descendants(root)
-        .into_iter()
-        .filter(|node| syntax_kind(node) == Some(SyntaxKind::FunctionDecl))
-        .collect()
+    let mut nodes = Vec::new();
+    let mut pending = root.children().collect::<Vec<_>>();
+    while let Some(node) = pending.pop() {
+        if syntax_kind(&node) == Some(SyntaxKind::FunctionDecl) {
+            nodes.push(node);
+        } else {
+            pending.extend(node.children());
+        }
+    }
+    nodes.sort_by_key(|node| node.text_range().start);
+    nodes
+}
+
+fn function_node(nodes: &[SyntaxNode], offset: usize) -> Option<&SyntaxNode> {
+    let after = nodes.partition_point(|node| node.text_range().start <= offset);
+    let node = nodes.get(after.checked_sub(1)?)?;
+    (offset < node.text_range().end).then_some(node)
 }
 
 fn parameters(node: &SyntaxNode) -> Vec<SyntaxNode> {
@@ -3163,4 +3172,50 @@ fn merge_effects(left: &[Effect], right: &[Effect]) -> Box<[Effect]> {
     effects.sort();
     effects.dedup();
     effects.into_boxed_slice()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
+
+    #[test]
+    fn indexed_function_syntax_matches_a_full_scan_at_every_byte() {
+        let text = "module main;\n// before the declaration\npub fn alpha(x:u32)->u32 { if true { x } else { 0_u32 } }\nstruct Marker { value:u32, }\nfn café()->u32 { 2_u32 }\nfn main()->u32 { alpha(café()) }\n";
+        let source = SourceText::new(text.as_bytes());
+        let lexed = lex(&source, LexLimits::new(text.len())).unwrap();
+        let parsed = parse(
+            &source,
+            &lexed,
+            ParseLimits::new(
+                10_000,
+                10_000,
+                256,
+                TreeLimits::new(text.len(), 10_000, 256),
+            ),
+        )
+        .unwrap();
+        assert!(parsed.is_build_accepted());
+        let scanned = descendants(&parsed.root())
+            .into_iter()
+            .filter(|node| syntax_kind(node) == Some(SyntaxKind::FunctionDecl))
+            .collect::<Vec<_>>();
+        let indexed = function_nodes(&parsed.root());
+        assert_eq!(indexed.len(), 3);
+        for offset in 0..=text.len() {
+            let expected = scanned
+                .iter()
+                .find(|node| {
+                    let span = node.text_range();
+                    span.start <= offset && offset < span.end
+                })
+                .map(SyntaxNode::text_range);
+            assert_eq!(
+                function_node(&indexed, offset).map(SyntaxNode::text_range),
+                expected,
+                "{offset}"
+            );
+        }
+        assert!(function_node(&[], 0).is_none());
+    }
 }
