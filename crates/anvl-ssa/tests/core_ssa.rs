@@ -1815,6 +1815,46 @@ fn rejects_duplicate_affine_transfer_on_one_edge() {
 }
 
 #[test]
+fn source_subject_membership_respects_sparse_ordinals_and_order() {
+    let owner = subject();
+    let function = |ordinals: &[u32], ordinal| {
+        Function::new(
+            owner.clone(),
+            FunctionSignature::new([], ty(PrimitiveType::Bool)),
+            [],
+        )
+        .source_subjects_unverified(
+            ordinals
+                .iter()
+                .map(|ordinal| anvl_runtime::NodeSubject::new(owner.clone(), *ordinal)),
+        )
+        .blocks([Block::new(
+            BlockId::new(0),
+            [],
+            [Instruction::new(
+                [value(0, ty(PrimitiveType::Bool))],
+                Operation::Constant(Constant::Bool(true)),
+                Some(anvl_runtime::NodeSubject::new(owner.clone(), ordinal)),
+                None,
+            )],
+            Terminator::Return(ValueId::new(0)),
+        )])
+    };
+    for ordinal in [2, 17, 100] {
+        assert!(verify(function(&[2, 17, 100], ordinal), limits()).is_ok());
+    }
+    for ordinal in [0, 3, 18, 101] {
+        assert_eq!(
+            verify_error(function(&[2, 17, 100], ordinal)).code(),
+            "SSA-SUBJECT"
+        );
+    }
+    for ordinals in [&[2, 17, 17][..], &[17, 2, 100][..]] {
+        assert_eq!(verify_error(function(ordinals, 17)).code(), "SSA-SUBJECT");
+    }
+}
+
+#[test]
 fn rejects_semantic_subjects_owned_by_another_definition() {
     let other =
         DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"22".repeat(32))
