@@ -272,6 +272,21 @@ pub(super) fn validate_source_types(
                 continue;
             };
             conversion::validate_binding_names(symbol, declaration, module, checker);
+            if symbol.kind() == DeclarationKind::Const
+                && let Some(annotation) = child(declaration, SyntaxKind::Type)
+                && annotation
+                    .tokens()
+                    .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Underscore))
+            {
+                let previous = checker.current_declaration.replace(symbol.id().into());
+                checker.emit_reason(
+                    "T3001",
+                    &expression_id(module.module_path(), &annotation),
+                    "constant_requires_closed_type",
+                );
+                checker.current_declaration = previous;
+                continue;
+            }
             let generics = generic_names(declaration);
             let mut types = Vec::new();
             descendants(declaration, SyntaxKind::PrimaryType, &mut types);

@@ -20,7 +20,6 @@ enum ConstNominalShape {
 
 #[derive(Clone)]
 struct ConstNominalDefinition {
-    name: Box<str>,
     generic_arity: usize,
     excluded: bool,
     shape: ConstNominalShape,
@@ -357,7 +356,6 @@ fn collect_nominals(
         definitions.insert(
             nominal.symbol.into(),
             ConstNominalDefinition {
-                name: nominal.name.into(),
                 generic_arity: nominal.generic_arity,
                 excluded: false,
                 shape: ConstNominalShape::Variants(
@@ -439,7 +437,6 @@ fn collect_nominals(
             definitions.insert(
                 symbol.id().into(),
                 ConstNominalDefinition {
-                    name: symbol.name().into(),
                     generic_arity: generics.len(),
                     excluded: symbol.name() == "Box",
                     shape,
@@ -951,46 +948,73 @@ impl ConstBuilder<'_> {
     ) -> Option<ConstExpr> {
         let expressions = children(node, SyntaxKind::Expression);
         let id = expression_id(self.module.module_path(), node);
-        let Some(CanonicalType::Array { element, length }) = expected else {
-            self.checker
-                .emit("T3001", &id, expected.cloned(), None, true);
-            return None;
-        };
-        if syntax_kind(node) == Some(SyntaxKind::ArrayRepeatExpression) {
-            let actual_length = source_repeat_length(
-                node,
-                self.state.config.pointer_width,
-                self.module,
-                self.checker,
-            )?;
-            if actual_length != *length {
+        let contextual = match expected {
+            Some(CanonicalType::Array { element, .. }) => Some(element.as_ref()),
+            Some(_) => {
                 self.checker
                     .emit("T3001", &id, expected.cloned(), None, true);
                 return None;
             }
-            let seed = self.build(expressions.first()?, Some(element), depth + 1)?;
-            return Some(ConstExpr {
-                ty: expected?.clone(),
-                expression: id.into(),
-                kind: ConstExprKind::ArrayRepeat {
-                    seed: Box::new(seed),
-                    length: *length,
-                },
-            });
-        }
-        if *length != expressions.len() as u64 {
+            None => None,
+        };
+        let repeat = syntax_kind(node) == Some(SyntaxKind::ArrayRepeatExpression);
+        let length = if repeat {
+            source_repeat_length(
+                node,
+                self.state.config.pointer_width,
+                self.module,
+                self.checker,
+            )?
+        } else {
+            expressions.len() as u64
+        };
+        if let Some(CanonicalType::Array {
+            length: expected_length,
+            ..
+        }) = expected
+            && *expected_length != length
+        {
             self.checker
                 .emit("T3001", &id, expected.cloned(), None, true);
             return None;
         }
-        let elements = expressions
-            .iter()
-            .map(|expression| self.build(expression, Some(element), depth + 1))
-            .collect::<Option<Box<[_]>>>()?;
+        let first = if let Some(expression) = expressions.first() {
+            Some(self.build(expression, contextual, depth + 1)?)
+        } else {
+            None
+        };
+        let element = contextual
+            .cloned()
+            .or_else(|| first.as_ref().map(|first| first.ty.clone()));
+        let Some(element) = element else {
+            self.checker.emit("T3004", &id, None, None, true);
+            return None;
+        };
+        let ty = check_synthesized(
+            CanonicalType::Array {
+                element: Box::new(element.clone()),
+                length,
+            },
+            expected,
+            &id,
+            self.checker,
+        )?;
+        let kind = if repeat {
+            ConstExprKind::ArrayRepeat {
+                seed: Box::new(first?),
+                length,
+            }
+        } else {
+            let mut elements = first.into_iter().collect::<Vec<_>>();
+            for expression in expressions.iter().skip(1) {
+                elements.push(self.build(expression, Some(&element), depth + 1)?);
+            }
+            ConstExprKind::Array(elements.into_boxed_slice())
+        };
         Some(ConstExpr {
-            ty: expected?.clone(),
+            ty,
             expression: id.into(),
-            kind: ConstExprKind::Array(elements),
+            kind,
         })
     }
 
@@ -1099,7 +1123,15 @@ impl ConstBuilder<'_> {
             return None;
         }
         let id = expression_id(self.module.module_path(), node);
-        let ty = expected?.clone();
+        let ty = check_synthesized(
+            CanonicalType::Nominal {
+                symbol: symbol.clone(),
+                arguments: arguments.clone(),
+            },
+            expected,
+            &id,
+            self.checker,
+        )?;
         if arguments.len() != definition.generic_arity {
             self.checker.emit("T3001", &id, Some(ty), None, true);
             return None;
@@ -1170,7 +1202,15 @@ impl ConstBuilder<'_> {
             })
             .collect::<Option<Box<[_]>>>()?;
         Some(ConstExpr {
-            ty: expected?.clone(),
+            ty: check_synthesized(
+                CanonicalType::Nominal {
+                    symbol: symbol.clone(),
+                    arguments: arguments.clone(),
+                },
+                expected,
+                &id,
+                self.checker,
+            )?,
             expression: id.into(),
             kind: ConstExprKind::Variant {
                 symbol,
@@ -1259,7 +1299,15 @@ impl ConstBuilder<'_> {
                 Some((name.clone(), expression))
             })
             .collect::<Option<Box<[_]>>>()?;
-        let ty = expected?.clone();
+        let ty = check_synthesized(
+            CanonicalType::Nominal {
+                symbol: symbol.clone(),
+                arguments: arguments.clone(),
+            },
+            expected,
+            &id,
+            self.checker,
+        )?;
         Some(ConstExpr {
             ty,
             expression: id.into(),
@@ -1287,9 +1335,6 @@ impl ConstBuilder<'_> {
         path: &[Box<str>],
         expected: Option<&CanonicalType>,
     ) -> Option<(Box<str>, Box<[CanonicalType]>, ConstNominalDefinition)> {
-        let CanonicalType::Nominal { symbol, arguments } = expected? else {
-            return None;
-        };
         let local = path.last()?;
         let resolved_symbol = self
             .module
@@ -1309,12 +1354,21 @@ impl ConstBuilder<'_> {
                     .find(|nominal| nominal.name == local.as_ref())
                     .map(|nominal| nominal.symbol)
             })?;
-        if resolved_symbol != symbol.as_ref() {
-            return None;
-        }
-        let definition = self.nominals.get(symbol)?.clone();
-        (definition.name.as_ref() == local.as_ref() || resolved_symbol == symbol.as_ref())
-            .then_some((symbol.clone(), arguments.clone(), definition))
+        let definition = self.nominals.get(resolved_symbol)?.clone();
+        let arguments = match expected {
+            Some(CanonicalType::Nominal { symbol, arguments })
+                if symbol.as_ref() == resolved_symbol =>
+            {
+                arguments.clone()
+            }
+            None if definition.generic_arity == 0 => Box::new([]),
+            _ => return None,
+        };
+        (arguments.len() == definition.generic_arity).then_some((
+            resolved_symbol.into(),
+            arguments,
+            definition,
+        ))
     }
 }
 

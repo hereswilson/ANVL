@@ -2628,8 +2628,8 @@ struct DraftBlock {
     terminator: Option<Terminator>,
 }
 
-enum CompileFlow {
-    Open(BlockId, ValueId),
+enum CompileFlow<T = ValueId> {
+    Open(BlockId, T),
     Terminated,
 }
 
@@ -2701,8 +2701,8 @@ struct ReturnFinalizer {
     retained: Box<[(LoweringBinding, ValueId)]>,
 }
 
-impl CompileFlow {
-    fn open(self) -> Result<(BlockId, ValueId), LoweringError> {
+impl<T> CompileFlow<T> {
+    fn open(self) -> Result<(BlockId, T), LoweringError> {
         match self {
             Self::Open(block, value) => Ok((block, value)),
             Self::Terminated => Err(LoweringError::InvalidNode),
@@ -3142,14 +3142,21 @@ impl<'graph> Lowerer<'graph> {
         nodes: &[NodeIndex],
         block: BlockId,
         environment: &mut LoweringEnvironment,
-    ) -> Result<(BlockId, Box<[ValueId]>), LoweringError> {
+    ) -> Result<CompileFlow<Box<[ValueId]>>, LoweringError> {
         let depth = self.cleanup_scopes.len();
         let mut current = block;
         let mut values = Vec::new();
         let mut bindings = Vec::new();
         let mut temporaries = Vec::new();
         for node in nodes {
-            let (next, value) = self.compile(*node, current, environment)?.open()?;
+            let CompileFlow::Open(next, value) = self.compile(*node, current, environment)? else {
+                // The terminating operand emitted cleanup for these temporary values.
+                for binding in temporaries {
+                    environment.remove(&binding);
+                }
+                self.cleanup_scopes.truncate(depth);
+                return Ok(CompileFlow::Terminated);
+            };
             current = next;
             let binding = if self
                 .value_definition(value)
@@ -3183,7 +3190,7 @@ impl<'graph> Lowerer<'graph> {
             environment.remove(&binding);
         }
         self.cleanup_scopes.truncate(depth);
-        Ok((current, values.into_boxed_slice()))
+        Ok(CompileFlow::Open(current, values.into_boxed_slice()))
     }
 
     fn drop_read_temporaries(
@@ -3478,8 +3485,11 @@ impl<'graph> Lowerer<'graph> {
                         | SemanticOp::Index { .. }
                         | SemanticOp::ProjectField { .. }
                 );
-                let (current, mut initializer) =
-                    self.compile(*initializer, block, environment)?.open()?;
+                let CompileFlow::Open(current, mut initializer) =
+                    self.compile(*initializer, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
                 if source_copy
                     && !*affine
                     && let Some(definition) = self.value_definition(initializer)
@@ -3786,7 +3796,11 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Open(current, result))
             }
             SemanticOp::Tuple(elements) | SemanticOp::Array(elements) => {
-                let (current, arguments) = self.compile_operands(elements, block, environment)?;
+                let CompileFlow::Open(current, arguments) =
+                    self.compile_operands(elements, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
                 let result = self.emit(
                     current,
                     node,
@@ -3817,7 +3831,11 @@ impl<'graph> Lowerer<'graph> {
                     .iter()
                     .map(|(_, node)| *node)
                     .collect::<Vec<_>>();
-                let (current, arguments) = self.compile_operands(&nodes, block, environment)?;
+                let CompileFlow::Open(current, arguments) =
+                    self.compile_operands(&nodes, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
                 let result = self.emit(
                     current,
                     node,
@@ -3860,7 +3878,11 @@ impl<'graph> Lowerer<'graph> {
                 payload,
             } => {
                 let (current, arguments) = if let Some(payload) = payload {
-                    let (current, value) = self.compile(*payload, block, environment)?.open()?;
+                    let CompileFlow::Open(current, value) =
+                        self.compile(*payload, block, environment)?
+                    else {
+                        return Ok(CompileFlow::Terminated);
+                    };
                     (current, Box::new([value]) as Box<[ValueId]>)
                 } else {
                     (block, Box::new([]) as Box<[ValueId]>)
@@ -4147,7 +4169,11 @@ impl<'graph> Lowerer<'graph> {
                 operation,
                 arguments,
             } => {
-                let (current, values) = self.compile_operands(arguments, block, environment)?;
+                let CompileFlow::Open(current, values) =
+                    self.compile_operands(arguments, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
                 let result = self.emit(
                     current,
                     node,
