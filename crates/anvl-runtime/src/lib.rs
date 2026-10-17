@@ -166,6 +166,11 @@ pub enum RuntimeValue {
     Float32(u32),
     Float64(u64),
     Text(Box<str>),
+    Function {
+        definition: DigestDescriptor,
+        signature: Arc<anvl_type::CanonicalType>,
+        target: TargetPointerWidth,
+    },
     Tuple(Box<[RuntimeValue]>),
     Array(Box<[RuntimeValue]>),
     Record {
@@ -226,6 +231,7 @@ impl RuntimeValue {
                 Self::Float32(_) => 4,
                 Self::Float64(_) => 8,
                 Self::Text(text) => text.len(),
+                Self::Function { target, .. } => usize::from(target.bits() / 8),
                 Self::Tuple(values) | Self::Array(values) => {
                     let next = depth.checked_add(1)?;
                     pending.extend(values.iter().map(|value| (value, next)));
@@ -589,6 +595,13 @@ pub enum SemanticOp {
         definition: DefinitionIndex,
         arguments: Box<[CallArgument]>,
     },
+    IndirectCall {
+        callee: NodeIndex,
+        arguments: Box<[CallArgument]>,
+    },
+    FunctionView {
+        operand: NodeIndex,
+    },
     ConstructRecord {
         definition: DigestDescriptor,
         field_count: u32,
@@ -678,6 +691,7 @@ impl SemanticOp {
             | Self::Continue
             | Self::Panic(_) => Box::new([]),
             Self::LocalWrite { value, .. }
+            | Self::FunctionView { operand: value }
             | Self::ArrayRepeat { seed: value, .. }
             | Self::Copy { operand: value }
             | Self::Unbox { operand: value }
@@ -731,6 +745,9 @@ impl SemanticOp {
                 index: body,
             } => Box::new([*condition, *body]),
             Self::Break(value) => value.iter().copied().collect(),
+            Self::IndirectCall { callee, arguments } => std::iter::once(*callee)
+                .chain(arguments.iter().map(CallArgument::value))
+                .collect(),
             Self::Call { arguments, .. } => arguments
                 .iter()
                 .map(CallArgument::value)
@@ -939,12 +956,16 @@ pub struct ExecutableGraph {
     schema: Box<str>,
     nodes: Box<[ExecutableNode]>,
     definitions: Box<[ExecutableDefinition]>,
+    definition_indexes: BTreeMap<DigestDescriptor, DefinitionIndex>,
     entry: DefinitionIndex,
     runtime_nominals: Option<RuntimeNominalSubjects>,
     target_pointer_width: TargetPointerWidth,
 }
 
 impl ExecutableGraph {
+    pub fn definition_index(&self, subject: &DigestDescriptor) -> Option<DefinitionIndex> {
+        self.definition_indexes.get(subject).copied()
+    }
     pub fn nominal_context(&self) -> Option<Arc<anvl_semantic::CheckedNominalContext>> {
         self.nominal_context.clone()
     }
@@ -1205,10 +1226,126 @@ impl ExecutableGraphBuilder {
                 )
                 .map_err(|_| GraphError::InvalidDefinition)?;
             }
+            match &node.operation {
+                SemanticOp::Literal(value @ RuntimeValue::Function { definition, .. }) => {
+                    if !subjects.contains_key(definition) {
+                        return Err(GraphError::InvalidCall);
+                    }
+                    let context = self
+                        .nominal_context
+                        .as_deref()
+                        .ok_or(GraphError::InvalidDefinition)?;
+                    admission::ValidatedValue::validate_untyped(
+                        value,
+                        node.facts.canonical_type(),
+                        context,
+                        self.target_pointer_width,
+                        budget.as_deref_mut().ok_or(GraphError::InvalidDefinition)?,
+                    )
+                    .map_err(|_| GraphError::InvalidValue)?;
+                }
+                SemanticOp::FunctionView { operand } => {
+                    let context = self
+                        .nominal_context
+                        .as_deref()
+                        .ok_or(GraphError::InvalidDefinition)?;
+                    let budget = budget.as_deref_mut().ok_or(GraphError::InvalidDefinition)?;
+                    let actual = self.nodes[operand.0 as usize].facts.canonical_type();
+                    context
+                        .validate_closed_type(
+                            actual,
+                            u16::from(self.target_pointer_width.bits()),
+                            budget,
+                        )
+                        .map_err(|_| GraphError::InvalidValue)?;
+                    context
+                        .validate_closed_type(
+                            node.facts.canonical_type(),
+                            u16::from(self.target_pointer_width.bits()),
+                            budget,
+                        )
+                        .map_err(|_| GraphError::InvalidValue)?;
+                    if !function_signatures_compatible(actual, node.facts.canonical_type()) {
+                        return Err(GraphError::InvalidValue);
+                    }
+                }
+                SemanticOp::IndirectCall { callee, arguments } => {
+                    let context = self
+                        .nominal_context
+                        .as_deref()
+                        .ok_or(GraphError::InvalidDefinition)?;
+                    let budget = budget.as_deref_mut().ok_or(GraphError::InvalidDefinition)?;
+                    let signature = self.nodes[callee.0 as usize].facts.canonical_type();
+                    context
+                        .validate_closed_type(
+                            signature,
+                            u16::from(self.target_pointer_width.bits()),
+                            budget,
+                        )
+                        .map_err(|_| GraphError::InvalidCall)?;
+                    let CanonicalType::Function {
+                        parameters,
+                        result,
+                        effects,
+                    } = signature
+                    else {
+                        return Err(GraphError::InvalidCall);
+                    };
+                    if parameters.len() != arguments.len()
+                        || effects
+                            .iter()
+                            .any(|effect| !node.facts.effects().contains(effect))
+                    {
+                        return Err(GraphError::InvalidCall);
+                    }
+                    context
+                        .compare_closed_types(
+                            result,
+                            node.facts.canonical_type(),
+                            u16::from(self.target_pointer_width.bits()),
+                            budget,
+                        )
+                        .map_err(|_| GraphError::InvalidCall)?;
+                    for (parameter, argument) in parameters.iter().zip(arguments) {
+                        let mode = match parameter.mode {
+                            anvl_type::ParameterMode::Read => ParameterMode::Read,
+                            anvl_type::ParameterMode::Write => ParameterMode::Inout,
+                            anvl_type::ParameterMode::Take => ParameterMode::Take,
+                        };
+                        if mode != argument.mode
+                            || (mode == ParameterMode::Inout) != argument.place.is_some()
+                                && mode != ParameterMode::Take
+                        {
+                            return Err(GraphError::InvalidCall);
+                        }
+                        context
+                            .compare_closed_types(
+                                &parameter.ty,
+                                self.nodes[argument.value.0 as usize].facts.canonical_type(),
+                                u16::from(self.target_pointer_width.bits()),
+                                budget,
+                            )
+                            .map_err(|_| GraphError::InvalidCall)?;
+                    }
+                }
+                _ => {}
+            }
         }
         validate_acyclic(&self.nodes)?;
         validate_reachability(&self.nodes, &self.definitions)?;
+        let definition_indexes = self
+            .definitions
+            .iter()
+            .enumerate()
+            .map(|(index, definition)| {
+                (
+                    definition.subject.clone(),
+                    DefinitionIndex::new(index as u32),
+                )
+            })
+            .collect();
         Ok(ExecutableGraph {
+            definition_indexes,
             nominal_context: self.nominal_context,
             schema: self.schema,
             nodes: self.nodes.into_boxed_slice(),
@@ -1452,6 +1589,7 @@ fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth)
     let mut pending = vec![root];
     while let Some(value) = pending.pop() {
         match value {
+            RuntimeValue::Function { target: actual, .. } if *actual != target => return false,
             RuntimeValue::Unsigned {
                 width: IntegerWidth::Pointer32,
                 ..
@@ -1472,6 +1610,15 @@ fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth)
         }
     }
     true
+}
+
+/// The only contextual function conversion in EFF-003: identical signature,
+/// with the caller's closed effect set permitting every target effect.
+pub fn function_signatures_compatible(actual: &CanonicalType, view: &CanonicalType) -> bool {
+    matches!((actual, view), (
+        CanonicalType::Function { parameters: ap, result: ar, effects: ae },
+        CanonicalType::Function { parameters: vp, result: vr, effects: ve }
+    ) if ap == vp && ar == vr && ae.iter().all(|effect| ve.contains(effect)))
 }
 
 fn validate_reachability(
@@ -1512,7 +1659,7 @@ fn operation_binders(operation: &SemanticOp) -> impl Iterator<Item = &BinderId> 
         | SemanticOp::Move { binder }
         | SemanticOp::Drop { binder }
         | SemanticOp::ReplaceDrop { binder, .. } => binders.push(binder),
-        SemanticOp::Call { arguments, .. } => {
+        SemanticOp::Call { arguments, .. } | SemanticOp::IndirectCall { arguments, .. } => {
             binders.extend(arguments.iter().filter_map(CallArgument::place));
         }
         SemanticOp::Match { arms, .. } => {
@@ -2362,6 +2509,12 @@ enum Continuation {
         next: usize,
         values: Vec<StoredValue>,
     },
+    CallCallee {
+        arguments: Box<[CallArgument]>,
+    },
+    FunctionView {
+        signature: CanonicalType,
+    },
     CallScope {
         saved: Vec<(BinderId, Option<StoredValue>)>,
         inout: Vec<(BinderId, BinderId)>,
@@ -2755,6 +2908,22 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |_| Step::Control(*value),
                 ),
             SemanticOp::Literal(value) => self.value(value.clone()),
+            SemanticOp::FunctionView { operand } => self
+                .push(Continuation::FunctionView {
+                    signature: node.facts.canonical_type().clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*operand),
+                ),
+            SemanticOp::IndirectCall { callee, arguments } => self
+                .push(Continuation::CallCallee {
+                    arguments: arguments.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*callee),
+                ),
             SemanticOp::LocalRead { binder } => self.read_local(binder),
             SemanticOp::LocalWrite { binder, value } => self
                 .push(Continuation::LocalWrite {
@@ -3117,6 +3286,42 @@ impl<'graph, 'host> Machine<'graph, 'host> {
 
     fn resume(&mut self, continuation: Continuation, value: RuntimeValue) -> Step {
         match continuation {
+            Continuation::FunctionView { signature } => match value {
+                RuntimeValue::Function {
+                    definition,
+                    signature: actual,
+                    target,
+                } if function_signatures_compatible(&actual, &signature) => {
+                    self.value(RuntimeValue::Function {
+                        definition,
+                        signature: signature.into(),
+                        target,
+                    })
+                }
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::CallCallee { arguments } => {
+                let RuntimeValue::Function { definition, .. } = value else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let Some(definition) = self.graph.definition_index(&definition) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                if let Some(first) = arguments.first() {
+                    self.push(Continuation::CallArguments {
+                        definition,
+                        arguments: arguments.clone(),
+                        next: 1,
+                        values: Vec::new(),
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(first.value),
+                    )
+                } else {
+                    self.begin_call(definition, &arguments, Box::new([]))
+                }
+            }
             Continuation::Unbox => match value {
                 RuntimeValue::LogicalBox { value, .. } => self.value(*value),
                 _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
@@ -4849,7 +5054,9 @@ pub fn runtime_value_is_affine(root: &RuntimeValue) -> bool {
     let mut pending = vec![root];
     while let Some(value) = pending.pop() {
         match value {
-            RuntimeValue::Text(_) | RuntimeValue::LogicalBox { .. } => return true,
+            RuntimeValue::Text(_)
+            | RuntimeValue::LogicalBox { .. }
+            | RuntimeValue::Function { .. } => return true,
             RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
                 pending.extend(values.iter());
             }

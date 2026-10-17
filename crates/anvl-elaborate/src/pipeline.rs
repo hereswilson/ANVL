@@ -622,19 +622,16 @@ fn compile_pipeline(
         debug(error)
     })?;
 
-    let mut symbols = module
-        .symbols()
+    let context = graph
+        .nominal_context()
+        .ok_or("missing executable type context")?;
+    let signatures = graph
+        .definitions()
         .iter()
-        .filter(|symbol| symbol.kind() == anvl_resolve::DeclarationKind::Fn)
-        .collect::<Vec<_>>();
-    symbols.sort_by_key(|symbol| symbol.span().start);
-    let signatures = symbols
-        .into_iter()
         .enumerate()
-        .map(|(index, symbol)| {
-            let declaration = checked
-                .declaration(symbol.id())
-                .and_then(|declaration| declaration.ty())
+        .map(|(index, definition)| {
+            let declaration = context
+                .function_type(definition.subject())
                 .ok_or("missing checked function signature")?;
             let CanonicalType::Function {
                 parameters,
@@ -644,10 +641,6 @@ fn compile_pipeline(
             else {
                 return Err("the executable slice supports functions only");
             };
-            let definition = graph
-                .definitions()
-                .get(index)
-                .ok_or("missing executable definition")?;
             if parameters.len() != definition.parameters().len()
                 || parameters
                     .iter()
@@ -658,9 +651,8 @@ fn compile_pipeline(
             {
                 return Err("checked and executable parameter modes disagree");
             }
-            let parameter_copy = checked
-                .lowering_facts()
-                .parameter_copy(symbol.id())
+            let parameter_copy = context
+                .function_parameter_copy(definition.subject())
                 .ok_or("missing checked parameter ownership")?;
             if parameter_copy.len() != parameters.len() {
                 return Err("checked parameter ownership arity disagrees");

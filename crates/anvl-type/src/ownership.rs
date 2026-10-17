@@ -804,7 +804,20 @@ impl Walker<'_> {
         };
         let calls = children(node, SyntaxKind::CallSuffix);
         if !calls.is_empty() {
-            return self.walk_call(node, &calls[0], flow);
+            let mut valid = child(node, SyntaxKind::Primary)
+                .is_none_or(|primary| self.walk_expression(&primary, UseContext::Read, flow));
+            for suffix in node.children().skip(1) {
+                match syntax_kind(&suffix) {
+                    Some(SyntaxKind::CallSuffix) => valid &= self.walk_call(node, &suffix, flow),
+                    Some(SyntaxKind::IndexSuffix) => {
+                        if let Some(index) = child(&suffix, SyntaxKind::Expression) {
+                            valid &= self.walk_expression(&index, UseContext::Read, flow);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            return valid;
         }
         let projected = node.children().any(|child| {
             matches!(
@@ -889,6 +902,15 @@ impl Walker<'_> {
     }
 
     fn designate_place(&mut self, node: &SyntaxNode, flow: &Flow) -> PlaceDesignation {
+        self.designate_place_prefix(node, flow, false)
+    }
+
+    fn designate_place_prefix(
+        &mut self,
+        node: &SyntaxNode,
+        flow: &Flow,
+        callee: bool,
+    ) -> PlaceDesignation {
         let Some(kind) = syntax_kind(node) else {
             return PlaceDesignation::NotPlace;
         };
@@ -993,6 +1015,7 @@ impl Walker<'_> {
                             normalized.segments.push(PlaceSegment::Index(key));
                             ty = Some(*element);
                         }
+                        Some(SyntaxKind::CallSuffix) if callee => break,
                         _ => return PlaceDesignation::NotPlace,
                     }
                 }
@@ -1170,9 +1193,9 @@ impl Walker<'_> {
     }
 
     fn walk_call(&mut self, node: &SyntaxNode, call: &SyntaxNode, flow: &mut Flow) -> bool {
-        let mut paths = Vec::new();
-        descendants(node, SyntaxKind::Path, &mut paths);
-        let function = paths.first().and_then(|path| {
+        let path =
+            child(node, SyntaxKind::Primary).and_then(|primary| direct_source_path(&primary));
+        let function = path.as_ref().and_then(|path| {
             // Constructors own their payloads; a same-named function is not their signature.
             if pattern::variant_constructor(
                 self.module,
@@ -1196,10 +1219,30 @@ impl Walker<'_> {
         let access_start = self.active.len();
         let mut valid = true;
         let mut conflict_reported = false;
+        if self
+            .checker
+            .source_indirect_calls
+            .contains_key(expression_id(self.module.module_path(), call).as_str())
+            && child(node, SyntaxKind::CallSuffix)
+                .is_some_and(|first| first.text_range() == call.text_range())
+            && let PlaceDesignation::Place { normalized, .. } =
+                self.designate_place_prefix(node, flow, true)
+        {
+            valid &= self.reserve(AccessMode::Shared, normalized, call, true);
+        }
         for (index, argument) in arguments.iter().enumerate() {
-            let mode = function
-                .and_then(|function| function.generic.parameter_modes.get(index))
-                .copied();
+            let mode = match self
+                .checker
+                .source_indirect_calls
+                .get(expression_id(self.module.module_path(), call).as_str())
+            {
+                Some(CanonicalType::Function { parameters, .. }) => {
+                    parameters.get(index).map(|parameter| parameter.mode)
+                }
+                _ => function
+                    .and_then(|function| function.generic.parameter_modes.get(index))
+                    .copied(),
+            };
             if let Some(expression) = child(argument, SyntaxKind::Expression) {
                 match mode {
                     Some(ParameterMode::Read | ParameterMode::Write) => {

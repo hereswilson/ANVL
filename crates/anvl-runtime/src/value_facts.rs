@@ -68,6 +68,10 @@ impl ValueFacts {
                             facts.affine += 1;
                             text.len()
                         }
+                        RuntimeValue::Function { target, .. } => {
+                            facts.affine += 1;
+                            usize::from(target.bits() / 8)
+                        }
                         _ => unreachable!(),
                     }
                 }

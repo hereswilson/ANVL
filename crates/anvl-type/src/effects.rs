@@ -534,6 +534,42 @@ pub(super) fn exact_operator_result(
     )
 }
 
+pub(super) fn check_typed_function_value(
+    actual: &CanonicalType,
+    expected: &CanonicalType,
+    expression: &str,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    if let (
+        CanonicalType::Function {
+            parameters: ap,
+            result: ar,
+            effects: ae,
+        },
+        CanonicalType::Function {
+            parameters: ep,
+            result: er,
+            effects: ee,
+        },
+    ) = (actual, expected)
+        && ap == ep
+        && ar == er
+    {
+        let excess = EffectSet::from_effects(ae).difference(EffectSet::from_effects(ee));
+        if excess.0 == 0 {
+            return checker.accept(expected.clone());
+        }
+        checker.emit_effect(
+            expression,
+            "function_effect_inclusion",
+            excess.effects(),
+            vec![expression.into()].into_boxed_slice(),
+        );
+        return None;
+    }
+    checker.check_value(actual, expected, expression)
+}
+
 pub(super) fn check_function_value(
     function: &SourceFunction,
     expected: &CanonicalType,

@@ -2390,7 +2390,11 @@ pub fn materialize_checked_modules(
                     CheckedOperationKind::Drop | CheckedOperationKind::ReplacementDrop => {}
                 }
             }
-            let resolved_symbol = local_resolved_symbol(syntax.as_ref(), module);
+            let resolved_symbol = checked
+                .lowering_facts()
+                .function_value(expression.id())
+                .map(Box::<str>::from)
+                .or_else(|| local_resolved_symbol(syntax.as_ref(), module));
             let mut effects = expression.effects().to_vec();
             if kind == SemanticKind::ContractCheck && !effects.contains(&Effect::Panic) {
                 effects.push(Effect::Panic);
@@ -2642,6 +2646,19 @@ pub fn materialize_checked_modules(
             for dependency in dependencies {
                 definition = definition.dependency(dependency);
             }
+            for expression in inside_materialized
+                .iter()
+                .map(|&position| &materialized[position])
+            {
+                if let Some(dependency) = expression.resolved_symbol.as_deref()
+                    && checked
+                        .lowering_facts()
+                        .builtin_function_type(dependency)
+                        .is_some()
+                {
+                    declared_dependencies.insert(dependency.into());
+                }
+            }
             for dependency in declared_dependencies {
                 if !known_definitions.contains(&dependency) {
                     let builtin =
@@ -2746,6 +2763,20 @@ fn checked_builtin_definition(
     builder: &mut SemanticGraphBuilder,
     limits: &SemanticLimits,
 ) -> Result<DefinitionSpec, SemanticError> {
+    if let Some(ty) = checked.lowering_facts().builtin_function_type(symbol) {
+        let provenance =
+            builder.add_derived_origin("EFF-003", "checked-prelude-function-value", [])?;
+        let CanonicalType::Function { effects, .. } = ty else {
+            return Err(SemanticError::IncompleteBuild);
+        };
+        let root = builder.add_node(
+            NodeSpec::new(SemanticKind::Block, ty.clone(), provenance)
+                .resolved_symbol(symbol)
+                .effects(effects.to_vec()),
+        )?;
+        return Ok(DefinitionSpec::new(symbol, DeclarationKind::Function, root)
+            .signature(canonical_type_transcript(ty, limits)?));
+    }
     // Only generated prelude declarations can fill absent source dependencies.
     // Their shapes come from the same accepted checker as source declarations.
     let builtin = anvl_spec::PRELUDE_NOMINAL_TYPES
