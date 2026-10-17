@@ -270,3 +270,115 @@ fn function_payload_admission_rejects_wrong_targets_widths_and_effects() {
         ));
     }
 }
+
+#[test]
+fn generic_copies_close_calls_binders_and_function_values() {
+    check(
+        "module main; fn swap<T,U>(take a:T,take b:U,n:u8)->u8 !{panic} { if n==0_u8 { 7_u8 } else { swap(take b,take a,n-1_u8) } } fn main()->u8 !{panic} { swap(3_u32,true,3_u8) }",
+        7,
+    );
+    check(
+        "module main; fn reset<T>(take x:T,n:u8)->u8 !{panic} { if n==0_u8 { 7_u8 } else { reset(true,n-1_u8) } } fn main()->u8 !{panic} { reset(\"owned\",3_u8) }",
+        7,
+    );
+    check(
+        "module main; fn id<T>(take x:T)->T { take x } fn main()->u8 { id(7_u8) }",
+        7,
+    );
+    check(
+        "module main; fn id<T>(take x:T)->T { take x } fn main()->u8 { let a=id(3_u8); let b=id(true); if b { a } else { 0_u8 } }",
+        3,
+    );
+    check(
+        "module main; fn id<T>(take x:T)->T { take x } fn main()->u8 { let f:fn(take u8)->u8 = id; f(9_u8) }",
+        9,
+    );
+    check(
+        "module main; fn id<T>(take x:T)->T { take x } fn inc(take x:u8)->u8 !{panic} { x+1_u8 } fn apply<T>(f:fn(take T)->T !{panic},take x:T)->T !{panic} { f(take x) } fn main()->u8 !{panic} { apply(inc,6_u8) }",
+        7,
+    );
+    check(
+        "module main; fn id<T>(take x:T)->T { take x } fn apply<T>(f:fn(take T)->T,take x:T)->T { f(take x) } fn main()->u8 { apply(id,7_u8) }",
+        7,
+    );
+    check(
+        "module main; struct Boxed<T> { value:T, } fn boxed<T>(take x:T)->Boxed<T> { Boxed {value:take x} } fn main()->u8 { let b=boxed(11_u8); b.value }",
+        11,
+    );
+}
+
+#[test]
+fn generic_copy_names_use_readable_prelude_types() {
+    let compiled = compile_source(b"module main; fn stop<T>(take x:T)->u8 !{panic} { assert(false); 0_u8 } fn main()->u8 !{panic} { stop(Option::Some(7_u8)) }", TargetPointerWidth::W64).unwrap();
+    assert!(
+        compiled
+            .instance_names
+            .values()
+            .any(|name| name.as_ref() == "stop<Option<u8>>")
+    );
+}
+
+#[test]
+fn generic_copies_do_not_consume_source_declarations() {
+    use anvl_elaborate::{CompilationLimits, compile_source_with_compilation_limits};
+    let mut source = String::from(
+        "module main; fn ignore<T>(take x:T)->u8 { 7_u8 } fn unused<T>(take x:T)->T { take x } fn dormant()->u8 { unused(1_u8) } fn main()->u8 { ",
+    );
+    for length in 0..16 {
+        source.push_str(&format!("ignore([0_u8;{length}]);"));
+    }
+    source.push_str("7_u8 }");
+    let mut limits = CompilationLimits::ordinary_programs();
+    limits.max_declarations = 4;
+    limits.elaboration = anvl_elaborate::ElaborationLimits::new(4, 262_144, 256);
+    let compiled =
+        compile_source_with_compilation_limits(source.as_bytes(), TargetPointerWidth::W64, limits)
+            .unwrap();
+    assert_eq!(compiled.generic_copies["ignore"], 16);
+    assert_eq!(compiled.generic_copies["unused"], 0);
+    assert_eq!(compiled.graph.definitions().len(), 17);
+    limits.elaboration = limits.elaboration.with_max_instantiations(15);
+    let error =
+        compile_source_with_compilation_limits(source.as_bytes(), TargetPointerWidth::W64, limits)
+            .err()
+            .expect("total copy limit was bypassed");
+    assert!(error.contains("GenericLimit"), "{error}");
+}
+
+#[test]
+fn per_definition_generic_limit_has_its_own_error() {
+    use anvl_elaborate::{CompilationLimits, compile_source_with_compilation_limits};
+    let source = include_str!("../../../examples/basics/generics/51_fanout_4m_copies.anvl");
+    let error = compile_source_with_compilation_limits(
+        source.as_bytes(),
+        TargetPointerWidth::W64,
+        CompilationLimits::ordinary_programs(),
+    )
+    .err()
+    .expect("copy cap was bypassed");
+    assert!(
+        error.contains("GenericLimit") && error.contains("count: 8192"),
+        "{error}"
+    );
+}
+
+#[test]
+fn exactly_8192_copies_are_accepted_without_consuming_declarations() {
+    use anvl_elaborate::{CompilationLimits, compile_source_with_compilation_limits};
+    let mut source =
+        String::from("module main; enum One<T> { It(T), } fn l0<T>(take x:T,b:bool)->u8 { 7_u8 } ");
+    for level in 1..=13 {
+        let previous = level - 1;
+        source.push_str(&format!("fn l{level}<T>(take x:T,b:bool)->u8 {{ if b {{ l{previous}(Option::Some(take x),b) }} else {{ l{previous}(One::It(take x),b) }} }} "));
+    }
+    source.push_str("fn main()->u8 { l13(0_u8,true) }");
+    let mut limits = CompilationLimits::ordinary_programs();
+    limits.max_declarations = 16;
+    limits.elaboration = anvl_elaborate::ElaborationLimits::new(16, 262_144, 256);
+    let compiled =
+        compile_source_with_compilation_limits(source.as_bytes(), TargetPointerWidth::W64, limits)
+            .unwrap();
+    assert_eq!(compiled.generic_copies["l0"], 8192);
+    assert_eq!(compiled.generic_copies.values().sum::<usize>(), 16383);
+    assert_eq!(compiled.graph.definitions().len(), 16384);
+}

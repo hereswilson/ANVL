@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod instantiation;
 mod log_stream;
 mod pipeline;
 pub use log_stream::{
@@ -42,6 +43,7 @@ pub struct ElaborationLimits {
     max_definitions: usize,
     max_nodes: usize,
     max_depth: usize,
+    max_instantiations: usize,
 }
 
 impl ElaborationLimits {
@@ -50,7 +52,14 @@ impl ElaborationLimits {
             max_definitions,
             max_nodes,
             max_depth,
+            max_instantiations: 250_000,
         }
+    }
+
+    /// Package configuration may raise the total backstop, never the per-definition cap.
+    pub const fn with_max_instantiations(mut self, total: usize) -> Self {
+        self.max_instantiations = total;
+        self
     }
 }
 
@@ -61,6 +70,12 @@ pub enum ElaborationError {
     MissingFact(&'static str),
     LimitExceeded(&'static str),
     InvalidGraph(GraphError),
+    GenericLimit {
+        definition: Box<str>,
+        expression: Box<str>,
+        count: usize,
+        total: usize,
+    },
 }
 
 impl From<GraphError> for ElaborationError {
@@ -143,7 +158,11 @@ fn elaborate_module(
     target: TargetPointerWidth,
     limits: ElaborationLimits,
 ) -> Result<ExecutableGraph, ElaborationError> {
-    if limits.max_definitions == 0 || limits.max_nodes == 0 || limits.max_depth == 0 {
+    if limits.max_definitions == 0
+        || limits.max_nodes == 0
+        || limits.max_depth == 0
+        || limits.max_instantiations == 0
+    {
         return Err(ElaborationError::InvalidInput);
     }
     if !input.parsed.is_build_accepted()
@@ -202,60 +221,52 @@ fn elaborate_module(
             Ok::<_, ElaborationError>((symbol, node))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let indexes = functions
-        .iter()
-        .enumerate()
-        .map(|(index, (symbol, _))| {
-            Ok::<_, ElaborationError>((
-                Box::<str>::from(symbol.id()),
-                DefinitionIndex::new(
-                    u32::try_from(index)
-                        .map_err(|_| ElaborationError::LimitExceeded("definitions"))?,
-                ),
-            ))
-        })
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let plan = instantiation::plan(&functions, checked, semantic, entry_symbol, limits)?;
+    let instantiation::InstancePlan {
+        functions,
+        indexes,
+        subjects,
+        context,
+    } = plan;
     let builtin_functions = checked
         .lowering_facts()
         .builtin_function_values()
         .collect::<Vec<_>>();
-    if functions.len() + builtin_functions.len() > limits.max_definitions {
-        return Err(ElaborationError::LimitExceeded("definitions"));
-    }
     let entry = indexes
-        .get(entry_symbol)
+        .get(&(entry_symbol.into(), Box::new([])))
         .copied()
         .ok_or(ElaborationError::InvalidInput)?;
     let mut preflight_nodes = 0;
-    for (symbol, node) in &functions {
+    for ((symbol, node, arguments), subject) in functions.iter().zip(subjects.iter()) {
         preflight_nodes += preflight_function(
-            input.module_path,
-            symbol,
-            node,
-            checked,
-            semantic,
-            &indexes,
-            ElaborationLimits {
+            Lowerer {
+                module_path: input.module_path,
+                checked,
+                semantic,
+                indexes: &indexes,
+                source_symbol: symbol.id(),
+                type_arguments: arguments,
+                context: &context,
+                builder: None,
+                owner: subject.clone(),
+                ordinal: 0,
                 max_nodes: limits.max_nodes - preflight_nodes,
-                ..limits
+                max_depth: limits.max_depth,
+                constants: BTreeMap::new(),
+                cache_constants: false,
             },
+            node,
         )?;
     }
 
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
         .target_pointer_width(target)
-        .nominal_context(
-            semantic
-                .nominal_context()
-                .ok_or(ElaborationError::InvalidInput)?,
-        );
+        .nominal_context(context.clone());
     let mut definitions = Vec::with_capacity(functions.len());
     let mut total_nodes = 0_usize;
-    for (symbol, node) in functions {
-        let owner = semantic
-            .subject(symbol.id())
-            .ok_or(ElaborationError::MissingFact("definition_subject"))?
-            .clone();
+    for ((symbol, node, type_arguments), owner) in
+        functions.into_iter().zip(subjects.iter().cloned())
+    {
         let mut lowerer = Lowerer {
             module_path: input.module_path,
             checked,
@@ -263,6 +274,9 @@ fn elaborate_module(
             indexes: &indexes,
             builder: Some(&mut builder),
             owner: owner.clone(),
+            source_symbol: symbol.id(),
+            type_arguments: &type_arguments,
+            context: &context,
             ordinal: 0,
             max_nodes: limits.max_nodes - total_nodes,
             max_depth: limits.max_depth,
@@ -278,15 +292,14 @@ fn elaborate_module(
         let result_binder = checked
             .lowering_facts()
             .contract_result(symbol.id())
-            .map(|descriptor| binder(descriptor, semantic))
+            .map(|descriptor| lowerer.binder(descriptor))
             .transpose()?;
         total_nodes += lowerer.ordinal as usize;
         let CanonicalType::Function {
             parameters: typed_parameters,
             ..
-        } = checked
-            .declaration(symbol.id())
-            .and_then(|declaration| declaration.ty())
+        } = context
+            .function_type(&owner)
             .ok_or(ElaborationError::MissingFact("function_type"))?
         else {
             return Err(ElaborationError::Unsupported("function_type"));
@@ -300,7 +313,7 @@ fn elaborate_module(
                     .binder(&source_expression_id(input.module_path, &parameter))
                     .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
                 Ok(Parameter::new(
-                    binder(descriptor, semantic)?,
+                    lowerer.binder(descriptor)?,
                     runtime_parameter_mode(typed_parameters[ordinal].mode)?,
                 ))
             })
@@ -333,6 +346,9 @@ fn elaborate_module(
             indexes: &indexes,
             builder: Some(&mut builder),
             owner: owner.clone(),
+            source_symbol: symbol,
+            type_arguments: &[],
+            context: &context,
             ordinal: 0,
             max_nodes: limits.max_nodes - total_nodes,
             max_depth: limits.max_depth,
@@ -405,30 +421,21 @@ fn elaborate_module(
 }
 
 fn preflight_function(
-    module_path: &str,
-    symbol: &Symbol,
+    mut lowerer: Lowerer<'_>,
     node: &SyntaxNode,
-    checked: &CheckedGraph,
-    semantic: &BuildGraph,
-    indexes: &BTreeMap<Box<str>, DefinitionIndex>,
-    limits: ElaborationLimits,
 ) -> Result<usize, ElaborationError> {
-    if symbol.generic_arity() != 0 {
-        return Err(ElaborationError::Unsupported("generic_function"));
-    }
     let CanonicalType::Function {
         parameters: types,
         result,
         effects,
-    } = checked
-        .declaration(symbol.id())
-        .and_then(|declaration| declaration.ty())
+    } = lowerer
+        .context
+        .function_type(&lowerer.owner)
         .ok_or(ElaborationError::MissingFact("function_type"))?
     else {
         return Err(ElaborationError::Unsupported("function_type"));
     };
-    let supports_value =
-        |ty| supported_value_type(ty, semantic, limits.max_nodes, limits.max_depth);
+    let supports_value = |ty| lowerer.supports_value(ty);
     if types.len() != parameters(node).len()
         || types.iter().any(|parameter| {
             runtime_parameter_mode(parameter.mode).is_err() || !supports_value(&parameter.ty)
@@ -441,40 +448,24 @@ fn preflight_function(
         || effects.iter().any(|effect| {
             *effect != Effect::Panic
                 && *effect != Effect::Alloc
-                && !(*effect == Effect::Io && checked.trusted_log_stream().is_some())
+                && !(*effect == Effect::Io && lowerer.checked.trusted_log_stream().is_some())
         })
     {
         return Err(ElaborationError::Unsupported("signature"));
     }
     for (ordinal, parameter) in parameters(node).into_iter().enumerate() {
-        let descriptor = checked
+        let descriptor = lowerer
+            .checked
             .lowering_facts()
-            .binder(&source_expression_id(module_path, &parameter))
+            .binder(&source_expression_id(lowerer.module_path, &parameter))
             .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
-        if descriptor.owner_symbol() != symbol.id()
+        if descriptor.owner_symbol() != lowerer.source_symbol
             || descriptor.scope_ordinal() != 0
             || descriptor.binder_ordinal() != ordinal as u32
         {
             return Err(ElaborationError::InvalidInput);
         }
     }
-    let owner = semantic
-        .subject(symbol.id())
-        .ok_or(ElaborationError::MissingFact("definition_subject"))?
-        .clone();
-    let mut lowerer = Lowerer {
-        module_path,
-        checked,
-        semantic,
-        indexes,
-        builder: None,
-        owner,
-        ordinal: 0,
-        max_nodes: limits.max_nodes,
-        max_depth: limits.max_depth,
-        constants: BTreeMap::new(),
-        cache_constants: false,
-    };
     lowerer.lower_contracts(node, CheckedContractPhase::Requires, 1)?;
     lowerer.lower_body(
         &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
@@ -494,7 +485,10 @@ struct Lowerer<'a> {
     module_path: &'a str,
     checked: &'a CheckedGraph,
     semantic: &'a BuildGraph,
-    indexes: &'a BTreeMap<Box<str>, DefinitionIndex>,
+    indexes: &'a std::collections::HashMap<instantiation::InstanceKey, DefinitionIndex>,
+    source_symbol: &'a str,
+    type_arguments: &'a [CanonicalType],
+    context: &'a anvl_semantic::CheckedNominalContext,
     builder: Option<&'a mut ExecutableGraphBuilder>,
     owner: DigestDescriptor,
     ordinal: u32,
@@ -627,7 +621,7 @@ impl Lowerer<'_> {
                         .indexed_place(&source_expression_id(self.module_path, &binding_node))
                         .cloned()
                     {
-                        let target = binder(&place.root, self.semantic)?;
+                        let target = self.binder(&place.root)?;
                         if target.owner() != &self.owner || !self.supports_copy(&place.root_type) {
                             return Err(ElaborationError::Unsupported("assignment_type"));
                         }
@@ -700,7 +694,7 @@ impl Lowerer<'_> {
                             &source_expression_id(self.module_path, &binding_node),
                         )
                     {
-                        let target = binder(descriptor, self.semantic)?;
+                        let target = self.binder(descriptor)?;
                         if target.owner() != &self.owner {
                             return Err(ElaborationError::InvalidInput);
                         }
@@ -748,7 +742,7 @@ impl Lowerer<'_> {
                         .lowering_facts()
                         .assignment_target(&source_expression_id(self.module_path, &binding_node))
                         .ok_or(ElaborationError::Unsupported("assignment_place"))?;
-                    let target = binder(descriptor, self.semantic)?;
+                    let target = self.binder(descriptor)?;
                     if target.owner() != &self.owner {
                         return Err(ElaborationError::InvalidInput);
                     }
@@ -801,7 +795,7 @@ impl Lowerer<'_> {
                         .ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
-                let binder = binder(descriptor, self.semantic)?;
+                let binder = self.binder(descriptor)?;
                 if binder.owner() != &self.owner {
                     return Err(ElaborationError::InvalidInput);
                 }
@@ -860,7 +854,7 @@ impl Lowerer<'_> {
         if depth > self.max_depth {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
-        let root = binder(&place.root, self.semantic)?;
+        let root = self.binder(&place.root)?;
         if root.owner() != &self.owner || !self.supports_copy(&place.root_type) {
             return Err(ElaborationError::Unsupported("assignment_type"));
         }
@@ -934,12 +928,9 @@ impl Lowerer<'_> {
         if depth > self.max_depth {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
-        let CanonicalType::Nominal { symbol, arguments } = root_type else {
+        let CanonicalType::Nominal { symbol, .. } = root_type else {
             return Err(ElaborationError::InvalidInput);
         };
-        if !arguments.is_empty() {
-            return Err(ElaborationError::Unsupported("generic_record"));
-        }
         let context = self
             .semantic
             .nominal_context()
@@ -947,9 +938,10 @@ impl Lowerer<'_> {
         let declaration = context
             .declaration(symbol)
             .ok_or(ElaborationError::MissingFact("record_type"))?;
-        let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+        let anvl_type::CheckedDeclarationShape::Record(_) = declaration.shape() else {
             return Err(ElaborationError::InvalidInput);
         };
+        let fields = self.record_fields(root_type)?;
         let selected = usize::try_from(*path.first().ok_or(ElaborationError::InvalidInput)?)
             .map_err(|_| ElaborationError::InvalidInput)?;
         if selected >= fields.len() {
@@ -1029,9 +1021,10 @@ impl Lowerer<'_> {
         let declaration = context
             .declaration(symbol)
             .ok_or(ElaborationError::MissingFact("record_type"))?;
-        let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+        let anvl_type::CheckedDeclarationShape::Record(_) = declaration.shape() else {
             return Err(ElaborationError::InvalidInput);
         };
+        let fields = self.record_fields(ty)?;
         let selected = *path.first().ok_or(ElaborationError::InvalidInput)? as usize;
         let field = fields.get(selected).ok_or(ElaborationError::InvalidInput)?;
         if fields.len() > 1 {
@@ -1234,12 +1227,9 @@ impl Lowerer<'_> {
                     .expression(&id)
                     .ok_or(ElaborationError::MissingFact("record_type"))?
                     .ty();
-                let CanonicalType::Nominal { symbol, arguments } = ty else {
+                let CanonicalType::Nominal { symbol, .. } = ty else {
                     return Err(ElaborationError::InvalidInput);
                 };
-                if !arguments.is_empty() {
-                    return Err(ElaborationError::Unsupported("generic_record"));
-                }
                 let definition = self
                     .semantic
                     .subject(symbol)
@@ -1280,15 +1270,13 @@ impl Lowerer<'_> {
                         .ok_or(ElaborationError::MissingFact("function_value_type"))?
                         .ty()
                         .clone();
+                    let signature = self.close_type(&signature)?;
+                    let definition = self.function_subject(&id, target)?;
                     return self.emit_checked(
                         node,
                         AccessTransition::None,
                         SemanticOp::Literal(RuntimeValue::Function {
-                            definition: self
-                                .semantic
-                                .subject(target)
-                                .ok_or(ElaborationError::MissingFact("function_value_target"))?
-                                .clone(),
+                            definition,
                             signature: signature.into(),
                             target: match self.checked.target_pointer_width() {
                                 32 => TargetPointerWidth::W32,
@@ -1330,7 +1318,7 @@ impl Lowerer<'_> {
                     .lowering_facts()
                     .local_read(&id)
                     .ok_or(ElaborationError::MissingFact("local_read"))?;
-                let binder = binder(descriptor, self.semantic)?;
+                let binder = self.binder(descriptor)?;
                 if binder.owner() != &self.owner {
                     return Err(ElaborationError::InvalidInput);
                 }
@@ -1459,7 +1447,7 @@ impl Lowerer<'_> {
                 let descriptor = self
                     .root_read(node)
                     .ok_or(ElaborationError::Unsupported("take_place"))?;
-                let target = binder(descriptor, self.semantic)?;
+                let target = self.binder(descriptor)?;
                 let ty = self
                     .checked
                     .expression(&id)
@@ -1565,12 +1553,9 @@ impl Lowerer<'_> {
                             .lowering_facts()
                             .field_projection(&source_expression_id(self.module_path, suffix))
                             .ok_or(ElaborationError::MissingFact("field_projection"))?;
-                        let CanonicalType::Nominal { symbol, arguments } = &base.ty else {
+                        let CanonicalType::Nominal { symbol, .. } = &base.ty else {
                             return Err(ElaborationError::InvalidInput);
                         };
-                        if !arguments.is_empty() {
-                            return Err(ElaborationError::Unsupported("generic_record"));
-                        }
                         let context = self
                             .semantic
                             .nominal_context()
@@ -1578,11 +1563,11 @@ impl Lowerer<'_> {
                         let declaration = context
                             .declaration(symbol)
                             .ok_or(ElaborationError::MissingFact("record_definition"))?;
-                        let anvl_type::CheckedDeclarationShape::Record(fields) =
-                            declaration.shape()
+                        let anvl_type::CheckedDeclarationShape::Record(_) = declaration.shape()
                         else {
                             return Err(ElaborationError::InvalidInput);
                         };
+                        let fields = self.record_fields(&base.ty)?;
                         let ty = fields
                             .get(ordinal as usize)
                             .ok_or(ElaborationError::InvalidInput)?
@@ -1996,11 +1981,12 @@ impl Lowerer<'_> {
                 // Read arguments carry values, not copyback places. The
                 // checked source has already enforced whole-call access.
                 let place = if mode == RuntimeParameterMode::Inout {
-                    Some(binder(
-                        self.root_read(&argument)
-                            .ok_or(ElaborationError::Unsupported("inout_place"))?,
-                        self.semantic,
-                    )?)
+                    Some(
+                        self.binder(
+                            self.root_read(&argument)
+                                .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                        )?,
+                    )
                 } else {
                     None
                 };
@@ -2021,10 +2007,8 @@ impl Lowerer<'_> {
             }
         } else {
             SemanticOp::Call {
-                definition: *self
-                    .indexes
-                    .get(target)
-                    .ok_or(ElaborationError::MissingFact("call_target"))?,
+                definition: self
+                    .instance(&source_expression_id(self.module_path, suffix), target)?,
                 arguments: arguments.into_boxed_slice(),
             }
         };
@@ -2048,11 +2032,12 @@ impl Lowerer<'_> {
                 let mode = runtime_parameter_mode(parameter.mode)?;
                 let value = self.lower_expression(&argument, depth + 1)?;
                 let place = if mode == RuntimeParameterMode::Inout {
-                    Some(binder(
-                        self.root_read(&argument)
-                            .ok_or(ElaborationError::Unsupported("inout_place"))?,
-                        self.semantic,
-                    )?)
+                    Some(
+                        self.binder(
+                            self.root_read(&argument)
+                                .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                        )?,
+                    )
                 } else {
                     None
                 };
@@ -2189,9 +2174,6 @@ impl Lowerer<'_> {
                 };
                 if symbol != expected {
                     return Err(ElaborationError::InvalidInput);
-                }
-                if !arguments.is_empty() {
-                    return Err(ElaborationError::Unsupported("generic_record"));
                 }
                 let anvl_type::CheckedDeclarationShape::Record(types) = context
                     .declaration(symbol)
@@ -2484,7 +2466,7 @@ impl Lowerer<'_> {
                 Ok(CheckedPattern::Literal(scalar_literal(*value)))
             }
             CheckedMatchPattern::Bind(descriptor) => {
-                let bound = binder(descriptor, self.semantic)?;
+                let bound = self.binder(descriptor)?;
                 if bound.owner() != &self.owner {
                     return Err(ElaborationError::InvalidInput);
                 }
@@ -2529,11 +2511,126 @@ impl Lowerer<'_> {
         }
     }
 
+    fn record_fields(
+        &self,
+        ty: &CanonicalType,
+    ) -> Result<Vec<(Box<str>, CanonicalType)>, ElaborationError> {
+        let CanonicalType::Nominal { symbol, arguments } = self.close_type(ty)? else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let declaration = self
+            .context
+            .declaration(&symbol)
+            .ok_or(ElaborationError::MissingFact("record_type"))?;
+        let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let mut budget = anvl_semantic::AdmissionBudget::new(
+            anvl_semantic::AdmissionLimits::new(self.max_nodes, self.max_nodes, self.max_depth)
+                .ok_or(ElaborationError::InvalidInput)?,
+        );
+        fields
+            .iter()
+            .map(|(name, ty)| {
+                self.context
+                    .instantiate_closed_type(
+                        ty,
+                        &arguments,
+                        self.checked.target_pointer_width(),
+                        &mut budget,
+                    )
+                    .map(|ty| (name.clone(), ty))
+                    .map_err(|_| ElaborationError::LimitExceeded("instantiation_types"))
+            })
+            .collect()
+    }
+
+    fn close_type(&self, ty: &CanonicalType) -> Result<CanonicalType, ElaborationError> {
+        if self.type_arguments.is_empty() {
+            return Ok(ty.clone());
+        }
+        let mut budget = anvl_semantic::AdmissionBudget::new(
+            anvl_semantic::AdmissionLimits::new(self.max_nodes, self.max_nodes, self.max_depth)
+                .ok_or(ElaborationError::InvalidInput)?,
+        );
+        self.context
+            .instantiate_closed_type(
+                ty,
+                self.type_arguments,
+                self.checked.target_pointer_width(),
+                &mut budget,
+            )
+            .map_err(|_| ElaborationError::LimitExceeded("instantiation_types"))
+    }
+
+    fn binder(&self, descriptor: &CheckedBinderDescriptor) -> Result<BinderId, ElaborationError> {
+        if descriptor.owner_symbol() == self.source_symbol {
+            Ok(BinderId::new(
+                self.owner.clone(),
+                descriptor.scope_ordinal(),
+                descriptor.binder_ordinal(),
+            ))
+        } else {
+            binder(descriptor, self.semantic)
+        }
+    }
+
+    fn function_subject(
+        &self,
+        expression: &str,
+        target: &str,
+    ) -> Result<DigestDescriptor, ElaborationError> {
+        let origin = self
+            .semantic
+            .subject(target)
+            .ok_or(ElaborationError::MissingFact("function_value_target"))?;
+        let arguments = self
+            .checked
+            .lowering_facts()
+            .function_use(expression)
+            .map(|usage| usage.arguments())
+            .unwrap_or(&[])
+            .iter()
+            .map(|ty| self.close_type(ty))
+            .collect::<Result<Box<[_]>, _>>()?;
+        if arguments.is_empty() {
+            return Ok(origin.clone());
+        }
+        self.context
+            .function_instantiations()
+            .find(|(_, source, args)| *source == origin && *args == arguments.as_ref())
+            .map(|(subject, _, _)| subject.clone())
+            .ok_or(ElaborationError::MissingFact("function_instantiation"))
+    }
+
+    fn instance(
+        &self,
+        expression: &str,
+        target: &str,
+    ) -> Result<DefinitionIndex, ElaborationError> {
+        let arguments = self
+            .checked
+            .lowering_facts()
+            .function_use(expression)
+            .map(|usage| usage.arguments())
+            .unwrap_or(&[])
+            .iter()
+            .map(|ty| self.close_type(ty))
+            .collect::<Result<Box<[_]>, _>>()?;
+        self.indexes
+            .get(&(target.into(), arguments))
+            .copied()
+            .ok_or(ElaborationError::MissingFact("function_instantiation"))
+    }
+
     fn supports_copy(&self, ty: &CanonicalType) -> bool {
-        supported_copy_type(ty, self.semantic, self.max_nodes, self.max_depth)
+        self.close_type(ty)
+            .is_ok_and(|ty| supported_copy_type(&ty, self.semantic, self.max_nodes, self.max_depth))
     }
     fn supports_value(&self, ty: &CanonicalType) -> bool {
-        supported_value_type(ty, self.semantic, self.max_nodes, self.max_depth)
+        self.close_type(ty).is_ok_and(|ty| {
+            supported_value_type(&ty, self.semantic, self.max_nodes, self.max_depth)
+        })
     }
 
     fn lower_single(
@@ -2630,6 +2727,7 @@ impl Lowerer<'_> {
         if self.ordinal as usize >= self.max_nodes {
             return Err(ElaborationError::LimitExceeded("nodes"));
         }
+        let ty = self.close_type(&ty)?;
         let provenance = self.ordinal;
         let index = match self.builder.as_deref_mut() {
             Some(builder) => builder.add_typed_node(
@@ -2829,17 +2927,6 @@ fn supported_value_type(
     if matches!(ty, CanonicalType::Parameter { .. }) {
         return false;
     }
-    if let CanonicalType::Nominal { symbol, arguments } = ty
-        && !arguments.is_empty()
-        && context.declaration(symbol).is_some_and(|declaration| {
-            matches!(
-                declaration.shape(),
-                anvl_type::CheckedDeclarationShape::Record(_)
-            )
-        })
-    {
-        return false;
-    }
     let Some(limits) = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth) else {
         return false;
     };
@@ -2861,18 +2948,6 @@ fn supported_copy_type(
     let Some(context) = semantic.nominal_context() else {
         return false;
     };
-    if let CanonicalType::Nominal { symbol, arguments } = ty
-        && !arguments.is_empty()
-        && context.declaration(symbol).is_some_and(|declaration| {
-            matches!(
-                declaration.shape(),
-                anvl_type::CheckedDeclarationShape::Record(_)
-            )
-        })
-    {
-        // shortcut: generic record construction is not lowered; remove with source generic support.
-        return false;
-    }
     let Some(limits) = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth) else {
         return false;
     };

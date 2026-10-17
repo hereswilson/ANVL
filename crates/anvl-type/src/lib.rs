@@ -30,6 +30,8 @@ use sha2::{Digest, Sha256};
 
 mod const_eval;
 mod effects;
+mod instantiation;
+pub use instantiation::CheckedFunctionUse;
 mod ownership;
 mod pattern;
 
@@ -1127,7 +1129,7 @@ impl GenericFunction {
 impl TypeTemplate {
     fn valid_for(&self, arity: usize) -> bool {
         match self {
-            Self::Canonical(_) => true,
+            Self::Canonical(ty) => instantiation::parameters_fit(ty, arity),
             Self::Parameter(ordinal) => (*ordinal as usize) < arity,
             Self::Nominal { arguments, .. } | Self::Tuple(arguments) => {
                 arguments.iter().all(|argument| argument.valid_for(arity))
@@ -1162,7 +1164,7 @@ impl TypeTemplate {
 
     fn instantiate(&self, substitutions: &[Option<CanonicalType>]) -> Option<CanonicalType> {
         Some(match self {
-            Self::Canonical(ty) => ty.clone(),
+            Self::Canonical(ty) => instantiation::instantiate_canonical(ty, substitutions)?,
             Self::Parameter(ordinal) => substitutions.get(*ordinal as usize)?.clone()?,
             Self::Nominal { symbol, arguments } => CanonicalType::Nominal {
                 symbol: symbol.clone(),
@@ -1235,6 +1237,7 @@ pub struct TypeChecker {
     source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     source_indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
+    source_function_uses: BTreeMap<Box<str>, CheckedFunctionUse>,
     source_function_values: BTreeMap<Box<str>, Box<str>>,
     source_builtin_function_values: BTreeMap<Box<str>, (CanonicalType, CheckedTextQuery)>,
     source_function_view_inputs: BTreeMap<Box<str>, CanonicalType>,
@@ -1283,6 +1286,7 @@ impl TypeChecker {
             source_field_assignment_targets: BTreeMap::new(),
             source_indexed_places: BTreeMap::new(),
             source_direct_calls: BTreeMap::new(),
+            source_function_uses: BTreeMap::new(),
             source_function_values: BTreeMap::new(),
             source_builtin_function_values: BTreeMap::new(),
             source_function_view_inputs: BTreeMap::new(),
@@ -1771,6 +1775,15 @@ impl TypeChecker {
                     *slot = Some(actual.clone());
                 }
                 true
+            }
+            TypeTemplate::Canonical(expected) if !instantiation::parameters_fit(expected, 0) => {
+                instantiation::collect_canonical_evidence(
+                    expected,
+                    actual,
+                    expression,
+                    substitutions,
+                    self,
+                )
             }
             TypeTemplate::Canonical(expected) => {
                 if expected == actual {
@@ -3083,6 +3096,8 @@ pub struct CheckedLoweringFacts {
     field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     direct_calls: BTreeMap<Box<str>, Box<str>>,
+    function_uses: BTreeMap<Box<str>, CheckedFunctionUse>,
+    function_arities: BTreeMap<Box<str>, usize>,
     function_values: BTreeMap<Box<str>, Box<str>>,
     builtin_function_values: BTreeMap<Box<str>, (CanonicalType, CheckedTextQuery)>,
     function_view_inputs: BTreeMap<Box<str>, CanonicalType>,
@@ -3094,6 +3109,20 @@ pub struct CheckedLoweringFacts {
 }
 
 impl CheckedLoweringFacts {
+    pub fn function_use(&self, expression: &str) -> Option<&CheckedFunctionUse> {
+        self.function_uses.get(expression)
+    }
+    pub fn function_uses(&self) -> impl Iterator<Item = &CheckedFunctionUse> {
+        self.function_uses.values()
+    }
+    pub fn function_arity(&self, definition: &str) -> Option<usize> {
+        self.function_arities.get(definition).copied()
+    }
+    pub fn function_arities(&self) -> impl Iterator<Item = (&str, usize)> {
+        self.function_arities
+            .iter()
+            .map(|(symbol, arity)| (symbol.as_ref(), *arity))
+    }
     pub fn builtin_function_values(
         &self,
     ) -> impl Iterator<Item = (&str, &CanonicalType, CheckedTextQuery)> {
@@ -3963,87 +3992,21 @@ fn check_source_block(
     let environment = &mut block_environment;
     let mut tail = None;
     let mut terminated = false;
-    for node in block.children() {
+    let mut nodes = block.children();
+    while let Some(node) = nodes.next() {
         if terminated {
+            instantiation::collect_unreachable_calls(
+                std::iter::once(node).chain(nodes),
+                module,
+                generics,
+                environment,
+                checker,
+            );
             break;
         }
         match syntax_kind(&node) {
             Some(SyntaxKind::Statement) => {
-                if let Some(binding) = node.children().next().filter(|binding| {
-                    matches!(
-                        syntax_kind(binding),
-                        Some(SyntaxKind::LetStatement | SyntaxKind::VarStatement)
-                    )
-                }) {
-                    check_source_binding(&binding, module, generics, environment, checker);
-                } else if let Some(return_statement) = child(&node, SyntaxKind::ReturnStatement) {
-                    let return_type = environment.return_type.clone();
-                    if let Some(expression) = child(&return_statement, SyntaxKind::Expression) {
-                        let _ = check_source_expression(
-                            &expression,
-                            return_type.as_ref(),
-                            module,
-                            generics,
-                            environment,
-                            checker,
-                        );
-                    } else if let Some(expected) = return_type.as_ref() {
-                        let _ = checker.check_value(
-                            &CanonicalType::Primitive(PrimitiveType::Unit),
-                            expected,
-                            &expression_id(module.module_path(), &return_statement),
-                        );
-                    }
-                    terminated = true;
-                } else if let Some(break_statement) = child(&node, SyntaxKind::BreakStatement) {
-                    let result =
-                        if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
-                            check_source_expression(
-                                &expression,
-                                None,
-                                module,
-                                generics,
-                                environment,
-                                checker,
-                            )
-                        } else {
-                            Some(CanonicalType::Primitive(PrimitiveType::Unit))
-                        };
-                    if let (Some(exit), Some(result)) = (environment.loop_results.last(), result) {
-                        let previous = exit.borrow().clone();
-                        let joined = previous.map_or_else(
-                            || Some(result.clone()),
-                            |previous| {
-                                checker.join(
-                                    &previous,
-                                    &result,
-                                    &expression_id(module.module_path(), &break_statement),
-                                )
-                            },
-                        );
-                        *exit.borrow_mut() = joined;
-                    }
-                    terminated = true;
-                } else if child(&node, SyntaxKind::ContinueStatement).is_some() {
-                    terminated = true;
-                } else if let Some(expression_statement) =
-                    child(&node, SyntaxKind::ExpressionStatement)
-                    && let Some(expression) = child(&expression_statement, SyntaxKind::Expression)
-                {
-                    let ty = check_source_expression(
-                        &expression,
-                        None,
-                        module,
-                        generics,
-                        environment,
-                        checker,
-                    );
-                    terminated = ty
-                        .as_ref()
-                        .is_some_and(|ty| *ty == CanonicalType::Primitive(PrimitiveType::Never));
-                } else if let Some(assignment) = child(&node, SyntaxKind::AssignmentStatement) {
-                    check_source_assignment(&assignment, module, generics, environment, checker);
-                }
+                terminated = check_source_statement(&node, module, generics, environment, checker);
             }
             Some(SyntaxKind::Expression) => tail = Some(node),
             _ => {}
@@ -4066,6 +4029,76 @@ fn check_source_block(
             checker.accept(unit)
         }
     }
+}
+
+fn check_source_statement(
+    node: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> bool {
+    let mut terminated = false;
+    if let Some(binding) = node.children().next().filter(|binding| {
+        matches!(
+            syntax_kind(binding),
+            Some(SyntaxKind::LetStatement | SyntaxKind::VarStatement)
+        )
+    }) {
+        check_source_binding(&binding, module, generics, environment, checker);
+    } else if let Some(return_statement) = child(node, SyntaxKind::ReturnStatement) {
+        let return_type = environment.return_type.clone();
+        if let Some(expression) = child(&return_statement, SyntaxKind::Expression) {
+            let _ = check_source_expression(
+                &expression,
+                return_type.as_ref(),
+                module,
+                generics,
+                environment,
+                checker,
+            );
+        } else if let Some(expected) = return_type.as_ref() {
+            let _ = checker.check_value(
+                &CanonicalType::Primitive(PrimitiveType::Unit),
+                expected,
+                &expression_id(module.module_path(), &return_statement),
+            );
+        }
+        terminated = true;
+    } else if let Some(break_statement) = child(node, SyntaxKind::BreakStatement) {
+        let result = if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
+            check_source_expression(&expression, None, module, generics, environment, checker)
+        } else {
+            Some(CanonicalType::Primitive(PrimitiveType::Unit))
+        };
+        if let (Some(exit), Some(result)) = (environment.loop_results.last(), result) {
+            let previous = exit.borrow().clone();
+            let joined = previous.map_or_else(
+                || Some(result.clone()),
+                |previous| {
+                    checker.join(
+                        &previous,
+                        &result,
+                        &expression_id(module.module_path(), &break_statement),
+                    )
+                },
+            );
+            *exit.borrow_mut() = joined;
+        }
+        terminated = true;
+    } else if child(node, SyntaxKind::ContinueStatement).is_some() {
+        terminated = true;
+    } else if let Some(expression_statement) = child(node, SyntaxKind::ExpressionStatement)
+        && let Some(expression) = child(&expression_statement, SyntaxKind::Expression)
+    {
+        let ty = check_source_expression(&expression, None, module, generics, environment, checker);
+        terminated = ty
+            .as_ref()
+            .is_some_and(|ty| *ty == CanonicalType::Primitive(PrimitiveType::Never));
+    } else if let Some(assignment) = child(node, SyntaxKind::AssignmentStatement) {
+        check_source_assignment(&assignment, module, generics, environment, checker);
+    }
+    terminated
 }
 
 fn check_source_binding(
@@ -4721,16 +4754,16 @@ fn check_source_expression_inner(
                     &id,
                 );
             }
-            if let Some(function) = environment
+            if let Some(mut function) = environment
                 .functions
                 .get(name.as_str())
                 .or_else(|| environment.functions.get(local_name))
                 .cloned()
             {
-                if !function.generic.generic_names.is_empty() && expected.is_none() {
-                    checker.emit("T3004", &id, None, None, true);
-                    return None;
-                }
+                let type_arguments =
+                    instantiation::function_value_arguments(&function, expected, &id, checker)?;
+                function.canonical =
+                    substitute_alias_type(&function.canonical, &type_arguments).ok()?;
                 let actual = function.canonical.clone();
                 let result = if let Some(expected) = expected {
                     effects::check_function_value(&function, expected, &id, checker)
@@ -4738,6 +4771,19 @@ fn check_source_expression_inner(
                     checker.accept(function.canonical)
                 };
                 if result.is_some() {
+                    if function.prelude.is_none()
+                        && let Some(owner) = &checker.current_declaration
+                    {
+                        checker.source_function_uses.insert(
+                            id.clone().into(),
+                            CheckedFunctionUse {
+                                expression: id.clone().into(),
+                                owner: owner.clone(),
+                                definition: function.generic.symbol().into(),
+                                arguments: type_arguments,
+                            },
+                        );
+                    }
                     checker
                         .source_function_values
                         .insert(id.into(), function.generic.symbol().into());
@@ -5413,6 +5459,11 @@ fn check_source_postfix(
         if syntax_kind(suffix) == Some(SyntaxKind::CallSuffix) && index == 0 {
             let node_id = expression_id(module.module_path(), node);
             let suffix_id = expression_id(module.module_path(), suffix);
+            if let Some(site) = checker.source_function_uses.remove(node_id.as_str()) {
+                checker
+                    .source_function_uses
+                    .insert(suffix_id.clone().into(), site);
+            }
             if let Some(target) = checker.source_direct_calls.get(node_id.as_str()).cloned() {
                 checker
                     .source_direct_calls
@@ -5578,7 +5629,8 @@ fn check_source_call_inner(
         ) {
             return None;
         }
-        if let Some(actual) = actual
+        if let Some(actual) =
+            actual.map(|actual| instantiation::source_evidence_type(template, actual))
             && !checker.collect_evidence(
                 template,
                 &actual,
@@ -5612,6 +5664,25 @@ fn check_source_call_inner(
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
         let contextual = template.instantiate(&substitutions);
+        if contextual.is_none()
+            && direct_source_path(&argument_expression).is_some_and(|path| {
+                let name = path.text().replace(char::is_whitespace, "");
+                environment
+                    .functions
+                    .get(name.as_str())
+                    .or_else(|| {
+                        environment
+                            .functions
+                            .get(name.rsplit("::").next().unwrap_or(&name))
+                    })
+                    .is_some_and(|function| !function.generic.generic_names.is_empty())
+            })
+        {
+            // A polymorphic value supplies no standalone type to infer this call.
+            let ordinal = substitutions.iter().position(Option::is_none).unwrap_or(0) as u32;
+            checker.emit_for_parameter(ordinal, "T3004", expression, expected.cloned(), None);
+            return None;
+        }
         let actual = check_source_expression(
             &argument_expression,
             contextual.as_ref(),
@@ -5669,6 +5740,22 @@ fn check_source_call_inner(
         checker
             .source_direct_calls
             .insert(expression.into(), function.generic.symbol().into());
+    }
+    if function.prelude.is_none()
+        && let Some(owner) = &checker.current_declaration
+    {
+        checker.source_function_uses.insert(
+            expression.into(),
+            CheckedFunctionUse {
+                expression: expression.into(),
+                owner: owner.clone(),
+                definition: function.generic.symbol().into(),
+                arguments: substitutions
+                    .iter()
+                    .cloned()
+                    .collect::<Option<Box<[_]>>>()?,
+            },
+        );
     }
     let result = function.generic.result.instantiate(&substitutions)?;
     check_synthesized(result, expected, expression, checker)
@@ -6258,6 +6345,15 @@ pub fn check_modules(
         .iter()
         .map(|(key, root)| (key.clone(), index_declarations(root)))
         .collect::<BTreeMap<_, _>>();
+    instantiation::validate_source_types(resolved, &declaration_nodes, &mut checker);
+    if !checker.diagnostics.is_empty() || checker.exhausted {
+        return Ok(instantiation::rejected_graph(
+            inputs,
+            resolved,
+            checker,
+            const_config.pointer_width(),
+        ));
+    }
     let mut aliases = BTreeMap::<Box<str>, AliasDefinition>::new();
     for module in resolved.modules() {
         let declarations_for_module = declaration_nodes
@@ -6582,6 +6678,9 @@ pub fn check_modules(
             checker.exhaust(TypeLimit::Operations);
         }
     }
+    if checker.diagnostics.is_empty() && !checker.exhausted {
+        instantiation::check_cycles(&mut checker);
+    }
     declarations.sort_by(|left, right| left.symbol.cmp(&right.symbol));
     if checker.exhausted {
         declarations
@@ -6622,6 +6721,11 @@ pub fn check_modules(
         field_assignment_targets: checker.source_field_assignment_targets,
         indexed_places: checker.source_indexed_places,
         direct_calls: checker.source_direct_calls,
+        function_uses: checker.source_function_uses,
+        function_arities: functions_by_id
+            .iter()
+            .map(|(id, function)| (id.clone(), function.generic.generic_names.len()))
+            .collect(),
         function_values: checker.source_function_values,
         builtin_function_values: checker.source_builtin_function_values,
         function_view_inputs: checker.source_function_view_inputs,

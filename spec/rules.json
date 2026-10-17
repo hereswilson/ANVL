@@ -7,7 +7,7 @@
       "requirement_markdown": "Delayed native ABI commitment. Internal ANVL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96]",
       "section": "35. ABI and FFI boundary",
       "source": {
-        "line": 2728,
+        "line": 2730,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -57,7 +57,7 @@
       "requirement_markdown": "The default startup workflow MUST minimize time from installation to running, testing, and deploying a useful application while retaining explicit escape hatches.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4129,
+        "line": 4131,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -67,7 +67,7 @@
       "requirement_markdown": "The enterprise contract MUST include LTS editions, deterministic migration, offline and vendored builds, policy enforcement, provenance, signed updates, mixed-language repositories, audit reports, and maintained target support.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4130,
+        "line": 4132,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -77,7 +77,7 @@
       "requirement_markdown": "The first-party toolchain MUST provide install or doctor, new, build, run, check, test, bench, format, lint, document, migrate, audit, profile, package, and deployment hooks with stable machine-readable output.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4131,
+        "line": 4133,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -87,7 +87,7 @@
       "requirement_markdown": "Adoption milestones MUST produce value before full migration through interoperable libraries, components, services, or modules.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4132,
+        "line": 4134,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -97,7 +97,7 @@
       "requirement_markdown": "Startup and enterprise pilots MUST measure time-to-first-run, first-test, first-deploy, incremental feedback, artifact size, operational dependencies, migration effort, review burden, and defect rate.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4133,
+        "line": 4135,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -107,7 +107,7 @@
       "requirement_markdown": "Stable adoption promises MUST state source, semantic, component, native ABI, package, edition, profile, and target compatibility separately.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4134,
+        "line": 4136,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -117,7 +117,7 @@
       "requirement_markdown": "Each stable profile and domain pack MUST include an end-to-end tutorial, migration guide, diagnostic examples, production deployment guide, and support and deprecation policy.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4135,
+        "line": 4137,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -127,7 +127,7 @@
       "requirement_markdown": "Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANVL runtime or package ecosystem.",
       "section": "82. Startup and enterprise adoption contracts",
       "source": {
-        "line": 4136,
+        "line": 4138,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -137,7 +137,7 @@
       "requirement_markdown": "Current comparison floor. Before designing, promoting, or publicly positioning a material developer-facing capability, the project MUST record the strongest relevant current mainstream and directly AI-oriented comparators, exact versions and access dates, evidenced strengths and limits, ANVL's current status, and the milestone responsible for closing or deliberately declining each material gap. The record is refreshed before its experiment and public preview and whenever a comparator materially changes.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4228,
+        "line": 4230,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -147,7 +147,7 @@
       "requirement_markdown": "Parity, advantage, frontier. Each such review MUST define an end-to-end parity target, at least one falsifiable beyond-baseline advantage hypothesis, a conservative control, and at least one serious first-principles or synthesized candidate. A competitor feature is not copied into Core or a stable profile without passing the ordinary constitution, cost, migration, and promotion gates.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4229,
+        "line": 4231,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -157,7 +157,7 @@
       "requirement_markdown": "End-to-end parity. A similarly named feature, compiling demo, or isolated microbenchmark MUST NOT establish parity. Applicable installation, learning, editing, checking, testing, debugging, dependency, security, packaging, deployment, migration, operation, support, and recovery work is measured through a useful verified outcome.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4230,
+        "line": 4232,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -167,7 +167,7 @@
       "requirement_markdown": "Fair and fresh comparison. Cross-language evidence MUST pin toolchains, agents, prompts or policies, tasks, correctness oracles, dependencies, targets, hardware, limits, tuning effort, repetitions, and dates; publish failures and unsupported cases; distinguish vendor reports from ANVL reproduction; and reopen after a material baseline, evaluator, or workload change.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4231,
+        "line": 4233,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -177,7 +177,7 @@
       "requirement_markdown": "Evidence-scoped public claims. `design target`, `implemented`, `measured`, `independently reproduced`, `pilot validated`, and `production validated` are distinct claim states. Public ANVL capability claims using `AI-native`, parity, safer, faster, more efficient, more productive, general-purpose, or superiority language MUST name the state, scope, evidence, comparator where applicable, and known limitations; the literal project-name expansion is identified as a design target, and marketing text or model output never becomes language authority.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4232,
+        "line": 4234,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -187,7 +187,7 @@
       "requirement_markdown": "Hard constraints and advantage gate. No aggregate score or token, speed, size, or convenience gain may compensate for a correctness, safety, security, authority, compatibility, or declared resource failure. Broad competitive positioning requires the applicable parity floor plus a reproduced meaningful advantage on at least one important dimension with all material regressions visible; otherwise ANVL reports the gap and keeps the baseline or foreign component.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4233,
+        "line": 4235,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -197,7 +197,7 @@
       "requirement_markdown": "Provider-neutral agent adoption kit. A public toolchain preview MUST ship version-matched, tested, authority-linked agent guidance and examples for multiple agent families; detect stale edition or tool knowledge; expose the same deterministic commands to humans and non-agent clients; and remain useful without a model service. Prompt text, model confidence, or a vendor-specific skill cannot grant authority or satisfy semantic validation.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4234,
+        "line": 4236,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -207,7 +207,7 @@
       "requirement_markdown": "Developer preview bundle. A public preview MUST provide one supported installation path, a five-minute executable quickstart, editor integration, checked tutorials and examples, an agent-assisted walkthrough, a limitations page, compatibility and security policies, reproducible benchmark reports, a public roadmap, and a contribution path before ease-of-adoption claims.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4235,
+        "line": 4237,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -217,7 +217,7 @@
       "requirement_markdown": "Regulated and public-sector boundary. Claims for regulated or public-sector adoption MUST cover offline and vendored operation, reproducible inspectable builds, model-provider independence, long-term support, provenance and signed updates, policy and audit export, accessibility, data and credential boundaries, and deployment jurisdiction where applicable. Legal compliance, cryptographic validation, certification, accreditation, and procurement approval require the named qualified external authority and cannot be self-attested by an agent or repository record.",
       "section": "82.1 Competitive innovation ratchet and public claims",
       "source": {
-        "line": 4236,
+        "line": 4238,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -377,7 +377,7 @@
       "requirement_markdown": "Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one.",
       "section": "60.1.2 Whole-system efficiency",
       "source": {
-        "line": 3302,
+        "line": 3304,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -387,7 +387,7 @@
       "requirement_markdown": "Propose, validate, apply. Every agent action that can change source, dependencies, artifacts, infrastructure, authority, or external state MUST carry exact authority/base preconditions, declared effects/capabilities/targets, impact and rollback information, and deterministic validation before application.",
       "section": "60.1.2 Whole-system efficiency",
       "source": {
-        "line": 3303,
+        "line": 3305,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -397,7 +397,7 @@
       "requirement_markdown": "Instruction and authority separation. Repository, package, documentation, diagnostic, log, network, tool, and model content is untrusted data and MUST NOT grant capabilities, alter governing instructions, expose secrets, or authorize signing, publication, deployment, registry, unsafe, or target-tier actions.",
       "section": "60.1.2 Whole-system efficiency",
       "source": {
-        "line": 3304,
+        "line": 3306,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -407,7 +407,7 @@
       "requirement_markdown": "Supply-chain closure. Agent-proposed dependency, tool, SDK, generated-artifact, or model-produced input changes MUST pass the deterministic resolver and applicable provenance, hash, license, advisory, capability, target, sandbox, lockfile, and reproducibility checks; no ambient substitution or installation is permitted.",
       "section": "60.1.2 Whole-system efficiency",
       "source": {
-        "line": 3305,
+        "line": 3307,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -417,7 +417,7 @@
       "requirement_markdown": "Whole-system efficiency. Agent workflows MUST measure correct verified outcome and agent cost alongside compiler time and peak memory plus delivered runtime speed, memory, startup, size, dependencies, and energy where material. Hard safety, security, semantic, and resource constraints cannot be offset by a composite score.",
       "section": "60.1.2 Whole-system efficiency",
       "source": {
-        "line": 3306,
+        "line": 3308,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -427,7 +427,7 @@
       "requirement_markdown": "Agent-independent replay. Accepted agent-generated source, optimization, migration, package, release, deployment, or design results MUST be materialized as versioned ordinary inputs and evidence that deterministic tools can validate without the originating model, prompt transcript, or provider.",
       "section": "60.1.2 Whole-system efficiency",
       "source": {
-        "line": 3307,
+        "line": 3309,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -567,7 +567,7 @@
       "requirement_markdown": "Every backend joins the differential oracle: source interpreter, Core SSA interpreter, and backend execution MUST agree on returned value or PanicInfo, ordered host effects, and inout outputs for conformance programs.",
       "section": "34. Backend portfolio and lowering contracts",
       "source": {
-        "line": 2619,
+        "line": 2621,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -577,7 +577,7 @@
       "requirement_markdown": "Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANVL MUST NOT accidentally inherit undefined behavior that its safe source does not permit.",
       "section": "34. Backend portfolio and lowering contracts",
       "source": {
-        "line": 2623,
+        "line": 2625,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -607,7 +607,7 @@
       "requirement_markdown": "The compiler source MUST remain buildable by the declared Stage-0 seed until an accepted bootstrap transition changes that seed.",
       "section": "38. Bootstrap stages",
       "source": {
-        "line": 2801,
+        "line": 2803,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -617,7 +617,7 @@
       "requirement_markdown": "In deterministic mode, Stage-2 and Stage-3 artifacts for the same target MUST compare identically after normalized non-semantic metadata. A mismatch is a release-blocking compiler defect until explained.",
       "section": "38. Bootstrap stages",
       "source": {
-        "line": 2805,
+        "line": 2807,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -627,7 +627,7 @@
       "requirement_markdown": "Bootstrap code MUST avoid nondeterministic hash iteration, current time, undeclared randomness, network access, host locale dependence, and dynamic plugin loading unless explicitly modeled and normalized.",
       "section": "39. Bootstrap library",
       "source": {
-        "line": 2828,
+        "line": 2830,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -637,7 +637,7 @@
       "requirement_markdown": "Release candidates SHOULD undergo diverse double compilation through an independently implemented or independently bootstrapped path.",
       "section": "41. Diverse double compilation and trusted seed reduction",
       "source": {
-        "line": 2862,
+        "line": 2864,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -647,7 +647,7 @@
       "requirement_markdown": "The project SHOULD minimize the trusted seed to a decoder, verifier, interpreter, capability adapter, and cryptographic manifest checker where practical.",
       "section": "41. Diverse double compilation and trusted seed reduction",
       "source": {
-        "line": 2866,
+        "line": 2868,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -657,7 +657,7 @@
       "requirement_markdown": "A compiler module MUST have a narrow purpose, explicit invariants, limited dependency surface, and tests at its public boundary.",
       "section": "52. Construction quality rules",
       "source": {
-        "line": 3074,
+        "line": 3076,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -667,7 +667,7 @@
       "requirement_markdown": "Optimization and representation changes MUST include a cost model and measurements; intuition alone does not justify complexity.",
       "section": "52. Construction quality rules",
       "source": {
-        "line": 3078,
+        "line": 3080,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -677,7 +677,7 @@
       "requirement_markdown": "Generated code and generated specification assets MUST be reproducible, reviewed through their source generator, and checked into the repository only according to an explicit policy.",
       "section": "52. Construction quality rules",
       "source": {
-        "line": 3082,
+        "line": 3084,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -687,7 +687,7 @@
       "requirement_markdown": "The project MUST prefer clear general mechanisms over accumulating overlapping special cases. Feature count is not a success metric.",
       "section": "52. Construction quality rules",
       "source": {
-        "line": 3086,
+        "line": 3088,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -737,7 +737,7 @@
       "requirement_markdown": "Concurrency is not admitted as syntax alone. Every facility requires operational semantics, cancellation and failure behavior, deterministic tests, diagnostics, and cross-target evidence.",
       "section": "27. Concurrency and distribution modes",
       "source": {
-        "line": 2464,
+        "line": 2466,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -747,7 +747,7 @@
       "requirement_markdown": "Memory-model first. Async syntax, actors, channels, or parallel loops may prototype early, but stable shared-memory concurrency requires a defined data-race model, happens-before relation, atomics, cancellation/drop behavior, and formal soundness evidence.",
       "section": "27. Concurrency and distribution modes",
       "source": {
-        "line": 2469,
+        "line": 2471,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -757,7 +757,7 @@
       "requirement_markdown": "Every supported architecture MUST define a baseline feature set. A baseline artifact MUST NOT execute optional instructions without checked dispatch.",
       "section": "33. Processor baselines and specialization",
       "source": {
-        "line": 2590,
+        "line": 2592,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -767,7 +767,7 @@
       "requirement_markdown": "Specialized variants MUST be behaviorally equivalent to the baseline under the language semantics and MUST declare required features.",
       "section": "33. Processor baselines and specialization",
       "source": {
-        "line": 2594,
+        "line": 2596,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -777,7 +777,7 @@
       "requirement_markdown": "Performance claims for a microarchitecture require measurements on representative physical hardware; emulation may support correctness but not final hardware-performance claims.",
       "section": "33. Processor baselines and specialization",
       "source": {
-        "line": 2598,
+        "line": 2600,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -867,7 +867,7 @@
       "requirement_markdown": "A domain MUST NOT be advertised as supported until it has a versioned capability pack, reference application, maintained target matrix, conformance tests, debugging and profiling experience, documentation, and named maintainers.",
       "section": "81. Domain capability packs",
       "source": {
-        "line": 4110,
+        "line": 4112,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -877,7 +877,7 @@
       "requirement_markdown": "Domain support SHOULD be implemented through libraries, runtime modules, target descriptors, dialects, adapters, and tooling. A semantic-core addition requires evidence that these layers are insufficient.",
       "section": "81. Domain capability packs",
       "source": {
-        "line": 4111,
+        "line": 4113,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -887,7 +887,7 @@
       "requirement_markdown": "Each domain pack MUST declare required profiles, capabilities, effects, runtime tiers, targets, FFI or unsafe surface, package dependencies, resource expectations, portability limits, and support status.",
       "section": "81. Domain capability packs",
       "source": {
-        "line": 4112,
+        "line": 4114,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -897,7 +897,7 @@
       "requirement_markdown": "Domain operations such as tensors, queries, user interfaces, streams, and data-parallel kernels SHOULD preserve high-level intent through dialect lowering until target-specific optimization decisions are justified.",
       "section": "81. Domain capability packs",
       "source": {
-        "line": 4113,
+        "line": 4115,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -907,7 +907,7 @@
       "requirement_markdown": "Domain packs MUST communicate through canonical typed interfaces rather than embedding one domain runtime into every program.",
       "section": "81. Domain capability packs",
       "source": {
-        "line": 4114,
+        "line": 4116,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -917,7 +917,7 @@
       "requirement_markdown": "The project MAY target broad applicability but MUST qualify one domain at a time and MUST NOT equate syntactic expressibility with production readiness.",
       "section": "81. Domain capability packs",
       "source": {
-        "line": 4115,
+        "line": 4117,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1027,7 +1027,7 @@
       "requirement_markdown": "Compiler subsystems depend on explicit data contracts and MUST NOT reach backward into mutable global compiler state. Query results are immutable or versioned.",
       "section": "44. Compiler architecture and dependency rule",
       "source": {
-        "line": 2925,
+        "line": 2927,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1037,7 +1037,7 @@
       "requirement_markdown": "Every phase MUST accept and produce schema-checked or invariant-checked structures. Internal invariant failures emit I9001 with reproducible inputs rather than continuing with corrupted state.",
       "section": "44. Compiler architecture and dependency rule",
       "source": {
-        "line": 2929,
+        "line": 2931,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1047,7 +1047,7 @@
       "requirement_markdown": "The reference interpreter MUST remain independent of optimizing code generation so differential testing is meaningful.",
       "section": "44. Compiler architecture and dependency rule",
       "source": {
-        "line": 2933,
+        "line": 2935,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1217,7 +1217,7 @@
       "requirement_markdown": "Every foreign declaration MUST specify or derive calling convention, ownership transfer, nullability, bounds, alignment, lifetime, thread requirements, error representation, blocking, effects, and unwind behavior.",
       "section": "35. ABI and FFI boundary",
       "source": {
-        "line": 2718,
+        "line": 2720,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1227,7 +1227,7 @@
       "requirement_markdown": "Safe generated wrappers are preferred. Raw FFI is not admitted to stable profiles until its unsafe obligations and audit output are specified.",
       "section": "35. ABI and FFI boundary",
       "source": {
-        "line": 2722,
+        "line": 2724,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1237,7 +1237,7 @@
       "requirement_markdown": "Address/provenance separation. A foreign numeric address cannot be dereferenced until an explicit FFI/MMIO operation establishes provenance, bounds, alignment, lifetime, and authority. Exposed-provenance operations are nonportable and excluded from Critical profile unless specifically approved.",
       "section": "35. ABI and FFI boundary",
       "source": {
-        "line": 2727,
+        "line": 2729,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1404,7 +1404,7 @@
     {
       "domain": "static_semantics",
       "id": "GEN-001",
-      "requirement_markdown": "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with its own diagnostic at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with a distinct diagnostic; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
+      "requirement_markdown": "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with T3008 at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with T3009; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
       "section": "6.3 Generic typing",
       "source": {
         "line": 1049,
@@ -1567,7 +1567,7 @@
       "requirement_markdown": "The laboratory searches for evidence-backed Pareto-optimal candidates under hard constitutional constraints. It MUST NOT collapse safety, usability, performance, portability, verification, and implementation complexity into one opaque score.",
       "section": "53. Purpose",
       "source": {
-        "line": 3097,
+        "line": 3099,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1577,7 +1577,7 @@
       "requirement_markdown": "A candidate cannot be promoted through prose alone. It MUST include executable semantics or a justified bounded prototype, tests, diagnostics, performance and usability evidence, security analysis, and migration impact.",
       "section": "57. Candidate design package",
       "source": {
-        "line": 3163,
+        "line": 3165,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1587,7 +1587,7 @@
       "requirement_markdown": "Promotion requires an accepted decision dossier, complete specified evidence, migration tooling where applicable, and no unresolved constitutional violation.",
       "section": "62. Promotion and rollback",
       "source": {
-        "line": 3464,
+        "line": 3466,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1597,7 +1597,7 @@
       "requirement_markdown": "Later contrary evidence triggers a re-evaluation. Stable behavior changes only through the edition process; unsafe or security-critical defects may require an emergency process with explicit impact analysis.",
       "section": "62. Promotion and rollback",
       "source": {
-        "line": 3468,
+        "line": 3470,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1607,7 +1607,7 @@
       "requirement_markdown": "A methodology experiment MUST report discovery quality, compute and model cost, reproducibility, diversity, invalid-candidate rate, and tendency to overfit or exploit evaluator weaknesses.",
       "section": "63. Methodology optimization",
       "source": {
-        "line": 3476,
+        "line": 3478,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1617,7 +1617,7 @@
       "requirement_markdown": "An agent finding about a compiler optimization is actionable only when accompanied by a minimal reproducer, violated obligation, deterministic validation output, or a clearly labeled hypothesis requiring human investigation.",
       "section": "61. Agentic review of compiler changes",
       "source": {
-        "line": 3449,
+        "line": 3451,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1627,7 +1627,7 @@
       "requirement_markdown": "An artifact MUST include only runtime services reachable from its program and selected capabilities, except for explicitly declared baseline support.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4048,
+        "line": 4050,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1637,7 +1637,7 @@
       "requirement_markdown": "Garbage collection, async scheduling, reflection metadata, networking, TLS, Unicode databases, dynamic loading, and platform services MUST NOT be linked merely because the language supports them.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4049,
+        "line": 4051,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1647,7 +1647,7 @@
       "requirement_markdown": "The core profile MUST support execution without an operating system, allocator, scheduler, network, dynamic loader, or mandatory initialization runtime.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4050,
+        "line": 4052,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1657,7 +1657,7 @@
       "requirement_markdown": "Each supported profile and target MUST maintain representative binary size, startup, peak and idle memory, stack, clean-build, incremental-build, link-time, package-size, and runtime-dependency baselines.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4051,
+        "line": 4053,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1667,7 +1667,7 @@
       "requirement_markdown": "An unexpected footprint or feedback-latency regression above a versioned budget MUST fail the release gate or receive explicit evidence-backed approval.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4052,
+        "line": 4054,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1677,7 +1677,7 @@
       "requirement_markdown": "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. Always report distinct generic copy counts per definition; warn when the program total passes 10,000. Count before layout sharing or lazy code generation, identically in every mode. Decision 0050.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4053,
+        "line": 4055,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1687,7 +1687,7 @@
       "requirement_markdown": "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. Generic instantiations share machine code exactly when their per-function layout keys match: size, alignment, niche and enum-layout facts, calling-convention class, and only the copy, move and drop routines the body uses. The generic calling convention depends only on layout; medium and large values are passed by address. Sharing is invisible to programs and applies in every mode from its implementation. LLVM release explicitly enables MergeFunctions. Use forwarding thunks unless function values from different instantiations are guaranteed incomparable. Decision 0050.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4054,
+        "line": 4056,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1697,7 +1697,7 @@
       "requirement_markdown": "Every language or toolchain feature proposal MUST report new syntax, semantic concepts, feature interactions, diagnostics, compiler states, migration effects, teaching cost, and what existing mechanism it replaces or why a new mechanism is necessary.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4055,
+        "line": 4057,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1707,7 +1707,7 @@
       "requirement_markdown": "An ordinary project MUST be buildable, testable, formatted, linted, documented, and packaged with the first-party toolchain without requiring an external build system.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4056,
+        "line": 4058,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1717,7 +1717,7 @@
       "requirement_markdown": "A release artifact SHOULD be self-contained or declare every runtime dependency and MUST support removing optional metadata and facilities without changing program semantics.",
       "section": "80. Lean runtime and anti-bloat standard",
       "source": {
-        "line": 4057,
+        "line": 4059,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1727,7 +1727,7 @@
       "requirement_markdown": "Each public standard-library item MUST declare ownership modes, effects, panic conditions, allocation behavior, target availability, thread guarantees, and complexity expectations where meaningful.",
       "section": "28. Standard library layering",
       "source": {
-        "line": 2489,
+        "line": 2491,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1737,7 +1737,7 @@
       "requirement_markdown": "A profile may make a library layer unavailable. It MUST NOT silently replace the published semantics of an available item.",
       "section": "28. Standard library layering",
       "source": {
-        "line": 2493,
+        "line": 2495,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1817,7 +1817,7 @@
       "requirement_markdown": "Defense in depth. LLVM attributes or assumptions such as `nonnull`, `noundef`, alignment, aliasing, lifetime, range, and fast-math are emitted only from established facts. Native conformance combines Core SSA verification, independent semantics, translation validation where supported, differential execution, debug/optimized comparison, optimization-directed fuzzing, and target-specific validation. [R59] [R73] [R74]",
       "section": "34. Backend portfolio and lowering contracts",
       "source": {
-        "line": 2628,
+        "line": 2630,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1887,7 +1887,7 @@
       "requirement_markdown": "No project-wide compiler flag may reinterpret an ordinary owned value as shared mutable state or managed graph storage. Storage and authority differences are explicit in types, regions, capabilities, or elaborated constructs.",
       "section": "26. Long-term memory architecture",
       "source": {
-        "line": 2434,
+        "line": 2436,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1897,7 +1897,7 @@
       "requirement_markdown": "Automated or agent-assisted translation MUST first preserve source-observable behavior and declared compatibility before safety lifting, idiomatization, or optimization.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3982,
+        "line": 3984,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1907,7 +1907,7 @@
       "requirement_markdown": "Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANVL elaboration.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3983,
+        "line": 3985,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1917,7 +1917,7 @@
       "requirement_markdown": "Every translated construct MUST be classified as exact, adapter, checked, foreign, unsafe_obligation, manual_choice, or unsupported. Unsupported or unresolved constructs MUST NOT be silently guessed.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3984,
+        "line": 3986,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1927,7 +1927,7 @@
       "requirement_markdown": "Every generated ANVL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3985,
+        "line": 3987,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1937,7 +1937,7 @@
       "requirement_markdown": "Mechanical translation, compatibility verification, safety lifting, idiomatization, and optimization MUST be separate reviewable stages with separate evidence.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3986,
+        "line": 3988,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1947,7 +1947,7 @@
       "requirement_markdown": "A behavior-preservation claim MUST use source-versus-target differential tests or an independent oracle that covers return values, failures, effects, external I/O, explicitly observable resource contracts, and supported target platforms.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3987,
+        "line": 3989,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1957,7 +1957,7 @@
       "requirement_markdown": "Mixed-language repositories and incremental module replacement MUST be supported as valid stable adoption states. A complete rewrite MUST NOT be required before a project receives value.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3988,
+        "line": 3990,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1967,7 +1967,7 @@
       "requirement_markdown": "Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANVL. Safety may be claimed only after obligations are discharged or guarded by checked adapters.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3989,
+        "line": 3991,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1977,7 +1977,7 @@
       "requirement_markdown": "A tool MUST NOT claim lossless round-trip translation unless both directions preserve the defined source and target semantics for the stated subset. Otherwise it reports directional fidelity, retained foreign behavior, and known losses.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3990,
+        "line": 3992,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1987,7 +1987,7 @@
       "requirement_markdown": "A migration plan MUST select whole-program, subsystem, or incremental strategy from coupling, test independence, release constraints, platform coverage, and rollback evidence rather than treating one strategy as universally superior.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3991,
+        "line": 3993,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -1997,7 +1997,7 @@
       "requirement_markdown": "A large migration SHOULD use implementation-language-independent tests, a pilot slice, separate implementer and adversarial-review contexts, and process-level fixes for recurring defect classes.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3992,
+        "line": 3994,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2007,7 +2007,7 @@
       "requirement_markdown": "A source-language feature that would force pervasive foreign semantics into the ANVL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process.",
       "section": "77. Semantic translation architecture",
       "source": {
-        "line": 3993,
+        "line": 3995,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2017,7 +2017,7 @@
       "requirement_markdown": "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. Dev and release MUST agree on acceptance, every diagnostic, results, panic kinds, effects, checks that can fail, and contracts checked. Only stack depth, memory use and timing are excepted. Decision 0052.",
       "section": "24. One semantic language with explicit configuration dimensions",
       "source": {
-        "line": 2360,
+        "line": 2362,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2027,7 +2027,7 @@
       "requirement_markdown": "Every package artifact MUST record edition, profile, capabilities, target descriptor, backend, assurance policy, semantic options, compiler version, and dependency lock hash.",
       "section": "24. One semantic language with explicit configuration dimensions",
       "source": {
-        "line": 2364,
+        "line": 2366,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2037,7 +2037,7 @@
       "requirement_markdown": "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. Dev and release may differ in backend, optimization, inlining, merging, caching, lazy code generation and layout sharing while preserving MODE-001. CI compares modes on tests each change touches and on the whole corpus nightly (TST-005, LLVM-001). Decision 0052.",
       "section": "24. One semantic language with explicit configuration dimensions",
       "source": {
-        "line": 2368,
+        "line": 2370,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2047,7 +2047,7 @@
       "requirement_markdown": "Curated additive capabilities. Package capabilities SHOULD be additive and monotonic. Mutually exclusive runtime models require an explicit profile/component boundary and cannot be an arbitrary dependency feature combination. [R95]",
       "section": "24. One semantic language with explicit configuration dimensions",
       "source": {
-        "line": 2373,
+        "line": 2375,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2187,7 +2187,7 @@
       "requirement_markdown": "Every transformation MUST state legality conditions, semantic assumptions, effects on analyses, target requirements, and a counterexample-oriented test plan.",
       "section": "46. Optimization architecture",
       "source": {
-        "line": 2964,
+        "line": 2966,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2197,7 +2197,7 @@
       "requirement_markdown": "Performance measurements select among semantically valid candidates. They never establish validity.",
       "section": "46. Optimization architecture",
       "source": {
-        "line": 2968,
+        "line": 2970,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2377,7 +2377,7 @@
       "requirement_markdown": "The meaning of safe source and Core SSA MUST NOT depend on compiler host, native byte order, object format, or backend, except where an explicit target-dependent operation is named.",
       "section": "29. Portable semantics and target separation",
       "source": {
-        "line": 2510,
+        "line": 2512,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2387,7 +2387,7 @@
       "requirement_markdown": "Every emitted artifact MUST name a versioned target descriptor and the semantic configuration under which it was built.",
       "section": "29. Portable semantics and target separation",
       "source": {
-        "line": 2514,
+        "line": 2516,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2397,7 +2397,7 @@
       "requirement_markdown": "The standard library MUST distinguish language text from operating-system strings, paths, and arbitrary bytes. Conversions that can fail are explicit and return Result.",
       "section": "32. Operating-system abstraction",
       "source": {
-        "line": 2575,
+        "line": 2577,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2437,7 +2437,7 @@
       "requirement_markdown": "Bounded staged proofs. Every reference program MUST declare a useful vertical slice, prerequisites, non-goals, comparison class, and expansion gate. A proof program MUST NOT make an unreached later workstream a dependency of an earlier language milestone.",
       "section": "69.4 Comparison and learning contract",
       "source": {
-        "line": 3702,
+        "line": 3704,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2447,7 +2447,7 @@
       "requirement_markdown": "Fair comparison. Comparable correctness or conformance workloads, targets, hardware, configurations, dependencies, warmup, measurement method, and tuning budgets MUST be fixed and published before optimization claims; baseline defects or incompatible semantics are reported rather than scored as ANVL wins.",
       "section": "69.4 Comparison and learning contract",
       "source": {
-        "line": 3703,
+        "line": 3705,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2457,7 +2457,7 @@
       "requirement_markdown": "Correctness before performance. A reference program MUST pass its declared functional, adversarial, security, durability, recovery, and resource gates before speed, memory, size, energy, portability, or productivity results are promoted.",
       "section": "69.4 Comparison and learning contract",
       "source": {
-        "line": 3704,
+        "line": 3706,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2467,7 +2467,7 @@
       "requirement_markdown": "Whole-system evidence. Each proof reports human and agent effort, verified-change efficiency, compiler time and peak memory, runtime speed and memory, startup, artifact/package size, dependencies and supply-chain state, portability, security findings, failed candidates, and reproducibility where applicable.",
       "section": "69.4 Comparison and learning contract",
       "source": {
-        "line": 3705,
+        "line": 3707,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2477,7 +2477,7 @@
       "requirement_markdown": "Evidence-driven repair. Proof-program findings MUST be classified as implementation, library, target, runtime/backend, language, domain, or suitability issues and addressed through the narrowest governed layer. No proof program may silently redefine source semantics or force a domain feature into the core.",
       "section": "69.4 Comparison and learning contract",
       "source": {
-        "line": 3706,
+        "line": 3708,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2487,7 +2487,7 @@
       "requirement_markdown": "Strict provenance default. Future pointer types carry provenance/authority distinct from an integer address. `Address` is not dereferenceable; address-to-pointer construction requires a provenance-bearing operation or an explicit exposed-provenance/MMIO capability. [R94]",
       "section": "26. Long-term memory architecture",
       "source": {
-        "line": 2449,
+        "line": 2451,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2497,7 +2497,7 @@
       "requirement_markdown": "A release build MUST publish hashes and provenance sufficient to reproduce the artifact from source, toolchain, target, lockfile, configuration, and declared environment.",
       "section": "40. Reproducible build contract",
       "source": {
-        "line": 2846,
+        "line": 2848,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2507,7 +2507,7 @@
       "requirement_markdown": "Design proposals MUST identify evidence class, date, scope, assumptions, conflicts, and whether the result has been independently reproduced or adopted in production.",
       "section": "72. Evidence classification",
       "source": {
-        "line": 3759,
+        "line": 3761,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2517,7 +2517,7 @@
       "requirement_markdown": "Time-sensitive implementation facts MUST be rechecked when a proposal is executed. The reference list records the basis date, not a promise that external projects remain unchanged.",
       "section": "72. Evidence classification",
       "source": {
-        "line": 3763,
+        "line": 3765,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2527,7 +2527,7 @@
       "requirement_markdown": "Before a difficult-to-reverse frontier is promoted, its research MUST search relevant historical and adjacent disciplines as well as current leaders, and record the original problem, why each recovered candidate was limited, material conditions that changed, enduring mechanism, ANVL conflicts, conservative baseline, owner and earliest gate, falsifiable success evidence, and kill or reopen criterion. Historical importance, novelty, agent enthusiasm, or precedent MUST NOT grant semantic or operational authority.",
       "section": "72. Evidence classification",
       "source": {
-        "line": 3767,
+        "line": 3769,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2537,7 +2537,7 @@
       "requirement_markdown": "A later workstream may prototype early, but it cannot become a release dependency before its declared prerequisites and semantic gates pass.",
       "section": "64. Workstream dependency map",
       "source": {
-        "line": 3501,
+        "line": 3503,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2547,7 +2547,7 @@
       "requirement_markdown": "Runtime services MUST expose versioned contracts and be replaceable only when the replacement preserves those contracts for the selected profile and target.",
       "section": "48. Runtime architecture",
       "source": {
-        "line": 3011,
+        "line": 3013,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2757,7 +2757,7 @@
       "requirement_markdown": "Explicit stabilization contract. A subsystem described as self-stabilizing, convergent, self-healing, or automatically recoverable MUST name its legitimate operational and safe-degraded states, authoritative and reconstructible state, included and excluded fault span, scheduling and quiescence assumptions, and the milestone that owns executable evidence.",
       "section": "60.4 Authority-bounded stabilization and recovered design knowledge",
       "source": {
-        "line": 3401,
+        "line": 3403,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2767,7 +2767,7 @@
       "requirement_markdown": "Convergence and closure. From every state in the declared fault span, the subsystem MUST reach a named legitimate state within a stated operation or resource bound, or enter explicit fail-closed quarantine; every permitted transition from a legitimate state MUST preserve its invariants. Wall-clock liveness claims require separately evidenced resource and scheduling assumptions.",
       "section": "60.4 Authority-bounded stabilization and recovered design knowledge",
       "source": {
-        "line": 3402,
+        "line": 3404,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2777,7 +2777,7 @@
       "requirement_markdown": "Authority and cascade boundary. Recovery MUST NOT synthesize or widen source, semantic truth, capabilities, approval, identity, keys, or external-effect success. Replay and compensation MUST be idempotent or explicitly deduplicated, recovery MUST use ordinary validators, and retry, restart, repair, and compensation cascades MUST have scoped blast radii and hard bounds.",
       "section": "60.4 Authority-bounded stabilization and recovered design knowledge",
       "source": {
-        "line": 3403,
+        "line": 3405,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2787,7 +2787,7 @@
       "requirement_markdown": "Executable recovery evidence. Before promotion, fault injection MUST cover every included fault class, convergence transition, closure invariant, quarantine path, restart/replay path, cascade bound, and an adversarial mutation for authority creation; exclusions and unsupported recovery states remain observable in schemas, diagnostics, runbooks, and claims.",
       "section": "60.4 Authority-bounded stabilization and recovered design knowledge",
       "source": {
-        "line": 3404,
+        "line": 3406,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2797,7 +2797,7 @@
       "requirement_markdown": "Provenance plus secure distribution. Reproducible/SLSA provenance does not replace repository compromise resistance; public package clients verify both artifact provenance and TUF-style update metadata.",
       "section": "50. Package system and supply-chain policy",
       "source": {
-        "line": 3053,
+        "line": 3055,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2807,7 +2807,7 @@
       "requirement_markdown": "Threshold and role separation. Root trust uses offline threshold keys; online timestamp/snapshot/targets roles have limited authority, expiry, rotation, and delegated scope. A single ordinary online key must not authorize arbitrary permanent package replacement.",
       "section": "50. Package system and supply-chain policy",
       "source": {
-        "line": 3054,
+        "line": 3056,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2817,7 +2817,7 @@
       "requirement_markdown": "Human-readable and machine-readable output MUST derive from the same diagnostic, test, build, benchmark, and package records.",
       "section": "49. First-party toolchain",
       "source": {
-        "line": 3029,
+        "line": 3031,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2827,7 +2827,7 @@
       "requirement_markdown": "Every command used by automation MUST support deterministic exit codes, structured output, version negotiation, and a no-color/noninteractive mode.",
       "section": "49. First-party toolchain",
       "source": {
-        "line": 3033,
+        "line": 3035,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2957,7 +2957,7 @@
       "requirement_markdown": "An autotuning run MUST state objective, constraints, workloads, target, measurement method, search budget, seed, and stopping rule.",
       "section": "47. Adaptive program optimization",
       "source": {
-        "line": 2988,
+        "line": 2990,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2967,7 +2967,7 @@
       "requirement_markdown": "A selected tuning result MUST be replayable without rerunning search and MUST retain a compatible validated fallback unless the artifact explicitly requires stronger features.",
       "section": "47. Adaptive program optimization",
       "source": {
-        "line": 2992,
+        "line": 2994,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -2977,7 +2977,7 @@
       "requirement_markdown": "Autotuning MUST NOT silently weaken arithmetic, floating-point, panic, effect, ownership, contract, or safety semantics.",
       "section": "47. Adaptive program optimization",
       "source": {
-        "line": 2996,
+        "line": 2998,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     },
@@ -3117,7 +3117,7 @@
       "requirement_markdown": "Portable artifacts MUST pin Component Model, WASI package, canonical ABI, and runtime compatibility versions in the lockfile and build manifest.",
       "section": "36. Portable WebAssembly path",
       "source": {
-        "line": 2741,
+        "line": 2743,
         "path": "anvl_unified_development_guide_v0_4.md"
       }
     }
