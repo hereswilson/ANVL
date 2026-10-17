@@ -485,6 +485,9 @@ fn validate_payload(
                 frame.depth,
                 matches!(frame.ty, CanonicalType::Nominal { .. }),
             )?;
+            if let RuntimeValue::Function { signature, .. } = frame.value {
+                context.validate_closed_type(signature, u16::from(target.bits()), budget)?;
+            }
             check_node(frame.value, &frame.ty, context, target)?;
             if let (
                 RuntimeValue::Variant {
@@ -622,6 +625,20 @@ fn check_node(
     target: TargetPointerWidth,
 ) -> Result<(), AdmissionError> {
     let valid = match (value, ty) {
+        (
+            RuntimeValue::Function {
+                definition,
+                signature,
+                target: actual,
+            },
+            CanonicalType::Function { .. },
+        ) => {
+            *actual == target
+                && signature.as_ref() == ty
+                && context
+                    .function_type(definition)
+                    .is_some_and(|actual| crate::function_signatures_compatible(actual, signature))
+        }
         (RuntimeValue::Unit, CanonicalType::Primitive(PrimitiveType::Unit))
         | (RuntimeValue::Bool(_), CanonicalType::Primitive(PrimitiveType::Bool))
         | (RuntimeValue::Character(_), CanonicalType::Primitive(PrimitiveType::Char))

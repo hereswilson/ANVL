@@ -1019,6 +1019,9 @@ fn project(
 
 fn project_value(value: &RuntimeValue, adapter: &Adapter) -> Result<Value, String> {
     match value {
+        RuntimeValue::Function { .. } => {
+            Err("function values are outside the M1F adapter profile".into())
+        }
         RuntimeValue::Unit => Ok(json!({"kind": "unit"})),
         RuntimeValue::Bool(value) => Ok(json!({"kind": "bool", "value": value})),
         RuntimeValue::Character(value) => Ok(json!({"kind": "char", "value": value.to_string()})),

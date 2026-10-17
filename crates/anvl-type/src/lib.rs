@@ -1235,6 +1235,10 @@ pub struct TypeChecker {
     source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     source_indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
+    source_function_values: BTreeMap<Box<str>, Box<str>>,
+    source_builtin_function_values: BTreeMap<Box<str>, (CanonicalType, CheckedTextQuery)>,
+    source_function_view_inputs: BTreeMap<Box<str>, CanonicalType>,
+    source_indirect_calls: BTreeMap<Box<str>, CanonicalType>,
     source_variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
     source_postfix_types: BTreeMap<Box<str>, CanonicalType>,
     source_text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
@@ -1279,6 +1283,10 @@ impl TypeChecker {
             source_field_assignment_targets: BTreeMap::new(),
             source_indexed_places: BTreeMap::new(),
             source_direct_calls: BTreeMap::new(),
+            source_function_values: BTreeMap::new(),
+            source_builtin_function_values: BTreeMap::new(),
+            source_function_view_inputs: BTreeMap::new(),
+            source_indirect_calls: BTreeMap::new(),
             source_variant_constructors: BTreeMap::new(),
             source_postfix_types: BTreeMap::new(),
             source_text_queries: BTreeMap::new(),
@@ -3075,6 +3083,10 @@ pub struct CheckedLoweringFacts {
     field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     direct_calls: BTreeMap<Box<str>, Box<str>>,
+    function_values: BTreeMap<Box<str>, Box<str>>,
+    builtin_function_values: BTreeMap<Box<str>, (CanonicalType, CheckedTextQuery)>,
+    function_view_inputs: BTreeMap<Box<str>, CanonicalType>,
+    indirect_calls: BTreeMap<Box<str>, CanonicalType>,
     variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
     postfix_types: BTreeMap<Box<str>, CanonicalType>,
     text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
@@ -3082,6 +3094,25 @@ pub struct CheckedLoweringFacts {
 }
 
 impl CheckedLoweringFacts {
+    pub fn builtin_function_values(
+        &self,
+    ) -> impl Iterator<Item = (&str, &CanonicalType, CheckedTextQuery)> {
+        self.builtin_function_values
+            .iter()
+            .map(|(symbol, (ty, query))| (symbol.as_ref(), ty, *query))
+    }
+    pub fn builtin_function_type(&self, symbol: &str) -> Option<&CanonicalType> {
+        self.builtin_function_values.get(symbol).map(|(ty, _)| ty)
+    }
+    pub fn function_view_input(&self, expression: &str) -> Option<&CanonicalType> {
+        self.function_view_inputs.get(expression)
+    }
+    pub fn function_value(&self, expression: &str) -> Option<&str> {
+        self.function_values.get(expression).map(AsRef::as_ref)
+    }
+    pub fn indirect_call(&self, expression: &str) -> Option<&CanonicalType> {
+        self.indirect_calls.get(expression)
+    }
     pub fn contract_result(&self, symbol: &str) -> Option<&CheckedBinderDescriptor> {
         self.contract_results.get(symbol)
     }
@@ -4696,17 +4727,71 @@ fn check_source_expression_inner(
                 .or_else(|| environment.functions.get(local_name))
                 .cloned()
             {
-                return if let Some(expected) = expected {
+                if !function.generic.generic_names.is_empty() && expected.is_none() {
+                    checker.emit("T3004", &id, None, None, true);
+                    return None;
+                }
+                let actual = function.canonical.clone();
+                let result = if let Some(expected) = expected {
                     effects::check_function_value(&function, expected, &id, checker)
                 } else {
                     checker.accept(function.canonical)
                 };
+                if result.is_some() {
+                    checker
+                        .source_function_values
+                        .insert(id.into(), function.generic.symbol().into());
+                    let query = match name.as_str() {
+                        "text::byte_len" => Some(CheckedTextQuery::ByteLen),
+                        "text::scalar_count" => Some(CheckedTextQuery::ScalarCount),
+                        "text::scalar_at" => Some(CheckedTextQuery::ScalarAt),
+                        _ => None,
+                    };
+                    if let Some(query) = query.filter(|_| function.prelude.is_some()) {
+                        if let CanonicalType::Function { parameters, .. } = &actual {
+                            let copy = parameters
+                                .iter()
+                                .map(|parameter| {
+                                    ownership::is_copy(
+                                        &parameter.ty,
+                                        &environment.copy_definitions,
+                                        checker,
+                                        1,
+                                    )
+                                })
+                                .collect();
+                            checker
+                                .source_parameter_copy
+                                .insert(function.generic.symbol().into(), copy);
+                        }
+                        checker
+                            .source_builtin_function_values
+                            .insert(function.generic.symbol().into(), (actual, query));
+                    }
+                }
+                return result;
             }
             let Some(ty) = environment.values.get(local_name).cloned() else {
                 checker.emit("N2001", &id, expected.cloned(), None, true);
                 return None;
             };
-            let result = check_synthesized(ty, expected, &id, checker);
+            let result = if let Some(expected) = expected {
+                if matches!(
+                    (&ty, expected),
+                    (
+                        CanonicalType::Function { .. },
+                        CanonicalType::Function { .. }
+                    )
+                ) && ty != *expected
+                {
+                    checker
+                        .source_function_view_inputs
+                        .insert(id.clone().into(), ty.clone());
+                }
+                effects::check_typed_function_value(&ty, expected, &id, checker)
+            } else {
+                checker.accept(ty)
+            };
             if result.is_some() {
                 if let Some(descriptor) = environment.local_binders.get(local_name) {
                     checker
@@ -5128,19 +5213,20 @@ fn check_source_postfix(
     for (index, suffix) in suffixes.iter().enumerate() {
         let diagnostics_before = checker.diagnostics.len();
         current = match syntax_kind(suffix)? {
-            SyntaxKind::CallSuffix if index == 0 => {
-                let mut paths = Vec::new();
-                descendants(&primary, SyntaxKind::Path, &mut paths);
-                let path = paths.first()?;
-                let name = path.text().replace(char::is_whitespace, "");
+            SyntaxKind::CallSuffix => {
+                let path = (index == 0).then(|| direct_source_path(&primary)).flatten();
+                let name = path
+                    .as_ref()
+                    .map(|path| path.text().replace(char::is_whitespace, ""))
+                    .unwrap_or_default();
                 let local_name = name.rsplit("::").next().unwrap_or(&name);
                 let arguments = child(suffix, SyntaxKind::ArgumentList)
                     .map(|list| children(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
                 let expected = (index + 1 == suffixes.len()).then_some(expected).flatten();
-                if let Some(constructor) =
+                if let Some(constructor) = path.as_ref().and_then(|path| {
                     pattern::variant_constructor(module, environment, &pattern::path_segments(path))
-                {
+                }) {
                     pattern::check_variant_constructor(
                         constructor,
                         Some(&arguments),
@@ -5168,14 +5254,21 @@ fn check_source_postfix(
                         &expression_id(module.module_path(), node),
                     )
                 } else {
-                    let callable = check_source_expression(
-                        &primary,
-                        None,
-                        module,
-                        generics,
-                        environment,
-                        checker,
-                    )?;
+                    let callable = match current.take() {
+                        Some(callable) => callable,
+                        None => check_source_expression(
+                            &primary,
+                            None,
+                            module,
+                            generics,
+                            environment,
+                            checker,
+                        )?,
+                    };
+                    checker.source_indirect_calls.insert(
+                        expression_id(module.module_path(), suffix).into(),
+                        callable.clone(),
+                    );
                     check_source_function_type_call(
                         &callable,
                         &arguments,
@@ -5317,6 +5410,23 @@ fn check_source_postfix(
             }
             return None;
         }
+        if syntax_kind(suffix) == Some(SyntaxKind::CallSuffix) && index == 0 {
+            let node_id = expression_id(module.module_path(), node);
+            let suffix_id = expression_id(module.module_path(), suffix);
+            if let Some(target) = checker.source_direct_calls.get(node_id.as_str()).cloned() {
+                checker
+                    .source_direct_calls
+                    .insert(suffix_id.clone().into(), target);
+            }
+            if let Some(call) = checker.source_builtin_calls.get(node_id.as_str()).copied() {
+                checker
+                    .source_builtin_calls
+                    .insert(suffix_id.clone().into(), call);
+            }
+            if let Some(query) = checker.source_text_queries.get(node_id.as_str()).copied() {
+                checker.source_text_queries.insert(suffix_id.into(), query);
+            }
+        }
         checker.source_postfix_types.insert(
             expression_id(module.module_path(), suffix).into(),
             current.clone()?,
@@ -5328,6 +5438,25 @@ fn check_source_postfix(
         &expression_id(module.module_path(), node),
         checker,
     )
+}
+
+fn direct_source_path(node: &SyntaxNode) -> Option<SyntaxNode> {
+    let mut current = node.clone();
+    loop {
+        if syntax_kind(&current) == Some(SyntaxKind::PathPrimary) {
+            return child(&current, SyntaxKind::Path);
+        }
+        if current.children_with_tokens().filter_map(SyntaxElement::into_token).any(|token| {
+            matches!(token.leaf_kind(), LeafKind::Token(kind) if !matches!(kind, TokenKind::LeftParen | TokenKind::RightParen))
+        }) { return None; }
+        let mut children = current.children();
+        let nested = children.next()?;
+        if children.next().is_some() {
+            return None;
+        }
+        drop(children);
+        current = nested;
+    }
 }
 
 fn propagation_payload(
@@ -6308,104 +6437,151 @@ pub fn check_modules(
         &mut checker,
     );
 
-    for module in resolved.modules() {
-        let mut environment = SourceEnvironment {
-            equality_definitions: equality_definitions.clone().into_boxed_slice(),
-            copy_definitions: copy_definitions.clone(),
-            aliases: Arc::new(aliases.clone()),
-            pattern_definitions: pattern_definitions.clone(),
-            pointer_width: const_config.pointer_width(),
-            ..SourceEnvironment::default()
-        };
-        Arc::make_mut(&mut environment.functions).extend(prelude_functions.clone());
-        for nominal in PRELUDE_NOMINAL_TYPES {
-            Arc::make_mut(&mut environment.pattern_names)
-                .insert(nominal.symbol.into(), nominal.name.into());
-        }
-        for symbol in module.symbols() {
-            if let Some(function) = functions_by_id.get(symbol.id()) {
-                Arc::make_mut(&mut environment.functions)
-                    .insert(symbol.name().into(), function.clone());
-                environment
-                    .values
-                    .insert_module(symbol.name().into(), function.canonical.clone());
-            }
-            if let Some(value) = values_by_id.get(symbol.id()) {
-                environment
-                    .values
-                    .insert_module(symbol.name().into(), value.clone());
-            }
-            if let Some(constant) = constants
-                .iter()
-                .find(|constant| constant.symbol.as_ref() == symbol.id())
-            {
-                Arc::make_mut(&mut environment.constant_values)
-                    .insert(symbol.name().into(), constant.value.clone());
-                Arc::make_mut(&mut environment.constant_symbols)
-                    .insert(symbol.name().into(), symbol.id().into());
-            }
-            if matches!(
-                symbol.kind(),
-                DeclarationKind::Struct | DeclarationKind::Enum
-            ) {
+    let body_seed = checker.clone();
+    let declaration_seed = declarations.clone();
+    let initial_effects = functions_by_id
+        .iter()
+        .map(|(symbol, function)| (symbol.clone(), function.generic.effects.clone()))
+        .collect::<BTreeMap<_, _>>();
+    let check_bodies = |functions_by_id: &BTreeMap<Box<str>, SourceFunction>,
+                        checker: &mut TypeChecker| {
+        for module in resolved.modules() {
+            let mut environment = SourceEnvironment {
+                equality_definitions: equality_definitions.clone().into_boxed_slice(),
+                copy_definitions: copy_definitions.clone(),
+                aliases: Arc::new(aliases.clone()),
+                pattern_definitions: pattern_definitions.clone(),
+                pointer_width: const_config.pointer_width(),
+                ..SourceEnvironment::default()
+            };
+            Arc::make_mut(&mut environment.functions).extend(prelude_functions.clone());
+            for nominal in PRELUDE_NOMINAL_TYPES {
                 Arc::make_mut(&mut environment.pattern_names)
-                    .insert(symbol.id().into(), symbol.name().into());
+                    .insert(nominal.symbol.into(), nominal.name.into());
             }
-        }
-        for binding in module.bindings() {
-            if let Some(function) = functions_by_id.get(binding.target_id()) {
-                Arc::make_mut(&mut environment.functions)
-                    .insert(binding.name().into(), function.clone());
+            for symbol in module.symbols() {
+                if let Some(function) = functions_by_id.get(symbol.id()) {
+                    Arc::make_mut(&mut environment.functions)
+                        .insert(symbol.name().into(), function.clone());
+                    environment
+                        .values
+                        .insert_module(symbol.name().into(), function.canonical.clone());
+                }
+                if let Some(value) = values_by_id.get(symbol.id()) {
+                    environment
+                        .values
+                        .insert_module(symbol.name().into(), value.clone());
+                }
+                if let Some(constant) = constants
+                    .iter()
+                    .find(|constant| constant.symbol.as_ref() == symbol.id())
+                {
+                    Arc::make_mut(&mut environment.constant_values)
+                        .insert(symbol.name().into(), constant.value.clone());
+                    Arc::make_mut(&mut environment.constant_symbols)
+                        .insert(symbol.name().into(), symbol.id().into());
+                }
+                if matches!(
+                    symbol.kind(),
+                    DeclarationKind::Struct | DeclarationKind::Enum
+                ) {
+                    Arc::make_mut(&mut environment.pattern_names)
+                        .insert(symbol.id().into(), symbol.name().into());
+                }
+            }
+            for binding in module.bindings() {
+                if let Some(function) = functions_by_id.get(binding.target_id()) {
+                    Arc::make_mut(&mut environment.functions)
+                        .insert(binding.name().into(), function.clone());
+                    environment
+                        .values
+                        .insert_module(binding.name().into(), function.canonical.clone());
+                }
+                if let Some(value) = values_by_id.get(binding.target_id()) {
+                    environment
+                        .values
+                        .insert_module(binding.name().into(), value.clone());
+                }
+                if let Some(constant) = constants
+                    .iter()
+                    .find(|constant| constant.symbol.as_ref() == binding.target_id())
+                {
+                    Arc::make_mut(&mut environment.constant_values)
+                        .insert(binding.name().into(), constant.value.clone());
+                    Arc::make_mut(&mut environment.constant_symbols)
+                        .insert(binding.name().into(), binding.target_id().into());
+                }
+                if pattern_definitions
+                    .iter()
+                    .any(|definition| definition.symbol.as_ref() == binding.target_id())
+                {
+                    Arc::make_mut(&mut environment.pattern_names)
+                        .insert(binding.target_id().into(), binding.name().into());
+                }
+            }
+            environment.module_nfc_names = Arc::new(
                 environment
                     .values
-                    .insert_module(binding.name().into(), function.canonical.clone());
-            }
-            if let Some(value) = values_by_id.get(binding.target_id()) {
-                environment
-                    .values
-                    .insert_module(binding.name().into(), value.clone());
-            }
-            if let Some(constant) = constants
-                .iter()
-                .find(|constant| constant.symbol.as_ref() == binding.target_id())
-            {
-                Arc::make_mut(&mut environment.constant_values)
-                    .insert(binding.name().into(), constant.value.clone());
-                Arc::make_mut(&mut environment.constant_symbols)
-                    .insert(binding.name().into(), binding.target_id().into());
-            }
-            if pattern_definitions
-                .iter()
-                .any(|definition| definition.symbol.as_ref() == binding.target_id())
-            {
-                Arc::make_mut(&mut environment.pattern_names)
-                    .insert(binding.target_id().into(), binding.name().into());
-            }
-        }
-        environment.module_nfc_names = Arc::new(
-            environment
-                .values
-                .module
-                .keys()
-                .chain(environment.functions.keys())
-                .chain(environment.aliases.keys())
-                .chain(environment.pattern_names.keys())
-                .filter(|name| !name.is_ascii())
-                .map(|name| normalize_identifier(name).into_boxed_str())
-                .collect(),
-        );
-        for symbol in module.symbols() {
-            if let Some(function) = functions_by_id.get(symbol.id()) {
-                if resolved.external_function(symbol.id()).is_some() {
-                    // Reuse charged structural Copy derivation without a body.
-                    ownership::check_function(function, module, &environment, &mut checker);
-                } else {
-                    check_source_function_body(function, module, &environment, &mut checker);
+                    .module
+                    .keys()
+                    .chain(environment.functions.keys())
+                    .chain(environment.aliases.keys())
+                    .chain(environment.pattern_names.keys())
+                    .filter(|name| !name.is_ascii())
+                    .map(|name| normalize_identifier(name).into_boxed_str())
+                    .collect(),
+            );
+            for symbol in module.symbols() {
+                if let Some(function) = functions_by_id.get(symbol.id()) {
+                    if resolved.external_function(symbol.id()).is_some() {
+                        // Reuse charged structural Copy derivation without a body.
+                        ownership::check_function(function, module, &environment, checker);
+                    } else {
+                        check_source_function_body(function, module, &environment, checker);
+                    }
                 }
             }
         }
-    }
+    };
+    check_bodies(&functions_by_id, &mut checker);
     effects::finalize(&mut functions_by_id, &mut declarations, &mut checker);
+    // Private summaries also flow through inferred function-value types. Recheck
+    // their uses until the three closed effect bits reach the same fixed point;
+    // keep every pass charged, and retain only final diagnostics and facts.
+    if !checker.source_function_values.is_empty() && !checker.exhausted {
+        let mut previous = initial_effects;
+        let mut converged = false;
+        for _ in 0..functions_by_id.len().saturating_mul(3).saturating_add(1) {
+            let current = functions_by_id
+                .iter()
+                .map(|(symbol, function)| (symbol.clone(), function.generic.effects.clone()))
+                .collect::<BTreeMap<_, _>>();
+            if previous == current {
+                converged = true;
+                break;
+            }
+            previous = current;
+            let spent = checker
+                .metrics
+                .operations
+                .saturating_sub(body_seed.metrics.operations);
+            let mut next = body_seed.clone();
+            if !next.charge_operations(spent) {
+                checker = next;
+                break;
+            }
+            check_bodies(&functions_by_id, &mut next);
+            declarations = declaration_seed.clone();
+            effects::finalize(&mut functions_by_id, &mut declarations, &mut next);
+            checker = next;
+            if checker.exhausted {
+                break;
+            }
+        }
+        if !converged && !checker.exhausted {
+            checker.exhaust(TypeLimit::Operations);
+        }
+    }
     declarations.sort_by(|left, right| left.symbol.cmp(&right.symbol));
     if checker.exhausted {
         declarations
@@ -6446,6 +6622,10 @@ pub fn check_modules(
         field_assignment_targets: checker.source_field_assignment_targets,
         indexed_places: checker.source_indexed_places,
         direct_calls: checker.source_direct_calls,
+        function_values: checker.source_function_values,
+        builtin_function_values: checker.source_builtin_function_values,
+        function_view_inputs: checker.source_function_view_inputs,
+        indirect_calls: checker.source_indirect_calls,
         variant_constructors: checker.source_variant_constructors,
         postfix_types: checker.source_postfix_types,
         text_queries: checker.source_text_queries,

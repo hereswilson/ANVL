@@ -21,6 +21,9 @@ fn render(
     output: &mut String,
 ) -> Result<(), String> {
     match value {
+        RuntimeValue::Function { .. } => {
+            return Err("function result display is not yet supported".into());
+        }
         RuntimeValue::Unit => output.push_str("()"),
         RuntimeValue::Bool(value) => write!(output, "{value}").unwrap(),
         RuntimeValue::Signed { value, .. } => write!(output, "{value}").unwrap(),

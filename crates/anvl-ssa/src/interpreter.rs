@@ -1618,17 +1618,38 @@ impl<'program> SsaInterpreter<'program> {
                         insert_single(&mut frame, instruction, MachineValue::language(value));
                     }
                     Operation::Checked {
-                        operation: super::CheckedOperation::Call { callee, .. },
+                        operation:
+                            super::CheckedOperation::Call { .. }
+                            | super::CheckedOperation::IndirectCall { .. },
                         arguments,
                         argument_modes,
                         ..
                     }
                     | Operation::Call {
-                        callee,
+                        arguments,
+                        argument_modes,
+                        ..
+                    }
+                    | Operation::IndirectCall {
                         arguments,
                         argument_modes,
                         ..
                     } => {
+                        let (callee, arguments, argument_modes) = match instruction.operation() {
+                            Operation::Call { callee, .. }
+                            | Operation::Checked {
+                                operation: CheckedOperation::Call { callee, .. },
+                                ..
+                            } => (callee.clone(), arguments.as_ref(), argument_modes.as_ref()),
+                            _ => {
+                                let RuntimeValue::Function { definition, .. } =
+                                    frame.language(arguments[0])
+                                else {
+                                    unreachable!("verified function operand")
+                                };
+                                (definition, &arguments[1..], &argument_modes[1..])
+                            }
+                        };
                         if continuations.len() + 1 >= self.input.limits().frames() {
                             return halted(
                                 Some(EvaluationLimit::Frames),
@@ -1648,10 +1669,15 @@ impl<'program> SsaInterpreter<'program> {
                             );
                         }
                         let checked = matches!(instruction.operation(), Operation::Checked { .. });
-                        let callee = self
-                            .program
-                            .function(callee)
-                            .expect("verified call target must exist");
+                        let Some(callee) = self.program.function(&callee) else {
+                            return halted(
+                                None,
+                                Some(InvalidInput::TypeMismatch),
+                                host_events,
+                                allocation_events,
+                                root_inout(&frame, &continuations),
+                            );
+                        };
                         let entry_inout_ordinals = arguments
                             .iter()
                             .zip(argument_modes)
@@ -2219,6 +2245,7 @@ fn value_shape(root: &RuntimeValue) -> Option<(usize, usize, usize)> {
             RuntimeValue::Float32(_) => 4,
             RuntimeValue::Float64(_) => 8,
             RuntimeValue::Text(text) => text.len(),
+            RuntimeValue::Function { target, .. } => usize::from(target.bits() / 8),
             RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
                 let next = depth.checked_add(1)?;
                 pending.extend(values.iter().map(|value| (value, next)));
@@ -2249,6 +2276,11 @@ fn value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool
     let mut pending = vec![root];
     while let Some(value) = pending.pop() {
         match value {
+            RuntimeValue::Function { target: actual, .. } => {
+                if *actual != target {
+                    return false;
+                }
+            }
             RuntimeValue::Signed {
                 width: IntegerWidth::Pointer32,
                 ..
@@ -2291,6 +2323,14 @@ fn value_matches_type(value: &RuntimeValue, ty: &SsaType, target: TargetPointerW
         return false;
     };
     match (value, ty) {
+        (
+            RuntimeValue::Function {
+                signature,
+                target: actual,
+                ..
+            },
+            CanonicalType::Function { .. },
+        ) => signature.as_ref() == ty && *actual == target,
         (RuntimeValue::Unit, CanonicalType::Primitive(PrimitiveType::Unit))
         | (RuntimeValue::Bool(_), CanonicalType::Primitive(PrimitiveType::Bool))
         | (RuntimeValue::Character(_), CanonicalType::Primitive(PrimitiveType::Char))
@@ -2449,6 +2489,15 @@ fn allocation_result(
 
 fn constant_value(constant: &Constant) -> RuntimeValue {
     match constant {
+        Constant::Function {
+            definition,
+            signature,
+            target,
+        } => RuntimeValue::Function {
+            definition: definition.clone(),
+            signature: signature.clone().into(),
+            target: *target,
+        },
         Constant::Unit => RuntimeValue::Unit,
         Constant::Bool(value) => RuntimeValue::Bool(*value),
         Constant::Signed { width, value } => RuntimeValue::Signed {
@@ -2659,6 +2708,19 @@ fn checked_machine_outcome(
 
 fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> RuntimeValue {
     match operation {
+        PureOperation::FunctionView { signature } => {
+            let RuntimeValue::Function {
+                definition, target, ..
+            } = arguments[0].clone()
+            else {
+                unreachable!("verified function view")
+            };
+            RuntimeValue::Function {
+                definition,
+                signature: signature.clone().into(),
+                target,
+            }
+        }
         PureOperation::Unbox => {
             let RuntimeValue::LogicalBox { value, .. } = arguments.into_vec().remove(0) else {
                 unreachable!("verified unbox")

@@ -64,6 +64,7 @@ fn native_prerequisite_inventory() {
                         ..
                     } => "bounds",
                     Operation::Checked { .. } => "other_checked",
+                    Operation::IndirectCall { .. } => "indirect_call",
                     Operation::Pure {
                         operation: PureOperation::ConstructRecord { .. },
                         ..

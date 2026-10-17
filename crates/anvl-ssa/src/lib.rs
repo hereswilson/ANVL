@@ -527,6 +527,10 @@ pub enum AccessMode {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CheckedOperation {
+    IndirectCall {
+        signature: CanonicalType,
+        effects: Box<[Effect]>,
+    },
     Binary(BinaryOperator),
     Unary(UnaryOperator),
     Bounds,
@@ -556,6 +560,9 @@ pub enum ProjectionKind {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PureOperation {
+    FunctionView {
+        signature: CanonicalType,
+    },
     Unbox,
     Binary(BinaryOperator),
     Unary(UnaryOperator),
@@ -673,11 +680,25 @@ impl ResultDef {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Constant {
+    Function {
+        definition: DigestDescriptor,
+        signature: CanonicalType,
+        target: TargetPointerWidth,
+    },
     Unit,
     Bool(bool),
-    Signed { width: u16, value: i128 },
-    Unsigned { width: u16, value: u128 },
-    Usize { width: u16, value: u128 },
+    Signed {
+        width: u16,
+        value: i128,
+    },
+    Unsigned {
+        width: u16,
+        value: u128,
+    },
+    Usize {
+        width: u16,
+        value: u128,
+    },
     Float32(u32),
     Float64(u64),
     Character(char),
@@ -687,6 +708,7 @@ pub enum Constant {
 impl Constant {
     pub fn ssa_type(&self) -> SsaType {
         let primitive = match self {
+            Self::Function { signature, .. } => return SsaType::Language(signature.clone()),
             Self::Unit => PrimitiveType::Unit,
             Self::Bool(_) => PrimitiveType::Bool,
             Self::Signed { width: 8, .. } => PrimitiveType::I8,
@@ -715,6 +737,7 @@ impl Constant {
             Self::Usize { width, value } => {
                 matches!(width, 32 | 64) && unsigned_fits(*width, *value)
             }
+            Self::Function { signature, .. } => matches!(signature, CanonicalType::Function { .. }),
             _ => true,
         }
     }
@@ -734,6 +757,14 @@ fn unsigned_fits(width: u16, value: u128) -> bool {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Operation {
+    IndirectCall {
+        signature: CanonicalType,
+        arguments: Box<[ValueId]>,
+        argument_modes: Box<[RuntimeParameterMode]>,
+        access_tokens: Box<[Option<ValueId>]>,
+        result_type: SsaType,
+        effects: Box<[Effect]>,
+    },
     Constant(Constant),
     Copy {
         value: ValueId,
@@ -818,6 +849,11 @@ impl Operation {
                 arguments,
                 access_tokens,
                 ..
+            }
+            | Self::IndirectCall {
+                arguments,
+                access_tokens,
+                ..
             } => arguments
                 .iter()
                 .copied()
@@ -833,11 +869,12 @@ impl Operation {
         match self {
             Self::HostCall { effect, .. } => Box::new([*effect]),
             Self::Checked { operation, .. } => match operation {
-                CheckedOperation::Call { effects, .. } => effects.clone(),
+                CheckedOperation::Call { effects, .. }
+                | CheckedOperation::IndirectCall { effects, .. } => effects.clone(),
                 _ => Box::new([Effect::Panic]),
             },
             Self::Allocate { .. } => Box::new([Effect::Alloc]),
-            Self::Call { effects, .. } => effects.clone(),
+            Self::Call { effects, .. } | Self::IndirectCall { effects, .. } => effects.clone(),
             Self::MakePanic { .. } => Box::new([Effect::Panic]),
             _ => Box::new([]),
         }
@@ -852,6 +889,7 @@ impl Operation {
                 | Self::CommitEntryInout { .. }
                 | Self::Allocate { .. }
                 | Self::Call { .. }
+                | Self::IndirectCall { .. }
                 | Self::MakePanic { .. }
         )
     }
@@ -1761,6 +1799,22 @@ impl VerifiedFunction {
             budget.charge(1, false)?;
             for instruction in block.instructions() {
                 budget.charge(1, false)?;
+                if let Operation::Constant(Constant::Function {
+                    definition,
+                    signature,
+                    target: value_target,
+                }) = instruction.operation()
+                {
+                    context.validate_closed_type(signature, u16::from(target.bits()), budget)?;
+                    let value = RuntimeValue::Function {
+                        definition: definition.clone(),
+                        signature: signature.clone().into(),
+                        target: *value_target,
+                    };
+                    anvl_runtime::ValidatedValue::validate_untyped(
+                        &value, signature, context, target, budget,
+                    )?;
+                }
                 if let Operation::UnpackPattern { value, paths } = instruction.operation() {
                     for (index, (path, result)) in
                         paths.iter().zip(instruction.results()).enumerate()
@@ -2576,6 +2630,47 @@ enum LoweringBinding {
 }
 
 type LoweringEnvironment = BTreeMap<LoweringBinding, ValueId>;
+
+enum LoweringCallee {
+    Direct(DigestDescriptor),
+    Indirect(CanonicalType),
+}
+
+impl LoweringCallee {
+    fn checked(self, effects: Box<[Effect]>) -> CheckedOperation {
+        match self {
+            Self::Direct(callee) => CheckedOperation::Call { callee, effects },
+            Self::Indirect(signature) => CheckedOperation::IndirectCall { signature, effects },
+        }
+    }
+    fn unchecked(
+        self,
+        arguments: Box<[ValueId]>,
+        argument_modes: Box<[RuntimeParameterMode]>,
+        access_tokens: Box<[Option<ValueId>]>,
+        result_type: SsaType,
+        effects: Box<[Effect]>,
+    ) -> Operation {
+        match self {
+            Self::Direct(callee) => Operation::Call {
+                callee,
+                arguments,
+                argument_modes,
+                access_tokens,
+                result_type,
+                effects,
+            },
+            Self::Indirect(signature) => Operation::IndirectCall {
+                signature,
+                arguments,
+                argument_modes,
+                access_tokens,
+                result_type,
+                effects,
+            },
+        }
+    }
+}
 
 #[derive(Clone)]
 struct LoopContext {
@@ -3813,7 +3908,11 @@ impl<'graph> Lowerer<'graph> {
                     .ok_or(LoweringError::Signature)?
                     .ty()
                     .clone();
-                let base = if matches!(base_type, SsaType::Language(CanonicalType::Array { .. })) {
+                let base = if matches!(base_type, SsaType::Language(CanonicalType::Array { .. }))
+                    && self
+                        .value_definition(base)
+                        .is_some_and(|value| value.ownership == Ownership::Copy)
+                {
                     self.emit(
                         current,
                         node,
@@ -3910,187 +4009,58 @@ impl<'graph> Lowerer<'graph> {
                 definition,
                 arguments,
             } => {
-                let callee = usize::try_from(definition.get())
-                    .ok()
-                    .and_then(|index| self.graph.definitions().get(index))
+                let callee = self
+                    .graph
+                    .definitions()
+                    .get(definition.get() as usize)
                     .map(|definition| definition.subject().clone())
                     .ok_or(LoweringError::UnknownDefinition)?;
-                let cleanup_depth = self.cleanup_scopes.len();
-                let mut current = block;
-                let mut values = Vec::with_capacity(arguments.len());
-                let mut argument_modes = Vec::with_capacity(arguments.len());
-                let mut access_bindings =
-                    Vec::<Option<LoweringBinding>>::with_capacity(arguments.len());
-                let mut inout_places = Vec::new();
-                let mut read_bindings = Vec::new();
-                let mut take_bindings = Vec::new();
-                for argument in arguments {
-                    let (next, mut value) =
-                        match self.compile(argument.value(), current, environment)? {
-                            CompileFlow::Open(next, value) => (next, value),
-                            CompileFlow::Terminated => {
-                                // The terminating expression emitted the applicable cleanup.
-                                for binding in access_bindings.into_iter().flatten() {
-                                    environment.remove(&binding);
-                                }
-                                self.cleanup_scopes.truncate(cleanup_depth);
-                                return Ok(CompileFlow::Terminated);
-                            }
-                        };
-                    current = next;
-                    argument_modes.push(argument.mode());
-                    match argument.mode() {
-                        RuntimeParameterMode::Read => {
-                            access_bindings.push(None);
-                            if self
-                                .value_definition(value)
-                                .is_some_and(|value| value.ownership == Ownership::Affine)
-                            {
-                                let existing = environment
-                                    .iter()
-                                    .find(|(_, current)| **current == value)
-                                    .map(|(binding, _)| binding.clone());
-                                let binding = existing.unwrap_or_else(|| {
-                                    let binding = LoweringBinding::Temporary(value);
-                                    environment.insert(binding.clone(), value);
-                                    self.cleanup_scopes.push(binding.clone());
-                                    binding
-                                });
-                                read_bindings.push((values.len(), binding));
-                            }
-                        }
-                        RuntimeParameterMode::Take => {
-                            if let Some(place) = argument.place() {
-                                if environment.remove(&LoweringBinding::Source(place.clone()))
-                                    != Some(value)
-                                {
-                                    return Err(LoweringError::Signature);
-                                }
-                                let definition = self
-                                    .value_definition(value)
-                                    .cloned()
-                                    .ok_or(LoweringError::Signature)?;
-                                value = self.emit(
-                                    current,
-                                    node,
-                                    Operation::Move { value },
-                                    definition.ty,
-                                    definition.ownership,
-                                )?;
-                            }
-                            if self
-                                .value_definition(value)
-                                .is_some_and(|value| value.ownership == Ownership::Affine)
-                            {
-                                let binding = LoweringBinding::Temporary(value);
-                                environment.insert(binding.clone(), value);
-                                self.cleanup_scopes.push(binding.clone());
-                                take_bindings.push((values.len(), binding));
-                            }
-                            access_bindings.push(None);
-                        }
-                        RuntimeParameterMode::Inout => {
-                            let place =
-                                argument.place().cloned().ok_or(LoweringError::Signature)?;
-                            let token = self.emit(
-                                current,
-                                node,
-                                Operation::BeginAccess {
-                                    root: value,
-                                    mode: AccessMode::Inout,
-                                },
-                                SsaType::AccessToken,
-                                Ownership::Affine,
-                            )?;
-                            let binding = LoweringBinding::Reservation(token);
-                            environment.insert(binding.clone(), token);
-                            self.cleanup_scopes.push(binding.clone());
-                            access_bindings.push(Some(binding));
-                            inout_places.push(place);
-                        }
-                    }
-                    values.push(value);
-                }
-                // Later arguments may have transferred tokens to new block parameters.
-                // The call helpers release this call's tokens; enclosing reservations
-                // stay in the environment for nested success and panic paths.
-                let access_tokens = access_bindings
-                    .iter()
-                    .map(|binding| {
-                        binding
-                            .as_ref()
-                            .map(|binding| {
-                                environment.remove(binding).ok_or(LoweringError::Signature)
-                            })
-                            .transpose()
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
-                let effects = executable.facts().effects().to_vec().into_boxed_slice();
-                for (ordinal, binding) in &read_bindings {
-                    values[*ordinal] = *environment.get(binding).ok_or(LoweringError::Signature)?;
-                }
-                for (ordinal, binding) in take_bindings {
-                    values[ordinal] = environment
-                        .remove(&binding)
-                        .ok_or(LoweringError::Signature)?;
-                }
-                let result = if effects.contains(&Effect::Panic) {
-                    self.compile_checked_call(
-                        node,
-                        current,
-                        callee,
-                        values,
-                        argument_modes,
-                        access_tokens,
-                        inout_places,
-                        ty,
-                        effects,
-                        environment,
-                    )
-                } else {
-                    let inout_results = values
-                        .iter()
-                        .zip(argument_modes.iter())
-                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
-                        .map(|(value, _)| {
-                            self.value_definition(*value)
-                                .map(|definition| (definition.ty.clone(), definition.ownership))
-                                .ok_or(LoweringError::Signature)
-                        })
-                        .collect::<Result<Vec<_>, _>>()?;
-                    let results = self.emit_results(
-                        current,
-                        node,
-                        Operation::Call {
-                            callee,
-                            arguments: values.into_boxed_slice(),
-                            argument_modes: argument_modes.into_boxed_slice(),
-                            access_tokens: access_tokens.clone().into_boxed_slice(),
-                            result_type: ty.clone(),
-                            effects,
+                self.compile_call(
+                    node,
+                    block,
+                    environment,
+                    ty,
+                    LoweringCallee::Direct(callee),
+                    arguments,
+                )
+            }
+            SemanticOp::IndirectCall { callee, arguments } => {
+                let signature = self.graph.nodes()[callee.get() as usize]
+                    .facts()
+                    .canonical_type()
+                    .clone();
+                let arguments = std::iter::once(anvl_runtime::CallArgument::new(
+                    *callee,
+                    RuntimeParameterMode::Read,
+                    None,
+                ))
+                .chain(arguments.iter().cloned())
+                .collect::<Vec<_>>();
+                self.compile_call(
+                    node,
+                    block,
+                    environment,
+                    ty,
+                    LoweringCallee::Indirect(signature),
+                    &arguments,
+                )
+            }
+            SemanticOp::FunctionView { operand } => {
+                let (current, value) = self.compile(*operand, block, environment)?.open()?;
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::FunctionView {
+                            signature: executable.facts().canonical_type().clone(),
                         },
-                        std::iter::once((ty, Ownership::Copy)).chain(inout_results),
-                    )?;
-                    let result = results[0];
-                    for (place, value) in inout_places.into_iter().zip(results.iter().skip(1)) {
-                        self.commit_entry_inout(current, node, &place, *value)?;
-                        environment.insert(LoweringBinding::Source(place), *value);
-                    }
-                    for token in access_tokens.into_iter().rev().flatten() {
-                        self.emit_no_result(current, node, Operation::EndAccess { token })?;
-                    }
-                    Ok(CompileFlow::Open(current, result))
-                };
-                if let Ok(CompileFlow::Open(block, _)) = &result {
-                    self.emit_scope_cleanup(*block, node, environment, cleanup_depth)?;
-                }
-                for (_, binding) in read_bindings {
-                    if matches!(binding, LoweringBinding::Temporary(_)) {
-                        environment.remove(&binding);
-                    }
-                }
-                self.cleanup_scopes.truncate(cleanup_depth);
-                result
+                        arguments: Box::new([value]),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, result))
             }
             SemanticOp::HostCall {
                 capability,
@@ -4942,6 +4912,7 @@ impl<'graph> Lowerer<'graph> {
                     else_node,
                 } => pending.extend([*condition, *then_node, *else_node]),
                 SemanticOp::LocalWrite { value, .. }
+                | SemanticOp::FunctionView { operand: value }
                 | SemanticOp::Unary { operand: value, .. }
                 | SemanticOp::Copy { operand: value }
                 | SemanticOp::ArrayRepeat { seed: value, .. }
@@ -4953,6 +4924,10 @@ impl<'graph> Lowerer<'graph> {
                 | SemanticOp::PanicExplicit { message: value }
                 | SemanticOp::Return(value) => pending.push(*value),
                 SemanticOp::Call { arguments, .. } => {
+                    pending.extend(arguments.iter().map(|argument| argument.value()));
+                }
+                SemanticOp::IndirectCall { callee, arguments } => {
+                    pending.push(*callee);
                     pending.extend(arguments.iter().map(|argument| argument.value()));
                 }
                 SemanticOp::ConstructRecord {
@@ -5374,11 +5349,197 @@ impl<'graph> Lowerer<'graph> {
     }
 
     #[allow(clippy::too_many_arguments)]
+    fn compile_call(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        environment: &mut LoweringEnvironment,
+        ty: SsaType,
+        callee: LoweringCallee,
+        arguments: &[anvl_runtime::CallArgument],
+    ) -> Result<CompileFlow, LoweringError> {
+        let cleanup_depth = self.cleanup_scopes.len();
+        let mut current = block;
+        let mut values = Vec::with_capacity(arguments.len());
+        let mut argument_modes = Vec::with_capacity(arguments.len());
+        let mut access_bindings = Vec::<Option<LoweringBinding>>::with_capacity(arguments.len());
+        let mut inout_places = Vec::new();
+        let mut read_bindings = Vec::new();
+        let mut take_bindings = Vec::new();
+        for argument in arguments {
+            let (next, mut value) = match self.compile(argument.value(), current, environment)? {
+                CompileFlow::Open(next, value) => (next, value),
+                CompileFlow::Terminated => {
+                    // The terminating expression emitted the applicable cleanup.
+                    for binding in access_bindings.into_iter().flatten() {
+                        environment.remove(&binding);
+                    }
+                    self.cleanup_scopes.truncate(cleanup_depth);
+                    return Ok(CompileFlow::Terminated);
+                }
+            };
+            current = next;
+            argument_modes.push(argument.mode());
+            match argument.mode() {
+                RuntimeParameterMode::Read => {
+                    access_bindings.push(None);
+                    if self
+                        .value_definition(value)
+                        .is_some_and(|value| value.ownership == Ownership::Affine)
+                    {
+                        let existing = environment
+                            .iter()
+                            .find(|(_, current)| **current == value)
+                            .map(|(binding, _)| binding.clone());
+                        let binding = existing.unwrap_or_else(|| {
+                            let binding = LoweringBinding::Temporary(value);
+                            environment.insert(binding.clone(), value);
+                            self.cleanup_scopes.push(binding.clone());
+                            binding
+                        });
+                        read_bindings.push((values.len(), binding));
+                    }
+                }
+                RuntimeParameterMode::Take => {
+                    if let Some(place) = argument.place() {
+                        if environment.remove(&LoweringBinding::Source(place.clone()))
+                            != Some(value)
+                        {
+                            return Err(LoweringError::Signature);
+                        }
+                        let definition = self
+                            .value_definition(value)
+                            .cloned()
+                            .ok_or(LoweringError::Signature)?;
+                        value = self.emit(
+                            current,
+                            node,
+                            Operation::Move { value },
+                            definition.ty,
+                            definition.ownership,
+                        )?;
+                    }
+                    if self
+                        .value_definition(value)
+                        .is_some_and(|value| value.ownership == Ownership::Affine)
+                    {
+                        let binding = LoweringBinding::Temporary(value);
+                        environment.insert(binding.clone(), value);
+                        self.cleanup_scopes.push(binding.clone());
+                        take_bindings.push((values.len(), binding));
+                    }
+                    access_bindings.push(None);
+                }
+                RuntimeParameterMode::Inout => {
+                    let place = argument.place().cloned().ok_or(LoweringError::Signature)?;
+                    let token = self.emit(
+                        current,
+                        node,
+                        Operation::BeginAccess {
+                            root: value,
+                            mode: AccessMode::Inout,
+                        },
+                        SsaType::AccessToken,
+                        Ownership::Affine,
+                    )?;
+                    let binding = LoweringBinding::Reservation(token);
+                    environment.insert(binding.clone(), token);
+                    self.cleanup_scopes.push(binding.clone());
+                    access_bindings.push(Some(binding));
+                    inout_places.push(place);
+                }
+            }
+            values.push(value);
+        }
+        // Later arguments may have transferred tokens to new block parameters.
+        // The call helpers release this call's tokens; enclosing reservations
+        // stay in the environment for nested success and panic paths.
+        let access_tokens = access_bindings
+            .iter()
+            .map(|binding| {
+                binding
+                    .as_ref()
+                    .map(|binding| environment.remove(binding).ok_or(LoweringError::Signature))
+                    .transpose()
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let effects = self.graph.nodes()[node.get() as usize]
+            .facts()
+            .effects()
+            .to_vec()
+            .into_boxed_slice();
+        for (ordinal, binding) in &read_bindings {
+            values[*ordinal] = *environment.get(binding).ok_or(LoweringError::Signature)?;
+        }
+        for (ordinal, binding) in take_bindings {
+            values[ordinal] = environment
+                .remove(&binding)
+                .ok_or(LoweringError::Signature)?;
+        }
+        let result = if effects.contains(&Effect::Panic) {
+            self.compile_checked_call(
+                node,
+                current,
+                callee,
+                values,
+                argument_modes,
+                access_tokens,
+                inout_places,
+                ty,
+                effects,
+                environment,
+            )
+        } else {
+            let inout_results = values
+                .iter()
+                .zip(argument_modes.iter())
+                .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                .map(|(value, _)| {
+                    self.value_definition(*value)
+                        .map(|definition| (definition.ty.clone(), definition.ownership))
+                        .ok_or(LoweringError::Signature)
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let results = self.emit_results(
+                current,
+                node,
+                callee.unchecked(
+                    values.into_boxed_slice(),
+                    argument_modes.into_boxed_slice(),
+                    access_tokens.clone().into_boxed_slice(),
+                    ty.clone(),
+                    effects,
+                ),
+                std::iter::once((ty, Ownership::Copy)).chain(inout_results),
+            )?;
+            let result = results[0];
+            for (place, value) in inout_places.into_iter().zip(results.iter().skip(1)) {
+                self.commit_entry_inout(current, node, &place, *value)?;
+                environment.insert(LoweringBinding::Source(place), *value);
+            }
+            for token in access_tokens.into_iter().rev().flatten() {
+                self.emit_no_result(current, node, Operation::EndAccess { token })?;
+            }
+            Ok(CompileFlow::Open(current, result))
+        };
+        if let Ok(CompileFlow::Open(block, _)) = &result {
+            self.emit_scope_cleanup(*block, node, environment, cleanup_depth)?;
+        }
+        for (_, binding) in read_bindings {
+            if matches!(binding, LoweringBinding::Temporary(_)) {
+                environment.remove(&binding);
+            }
+        }
+        self.cleanup_scopes.truncate(cleanup_depth);
+        result
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn compile_checked_call(
         &mut self,
         node: NodeIndex,
         block: BlockId,
-        callee: DigestDescriptor,
+        callee: LoweringCallee,
         arguments: Vec<ValueId>,
         argument_modes: Vec<RuntimeParameterMode>,
         access_tokens: Vec<Option<ValueId>>,
@@ -5418,7 +5579,7 @@ impl<'graph> Lowerer<'graph> {
             block,
             node,
             Operation::Checked {
-                operation: CheckedOperation::Call { callee, effects },
+                operation: callee.checked(effects),
                 arguments: arguments.into_boxed_slice(),
                 argument_modes: argument_modes.into_boxed_slice(),
                 access_tokens: access_tokens.clone().into_boxed_slice(),
@@ -5707,6 +5868,11 @@ fn remap_operation(
             ..
         }
         | Operation::Call {
+            arguments,
+            access_tokens,
+            ..
+        }
+        | Operation::IndirectCall {
             arguments,
             access_tokens,
             ..
@@ -6142,7 +6308,10 @@ pub fn link_program_with_admission(
             for instruction in block.instructions() {
                 budget.charge(1, false).map_err(LoweringError::Admission)?;
                 match instruction.operation() {
-                    Operation::Call { callee, .. }
+                    Operation::Constant(Constant::Function {
+                        definition: callee, ..
+                    })
+                    | Operation::Call { callee, .. }
                     | Operation::Checked {
                         operation: CheckedOperation::Call { callee, .. },
                         ..
@@ -6238,6 +6407,9 @@ pub fn link_program_with_context(
     }
     verify_program_calls(&functions)?;
     for function in &functions {
+        if function.function().blocks_ref().iter().flat_map(Block::instructions).any(|instruction| {
+            matches!(instruction.operation(), Operation::Constant(Constant::Function { target, .. }) if *target != target_pointer_width)
+        }) { return Err(LoweringError::Signature); }
         function
             .admit_array_repeats(target_pointer_width)
             .map_err(LoweringError::Admission)?;
@@ -6280,6 +6452,42 @@ fn verify_program_calls(functions: &[VerifiedFunction]) -> Result<(), LoweringEr
             .collect::<BTreeMap<_, _>>();
         for instruction in function.blocks_ref().iter().flat_map(Block::instructions) {
             match instruction.operation() {
+                Operation::Constant(Constant::Function {
+                    definition,
+                    signature: view,
+                    ..
+                }) => {
+                    let Some((signature, effects)) = signatures.get(definition) else {
+                        return Err(LoweringError::Signature);
+                    };
+                    let CanonicalType::Function {
+                        parameters,
+                        result,
+                        effects: permitted,
+                    } = view
+                    else {
+                        return Err(LoweringError::Signature);
+                    };
+                    if parameters.len() != signature.parameters().len()
+                        || parameters.len() != signature.parameter_modes().len()
+                        || parameters
+                            .iter()
+                            .zip(signature.parameters())
+                            .zip(signature.parameter_modes())
+                            .any(|((parameter, ty), mode)| {
+                                let expected = match parameter.mode {
+                                    anvl_type::ParameterMode::Read => RuntimeParameterMode::Read,
+                                    anvl_type::ParameterMode::Write => RuntimeParameterMode::Inout,
+                                    anvl_type::ParameterMode::Take => RuntimeParameterMode::Take,
+                                };
+                                *mode != expected || ty != &SsaType::Language(parameter.ty.clone())
+                            })
+                        || signature.result() != &SsaType::Language((**result).clone())
+                        || effects.iter().any(|effect| !permitted.contains(effect))
+                    {
+                        return Err(LoweringError::Signature);
+                    }
+                }
                 Operation::Call {
                     callee,
                     arguments,
@@ -6409,6 +6617,15 @@ fn validate_lowering_depth(
 
 fn lower_constant(value: &RuntimeValue) -> Option<Constant> {
     Some(match value {
+        RuntimeValue::Function {
+            definition,
+            signature,
+            target,
+        } => Constant::Function {
+            definition: definition.clone(),
+            signature: signature.as_ref().clone(),
+            target: *target,
+        },
         RuntimeValue::Unit => Constant::Unit,
         RuntimeValue::Bool(value) => Constant::Bool(*value),
         RuntimeValue::Character(value) => Constant::Character(*value),
@@ -6527,6 +6744,7 @@ fn pattern_bindings(
 
 fn pattern_value(value: &RuntimeValue) -> Option<PatternValue> {
     Some(match value {
+        RuntimeValue::Function { .. } => return None,
         RuntimeValue::Unit => PatternValue::Unit,
         RuntimeValue::Bool(value) => PatternValue::Bool(*value),
         RuntimeValue::Character(value) => PatternValue::Character(*value),
@@ -6823,7 +7041,7 @@ fn verify_with_context(
         .flat_map(|block| block.instructions.iter())
     {
         let Operation::Checked {
-            operation: CheckedOperation::Call { .. },
+            operation: CheckedOperation::Call { .. } | CheckedOperation::IndirectCall { .. },
             arguments,
             argument_modes,
             ..
@@ -7448,6 +7666,18 @@ fn verify_instruction(
             result_type,
             result_ownership,
         } => {
+            if let CheckedOperation::IndirectCall { signature, effects } = operation
+                && !valid_indirect_call(
+                    signature,
+                    arguments,
+                    argument_modes,
+                    result_type,
+                    effects,
+                    definitions,
+                )
+            {
+                return Err(invalid(VerificationCode::Signature));
+            }
             let legacy_call = matches!(operation, CheckedOperation::Call { .. })
                 && argument_modes.is_empty()
                 && access_tokens.is_empty()
@@ -7455,28 +7685,36 @@ fn verify_instruction(
                 // declared result distinguishes the existing tuple contract.
                 && result_types.first().is_some_and(|ty| matches!(ty, SsaType::Checked(_)));
             let expected = match operation {
-                CheckedOperation::Call { .. } if !legacy_call => SsaType::CheckedCall {
-                    result: Box::new(result_type.clone()),
-                    inout: arguments
-                        .iter()
-                        .zip(argument_modes.iter())
-                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
-                        .filter_map(|(argument, _)| {
-                            definitions
-                                .get(argument)
-                                .map(|definition| definition.0.ty.clone())
-                        })
-                        .collect(),
-                },
+                CheckedOperation::Call { .. } | CheckedOperation::IndirectCall { .. }
+                    if !legacy_call =>
+                {
+                    SsaType::CheckedCall {
+                        result: Box::new(result_type.clone()),
+                        inout: arguments
+                            .iter()
+                            .zip(argument_modes.iter())
+                            .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                            .filter_map(|(argument, _)| {
+                                definitions
+                                    .get(argument)
+                                    .map(|definition| definition.0.ty.clone())
+                            })
+                            .collect(),
+                    }
+                }
                 _ => SsaType::Checked(Box::new(result_type.clone())),
             };
             let metadata_valid = match operation {
-                CheckedOperation::Call { .. } if !legacy_call => call_metadata_matches_local(
-                    arguments,
-                    argument_modes,
-                    access_tokens,
-                    definitions,
-                ),
+                CheckedOperation::Call { .. } | CheckedOperation::IndirectCall { .. }
+                    if !legacy_call =>
+                {
+                    call_metadata_matches_local(
+                        arguments,
+                        argument_modes,
+                        access_tokens,
+                        definitions,
+                    )
+                }
                 _ => argument_modes.is_empty() && access_tokens.is_empty(),
             };
             if !metadata_valid
@@ -7571,7 +7809,27 @@ fn verify_instruction(
             result_type,
             effects,
             ..
+        }
+        | Operation::IndirectCall {
+            arguments,
+            argument_modes,
+            access_tokens,
+            result_type,
+            effects,
+            ..
         } => {
+            if let Operation::IndirectCall { signature, .. } = &instruction.operation
+                && !valid_indirect_call(
+                    signature,
+                    arguments,
+                    argument_modes,
+                    result_type,
+                    effects,
+                    definitions,
+                )
+            {
+                return Err(invalid(VerificationCode::Signature));
+            }
             let expected_types = std::iter::once(result_type)
                 .chain(
                     arguments
@@ -7651,6 +7909,47 @@ fn verify_instruction(
     Ok(())
 }
 
+fn valid_indirect_call(
+    signature: &CanonicalType,
+    arguments: &[ValueId],
+    modes: &[RuntimeParameterMode],
+    result_type: &SsaType,
+    effects: &[Effect],
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> bool {
+    let CanonicalType::Function {
+        parameters,
+        result,
+        effects: permitted,
+    } = signature
+    else {
+        return false;
+    };
+    arguments.len() == parameters.len() + 1
+        && modes.len() == arguments.len()
+        && modes[0] == RuntimeParameterMode::Read
+        && definitions
+            .get(&arguments[0])
+            .is_some_and(|(value, _)| value.ty == SsaType::Language(signature.clone()))
+        && result_type == &SsaType::Language((**result).clone())
+        && permitted.iter().all(|effect| effects.contains(effect))
+        && parameters
+            .iter()
+            .zip(arguments.iter().skip(1))
+            .zip(modes.iter().skip(1))
+            .all(|((parameter, argument), mode)| {
+                let expected_mode = match parameter.mode {
+                    anvl_type::ParameterMode::Read => RuntimeParameterMode::Read,
+                    anvl_type::ParameterMode::Write => RuntimeParameterMode::Inout,
+                    anvl_type::ParameterMode::Take => RuntimeParameterMode::Take,
+                };
+                *mode == expected_mode
+                    && definitions.get(argument).is_some_and(|(value, _)| {
+                        value.ty == SsaType::Language(parameter.ty.clone())
+                    })
+            })
+}
+
 fn call_metadata_matches_local(
     arguments: &[ValueId],
     modes: &[RuntimeParameterMode],
@@ -7724,6 +8023,10 @@ fn valid_pure_operation(
         return false;
     };
     match operation {
+        PureOperation::FunctionView { signature } => {
+            matches!(types.as_slice(), [SsaType::Language(actual)] if anvl_runtime::function_signatures_compatible(actual, signature))
+                && result_type == &SsaType::Language(signature.clone())
+        }
         PureOperation::Binary(operator) => {
             if types.len() != 2 || types[0] != types[1] {
                 return false;
@@ -7928,7 +8231,7 @@ fn valid_checked_operation(
                 ))]
                 && result_type == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit))
         }
-        CheckedOperation::Call { effects, .. } => {
+        CheckedOperation::Call { effects, .. } | CheckedOperation::IndirectCall { effects, .. } => {
             result_type.is_language()
                 && effects.contains(&Effect::Panic)
                 && effects.windows(2).all(|pair| pair[0] < pair[1])
@@ -8276,7 +8579,10 @@ fn pattern_borrow_origins(
                 }
             }
             if let Operation::Pure {
-                operation: PureOperation::ProjectField { .. } | PureOperation::PatternProject { .. },
+                operation:
+                    PureOperation::ProjectField { .. }
+                    | PureOperation::PatternProject { .. }
+                    | PureOperation::FunctionView { .. },
                 arguments,
                 ..
             }
@@ -8459,6 +8765,11 @@ fn verify_ownership_and_access(
                     }
                 }
                 Operation::Call {
+                    arguments,
+                    argument_modes,
+                    ..
+                }
+                | Operation::IndirectCall {
                     arguments,
                     argument_modes,
                     ..

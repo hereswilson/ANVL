@@ -215,6 +215,13 @@ fn elaborate_module(
             ))
         })
         .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let builtin_functions = checked
+        .lowering_facts()
+        .builtin_function_values()
+        .collect::<Vec<_>>();
+    if functions.len() + builtin_functions.len() > limits.max_definitions {
+        return Err(ElaborationError::LimitExceeded("definitions"));
+    }
     let entry = indexes
         .get(entry_symbol)
         .copied()
@@ -305,6 +312,84 @@ fn elaborate_module(
                 result_binder,
             ),
         );
+    }
+    for (symbol, signature, query) in builtin_functions {
+        let CanonicalType::Function {
+            parameters,
+            result,
+            effects,
+        } = signature
+        else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let owner = semantic
+            .subject(symbol)
+            .ok_or(ElaborationError::MissingFact("function_value_target"))?
+            .clone();
+        let mut lowerer = Lowerer {
+            module_path: input.module_path,
+            checked,
+            semantic,
+            indexes: &indexes,
+            builder: Some(&mut builder),
+            owner: owner.clone(),
+            ordinal: 0,
+            max_nodes: limits.max_nodes - total_nodes,
+            max_depth: limits.max_depth,
+            constants: BTreeMap::new(),
+            cache_constants: false,
+        };
+        let mut runtime_parameters = Vec::new();
+        let mut reads = Vec::new();
+        for (ordinal, parameter) in parameters.iter().enumerate() {
+            let binder = BinderId::new(owner.clone(), 0, ordinal as u32);
+            runtime_parameters.push(Parameter::new(
+                binder.clone(),
+                runtime_parameter_mode(parameter.mode)?,
+            ));
+            reads.push(
+                lowerer
+                    .emit(
+                        parameter.ty.clone(),
+                        Box::new([]),
+                        AccessTransition::Read,
+                        SemanticOp::LocalRead { binder },
+                    )?
+                    .index,
+            );
+        }
+        let operation = match query {
+            anvl_type::CheckedTextQuery::ByteLen => anvl_runtime::TextQuery::ByteLen,
+            anvl_type::CheckedTextQuery::ScalarCount => anvl_runtime::TextQuery::ScalarCount,
+            anvl_type::CheckedTextQuery::ScalarAt => {
+                let nominal = anvl_spec::PRELUDE_NOMINAL_TYPES
+                    .iter()
+                    .find(|nominal| nominal.name == "Option")
+                    .ok_or(ElaborationError::InvalidInput)?;
+                anvl_runtime::TextQuery::ScalarAt {
+                    definition: semantic
+                        .subject(nominal.symbol)
+                        .ok_or(ElaborationError::MissingFact("option_definition"))?
+                        .clone(),
+                }
+            }
+        };
+        let body = lowerer.emit(
+            (**result).clone(),
+            effects.clone(),
+            AccessTransition::None,
+            SemanticOp::TextQuery {
+                operation,
+                text: reads[0],
+                index: reads.get(1).copied(),
+            },
+        )?;
+        total_nodes += lowerer.ordinal as usize;
+        definitions.push(ExecutableDefinition::new(
+            owner,
+            runtime_parameters,
+            body.index,
+        ));
     }
     for (expected, definition) in definitions.into_iter().enumerate() {
         let actual = builder.add_definition(definition)?;
@@ -999,6 +1084,56 @@ impl Lowerer<'_> {
     fn lower_expression(
         &mut self,
         node: &SyntaxNode,
+        mut depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        // Grammar precedence wrappers must not multiply the recursive lowering frame.
+        let mut current = node.clone();
+        loop {
+            if depth > self.max_depth {
+                return Err(ElaborationError::LimitExceeded("depth"));
+            }
+            if !matches!(
+                syntax_kind(&current),
+                Some(
+                    SyntaxKind::Expression
+                        | SyntaxKind::ContractExpression
+                        | SyntaxKind::LogicalOr
+                        | SyntaxKind::LogicalAnd
+                        | SyntaxKind::Equality
+                        | SyntaxKind::Comparison
+                        | SyntaxKind::BitOr
+                        | SyntaxKind::BitXor
+                        | SyntaxKind::BitAnd
+                        | SyntaxKind::Shift
+                        | SyntaxKind::Additive
+                        | SyntaxKind::Multiplicative
+                        | SyntaxKind::Unary
+                        | SyntaxKind::Postfix
+                        | SyntaxKind::Primary
+                        | SyntaxKind::Literal
+                )
+            ) || current
+                .children_with_tokens()
+                .filter_map(SyntaxElement::into_token)
+                .any(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+            {
+                break;
+            }
+            let mut children = current.children();
+            let Some(next) = children.next() else { break };
+            if children.next().is_some() {
+                break;
+            }
+            drop(children);
+            current = next;
+            depth += 1;
+        }
+        self.lower_expression_inner(&current, depth)
+    }
+
+    fn lower_expression_inner(
+        &mut self,
+        node: &SyntaxNode,
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
         if depth > self.max_depth {
@@ -1017,7 +1152,7 @@ impl Lowerer<'_> {
             return self.lower_variant(node, &constructor, depth);
         }
         match kind {
-            SyntaxKind::Postfix if child(node, SyntaxKind::TrySuffix).is_some() => {
+            SyntaxKind::Postfix if node.children().count() > 1 => {
                 self.lower_propagation(node, depth)
             }
             SyntaxKind::Block => self.lower_block(node, depth + 1),
@@ -1108,6 +1243,31 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::PathPrimary | SyntaxKind::FieldInit => {
+                if let Some(target) = self.checked.lowering_facts().function_value(&id) {
+                    let signature = self
+                        .checked
+                        .expression(&id)
+                        .ok_or(ElaborationError::MissingFact("function_value_type"))?
+                        .ty()
+                        .clone();
+                    return self.emit_checked(
+                        node,
+                        AccessTransition::None,
+                        SemanticOp::Literal(RuntimeValue::Function {
+                            definition: self
+                                .semantic
+                                .subject(target)
+                                .ok_or(ElaborationError::MissingFact("function_value_target"))?
+                                .clone(),
+                            signature: signature.into(),
+                            target: match self.checked.target_pointer_width() {
+                                32 => TargetPointerWidth::W32,
+                                64 => TargetPointerWidth::W64,
+                                _ => return Err(ElaborationError::InvalidInput),
+                            },
+                        }),
+                    );
+                }
                 if let Some(symbol) = self.checked.lowering_facts().constant_read(&id) {
                     let constant = self
                         .checked
@@ -1143,6 +1303,26 @@ impl Lowerer<'_> {
                 let binder = binder(descriptor, self.semantic)?;
                 if binder.owner() != &self.owner {
                     return Err(ElaborationError::InvalidInput);
+                }
+                if let Some(input_type) = self
+                    .checked
+                    .lowering_facts()
+                    .function_view_input(&id)
+                    .cloned()
+                {
+                    let read = self.emit(
+                        input_type,
+                        Box::new([]),
+                        AccessTransition::Read,
+                        SemanticOp::LocalRead { binder },
+                    )?;
+                    return self.emit_checked(
+                        node,
+                        AccessTransition::Read,
+                        SemanticOp::FunctionView {
+                            operand: read.index,
+                        },
+                    );
                 }
                 self.emit_checked(
                     node,
@@ -1314,7 +1494,9 @@ impl Lowerer<'_> {
                     .expression(&id)
                     .ok_or(ElaborationError::MissingFact("array_type"))?
                     .ty();
-                if !self.supports_copy(ty) {
+                let function_elements = matches!(ty, CanonicalType::Array { element, .. }
+                    if matches!(element.as_ref(), CanonicalType::Function { .. }));
+                if !self.supports_value(ty) || (!self.supports_copy(ty) && !function_elements) {
                     return Err(ElaborationError::Unsupported("array_element_type"));
                 }
                 let elements = children(node, SyntaxKind::Expression)
@@ -1564,8 +1746,29 @@ impl Lowerer<'_> {
         let mut value = None;
         for suffix in node.children().skip(1) {
             if syntax_kind(&suffix) == Some(SyntaxKind::CallSuffix) {
-                if value.is_some() {
-                    return Err(ElaborationError::Unsupported("postfix"));
+                if let Some(signature) = self
+                    .checked
+                    .lowering_facts()
+                    .indirect_call(&source_expression_id(self.module_path, &suffix))
+                    .cloned()
+                {
+                    let callee = match value.take() {
+                        Some(callee) => callee,
+                        None => self.lower_expression(&primary, depth + 1)?,
+                    };
+                    let CanonicalType::Function { parameters, .. } = signature else {
+                        return Err(ElaborationError::InvalidInput);
+                    };
+                    let arguments = self.lower_call_arguments(&suffix, &parameters, depth)?;
+                    value = Some(self.emit_postfix_step(
+                        node,
+                        &suffix,
+                        SemanticOp::IndirectCall {
+                            callee: callee.index,
+                            arguments: arguments.into_boxed_slice(),
+                        },
+                    )?);
+                    continue;
                 }
                 value = Some(
                     if let Some(constructor) = self
@@ -1724,7 +1927,12 @@ impl Lowerer<'_> {
         let target = self
             .checked
             .lowering_facts()
-            .direct_call(&source_expression_id(self.module_path, node))
+            .direct_call(&source_expression_id(self.module_path, suffix))
+            .or_else(|| {
+                self.checked
+                    .lowering_facts()
+                    .direct_call(&source_expression_id(self.module_path, node))
+            })
             .ok_or(ElaborationError::MissingFact("direct_call"))?;
         let subject = self
             .semantic
@@ -1791,6 +1999,36 @@ impl Lowerer<'_> {
             }
         };
         self.emit_postfix_step(node, suffix, call)
+    }
+
+    fn lower_call_arguments(
+        &mut self,
+        suffix: &SyntaxNode,
+        parameters: &[anvl_type::FunctionParameter],
+        depth: usize,
+    ) -> Result<Vec<CallArgument>, ElaborationError> {
+        let argument_nodes = arguments(suffix);
+        if argument_nodes.len() != parameters.len() {
+            return Err(ElaborationError::InvalidInput);
+        }
+        argument_nodes
+            .into_iter()
+            .zip(parameters)
+            .map(|(argument, parameter)| {
+                let mode = runtime_parameter_mode(parameter.mode)?;
+                let value = self.lower_expression(&argument, depth + 1)?;
+                let place = if mode == RuntimeParameterMode::Inout {
+                    Some(binder(
+                        self.root_read(&argument)
+                            .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                        self.semantic,
+                    )?)
+                } else {
+                    None
+                };
+                Ok(CallArgument::new(value.index, mode, place))
+            })
+            .collect()
     }
 
     fn lower_builtin_call(
@@ -2558,10 +2796,7 @@ fn supported_value_type(
     let Some(context) = semantic.nominal_context() else {
         return false;
     };
-    if matches!(
-        ty,
-        CanonicalType::Function { .. } | CanonicalType::Parameter { .. }
-    ) {
+    if matches!(ty, CanonicalType::Parameter { .. }) {
         return false;
     }
     if let CanonicalType::Nominal { symbol, arguments } = ty
