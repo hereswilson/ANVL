@@ -92,6 +92,54 @@ fn violation(ordinal: u32) -> PanicPayload {
 }
 
 #[test]
+fn assertions_and_explicit_panics_keep_their_payloads() {
+    check(
+        "module main; fn main()->u8 !{panic} { assert(true); 5_u8 }",
+        Ok(5),
+    );
+    check(
+        "module main; fn main()->u8 !{panic} { assert(false); 5_u8 }",
+        Err(PanicPayload::AssertionFailed),
+    );
+    for body in ["panic(\"stop\")", "let message=\"stop\"; panic(message)"] {
+        check(
+            &format!("module main; fn main()->u8 !{{panic}} {{ {body} }}"),
+            Err(PanicPayload::Explicit("stop".into())),
+        );
+    }
+    check(
+        "module main; fn fail(message:text)->u8 !{panic} { panic(message) } fn main()->u8 !{panic} { let message=\"stop\"; fail(message) }",
+        Err(PanicPayload::Explicit("stop".into())),
+    );
+    for body in ["panic(panic(\"first\"))", "assert(panic(\"first\")); 5_u8"] {
+        check(
+            &format!("module main; fn main()->u8 !{{panic}} {{ {body} }}"),
+            Err(PanicPayload::Explicit("first".into())),
+        );
+    }
+}
+
+#[test]
+fn panic_arguments_run_once_before_the_panic_and_preserve_inout() {
+    check_entry(
+        "module main; fn condition(inout x:u8)->bool !{panic} { x=x+1_u8; false } fn main(inout x:u8)->u8 !{panic} { assert(condition(inout x)); x=x+10_u8; 5_u8 }",
+        &[3],
+        Err(PanicPayload::AssertionFailed),
+        &[4],
+    );
+    check_entry(
+        "module main; fn message(inout x:u8)->text !{panic} { x=x+1_u8; \"stop\" } fn main(inout x:u8)->u8 !{panic} { panic(message(inout x)) }",
+        &[3],
+        Err(PanicPayload::Explicit("stop".into())),
+        &[4],
+    );
+    check(
+        "module main; fn message()->text !{panic} { let zero=0_u8; let n=1_u8/zero; \"stop\" } fn main()->u8 !{panic} { panic(message()) }",
+        Err(PanicPayload::DivideByZero),
+    );
+}
+
+#[test]
 fn requires_run_before_the_body_in_source_order() {
     check(
         "module main; fn divide(a:u8,b:u8)->u8 !{panic} requires b!=0_u8; { a/b } fn main()->u8 !{panic} { divide(10_u8,2_u8) }",

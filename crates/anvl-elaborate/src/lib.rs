@@ -1152,6 +1152,36 @@ impl Lowerer<'_> {
             return self.lower_variant(node, &constructor, depth);
         }
         match kind {
+            SyntaxKind::Primary
+                if node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .any(|token| {
+                        matches!(
+                            token.leaf_kind(),
+                            LeafKind::Token(TokenKind::KwAssert | TokenKind::KwPanic)
+                        )
+                    }) =>
+            {
+                let argument = self.lower_expression(
+                    &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+                    depth + 1,
+                )?;
+                let is_assert = node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwAssert));
+                let operation = if is_assert {
+                    SemanticOp::Assert {
+                        condition: argument.index,
+                    }
+                } else {
+                    SemanticOp::PanicExplicit {
+                        message: argument.index,
+                    }
+                };
+                self.emit_checked(node, AccessTransition::None, operation)
+            }
             SyntaxKind::Postfix if node.children().count() > 1 => {
                 self.lower_propagation(node, depth)
             }
