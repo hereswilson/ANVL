@@ -415,8 +415,8 @@ fn diagnostic_compilation_limits() -> CompilationLimits {
 
 #[test]
 fn explicit_stage_boundaries_reject_before_admission_and_execution() {
-    // Two literals and one checked add; successful result independently fixed.
-    let source = b"module main; fn main() -> u8 !{panic} { 40_u8 + 2_u8 }";
+    // A local prevents constant folding; the checked sum is independently 42.
+    let source = b"module main; fn main() -> u8 !{panic} { let left = 40_u8; left + 2_u8 }";
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let baseline = compile_source(source, target).unwrap();
         let nodes = baseline.graph.nodes().len();

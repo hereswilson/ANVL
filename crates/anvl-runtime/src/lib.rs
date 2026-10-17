@@ -13,6 +13,8 @@ use anvl_semantic::{
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
 mod admission;
+mod conversion;
+pub use conversion::{ConversionError, NumericConversion, runtime_value as numeric_runtime_value};
 mod environment;
 mod live;
 mod value_facts;
@@ -572,6 +574,10 @@ pub enum SemanticOp {
         operator: UnaryOperator,
         operand: NodeIndex,
     },
+    Convert {
+        conversion: NumericConversion,
+        operand: NodeIndex,
+    },
     ShortCircuit {
         operator: ShortCircuitOperator,
         left: NodeIndex,
@@ -692,6 +698,7 @@ impl SemanticOp {
             | Self::Panic(_) => Box::new([]),
             Self::LocalWrite { value, .. }
             | Self::FunctionView { operand: value }
+            | Self::Convert { operand: value, .. }
             | Self::ArrayRepeat { seed: value, .. }
             | Self::Copy { operand: value }
             | Self::Unbox { operand: value }
@@ -1215,6 +1222,17 @@ impl ExecutableGraphBuilder {
                 self.runtime_nominals.as_ref(),
                 self.target_pointer_width,
             )?;
+            if let SemanticOp::Convert {
+                conversion,
+                operand,
+            } = &node.operation
+                && (!conversion.matches_types(
+                    self.nodes[operand.0 as usize].facts.canonical_type(),
+                    node.facts.canonical_type(),
+                ) || !conversion.matches_context(self.nominal_context.as_deref()))
+            {
+                return Err(GraphError::InvalidOperation);
+            }
             if let SemanticOp::ArrayRepeat { seed, length } = &node.operation {
                 validate_array_repeat_type(
                     node.facts.canonical_type(),
@@ -2444,6 +2462,10 @@ enum Continuation {
         value: RuntimeValue,
         subject: NodeSubject,
     },
+    Convert {
+        conversion: NumericConversion,
+        subject: NodeSubject,
+    },
     Unary {
         operator: UnaryOperator,
         subject: NodeSubject,
@@ -2979,6 +3001,18 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*left),
                 ),
+            SemanticOp::Convert {
+                conversion,
+                operand,
+            } => self
+                .push(Continuation::Convert {
+                    conversion: conversion.clone(),
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*operand),
+                ),
             SemanticOp::Unary { operator, operand } => self
                 .push(Continuation::Unary {
                     operator: *operator,
@@ -3416,6 +3450,20 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 }
                 self.advance_projected_write(binder, projections, next, path, replacement, subject)
             }
+            Continuation::Convert {
+                conversion,
+                subject,
+            } => match conversion.evaluate(value, self.graph.target_pointer_width) {
+                Ok(value) => self.value(value),
+                Err(ConversionError::Overflow) => Step::Signal(Signal::Panic(PanicInfo {
+                    definition: subject.owner.clone(),
+                    node: subject,
+                    payload: PanicPayload::Overflow,
+                })),
+                Err(ConversionError::Invalid) => {
+                    Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+                }
+            },
             Continuation::Unary { operator, subject } => match apply_unary(operator, value) {
                 Ok(value) => self.value(value),
                 Err(BinaryError::Panic(payload)) => Step::Signal(Signal::Panic(PanicInfo {

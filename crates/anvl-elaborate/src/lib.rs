@@ -1134,6 +1134,13 @@ impl Lowerer<'_> {
         }
         let id = source_expression_id(self.module_path, node);
         let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
+        if let Some(literal) = self.checked.lowering_facts().literal(&id) {
+            return self.emit_checked(
+                node,
+                AccessTransition::None,
+                SemanticOp::Literal(scalar_literal(literal)),
+            );
+        }
         if matches!(kind, SyntaxKind::PathPrimary | SyntaxKind::Postfix)
             && child(node, SyntaxKind::TrySuffix).is_none()
             && let Some(constructor) = self
@@ -1917,6 +1924,46 @@ impl Lowerer<'_> {
         suffix: &SyntaxNode,
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
+        if let Some(conversion) = self
+            .checked
+            .lowering_facts()
+            .conversion(&source_expression_id(self.module_path, suffix))
+            .copied()
+        {
+            let argument_nodes = arguments(suffix);
+            let [argument] = argument_nodes.as_slice() else {
+                return Err(ElaborationError::InvalidInput);
+            };
+            let operand = self.lower_expression(argument, depth + 1)?;
+            let option_definition = if conversion.policy == anvl_type::ConversionPolicy::Checked {
+                let CanonicalType::Nominal { symbol, .. } =
+                    anvl_type::conversion_result_type(conversion.target, conversion.policy)
+                else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                Some(
+                    self.semantic
+                        .subject(&symbol)
+                        .ok_or(ElaborationError::MissingFact("conversion_option"))?
+                        .clone(),
+                )
+            } else {
+                None
+            };
+            return self.emit_postfix_step(
+                node,
+                suffix,
+                SemanticOp::Convert {
+                    conversion: anvl_runtime::NumericConversion {
+                        source: conversion.source,
+                        target: conversion.target,
+                        policy: conversion.policy,
+                        option_definition,
+                    },
+                    operand: operand.index,
+                },
+            );
+        }
         if let Some(call) = self
             .checked
             .lowering_facts()

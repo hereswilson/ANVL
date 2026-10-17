@@ -29,6 +29,13 @@ use anvl_syntax::{
 use sha2::{Digest, Sha256};
 
 mod const_eval;
+mod conversion;
+mod numeric_conversion;
+pub use conversion::{CheckedConversion, result_type as conversion_result_type};
+pub use numeric_conversion::{
+    ConversionPolicy, ConversionResult, NumericValue, conversion_can_fail, conversion_is_valid,
+    convert_numeric,
+};
 mod effects;
 mod instantiation;
 pub use instantiation::CheckedFunctionUse;
@@ -1224,6 +1231,7 @@ pub struct TypeChecker {
     source_pattern_bindings: BTreeMap<Box<str>, CanonicalType>,
     source_match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
     source_literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
+    source_conversions: BTreeMap<Box<str>, CheckedConversion>,
     source_text_literals: BTreeMap<Box<str>, Box<str>>,
     source_record_fields: BTreeMap<Box<str>, Box<[u32]>>,
     source_field_projections: BTreeMap<Box<str>, u32>,
@@ -1273,6 +1281,7 @@ impl TypeChecker {
             source_pattern_bindings: BTreeMap::new(),
             source_match_patterns: BTreeMap::new(),
             source_literals: BTreeMap::new(),
+            source_conversions: BTreeMap::new(),
             source_text_literals: BTreeMap::new(),
             source_record_fields: BTreeMap::new(),
             source_field_projections: BTreeMap::new(),
@@ -3094,6 +3103,7 @@ pub struct CheckedLoweringFacts {
     match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
     parameter_copy: BTreeMap<Box<str>, Box<[bool]>>,
     literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
+    conversions: BTreeMap<Box<str>, CheckedConversion>,
     text_literals: BTreeMap<Box<str>, Box<str>>,
     record_fields: BTreeMap<Box<str>, Box<[u32]>>,
     field_projections: BTreeMap<Box<str>, u32>,
@@ -3119,6 +3129,9 @@ pub struct CheckedLoweringFacts {
 }
 
 impl CheckedLoweringFacts {
+    pub fn conversion(&self, expression: &str) -> Option<&CheckedConversion> {
+        self.conversions.get(expression)
+    }
     pub fn function_use(&self, expression: &str) -> Option<&CheckedFunctionUse> {
         self.function_uses.get(expression)
     }
@@ -4191,6 +4204,9 @@ fn visible_name_conflict(
     generics: &[Box<str>],
     normalized: &str,
 ) -> bool {
+    if conversion::reserved_name(normalized) {
+        return true;
+    }
     environment.values.contains_key(normalized)
         || environment.functions.contains_key(normalized)
         || environment.aliases.contains_key(normalized)
@@ -5139,7 +5155,8 @@ fn check_source_binary(
         environment,
         checker,
     )?;
-    let mut exact_current = effects::known_integer(first, environment);
+    let mut exact_current =
+        conversion::known_value(first, module.module_path(), environment, checker);
     for (position, (symbol, right)) in symbols.iter().zip(&operands[1..]).enumerate() {
         let binding = operator_binding(symbol, 2)?;
         let right_context = if binding
@@ -5159,15 +5176,26 @@ fn check_source_binary(
             checker,
         )?;
         let operand_types = [current.clone(), right.clone()];
-        let exact_right = effects::known_integer(&operands[position + 1], environment);
-        let exact_result = exact_current.zip(exact_right).and_then(|(left, right)| {
-            effects::exact_operator_result(
-                symbol,
-                &[left, right],
-                &operand_types,
-                environment.pointer_width,
-            )
-        });
+        let exact_right = conversion::known_value(
+            &operands[position + 1],
+            module.module_path(),
+            environment,
+            checker,
+        );
+        let exact_result =
+            exact_current
+                .as_ref()
+                .zip(exact_right.as_ref())
+                .and_then(|(left, right)| {
+                    const_eval::numeric_binary(
+                        symbol,
+                        &current,
+                        left,
+                        right,
+                        environment.pointer_width,
+                    )
+                    .ok()
+                });
         let id = expression_id(module.module_path(), node);
         let typed = checker.check_operator(
             symbol,
@@ -5187,6 +5215,14 @@ fn check_source_binary(
         }
         exact_current = exact_result;
         current = typed.result.clone();
+    }
+    if let Some(value) = exact_current
+        && let Some(literal) =
+            conversion::scalar_literal(&current, &value, environment.pointer_width)
+    {
+        checker
+            .source_literals
+            .insert(expression_id(module.module_path(), node).into(), literal);
     }
     check_synthesized(
         current,
@@ -5219,6 +5255,8 @@ fn check_source_unary(
         environment,
         checker,
     )?;
+    let mut exact_current =
+        conversion::known_value(&operand, module.module_path(), environment, checker);
     for symbol in symbols.iter().rev() {
         let operand_types = [current.clone()];
         let id = expression_id(module.module_path(), node);
@@ -5228,14 +5266,11 @@ fn check_source_unary(
             &environment.equality_definitions,
             &id,
         )?;
+        let exact_result = exact_current.as_ref().and_then(|value| {
+            const_eval::numeric_unary(symbol, &current, value, environment.pointer_width).ok()
+        });
         if !typed.failures().is_empty() {
-            let safe = symbols.len() == 1
-                && effects::operator_is_exact_safe(
-                    symbol,
-                    std::slice::from_ref(&operand),
-                    &operand_types,
-                    environment,
-                );
+            let safe = exact_result.is_some();
             if checker.in_contract {
                 if !safe {
                     checker.emit_reason("E5002", &id, "partial_operator");
@@ -5244,7 +5279,16 @@ fn check_source_unary(
                 checker.observe_effect(Effect::Panic, &id);
             }
         }
+        exact_current = exact_result;
         current = typed.result.clone();
+    }
+    if let Some(value) = exact_current
+        && let Some(literal) =
+            conversion::scalar_literal(&current, &value, environment.pointer_width)
+    {
+        checker
+            .source_literals
+            .insert(expression_id(module.module_path(), node).into(), literal);
     }
     check_synthesized(
         current,
@@ -5295,7 +5339,26 @@ fn check_source_postfix(
                     .map(|list| children(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
                 let expected = (index + 1 == suffixes.len()).then_some(expected).flatten();
-                if let Some(constructor) = path.as_ref().and_then(|path| {
+                if let Some((target, policy)) = path.as_ref().and_then(|path| {
+                    conversion::target(
+                        path,
+                        module,
+                        &environment.aliases,
+                        checker.limits.max_type_depth,
+                    )
+                }) {
+                    conversion::check_call(
+                        node,
+                        suffix,
+                        target,
+                        policy,
+                        expected,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    )
+                } else if let Some(constructor) = path.as_ref().and_then(|path| {
                     pattern::variant_constructor(module, environment, &pattern::path_segments(path))
                 }) {
                     pattern::check_variant_constructor(
@@ -6734,6 +6797,7 @@ pub fn check_modules(
         match_patterns: checker.source_match_patterns,
         parameter_copy: checker.source_parameter_copy,
         literals: checker.source_literals,
+        conversions: checker.source_conversions,
         text_literals: checker.source_text_literals,
         record_fields: checker.source_record_fields,
         field_projections: checker.source_field_projections,

@@ -767,7 +767,7 @@ fn bind(
             .keys()
             .map(|name| normalize_identifier(name).into_boxed_str()),
     );
-    if visible.contains(&normalized) {
+    if conversion::reserved_name(&normalized) || visible.contains(&normalized) {
         checker.emit_name_conflict(
             &expression_id(module.module_path(), node),
             distinct_source_name(&normalized, &visible),

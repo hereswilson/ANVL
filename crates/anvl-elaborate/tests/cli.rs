@@ -463,3 +463,21 @@ fn checking_a_panicking_program_does_not_execute_it() {
     }
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn float_bodies_run_through_the_cli() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/basics/conversions/25_float_width.anvl");
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(source)
+        .args(BUDGET)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(String::from_utf8(output.stdout).unwrap(), "1023\n");
+}

@@ -945,7 +945,7 @@ Core-0 has one versioned whole-file format and no style options. Formatting is a
 | --- | --- |
 
 
-| NAM-005 | No active-path shadowing. A new local binding MUST NOT reuse a name visible on its active lexical path. Separate match arms may reuse a binding name because their scopes do not overlap. The compiler emits N2002 and proposes a distinct name. |
+| NAM-005 | No active-path shadowing. A new local binding MUST NOT reuse a name visible on its active lexical path. Separate match arms may reuse a binding name because their scopes do not overlap. The compiler emits N2002 and proposes a distinct name. The conversion names `u8`, `u16`, `u32`, `u64`, `u128`, `i8`, `i16`, `i32`, `i64`, `i128`, `usize`, `f32`, `f64`, `char` and `bool` are visible prelude value names: function/constant declarations, parameters, locals and pattern bindings may not reuse them. Field names and path segments remain allowed; other type names, including `text`, `unit` and `never`, are not reserved (Decision 0051 C6). |
 | --- | --- |
 
 
@@ -1306,8 +1306,15 @@ fn checked_identity(x: u32) -> u32 !{panic}
 
 ### Explicit numeric conversions (Decision 0051)
 
-Primitive type names are reserved. `T(x)` for an integer target and an integer
-or char source returns the exact value or panics Overflow. Integer sources also
+The conversion prelude reserves exactly `u8`, `u16`, `u32`, `u64`, `u128`,
+`i8`, `i16`, `i32`, `i64`, `i128`, `usize`, `f32`, `f64`, `char` and `bool` in
+the value namespace. NAM-005 reports N2002 at a conflicting function/constant,
+parameter, local or pattern binding and proposes a distinct name. Field names
+and path segments remain allowed. Other type names, including `text`, `unit`
+and `never`, remain valid value-binding names (Decision 0051 C6).
+
+`T(x)` for an integer target and an integer or char source returns the exact
+value or panics Overflow. Integer sources also
 support `T::checked_from(x)` returning `Option<T>`, `T::wrapping_from(x)` keeping
 the low two's-complement bits, and `T::saturating_from(x)` clamping to range;
 these three policies carry no panic.

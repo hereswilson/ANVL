@@ -1464,7 +1464,7 @@
       "rule_id": "NAM-004"
     },
     {
-      "expectation": "No active-path shadowing. A new local binding MUST NOT reuse a name visible on its active lexical path. Separate match arms may reuse a binding name because their scopes do not overlap. The compiler emits N2002 and proposes a distinct name.",
+      "expectation": "No active-path shadowing. A new local binding MUST NOT reuse a name visible on its active lexical path. Separate match arms may reuse a binding name because their scopes do not overlap. The compiler emits N2002 and proposes a distinct name. The conversion names `u8`, `u16`, `u32`, `u64`, `u128`, `i8`, `i16`, `i32`, `i64`, `i128`, `usize`, `f32`, `f64`, `char` and `bool` are visible prelude value names: function/constant declarations, parameters, locals and pattern bindings may not reuse them. Field names and path segments remain allowed; other type names, including `text`, `unit` and `never`, are not reserved (Decision 0051 C6).",
       "id": "OBL-NAM-005",
       "kind": "acceptance_rejection",
       "milestone": "M1B",

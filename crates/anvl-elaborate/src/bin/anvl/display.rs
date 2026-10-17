@@ -173,9 +173,7 @@ fn quoted(value: &str, quote: char, output: &mut String) {
 
 fn float(finite: bool, mut decimal: String, scientific: String) -> Result<String, String> {
     if !finite {
-        return Err(
-            "non-finite float display is not yet approved in the provisional format".into(),
-        );
+        return Ok(decimal);
     }
     if !decimal.contains(['.', 'e', 'E']) {
         decimal.push_str(".0");
@@ -364,6 +362,24 @@ mod tests {
             .unwrap(),
             "Option::None"
         );
+    }
+
+    #[test]
+    fn nonfinite_floats_use_approved_spellings() {
+        for value in [
+            RuntimeValue::Float32(0x7fc0_0000),
+            RuntimeValue::Float64(0x7ff8_0000_0000_0000),
+        ] {
+            assert_eq!(display_value(&value, &BTreeMap::new()).unwrap(), "NaN");
+        }
+        for (value, expected) in [
+            (RuntimeValue::Float32(0x7f80_0000), "inf"),
+            (RuntimeValue::Float32(0xff80_0000), "-inf"),
+            (RuntimeValue::Float64(0x7ff0_0000_0000_0000), "inf"),
+            (RuntimeValue::Float64(0xfff0_0000_0000_0000), "-inf"),
+        ] {
+            assert_eq!(display_value(&value, &BTreeMap::new()).unwrap(), expected);
+        }
     }
 
     #[test]

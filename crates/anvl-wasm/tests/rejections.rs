@@ -62,8 +62,9 @@ fn verified(
 fn checked_shifts_remain_outside_the_scalar_emitter_profile() {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         for operator in ["<<", ">>"] {
-            let source =
-                format!("module main; fn main() -> u8 !{{panic}} {{ 128_u8 {operator} 1_u8 }}");
+            let source = format!(
+                "module main; fn main() -> u8 !{{panic}} {{ let value = 128_u8; value {operator} 1_u8 }}"
+            );
             let compiled = anvl_elaborate::compile_source(source.as_bytes(), target).unwrap();
             assert!(
                 compiled

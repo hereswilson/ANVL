@@ -261,6 +261,7 @@ pub(super) fn validate_source_types(
     checker: &mut TypeChecker,
 ) {
     for module in resolved.modules() {
+        conversion::validate_import_names(module, resolved, checker);
         let Some(declarations) =
             nodes.get(&(module.package_id().into(), module.module_path().into()))
         else {
@@ -270,6 +271,7 @@ pub(super) fn validate_source_types(
             let Some(declaration) = declarations.get(symbol.name()) else {
                 continue;
             };
+            conversion::validate_binding_names(symbol, declaration, module, checker);
             let generics = generic_names(declaration);
             let mut types = Vec::new();
             descendants(declaration, SyntaxKind::PrimaryType, &mut types);

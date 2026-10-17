@@ -1038,6 +1038,25 @@ impl<'program> SsaInterpreter<'program> {
                         insert_single(&mut frame, instruction, MachineValue::Checked(checked));
                     }
                     Operation::Checked {
+                        operation: CheckedOperation::Convert(conversion),
+                        arguments,
+                        ..
+                    } => {
+                        let result = conversion
+                            .evaluate(
+                                frame.language(arguments[0]),
+                                self.program.target_pointer_width(),
+                            )
+                            .map_err(|error| match error {
+                                anvl_runtime::ConversionError::Overflow => PanicPayload::Overflow,
+                                anvl_runtime::ConversionError::Invalid => {
+                                    panic!("verified conversion operand was invalid")
+                                }
+                            });
+                        let checked = checked_outcome(result, &frame, instruction);
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
+                    }
+                    Operation::Checked {
                         operation: CheckedOperation::Unary(operator),
                         arguments,
                         ..
@@ -1335,7 +1354,11 @@ impl<'program> SsaInterpreter<'program> {
                             .iter()
                             .map(|value| frame.language(*value))
                             .collect::<Box<[_]>>();
-                        let value = pure_operation(operation, arguments);
+                        let value = pure_operation(
+                            operation,
+                            arguments,
+                            self.program.target_pointer_width(),
+                        );
                         insert_single(&mut frame, instruction, MachineValue::language(value));
                     }
                     Operation::MakePanic { payload, message } => {
@@ -2706,7 +2729,11 @@ fn checked_machine_outcome(
     }
 }
 
-fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> RuntimeValue {
+fn pure_operation(
+    operation: &PureOperation,
+    arguments: Box<[RuntimeValue]>,
+    target: TargetPointerWidth,
+) -> RuntimeValue {
     match operation {
         PureOperation::FunctionView { signature } => {
             let RuntimeValue::Function {
@@ -2731,6 +2758,9 @@ fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> 
             pure_binary(*operator, arguments[0].clone(), arguments[1].clone())
         }
         PureOperation::Unary(operator) => pure_unary(*operator, arguments[0].clone()),
+        PureOperation::Convert(conversion) => conversion
+            .evaluate(arguments[0].clone(), target)
+            .expect("verified conversion operand"),
         PureOperation::Tuple => RuntimeValue::Tuple(arguments),
         PureOperation::Array => RuntimeValue::Array(arguments),
         PureOperation::ArrayRepeat { .. } => {

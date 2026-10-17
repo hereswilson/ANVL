@@ -67,3 +67,21 @@ CST-002); a failure there is K6103.
 
 Reserve the primitive type names, so user code can no longer define
 `fn u32(...)`.
+
+
+## Owner clarification: C6 reservation (2026-10-17)
+
+Wilson clarified the approved C6 contract directly in the coding-agent thread on
+2026-10-17. The reserved conversion prelude names are exactly `u8`, `u16`, `u32`,
+`u64`, `u128`, `i8`, `i16`, `i32`, `i64`, `i128`, `usize`, `f32`, `f64`, `char`
+and `bool`. No other type name is reserved; `text`, `unit` and `never` remain
+valid value-binding names.
+
+These 15 names are visible prelude names in the value namespace. NAM-005 rejects
+their use as top-level function or constant names, parameters, `let`/`var` locals
+or pattern bindings, including bindings that hold function values. Report N2002
+at the binding and propose a distinct name using the existing naming fix. Field
+names and path segments remain allowed (`s.u32` and `a::u32` are unambiguous).
+No new diagnostic code is introduced. Protected fixtures, including the
+`all-syntax.anvl` local `text` and log-analysis locals `unit`/`text`, remain valid
+without edits.

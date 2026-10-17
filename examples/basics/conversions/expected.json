@@ -474,9 +474,9 @@
   "args": [],
   "expect": {
    "kind": "reject",
-   "value": "T3001"
+   "value": "6:8: T3001"
   },
-  "provisional": true,
+  "provisional": false,
   "note": "Approved 2026-10-14, item 7: no bool conversions, so u8 does not accept a bool argument. Provisional: the decision assigns no code. T3001 at the argument is what today's checker gives for a bool passed to a u32 parameter (the shim gives 6:9: T3001), but the spec does not fix it: T3040 (operation not defined for the operand type) or T3003 (TYP-002 lists bool conversion among forbidden conversions) are also plausible. Today: N2001 (6:5)."
  },
  {
@@ -484,9 +484,9 @@
   "args": [],
   "expect": {
    "kind": "reject",
-   "value": "6:5: N2001"
+   "value": "6:10: T3001"
   },
-  "provisional": true,
+  "provisional": false,
   "note": "Approved 2026-10-14, item 7: no integer -> bool conversion; `bool(...)` is not a function. Today's checker gives 6:5: N2001 (NAM-008: the name does not resolve), and the expected value keeps it. Provisional: the decision does not say how a call on a primitive type name without a conversion is diagnosed; an implementation that resolves every primitive type name as a callee could report a type error instead."
  },
  {
@@ -494,9 +494,9 @@
   "args": [],
   "expect": {
    "kind": "reject",
-   "value": "6:5: N2001"
+   "value": "6:10: T3001"
   },
-  "provisional": true,
+  "provisional": false,
   "note": "Approved 2026-10-14, item 7: no panicking char(n); only char::checked_from. Today: 6:5: N2001, kept as the expected value. Provisional for the same reason as 50: how a call on `char` is diagnosed is not decided, and char::checked_from makes `char` a path prefix that resolves."
  },
  {
@@ -504,9 +504,9 @@
   "args": [],
   "expect": {
    "kind": "reject",
-   "value": "T3001"
+   "value": "6:24: T3001"
   },
-  "provisional": true,
+  "provisional": false,
   "note": "Approved 2026-10-14, item 7: no wrapping_from from floats. Provisional: the decision assigns no code. i32::wrapping_from exists for integer sources (item 2), so a float argument is an argument type error, as for T(f) in probe 55, where the decision suggests T3001 at the argument; this probe uses the same suggestion. Alternatives: the old brief asked for N2001 (what today's checker gives, 6:5), and today's checker reports an f64 passed to an integer parameter as T3003 (the shim, with i32::wrapping_from stubbed as a function taking i64, gives T3003 at the argument, 6:24 in this file)."
  },
  {
@@ -534,9 +534,9 @@
   "args": [],
   "expect": {
    "kind": "reject",
-   "value": "T3001"
+   "value": "6:40: T3001"
   },
-  "provisional": true,
+  "provisional": false,
   "note": "Approved 2026-10-14, item 3: T(f) with a float argument is a compile error whose message offers trunc_from, round_from, floor_from and ceil_from. Provisional: the decision assigns no code; T3001 at the argument (6:40) is the suggested code. Note that today's checker reports an f64 passed to an integer parameter as T3003 (TYP-002 float/integer conversion): the shim, with i32(...) stubbed as a function taking i64, gives 6:40: T3003. Today: N2001 (6:36)."
  },
  {
