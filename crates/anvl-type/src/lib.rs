@@ -2925,6 +2925,9 @@ pub enum CheckedScalarLiteral {
     U16(u16),
     U32(u32),
     U64(u64),
+    U128(u128),
+    F32(u32),
+    F64(u64),
     Usize32(u32),
     Usize64(u64),
 }
@@ -2958,6 +2961,13 @@ impl CheckedScalarLiteral {
             }
             CanonicalType::Primitive(PrimitiveType::U64) => {
                 u64::try_from(value).ok().map(CheckedScalarLiteral::U64)
+            }
+            CanonicalType::Primitive(PrimitiveType::U128) => Some(Self::U128(value)),
+            CanonicalType::Primitive(PrimitiveType::F32) => {
+                Some(Self::F32((value as f32).to_bits()))
+            }
+            CanonicalType::Primitive(PrimitiveType::F64) => {
+                Some(Self::F64((value as f64).to_bits()))
             }
             CanonicalType::Primitive(PrimitiveType::Usize) => match pointer_width {
                 32 => u32::try_from(value).ok().map(CheckedScalarLiteral::Usize32),
@@ -4686,7 +4696,22 @@ fn check_source_expression_inner(
         }
         SyntaxKind::FloatLiteral => {
             let literal = token_text(node, TokenKind::FloatLiteral)?;
-            checker.check_float_literal(&literal, expected, &id)
+            let result = checker.check_float_literal(&literal, expected, &id)?;
+            let NormalizedValue::Float { spelling, .. } = pattern::normalized_literal(&literal)?
+            else {
+                return None;
+            };
+            let fact = match result {
+                CanonicalType::Primitive(PrimitiveType::F32) => {
+                    CheckedScalarLiteral::F32(spelling.parse::<f32>().ok()?.to_bits())
+                }
+                CanonicalType::Primitive(PrimitiveType::F64) => {
+                    CheckedScalarLiteral::F64(spelling.parse::<f64>().ok()?.to_bits())
+                }
+                _ => return None,
+            };
+            checker.source_literals.insert(id.into(), fact);
+            Some(result)
         }
         SyntaxKind::CharLiteral => {
             let NormalizedValue::Character(value) =

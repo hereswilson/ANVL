@@ -5613,6 +5613,20 @@ fn ordered_binary(
 fn apply_unary(operator: UnaryOperator, value: RuntimeValue) -> Result<RuntimeValue, BinaryError> {
     match (operator, value) {
         (UnaryOperator::LogicalNot, RuntimeValue::Bool(value)) => Ok(RuntimeValue::Bool(!value)),
+        (UnaryOperator::Negate, RuntimeValue::Float32(bits)) => {
+            Ok(RuntimeValue::Float32(if f32::from_bits(bits).is_nan() {
+                0x7fc0_0000
+            } else {
+                bits ^ 0x8000_0000
+            }))
+        }
+        (UnaryOperator::Negate, RuntimeValue::Float64(bits)) => {
+            Ok(RuntimeValue::Float64(if f64::from_bits(bits).is_nan() {
+                0x7ff8_0000_0000_0000
+            } else {
+                bits ^ 0x8000_0000_0000_0000
+            }))
+        }
         (UnaryOperator::Negate, RuntimeValue::Signed { width, value }) => value
             .checked_neg()
             .filter(|value| signed_fits(width, *value))

@@ -40,13 +40,6 @@ fn cli_reports_readable_source_errors_with_locations() {
             ":3:9:",
             "expected",
         ),
-        (
-            "unsupported",
-            "module main;\nfn main() -> unit !{} {\n    let value = 1.0_f32;\n}\n",
-            "CLI0001",
-            ":3:17:",
-            "not yet supported",
-        ),
     ] {
         let path = std::env::temp_dir().join(format!(
             "anvl-cli-readable-{name}-{}.anvl",
