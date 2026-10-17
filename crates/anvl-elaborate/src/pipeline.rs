@@ -14,6 +14,25 @@ use anvl_ssa::{
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
 use anvl_type::{CanonicalType, CheckMode, ConstConfig, PatternConfig, TypeLimits, check_modules};
 use std::collections::BTreeMap;
+use std::time::Instant;
+
+struct CompileTimer(Option<Instant>);
+
+impl CompileTimer {
+    fn new() -> Self {
+        Self(std::env::var_os("ANVL_PROFILE_COMPILE").map(|_| Instant::now()))
+    }
+
+    fn finish(&mut self, stage: &str) {
+        if let Some(started) = &mut self.0 {
+            eprintln!(
+                "compile stage: {stage}: {:.3} ms",
+                started.elapsed().as_secs_f64() * 1000.0
+            );
+            *started = Instant::now();
+        }
+    }
+}
 
 /// The same checked pipeline feeds both interpreters and backend lowering.
 pub struct Compilation {
@@ -76,10 +95,12 @@ pub fn compile_source_with_admission_and_diagnostics(
         diagnostic,
     )
     .map_err(CheckedCompilationError::Source)?;
+    let mut timer = CompileTimer::new();
     compiled.program = compiled
         .program
         .admit(budget)
         .map_err(CheckedCompilationError::Link)?;
+    timer.finish("admission");
     Ok(compiled)
 }
 
@@ -159,10 +180,12 @@ pub fn compile_source_with_admission_and_compilation_limits(
 ) -> Result<Compilation, CheckedCompilationError> {
     let mut compiled = compile_source_with_compilation_limits(bytes, target, limits)
         .map_err(CheckedCompilationError::Source)?;
+    let mut timer = CompileTimer::new();
     compiled.program = compiled
         .program
         .admit(budget)
         .map_err(CheckedCompilationError::Link)?;
+    timer.finish("admission");
     Ok(compiled)
 }
 
@@ -488,7 +511,9 @@ fn compile_pipeline(
     log_stream: bool,
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, String> {
+    let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
+    timer.finish("parse");
     let diagnostic_offset = |code: &str, offset: usize| {
         if code != "N2002" {
             return offset;
@@ -558,6 +583,7 @@ fn compile_pipeline(
         }
         debug(error)
     })?;
+    timer.finish("resolve");
     if !resolved.is_build_accepted() {
         if let Some(issue) = resolved.diagnostics().first() {
             *diagnostic = Some(source_diagnostic(
@@ -577,6 +603,7 @@ fn compile_pipeline(
         PatternConfig::core0(),
     )
     .map_err(debug)?;
+    timer.finish("type check");
     if !checked.is_build_accepted() {
         if let Some(issue) = checked.diagnostics().first() {
             let offset = issue
@@ -625,6 +652,7 @@ fn compile_pipeline(
         1,
     )
     .map_err(debug)?;
+    timer.finish("semantic graph");
     let module = resolved
         .module("pkg:cli", "main")
         .ok_or("missing application module")?;
@@ -711,6 +739,7 @@ fn compile_pipeline(
         }
         debug(error)
     })?;
+    timer.finish("elaboration");
 
     let context = graph
         .nominal_context()
@@ -775,6 +804,7 @@ fn compile_pipeline(
         })
         .collect::<Result<Vec<_>, &str>>()?;
     let program = lower_program(&graph, signatures, limits.ssa).map_err(debug)?;
+    timer.finish("SSA");
     let expression_hashes = semantic
         .nodes()
         .iter()
@@ -923,6 +953,7 @@ fn compile_pipeline(
             );
         }
     }
+    timer.finish("metadata");
     Ok(Compilation {
         semantic,
         interface,
