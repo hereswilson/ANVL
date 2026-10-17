@@ -1046,11 +1046,11 @@ Core-0 uses two judgments: synthesis Γ ⊢ e ⇒ T, which computes a type from 
 
 ### 6.3 Generic typing
 
-| GEN-001 | Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. |
+| GEN-001 | Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with its own diagnostic at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with a distinct diagnostic; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050. |
 | --- | --- |
 
 
-| GEN-002 | No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type. |
+| GEN-002 | No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type. A generic function value without enough evidence to select one monomorphic type is T3004 (including let f = id). Decision 0050. |
 | --- | --- |
 
 
@@ -1066,7 +1066,7 @@ Core-0 supports deliberately small top-level constants so that compile-time beha
 | Rule | Requirement |
 | --- | --- |
 | CST-001 | Explicit type and const-safe storage. A user `const` MUST have an explicit type. Its type must be `Copy` and must not contain `text`, `Box`, function values, access values, or any other affine or runtime-managed storage. |
-| CST-002 | Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden. |
+| CST-002 | Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, built-in unary or binary operators whose operands are const-safe, and the explicit numeric conversions of Decision 0051 on const-safe operands. A failing conversion in an initializer is K6103. Other calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, explicit panic, and typed holes are forbidden. |
 | CST-003 | Dependency graph and cycles. Constant references may be forward or imported. Implementations construct a deterministic dependency graph; every cycle is rejected with K6102 and a causal path. Declaration order does not change a valid constant value. |
 | CST-004 | Evaluation and failures. Constant evaluation uses the same numeric and floating rules as runtime evaluation. Overflow, division by zero, invalid shift, or another checked failure is a compile-time K6103 diagnostic rather than runtime `panic`. Invalid constructs use K6101. Evaluation is deterministic, cannot perform host effects, and fails closed with K6104 when a generated evaluator resource limit is exhausted. |
 
@@ -1292,7 +1292,7 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | Explicit alternatives | The prelude supplies checked_*, wrapping_*, and saturating_* operations. Only wrapping_* intentionally discards overflow information. |
 
 
-| INT-001 | Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected. |
+| INT-001 | Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected. Overflow stays checked in release unless proven impossible; release builds list retained checks by source line. Integer T(x) accepts integer or char inputs exactly or panics Overflow; float-to-integer requires a named rounding form. Conversion effects depend on whether the type pair can fail on either a 32-bit or a 64-bit target, except when exact constant evaluation proves all constant operands safe (Decision 0026 V08). Locals are not constants; failing constants still carry panic and fail at runtime in bodies, and are K6103 only in const initializers. Decisions 0051 and 0052. |
 | --- | --- |
 
 
@@ -1303,6 +1303,30 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | INT-003 | Fixed-width shifts. Both operands are integer primitives, independently typed; the result has the left type. Preserve the count's mathematical value and reject negative counts or counts at least the left bit width with InvalidShift before any execution narrowing. Unsuffixed count literals use usize context under ordinary left-to-right expression typing, without coercing already typed operands. For a valid count k and width w, left shift retains (bits(left) * 2^k) modulo 2^w and reinterprets signed results as two's complement; discarded bits do not cause Overflow. Signed right shift is arithmetic; unsigned right shift shifts in zeroes. Evaluate left then right exactly once. Constant evaluation uses the same numeric rules, reporting K6103 on a checked failure. Decision 0048. |
 | --- | --- |
 
+
+### Explicit numeric conversions (Decision 0051)
+
+Primitive type names are reserved. `T(x)` for an integer target and an integer
+or char source returns the exact value or panics Overflow. Integer sources also
+support `T::checked_from(x)` returning `Option<T>`, `T::wrapping_from(x)` keeping
+the low two's-complement bits, and `T::saturating_from(x)` clamping to range;
+these three policies carry no panic.
+
+For f32/f64 to integer, use `T::trunc_from(f)`, `T::round_from(f)` (nearest,
+ties away from zero), `T::floor_from(f)` or `T::ceil_from(f)`. Round first,
+then panic Overflow on NaN, infinity or a result outside the target range.
+`T(f)` on a float is a compile error with help naming these four forms.
+`T::checked_from(f)` returns Some only for finite, integral values in range;
+negative zero gives Some(0). `T::saturating_from(f)` truncates and clamps,
+with NaN giving zero. The x86-64 release target assumes SSE4.1 (x86-64-v2),
+or emits inline rounding sequences.
+
+There is no `as`, bool conversion, panicking `char(n)`, or `wrapping_from`
+from floats. Only `char::checked_from(n)` constructs a char from an integer.
+No unnamed float-to-integer policy is admitted except `saturating_from`.
+All approved forms accept const-safe operands in `const` initializers (CST-002).
+The checker and SSA verifier apply the same constant-operand effect exception.
+NaN and infinities display as `NaN`, `inf` and `-inf` (Decision 0052 O2).
 
 ### 10.3 Floating semantics
 
@@ -2333,7 +2357,7 @@ ANVL supports multiple modes by composing explicit dimensions over one semantic 
 
 | Rule | Requirement |
 | --- | --- |
-| MODE-001 | A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. |
+| MODE-001 | A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. Dev and release MUST agree on acceptance, every diagnostic, results, panic kinds, effects, checks that can fail, and contracts checked. Only stack depth, memory use and timing are excepted. Decision 0052. |
 
 | Rule | Requirement |
 | --- | --- |
@@ -2341,7 +2365,7 @@ ANVL supports multiple modes by composing explicit dimensions over one semantic 
 
 | Rule | Requirement |
 | --- | --- |
-| MODE-003 | Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. |
+| MODE-003 | Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. Dev and release may differ in backend, optimization, inlining, merging, caching, lazy code generation and layout sharing while preserving MODE-001. CI compares modes on tests each change touches and on the whole corpus nightly (TST-005, LLVM-001). Decision 0052. |
 
 
 | Rule | Requirement |
@@ -2916,10 +2940,12 @@ The compiler service should evolve toward a demand-driven query graph with stabl
 | --- | --- |
 | Purity | A query result depends only on declared inputs and dependent query results. |
 | Versioning | Workspace and document versions prevent stale diagnostics and patches. |
-| Invalidation | Changing one input invalidates the minimal dependent query set. |
+| Invalidation | Changing one input invalidates a sound superset of the dependent queries, with over-invalidation measured and reported. |
 | Cycle handling | Legal semantic cycles use explicit fixed-point logic; accidental cycles produce a diagnostic. |
 | Persistence | Cache keys include compiler, schema, edition, profile, target, capability, and dependency hashes. |
 | Observability | The tool reports cache hits, invalidation reasons, and expensive query paths. |
+
+Every cache (query results, compiled copies, test results) MUST provide a recompute-and-compare mode from its introduction, sampled in CI (Decision 0052). The approved pipeline order is resident checking with interface fingerprints, eager checking with lazy code generation, a per-definition content cache keyed by semantic definition hashes and layout keys shared with CI and written only by CI, a fast linker, cached results for tests without I/O, and a pull-request change report covering interfaces, effects, contracts, new generic copies and checks that can still panic. AI-native benefit claims report tokens per verified change (section 17.3) and review time (section 69.1); the first target is the M1E-004 impact-review benchmark.
 
 ## 46. Optimization architecture
 
@@ -4024,8 +4050,8 @@ full-application selected platform, async, managed, network, observability, and 
 | LEAN-003 | The core profile MUST support execution without an operating system, allocator, scheduler, network, dynamic loader, or mandatory initialization runtime. |
 | LEAN-004 | Each supported profile and target MUST maintain representative binary size, startup, peak and idle memory, stack, clean-build, incremental-build, link-time, package-size, and runtime-dependency baselines. |
 | LEAN-005 | An unexpected footprint or feedback-latency regression above a versioned budget MUST fail the release gate or receive explicit evidence-backed approval. |
-| LEAN-006 | The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. |
-| LEAN-007 | Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. |
+| LEAN-006 | The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. Always report distinct generic copy counts per definition; warn when the program total passes 10,000. Count before layout sharing or lazy code generation, identically in every mode. Decision 0050. |
+| LEAN-007 | Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. Generic instantiations share machine code exactly when their per-function layout keys match: size, alignment, niche and enum-layout facts, calling-convention class, and only the copy, move and drop routines the body uses. The generic calling convention depends only on layout; medium and large values are passed by address. Sharing is invisible to programs and applies in every mode from its implementation. LLVM release explicitly enables MergeFunctions. Use forwarding thunks unless function values from different instantiations are guaranteed incomparable. Decision 0050. |
 | LEAN-008 | Every language or toolchain feature proposal MUST report new syntax, semantic concepts, feature interactions, diagnostics, compiler states, migration effects, teaching cost, and what existing mechanism it replaces or why a new mechanism is necessary. |
 | LEAN-009 | An ordinary project MUST be buildable, testable, formatted, linted, documented, and packaged with the first-party toolchain without requiring an external build system. |
 | LEAN-010 | A release artifact SHOULD be self-contained or declare every runtime dependency and MUST support removing optional metadata and facilities without changing program semantics. |

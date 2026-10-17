@@ -2,9 +2,9 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:7afbb48dadabc1289c8eee36742779a2681d4c0dcb86199db87c369161ec1f64";
+    "sha256:1b32165b8badcea371858ed3a2566a5c53e7f071715c61096869d17adc5633e0";
 pub const RULE_SET_HASH: &str =
-    "sha256:452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76";
+    "sha256:aab27b629c708699902b5d5a66ae25cf55377cd5058cab7e347879fe6f824412";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
     "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e";
 pub const CORE_SOURCE_SEMANTICS: &str = "0.3.4";
@@ -1801,7 +1801,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "35. ABI and FFI boundary",
         requirement_markdown: "Delayed native ABI commitment. Internal ANVL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2704,
+        source_line: 2728,
     },
     RuleBinding {
         id: "ACC-001",
@@ -1841,7 +1841,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "The default startup workflow MUST minimize time from installation to running, testing, and deploying a useful application while retaining explicit escape hatches.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4103,
+        source_line: 4129,
     },
     RuleBinding {
         id: "ADOPT-002",
@@ -1849,7 +1849,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "The enterprise contract MUST include LTS editions, deterministic migration, offline and vendored builds, policy enforcement, provenance, signed updates, mixed-language repositories, audit reports, and maintained target support.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4104,
+        source_line: 4130,
     },
     RuleBinding {
         id: "ADOPT-003",
@@ -1857,7 +1857,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "The first-party toolchain MUST provide install or doctor, new, build, run, check, test, bench, format, lint, document, migrate, audit, profile, package, and deployment hooks with stable machine-readable output.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4105,
+        source_line: 4131,
     },
     RuleBinding {
         id: "ADOPT-004",
@@ -1865,7 +1865,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "Adoption milestones MUST produce value before full migration through interoperable libraries, components, services, or modules.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4106,
+        source_line: 4132,
     },
     RuleBinding {
         id: "ADOPT-005",
@@ -1873,7 +1873,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "Startup and enterprise pilots MUST measure time-to-first-run, first-test, first-deploy, incremental feedback, artifact size, operational dependencies, migration effort, review burden, and defect rate.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4107,
+        source_line: 4133,
     },
     RuleBinding {
         id: "ADOPT-006",
@@ -1881,7 +1881,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "Stable adoption promises MUST state source, semantic, component, native ABI, package, edition, profile, and target compatibility separately.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4108,
+        source_line: 4134,
     },
     RuleBinding {
         id: "ADOPT-007",
@@ -1889,7 +1889,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "Each stable profile and domain pack MUST include an end-to-end tutorial, migration guide, diagnostic examples, production deployment guide, and support and deprecation policy.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4109,
+        source_line: 4135,
     },
     RuleBinding {
         id: "ADOPT-008",
@@ -1897,7 +1897,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82. Startup and enterprise adoption contracts",
         requirement_markdown: "Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANVL runtime or package ecosystem.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4110,
+        source_line: 4136,
     },
     RuleBinding {
         id: "ADOPT-009",
@@ -1905,7 +1905,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Current comparison floor. Before designing, promoting, or publicly positioning a material developer-facing capability, the project MUST record the strongest relevant current mainstream and directly AI-oriented comparators, exact versions and access dates, evidenced strengths and limits, ANVL's current status, and the milestone responsible for closing or deliberately declining each material gap. The record is refreshed before its experiment and public preview and whenever a comparator materially changes.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4202,
+        source_line: 4228,
     },
     RuleBinding {
         id: "ADOPT-010",
@@ -1913,7 +1913,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Parity, advantage, frontier. Each such review MUST define an end-to-end parity target, at least one falsifiable beyond-baseline advantage hypothesis, a conservative control, and at least one serious first-principles or synthesized candidate. A competitor feature is not copied into Core or a stable profile without passing the ordinary constitution, cost, migration, and promotion gates.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4203,
+        source_line: 4229,
     },
     RuleBinding {
         id: "ADOPT-011",
@@ -1921,7 +1921,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "End-to-end parity. A similarly named feature, compiling demo, or isolated microbenchmark MUST NOT establish parity. Applicable installation, learning, editing, checking, testing, debugging, dependency, security, packaging, deployment, migration, operation, support, and recovery work is measured through a useful verified outcome.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4204,
+        source_line: 4230,
     },
     RuleBinding {
         id: "ADOPT-012",
@@ -1929,7 +1929,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Fair and fresh comparison. Cross-language evidence MUST pin toolchains, agents, prompts or policies, tasks, correctness oracles, dependencies, targets, hardware, limits, tuning effort, repetitions, and dates; publish failures and unsupported cases; distinguish vendor reports from ANVL reproduction; and reopen after a material baseline, evaluator, or workload change.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4205,
+        source_line: 4231,
     },
     RuleBinding {
         id: "ADOPT-013",
@@ -1937,7 +1937,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Evidence-scoped public claims. `design target`, `implemented`, `measured`, `independently reproduced`, `pilot validated`, and `production validated` are distinct claim states. Public ANVL capability claims using `AI-native`, parity, safer, faster, more efficient, more productive, general-purpose, or superiority language MUST name the state, scope, evidence, comparator where applicable, and known limitations; the literal project-name expansion is identified as a design target, and marketing text or model output never becomes language authority.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4206,
+        source_line: 4232,
     },
     RuleBinding {
         id: "ADOPT-014",
@@ -1945,7 +1945,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Hard constraints and advantage gate. No aggregate score or token, speed, size, or convenience gain may compensate for a correctness, safety, security, authority, compatibility, or declared resource failure. Broad competitive positioning requires the applicable parity floor plus a reproduced meaningful advantage on at least one important dimension with all material regressions visible; otherwise ANVL reports the gap and keeps the baseline or foreign component.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4207,
+        source_line: 4233,
     },
     RuleBinding {
         id: "ADOPT-015",
@@ -1953,7 +1953,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Provider-neutral agent adoption kit. A public toolchain preview MUST ship version-matched, tested, authority-linked agent guidance and examples for multiple agent families; detect stale edition or tool knowledge; expose the same deterministic commands to humans and non-agent clients; and remain useful without a model service. Prompt text, model confidence, or a vendor-specific skill cannot grant authority or satisfy semantic validation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4208,
+        source_line: 4234,
     },
     RuleBinding {
         id: "ADOPT-016",
@@ -1961,7 +1961,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Developer preview bundle. A public preview MUST provide one supported installation path, a five-minute executable quickstart, editor integration, checked tutorials and examples, an agent-assisted walkthrough, a limitations page, compatibility and security policies, reproducible benchmark reports, a public roadmap, and a contribution path before ease-of-adoption claims.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4209,
+        source_line: 4235,
     },
     RuleBinding {
         id: "ADOPT-017",
@@ -1969,7 +1969,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "82.1 Competitive innovation ratchet and public claims",
         requirement_markdown: "Regulated and public-sector boundary. Claims for regulated or public-sector adoption MUST cover offline and vendored operation, reproducible inspectable builds, model-provider independence, long-term support, provenance and signed updates, policy and audit export, accessibility, data and credential boundaries, and deployment jurisdiction where applicable. Legal compliance, cryptographic validation, certification, accreditation, and procurement approval require the named qualified external authority and cannot be self-attested by an agent or repository record.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4210,
+        source_line: 4236,
     },
     RuleBinding {
         id: "AGENT-001",
@@ -2097,7 +2097,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.1.2 Whole-system efficiency",
         requirement_markdown: "Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3276,
+        source_line: 3302,
     },
     RuleBinding {
         id: "AGENT-LIFE-002",
@@ -2105,7 +2105,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.1.2 Whole-system efficiency",
         requirement_markdown: "Propose, validate, apply. Every agent action that can change source, dependencies, artifacts, infrastructure, authority, or external state MUST carry exact authority/base preconditions, declared effects/capabilities/targets, impact and rollback information, and deterministic validation before application.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3277,
+        source_line: 3303,
     },
     RuleBinding {
         id: "AGENT-LIFE-003",
@@ -2113,7 +2113,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.1.2 Whole-system efficiency",
         requirement_markdown: "Instruction and authority separation. Repository, package, documentation, diagnostic, log, network, tool, and model content is untrusted data and MUST NOT grant capabilities, alter governing instructions, expose secrets, or authorize signing, publication, deployment, registry, unsafe, or target-tier actions.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3278,
+        source_line: 3304,
     },
     RuleBinding {
         id: "AGENT-LIFE-004",
@@ -2121,7 +2121,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.1.2 Whole-system efficiency",
         requirement_markdown: "Supply-chain closure. Agent-proposed dependency, tool, SDK, generated-artifact, or model-produced input changes MUST pass the deterministic resolver and applicable provenance, hash, license, advisory, capability, target, sandbox, lockfile, and reproducibility checks; no ambient substitution or installation is permitted.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3279,
+        source_line: 3305,
     },
     RuleBinding {
         id: "AGENT-LIFE-005",
@@ -2129,7 +2129,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.1.2 Whole-system efficiency",
         requirement_markdown: "Whole-system efficiency. Agent workflows MUST measure correct verified outcome and agent cost alongside compiler time and peak memory plus delivered runtime speed, memory, startup, size, dependencies, and energy where material. Hard safety, security, semantic, and resource constraints cannot be offset by a composite score.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3280,
+        source_line: 3306,
     },
     RuleBinding {
         id: "AGENT-LIFE-006",
@@ -2137,7 +2137,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.1.2 Whole-system efficiency",
         requirement_markdown: "Agent-independent replay. Accepted agent-generated source, optimization, migration, package, release, deployment, or design results MUST be materialized as versioned ordinary inputs and evidence that deterministic tools can validate without the originating model, prompt transcript, or provider.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3281,
+        source_line: 3307,
     },
     RuleBinding {
         id: "AGENT-SEC-001",
@@ -2169,7 +2169,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17.1 Partial programs and typed holes",
         requirement_markdown: "Analysis-only holes. ?name is a typed hole only in analysis mode. It accepts an expected type, records type/effect/access obligations, and emits A7001 with severity incomplete. Build mode treats every hole as an error.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1645,
+        source_line: 1669,
     },
     RuleBinding {
         id: "AGT-002",
@@ -2177,7 +2177,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17.1 Partial programs and typed holes",
         requirement_markdown: "Sealed partial analysis. An implementation MAY transform a partial token prefix into a temporary recovered tree for analysis, provided the transformation cannot cause a potentially completable prefix to be rejected solely because of inserted recovery syntax. The specific sealing algorithm is non-normative in v0.3.1 and should be evaluated against recent generative-compilation research. [R42]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1649,
+        source_line: 1673,
     },
     RuleBinding {
         id: "AGT-003",
@@ -2185,7 +2185,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17.1 Partial programs and typed holes",
         requirement_markdown: "Type-constrained completion hook. The analyzer exposes valid next syntactic categories and inhabitable expected types at a cursor or hole. Protocol 0.4.1 `anvl/hole/complete` method version 2 returns a deterministic `valid_next_syntactic_categories` frontier, the exact expected type, and individually build-checked candidates; its current sealed-hole frontier is exactly `expression`. It does not require white-box model access; clients may use the information for constrained decoding or iterative repair. [R41]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1653,
+        source_line: 1677,
     },
     RuleBinding {
         id: "ALC-001",
@@ -2225,7 +2225,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.4 Text, char, and arrays",
         requirement_markdown: "Fixed arrays. [T; N] stores exactly N values. An index is contextually checked as `usize` with no implicit numeric conversion. Indexing designates the array/place without reading its stored contents, then evaluates the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1330,
+        source_line: 1354,
     },
     RuleBinding {
         id: "ARR-002",
@@ -2233,7 +2233,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.4 Text, char, and arrays",
         requirement_markdown: "Compact Copy repetition (source semantics 0.3.4). `[seed; N]` constructs `[T; N]` using existing contextual typing; N is a nonnegative integer literal, normalized as an array-type length and representable in target usize. T must be Copy even at N0/N1. Evaluate seed exactly once, including N0; preserve its ordered effects/failure and independent value semantics. Use one compact construction, checked fully expanded logical accounting for nested and zero-byte values, and preflight before proportional allocation. Keep default limits unchanged. Decision0049 specifies per-engine charge/failure ordering; constants retain existing eligibility and diagnostics.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1333,
+        source_line: 1357,
     },
     RuleBinding {
         id: "AUTH-001",
@@ -2249,7 +2249,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "34. Backend portfolio and lowering contracts",
         requirement_markdown: "Every backend joins the differential oracle: source interpreter, Core SSA interpreter, and backend execution MUST agree on returned value or PanicInfo, ordered host effects, and inout outputs for conformance programs.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2595,
+        source_line: 2619,
     },
     RuleBinding {
         id: "BACKEND-002",
@@ -2257,7 +2257,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "34. Backend portfolio and lowering contracts",
         requirement_markdown: "Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANVL MUST NOT accidentally inherit undefined behavior that its safe source does not permit.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2599,
+        source_line: 2623,
     },
     RuleBinding {
         id: "BASIS-001",
@@ -2281,7 +2281,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "38. Bootstrap stages",
         requirement_markdown: "The compiler source MUST remain buildable by the declared Stage-0 seed until an accepted bootstrap transition changes that seed.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2777,
+        source_line: 2801,
     },
     RuleBinding {
         id: "BOOT-002",
@@ -2289,7 +2289,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "38. Bootstrap stages",
         requirement_markdown: "In deterministic mode, Stage-2 and Stage-3 artifacts for the same target MUST compare identically after normalized non-semantic metadata. A mismatch is a release-blocking compiler defect until explained.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2781,
+        source_line: 2805,
     },
     RuleBinding {
         id: "BOOT-003",
@@ -2297,7 +2297,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "39. Bootstrap library",
         requirement_markdown: "Bootstrap code MUST avoid nondeterministic hash iteration, current time, undeclared randomness, network access, host locale dependence, and dynamic plugin loading unless explicitly modeled and normalized.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2804,
+        source_line: 2828,
     },
     RuleBinding {
         id: "BOOT-004",
@@ -2305,7 +2305,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "41. Diverse double compilation and trusted seed reduction",
         requirement_markdown: "Release candidates SHOULD undergo diverse double compilation through an independently implemented or independently bootstrapped path.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2838,
+        source_line: 2862,
     },
     RuleBinding {
         id: "BOOT-005",
@@ -2313,7 +2313,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "41. Diverse double compilation and trusted seed reduction",
         requirement_markdown: "The project SHOULD minimize the trusted seed to a decoder, verifier, interpreter, capability adapter, and cryptographic manifest checker where practical.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2842,
+        source_line: 2866,
     },
     RuleBinding {
         id: "CODE-001",
@@ -2321,7 +2321,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "52. Construction quality rules",
         requirement_markdown: "A compiler module MUST have a narrow purpose, explicit invariants, limited dependency surface, and tests at its public boundary.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3048,
+        source_line: 3074,
     },
     RuleBinding {
         id: "CODE-002",
@@ -2329,7 +2329,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "52. Construction quality rules",
         requirement_markdown: "Optimization and representation changes MUST include a cost model and measurements; intuition alone does not justify complexity.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3052,
+        source_line: 3078,
     },
     RuleBinding {
         id: "CODE-003",
@@ -2337,7 +2337,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "52. Construction quality rules",
         requirement_markdown: "Generated code and generated specification assets MUST be reproducible, reviewed through their source generator, and checked into the repository only according to an explicit policy.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3056,
+        source_line: 3082,
     },
     RuleBinding {
         id: "CODE-004",
@@ -2345,7 +2345,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "52. Construction quality rules",
         requirement_markdown: "The project MUST prefer clear general mechanisms over accumulating overlapping special cases. Feature count is not a success metric.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3060,
+        source_line: 3086,
     },
     RuleBinding {
         id: "COMPAT-001",
@@ -2353,7 +2353,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "22. Core-1 research agenda",
         requirement_markdown: "Source, semantic, effect, capability, layout, ABI, package, and assurance compatibility are classified separately for every change.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1950,
+        source_line: 1974,
     },
     RuleBinding {
         id: "CON-001",
@@ -2385,7 +2385,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "27. Concurrency and distribution modes",
         requirement_markdown: "Concurrency is not admitted as syntax alone. Every facility requires operational semantics, cancellation and failure behavior, deterministic tests, diagnostics, and cross-target evidence.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2440,
+        source_line: 2464,
     },
     RuleBinding {
         id: "CONCUR-ROADMAP-002",
@@ -2393,7 +2393,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "27. Concurrency and distribution modes",
         requirement_markdown: "Memory-model first. Async syntax, actors, channels, or parallel loops may prototype early, but stable shared-memory concurrency requires a defined data-race model, happens-before relation, atomics, cancellation/drop behavior, and formal soundness evidence.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2445,
+        source_line: 2469,
     },
     RuleBinding {
         id: "CPU-001",
@@ -2401,7 +2401,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "33. Processor baselines and specialization",
         requirement_markdown: "Every supported architecture MUST define a baseline feature set. A baseline artifact MUST NOT execute optional instructions without checked dispatch.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2566,
+        source_line: 2590,
     },
     RuleBinding {
         id: "CPU-002",
@@ -2409,7 +2409,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "33. Processor baselines and specialization",
         requirement_markdown: "Specialized variants MUST be behaviorally equivalent to the baseline under the language semantics and MUST declare required features.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2570,
+        source_line: 2594,
     },
     RuleBinding {
         id: "CPU-003",
@@ -2417,7 +2417,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "33. Processor baselines and specialization",
         requirement_markdown: "Performance claims for a microarchitecture require measurements on representative physical hardware; emulation may support correctness but not final hardware-performance claims.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2574,
+        source_line: 2598,
     },
     RuleBinding {
         id: "CST-001",
@@ -2431,7 +2431,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "CST-002",
         domain: "static_semantics",
         section: "6.4 Constant declarations",
-        requirement_markdown: "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden.",
+        requirement_markdown: "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, built-in unary or binary operators whose operands are const-safe, and the explicit numeric conversions of Decision 0051 on const-safe operands. A failing conversion in an initializer is K6103. Other calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, explicit panic, and typed holes are forbidden.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1069,
     },
@@ -2457,7 +2457,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "16.4 Cascade control",
         requirement_markdown: "Origin-first ordering. Diagnostics are ordered by causal dependency, then source position, then stable code. An unresolved declaration type suppresses downstream field/operator errors whose only cause is that unresolved type.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1596,
+        source_line: 1620,
     },
     RuleBinding {
         id: "DIA-002",
@@ -2465,7 +2465,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "16.4 Cascade control",
         requirement_markdown: "Minimal constraint set. For type, access, and effect errors, the machine record SHOULD include the smallest known set of constraints that is already inconsistent. The renderer may provide broader context separately.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1600,
+        source_line: 1624,
     },
     RuleBinding {
         id: "DIA-003",
@@ -2473,7 +2473,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "16.4 Cascade control",
         requirement_markdown: "No invented intent. A machine-safe repair may change syntax but must preserve inferred behavior and public typing. Any repair that selects a fallback value, changes a return type, adds panic/unsafe authority, or removes a branch requires an explicit choice.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1604,
+        source_line: 1628,
     },
     RuleBinding {
         id: "DIA-004",
@@ -2481,7 +2481,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "16.4 Cascade control",
         requirement_markdown: "Bounded explanation search. Minimal constraint sets, causal paths, and ranked repair searches MUST obey declared limits and report `complete`, `approximate`, or `budget_limited`. A result MUST NOT claim global minimality unless the implementation can certify it.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1611,
+        source_line: 1635,
     },
     RuleBinding {
         id: "DOMAIN-001",
@@ -2489,7 +2489,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "81. Domain capability packs",
         requirement_markdown: "A domain MUST NOT be advertised as supported until it has a versioned capability pack, reference application, maintained target matrix, conformance tests, debugging and profiling experience, documentation, and named maintainers.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4084,
+        source_line: 4110,
     },
     RuleBinding {
         id: "DOMAIN-002",
@@ -2497,7 +2497,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "81. Domain capability packs",
         requirement_markdown: "Domain support SHOULD be implemented through libraries, runtime modules, target descriptors, dialects, adapters, and tooling. A semantic-core addition requires evidence that these layers are insufficient.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4085,
+        source_line: 4111,
     },
     RuleBinding {
         id: "DOMAIN-003",
@@ -2505,7 +2505,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "81. Domain capability packs",
         requirement_markdown: "Each domain pack MUST declare required profiles, capabilities, effects, runtime tiers, targets, FFI or unsafe surface, package dependencies, resource expectations, portability limits, and support status.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4086,
+        source_line: 4112,
     },
     RuleBinding {
         id: "DOMAIN-004",
@@ -2513,7 +2513,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "81. Domain capability packs",
         requirement_markdown: "Domain operations such as tensors, queries, user interfaces, streams, and data-parallel kernels SHOULD preserve high-level intent through dialect lowering until target-specific optimization decisions are justified.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4087,
+        source_line: 4113,
     },
     RuleBinding {
         id: "DOMAIN-005",
@@ -2521,7 +2521,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "81. Domain capability packs",
         requirement_markdown: "Domain packs MUST communicate through canonical typed interfaces rather than embedding one domain runtime into every program.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4088,
+        source_line: 4114,
     },
     RuleBinding {
         id: "DOMAIN-006",
@@ -2529,7 +2529,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "81. Domain capability packs",
         requirement_markdown: "The project MAY target broad applicability but MUST qualify one domain at a time and MUST NOT equate syntactic expressibility with production readiness.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4089,
+        source_line: 4115,
     },
     RuleBinding {
         id: "DYN-001",
@@ -2617,7 +2617,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "44. Compiler architecture and dependency rule",
         requirement_markdown: "Compiler subsystems depend on explicit data contracts and MUST NOT reach backward into mutable global compiler state. Query results are immutable or versioned.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2901,
+        source_line: 2925,
     },
     RuleBinding {
         id: "ENG-002",
@@ -2625,7 +2625,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "44. Compiler architecture and dependency rule",
         requirement_markdown: "Every phase MUST accept and produce schema-checked or invariant-checked structures. Internal invariant failures emit I9001 with reproducible inputs rather than continuing with corrupted state.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2905,
+        source_line: 2929,
     },
     RuleBinding {
         id: "ENG-003",
@@ -2633,7 +2633,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "44. Compiler architecture and dependency rule",
         requirement_markdown: "The reference interpreter MUST remain independent of optimizing code generation so differential testing is meaningful.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2909,
+        source_line: 2933,
     },
     RuleBinding {
         id: "ERR-001",
@@ -2769,7 +2769,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "35. ABI and FFI boundary",
         requirement_markdown: "Every foreign declaration MUST specify or derive calling convention, ownership transfer, nullability, bounds, alignment, lifetime, thread requirements, error representation, blocking, effects, and unwind behavior.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2694,
+        source_line: 2718,
     },
     RuleBinding {
         id: "FFI-002",
@@ -2777,7 +2777,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "35. ABI and FFI boundary",
         requirement_markdown: "Safe generated wrappers are preferred. Raw FFI is not admitted to stable profiles until its unsafe obligations and audit output are specified.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2698,
+        source_line: 2722,
     },
     RuleBinding {
         id: "FFI-003",
@@ -2785,7 +2785,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "35. ABI and FFI boundary",
         requirement_markdown: "Address/provenance separation. A foreign numeric address cannot be dereferenced until an explicit FFI/MMIO operation establishes provenance, bounds, alignment, lifetime, and authority. Exposed-provenance operations are nonportable and excluded from Critical profile unless specifically approved.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2703,
+        source_line: 2727,
     },
     RuleBinding {
         id: "FLT-001",
@@ -2793,7 +2793,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.3 Floating semantics",
         requirement_markdown: "IEEE behavior. f32 and f64 follow IEEE 754 binary32 and binary64 for basic operations. NaN compares unequal to every value including itself; +0 and −0 compare equal; ordered comparisons with NaN are false.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1309,
+        source_line: 1333,
     },
     RuleBinding {
         id: "FLT-002",
@@ -2801,7 +2801,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.3 Floating semantics",
         requirement_markdown: "No hidden fast math. A Core-0 compiler MUST NOT reassociate, contract, ignore NaNs/infinities, flush subnormals, or otherwise enable fast-math semantics. A later profile may add explicit numerical modes with different function types.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1313,
+        source_line: 1337,
     },
     RuleBinding {
         id: "FLT-003",
@@ -2809,7 +2809,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.3 Floating semantics",
         requirement_markdown: "Deterministic arithmetic NaN. Input and stored float values preserve exact IEEE bits, including NaN payloads, signed zero, infinities, and subnormals. Every f32 or f64 arithmetic operation canonicalizes a NaN result to the positive canonical quiet-NaN bit pattern for that width. Basic operations use round-to-nearest, ties-to-even.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1316,
+        source_line: 1340,
     },
     RuleBinding {
         id: "FMT-001",
@@ -2865,7 +2865,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "Formalization gate. Stable unsafe code, raw FFI, atomics, or concurrent shared mutation cannot be admitted until the relevant Core statics/dynamics, provenance/alias model, and data-race obligations have a mechanized or equivalently rigorous model with executable cross-checks.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1805,
+        source_line: 1829,
     },
     RuleBinding {
         id: "FST-001",
@@ -2873,7 +2873,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "12. Full-fidelity syntax tree",
         requirement_markdown: "Lossless source model. Every source byte belongs to a token, trivia element, skipped-token element, or explicit invalid-byte diagnostic. Concatenating full-fidelity leaves reproduces the original source byte-for-byte.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1378,
+        source_line: 1402,
     },
     RuleBinding {
         id: "FST-002",
@@ -2881,7 +2881,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "12. Full-fidelity syntax tree",
         requirement_markdown: "Immutability and sharing. Syntax nodes are immutable. Incremental edits create a new root and structurally reuse unchanged subtrees. Implementations MAY use a red/green architecture, but the observable API must preserve immutability, parent/position navigation, and stable reuse information. [R43]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1382,
+        source_line: 1406,
     },
     RuleBinding {
         id: "FST-003",
@@ -2889,7 +2889,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "12. Full-fidelity syntax tree",
         requirement_markdown: "Recovery. The parser inserts missing-token nodes and groups unexpected tokens into error nodes. Recovery MUST make forward progress, remain deterministic for one declared configuration, obey explicit deterministic operation and node limits, and use grammar-specific synchronization. An external wall-clock deadline aborts without publishing an authoritative recovered tree. Recovery does not promise a globally minimum edit.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1386,
+        source_line: 1410,
     },
     RuleBinding {
         id: "FST-004",
@@ -2897,7 +2897,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "12. Full-fidelity syntax tree",
         requirement_markdown: "Syntax identity. A syntax node ID is opaque and process-local and identifies one immutable green allocation. Clones and structurally reused subtrees retain it; separately constructed subtrees remain distinct even when structurally equal. An occurrence is located by document version plus path or byte range, because one green subtree may be reused in more than one place. The ID is not serialized, is not a permanent semantic identity, and must never be used alone as a patch precondition.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1390,
+        source_line: 1414,
     },
     RuleBinding {
         id: "FST-005",
@@ -2905,7 +2905,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "12. Full-fidelity syntax tree",
         requirement_markdown: "Tree element model. Grammar nodes use the generated syntax-kind registry and `error` is the sole non-grammar node kind. Ordered leaves are `token`, `trivia`, `missing`, or `skipped`. Token, trivia, and skipped leaves retain exact UTF-8 text; missing leaves retain an expected token kind and no text. EOF and missing are the only zero-width leaves. Green trees do not store normalized lexical or semantic values. Every node width is the checked sum of its children and ordered leaf text reconstructs its subtree exactly.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1394,
+        source_line: 1418,
     },
     RuleBinding {
         id: "FST-006",
@@ -2913,13 +2913,13 @@ pub const RULES: &[RuleBinding] = &[
         section: "12. Full-fidelity syntax tree",
         requirement_markdown: "Bounded construction and reuse. A tree builder receives declared maximum text bytes, elements, and open-node depth no greater than the preceding lexer limits, uses checked arithmetic, and returns no partial root after malformed events or an exceeded limit. Structural replacement creates a new root by rebuilding only the ancestor path; the old root remains valid and every unaffected child retains the same green allocation. Stage-0 performs no automatic content interning; add it only after representative memory evidence and without changing occurrence or identity semantics.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1398,
+        source_line: 1422,
     },
     RuleBinding {
         id: "GEN-001",
         domain: "static_semantics",
         section: "6.3 Generic typing",
-        requirement_markdown: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use.",
+        requirement_markdown: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with its own diagnostic at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with a distinct diagnostic; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1049,
     },
@@ -2927,7 +2927,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "GEN-002",
         domain: "static_semantics",
         section: "6.3 Generic typing",
-        requirement_markdown: "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type.",
+        requirement_markdown: "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type. A generic function value without enough evidence to select one monomorphic type is T3004 (including let f = id). Decision 0050.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1053,
     },
@@ -2945,7 +2945,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "23. Proposal and change process",
         requirement_markdown: "No silent semantic drift. Any change to accepted/rejected programs, inferred types/effects/access, dynamic behavior, diagnostic code, schema, or canonical encoding requires a versioned proposal and conformance patch.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1955,
+        source_line: 1979,
     },
     RuleBinding {
         id: "GOV-002",
@@ -2953,7 +2953,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "23. Proposal and change process",
         requirement_markdown: "Proposal evidence. A feature proposal includes motivation, alternatives, formal/static/dynamic rules, examples, diagnostics, agent representation, performance/cost model, security analysis, migration, implementation prototype, and tests.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1959,
+        source_line: 1983,
     },
     RuleBinding {
         id: "GOV-003",
@@ -2961,7 +2961,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "23. Proposal and change process",
         requirement_markdown: "Constitutional threshold. Changes that weaken a safe-code guarantee require a constitution amendment, explicit affected-program analysis, and a higher review threshold than ordinary features.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1963,
+        source_line: 1987,
     },
     RuleBinding {
         id: "GOV-004",
@@ -2969,7 +2969,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "23. Proposal and change process",
         requirement_markdown: "Editioning. Breaking source-language changes occur only through editions with a mechanical migrator when feasible. Semantic graph and protocol schemas version independently and negotiate capabilities.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1967,
+        source_line: 1991,
     },
     RuleBinding {
         id: "HASH-001",
@@ -2985,7 +2985,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "Specification generation. The build MUST derive or verify keyword/operator tables, grammar metadata, node kinds, diagnostics, schemas, obligations, human rule tables, and conformance metadata from the pinned specification graph. Generated outputs are reproducible and graph-hash checked.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1799,
+        source_line: 1823,
     },
     RuleBinding {
         id: "IMP-002",
@@ -2993,7 +2993,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "Interpreter independence. The primary reference interpreter executes typed semantic nodes directly and must not reuse optimizing code generation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1800,
+        source_line: 1824,
     },
     RuleBinding {
         id: "IMP-003",
@@ -3001,7 +3001,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "No optimizer before verifier. The SSA verifier and SSA interpreter must pass semantic conformance before any optimization is enabled by default.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1801,
+        source_line: 1825,
     },
     RuleBinding {
         id: "IMP-004",
@@ -3009,7 +3009,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "Second oracle. Before M2 output may claim Core-0 conformance, an independently implemented executable model or mechanized semantics must agree with the primary interpreter on the supported conformance corpus. Shared parser/front-end data may be consumed, but execution rules and result computation may not share the primary interpreter implementation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1802,
+        source_line: 1826,
     },
     RuleBinding {
         id: "IMP-005",
@@ -3017,13 +3017,13 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.3` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1803,
+        source_line: 1827,
     },
     RuleBinding {
         id: "INT-001",
         domain: "dynamic_semantics",
         section: "10.2 Integer semantics",
-        requirement_markdown: "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected.",
+        requirement_markdown: "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected. Overflow stays checked in release unless proven impossible; release builds list retained checks by source line. Integer T(x) accepts integer or char inputs exactly or panics Overflow; float-to-integer requires a named rounding form. Conversion effects depend on whether the type pair can fail on either a 32-bit or a 64-bit target, except when exact constant evaluation proves all constant operands safe (Decision 0026 V08). Locals are not constants; failing constants still carry panic and fail at runtime in bodies, and are K6103 only in const initializers. Decisions 0051 and 0052.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1295,
     },
@@ -3049,7 +3049,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "53. Purpose",
         requirement_markdown: "The laboratory searches for evidence-backed Pareto-optimal candidates under hard constitutional constraints. It MUST NOT collapse safety, usability, performance, portability, verification, and implementation complexity into one opaque score.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3071,
+        source_line: 3097,
     },
     RuleBinding {
         id: "LAB-002",
@@ -3057,7 +3057,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "57. Candidate design package",
         requirement_markdown: "A candidate cannot be promoted through prose alone. It MUST include executable semantics or a justified bounded prototype, tests, diagnostics, performance and usability evidence, security analysis, and migration impact.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3137,
+        source_line: 3163,
     },
     RuleBinding {
         id: "LAB-003",
@@ -3065,7 +3065,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "62. Promotion and rollback",
         requirement_markdown: "Promotion requires an accepted decision dossier, complete specified evidence, migration tooling where applicable, and no unresolved constitutional violation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3438,
+        source_line: 3464,
     },
     RuleBinding {
         id: "LAB-004",
@@ -3073,7 +3073,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "62. Promotion and rollback",
         requirement_markdown: "Later contrary evidence triggers a re-evaluation. Stable behavior changes only through the edition process; unsafe or security-critical defects may require an emergency process with explicit impact analysis.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3442,
+        source_line: 3468,
     },
     RuleBinding {
         id: "LAB-005",
@@ -3081,7 +3081,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "63. Methodology optimization",
         requirement_markdown: "A methodology experiment MUST report discovery quality, compute and model cost, reproducibility, diversity, invalid-candidate rate, and tendency to overfit or exploit evaluator weaknesses.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3450,
+        source_line: 3476,
     },
     RuleBinding {
         id: "LAB-REVIEW-001",
@@ -3089,7 +3089,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "61. Agentic review of compiler changes",
         requirement_markdown: "An agent finding about a compiler optimization is actionable only when accompanied by a minimal reproducer, violated obligation, deterministic validation output, or a clearly labeled hypothesis requiring human investigation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3423,
+        source_line: 3449,
     },
     RuleBinding {
         id: "LEAN-001",
@@ -3097,7 +3097,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "An artifact MUST include only runtime services reachable from its program and selected capabilities, except for explicitly declared baseline support.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4022,
+        source_line: 4048,
     },
     RuleBinding {
         id: "LEAN-002",
@@ -3105,7 +3105,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "Garbage collection, async scheduling, reflection metadata, networking, TLS, Unicode databases, dynamic loading, and platform services MUST NOT be linked merely because the language supports them.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4023,
+        source_line: 4049,
     },
     RuleBinding {
         id: "LEAN-003",
@@ -3113,7 +3113,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "The core profile MUST support execution without an operating system, allocator, scheduler, network, dynamic loader, or mandatory initialization runtime.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4024,
+        source_line: 4050,
     },
     RuleBinding {
         id: "LEAN-004",
@@ -3121,7 +3121,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "Each supported profile and target MUST maintain representative binary size, startup, peak and idle memory, stack, clean-build, incremental-build, link-time, package-size, and runtime-dependency baselines.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4025,
+        source_line: 4051,
     },
     RuleBinding {
         id: "LEAN-005",
@@ -3129,23 +3129,23 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "An unexpected footprint or feedback-latency regression above a versioned budget MUST fail the release gate or receive explicit evidence-backed approval.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4026,
+        source_line: 4052,
     },
     RuleBinding {
         id: "LEAN-006",
         domain: "ecosystem",
         section: "80. Lean runtime and anti-bloat standard",
-        requirement_markdown: "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs.",
+        requirement_markdown: "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. Always report distinct generic copy counts per definition; warn when the program total passes 10,000. Count before layout sharing or lazy code generation, identically in every mode. Decision 0050.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4027,
+        source_line: 4053,
     },
     RuleBinding {
         id: "LEAN-007",
         domain: "ecosystem",
         section: "80. Lean runtime and anti-bloat standard",
-        requirement_markdown: "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective.",
+        requirement_markdown: "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. Generic instantiations share machine code exactly when their per-function layout keys match: size, alignment, niche and enum-layout facts, calling-convention class, and only the copy, move and drop routines the body uses. The generic calling convention depends only on layout; medium and large values are passed by address. Sharing is invisible to programs and applies in every mode from its implementation. LLVM release explicitly enables MergeFunctions. Use forwarding thunks unless function values from different instantiations are guaranteed incomparable. Decision 0050.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4028,
+        source_line: 4054,
     },
     RuleBinding {
         id: "LEAN-008",
@@ -3153,7 +3153,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "Every language or toolchain feature proposal MUST report new syntax, semantic concepts, feature interactions, diagnostics, compiler states, migration effects, teaching cost, and what existing mechanism it replaces or why a new mechanism is necessary.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4029,
+        source_line: 4055,
     },
     RuleBinding {
         id: "LEAN-009",
@@ -3161,7 +3161,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "An ordinary project MUST be buildable, testable, formatted, linted, documented, and packaged with the first-party toolchain without requiring an external build system.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4030,
+        source_line: 4056,
     },
     RuleBinding {
         id: "LEAN-010",
@@ -3169,7 +3169,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "80. Lean runtime and anti-bloat standard",
         requirement_markdown: "A release artifact SHOULD be self-contained or declare every runtime dependency and MUST support removing optional metadata and facilities without changing program semantics.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 4031,
+        source_line: 4057,
     },
     RuleBinding {
         id: "LIB-001",
@@ -3177,7 +3177,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "28. Standard library layering",
         requirement_markdown: "Each public standard-library item MUST declare ownership modes, effects, panic conditions, allocation behavior, target availability, thread guarantees, and complexity expectations where meaningful.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2465,
+        source_line: 2489,
     },
     RuleBinding {
         id: "LIB-002",
@@ -3185,7 +3185,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "28. Standard library layering",
         requirement_markdown: "A profile may make a library layer unavailable. It MUST NOT silently replace the published semantics of an available item.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2469,
+        source_line: 2493,
     },
     RuleBinding {
         id: "LIFE-001",
@@ -3249,7 +3249,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "34. Backend portfolio and lowering contracts",
         requirement_markdown: "Defense in depth. LLVM attributes or assumptions such as `nonnull`, `noundef`, alignment, aliasing, lifetime, range, and fast-math are emitted only from established facts. Native conformance combines Core SSA verification, independent semantics, translation validation where supported, differential execution, debug/optimized comparison, optimization-directed fuzzing, and target-specific validation. [R59] [R73] [R74]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2604,
+        source_line: 2628,
     },
     RuleBinding {
         id: "MAT-001",
@@ -3257,7 +3257,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Pattern semantics. Patterns test literals and constructors structurally. In `match take x`, `x` moves as a whole and payload bindings own their values.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1342,
+        source_line: 1366,
     },
     RuleBinding {
         id: "MAT-002",
@@ -3265,7 +3265,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Constructor qualification. A bare identifier pattern always introduces a binding. Unit/tuple enum constructors in patterns MUST use a syntactically qualified path containing at least one `::`, such as `Option::Some`. Record patterns are disambiguated by `{`, but enum variants still require their declared qualified path during resolution.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1343,
+        source_line: 1367,
     },
     RuleBinding {
         id: "MAT-003",
@@ -3273,7 +3273,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Non-consuming match access lifetime. A non-consuming match creates a read access to the scrutinee for each candidate arm. For the selected arm, that access and every affine payload read binding remain active through the guard and the complete arm body, then end before control leaves the arm. A false guard releases that arm’s accesses before the next arm is tested. Such bindings cannot escape or be stored.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1344,
+        source_line: 1368,
     },
     RuleBinding {
         id: "MAT-004",
@@ -3281,7 +3281,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Record patterns. Without `..`, a record pattern MUST name every declared field exactly once. A single `..` MAY appear only after all named fields and explicitly ignores every unlisted field. Source field order is irrelevant; checking and witnesses use declaration order. Unknown fields, duplicate fields or bindings, non-final or duplicate `..`, and omission without `..` are rejected before usefulness. This marker does not introduce ranges, slices, array rest, spread, or record update.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1345,
+        source_line: 1369,
     },
     RuleBinding {
         id: "MAT-005",
@@ -3289,7 +3289,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Usefulness and witnesses. Valid arms are analyzed top-to-bottom against only earlier valid unguarded rows. T3021 identifies a wholly covered later arm. Final virtual-wildcard usefulness emits T3020 with exactly one deterministic smallest source-shaped missing witness in declaration order. Primary resolution, pattern typing, poison, or limit failure suppresses dependent T3020/T3021 diagnostics. `never` and zero-variant enums are uninhabited: an empty match is exhaustive and every supplied arm is unreachable.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1346,
+        source_line: 1370,
     },
     RuleBinding {
         id: "MAT-006",
@@ -3297,7 +3297,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Bounded pattern analysis. Pattern depth, usefulness specialization steps, simultaneously live matrix cells, witness nodes, and witnesses per match use generated positive Core-0 limits with checked counters charged before consumption. Exhaustion emits T3007 with stable resource facts, clears partially accepted checked state, and MUST NOT select a semantic result from elapsed time or cancellation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1347,
+        source_line: 1371,
     },
     RuleBinding {
         id: "MEM-ROADMAP-001",
@@ -3305,7 +3305,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "26. Long-term memory architecture",
         requirement_markdown: "No project-wide compiler flag may reinterpret an ordinary owned value as shared mutable state or managed graph storage. Storage and authority differences are explicit in types, regions, capabilities, or elaborated constructs.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2410,
+        source_line: 2434,
     },
     RuleBinding {
         id: "MIG-001",
@@ -3313,7 +3313,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Automated or agent-assisted translation MUST first preserve source-observable behavior and declared compatibility before safety lifting, idiomatization, or optimization.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3956,
+        source_line: 3982,
     },
     RuleBinding {
         id: "MIG-002",
@@ -3321,7 +3321,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANVL elaboration.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3957,
+        source_line: 3983,
     },
     RuleBinding {
         id: "MIG-003",
@@ -3329,7 +3329,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Every translated construct MUST be classified as exact, adapter, checked, foreign, unsafe_obligation, manual_choice, or unsupported. Unsupported or unresolved constructs MUST NOT be silently guessed.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3958,
+        source_line: 3984,
     },
     RuleBinding {
         id: "MIG-004",
@@ -3337,7 +3337,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Every generated ANVL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3959,
+        source_line: 3985,
     },
     RuleBinding {
         id: "MIG-005",
@@ -3345,7 +3345,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Mechanical translation, compatibility verification, safety lifting, idiomatization, and optimization MUST be separate reviewable stages with separate evidence.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3960,
+        source_line: 3986,
     },
     RuleBinding {
         id: "MIG-006",
@@ -3353,7 +3353,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "A behavior-preservation claim MUST use source-versus-target differential tests or an independent oracle that covers return values, failures, effects, external I/O, explicitly observable resource contracts, and supported target platforms.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3961,
+        source_line: 3987,
     },
     RuleBinding {
         id: "MIG-007",
@@ -3361,7 +3361,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Mixed-language repositories and incremental module replacement MUST be supported as valid stable adoption states. A complete rewrite MUST NOT be required before a project receives value.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3962,
+        source_line: 3988,
     },
     RuleBinding {
         id: "MIG-008",
@@ -3369,7 +3369,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANVL. Safety may be claimed only after obligations are discharged or guarded by checked adapters.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3963,
+        source_line: 3989,
     },
     RuleBinding {
         id: "MIG-009",
@@ -3377,7 +3377,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "A tool MUST NOT claim lossless round-trip translation unless both directions preserve the defined source and target semantics for the stated subset. Otherwise it reports directional fidelity, retained foreign behavior, and known losses.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3964,
+        source_line: 3990,
     },
     RuleBinding {
         id: "MIG-010",
@@ -3385,7 +3385,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "A migration plan MUST select whole-program, subsystem, or incremental strategy from coupling, test independence, release constraints, platform coverage, and rollback evidence rather than treating one strategy as universally superior.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3965,
+        source_line: 3991,
     },
     RuleBinding {
         id: "MIG-011",
@@ -3393,7 +3393,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "A large migration SHOULD use implementation-language-independent tests, a pilot slice, separate implementer and adversarial-review contexts, and process-level fixes for recurring defect classes.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3966,
+        source_line: 3992,
     },
     RuleBinding {
         id: "MIG-012",
@@ -3401,15 +3401,15 @@ pub const RULES: &[RuleBinding] = &[
         section: "77. Semantic translation architecture",
         requirement_markdown: "A source-language feature that would force pervasive foreign semantics into the ANVL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3967,
+        source_line: 3993,
     },
     RuleBinding {
         id: "MODE-001",
         domain: "ecosystem",
         section: "24. One semantic language with explicit configuration dimensions",
-        requirement_markdown: "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference.",
+        requirement_markdown: "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. Dev and release MUST agree on acceptance, every diagnostic, results, panic kinds, effects, checks that can fail, and contracts checked. Only stack depth, memory use and timing are excepted. Decision 0052.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2336,
+        source_line: 2360,
     },
     RuleBinding {
         id: "MODE-002",
@@ -3417,15 +3417,15 @@ pub const RULES: &[RuleBinding] = &[
         section: "24. One semantic language with explicit configuration dimensions",
         requirement_markdown: "Every package artifact MUST record edition, profile, capabilities, target descriptor, backend, assurance policy, semantic options, compiler version, and dependency lock hash.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2340,
+        source_line: 2364,
     },
     RuleBinding {
         id: "MODE-003",
         domain: "ecosystem",
         section: "24. One semantic language with explicit configuration dimensions",
-        requirement_markdown: "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening.",
+        requirement_markdown: "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. Dev and release may differ in backend, optimization, inlining, merging, caching, lazy code generation and layout sharing while preserving MODE-001. CI compares modes on tests each change touches and on the whole corpus nightly (TST-005, LLVM-001). Decision 0052.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2344,
+        source_line: 2368,
     },
     RuleBinding {
         id: "MODE-004",
@@ -3433,7 +3433,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "24. One semantic language with explicit configuration dimensions",
         requirement_markdown: "Curated additive capabilities. Package capabilities SHOULD be additive and monotonic. Mutually exclusive runtime models require an explicit profile/component boundary and cannot be an arbitrary dependency feature combination. [R95]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2349,
+        source_line: 2373,
     },
     RuleBinding {
         id: "NAM-001",
@@ -3545,7 +3545,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "46. Optimization architecture",
         requirement_markdown: "Every transformation MUST state legality conditions, semantic assumptions, effects on analyses, target requirements, and a counterexample-oriented test plan.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2938,
+        source_line: 2964,
     },
     RuleBinding {
         id: "OPT-002",
@@ -3553,7 +3553,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "46. Optimization architecture",
         requirement_markdown: "Performance measurements select among semantically valid candidates. They never establish validity.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2942,
+        source_line: 2968,
     },
     RuleBinding {
         id: "ORACLE-001",
@@ -3561,7 +3561,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "18.2 Authority, generation, and independent semantics",
         requirement_markdown: "Correlated agreement is insufficient. Source, SSA, and backend implementations that share one erroneous semantic helper do not count as independent evidence. Oracle provenance, implementation language/tool, assumptions, and overlap are recorded.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1804,
+        source_line: 1828,
     },
     RuleBinding {
         id: "OWN-001",
@@ -3609,7 +3609,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Unwinding. `panic` stops normal evaluation, creates structured `PanicInfo`, and unwinds to the host boundary. Every completed live affine local is dropped exactly once; partially initialized aggregates drop completed fields in reverse initialization order. Host ResourceAbort is separate and makes no unwinding promise.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1348,
+        source_line: 1372,
     },
     RuleBinding {
         id: "PAN-002",
@@ -3617,7 +3617,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.5 Matching, panic, and drop",
         requirement_markdown: "Explicit abrupt control. The primary interpreter represents panic, return, break, continue, incomplete evaluation, invalid input, and resource abort as explicit machine state. Rust panic and Rust stack unwinding do not implement Core-0 control. Panic unwinds explicit frames and cleanup entries in reverse completion order; `ResourceAbort` does not promise or report that cleanup.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1349,
+        source_line: 1373,
     },
     RuleBinding {
         id: "PAR-001",
@@ -3673,7 +3673,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17.2 Structural patches",
         requirement_markdown: "Preconditions. Every operation names an exact document version, generation, content hash, byte length, target node identity and kind, node-content hash, UTF-8 byte range, and original-byte hash. Semantic anchors additionally match compiler provenance; syntax anchors are limited to exact sealed typed-hole nodes. A stale, ambiguous, recovered, incomplete, out-of-range, or mismatched anchor rejects before candidate construction and never falls back to text search.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1663,
+        source_line: 1687,
     },
     RuleBinding {
         id: "PAT-002",
@@ -3681,7 +3681,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17.2 Structural patches",
         requirement_markdown: "Atomicity. All non-overlapping operations in one proposal first construct and completely validate one isolated candidate. The M1E-003 bootstrap applies only to one open in-memory document and performs exactly one version-and-generation transition after every precondition, response bound, validation receipt, and external approval check succeeds; any failure preserves the exact pre-state. Broader workspace transactions and rename are deferred until separately specified.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1667,
+        source_line: 1691,
     },
     RuleBinding {
         id: "PAT-003",
@@ -3689,7 +3689,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17.2 Structural patches",
         requirement_markdown: "Security. The deterministic service derives capability requirements from the checked candidate and compares them exactly with the proposal. Application requires a separately configured trusted host and an externally issued grant whose issuer, approver, subject, audience, resource, actions, scope, policy, generation interval, lineage, attenuation, and revocation epoch all match current authority. The proposer cannot self-authorize, unknown mappings fail closed, and the default command-line service has no application authority. Core-0 patches cannot introduce deferred features.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1671,
+        source_line: 1695,
     },
     RuleBinding {
         id: "PORT-001",
@@ -3697,7 +3697,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "29. Portable semantics and target separation",
         requirement_markdown: "The meaning of safe source and Core SSA MUST NOT depend on compiler host, native byte order, object format, or backend, except where an explicit target-dependent operation is named.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2486,
+        source_line: 2510,
     },
     RuleBinding {
         id: "PORT-002",
@@ -3705,7 +3705,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "29. Portable semantics and target separation",
         requirement_markdown: "Every emitted artifact MUST name a versioned target descriptor and the semantic configuration under which it was built.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2490,
+        source_line: 2514,
     },
     RuleBinding {
         id: "PORT-005",
@@ -3713,7 +3713,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "32. Operating-system abstraction",
         requirement_markdown: "The standard library MUST distinguish language text from operating-system strings, paths, and arbitrary bytes. Conversions that can fail are explicit and return Result.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2551,
+        source_line: 2575,
     },
     RuleBinding {
         id: "PRE-001",
@@ -3721,7 +3721,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "11. Core prelude contracts",
         requirement_markdown: "Prelude authority. Signatures, effects, ownership modes, panic cases, resource-abort cases, constants, and intrinsic names in `spec/prelude.json` are normative. Additional libraries are not implicitly in scope and cannot alter Core-0 operator behavior.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1358,
+        source_line: 1382,
     },
     RuleBinding {
         id: "PRO-001",
@@ -3729,7 +3729,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17. AI agent protocol",
         requirement_markdown: "Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.4 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1617,
+        source_line: 1641,
     },
     RuleBinding {
         id: "PRO-002",
@@ -3737,7 +3737,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "17. AI agent protocol",
         requirement_markdown: "Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node, byte, operation, and response budgets, not a theoretically smallest slice. Responses carry an exact `complete`, `approximate`, or `budget_limited` status, included roots, explicit omissions, and `minimality: not_claimed`. `complete_only` rejects any omitted dependency. Final patch validation always uses complete compiler state.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1641,
+        source_line: 1665,
     },
     RuleBinding {
         id: "PROOF-001",
@@ -3745,7 +3745,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "69.4 Comparison and learning contract",
         requirement_markdown: "Bounded staged proofs. Every reference program MUST declare a useful vertical slice, prerequisites, non-goals, comparison class, and expansion gate. A proof program MUST NOT make an unreached later workstream a dependency of an earlier language milestone.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3676,
+        source_line: 3702,
     },
     RuleBinding {
         id: "PROOF-002",
@@ -3753,7 +3753,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "69.4 Comparison and learning contract",
         requirement_markdown: "Fair comparison. Comparable correctness or conformance workloads, targets, hardware, configurations, dependencies, warmup, measurement method, and tuning budgets MUST be fixed and published before optimization claims; baseline defects or incompatible semantics are reported rather than scored as ANVL wins.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3677,
+        source_line: 3703,
     },
     RuleBinding {
         id: "PROOF-003",
@@ -3761,7 +3761,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "69.4 Comparison and learning contract",
         requirement_markdown: "Correctness before performance. A reference program MUST pass its declared functional, adversarial, security, durability, recovery, and resource gates before speed, memory, size, energy, portability, or productivity results are promoted.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3678,
+        source_line: 3704,
     },
     RuleBinding {
         id: "PROOF-004",
@@ -3769,7 +3769,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "69.4 Comparison and learning contract",
         requirement_markdown: "Whole-system evidence. Each proof reports human and agent effort, verified-change efficiency, compiler time and peak memory, runtime speed and memory, startup, artifact/package size, dependencies and supply-chain state, portability, security findings, failed candidates, and reproducibility where applicable.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3679,
+        source_line: 3705,
     },
     RuleBinding {
         id: "PROOF-005",
@@ -3777,7 +3777,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "69.4 Comparison and learning contract",
         requirement_markdown: "Evidence-driven repair. Proof-program findings MUST be classified as implementation, library, target, runtime/backend, language, domain, or suitability issues and addressed through the narrowest governed layer. No proof program may silently redefine source semantics or force a domain feature into the core.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3680,
+        source_line: 3706,
     },
     RuleBinding {
         id: "PROV-001",
@@ -3785,7 +3785,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "26. Long-term memory architecture",
         requirement_markdown: "Strict provenance default. Future pointer types carry provenance/authority distinct from an integer address. `Address` is not dereferenceable; address-to-pointer construction requires a provenance-bearing operation or an explicit exposed-provenance/MMIO capability. [R94]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2425,
+        source_line: 2449,
     },
     RuleBinding {
         id: "REPRO-001",
@@ -3793,7 +3793,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "40. Reproducible build contract",
         requirement_markdown: "A release build MUST publish hashes and provenance sufficient to reproduce the artifact from source, toolchain, target, lockfile, configuration, and declared environment.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2822,
+        source_line: 2846,
     },
     RuleBinding {
         id: "RESEARCH-001",
@@ -3801,7 +3801,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "72. Evidence classification",
         requirement_markdown: "Design proposals MUST identify evidence class, date, scope, assumptions, conflicts, and whether the result has been independently reproduced or adopted in production.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3733,
+        source_line: 3759,
     },
     RuleBinding {
         id: "RESEARCH-002",
@@ -3809,7 +3809,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "72. Evidence classification",
         requirement_markdown: "Time-sensitive implementation facts MUST be rechecked when a proposal is executed. The reference list records the basis date, not a promise that external projects remain unchanged.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3737,
+        source_line: 3763,
     },
     RuleBinding {
         id: "RESEARCH-003",
@@ -3817,7 +3817,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "72. Evidence classification",
         requirement_markdown: "Before a difficult-to-reverse frontier is promoted, its research MUST search relevant historical and adjacent disciplines as well as current leaders, and record the original problem, why each recovered candidate was limited, material conditions that changed, enduring mechanism, ANVL conflicts, conservative baseline, owner and earliest gate, falsifiable success evidence, and kill or reopen criterion. Historical importance, novelty, agent enthusiasm, or precedent MUST NOT grant semantic or operational authority.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3741,
+        source_line: 3767,
     },
     RuleBinding {
         id: "ROADMAP-001",
@@ -3825,7 +3825,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "64. Workstream dependency map",
         requirement_markdown: "A later workstream may prototype early, but it cannot become a release dependency before its declared prerequisites and semantic gates pass.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3475,
+        source_line: 3501,
     },
     RuleBinding {
         id: "RUNTIME-001",
@@ -3833,7 +3833,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "48. Runtime architecture",
         requirement_markdown: "Runtime services MUST expose versioned contracts and be replaceable only when the replacement preserves those contracts for the selected profile and target.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2985,
+        source_line: 3011,
     },
     RuleBinding {
         id: "SCHEMA-001",
@@ -3849,7 +3849,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "14. Canonical serialization",
         requirement_markdown: "Debug format. JSON is the readable representation and uses JSON Schema Draft 2020-12. Presentation-only diagnostic extensions may be ignored only after capability negotiation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1457,
+        source_line: 1481,
     },
     RuleBinding {
         id: "SER-002",
@@ -3857,7 +3857,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "14. Canonical serialization",
         requirement_markdown: "Compact format. Deterministic CBOR is the compact transport/cache representation. Definite lengths, preferred integer encodings, deterministic map ordering, normalized text, and schema-version tags are mandatory.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1458,
+        source_line: 1482,
     },
     RuleBinding {
         id: "SER-003",
@@ -3865,7 +3865,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "14. Canonical serialization",
         requirement_markdown: "No semantic null. External envelopes may use format-level null where required, but language values encode explicit `Option` variants; omitted optional protocol fields are preferred.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1459,
+        source_line: 1483,
     },
     RuleBinding {
         id: "SER-004",
@@ -3873,7 +3873,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "14. Canonical serialization",
         requirement_markdown: "Fail closed for authority. Semantic nodes, patches, target/capability records, executable manifests, and package metadata reject unknown semantic fields and unknown enum values unless the negotiated schema explicitly defines them.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1460,
+        source_line: 1484,
     },
     RuleBinding {
         id: "SRC-001",
@@ -3969,7 +3969,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "15. Typed Core SSA",
         requirement_markdown: "Structure. A function contains typed basic blocks. Blocks have typed parameters. Instructions produce typed SSA values. Terminators are return, jump, branch, switch, or panic.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1490,
+        source_line: 1514,
     },
     RuleBinding {
         id: "SSA-002",
@@ -3977,7 +3977,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "15. Typed Core SSA",
         requirement_markdown: "Explicit operations. Copies, moves, drops, checked integer operations, bounds checks, allocations, host effects, contract checks, and panic edges are explicit operations. Effectful operations retain source node IDs.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1494,
+        source_line: 1518,
     },
     RuleBinding {
         id: "SSA-003",
@@ -3985,7 +3985,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "15. Typed Core SSA",
         requirement_markdown: "Verification. The SSA verifier checks dominance, unique definitions, operand/result types, block-argument arity, ownership state, drop completeness, effect declarations, and terminator completeness before interpretation or code generation.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1498,
+        source_line: 1522,
     },
     RuleBinding {
         id: "SSA-004",
@@ -3993,7 +3993,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "15. Typed Core SSA",
         requirement_markdown: "Lowering correctness gate. For each conformance program, source interpretation and SSA interpretation must produce the same value or PanicInfo and the same ordered host-effect trace. Optimization begins only after this equivalence gate passes.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1502,
+        source_line: 1526,
     },
     RuleBinding {
         id: "STAB-001",
@@ -4001,7 +4001,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.4 Authority-bounded stabilization and recovered design knowledge",
         requirement_markdown: "Explicit stabilization contract. A subsystem described as self-stabilizing, convergent, self-healing, or automatically recoverable MUST name its legitimate operational and safe-degraded states, authoritative and reconstructible state, included and excluded fault span, scheduling and quiescence assumptions, and the milestone that owns executable evidence.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3375,
+        source_line: 3401,
     },
     RuleBinding {
         id: "STAB-002",
@@ -4009,7 +4009,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.4 Authority-bounded stabilization and recovered design knowledge",
         requirement_markdown: "Convergence and closure. From every state in the declared fault span, the subsystem MUST reach a named legitimate state within a stated operation or resource bound, or enter explicit fail-closed quarantine; every permitted transition from a legitimate state MUST preserve its invariants. Wall-clock liveness claims require separately evidenced resource and scheduling assumptions.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3376,
+        source_line: 3402,
     },
     RuleBinding {
         id: "STAB-003",
@@ -4017,7 +4017,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.4 Authority-bounded stabilization and recovered design knowledge",
         requirement_markdown: "Authority and cascade boundary. Recovery MUST NOT synthesize or widen source, semantic truth, capabilities, approval, identity, keys, or external-effect success. Replay and compensation MUST be idempotent or explicitly deduplicated, recovery MUST use ordinary validators, and retry, restart, repair, and compensation cascades MUST have scoped blast radii and hard bounds.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3377,
+        source_line: 3403,
     },
     RuleBinding {
         id: "STAB-004",
@@ -4025,7 +4025,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "60.4 Authority-bounded stabilization and recovered design knowledge",
         requirement_markdown: "Executable recovery evidence. Before promotion, fault injection MUST cover every included fault class, convergence transition, closure invariant, quarantine path, restart/replay path, cascade bound, and an adversarial mutation for authority creation; exclusions and unsupported recovery states remain observable in schemas, diagnostics, runbooks, and claims.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3378,
+        source_line: 3404,
     },
     RuleBinding {
         id: "SUPPLY-001",
@@ -4033,7 +4033,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "50. Package system and supply-chain policy",
         requirement_markdown: "Provenance plus secure distribution. Reproducible/SLSA provenance does not replace repository compromise resistance; public package clients verify both artifact provenance and TUF-style update metadata.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3027,
+        source_line: 3053,
     },
     RuleBinding {
         id: "SUPPLY-002",
@@ -4041,7 +4041,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "50. Package system and supply-chain policy",
         requirement_markdown: "Threshold and role separation. Root trust uses offline threshold keys; online timestamp/snapshot/targets roles have limited authority, expiry, rotation, and delegated scope. A single ordinary online key must not authorize arbitrary permanent package replacement.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3028,
+        source_line: 3054,
     },
     RuleBinding {
         id: "TOOL-001",
@@ -4049,7 +4049,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "49. First-party toolchain",
         requirement_markdown: "Human-readable and machine-readable output MUST derive from the same diagnostic, test, build, benchmark, and package records.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3003,
+        source_line: 3029,
     },
     RuleBinding {
         id: "TOOL-002",
@@ -4057,7 +4057,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "49. First-party toolchain",
         requirement_markdown: "Every command used by automation MUST support deterministic exit codes, structured output, version negotiation, and a no-color/noninteractive mode.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 3007,
+        source_line: 3033,
     },
     RuleBinding {
         id: "TSG-001",
@@ -4065,7 +4065,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13. Typed semantic graph",
         requirement_markdown: "Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1415,
+        source_line: 1439,
     },
     RuleBinding {
         id: "TSG-002",
@@ -4073,7 +4073,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13. Typed semantic graph",
         requirement_markdown: "Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1419,
+        source_line: 1443,
     },
     RuleBinding {
         id: "TSG-003",
@@ -4081,7 +4081,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13. Typed semantic graph",
         requirement_markdown: "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.3` projection is executable. Core-SSA remains reserved and rejected until M1D.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1423,
+        source_line: 1447,
     },
     RuleBinding {
         id: "TSG-004",
@@ -4089,7 +4089,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13. Typed semantic graph",
         requirement_markdown: "Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1427,
+        source_line: 1451,
     },
     RuleBinding {
         id: "TSG-005",
@@ -4097,7 +4097,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13. Typed semantic graph",
         requirement_markdown: "Symbol identifiers. symbol_id is `s:sha256:` followed by lowercase hexadecimal SHA-256 of the UTF-8 fields package_id, canonical module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity, in that order, joined by exactly four U+0000 bytes with no leading or trailing separator. declaration_kind is exactly `struct`, `enum`, `type`, `const`, or `fn`; generic_arity is canonical unsigned ASCII decimal with no leading zero except `0`. A rename, move, kind change, package change, or arity change creates a new symbol_id. An import alias or public re-export retains the target declaration's identifier.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1431,
+        source_line: 1455,
     },
     RuleBinding {
         id: "TSG-006",
@@ -4105,7 +4105,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13. Typed semantic graph",
         requirement_markdown: "Closed executable projection. `anvl-tsg-exec/0.3` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1432,
+        source_line: 1456,
     },
     RuleBinding {
         id: "TST-001",
@@ -4113,7 +4113,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "19. Conformance model",
         requirement_markdown: "Rule obligations. Every normative rule has one or more machine-readable conformance obligations classified as acceptance, rejection/diagnostic, execution, schema, protocol, property, security/policy, review, or formal proof. M1 completion requires every applicable obligation to be implemented.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1856,
+        source_line: 1880,
     },
     RuleBinding {
         id: "TST-002",
@@ -4121,7 +4121,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "19. Conformance model",
         requirement_markdown: "Negative programs are normative. Accepting a required-rejection program is non-conforming even if execution appears safe. Stable diagnostic code and primary cause are conformance data; exact English prose is not.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1857,
+        source_line: 1881,
     },
     RuleBinding {
         id: "TST-003",
@@ -4129,7 +4129,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "19. Conformance model",
         requirement_markdown: "Differential execution. Executable tests run through the primary source interpreter and Core SSA interpreter. The independent oracle and later backends join the comparison at their milestone gates. Results compare value/PanicInfo, host-effect trace, `inout` outputs, and explicit fallible-allocation responses.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1858,
+        source_line: 1882,
     },
     RuleBinding {
         id: "TST-004",
@@ -4137,7 +4137,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "19. Conformance model",
         requirement_markdown: "Fuzzing quality. Parser and semantic fuzzing must report grammar/rule coverage, feature combinations, ownership/access state transitions, diagnostic origins, unique internal paths, mutation score where practical, and minimized regressions. Raw case count alone is not an exit criterion.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1859,
+        source_line: 1883,
     },
     RuleBinding {
         id: "TST-005",
@@ -4145,7 +4145,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "19. Conformance model",
         requirement_markdown: "Metamorphic properties. Required staged properties include formatter idempotence and parse-print-parse syntax equivalence at M1A; typed semantic and execution equivalence join once their authoritative oracles exist. Later applicable properties include alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement. A milestone MUST NOT claim an equivalence whose observations are not yet implemented.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1860,
+        source_line: 1884,
     },
     RuleBinding {
         id: "TST-006",
@@ -4153,7 +4153,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "19. Conformance model",
         requirement_markdown: "Feature-sensitive and semantic-path coverage. Test generation SHOULD target intended semantic rules and rare feature interactions, not merely syntactic variety. Coverage reports identify untested rule branches and optimizer/backend assumptions. [R101] [R102]",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1861,
+        source_line: 1885,
     },
     RuleBinding {
         id: "TUNE-001",
@@ -4161,7 +4161,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "47. Adaptive program optimization",
         requirement_markdown: "An autotuning run MUST state objective, constraints, workloads, target, measurement method, search budget, seed, and stopping rule.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2962,
+        source_line: 2988,
     },
     RuleBinding {
         id: "TUNE-002",
@@ -4169,7 +4169,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "47. Adaptive program optimization",
         requirement_markdown: "A selected tuning result MUST be replayable without rerunning search and MUST retain a compatible validated fallback unless the artifact explicitly requires stronger features.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2966,
+        source_line: 2992,
     },
     RuleBinding {
         id: "TUNE-003",
@@ -4177,7 +4177,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "47. Adaptive program optimization",
         requirement_markdown: "Autotuning MUST NOT silently weaken arithmetic, floating-point, panic, effect, ownership, contract, or safety semantics.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2970,
+        source_line: 2996,
     },
     RuleBinding {
         id: "TXT-001",
@@ -4185,7 +4185,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.4 Text, char, and arrays",
         requirement_markdown: "Text validity. text is a sequence of Unicode scalar values with a canonical UTF-8 storage representation. Invalid UTF-8 can inhabit byte arrays but not text.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1322,
+        source_line: 1346,
     },
     RuleBinding {
         id: "TXT-002",
@@ -4193,7 +4193,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "10.4 Text, char, and arrays",
         requirement_markdown: "No ambiguous indexing. text does not implement the integer index operator. The Core-0 prelude exposes text::byte_len, text::scalar_count, and text::scalar_at(read text, usize) -> Option<char>. General variable-length byte collections and UTF-8 conversion APIs are deferred.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1326,
+        source_line: 1350,
     },
     RuleBinding {
         id: "TYP-001",
@@ -4273,7 +4273,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13.1 Representation correspondence and reversibility",
         requirement_markdown: "Honest representation claims. Only transitions explicitly designated reversible may be called lossless. Other transitions are described by elaboration, refinement, equivalence, or provenance relations.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1449,
+        source_line: 1473,
     },
     RuleBinding {
         id: "VIEW-002",
@@ -4281,7 +4281,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "13.1 Representation correspondence and reversibility",
         requirement_markdown: "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 1450,
+        source_line: 1474,
     },
     RuleBinding {
         id: "WASM-001",
@@ -4289,7 +4289,7 @@ pub const RULES: &[RuleBinding] = &[
         section: "36. Portable WebAssembly path",
         requirement_markdown: "Portable artifacts MUST pin Component Model, WASI package, canonical ABI, and runtime compatibility versions in the lockfile and build manifest.",
         source_path: "anvl_unified_development_guide_v0_4.md",
-        source_line: 2717,
+        source_line: 2741,
     },
 ];
 
@@ -4860,7 +4860,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "CST-002",
         kind: "acceptance_rejection",
         milestone: "M1B",
-        expectation: "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden.",
+        expectation: "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, built-in unary or binary operators whose operands are const-safe, and the explicit numeric conversions of Decision 0051 on const-safe operands. A failing conversion in an initializer is K6103. Other calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, explicit panic, and typed holes are forbidden.",
     },
     ObligationBinding {
         id: "OBL-CST-003",
@@ -5287,14 +5287,14 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "GEN-001",
         kind: "acceptance_rejection",
         milestone: "M1B",
-        expectation: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use.",
+        expectation: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with its own diagnostic at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with a distinct diagnostic; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
     },
     ObligationBinding {
         id: "OBL-GEN-002",
         rule_id: "GEN-002",
         kind: "acceptance_rejection",
         milestone: "M1B",
-        expectation: "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type.",
+        expectation: "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type. A generic function value without enough evidence to select one monomorphic type is T3004 (including let f = id). Decision 0050.",
     },
     ObligationBinding {
         id: "OBL-GEN-003",
@@ -5378,7 +5378,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "INT-001",
         kind: "execution",
         milestone: "M1C",
-        expectation: "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected.",
+        expectation: "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected. Overflow stays checked in release unless proven impossible; release builds list retained checks by source line. Integer T(x) accepts integer or char inputs exactly or panics Overflow; float-to-integer requires a named rounding form. Conversion effects depend on whether the type pair can fail on either a 32-bit or a 64-bit target, except when exact constant evaluation proves all constant operands safe (Decision 0026 V08). Locals are not constants; failing constants still carry panic and fail at runtime in bodies, and are K6103 only in const initializers. Decisions 0051 and 0052.",
     },
     ObligationBinding {
         id: "OBL-INT-002",
@@ -5476,14 +5476,14 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "LEAN-006",
         kind: "policy",
         milestone: "ongoing",
-        expectation: "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs.",
+        expectation: "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. Always report distinct generic copy counts per definition; warn when the program total passes 10,000. Count before layout sharing or lazy code generation, identically in every mode. Decision 0050.",
     },
     ObligationBinding {
         id: "OBL-LEAN-007",
         rule_id: "LEAN-007",
         kind: "policy",
         milestone: "ongoing",
-        expectation: "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective.",
+        expectation: "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. Generic instantiations share machine code exactly when their per-function layout keys match: size, alignment, niche and enum-layout facts, calling-convention class, and only the copy, move and drop routines the body uses. The generic calling convention depends only on layout; medium and large values are passed by address. Sharing is invisible to programs and applies in every mode from its implementation. LLVM release explicitly enables MergeFunctions. Use forwarding thunks unless function values from different instantiations are guaranteed incomparable. Decision 0050.",
     },
     ObligationBinding {
         id: "OBL-LEAN-008",
@@ -5714,7 +5714,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "MODE-001",
         kind: "policy",
         milestone: "ongoing",
-        expectation: "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference.",
+        expectation: "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. Dev and release MUST agree on acceptance, every diagnostic, results, panic kinds, effects, checks that can fail, and contracts checked. Only stack depth, memory use and timing are excepted. Decision 0052.",
     },
     ObligationBinding {
         id: "OBL-MODE-002",
@@ -5728,7 +5728,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "MODE-003",
         kind: "policy",
         milestone: "ongoing",
-        expectation: "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening.",
+        expectation: "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. Dev and release may differ in backend, optimization, inlining, merging, caching, lazy code generation and layout sharing while preserving MODE-001. CI compares modes on tests each change touches and on the whole corpus nightly (TST-005, LLVM-001). Decision 0052.",
     },
     ObligationBinding {
         id: "OBL-MODE-004",
