@@ -237,3 +237,39 @@ fn reserved_value_names_have_standard_diagnostic_help_and_text_unit_stay_valid()
         Ok(RuntimeValue::Bool(true)),
     );
 }
+
+#[test]
+fn reserved_binding_diagnostics_point_after_leading_comments() {
+    use anvl_elaborate::compile_source_with_admission_and_diagnostics;
+    for declaration in [
+        "fn /* binding */ u32()->u8 {0_u8} fn main()->u8 {0_u8}",
+        "const /* binding */ u32:u8=0_u8; fn main()->u8 {0_u8}",
+        "fn f(/* binding */ u32:u8)->u8 {0_u8} fn main()->u8 {0_u8}",
+        "fn main()->u8 {let /* binding */ u32=0_u8;0_u8}",
+        "fn main()->u8 {var /* binding */ u32=0_u8;0_u8}",
+        "fn main()->u8 {match 0_u8 {/* binding */ u32=>0_u8,}}",
+        "struct S {u32:u8,} fn main()->u8 {let s=S {u32:0_u8}; match s {S {/* binding */ u32}=>0_u8,}}",
+        "fn main()->u8 {let /* binding */ // next line\n u32=0_u8;0_u8}",
+    ] {
+        let source = format!("module main;\n{declaration}");
+        for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+            let mut budget =
+                AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+            let mut diagnostic = None;
+            assert!(
+                compile_source_with_admission_and_diagnostics(
+                    source.as_bytes(),
+                    target,
+                    &mut budget,
+                    &mut diagnostic
+                )
+                .is_err(),
+                "{source}"
+            );
+            let diagnostic = diagnostic.expect("reserved binding diagnostic");
+            assert_eq!(diagnostic.code, "N2002", "{source}");
+            assert_eq!(diagnostic.offset, source.rfind("u32").unwrap(), "{source}");
+            assert!(diagnostic.message.contains("u32_1"), "{source}");
+        }
+    }
+}

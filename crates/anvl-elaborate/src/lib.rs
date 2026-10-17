@@ -1677,9 +1677,7 @@ impl Lowerer<'_> {
             }
             SyntaxKind::IfExpression => {
                 let blocks = children(node, SyntaxKind::Block);
-                if !(1..=2).contains(&blocks.len())
-                    || child(node, SyntaxKind::IfExpression).is_some()
-                {
+                if !(1..=2).contains(&blocks.len()) {
                     return Err(ElaborationError::Unsupported("if_shape"));
                 }
                 let condition = self.lower_expression(
@@ -1689,6 +1687,8 @@ impl Lowerer<'_> {
                 let then_node = self.lower_block(&blocks[0], depth + 1)?;
                 let else_node = if let Some(block) = blocks.get(1) {
                     self.lower_block(block, depth + 1)?
+                } else if let Some(else_if) = child(node, SyntaxKind::IfExpression) {
+                    self.lower_expression(&else_if, depth + 1)?
                 } else {
                     self.emit(
                         CanonicalType::Primitive(PrimitiveType::Unit),
@@ -2372,6 +2372,97 @@ impl Lowerer<'_> {
             .map_err(|_| ElaborationError::InvalidInput)
     }
 
+    fn lower_record_payload(
+        &mut self,
+        node: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let ordinals = self
+            .checked
+            .lowering_facts()
+            .record_fields(&source_expression_id(self.module_path, node))
+            .ok_or(ElaborationError::MissingFact("record_fields"))?
+            .to_vec();
+        let initializer =
+            child(node, SyntaxKind::RecordInitializer).ok_or(ElaborationError::InvalidInput)?;
+        let fields = children(&initializer, SyntaxKind::FieldInit);
+        if fields.len() != ordinals.len() {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let mut bindings = Vec::<(BinderId, Lowered, bool)>::new();
+        let mut values = (0..fields.len()).map(|_| None).collect::<Vec<_>>();
+        for (field, ordinal) in fields.iter().zip(&ordinals) {
+            let initializer = self.lower_expression(
+                &child(field, SyntaxKind::Expression).unwrap_or_else(|| field.clone()),
+                depth + 1,
+            )?;
+            if initializer.ty == CanonicalType::Primitive(PrimitiveType::Never) {
+                let mut body = initializer;
+                for (binder, initializer, affine) in bindings.into_iter().rev() {
+                    body = self.emit(
+                        body.ty.clone(),
+                        merge_effects(&initializer.effects, &body.effects),
+                        AccessTransition::Initialize,
+                        SemanticOp::Let {
+                            binder,
+                            initializer: initializer.index,
+                            body: body.index,
+                            affine,
+                        },
+                    )?;
+                }
+                return Ok(body);
+            }
+            let affine = !self.supports_copy(&initializer.ty);
+            // Source scopes are bounded; this private scope cannot overlap a source binder.
+            let binder = BinderId::new(self.owner.clone(), u32::MAX, self.ordinal);
+            let read = self.emit(
+                initializer.ty.clone(),
+                Box::new([]),
+                if affine {
+                    AccessTransition::Take
+                } else {
+                    AccessTransition::Read
+                },
+                if affine {
+                    SemanticOp::Move {
+                        binder: binder.clone(),
+                    }
+                } else {
+                    SemanticOp::LocalRead {
+                        binder: binder.clone(),
+                    }
+                },
+            )?;
+            values[*ordinal as usize] = Some(read);
+            bindings.push((binder, initializer, affine));
+        }
+        let values = values
+            .into_iter()
+            .collect::<Option<Vec<_>>>()
+            .ok_or(ElaborationError::InvalidInput)?;
+        let mut body = self.emit(
+            CanonicalType::Tuple(values.iter().map(|value| value.ty.clone()).collect()),
+            Box::new([]),
+            AccessTransition::None,
+            SemanticOp::Tuple(values.iter().map(|value| value.index).collect()),
+        )?;
+        for (binder, initializer, affine) in bindings.into_iter().rev() {
+            body = self.emit(
+                body.ty.clone(),
+                merge_effects(&initializer.effects, &body.effects),
+                AccessTransition::Initialize,
+                SemanticOp::Let {
+                    binder,
+                    initializer: initializer.index,
+                    body: body.index,
+                    affine,
+                },
+            )?;
+        }
+        Ok(body)
+    }
+
     fn lower_variant(
         &mut self,
         node: &SyntaxNode,
@@ -2383,7 +2474,13 @@ impl Lowerer<'_> {
             .subject(&constructor.symbol)
             .ok_or(ElaborationError::MissingFact("variant_definition"))?
             .clone();
-        let payload = if constructor.tuple_payload {
+        let payload = if child(node, SyntaxKind::RecordInitializer).is_some() {
+            let payload = self.lower_record_payload(node, depth)?;
+            if payload.ty == CanonicalType::Primitive(PrimitiveType::Never) {
+                return Ok(payload);
+            }
+            Some(payload.index)
+        } else if constructor.tuple_payload {
             let suffix =
                 child(node, SyntaxKind::CallSuffix).ok_or(ElaborationError::InvalidInput)?;
             let fields = arguments(&suffix)
@@ -2526,6 +2623,48 @@ impl Lowerer<'_> {
                     .map(|pattern| self.lower_pattern(pattern, depth + 1))
                     .collect::<Result<_, _>>()?,
             )),
+            CheckedMatchPattern::Record {
+                symbol,
+                variant,
+                field_count,
+                ordinals,
+            } => {
+                let definition = self
+                    .semantic
+                    .subject(symbol)
+                    .ok_or(ElaborationError::MissingFact("pattern_definition"))?
+                    .clone();
+                let fields = children(node, SyntaxKind::FieldPattern);
+                if fields.len() != ordinals.len() {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                let fields = fields
+                    .iter()
+                    .zip(ordinals)
+                    .map(|(field, ordinal)| {
+                        let nested =
+                            child(field, SyntaxKind::Pattern).unwrap_or_else(|| field.clone());
+                        self.lower_pattern(&nested, depth + 1)
+                            .map(|pattern| (*ordinal, pattern))
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                if let Some(ordinal) = variant {
+                    let mut payload = vec![CheckedPattern::Wildcard; *field_count as usize];
+                    for (index, pattern) in fields {
+                        payload[index as usize] = pattern;
+                    }
+                    Ok(CheckedPattern::Variant {
+                        definition,
+                        variant_ordinal: *ordinal,
+                        payload: Some(Box::new(CheckedPattern::Tuple(payload.into_boxed_slice()))),
+                    })
+                } else {
+                    Ok(CheckedPattern::Record {
+                        definition,
+                        fields_by_ordinal: fields.into_boxed_slice(),
+                    })
+                }
+            }
             CheckedMatchPattern::Variant {
                 symbol,
                 ordinal,

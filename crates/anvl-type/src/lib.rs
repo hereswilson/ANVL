@@ -1589,6 +1589,16 @@ impl TypeChecker {
                     )
             }),
             CanonicalType::Nominal { symbol, arguments } => {
+                if let Some(nominal) = PRELUDE_NOMINAL_TYPES
+                    .iter()
+                    .find(|nominal| nominal.symbol == symbol.as_ref())
+                {
+                    return nominal.kind == PreludeNominalKind::Enum
+                        && nominal.generic_arity == arguments.len()
+                        && arguments.iter().all(|argument| {
+                            self.type_in_family(argument, family, definitions, visiting, depth + 1)
+                        });
+                }
                 let Some(definition) = definitions
                     .iter()
                     .find(|definition| definition.symbol == *symbol)
@@ -3047,6 +3057,12 @@ pub enum CheckedMatchPattern {
     Bind(CheckedBinderDescriptor),
     Unit,
     Tuple,
+    Record {
+        symbol: Box<str>,
+        variant: Option<u32>,
+        field_count: u32,
+        ordinals: Box<[u32]>,
+    },
     Variant {
         symbol: Box<str>,
         ordinal: u32,
@@ -4494,10 +4510,12 @@ fn check_source_record(
     let id = expression_id(module.module_path(), node);
     let path = child(node, SyntaxKind::Path)?;
     let segments = pattern::path_segments(&path);
-    let symbol = (segments.len() == 1)
-        .then(|| module.symbol(&segments[0]))
-        .flatten();
-    let Some(symbol) = symbol.filter(|symbol| symbol.kind() == DeclarationKind::Struct) else {
+    let symbol = segments.first().and_then(|name| module.symbol(name));
+    let Some(symbol) = symbol.filter(|symbol| match segments.len() {
+        1 => symbol.kind() == DeclarationKind::Struct,
+        2 => symbol.kind() == DeclarationKind::Enum,
+        _ => false,
+    }) else {
         checker.emit("N2001", &id, expected.cloned(), None, true);
         return None;
     };
@@ -4513,7 +4531,17 @@ fn check_source_record(
             arguments: Box::new([]),
         },
     };
-    let Some(fields) = pattern::record_fields(&environment.pattern_definitions, &ty) else {
+    let (variant, fields) = if segments.len() == 2 {
+        pattern::record_variant_fields(&environment.pattern_definitions, &ty, &segments[1])
+            .map(|(ordinal, fields)| (Some(ordinal), Some(fields)))
+            .unwrap_or((None, None))
+    } else {
+        (
+            None,
+            pattern::record_fields(&environment.pattern_definitions, &ty),
+        )
+    };
+    let Some(fields) = fields else {
         checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
         return None;
     };
@@ -4565,6 +4593,16 @@ fn check_source_record(
         }
     }
     let result = check_synthesized(ty, expected, &id, checker)?;
+    if let Some(ordinal) = variant {
+        checker.source_variant_constructors.insert(
+            id.clone().into(),
+            CheckedVariantConstructor {
+                symbol: symbol.id().into(),
+                ordinal,
+                tuple_payload: false,
+            },
+        );
+    }
     checker
         .source_record_fields
         .insert(id.into(), ordinals.into_boxed_slice());
@@ -4579,15 +4617,73 @@ fn check_source_expression(
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
-    let result =
-        check_source_expression_inner(node, expected, module, generics, environment, checker);
-    if let Some(ty) = &result {
-        let id = expression_id(module.module_path(), node);
-        // A contextual coercion cannot give a diverging loop a normal exit value.
-        if checker.source_types.get(id.as_str())
-            != Some(&CanonicalType::Primitive(PrimitiveType::Never))
+    // Walk transparent precedence wrappers once. They commonly share one span,
+    // so recording the same type at every level only repeats allocation and lookup.
+    let mut current = node.clone();
+    let mut ranges = Vec::new();
+    loop {
+        if !matches!(
+            syntax_kind(&current),
+            Some(
+                SyntaxKind::Expression
+                    | SyntaxKind::ContractExpression
+                    | SyntaxKind::LogicalOr
+                    | SyntaxKind::LogicalAnd
+                    | SyntaxKind::Equality
+                    | SyntaxKind::Comparison
+                    | SyntaxKind::BitOr
+                    | SyntaxKind::BitXor
+                    | SyntaxKind::BitAnd
+                    | SyntaxKind::Shift
+                    | SyntaxKind::Additive
+                    | SyntaxKind::Multiplicative
+                    | SyntaxKind::Unary
+                    | SyntaxKind::Postfix
+                    | SyntaxKind::Primary
+                    | SyntaxKind::Literal
+            )
+        ) || current
+            .children_with_tokens()
+            .filter_map(SyntaxElement::into_token)
+            .any(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
         {
-            checker.source_types.insert(id.into(), ty.clone());
+            break;
+        }
+        let mut children = current.children();
+        let Some(nested) = children.next() else { break };
+        if children.next().is_some() {
+            break;
+        }
+        drop(children);
+        if checker.exhausted || !checker.charge_operations(1) {
+            return None;
+        }
+        let range = current.text_range();
+        if ranges.last() != Some(&range) {
+            ranges.push(range);
+        }
+        current = nested;
+    }
+    let result =
+        check_source_expression_inner(&current, expected, module, generics, environment, checker);
+    if let Some(ty) = &result {
+        let range = current.text_range();
+        if ranges.last() != Some(&range) {
+            ranges.push(range);
+        }
+        for range in ranges {
+            let id = format!(
+                "{}:{:020}:{:020}",
+                module.module_path(),
+                range.start,
+                range.end
+            );
+            // Diverging expressions retain their bottom type under context.
+            if checker.source_types.get(id.as_str())
+                != Some(&CanonicalType::Primitive(PrimitiveType::Never))
+            {
+                checker.source_types.insert(id.into(), ty.clone());
+            }
         }
     }
     result
@@ -4776,6 +4872,27 @@ fn check_source_expression_inner(
             }
             let path = child(node, SyntaxKind::Path)?;
             let name = pattern::path_segments(&path).join("::");
+            if let Some(binding) = PRELUDE_INTEGER_CONSTANTS
+                .iter()
+                .find(|constant| constant.path == name)
+            {
+                let primitive = PrimitiveType::parse(binding.ty)?;
+                let ty =
+                    check_synthesized(CanonicalType::Primitive(primitive), expected, &id, checker)?;
+                let text = if environment.pointer_width == 32 {
+                    binding.value_32
+                } else {
+                    binding.value_64
+                };
+                let value = if binding.ty.starts_with('i') {
+                    ConstValue::Signed(text.parse().ok()?)
+                } else {
+                    ConstValue::Unsigned(text.parse().ok()?)
+                };
+                let literal = conversion::scalar_literal(&ty, &value, environment.pointer_width)?;
+                checker.source_literals.insert(id.into(), literal);
+                return Some(ty);
+            }
             let local_name = name.rsplit("::").next().unwrap_or(&name);
             if matches!(local_name, "null" | "undefined" | "nil") {
                 checker.emit("T3011", &id, None, None, true);
@@ -6104,7 +6221,7 @@ fn check_source_if(
         check_source_block(else_block, expected, module, generics, environment, checker)?
     } else if let Some(else_if) = child(node, SyntaxKind::IfExpression) {
         let mut else_environment = environment.clone();
-        check_source_if(
+        check_source_expression(
             &else_if,
             expected,
             module,
@@ -6468,6 +6585,35 @@ pub fn check_modules(
                 },
             );
         }
+    }
+    for (symbol, alias) in &aliases {
+        if !checker.charge_operations(1) {
+            break;
+        }
+        match expand_alias_type(
+            &alias.target,
+            &aliases,
+            &mut BTreeSet::from([symbol.clone()]),
+            1,
+            limits.max_type_depth,
+        ) {
+            Ok(_) => {}
+            Err(TypeError::InvalidCanonicalType) => {
+                checker.emit_reason("T3001", symbol, "alias_cycle")
+            }
+            Err(TypeError::LimitExceeded(TypeLimit::TypeDepth)) => {
+                checker.exhaust(TypeLimit::TypeDepth)
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    if !checker.diagnostics.is_empty() || checker.exhausted {
+        return Ok(instantiation::rejected_graph(
+            inputs,
+            resolved,
+            checker,
+            const_config.pointer_width(),
+        ));
     }
     let mut equality_definitions = Vec::new();
     for module in resolved.modules() {

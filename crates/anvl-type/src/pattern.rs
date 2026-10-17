@@ -106,9 +106,7 @@ pub(super) fn definitions(
                     if fact.ordinal() != ordinal {
                         return Err(TypeError::RejectedInput);
                     }
-                    let shape = if node
-                        .tokens()
-                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::LeftParen))
+                    let shape = if matches!(fact.shape(), anvl_resolve::VariantShape::Tuple { .. })
                     {
                         let templates = child(&node, SyntaxKind::TypeList).map_or_else(
                             || Ok(Box::<[TypeTemplate]>::default()),
@@ -128,10 +126,7 @@ pub(super) fn definitions(
                             },
                         )?;
                         Shape::Tuple(templates)
-                    } else if node
-                        .tokens()
-                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::LeftBrace))
-                    {
+                    } else if matches!(fact.shape(), anvl_resolve::VariantShape::Record { .. }) {
                         Shape::Record(fields(&node, module, &generics, aliases, max_depth)?)
                     } else {
                         Shape::Unit
@@ -269,10 +264,12 @@ pub(super) fn nominal_declaration(
     Some((u32::try_from(definition.generic_arity).ok()?, shape))
 }
 
+pub(super) type RecordFields = Vec<(Box<str>, CanonicalType)>;
+
 pub(super) fn record_fields(
     definitions: &[Definition],
     ty: &CanonicalType,
-) -> Option<Vec<(Box<str>, CanonicalType)>> {
+) -> Option<RecordFields> {
     let CanonicalType::Nominal { symbol, arguments } = ty else {
         return None;
     };
@@ -295,6 +292,39 @@ pub(super) fn record_fields(
             ))
         })
         .collect()
+}
+
+pub(super) fn record_variant_fields(
+    definitions: &[Definition],
+    ty: &CanonicalType,
+    name: &str,
+) -> Option<(u32, RecordFields)> {
+    let CanonicalType::Nominal { symbol, arguments } = ty else {
+        return None;
+    };
+    let definition = definitions
+        .iter()
+        .find(|definition| &definition.symbol == symbol)?;
+    let DefinitionKind::Enum(variants) = &definition.kind else {
+        return None;
+    };
+    let normalized = normalize_identifier(name);
+    let (ordinal, variant) = variants
+        .iter()
+        .enumerate()
+        .find(|(_, variant)| variant.normalized_name.as_ref() == normalized)?;
+    let Shape::Record(fields) = &variant.shape else {
+        return None;
+    };
+    let types = instantiate_fields(fields, arguments, definition.generic_arity)?;
+    Some((
+        ordinal as u32,
+        fields
+            .iter()
+            .zip(types)
+            .map(|(field, ty)| (field.normalized_name.clone(), ty))
+            .collect(),
+    ))
 }
 
 pub(super) struct VariantConstructor {
@@ -1057,7 +1087,7 @@ fn record_pattern(
     let path = child(node, SyntaxKind::Path)?;
     let segments = path_segments(&path);
     let definition = definition(environment, symbol)?.clone();
-    let (fields, display, key) = match &definition.kind {
+    let (fields, display, key, variant_ordinal) = match &definition.kind {
         DefinitionKind::Struct(fields) => {
             let Some(parent) = segments
                 .last()
@@ -1072,6 +1102,7 @@ fn record_pattern(
                 fields.as_ref(),
                 display_name(environment, &definition).to_owned(),
                 format!("record:{symbol}"),
+                None,
             )
         }
         DefinitionKind::Enum(variants) if segments.len() >= 2 => {
@@ -1082,7 +1113,7 @@ fn record_pattern(
                 return invalid("T3001", node, expected, module, checker);
             }
             let variant_name = normalize_identifier(segments.last()?);
-            let Some(variant) = variants.iter().find(|variant| {
+            let Some((ordinal, variant)) = variants.iter().enumerate().find(|(_, variant)| {
                 variant.normalized_name.as_ref() == variant_name
                     && matches!(variant.shape, Shape::Record(_))
             }) else {
@@ -1099,6 +1130,7 @@ fn record_pattern(
                     variant.name
                 ),
                 format!("variant:{symbol}:{}", variant.normalized_name),
+                Some(ordinal as u32),
             )
         }
         _ => return invalid("T3001", node, expected, module, checker),
@@ -1151,6 +1183,25 @@ fn record_pattern(
             patterns.push(Pattern::Wild);
         }
     }
+    let ordinals = children(node, SyntaxKind::FieldPattern)
+        .iter()
+        .map(|field| {
+            let name = normalize_identifier(&declaration_name(field)?);
+            fields
+                .iter()
+                .position(|field| field.normalized_name.as_ref() == name)
+                .map(|ordinal| ordinal as u32)
+        })
+        .collect::<Option<Box<[_]>>>()?;
+    checker.source_match_patterns.insert(
+        expression_id(module.module_path(), node).into(),
+        CheckedMatchPattern::Record {
+            symbol: symbol.clone(),
+            variant: variant_ordinal,
+            field_count: fields.len() as u32,
+            ordinals,
+        },
+    );
     Some(Pattern::Constructor(
         Constructor {
             key: key.into(),

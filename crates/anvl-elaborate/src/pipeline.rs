@@ -458,6 +458,24 @@ fn parse_source(
             }
             *diagnostic = Some(report);
         }
+        if diagnostic.is_none() {
+            let mut pending = vec![parsed.root()];
+            let mut hole = None;
+            while let Some(node) = pending.pop() {
+                if matches!(
+                    node.kind(),
+                    anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::TypedHole)
+                ) {
+                    hole = Some(hole.map_or(node.text_range().start, |previous: usize| {
+                        previous.min(node.text_range().start)
+                    }));
+                }
+                pending.extend(node.children());
+            }
+            if let Some(offset) = hole {
+                *diagnostic = Some(source_diagnostic("A7001", offset));
+            }
+        }
         return Err(format!("source rejected: {:?}", parsed.diagnostics()));
     }
     Ok(parsed)
@@ -471,6 +489,19 @@ fn compile_pipeline(
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, String> {
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
+    let diagnostic_offset = |code: &str, offset: usize| {
+        if code != "N2002" {
+            return offset;
+        }
+        parsed
+            .root()
+            .tokens()
+            .find(|token| {
+                token.text_range().start >= offset
+                    && matches!(token.leaf_kind(), anvl_syntax::LeafKind::Token(_))
+            })
+            .map_or(offset, |token| token.text_range().start)
+    };
     let input = ModuleInput::new("pkg:cli", "main", &parsed);
     const TYPES: &[u8] = include_bytes!("../../../examples/log-analysis/log-stream-0.1/types.anvl");
     const CATALOG: &[u8] =
@@ -511,7 +542,32 @@ fn compile_pipeline(
             ),
         )
     }
-    .map_err(debug)?;
+    .map_err(|error| {
+        if matches!(
+            error,
+            anvl_resolve::ResolveError::LimitExceeded(anvl_resolve::ResolveLimit::Declarations)
+        ) {
+            *diagnostic = Some(CompilationDiagnostic {
+                code: "CLI0001",
+                offset: 0,
+                message: format!(
+                    "Source exceeds the limit of {} declarations.",
+                    limits.max_declarations
+                ),
+            });
+        }
+        debug(error)
+    })?;
+    if !resolved.is_build_accepted() {
+        if let Some(issue) = resolved.diagnostics().first() {
+            *diagnostic = Some(source_diagnostic(
+                issue.code(),
+                diagnostic_offset(issue.code(), issue.span().start),
+            ));
+        }
+        return Err("source name resolution rejected the program".into());
+    }
+
     let checked = check_modules(
         &inputs,
         &resolved,
@@ -528,8 +584,20 @@ fn compile_pipeline(
                 .rsplit(':')
                 .nth(1)
                 .and_then(|offset| offset.parse().ok())
+                .or_else(|| {
+                    resolved
+                        .modules()
+                        .iter()
+                        .flat_map(|module| module.symbols())
+                        .find(|symbol| {
+                            symbol.id() == issue.expression()
+                                || Some(symbol.id()) == issue.declaration()
+                        })
+                        .map(|symbol| symbol.span().start)
+                })
                 .unwrap_or(0);
-            let mut report = source_diagnostic(issue.code(), offset);
+            let mut report =
+                source_diagnostic(issue.code(), diagnostic_offset(issue.code(), offset));
             if let Some(name) = issue.suggested_name() {
                 report
                     .message
@@ -537,6 +605,11 @@ fn compile_pipeline(
             }
             if issue.reason() == Some("use_trunc_from_round_from_floor_from_or_ceil_from") {
                 report.message = "float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from".into();
+            }
+            if issue.reason() == Some("alias_cycle") {
+                report.message = "Type alias cycle has no finite expansion.".into();
+            } else if issue.reason() == Some("constant_requires_closed_type") {
+                report.message = "A constant requires an explicit, closed type.".into();
             }
             *diagnostic = Some(report);
         }
