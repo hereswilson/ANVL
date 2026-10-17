@@ -554,7 +554,7 @@
       "rule_id": "CST-001"
     },
     {
-      "expectation": "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden.",
+      "expectation": "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, built-in unary or binary operators whose operands are const-safe, and the explicit numeric conversions of Decision 0051 on const-safe operands. A failing conversion in an initializer is K6103. Other calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, explicit panic, and typed holes are forbidden.",
       "id": "OBL-CST-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -981,14 +981,14 @@
       "rule_id": "FST-006"
     },
     {
-      "expectation": "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use.",
+      "expectation": "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with its own diagnostic at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with a distinct diagnostic; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
       "id": "OBL-GEN-001",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
       "rule_id": "GEN-001"
     },
     {
-      "expectation": "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type.",
+      "expectation": "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type. A generic function value without enough evidence to select one monomorphic type is T3004 (including let f = id). Decision 0050.",
       "id": "OBL-GEN-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -1072,7 +1072,7 @@
       "rule_id": "IMP-005"
     },
     {
-      "expectation": "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected.",
+      "expectation": "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected. Overflow stays checked in release unless proven impossible; release builds list retained checks by source line. Integer T(x) accepts integer or char inputs exactly or panics Overflow; float-to-integer requires a named rounding form. Conversion effects depend on whether the type pair can fail on either a 32-bit or a 64-bit target, except when exact constant evaluation proves all constant operands safe (Decision 0026 V08). Locals are not constants; failing constants still carry panic and fail at runtime in bodies, and are K6103 only in const initializers. Decisions 0051 and 0052.",
       "id": "OBL-INT-001",
       "kind": "execution",
       "milestone": "M1C",
@@ -1170,14 +1170,14 @@
       "rule_id": "LEAN-005"
     },
     {
-      "expectation": "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs.",
+      "expectation": "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. Always report distinct generic copy counts per definition; warn when the program total passes 10,000. Count before layout sharing or lazy code generation, identically in every mode. Decision 0050.",
       "id": "OBL-LEAN-006",
       "kind": "policy",
       "milestone": "ongoing",
       "rule_id": "LEAN-006"
     },
     {
-      "expectation": "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective.",
+      "expectation": "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. Generic instantiations share machine code exactly when their per-function layout keys match: size, alignment, niche and enum-layout facts, calling-convention class, and only the copy, move and drop routines the body uses. The generic calling convention depends only on layout; medium and large values are passed by address. Sharing is invisible to programs and applies in every mode from its implementation. LLVM release explicitly enables MergeFunctions. Use forwarding thunks unless function values from different instantiations are guaranteed incomparable. Decision 0050.",
       "id": "OBL-LEAN-007",
       "kind": "policy",
       "milestone": "ongoing",
@@ -1408,7 +1408,7 @@
       "rule_id": "MIG-012"
     },
     {
-      "expectation": "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference.",
+      "expectation": "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. Dev and release MUST agree on acceptance, every diagnostic, results, panic kinds, effects, checks that can fail, and contracts checked. Only stack depth, memory use and timing are excepted. Decision 0052.",
       "id": "OBL-MODE-001",
       "kind": "policy",
       "milestone": "ongoing",
@@ -1422,7 +1422,7 @@
       "rule_id": "MODE-002"
     },
     {
-      "expectation": "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening.",
+      "expectation": "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. Dev and release may differ in backend, optimization, inlining, merging, caching, lazy code generation and layout sharing while preserving MODE-001. CI compares modes on tests each change touches and on the whole corpus nightly (TST-005, LLVM-001). Decision 0052.",
       "id": "OBL-MODE-003",
       "kind": "policy",
       "milestone": "ongoing",
