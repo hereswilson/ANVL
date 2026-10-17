@@ -155,33 +155,22 @@ fn run() -> Result<(), String> {
             .iter()
             .any(|mode| *mode != ParameterMode::Read)
     {
-        return Err("run arguments must match read-only scalar entry parameters".into());
+        return Err(
+            "argument admission failed: arguments must match read-only scalar entry parameters"
+                .into(),
+        );
     }
     let values = values
         .iter()
         .zip(signature.parameters())
         .map(|(value, ty)| {
-            let value = value.to_str().ok_or("invalid argument encoding")?;
-            match ty {
-                SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8))
-                    if !value.is_empty()
-                        && value.len() <= 3
-                        && value.bytes().all(|byte| byte.is_ascii_digit()) =>
-                {
-                    value
-                        .parse::<u8>()
-                        .map(|value| RuntimeValue::Unsigned {
-                            width: IntegerWidth::W8,
-                            value: value.into(),
-                        })
-                        .map_err(|_| "expected decimal u8 argument (0..255)")
-                }
-                SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool)) => value
-                    .parse::<bool>()
-                    .map(RuntimeValue::Bool)
-                    .map_err(|_| "expected true or false argument"),
-                _ => Err("run supports only decimal u8 and true/false read arguments"),
-            }
+            let value = value
+                .to_str()
+                .ok_or("argument admission failed: invalid argument encoding")?;
+            let SsaType::Language(CanonicalType::Primitive(primitive)) = ty else {
+                return Err("argument admission failed: expected a primitive scalar argument");
+            };
+            parse_scalar_argument(value, *primitive)
         })
         .collect::<Result<Vec<_>, _>>()?;
     let context = program.nominal_context().ok_or("missing checked context")?;
@@ -303,6 +292,52 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
+fn parse_scalar_argument(
+    value: &str,
+    primitive: PrimitiveType,
+) -> Result<RuntimeValue, &'static str> {
+    if primitive == PrimitiveType::Bool {
+        return value
+            .parse::<bool>()
+            .map(RuntimeValue::Bool)
+            .map_err(|_| "argument admission failed: expected true or false");
+    }
+    let (signed, width) = match primitive {
+        PrimitiveType::U8 => (false, IntegerWidth::W8),
+        PrimitiveType::U16 => (false, IntegerWidth::W16),
+        PrimitiveType::U32 => (false, IntegerWidth::W32),
+        PrimitiveType::U64 => (false, IntegerWidth::W64),
+        PrimitiveType::U128 => (false, IntegerWidth::W128),
+        PrimitiveType::Usize => (false, IntegerWidth::Pointer64),
+        PrimitiveType::I8 => (true, IntegerWidth::W8),
+        PrimitiveType::I16 => (true, IntegerWidth::W16),
+        PrimitiveType::I32 => (true, IntegerWidth::W32),
+        PrimitiveType::I64 => (true, IntegerWidth::W64),
+        PrimitiveType::I128 => (true, IntegerWidth::W128),
+        _ => return Err("argument admission failed: run supports decimal integers and true/false"),
+    };
+    let digits = if signed {
+        value.strip_prefix('-').unwrap_or(value)
+    } else {
+        value
+    };
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err("argument admission failed: expected a decimal integer");
+    }
+    // Parse the full mathematical value; typed admission below checks the selected width.
+    if signed {
+        value
+            .parse::<i128>()
+            .map(|value| RuntimeValue::Signed { width, value })
+            .map_err(|_| "argument admission failed: signed integer out of range")
+    } else {
+        value
+            .parse::<u128>()
+            .map(|value| RuntimeValue::Unsigned { width, value })
+            .map_err(|_| "argument admission failed: unsigned integer out of range")
+    }
+}
+
 fn admission_hint(reason: &AdmissionError) -> String {
     match reason {
         AdmissionError::Limit(AdmissionLimit::CounterOverflow) => {
@@ -362,4 +397,51 @@ fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {
         return Ok(value);
     }
     Err(format!("{flag} requires a positive finite integer"))
+}
+
+#[cfg(test)]
+mod argument_tests {
+    use super::*;
+
+    #[test]
+    fn decimal_arguments_preserve_all_128_bits_and_signed_minimum() {
+        assert_eq!(
+            parse_scalar_argument(
+                "340282366920938463463374607431768211455",
+                PrimitiveType::U128
+            ),
+            Ok(RuntimeValue::Unsigned {
+                width: IntegerWidth::W128,
+                value: u128::MAX
+            })
+        );
+        assert_eq!(
+            parse_scalar_argument(
+                "-170141183460469231731687303715884105728",
+                PrimitiveType::I128
+            ),
+            Ok(RuntimeValue::Signed {
+                width: IntegerWidth::W128,
+                value: i128::MIN
+            })
+        );
+        for (text, ty) in [
+            ("", PrimitiveType::U32),
+            ("+1", PrimitiveType::U32),
+            ("-1", PrimitiveType::U32),
+            ("12x", PrimitiveType::I32),
+            ("-", PrimitiveType::I32),
+            ("1", PrimitiveType::Bool),
+            (
+                "340282366920938463463374607431768211456",
+                PrimitiveType::U128,
+            ),
+            (
+                "170141183460469231731687303715884105728",
+                PrimitiveType::I128,
+            ),
+        ] {
+            assert!(parse_scalar_argument(text, ty).is_err(), "{text} {ty:?}");
+        }
+    }
 }
