@@ -710,6 +710,31 @@ impl Walker<'_> {
             return false;
         }
         match syntax_kind(node) {
+            Some(SyntaxKind::Primary)
+                if node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .any(|token| {
+                        matches!(
+                            token.leaf_kind(),
+                            LeafKind::Token(TokenKind::KwAssert | TokenKind::KwPanic)
+                        )
+                    }) =>
+            {
+                let valid = child(node, SyntaxKind::Expression)
+                    .is_none_or(|argument| self.walk_expression(&argument, UseContext::Read, flow));
+                if valid
+                    && flow.reachable
+                    && node
+                        .children_with_tokens()
+                        .filter_map(SyntaxElement::into_token)
+                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwPanic))
+                {
+                    self.record_exit_drops(flow, node, 0);
+                    flow.reachable = false;
+                }
+                valid
+            }
             Some(
                 SyntaxKind::Expression
                 | SyntaxKind::ContractExpression

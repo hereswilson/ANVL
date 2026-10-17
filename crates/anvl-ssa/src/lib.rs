@@ -4125,7 +4125,11 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Open(current, result))
             }
             SemanticOp::Assert { condition } => {
-                let (current, condition) = self.compile(*condition, block, environment)?.open()?;
+                let CompileFlow::Open(current, condition) =
+                    self.compile(*condition, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
                 self.compile_checked(
                     node,
                     current,
@@ -4171,7 +4175,11 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Terminated)
             }
             SemanticOp::PanicExplicit { message } => {
-                let (current, message) = self.compile(*message, block, environment)?.open()?;
+                let CompileFlow::Open(current, message) =
+                    self.compile(*message, block, environment)?
+                else {
+                    return Ok(CompileFlow::Terminated);
+                };
                 let panic = self.emit(
                     current,
                     node,
@@ -4182,6 +4190,7 @@ impl<'graph> Lowerer<'graph> {
                     SsaType::PanicInfo,
                     Ownership::Copy,
                 )?;
+                self.drop_read_temporaries(current, node, vec![message], environment)?;
                 self.emit_scope_cleanup(current, node, environment, 0)?;
                 let terminator = self.panic_terminator(panic, environment)?;
                 self.block_mut(current)?.terminator = Some(terminator);
@@ -8799,11 +8808,10 @@ fn verify_ownership_and_access(
                 }
                 _ => {}
             }
+            // MakePanic reads text into an owned payload; no access escapes.
             if matches!(
                 instruction.operation,
-                Operation::CommitEntryInout { .. }
-                    | Operation::MakePanic { .. }
-                    | Operation::HostCall { .. }
+                Operation::CommitEntryInout { .. } | Operation::HostCall { .. }
             ) && instruction
                 .operation
                 .operands()
