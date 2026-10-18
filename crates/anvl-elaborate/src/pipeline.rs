@@ -1020,12 +1020,12 @@ fn compile_pipeline_inner<S>(
                         .source_expression(&anvl_type::source_expression_id(module, &node))
                         .is_some_and(|expression| {
                             matches!(expression.ty(), CanonicalType::Nominal { .. })
-                                && !crate::supported_copy_type(
+                                && crate::supported_copy_type(
                                     expression.ty(),
                                     &elaboration,
                                     limits.elaboration.max_nodes,
                                     limits.elaboration.max_depth,
-                                )
+                                ).is_ok_and(|supported| !supported)
                         });
                 if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
                     if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
