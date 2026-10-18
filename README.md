@@ -39,7 +39,17 @@ not fresh qualification after its inputs change.
 Install Rust through [rustup](https://rustup.rs/), clone this repository, and
 run from its root; `rust-toolchain.toml` selects the pinned toolchain. The first
 build may take longer than the walkthrough. Repository `.ps1` checks additionally
-require PowerShell 7; the Cargo commands below also work from Bash:
+require PowerShell 7; the Cargo commands also work from Bash.
+
+Building the `anvl` binary also requires a C toolchain: Visual Studio C++ Build
+Tools and a Windows SDK on MSVC targets, or a C compiler such as GCC/Clang on
+Linux. Its pinned `mimalloc` 0.1.52 dependency compiles bundled mimalloc C sources
+(through C++17 on MSVC). Only this binary selects the global allocator; library
+crates leave allocator selection to their caller. The single `ALLOCATOR` declaration
+in `crates/anvl-elaborate/src/bin/anvl.rs` can be replaced when an ANVL allocator
+is available (owner approval, 2026-10-18).
+
+From the repository root:
 
 ```powershell
 cargo run --locked --quiet -p anvl-elaborate --bin anvl -- check examples/quickstart.anvl --admission-budget 100000,10000,128

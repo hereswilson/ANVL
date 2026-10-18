@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[path = "anvl/display.rs"]
 mod display;
 

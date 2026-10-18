@@ -1,0 +1,391 @@
+{
+  "base_commit": "ea16948e",
+  "platform": "Windows 11, Core Ultra 9 185H, 22 logical CPUs, 32 GiB; Rust 1.99.0 release",
+  "method": "Seven samples after one warm-up per size/worker cell, alternating order; own workspace build suspended and resumed for candidate measurement; peak working set via psutil",
+  "before": {
+    "label": "baseline",
+    "binary": "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+    "repeats": 7,
+    "results": [
+      {
+        "functions": 1000,
+        "workers": 1,
+        "seconds": [
+          0.36991130001842976,
+          0.38944709999486804,
+          0.41466939996462315,
+          0.34357129997806624,
+          0.339605399989523,
+          0.3462065000203438,
+          0.3510041000554338
+        ],
+        "peak_bytes": [
+          87654400,
+          87785472,
+          87314432,
+          87515136,
+          87732224,
+          87564288,
+          87547904
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-1000.anvl",
+          "--workers",
+          "1"
+        ],
+        "median_seconds": 0.3510041000554338,
+        "median_peak_bytes": 87564288
+      },
+      {
+        "functions": 1000,
+        "workers": 22,
+        "seconds": [
+          0.31201719999080524,
+          0.31876890000421554,
+          0.3140718000358902,
+          0.2885861999820918,
+          0.28661820001434535,
+          0.28746560000581667,
+          0.2847462000208907
+        ],
+        "peak_bytes": [
+          89141248,
+          88748032,
+          89190400,
+          88752128,
+          89128960,
+          89038848,
+          89292800
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-1000.anvl",
+          "--workers",
+          "22"
+        ],
+        "median_seconds": 0.2885861999820918,
+        "median_peak_bytes": 89128960
+      },
+      {
+        "functions": 4000,
+        "workers": 1,
+        "seconds": [
+          1.4905699000228196,
+          1.569638000044506,
+          1.5304456000449136,
+          1.4834846999729052,
+          1.4619642999605276,
+          1.4699836999643594,
+          1.5231079999939539
+        ],
+        "peak_bytes": [
+          314519552,
+          314654720,
+          314511360,
+          314302464,
+          314515456,
+          314429440,
+          314642432
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-4000.anvl",
+          "--workers",
+          "1"
+        ],
+        "median_seconds": 1.4905699000228196,
+        "median_peak_bytes": 314515456
+      },
+      {
+        "functions": 4000,
+        "workers": 22,
+        "seconds": [
+          1.224597399996128,
+          1.2399538000463508,
+          1.198666599986609,
+          1.2002922000247054,
+          1.1718278999906033,
+          1.1804320000228472,
+          1.1912821999867447
+        ],
+        "peak_bytes": [
+          317673472,
+          318021632,
+          318808064,
+          319229952,
+          318443520,
+          318644224,
+          318058496
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-4000.anvl",
+          "--workers",
+          "22"
+        ],
+        "median_seconds": 1.198666599986609,
+        "median_peak_bytes": 318443520
+      },
+      {
+        "functions": 10000,
+        "workers": 1,
+        "seconds": [
+          4.109186100016814,
+          4.312676100002136,
+          3.8761061999830417,
+          3.788268900010735,
+          3.8024538999889046,
+          3.8174808000330813,
+          4.042878300009761
+        ],
+        "peak_bytes": [
+          737525760,
+          737517568,
+          737546240,
+          737243136,
+          737505280,
+          737157120,
+          737468416
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-10000.anvl",
+          "--workers",
+          "1"
+        ],
+        "median_seconds": 3.8761061999830417,
+        "median_peak_bytes": 737505280
+      },
+      {
+        "functions": 10000,
+        "workers": 22,
+        "seconds": [
+          3.2327211999800056,
+          3.0611460999934934,
+          3.313116399978753,
+          3.256379900034517,
+          3.1491265000076964,
+          3.1113191000185907,
+          3.426426599966362
+        ],
+        "peak_bytes": [
+          740282368,
+          742240256,
+          739811328,
+          741826560,
+          741470208,
+          740741120,
+          741744640
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-baseline.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-10000.anvl",
+          "--workers",
+          "22"
+        ],
+        "median_seconds": 3.2327211999800056,
+        "median_peak_bytes": 741470208
+      }
+    ]
+  },
+  "after": {
+    "label": "mimalloc-quiet",
+    "binary": "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+    "repeats": 7,
+    "results": [
+      {
+        "functions": 1000,
+        "workers": 1,
+        "seconds": [
+          0.27654099999926984,
+          0.25296850001905113,
+          0.25049020000733435,
+          0.2527486999752,
+          0.24337459995876998,
+          0.26055039995117113,
+          0.26178270002128556
+        ],
+        "peak_bytes": [
+          103682048,
+          102772736,
+          102940672,
+          103682048,
+          102301696,
+          103673856,
+          99823616
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-1000.anvl",
+          "--workers",
+          "1"
+        ],
+        "median_seconds": 0.25296850001905113,
+        "median_peak_bytes": 102940672
+      },
+      {
+        "functions": 1000,
+        "workers": 22,
+        "seconds": [
+          0.2191954999580048,
+          0.2037391999620013,
+          0.21020249999128282,
+          0.21118330000899732,
+          0.20545399998081848,
+          0.21912449999945238,
+          0.20567850000225008
+        ],
+        "peak_bytes": [
+          114372608,
+          111890432,
+          114237440,
+          110936064,
+          114954240,
+          114192384,
+          111247360
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-1000.anvl",
+          "--workers",
+          "22"
+        ],
+        "median_seconds": 0.21020249999128282,
+        "median_peak_bytes": 114192384
+      },
+      {
+        "functions": 4000,
+        "workers": 1,
+        "seconds": [
+          1.032358700002078,
+          1.0224475999712013,
+          1.0099187000305392,
+          1.059474399953615,
+          1.0384215000085533,
+          1.071425900037866,
+          0.9959692999836989
+        ],
+        "peak_bytes": [
+          332025856,
+          332496896,
+          332505088,
+          331579392,
+          332029952,
+          319356928,
+          332492800
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-4000.anvl",
+          "--workers",
+          "1"
+        ],
+        "median_seconds": 1.032358700002078,
+        "median_peak_bytes": 332029952
+      },
+      {
+        "functions": 4000,
+        "workers": 22,
+        "seconds": [
+          0.9073664000025019,
+          0.8582175999763422,
+          0.841039200022351,
+          0.8641633000224829,
+          0.8381940000108443,
+          0.8275046000489965,
+          0.8201077000121586
+        ],
+        "peak_bytes": [
+          358563840,
+          358203392,
+          357142528,
+          355860480,
+          360820736,
+          355856384,
+          360898560
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-4000.anvl",
+          "--workers",
+          "22"
+        ],
+        "median_seconds": 0.841039200022351,
+        "median_peak_bytes": 358203392
+      },
+      {
+        "functions": 10000,
+        "workers": 1,
+        "seconds": [
+          2.729029999987688,
+          2.7133817999856547,
+          2.8288453000131994,
+          2.6703563000191934,
+          2.6927323000272736,
+          2.6656935999635607,
+          2.728388699993957
+        ],
+        "peak_bytes": [
+          703840256,
+          706711552,
+          706310144,
+          706600960,
+          706596864,
+          706662400,
+          706465792
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-10000.anvl",
+          "--workers",
+          "1"
+        ],
+        "median_seconds": 2.7133817999856547,
+        "median_peak_bytes": 706596864
+      },
+      {
+        "functions": 10000,
+        "workers": 22,
+        "seconds": [
+          2.1633423999883235,
+          2.1801809999742545,
+          2.118143300001975,
+          2.11815779999597,
+          2.0958778000203893,
+          2.10560730000725,
+          2.0906604999909177
+        ],
+        "peak_bytes": [
+          773447680,
+          802353152,
+          799543296,
+          799285248,
+          802967552,
+          809312256,
+          802586624
+        ],
+        "command": [
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\anvl-oct18-mimalloc.exe",
+          "check",
+          "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\oct18-functions-10000.anvl",
+          "--workers",
+          "22"
+        ],
+        "median_seconds": 2.118143300001975,
+        "median_peak_bytes": 802353152
+      }
+    ]
+  }
+}
