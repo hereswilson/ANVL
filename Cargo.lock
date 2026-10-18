@@ -163,6 +163,7 @@ version = "0.0.0"
 dependencies = [
  "anvl-diagnostic",
  "anvl-spec",
+ "sha2 0.11.0",
  "unicode-ident",
  "unicode-normalization",
 ]

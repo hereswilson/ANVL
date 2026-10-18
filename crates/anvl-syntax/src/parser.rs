@@ -1,3 +1,4 @@
+use sha2::{Digest, Sha256};
 use std::{collections::HashMap, error::Error, fmt};
 
 use anvl_diagnostic::{
@@ -118,6 +119,7 @@ impl From<TreeError> for ParseError {
 #[derive(Clone, Debug)]
 pub struct Parsed {
     green: GreenNode,
+    source_identity: [u8; 32],
     diagnostics: Box<[ParseDiagnostic]>,
     lexical_accepted: bool,
     complete: bool,
@@ -126,6 +128,11 @@ pub struct Parsed {
 }
 
 impl Parsed {
+    /// SHA-256 of the lossless source bytes represented by this parse.
+    pub const fn source_identity(&self) -> [u8; 32] {
+        self.source_identity
+    }
+
     pub fn root(&self) -> SyntaxNode {
         SyntaxNode::new_root(self.green.clone())
     }
@@ -179,6 +186,7 @@ pub fn parse(
             let complete = lexed.is_complete();
             let recovered = parser.recovered;
             Ok(Parsed {
+                source_identity: parsed_source_identity(text, &green),
                 green,
                 diagnostics: parser.diagnostics.into_boxed_slice(),
                 lexical_accepted,
@@ -190,23 +198,27 @@ pub fn parse(
                     && !parser.has_typed_hole,
             })
         }
-        Err(Stop::Budget { span, found }) => Ok(Parsed {
-            green: fallback_tree(text, lexed.items(), limits.tree)?,
-            diagnostics: vec![ParseDiagnostic {
-                code: PARSER_RESOURCE_LIMIT_DIAGNOSTIC,
-                span: ByteSpan {
-                    start: span.start,
-                    end: span.start,
-                },
-                expected: None,
-                found,
-            }]
-            .into_boxed_slice(),
-            lexical_accepted,
-            complete: false,
-            recovered: true,
-            build_accepted: false,
-        }),
+        Err(Stop::Budget { span, found }) => {
+            let green = fallback_tree(text, lexed.items(), limits.tree)?;
+            Ok(Parsed {
+                source_identity: parsed_source_identity(text, &green),
+                green,
+                diagnostics: vec![ParseDiagnostic {
+                    code: PARSER_RESOURCE_LIMIT_DIAGNOSTIC,
+                    span: ByteSpan {
+                        start: span.start,
+                        end: span.start,
+                    },
+                    expected: None,
+                    found,
+                }]
+                .into_boxed_slice(),
+                lexical_accepted,
+                complete: false,
+                recovered: true,
+                build_accepted: false,
+            })
+        }
         Err(Stop::Tree(error)) => Err(ParseError::Tree(error)),
     }
 }
@@ -2394,4 +2406,13 @@ fn fallback_tree(
         root_children,
         limits,
     )
+}
+
+fn parsed_source_identity(text: &str, green: &GreenNode) -> [u8; 32] {
+    if green.text_len() == text.len() {
+        Sha256::digest(text.as_bytes()).into()
+    } else {
+        // A bounded lexical stream may represent only a prefix of the source.
+        Sha256::digest(green.text().as_bytes()).into()
+    }
 }

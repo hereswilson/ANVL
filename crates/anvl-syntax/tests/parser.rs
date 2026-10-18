@@ -285,3 +285,33 @@ fn record_rest_is_explicit_final_and_lossless() {
         );
     }
 }
+
+#[test]
+fn cached_source_identity_preserves_lossless_bytes_including_bounded_parses() {
+    use sha2::{Digest, Sha256};
+    for text in [
+        "",
+        "fn café() { 1 }\r\n",
+        "fn f( { ???",
+        "// trailing\r\nfn f() {}",
+    ] {
+        for operations in [0, 50_000] {
+            let parsed = parse_with(
+                text,
+                ParseLimits::new(operations, 10_000, 256, tree_limits(text)),
+            );
+            let expected: [u8; 32] = Sha256::digest(parsed.root().text().as_bytes()).into();
+            assert_eq!(parsed.source_identity(), expected);
+        }
+        let source = SourceText::new(text.as_bytes());
+        let lexical = lex(&source, anvl_syntax::LexLimits::new(text.len() / 2)).unwrap();
+        let parsed = parse(
+            &source,
+            &lexical,
+            ParseLimits::new(50_000, 10_000, 256, tree_limits(text)),
+        )
+        .unwrap();
+        let expected: [u8; 32] = Sha256::digest(parsed.root().text().as_bytes()).into();
+        assert_eq!(parsed.source_identity(), expected);
+    }
+}

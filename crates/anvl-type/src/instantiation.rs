@@ -3,7 +3,7 @@ use super::*;
 /// One checked use of a named function, with arguments in declaration order.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CheckedFunctionUse {
-    pub(super) expression: Box<str>,
+    pub(super) expression: ExpressionLabel,
     pub(super) owner: Box<str>,
     pub(super) definition: Box<str>,
     pub(super) arguments: Box<[CanonicalType]>,
@@ -11,7 +11,7 @@ pub struct CheckedFunctionUse {
 
 impl CheckedFunctionUse {
     pub fn expression(&self) -> &str {
-        &self.expression
+        self.expression.as_str()
     }
 
     pub fn owner(&self) -> &str {
@@ -386,16 +386,7 @@ pub(super) fn check_cycles(checker: &mut TypeChecker) {
         .iter()
         .map(|(id, site)| (*id, site.clone()))
         .collect::<Vec<_>>();
-    uses.sort_by_key(|(_, site)| {
-        (
-            site.expression
-                .rsplit(':')
-                .nth(1)
-                .and_then(|start| start.parse::<usize>().ok())
-                .unwrap_or(0),
-            site.expression.clone(),
-        )
-    });
+    uses.sort_by_key(|(id, site)| (id.start(), site.expression.clone()));
     for (_, site) in uses {
         for (destination, argument) in site.arguments.iter().enumerate() {
             let mut pending = vec![(argument, false)];

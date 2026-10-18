@@ -11,3 +11,4 @@ anvl-diagnostic = { path = "../anvl-diagnostic" }
 anvl-spec = { path = "../anvl-spec" }
 unicode-ident = "=1.0.24"
 unicode-normalization = "=0.1.25"
+sha2 = { version = "=0.11.0", default-features = false }

@@ -3,7 +3,7 @@
 //! Bounded typed-semantic graph materialization for ANVL Core-0.
 
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 use std::{error::Error, fmt};
@@ -3138,8 +3138,8 @@ fn all_syntax_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
     output
 }
 
-fn syntax_span_index(nodes: &[SyntaxNode]) -> BTreeMap<(usize, usize), SyntaxNode> {
-    let mut index: BTreeMap<(usize, usize), SyntaxNode> = BTreeMap::new();
+fn syntax_span_index(nodes: &[SyntaxNode]) -> HashMap<(usize, usize), SyntaxNode> {
+    let mut index: HashMap<(usize, usize), SyntaxNode> = HashMap::with_capacity(nodes.len());
     for node in nodes {
         #[cfg(test)]
         span_index_tests::span_read();
@@ -3158,7 +3158,7 @@ fn syntax_span_index(nodes: &[SyntaxNode]) -> BTreeMap<(usize, usize), SyntaxNod
 }
 
 fn best_syntax_node(
-    index: &BTreeMap<(usize, usize), SyntaxNode>,
+    index: &HashMap<(usize, usize), SyntaxNode>,
     start: usize,
     end: usize,
 ) -> Option<SyntaxNode> {

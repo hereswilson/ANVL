@@ -115,6 +115,33 @@ pub fn compile_source_with_profile(
     Ok(compiled)
 }
 
+/// One-shot CLI only: compilation arenas are retained until process exit.
+/// Resident and library users must use the ordinary compilation entry points.
+pub fn compile_source_for_process_exit(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+) -> Result<Compilation, CheckedCompilationError> {
+    *diagnostic = None;
+    let mut compiled = compile_pipeline_inner(
+        bytes,
+        target,
+        CompilationLimits::ordinary_programs(),
+        false,
+        diagnostic,
+        true,
+    )
+    .map_err(CheckedCompilationError::Source)?;
+    let mut timer = CompileTimer::new();
+    compiled.program = compiled
+        .program
+        .admit(budget)
+        .map_err(CheckedCompilationError::Link)?;
+    timer.finish("admission");
+    Ok(compiled)
+}
+
 /// Finite compilation limits. Runtime and admission limits remain separate.
 /// Explicit diagnostic overrides are not a production capacity guarantee.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -545,6 +572,17 @@ fn compile_pipeline(
     limits: CompilationLimits,
     log_stream: bool,
     diagnostic: &mut Option<CompilationDiagnostic>,
+) -> Result<Compilation, String> {
+    compile_pipeline_inner(bytes, target, limits, log_stream, diagnostic, false)
+}
+
+fn compile_pipeline_inner(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+    log_stream: bool,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    process_exit: bool,
 ) -> Result<Compilation, String> {
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
@@ -984,6 +1022,10 @@ fn compile_pipeline(
         }
     }
     timer.finish("metadata");
+    if process_exit {
+        // The CLI exits immediately; the OS reclaims these large compilation arenas.
+        std::mem::forget((parsed, library, checked, resolved));
+    }
     Ok(Compilation {
         semantic,
         interface,

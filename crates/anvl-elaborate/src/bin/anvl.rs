@@ -5,7 +5,7 @@ mod display;
 
 use std::{env, fs, path::Path, process::ExitCode};
 
-use anvl_elaborate::{CompilationLimits, compile_source_with_admission_and_diagnostics};
+use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit};
 use anvl_runtime::{
     IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode,
     ReferenceCostPolicy, RuntimeValue, TargetPointerWidth, ValidatedValue,
@@ -100,7 +100,7 @@ fn run() -> Result<(), String> {
         })
         .map_err(|error| format!("cannot read source: {error}"))?;
     let mut diagnostic = None;
-    let compiled = compile_source_with_admission_and_diagnostics(
+    let compiled = compile_source_for_process_exit(
         &bytes,
         TargetPointerWidth::W64,
         &mut budget,
@@ -142,12 +142,13 @@ fn run() -> Result<(), String> {
     if total > 10_000 {
         eprintln!("warning: {total} generic copies (more than 10,000)");
     }
-    let graph = compiled.graph;
-    let program = compiled.program;
     if command == "check" {
         println!("checked: main");
+        std::mem::forget(compiled);
         return Ok(());
     }
+    let graph = compiled.graph;
+    let program = compiled.program;
 
     let signature = program
         .functions()

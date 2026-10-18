@@ -303,10 +303,10 @@ impl GreenNode {
 
     pub fn text(&self) -> String {
         let mut result = String::with_capacity(self.text_len());
-        let mut stack = self.0.children.iter().rev().cloned().collect::<Vec<_>>();
+        let mut stack = self.0.children.iter().rev().collect::<Vec<_>>();
         while let Some(element) = stack.pop() {
             match element {
-                GreenElement::Node(node) => stack.extend(node.0.children.iter().rev().cloned()),
+                GreenElement::Node(node) => stack.extend(node.0.children.iter().rev()),
                 GreenElement::Token(token) => result.push_str(token.text()),
             }
         }

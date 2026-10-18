@@ -13,8 +13,8 @@ pub use log_stream::{
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
     DisplayShape, NominalDisplay, SourceExecutionError, SourceReferenceOutput, VariantDisplay,
-    compile_log_stream_source, compile_source, compile_source_with_admission,
-    compile_source_with_admission_and_compilation_limits,
+    compile_log_stream_source, compile_source, compile_source_for_process_exit,
+    compile_source_with_admission, compile_source_with_admission_and_compilation_limits,
     compile_source_with_admission_and_diagnostics, compile_source_with_admission_and_limits,
     compile_source_with_compilation_limits, compile_source_with_limits,
     compile_source_with_profile, execute_source_reference,
