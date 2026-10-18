@@ -6,7 +6,9 @@ use anvl_resolve::{
     ModuleInput, ResolveLimits, TrustedLogStream, resolve_graph, resolve_graph_with_log_stream,
 };
 use anvl_runtime::TargetPointerWidth;
-use anvl_semantic::{DigestDescriptor, HashContext, SemanticLimits, materialize_checked_modules};
+use anvl_semantic::{
+    DigestDescriptor, HashContext, SemanticLimits, materialize_checked_modules_with_workers,
+};
 use anvl_spec::{EDITION, RULE_SET_HASH, SEMANTIC_CONFIGURATION_HASH};
 use anvl_ssa::{
     LoweringParameter, LoweringSignature, Ownership, SsaLimits, SsaType, lower_program_with_workers,
@@ -765,7 +767,7 @@ fn compile_pipeline_inner(
         }
         return Err(format!("program rejected: {:?}", checked.diagnostics()));
     }
-    let semantic = materialize_checked_modules(
+    let semantic = materialize_checked_modules_with_workers(
         &inputs,
         &resolved,
         &checked,
@@ -773,6 +775,7 @@ fn compile_pipeline_inner(
         limits.semantic,
         u16::from(target.bits()),
         1,
+        workers,
     )
     .map_err(debug)?;
     timer.finish("semantic graph");

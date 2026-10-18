@@ -33,8 +33,8 @@ fn compile(text: &str, workers: usize) -> Result<Compilation, String> {
 
 fn projection(compiled: &Compilation) -> String {
     format!(
-        "{:?}\n{:?}\n{:?}\n{:?}\n{:?}",
-        compiled.semantic.nodes(),
+        "{}\n{:?}\n{:?}\n{:?}\n{:?}",
+        compiled.semantic.inspection_json().unwrap(),
         compiled.interface,
         compiled.graph.nodes(),
         compiled.graph.definitions(),
@@ -51,11 +51,13 @@ fn projection(compiled: &Compilation) -> String {
 fn complete_graphs_and_diagnostics_are_byte_identical_across_worker_counts() {
     let valid = source();
     let serial = compile(&valid, 1).unwrap();
-    let parallel = compile(&valid, 4).unwrap();
-    assert_eq!(
-        projection(&serial).as_bytes(),
-        projection(&parallel).as_bytes()
-    );
+    for workers in [2, 3, 7] {
+        let parallel = compile(&valid, workers).unwrap();
+        assert_eq!(
+            projection(&serial).as_bytes(),
+            projection(&parallel).as_bytes()
+        );
+    }
     let invalid = valid
         .replace("x + 17", "true + 17")
         .replace("x + 29", "true + 29");
