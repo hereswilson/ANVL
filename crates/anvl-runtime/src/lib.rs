@@ -1030,7 +1030,7 @@ pub struct ExecutableGraphBuilder {
     runtime_nominals: Option<RuntimeNominalSubjects>,
     target_pointer_width: TargetPointerWidth,
     /// Nodes added so far per owner, so a new node does not rescan the graph.
-    owner_ordinals: HashMap<DigestDescriptor, u64>,
+    owner_ordinals: rustc_hash::FxHashMap<DigestDescriptor, u64>,
 }
 
 impl ExecutableGraphBuilder {
@@ -1048,7 +1048,7 @@ impl ExecutableGraphBuilder {
             definitions: Vec::new(),
             runtime_nominals: None,
             target_pointer_width: TargetPointerWidth::W64,
-            owner_ordinals: HashMap::new(),
+            owner_ordinals: rustc_hash::FxHashMap::default(),
         }
     }
 

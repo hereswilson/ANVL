@@ -9,3 +9,4 @@ license.workspace = true
 [dependencies]
 anvl-semantic = { path = "../anvl-semantic" }
 anvl-type = { path = "../anvl-type" }
+rustc-hash = "=2.1.3"
