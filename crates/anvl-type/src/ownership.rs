@@ -362,7 +362,7 @@ pub(super) fn check_function(
         return;
     }
     checker.source_parameter_copy.insert(
-        function.generic.symbol.clone(),
+        function.generic.symbol().into(),
         parameter_copy.into_boxed_slice(),
     );
     let Some(block) = function
@@ -384,7 +384,7 @@ pub(super) fn check_function(
             .node
             .as_ref()
             .map(|node| {
-                children(node, SyntaxKind::ContractClause)
+                children_vec(node, SyntaxKind::ContractClause)
                     .into_iter()
                     .filter(|clause| token_text(clause, TokenKind::KwEnsures).is_some())
                     .filter_map(|clause| child(&clause, SyntaxKind::ContractExpression))
@@ -524,7 +524,7 @@ impl Walker<'_> {
             return false;
         }
         flow.begin_scope();
-        let expression_children = children(block, SyntaxKind::Expression);
+        let expression_children = children_vec(block, SyntaxKind::Expression);
         let tail_id = expression_children
             .last()
             .map(|node| expression_id(self.module, node));
@@ -616,7 +616,7 @@ impl Walker<'_> {
             return true;
         };
         let Some(name) = child(&pattern, SyntaxKind::Identifier)
-            .and_then(|name| token_text(&name, TokenKind::Identifier))
+            .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from))
         else {
             return true;
         };
@@ -777,7 +777,7 @@ impl Walker<'_> {
             ) => self.walk_binary(node, context, flow),
             Some(SyntaxKind::TupleOrGroup) => self.walk_tuple(node, context, flow),
             Some(SyntaxKind::ArrayExpression | SyntaxKind::ArrayRepeatExpression) => {
-                children(node, SyntaxKind::Expression)
+                children_vec(node, SyntaxKind::Expression)
                     .iter()
                     .all(|element| self.walk_expression(element, UseContext::Own, flow))
             }
@@ -792,7 +792,7 @@ impl Walker<'_> {
 
     fn walk_path(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
         if let Some(initializer) = child(node, SyntaxKind::RecordInitializer) {
-            return children(&initializer, SyntaxKind::FieldInit)
+            return children_vec(&initializer, SyntaxKind::FieldInit)
                 .iter()
                 .all(|field| {
                     if let Some(value) = child(field, SyntaxKind::Expression) {
@@ -817,7 +817,7 @@ impl Walker<'_> {
         } else {
             context
         };
-        let calls = children(node, SyntaxKind::CallSuffix);
+        let calls = children_vec(node, SyntaxKind::CallSuffix);
         if !calls.is_empty() {
             let mut valid = child(node, SyntaxKind::Primary)
                 .is_none_or(|primary| self.walk_expression(&primary, UseContext::Read, flow));
@@ -902,7 +902,7 @@ impl Walker<'_> {
             match syntax_kind(&suffix) {
                 Some(SyntaxKind::FieldSuffix) => {
                     let name = token_text(&suffix, TokenKind::Identifier)?;
-                    ty = pattern::field_type(&self.environment.pattern_definitions, &ty, &name)?;
+                    ty = pattern::field_type(&self.environment.pattern_definitions, &ty, name)?;
                 }
                 Some(SyntaxKind::IndexSuffix) => {
                     ty = match ty {
@@ -1010,10 +1010,10 @@ impl Walker<'_> {
                             ty = pattern::field_type(
                                 &self.environment.pattern_definitions,
                                 &current,
-                                &field,
+                                field,
                             );
                             normalized.segments.push(PlaceSegment::Field(
-                                normalize_identifier(&field).into_boxed_str(),
+                                normalize_identifier(field).into_boxed_str(),
                             ));
                         }
                         Some(SyntaxKind::IndexSuffix) => {
@@ -1053,7 +1053,7 @@ impl Walker<'_> {
             }
             SyntaxKind::IntegerLiteral => {
                 let literal = token_text(node, TokenKind::IntegerLiteral)?;
-                parse_integer(&literal).filter(|value| *value <= self.usize_mask())
+                parse_integer(literal).filter(|value| *value <= self.usize_mask())
             }
             SyntaxKind::PathPrimary => {
                 let name = root_name(node)?;
@@ -1229,7 +1229,7 @@ impl Walker<'_> {
             })
         });
         let arguments = child(call, SyntaxKind::ArgumentList)
-            .map(|list| children(&list, SyntaxKind::Argument))
+            .map(|list| children_vec(&list, SyntaxKind::Argument))
             .unwrap_or_default();
         let access_start = self.active.len();
         let mut valid = true;
@@ -1341,7 +1341,7 @@ impl Walker<'_> {
     }
 
     fn walk_tuple(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
-        let expressions = children(node, SyntaxKind::Expression);
+        let expressions = children_vec(node, SyntaxKind::Expression);
         let has_comma = node
             .children_with_tokens()
             .filter_map(SyntaxElement::into_token)
@@ -1361,7 +1361,7 @@ impl Walker<'_> {
         };
         let mut valid = self.walk_expression(&condition, UseContext::Read, flow);
         let entry = flow.clone();
-        let blocks = children(node, SyntaxKind::Block);
+        let blocks = children_vec(node, SyntaxKind::Block);
         let Some(then_block) = blocks.first() else {
             return valid;
         };
@@ -1381,7 +1381,7 @@ impl Walker<'_> {
         let Some(scrutinee) = child(node, SyntaxKind::Expression) else {
             return true;
         };
-        let arms = children(node, SyntaxKind::MatchArm);
+        let arms = children_vec(node, SyntaxKind::MatchArm);
         let scrutinee_place = match self.designate_place(&scrutinee, flow) {
             PlaceDesignation::Place { normalized, .. } => Some(normalized),
             PlaceDesignation::Panics | PlaceDesignation::NotPlace => None,
@@ -1443,7 +1443,7 @@ impl Walker<'_> {
                 }
                 arm_flow.declare(name, false, copy, consuming, capability);
             }
-            let expressions = children(&arm, SyntaxKind::Expression);
+            let expressions = children_vec(&arm, SyntaxKind::Expression);
             let guarded = pattern::has_guard(&arm);
             let body = if guarded {
                 if let Some(guard) = expressions.first() {
@@ -1487,7 +1487,7 @@ impl Walker<'_> {
                 let id = expression_id(self.module, &identifier);
                 let ty = self.checker.source_pattern_bindings.get(&id)?;
                 let name = token_text(&identifier, TokenKind::Identifier)?;
-                Some((name, ty.clone()))
+                Some((name.into(), ty.clone()))
             })
             .collect()
     }
@@ -1677,14 +1677,14 @@ fn collect_pattern_binding_places(
         }
         Some(SyntaxKind::Identifier) => {
             if let Some(name) = token_text(pattern, TokenKind::Identifier) {
-                output.insert(name, source.clone());
+                output.insert(name.into(), source.clone());
             }
         }
         Some(SyntaxKind::RecordPattern) => {
             for field in children(pattern, SyntaxKind::FieldPattern) {
-                let Some(name) = child(&field, SyntaxKind::Identifier)
-                    .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
-                else {
+                let Some(name) = child(&field, SyntaxKind::Identifier).and_then(|identifier| {
+                    token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
+                }) else {
                     continue;
                 };
                 let projected = source
@@ -1698,10 +1698,7 @@ fn collect_pattern_binding_places(
             }
         }
         Some(SyntaxKind::TuplePattern | SyntaxKind::VariantPattern) => {
-            for (index, nested) in children(pattern, SyntaxKind::Pattern)
-                .into_iter()
-                .enumerate()
-            {
+            for (index, nested) in children(pattern, SyntaxKind::Pattern).enumerate() {
                 collect_pattern_binding_places(
                     &nested,
                     &source.clone().field(format!("#{index}")),

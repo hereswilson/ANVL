@@ -408,14 +408,14 @@ fn collect_nominals(
                         .into_boxed_slice(),
                 ),
                 DeclarationKind::Enum => ConstNominalShape::Variants(
-                    children(declaration, SyntaxKind::VariantDecl)
+                    children_vec(declaration, SyntaxKind::VariantDecl)
                         .into_iter()
                         .map(|variant| {
                             let name = declaration_name(&variant)
                                 .ok_or(TypeError::InvalidCanonicalType)?;
                             let fields = if let Some(types) = child(&variant, SyntaxKind::TypeList)
                             {
-                                children(&types, SyntaxKind::Type)
+                                children_vec(&types, SyntaxKind::Type)
                                     .into_iter()
                                     .map(|ty| {
                                         Ok(ConstFieldDefinition {
@@ -459,7 +459,7 @@ fn parse_named_fields(
     aliases: &BTreeMap<Box<str>, AliasDefinition>,
     max_depth: usize,
 ) -> Result<Vec<ConstFieldDefinition>, TypeError> {
-    children(node, SyntaxKind::FieldDecl)
+    children_vec(node, SyntaxKind::FieldDecl)
         .into_iter()
         .map(|field| {
             let name = declaration_name(&field).ok_or(TypeError::InvalidCanonicalType)?;
@@ -658,8 +658,8 @@ impl ConstBuilder<'_> {
         let literal = token_text(node, TokenKind::IntegerLiteral)?;
         let ty = self
             .checker
-            .check_integer_literal(&literal, expected, expression)?;
-        let magnitude = parse_integer(&literal)?;
+            .check_integer_literal(literal, expected, expression)?;
+        let magnitude = parse_integer(literal)?;
         if ty == CanonicalType::Primitive(PrimitiveType::Usize)
             && magnitude > integer_mask(u32::from(self.state.config.pointer_width))
         {
@@ -706,8 +706,8 @@ impl ConstBuilder<'_> {
         let literal = token_text(node, TokenKind::FloatLiteral)?;
         let ty = self
             .checker
-            .check_float_literal(&literal, expected, expression)?;
-        let NormalizedValue::Float { spelling, .. } = normalized_literal(&literal)? else {
+            .check_float_literal(literal, expected, expression)?;
+        let NormalizedValue::Float { spelling, .. } = normalized_literal(literal)? else {
             return None;
         };
         let value = match ty {
@@ -733,7 +733,7 @@ impl ConstBuilder<'_> {
         expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<ConstExpr> {
         let literal = token_text(node, TokenKind::CharacterLiteral)?;
-        let NormalizedValue::Character(value) = normalized_literal(&literal)? else {
+        let NormalizedValue::Character(value) = normalized_literal(literal)? else {
             return None;
         };
         self.literal(
@@ -858,7 +858,7 @@ impl ConstBuilder<'_> {
             }) {
                 let id = expression_id(self.module, node);
                 let arguments = child(&suffixes[0], SyntaxKind::ArgumentList)
-                    .map(|list| children(&list, SyntaxKind::Argument))
+                    .map(|list| children_vec(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
                 let [argument] = arguments.as_slice() else {
                     self.checker.emit("T3001", &id, None, None, true);
@@ -900,7 +900,7 @@ impl ConstBuilder<'_> {
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
-        let expressions = children(node, SyntaxKind::Expression);
+        let expressions = children_vec(node, SyntaxKind::Expression);
         let id = expression_id(self.module, node);
         if expressions.is_empty() {
             return self.literal(
@@ -954,7 +954,7 @@ impl ConstBuilder<'_> {
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
-        let expressions = children(node, SyntaxKind::Expression);
+        let expressions = children_vec(node, SyntaxKind::Expression);
         let id = expression_id(self.module, node);
         let contextual = match expected {
             Some(CanonicalType::Array { element, .. }) => Some(element.as_ref()),
@@ -1192,7 +1192,7 @@ impl ConstBuilder<'_> {
             return None;
         }
         let arguments_nodes = child(suffix, SyntaxKind::ArgumentList)
-            .map(|list| children(&list, SyntaxKind::Argument))
+            .map(|list| children_vec(&list, SyntaxKind::Argument))
             .unwrap_or_default();
         if arguments_nodes.len() != variant.fields.len() {
             self.checker
@@ -1381,9 +1381,11 @@ impl ConstBuilder<'_> {
 }
 
 fn path_segments(path: &SyntaxNode) -> Vec<Box<str>> {
-    children(path, SyntaxKind::Identifier)
+    children_vec(path, SyntaxKind::Identifier)
         .into_iter()
-        .filter_map(|identifier| token_text(&identifier, TokenKind::Identifier))
+        .filter_map(|identifier| {
+            token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
+        })
         .collect()
 }
 

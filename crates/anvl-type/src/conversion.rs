@@ -90,7 +90,7 @@ pub(super) fn check_call(
 ) -> Option<CanonicalType> {
     let id = expression_id(module, node);
     let arguments = child(suffix, SyntaxKind::ArgumentList)
-        .map(|list| children(&list, SyntaxKind::Argument))
+        .map(|list| children_vec(&list, SyntaxKind::Argument))
         .unwrap_or_default();
     let [argument] = arguments.as_slice() else {
         checker.emit("T3001", &id, None, None, true);
@@ -376,13 +376,13 @@ pub(super) fn validate_binding_names(
         names
             .iter()
             .filter_map(|name| token_text(name, TokenKind::Identifier))
-            .map(|name| normalize_identifier(&name).into_boxed_str()),
+            .map(|name| normalize_identifier(name).into_boxed_str()),
     );
     for name in names {
         let Some(spelling) = token_text(name, TokenKind::Identifier) else {
             continue;
         };
-        let normalized = normalize_identifier(&spelling);
+        let normalized = normalize_identifier(spelling);
         if reserved_name(&normalized) {
             let previous = checker.current_declaration.replace(symbol.id().into());
             checker.emit_name_conflict(

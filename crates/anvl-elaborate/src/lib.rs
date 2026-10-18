@@ -647,7 +647,7 @@ impl Lowerer<'_> {
                         }
                         let syntax_place = child(&binding_node, SyntaxKind::Place)
                             .ok_or(ElaborationError::InvalidInput)?;
-                        let expressions = children(&syntax_place, SyntaxKind::Expression);
+                        let expressions = children_vec(&syntax_place, SyntaxKind::Expression);
                         let mut effects = value.effects.to_vec();
                         let mut projections = Vec::new();
                         for step in &place.projections {
@@ -1188,12 +1188,13 @@ impl Lowerer<'_> {
                 self.lower_propagation(node, depth)
             }
             SyntaxKind::Block => self.lower_block(node, depth + 1),
-            SyntaxKind::TupleOrGroup if children(node, SyntaxKind::Expression).is_empty() => self
-                .emit_checked(
+            SyntaxKind::TupleOrGroup if children_vec(node, SyntaxKind::Expression).is_empty() => {
+                self.emit_checked(
                     node,
                     AccessTransition::None,
                     SemanticOp::Literal(RuntimeValue::Unit),
-                ),
+                )
+            }
             SyntaxKind::IntegerLiteral | SyntaxKind::FloatLiteral | SyntaxKind::CharLiteral => {
                 self.lower_integer_literal(node, &id)
             }
@@ -1246,7 +1247,7 @@ impl Lowerer<'_> {
                     .clone();
                 let initializer = child(node, SyntaxKind::RecordInitializer)
                     .ok_or(ElaborationError::InvalidInput)?;
-                let fields = children(&initializer, SyntaxKind::FieldInit);
+                let fields = children_vec(&initializer, SyntaxKind::FieldInit);
                 if fields.len() != ordinals.len() {
                     return Err(ElaborationError::InvalidInput);
                 }
@@ -1514,7 +1515,7 @@ impl Lowerer<'_> {
                 if !self.supports_value(ty) || (!self.supports_copy(ty) && !function_elements) {
                     return Err(ElaborationError::Unsupported("array_element_type"));
                 }
-                let elements = children(node, SyntaxKind::Expression)
+                let elements = children_vec(node, SyntaxKind::Expression)
                     .iter()
                     .map(|element| {
                         self.lower_expression(element, depth + 1)
@@ -1612,7 +1613,7 @@ impl Lowerer<'_> {
                 }
                 let mut arms = Vec::new();
                 for arm in children(node, SyntaxKind::MatchArm) {
-                    let expressions = children(&arm, SyntaxKind::Expression);
+                    let expressions = children_vec(&arm, SyntaxKind::Expression);
                     let (guard, body) = match expressions.as_slice() {
                         [body] => (None, body),
                         [guard, body] => {
@@ -1666,7 +1667,7 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::IfExpression => {
-                let blocks = children(node, SyntaxKind::Block);
+                let blocks = children_vec(node, SyntaxKind::Block);
                 if !(1..=2).contains(&blocks.len()) {
                     return Err(ElaborationError::Unsupported("if_shape"));
                 }
@@ -1708,7 +1709,7 @@ impl Lowerer<'_> {
                     .direct_tokens()
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma))
                 {
-                    let elements = children(node, SyntaxKind::Expression)
+                    let elements = children_vec(node, SyntaxKind::Expression)
                         .iter()
                         .map(|element| {
                             self.lower_expression(element, depth + 1)
@@ -2373,7 +2374,7 @@ impl Lowerer<'_> {
             .to_vec();
         let initializer =
             child(node, SyntaxKind::RecordInitializer).ok_or(ElaborationError::InvalidInput)?;
-        let fields = children(&initializer, SyntaxKind::FieldInit);
+        let fields = children_vec(&initializer, SyntaxKind::FieldInit);
         if fields.len() != ordinals.len() {
             return Err(ElaborationError::InvalidInput);
         }
@@ -2600,7 +2601,7 @@ impl Lowerer<'_> {
             }
             CheckedMatchPattern::Unit => Ok(CheckedPattern::Literal(RuntimeValue::Unit)),
             CheckedMatchPattern::Tuple => Ok(CheckedPattern::Tuple(
-                children(node, SyntaxKind::Pattern)
+                children_vec(node, SyntaxKind::Pattern)
                     .iter()
                     .map(|pattern| self.lower_pattern(pattern, depth + 1))
                     .collect::<Result<_, _>>()?,
@@ -2616,7 +2617,7 @@ impl Lowerer<'_> {
                     .subject(symbol)
                     .ok_or(ElaborationError::MissingFact("pattern_definition"))?
                     .clone();
-                let fields = children(node, SyntaxKind::FieldPattern);
+                let fields = children_vec(node, SyntaxKind::FieldPattern);
                 if fields.len() != ordinals.len() {
                     return Err(ElaborationError::InvalidInput);
                 }
@@ -2657,7 +2658,7 @@ impl Lowerer<'_> {
                     .subject(symbol)
                     .ok_or(ElaborationError::MissingFact("pattern_definition"))?
                     .clone();
-                let mut fields = children(node, SyntaxKind::Pattern)
+                let mut fields = children_vec(node, SyntaxKind::Pattern)
                     .iter()
                     .map(|pattern| self.lower_pattern(pattern, depth + 1))
                     .collect::<Result<Vec<_>, _>>()?;
@@ -2923,10 +2924,13 @@ fn child(node: &SyntaxNode, kind: SyntaxKind) -> Option<SyntaxNode> {
         .find(|child| syntax_kind(child) == Some(kind))
 }
 
-fn children(node: &SyntaxNode, kind: SyntaxKind) -> Vec<SyntaxNode> {
+fn children_vec(node: &SyntaxNode, kind: SyntaxKind) -> Vec<SyntaxNode> {
+    children(node, kind).collect()
+}
+
+fn children(node: &SyntaxNode, kind: SyntaxKind) -> impl Iterator<Item = SyntaxNode> + '_ {
     node.children()
-        .filter(|child| syntax_kind(child) == Some(kind))
-        .collect()
+        .filter(move |child| syntax_kind(child) == Some(kind))
 }
 
 #[cfg(test)]
@@ -2962,7 +2966,7 @@ fn function_node(nodes: &[SyntaxNode], offset: usize) -> Option<&SyntaxNode> {
 
 fn parameters(node: &SyntaxNode) -> Vec<SyntaxNode> {
     child(node, SyntaxKind::ParameterList)
-        .map(|list| children(&list, SyntaxKind::Parameter))
+        .map(|list| children_vec(&list, SyntaxKind::Parameter))
         .unwrap_or_default()
 }
 
@@ -2970,7 +2974,6 @@ fn arguments(suffix: &SyntaxNode) -> Vec<SyntaxNode> {
     child(suffix, SyntaxKind::ArgumentList)
         .map(|list| {
             children(&list, SyntaxKind::Argument)
-                .into_iter()
                 .filter_map(|argument| child(&argument, SyntaxKind::Expression))
                 .collect()
         })

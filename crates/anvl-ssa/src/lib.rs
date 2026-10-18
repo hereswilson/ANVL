@@ -455,6 +455,13 @@ impl SsaType {
         require_copy: bool,
     ) -> Result<bool, anvl_semantic::AdmissionError> {
         use anvl_semantic::{AdmissionError, AdmissionLimit};
+        if let Self::Language(ty) = self {
+            if require_copy {
+                return context.is_copy_type_at_depth(ty, u16::from(target.bits()), budget, 1);
+            }
+            context.validate_closed_type_at_depth(ty, u16::from(target.bits()), budget, 1)?;
+            return Ok(true);
+        }
         let mut pending = vec![(self, 1usize, 0usize)];
         while let Some((ty, depth, next)) = pending.pop() {
             if next == 0 {
@@ -1042,30 +1049,20 @@ impl Terminator {
         }
     }
 
-    fn edges(&self) -> Box<[&Edge]> {
-        match self {
-            Self::Return(_)
-            | Self::ReturnWithInout { .. }
-            | Self::Panic(_)
-            | Self::PanicWithInout { .. } => Box::new([]),
-            Self::Jump(edge) => Box::new([edge]),
-            Self::Branch {
-                then_edge,
-                else_edge,
-                ..
-            } => Box::new([then_edge, else_edge]),
-            Self::Switch { cases, default, .. } => cases
-                .iter()
-                .map(|case| &case.edge)
-                .chain([default])
-                .collect::<Vec<_>>()
-                .into_boxed_slice(),
-            Self::CheckedSwitch { success, panic, .. } => Box::new([success, panic]),
-        }
+    fn edges(&self) -> impl ExactSizeIterator<Item = &Edge> + DoubleEndedIterator + Clone {
+        let count = match self {
+            Self::Jump(_) => 1,
+            Self::Branch { .. } | Self::CheckedSwitch { .. } => 2,
+            Self::Switch { cases, .. } => cases.len() + 1,
+            _ => 0,
+        };
+        (0..count).map(|index| self.edge_at(index).expect("edge count"))
     }
 
-    fn direct_operands(&self) -> Box<[ValueId]> {
-        match self {
+    fn direct_operands(
+        &self,
+    ) -> impl ExactSizeIterator<Item = ValueId> + DoubleEndedIterator + Clone {
+        let (first, rest): (Option<ValueId>, &[ValueId]) = match self {
             Self::Return(value)
             | Self::Panic(value)
             | Self::Branch {
@@ -1074,15 +1071,19 @@ impl Terminator {
             | Self::Switch {
                 scrutinee: value, ..
             }
-            | Self::CheckedSwitch { outcome: value, .. } => Box::new([*value]),
-            Self::ReturnWithInout { result, inout } => std::iter::once(*result)
-                .chain(inout.iter().copied())
-                .collect(),
-            Self::PanicWithInout { info, inout } => std::iter::once(*info)
-                .chain(inout.iter().copied())
-                .collect(),
-            Self::Jump(_) => Box::new([]),
-        }
+            | Self::CheckedSwitch { outcome: value, .. } => (Some(*value), &[]),
+            Self::ReturnWithInout { result, inout } => (Some(*result), inout),
+            Self::PanicWithInout { info, inout } => (Some(*info), inout),
+            Self::Jump(_) => (None, &[]),
+        };
+        let count = usize::from(first.is_some()) + rest.len();
+        (0..count).map(move |index| {
+            if index == 0 {
+                first.expect("first operand")
+            } else {
+                rest[index - 1]
+            }
+        })
     }
 }
 
@@ -6151,7 +6152,6 @@ pub fn lower_definition(
             block.terminator.as_ref().is_some_and(|terminator| {
                 terminator
                     .edges()
-                    .iter()
                     .any(|edge| edge.target == finalizer.block)
             })
         })
@@ -6686,13 +6686,13 @@ fn validate_lowering_depth(
         let next_depth = depth
             .checked_add(1)
             .ok_or(VerificationError::Incomplete(SsaLimit::PathWork))?;
-        for child in executable.operation().child_indexes().iter().rev() {
-            let block_tail = matches!(executable.operation(), SemanticOp::Block { tail: Some(tail), .. } if tail == child)
+        for child in executable.operation().child_indexes().rev() {
+            let block_tail = matches!(executable.operation(), SemanticOp::Block { tail: Some(tail), .. } if *tail == child)
                 && matches!(
                     graph.nodes()[child.get() as usize].operation(),
                     SemanticOp::Block { .. }
                 );
-            pending.push((*child, if block_tail { depth } else { next_depth }));
+            pending.push((child, if block_tail { depth } else { next_depth }));
         }
     }
     Ok(())

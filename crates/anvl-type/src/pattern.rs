@@ -93,10 +93,7 @@ pub(super) fn definitions(
             } else {
                 let resolved_variants = module.variants(symbol.id());
                 let mut variants = Vec::new();
-                for (ordinal, node) in children(declaration, SyntaxKind::VariantDecl)
-                    .into_iter()
-                    .enumerate()
-                {
+                for (ordinal, node) in children(declaration, SyntaxKind::VariantDecl).enumerate() {
                     let name = declaration_name(&node).ok_or(TypeError::RejectedInput)?;
                     let normalized_name = normalize_identifier(&name);
                     let fact = resolved_variants
@@ -111,7 +108,7 @@ pub(super) fn definitions(
                         let templates = child(&node, SyntaxKind::TypeList).map_or_else(
                             || Ok(Box::<[TypeTemplate]>::default()),
                             |list| {
-                                children(&list, SyntaxKind::Type)
+                                children_vec(&list, SyntaxKind::Type)
                                     .iter()
                                     .map(|ty| {
                                         let raw = parse_source_type(ty, module, &generics)?;
@@ -475,7 +472,7 @@ fn fields(
     aliases: &BTreeMap<Box<str>, AliasDefinition>,
     max_depth: usize,
 ) -> Result<Box<[Field]>, TypeError> {
-    children(node, SyntaxKind::FieldDecl)
+    children_vec(node, SyntaxKind::FieldDecl)
         .into_iter()
         .map(|field| {
             let name = declaration_name(&field).ok_or(TypeError::RejectedInput)?;
@@ -529,7 +526,7 @@ pub(super) fn check_match(
         environment,
         checker,
     )?;
-    let arm_nodes = children(node, SyntaxKind::MatchArm);
+    let arm_nodes = children_vec(node, SyntaxKind::MatchArm);
     checker.pattern_metrics.arms = checker.pattern_metrics.arms.saturating_add(arm_nodes.len());
     let mut typed_arms = Vec::new();
     let mut match_valid = true;
@@ -558,7 +555,7 @@ pub(super) fn check_match(
             match_valid = false;
             continue;
         };
-        let expressions = children(arm, SyntaxKind::Expression);
+        let expressions = children_vec(arm, SyntaxKind::Expression);
         let guarded = has_guard(arm);
         let (guard, body) = if guarded {
             (expressions.first(), expressions.get(1))
@@ -715,15 +712,7 @@ fn build_pattern(
         }
         SyntaxKind::Identifier => {
             let name = token_text(node, TokenKind::Identifier)?;
-            bind(
-                &name,
-                expected,
-                node,
-                module,
-                environment,
-                bindings,
-                checker,
-            )?;
+            bind(name, expected, node, module, environment, bindings, checker)?;
             Some(Pattern::Wild)
         }
         SyntaxKind::Literal => {
@@ -833,12 +822,15 @@ fn literal_pattern(
         literal = Some(CheckedScalarLiteral::Bool(false));
         ("bool:false".into(), "false".into())
     } else if let Some(text) = token_text(node, TokenKind::IntegerLiteral) {
-        checker.check_integer_literal(&text, Some(expected), &id)?;
-        literal = CheckedScalarLiteral::integer(expected, parse_integer(&text)?, pointer_width);
-        (format!("integer:{}", parse_integer(&text)?).into(), text)
+        checker.check_integer_literal(text, Some(expected), &id)?;
+        literal = CheckedScalarLiteral::integer(expected, parse_integer(text)?, pointer_width);
+        (
+            format!("integer:{}", parse_integer(text)?).into(),
+            text.into(),
+        )
     } else if let Some(text) = token_text(node, TokenKind::FloatLiteral) {
-        checker.check_float_literal(&text, Some(expected), &id)?;
-        let normalized = normalized_literal(&text)?;
+        checker.check_float_literal(text, Some(expected), &id)?;
+        let normalized = normalized_literal(text)?;
         let key = match (expected, normalized) {
             (
                 CanonicalType::Primitive(PrimitiveType::F32),
@@ -850,7 +842,7 @@ fn literal_pattern(
             ) => format!("f64:{:016x}", spelling.parse::<f64>().ok()?.to_bits()),
             _ => return None,
         };
-        (key.into(), text)
+        (key.into(), text.into())
     } else if let Some(text) = token_text(node, TokenKind::CharacterLiteral) {
         check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Char),
@@ -858,11 +850,11 @@ fn literal_pattern(
             &id,
             checker,
         )?;
-        let NormalizedValue::Character(character) = normalized_literal(&text)? else {
+        let NormalizedValue::Character(character) = normalized_literal(text)? else {
             return None;
         };
         literal = Some(CheckedScalarLiteral::Character(character));
-        (format!("char:{:08x}", character as u32).into(), text)
+        (format!("char:{:08x}", character as u32).into(), text.into())
     } else if let Some(text) = token_text(node, TokenKind::TextLiteral) {
         check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Text),
@@ -870,10 +862,10 @@ fn literal_pattern(
             &id,
             checker,
         )?;
-        let NormalizedValue::Text(value) = normalized_literal(&text)? else {
+        let NormalizedValue::Text(value) = normalized_literal(text)? else {
             return None;
         };
-        (format!("text:{value}").into(), text)
+        (format!("text:{value}").into(), text.into())
     } else {
         return invalid("T3001", node, expected, module, checker);
     };
@@ -910,7 +902,7 @@ fn tuple_pattern(
     checker: &mut TypeChecker,
     depth: usize,
 ) -> Option<Pattern> {
-    let nodes = children(node, SyntaxKind::Pattern);
+    let nodes = children_vec(node, SyntaxKind::Pattern);
     if nodes.is_empty() {
         if expected != &CanonicalType::Primitive(PrimitiveType::Unit) {
             return invalid("T3001", node, expected, module, checker);
@@ -1004,7 +996,7 @@ fn variant_pattern(
     let has_tuple = node
         .tokens()
         .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::LeftParen));
-    let nodes = children(node, SyntaxKind::Pattern);
+    let nodes = children_vec(node, SyntaxKind::Pattern);
     let (templates, style) = match &variant.shape {
         Shape::Unit if !has_tuple => (Box::<[TypeTemplate]>::default(), ConstructorStyle::Atom),
         Shape::Tuple(fields) if has_tuple && fields.len() == nodes.len() => {
@@ -1120,7 +1112,7 @@ fn record_pattern(
     for field_pattern in children(node, SyntaxKind::FieldPattern) {
         let name_node = child(&field_pattern, SyntaxKind::Identifier)?;
         let name = token_text(&name_node, TokenKind::Identifier)?;
-        let normalized = normalize_identifier(&name).into_boxed_str();
+        let normalized = normalize_identifier(name).into_boxed_str();
         if !fields
             .iter()
             .any(|field| field.normalized_name == normalized)
@@ -1162,7 +1154,7 @@ fn record_pattern(
             patterns.push(Pattern::Wild);
         }
     }
-    let ordinals = children(node, SyntaxKind::FieldPattern)
+    let ordinals = children_vec(node, SyntaxKind::FieldPattern)
         .iter()
         .map(|field| {
             let name = normalize_identifier(&declaration_name(field)?);
@@ -1212,9 +1204,11 @@ fn invalid(
 }
 
 pub(super) fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {
-    children(node, SyntaxKind::Identifier)
+    children_vec(node, SyntaxKind::Identifier)
         .into_iter()
-        .filter_map(|identifier| token_text(&identifier, TokenKind::Identifier))
+        .filter_map(|identifier| {
+            token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
+        })
         .collect()
 }
 

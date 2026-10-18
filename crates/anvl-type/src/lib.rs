@@ -1064,7 +1064,7 @@ impl TypedOperator {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct GenericFunction {
-    symbol: Box<str>,
+    symbol: Arc<str>,
     generic_names: Box<[Box<str>]>,
     parameters: Box<[TypeTemplate]>,
     parameter_modes: Box<[ParameterMode]>,
@@ -1104,7 +1104,7 @@ impl GenericFunction {
             return Err(TypeError::InvalidGeneric);
         }
         Ok(Self {
-            symbol,
+            symbol: symbol.into(),
             generic_names,
             parameter_modes: vec![ParameterMode::Read; parameters.len()].into_boxed_slice(),
             parameters,
@@ -3652,10 +3652,13 @@ fn child(node: &SyntaxNode, kind: SyntaxKind) -> Option<SyntaxNode> {
         .find(|child| syntax_kind(child) == Some(kind))
 }
 
-fn children(node: &SyntaxNode, kind: SyntaxKind) -> Vec<SyntaxNode> {
+fn children_vec(node: &SyntaxNode, kind: SyntaxKind) -> Vec<SyntaxNode> {
+    children(node, kind).collect()
+}
+
+fn children(node: &SyntaxNode, kind: SyntaxKind) -> impl Iterator<Item = SyntaxNode> + '_ {
     node.children()
-        .filter(|child| syntax_kind(child) == Some(kind))
-        .collect()
+        .filter(move |child| syntax_kind(child) == Some(kind))
 }
 
 fn descendants(node: &SyntaxNode, kind: SyntaxKind, output: &mut Vec<SyntaxNode>) {
@@ -3667,21 +3670,21 @@ fn descendants(node: &SyntaxNode, kind: SyntaxKind, output: &mut Vec<SyntaxNode>
     }
 }
 
-fn token_text(node: &SyntaxNode, kind: TokenKind) -> Option<Box<str>> {
-    node.tokens()
-        .find_map(|token| (token.leaf_kind() == LeafKind::Token(kind)).then(|| token.text().into()))
+fn token_text(node: &SyntaxNode, kind: TokenKind) -> Option<&str> {
+    node.first_token_text(LeafKind::Token(kind))
 }
 
 fn declaration_name(node: &SyntaxNode) -> Option<Box<str>> {
     child(node, SyntaxKind::Identifier)
-        .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+        .and_then(|identifier| token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from))
 }
 
 fn generic_names(node: &SyntaxNode) -> Box<[Box<str>]> {
     child(node, SyntaxKind::GenericParams).map_or_else(Box::<[Box<str>]>::default, |parameters| {
         children(&parameters, SyntaxKind::Identifier)
-            .into_iter()
-            .filter_map(|identifier| token_text(&identifier, TokenKind::Identifier))
+            .filter_map(|identifier| {
+                token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
+            })
             .collect()
     })
 }
@@ -3735,7 +3738,7 @@ fn parse_source_type(
             let arguments = child(node, SyntaxKind::TypeArguments).map_or_else(
                 || Ok(Box::<[TypeTemplate]>::default()),
                 |arguments| {
-                    children(&arguments, SyntaxKind::Type)
+                    children_vec(&arguments, SyntaxKind::Type)
                         .iter()
                         .map(|argument| parse_source_type(argument, module, generics))
                         .collect::<Result<Box<[_]>, _>>()
@@ -3747,7 +3750,7 @@ fn parse_source_type(
             })
         }
         SyntaxKind::TupleType => {
-            let elements = children(node, SyntaxKind::Type);
+            let elements = children_vec(node, SyntaxKind::Type);
             if elements.is_empty() {
                 Ok(TypeTemplate::Canonical(CanonicalType::Primitive(
                     PrimitiveType::Unit,
@@ -3764,8 +3767,9 @@ fn parse_source_type(
         SyntaxKind::ArrayType => {
             let element = child(node, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
             let length = child(node, SyntaxKind::IntegerLiteral)
-                .and_then(|literal| token_text(&literal, TokenKind::IntegerLiteral))
-                .and_then(|literal| parse_integer(&literal))
+                .and_then(|literal| {
+                    token_text(&literal, TokenKind::IntegerLiteral).and_then(parse_integer)
+                })
                 .and_then(|length| u64::try_from(length).ok())
                 .ok_or(TypeError::InvalidCanonicalType)?;
             Ok(TypeTemplate::Array {
@@ -3775,7 +3779,7 @@ fn parse_source_type(
         }
         SyntaxKind::FunctionType => {
             let parameters = child(node, SyntaxKind::ParameterTypeList)
-                .map(|list| children(&list, SyntaxKind::ParameterType))
+                .map(|list| children_vec(&list, SyntaxKind::ParameterType))
                 .unwrap_or_default();
             let mut canonical_parameters = Vec::new();
             for parameter in parameters {
@@ -3787,7 +3791,6 @@ fn parse_source_type(
                 });
             }
             let result = children(node, SyntaxKind::Type)
-                .into_iter()
                 .next()
                 .ok_or(TypeError::InvalidCanonicalType)?;
             Ok(TypeTemplate::Canonical(CanonicalType::Function {
@@ -3823,7 +3826,6 @@ fn source_effects(node: &SyntaxNode) -> Box<[Effect]> {
         return Box::new([]);
     };
     let mut effects = children(&clause, SyntaxKind::EffectName)
-        .into_iter()
         .filter_map(|effect| match effect.text().trim() {
             "alloc" => Some(Effect::Alloc),
             "io" => Some(Effect::Io),
@@ -3843,22 +3845,24 @@ fn parse_source_function(
 ) -> Result<SourceFunction, TypeError> {
     let generic_names = generic_names(node);
     let parameter_nodes = child(node, SyntaxKind::ParameterList)
-        .map(|list| children(&list, SyntaxKind::Parameter))
+        .map(|list| children_vec(&list, SyntaxKind::Parameter))
         .unwrap_or_default();
-    let mut parameter_names = Vec::new();
-    let mut parameter_types = Vec::new();
-    let mut modes = Vec::new();
+    let mut parameter_names = Vec::with_capacity(parameter_nodes.len());
+    let mut parameter_types = Vec::with_capacity(parameter_nodes.len());
+    let mut modes = Vec::with_capacity(parameter_nodes.len());
     for parameter in parameter_nodes {
         parameter_names.push(
             child(&parameter, SyntaxKind::Identifier)
-                .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+                .and_then(|identifier| {
+                    token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
+                })
                 .ok_or(TypeError::InvalidCanonicalType)?,
         );
         let ty = child(&parameter, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
         parameter_types.push(parse_source_type(&ty, module, &generic_names)?);
         modes.push(source_parameter_mode(&parameter));
     }
-    let result = children(node, SyntaxKind::Type).into_iter().next().map_or(
+    let result = children(node, SyntaxKind::Type).next().map_or(
         Ok(TypeTemplate::Canonical(CanonicalType::Primitive(
             PrimitiveType::Unit,
         ))),
@@ -3958,10 +3962,7 @@ fn function_binder_descriptors(
     };
     let mut output = BTreeMap::new();
     if let Some(parameters) = child(node, SyntaxKind::ParameterList) {
-        for (ordinal, parameter) in children(&parameters, SyntaxKind::Parameter)
-            .into_iter()
-            .enumerate()
-        {
+        for (ordinal, parameter) in children(&parameters, SyntaxKind::Parameter).enumerate() {
             output.insert(
                 expression_id(module, &parameter),
                 descriptor(0, ordinal as u32),
@@ -4032,7 +4033,7 @@ fn check_source_function_body(
     let mut environment = module_environment.clone();
     environment.binder_descriptors = function.binders.clone();
     let parameter_nodes = child(node, SyntaxKind::ParameterList)
-        .map(|list| children(&list, SyntaxKind::Parameter))
+        .map(|list| children_vec(&list, SyntaxKind::Parameter))
         .unwrap_or_default();
     for ((name, template), parameter) in function
         .parameter_names
@@ -4223,7 +4224,7 @@ fn check_source_binding(
         return;
     };
     let Some(name) = child(&pattern, SyntaxKind::Identifier)
-        .and_then(|name| token_text(&name, TokenKind::Identifier))
+        .and_then(|name| token_text(&name, TokenKind::Identifier).map(Box::<str>::from))
     else {
         return;
     };
@@ -4328,12 +4329,12 @@ fn distinct_source_name(normalized: &str, visible: &BTreeSet<Box<str>>) -> Box<s
 }
 
 fn place_root(place: &SyntaxNode) -> Option<(Box<str>, bool)> {
-    let identifiers = children(place, SyntaxKind::Identifier);
+    let identifiers = children_vec(place, SyntaxKind::Identifier);
     let name = identifiers
         .first()
         .and_then(|identifier| token_text(identifier, TokenKind::Identifier))?;
     let projection = identifiers.len() > 1 || child(place, SyntaxKind::Expression).is_some();
-    Some((name, projection))
+    Some((name.into(), projection))
 }
 
 fn check_source_place_type(
@@ -4346,12 +4347,12 @@ fn check_source_place_type(
     let mut elements = place.children();
     let root = elements.next()?;
     let name = token_text(&root, TokenKind::Identifier)?;
-    let mut ty = environment.values.get(&name)?.clone();
+    let mut ty = environment.values.get(name)?.clone();
     for element in elements {
         match syntax_kind(&element)? {
             SyntaxKind::Identifier => {
                 let field = token_text(&element, TokenKind::Identifier)?;
-                ty = pattern::field_type(&environment.pattern_definitions, &ty, &field)?;
+                ty = pattern::field_type(&environment.pattern_definitions, &ty, field)?;
             }
             SyntaxKind::Expression => {
                 let diagnostics_before = checker.diagnostics.len();
@@ -4405,8 +4406,8 @@ fn check_source_assignment(
     );
     if expected.is_some()
         && actual.is_some()
-        && children(&place, SyntaxKind::Identifier).len() > 1
-        && children(&place, SyntaxKind::Expression).is_empty()
+        && children_vec(&place, SyntaxKind::Identifier).len() > 1
+        && children_vec(&place, SyntaxKind::Expression).is_empty()
         && let Some((name, true)) = place_root(&place)
         && let (Some(root), Some(root_type)) = (
             environment.local_binders.get(&name),
@@ -4415,7 +4416,7 @@ fn check_source_assignment(
     {
         let mut ty = root_type.clone();
         let mut ordinals = Vec::new();
-        for field in children(&place, SyntaxKind::Identifier).into_iter().skip(1) {
+        for field in children(&place, SyntaxKind::Identifier).skip(1) {
             if !checker.charge_operations(1) {
                 return;
             }
@@ -4427,7 +4428,7 @@ fn check_source_assignment(
             };
             let Some(ordinal) = fields
                 .iter()
-                .position(|(field, _)| field.as_ref() == normalize_identifier(&name))
+                .position(|(field, _)| field.as_ref() == normalize_identifier(name))
             else {
                 return;
             };
@@ -4457,8 +4458,8 @@ fn check_source_assignment(
     }
     if expected.is_some()
         && actual.is_some()
-        && children(&place, SyntaxKind::Identifier).len() == 1
-        && children(&place, SyntaxKind::Expression).len() == 1
+        && children_vec(&place, SyntaxKind::Identifier).len() == 1
+        && children_vec(&place, SyntaxKind::Expression).len() == 1
         && let Some((name, true)) = place_root(&place)
         && let Some(descriptor) = environment.local_binders.get(&name)
         && matches!(
@@ -4479,9 +4480,9 @@ fn check_source_assignment(
     }
     if expected.is_some()
         && actual.is_some()
-        && (children(&place, SyntaxKind::Expression).len() > 1
-            || (children(&place, SyntaxKind::Expression).len() == 1
-                && children(&place, SyntaxKind::Identifier).len() > 1))
+        && (children_vec(&place, SyntaxKind::Expression).len() > 1
+            || (children_vec(&place, SyntaxKind::Expression).len() == 1
+                && children_vec(&place, SyntaxKind::Identifier).len() > 1))
         && let Some((name, _)) = place_root(&place)
         && let (Some(root), Some(root_type)) = (
             environment.local_binders.get(&name),
@@ -4506,7 +4507,7 @@ fn check_source_assignment(
                     };
                     let Some(ordinal) = fields
                         .iter()
-                        .position(|(field, _)| field.as_ref() == normalize_identifier(&name))
+                        .position(|(field, _)| field.as_ref() == normalize_identifier(name))
                     else {
                         return;
                     };
@@ -4613,7 +4614,7 @@ fn check_source_record(
         checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
         return None;
     };
-    let initializers = children(initializer, SyntaxKind::FieldInit);
+    let initializers = children_vec(initializer, SyntaxKind::FieldInit);
     let mut seen = BTreeSet::new();
     let mut ordinals = Vec::new();
     for field in &initializers {
@@ -4862,8 +4863,8 @@ fn check_source_expression_inner(
         }
         SyntaxKind::IntegerLiteral => {
             let literal = token_text(node, TokenKind::IntegerLiteral)?;
-            let result = checker.check_integer_literal(&literal, expected, &id);
-            if let Some(value) = parse_integer(&literal) {
+            let result = checker.check_integer_literal(literal, expected, &id);
+            if let Some(value) = parse_integer(literal) {
                 if result == Some(CanonicalType::Primitive(PrimitiveType::Usize))
                     && value > ((1_u128 << environment.pointer_width) - 1)
                 {
@@ -4881,8 +4882,8 @@ fn check_source_expression_inner(
         }
         SyntaxKind::FloatLiteral => {
             let literal = token_text(node, TokenKind::FloatLiteral)?;
-            let result = checker.check_float_literal(&literal, expected, &id)?;
-            let NormalizedValue::Float { spelling, .. } = pattern::normalized_literal(&literal)?
+            let result = checker.check_float_literal(literal, expected, &id)?;
+            let NormalizedValue::Float { spelling, .. } = pattern::normalized_literal(literal)?
             else {
                 return None;
             };
@@ -5142,7 +5143,9 @@ fn check_source_expression_inner(
         }
         SyntaxKind::TypedHole => {
             let name = child(node, SyntaxKind::Identifier)
-                .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+                .and_then(|identifier| {
+                    token_text(&identifier, TokenKind::Identifier).map(Box::<str>::from)
+                })
                 .unwrap_or_default();
             checker.check_hole(&name, expected, &id)
         }
@@ -5199,7 +5202,7 @@ fn shift_count_context(
             SyntaxKind::IntegerLiteral => {
                 let text = token_text(&current, TokenKind::IntegerLiteral)?;
                 return Some(CanonicalType::Primitive(
-                    integer_suffix_type(&text).unwrap_or(PrimitiveType::Usize),
+                    integer_suffix_type(text).unwrap_or(PrimitiveType::Usize),
                 ));
             }
             SyntaxKind::PathPrimary => {
@@ -5242,7 +5245,7 @@ fn shift_count_context(
                 // argument, or the established usize context when unresolved.
                 if matches!(function.generic.result, TypeTemplate::Parameter(_)) {
                     let arguments = child(suffix, SyntaxKind::ArgumentList)
-                        .map(|list| children(&list, SyntaxKind::Argument))
+                        .map(|list| children_vec(&list, SyntaxKind::Argument))
                         .unwrap_or_default();
                     if let Some(argument) =
                         function.generic.parameters.iter().zip(&arguments).find_map(
@@ -5502,7 +5505,7 @@ fn check_source_postfix(
                     .unwrap_or_default();
                 let local_name = name.rsplit("::").next().unwrap_or(&name);
                 let arguments = child(suffix, SyntaxKind::ArgumentList)
-                    .map(|list| children(&list, SyntaxKind::Argument))
+                    .map(|list| children_vec(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
                 let expected = (index + 1 == suffixes.len()).then_some(expected).flatten();
                 if let Some((target, policy)) = path.as_ref().and_then(|path| {
@@ -5606,7 +5609,7 @@ fn check_source_postfix(
                 };
                 let ordinal = fields
                     .iter()
-                    .position(|(name, _)| name.as_ref() == normalize_identifier(&field));
+                    .position(|(name, _)| name.as_ref() == normalize_identifier(field));
                 if let Some(ordinal) = ordinal {
                     checker
                         .source_field_projections
@@ -6040,7 +6043,7 @@ fn check_source_tuple(
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
-    let expressions = children(node, SyntaxKind::Expression);
+    let expressions = children_vec(node, SyntaxKind::Expression);
     if expressions.is_empty() {
         return check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Unit),
@@ -6108,7 +6111,7 @@ fn check_source_array(
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
-    let expressions = children(node, SyntaxKind::Expression);
+    let expressions = children_vec(node, SyntaxKind::Expression);
     let repeat = syntax_kind(node) == Some(SyntaxKind::ArrayRepeatExpression);
     let length = if repeat {
         source_repeat_length(node, environment.pointer_width, module, checker)?
@@ -6188,8 +6191,7 @@ fn source_repeat_length(
     checker: &mut TypeChecker,
 ) -> Option<u64> {
     let length = child(node, SyntaxKind::IntegerLiteral)
-        .and_then(|literal| token_text(&literal, TokenKind::IntegerLiteral))
-        .and_then(|literal| parse_integer(&literal))
+        .and_then(|literal| token_text(&literal, TokenKind::IntegerLiteral).and_then(parse_integer))
         .and_then(|length| u64::try_from(length).ok())
         .filter(|length| pointer_width == 64 || *length <= u64::from(u32::MAX));
     if length.is_none() {
@@ -6215,7 +6217,7 @@ fn check_source_if(
         environment,
         checker,
     )?;
-    let blocks = children(node, SyntaxKind::Block);
+    let blocks = children_vec(node, SyntaxKind::Block);
     let then_block = blocks.first()?;
     let then_type =
         check_source_block(then_block, expected, module, generics, environment, checker)?;
@@ -7081,7 +7083,7 @@ impl IndexedDeclaration {
         }
         if let Some(parameters) = child(&index.node, SyntaxKind::ParameterList) {
             index.binding_names.extend(
-                children(&parameters, SyntaxKind::Parameter)
+                children_vec(&parameters, SyntaxKind::Parameter)
                     .iter()
                     .filter_map(|parameter| child(parameter, SyntaxKind::Identifier)),
             );

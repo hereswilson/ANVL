@@ -1533,6 +1533,15 @@ impl CheckedNominalContext {
         budget: &mut AdmissionBudget,
         root_depth: usize,
     ) -> Result<bool, AdmissionError> {
+        if let CanonicalType::Primitive(primitive) = ty {
+            if target != self.target_pointer_width {
+                return Err(AdmissionError::ContextMismatch);
+            }
+            // Substitution and Copy classification each charged the primitive once.
+            budget.charge(root_depth, false)?;
+            budget.charge(root_depth, false)?;
+            return Ok(*primitive != PrimitiveType::Text);
+        }
         let root = self.instantiate_closed_type_at_depth(ty, &[], target, budget, root_depth)?;
         let mut pending = vec![(root, root_depth, 0usize, 0usize)];
         while let Some((ty, depth, mut field, mut variant)) = pending.pop() {
