@@ -2,7 +2,9 @@
 
 //! Bounded typed-semantic graph materialization for ANVL Core-0.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 use std::{error::Error, fmt};
 
@@ -65,12 +67,39 @@ pub struct DigestDescriptor {
     fields: Arc<DigestFields>,
 }
 
-#[derive(Eq, Hash, Ord, PartialEq, PartialOrd)]
 struct DigestFields {
-    schema: Box<str>,
-    domain: Box<str>,
-    algorithm: Box<str>,
-    digest: Box<str>,
+    domain: &'static str,
+    digest: [u8; 32],
+    hexadecimal: [u8; 64],
+}
+
+impl PartialEq for DigestFields {
+    fn eq(&self, other: &Self) -> bool {
+        self.domain == other.domain && self.digest == other.digest
+    }
+}
+impl Eq for DigestFields {}
+impl PartialOrd for DigestFields {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for DigestFields {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.domain
+            .cmp(other.domain)
+            .then_with(|| self.digest.cmp(&other.digest))
+    }
+}
+impl Hash for DigestFields {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        DIGEST_SCHEMA.hash(state);
+        self.domain.hash(state);
+        HASH_ALGORITHM.hash(state);
+        std::str::from_utf8(&self.hexadecimal)
+            .expect("hexadecimal is ASCII")
+            .hash(state);
+    }
 }
 
 impl DigestDescriptor {
@@ -81,7 +110,6 @@ impl DigestDescriptor {
         digest: &str,
     ) -> Result<Self, SemanticError> {
         if schema != DIGEST_SCHEMA
-            || !KNOWN_DOMAINS.contains(&domain)
             || algorithm != HASH_ALGORITHM
             || digest.len() != 64
             || !digest
@@ -90,30 +118,69 @@ impl DigestDescriptor {
         {
             return Err(SemanticError::InvalidDigest);
         }
+        let nibble = |byte: u8| {
+            if byte <= b'9' {
+                byte - b'0'
+            } else {
+                byte - b'a' + 10
+            }
+        };
+        let mut raw = [0; 32];
+        for (slot, pair) in raw.iter_mut().zip(digest.as_bytes().as_chunks::<2>().0) {
+            *slot = (nibble(pair[0]) << 4) | nibble(pair[1]);
+        }
+        Self::from_digest(domain, raw)
+    }
+
+    fn from_digest(domain: &str, digest: [u8; 32]) -> Result<Self, SemanticError> {
+        let domain = KNOWN_DOMAINS
+            .iter()
+            .copied()
+            .find(|known| *known == domain)
+            .ok_or(SemanticError::InvalidDigest)?;
+        const HEX: &[u8; 16] = b"0123456789abcdef";
+        let mut hexadecimal = [0; 64];
+        for (index, byte) in digest.iter().enumerate() {
+            hexadecimal[index * 2] = HEX[usize::from(byte >> 4)];
+            hexadecimal[index * 2 + 1] = HEX[usize::from(byte & 15)];
+        }
         Ok(Self {
             fields: Arc::new(DigestFields {
-                schema: schema.into(),
-                domain: domain.into(),
-                algorithm: algorithm.into(),
-                digest: digest.into(),
+                domain,
+                digest,
+                hexadecimal,
             }),
         })
     }
 
     pub fn schema(&self) -> &str {
-        &self.fields.schema
+        DIGEST_SCHEMA
     }
-
     pub fn domain(&self) -> &str {
-        &self.fields.domain
+        self.fields.domain
     }
-
     pub fn algorithm(&self) -> &str {
-        &self.fields.algorithm
+        HASH_ALGORITHM
+    }
+    pub fn digest(&self) -> &str {
+        std::str::from_utf8(&self.fields.hexadecimal).expect("hexadecimal is ASCII")
     }
 
-    pub fn digest(&self) -> &str {
-        &self.fields.digest
+    fn write_hexadecimal(&self, bytes: &mut Vec<u8>) {
+        bytes.extend_from_slice(&self.fields.hexadecimal);
+    }
+
+    fn transcript_len(&self) -> usize {
+        16 + DIGEST_SCHEMA.len() + self.domain().len() + HASH_ALGORITHM.len() + 64
+    }
+
+    fn write_transcript(&self, bytes: &mut Vec<u8>) {
+        for value in [DIGEST_SCHEMA, self.domain(), HASH_ALGORITHM] {
+            bytes.extend_from_slice(&(value.len() as u32).to_be_bytes());
+            bytes.extend_from_slice(value.as_bytes());
+        }
+        bytes.extend_from_slice(&64_u32.to_be_bytes());
+        self.write_hexadecimal(bytes);
     }
 
     pub fn qualified(&self) -> String {
@@ -127,16 +194,8 @@ impl DigestDescriptor {
     }
 
     fn transcript_bytes(&self) -> Vec<u8> {
-        let mut bytes = Vec::new();
-        for field in [
-            self.schema(),
-            self.domain(),
-            self.algorithm(),
-            self.digest(),
-        ] {
-            bytes.extend_from_slice(&(field.len() as u32).to_be_bytes());
-            bytes.extend_from_slice(field.as_bytes());
-        }
+        let mut bytes = Vec::with_capacity(self.transcript_len());
+        self.write_transcript(&mut bytes);
         bytes
     }
 }
@@ -1073,6 +1132,7 @@ pub struct SemanticGraphBuilder {
     nodes: Vec<SemanticNode>,
     child_edges: usize,
     property_bytes: usize,
+    hash_scratch: NodeHashScratch,
     definitions: BTreeMap<Box<str>, DefinitionSpec>,
     failed: Option<SemanticError>,
 }
@@ -1089,6 +1149,7 @@ impl SemanticGraphBuilder {
             nodes: Vec::new(),
             child_edges: 0,
             property_bytes: 0,
+            hash_scratch: NodeHashScratch::default(),
             definitions: BTreeMap::new(),
             failed: None,
         }
@@ -1195,7 +1256,13 @@ impl SemanticGraphBuilder {
             self.record_failure(SemanticError::LimitExceeded(GraphLimit::PropertyBytes));
             return Err(SemanticError::LimitExceeded(GraphLimit::PropertyBytes));
         }
-        let content_hash = match hash_node(&self.context, &self.limits, &spec, &self.nodes) {
+        let content_hash = match hash_node(
+            &self.context,
+            &self.limits,
+            &spec,
+            &self.nodes,
+            &mut self.hash_scratch,
+        ) {
             Ok(hash) => hash,
             Err(error) => {
                 self.record_failure(error.clone());
@@ -3937,61 +4004,93 @@ fn encode_canonical_type(
     Ok(encoded.finish())
 }
 
+#[derive(Clone, Debug, Default)]
+struct NodeHashScratch {
+    bytes: Vec<u8>,
+    header: Option<(usize, Sha256)>,
+}
+
+// Working storage is not semantic builder state.
+impl PartialEq for NodeHashScratch {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+impl Eq for NodeHashScratch {}
+
 fn hash_node(
     context: &HashContext,
     limits: &SemanticLimits,
     spec: &NodeSpec,
     nodes: &[SemanticNode],
+    scratch: &mut NodeHashScratch,
 ) -> Result<DigestDescriptor, SemanticError> {
-    let mut encoder = Encoder::with_header(context, "node-v1", limits)?;
-    encoder.field(0x40, spec.kind.as_str().as_bytes())?;
-    encoder.field(0x41, &canonical_type_transcript(&spec.ty, limits)?)?;
-    encoder.list(
-        0x42,
-        spec.effects.iter().map(|effect| effect.as_str().as_bytes()),
-    )?;
-    encoder.field(0x43, spec.value_category.as_str().as_bytes())?;
-    encoder.field(0x44, spec.access.as_str().as_bytes())?;
-    encoder.field(
-        0x45,
-        spec.resolved_symbol.as_deref().unwrap_or("").as_bytes(),
-    )?;
-    match &spec.payload {
-        SemanticPayload::None => encoder.field(0x46, b"")?,
-        SemanticPayload::Text(text) => encoder.field(0x47, text.as_bytes())?,
-        SemanticPayload::Boolean(value) => encoder.field(0x49, &[u8::from(*value)])?,
-        SemanticPayload::Integer {
-            signed,
-            width,
-            target_width,
-            value,
-        } => {
-            let mut payload = Encoder::new(limits.max_transcript_bytes);
-            payload.field(0x01, &[u8::from(*signed)])?;
-            payload.field(0x02, &width.to_be_bytes())?;
-            if let Some(target_width) = target_width {
-                payload.field(0x03, &target_width.to_be_bytes())?;
-            } else {
-                payload.field(0x03, b"")?;
+    let mut encoder = Encoder {
+        bytes: std::mem::take(&mut scratch.bytes),
+        limit: limits.max_transcript_bytes,
+    };
+    let result = (|| {
+        let (header_len, mut hasher) = if let Some((len, state)) = &scratch.header {
+            encoder.bytes.truncate(*len);
+            (*len, state.clone())
+        } else {
+            encoder.bytes.clear();
+            encoder.write_header(context, "node-v1")?;
+            let mut state = Sha256::new();
+            state.update(&encoder.bytes);
+            let len = encoder.bytes.len();
+            scratch.header = Some((len, state.clone()));
+            (len, state)
+        };
+        encoder.field(0x40, spec.kind.as_str().as_bytes())?;
+        encoder.field(0x41, &canonical_type_transcript(&spec.ty, limits)?)?;
+        encoder.list(
+            0x42,
+            spec.effects.iter().map(|effect| effect.as_str().as_bytes()),
+        )?;
+        encoder.field(0x43, spec.value_category.as_str().as_bytes())?;
+        encoder.field(0x44, spec.access.as_str().as_bytes())?;
+        encoder.field(
+            0x45,
+            spec.resolved_symbol.as_deref().unwrap_or("").as_bytes(),
+        )?;
+        match &spec.payload {
+            SemanticPayload::None => encoder.field(0x46, b"")?,
+            SemanticPayload::Text(text) => encoder.field(0x47, text.as_bytes())?,
+            SemanticPayload::Boolean(value) => encoder.field(0x49, &[u8::from(*value)])?,
+            SemanticPayload::Integer {
+                signed,
+                width,
+                target_width,
+                value,
+            } => {
+                let mut payload = Encoder::new(limits.max_transcript_bytes);
+                payload.field(0x01, &[u8::from(*signed)])?;
+                payload.field(0x02, &width.to_be_bytes())?;
+                if let Some(target_width) = target_width {
+                    payload.field(0x03, &target_width.to_be_bytes())?;
+                } else {
+                    payload.field(0x03, b"")?;
+                }
+                payload.field(0x04, value)?;
+                encoder.field(0x4a, &payload.finish())?;
             }
-            payload.field(0x04, value)?;
-            encoder.field(0x4a, &payload.finish())?;
+            SemanticPayload::Float { width, bits } => {
+                let mut payload = Encoder::new(limits.max_transcript_bytes);
+                payload.field(0x01, &[*width])?;
+                payload.field(0x02, bits)?;
+                encoder.field(0x4b, &payload.finish())?;
+            }
+            SemanticPayload::Character(value) => encoder.field(0x4c, &value.to_be_bytes())?,
         }
-        SemanticPayload::Float { width, bits } => {
-            let mut payload = Encoder::new(limits.max_transcript_bytes);
-            payload.field(0x01, &[*width])?;
-            payload.field(0x02, bits)?;
-            encoder.field(0x4b, &payload.finish())?;
-        }
-        SemanticPayload::Character(value) => encoder.field(0x4c, &value.to_be_bytes())?,
-    }
-    let child_hashes = spec
-        .children
-        .iter()
-        .map(|child| nodes[child.0].content_hash.transcript_bytes())
-        .collect::<Vec<_>>();
-    encoder.list(0x48, child_hashes.iter().map(Vec::as_slice))?;
-    hash_encoded("node-v1", encoder.finish())
+        encoder.list_encoded(0x48, &spec.children, |encoder, child| {
+            encoder.descriptor_field(0, &nodes[child.0].content_hash)
+        })?;
+        hasher.update(&encoder.bytes[header_len..]);
+        DigestDescriptor::from_digest("node-v1", hasher.finalize().into())
+    })();
+    scratch.bytes = encoder.bytes;
+    result
 }
 
 fn build_definition_identities(
@@ -4232,34 +4331,54 @@ impl Encoder {
         domain: &str,
         limits: &SemanticLimits,
     ) -> Result<Self, SemanticError> {
-        if !KNOWN_DOMAINS.contains(&domain) {
-            return Err(SemanticError::InvalidDigest);
-        }
         let mut encoder = Self::new(limits.max_transcript_bytes);
-        encoder.field(0x01, HASH_SCHEMA.as_bytes())?;
-        encoder.field(0x02, domain.as_bytes())?;
-        encoder.field(0x03, context.edition.as_bytes())?;
-        encoder.field(0x04, context.semantic_schema.as_bytes())?;
-        encoder.field(0x05, &context.rule_set.transcript_bytes())?;
-        encoder.field(0x06, &context.semantic_configuration.transcript_bytes())?;
+        encoder.write_header(context, domain)?;
         Ok(encoder)
     }
 
-    fn field(&mut self, tag: u8, value: &[u8]) -> Result<(), SemanticError> {
-        let length = u32::try_from(value.len())
+    fn write_header(&mut self, context: &HashContext, domain: &str) -> Result<(), SemanticError> {
+        if !KNOWN_DOMAINS.contains(&domain) {
+            return Err(SemanticError::InvalidDigest);
+        }
+        self.field(0x01, HASH_SCHEMA.as_bytes())?;
+        self.field(0x02, domain.as_bytes())?;
+        self.field(0x03, context.edition.as_bytes())?;
+        self.field(0x04, context.semantic_schema.as_bytes())?;
+        self.descriptor_field(0x05, &context.rule_set)?;
+        self.descriptor_field(0x06, &context.semantic_configuration)?;
+        Ok(())
+    }
+
+    fn field_header(&mut self, tag: u8, length: usize) -> Result<(), SemanticError> {
+        let encoded_length = u32::try_from(length)
             .map_err(|_| SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))?;
         let next = self
             .bytes
             .len()
             .checked_add(5)
-            .and_then(|count| count.checked_add(value.len()))
+            .and_then(|count| count.checked_add(length))
             .ok_or(SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))?;
         if next > self.limit {
             return Err(SemanticError::LimitExceeded(GraphLimit::TranscriptBytes));
         }
         self.bytes.push(tag);
-        self.bytes.extend_from_slice(&length.to_be_bytes());
+        self.bytes.extend_from_slice(&encoded_length.to_be_bytes());
+        Ok(())
+    }
+
+    fn field(&mut self, tag: u8, value: &[u8]) -> Result<(), SemanticError> {
+        self.field_header(tag, value.len())?;
         self.bytes.extend_from_slice(value);
+        Ok(())
+    }
+
+    fn descriptor_field(
+        &mut self,
+        tag: u8,
+        digest: &DigestDescriptor,
+    ) -> Result<(), SemanticError> {
+        self.field_header(tag, digest.transcript_len())?;
+        digest.write_transcript(&mut self.bytes);
         Ok(())
     }
 
@@ -4267,15 +4386,34 @@ impl Encoder {
     where
         I: IntoIterator<Item = &'a [u8]>,
     {
-        let values = values.into_iter().collect::<Vec<_>>();
-        let count = u32::try_from(values.len())
-            .map_err(|_| SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))?;
-        let mut nested = Self::new(self.limit);
-        nested.bytes.extend_from_slice(&count.to_be_bytes());
+        self.list_encoded(tag, values, |encoder, value| encoder.field(0, value))
+    }
+
+    fn list_encoded<T, I>(
+        &mut self,
+        tag: u8,
+        values: I,
+        mut encode: impl FnMut(&mut Self, T) -> Result<(), SemanticError>,
+    ) -> Result<(), SemanticError>
+    where
+        I: IntoIterator<Item = T>,
+    {
+        let field_start = self.bytes.len();
+        self.field_header(tag, 4)?;
+        let count_start = self.bytes.len();
+        self.bytes.extend_from_slice(&0_u32.to_be_bytes());
+        let mut count = 0_u32;
         for value in values {
-            nested.field(0x00, value)?;
+            count = count
+                .checked_add(1)
+                .ok_or(SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))?;
+            encode(self, value)?;
         }
-        self.field(tag, &nested.bytes)
+        let length = u32::try_from(self.bytes.len() - field_start - 5)
+            .map_err(|_| SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))?;
+        self.bytes[field_start + 1..field_start + 5].copy_from_slice(&length.to_be_bytes());
+        self.bytes[count_start..count_start + 4].copy_from_slice(&count.to_be_bytes());
+        Ok(())
     }
 
     fn finish(self) -> Vec<u8> {
@@ -4284,12 +4422,7 @@ impl Encoder {
 }
 
 fn hash_encoded(domain: &str, bytes: Vec<u8>) -> Result<DigestDescriptor, SemanticError> {
-    let digest = Sha256::digest(bytes);
-    let mut hexadecimal = String::with_capacity(64);
-    for byte in digest {
-        hexadecimal.push_str(&format!("{byte:02x}"));
-    }
-    DigestDescriptor::parse(DIGEST_SCHEMA, domain, HASH_ALGORITHM, &hexadecimal)
+    DigestDescriptor::from_digest(domain, Sha256::digest(bytes).into())
 }
 
 fn valid_symbol(symbol: &str) -> bool {

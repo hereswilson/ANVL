@@ -61,6 +61,148 @@ fn sha(bytes: &[u8]) -> String {
         .map(|byte| format!("{byte:02x}"))
         .collect()
 }
+
+#[test]
+fn digest_rendering_preserves_order_hash_membership_and_frozen_transcripts() {
+    let raw = DigestDescriptor::from_digest("node-v1", [0x0f; 32]).unwrap();
+    let parsed =
+        DigestDescriptor::parse("anvl-digest/1", "node-v1", "sha256", &"0f".repeat(32)).unwrap();
+    let hashed = std::collections::HashSet::from([raw.clone()]);
+    let ordered = std::collections::BTreeSet::from([raw.clone()]);
+    assert_eq!(raw.digest(), "0f".repeat(32));
+    assert!(hashed.contains(&parsed));
+    assert!(ordered.contains(&parsed));
+    assert!(raw < DigestDescriptor::from_digest("node-v1", [0x10; 32]).unwrap());
+    assert_eq!(
+        raw.transcript_bytes(),
+        descriptor("node-v1", &"0f".repeat(32))
+    );
+}
+
+#[test]
+fn reused_node_hash_storage_keeps_exact_bytes_and_full_transcript_limits() {
+    let parse = |domain, digit: &str| {
+        DigestDescriptor::parse("anvl-digest/1", domain, "sha256", &digit.repeat(64)).unwrap()
+    };
+    let context = HashContext::new(
+        "fixture-edition",
+        "anvl-semantic/1",
+        parse("anvl-rule-set-v1", "b"),
+        parse("anvl-semantic-configuration-v1", "c"),
+    )
+    .unwrap();
+    let limits = SemanticLimits::new(
+        16, 16, 16, 4096, 16, 16, 16, 16, 16384, 16384, 16, 16, 16, 16384,
+    )
+    .unwrap();
+    let text_type = [field(1, b"primitive"), field(2, b"text")].concat();
+    let literal = |text: &[u8]| {
+        [
+            header("node-v1"),
+            field(0x40, b"literal"),
+            field(0x41, &text_type),
+            list(0x42, &[]),
+            field(0x43, b"value"),
+            field(0x44, b"none"),
+            field(0x45, b""),
+            field(0x47, text),
+            list(0x48, &[]),
+        ]
+        .concat()
+    };
+    let expected = literal(b"z");
+    let mut builder = SemanticGraphBuilder::new(SemanticLevel::Elaborated, context.clone(), limits);
+    let origin = builder
+        .add_source_origin(SourceOrigin::new("fixture", 1, 0, 1).unwrap())
+        .unwrap();
+    let large = builder
+        .add_node(
+            NodeSpec::new(
+                SemanticKind::Literal,
+                CanonicalType::Primitive(PrimitiveType::Text),
+                origin,
+            )
+            .text(&"x".repeat(1024)),
+        )
+        .unwrap();
+    let small = builder
+        .add_node(
+            NodeSpec::new(
+                SemanticKind::Literal,
+                CanonicalType::Primitive(PrimitiveType::Text),
+                origin,
+            )
+            .text("z"),
+        )
+        .unwrap();
+    assert_eq!(builder.nodes[small.0].content_hash.digest(), sha(&expected));
+    let tuple_type = [
+        field(1, b"tuple"),
+        list(3, &[text_type.clone(), text_type.clone()]),
+    ]
+    .concat();
+    let tuple_bytes = [
+        header("node-v1"),
+        field(0x40, b"tuple"),
+        field(0x41, &tuple_type),
+        list(0x42, &[]),
+        field(0x43, b"value"),
+        field(0x44, b"none"),
+        field(0x45, b""),
+        field(0x46, b""),
+        list(
+            0x48,
+            &[
+                descriptor("node-v1", &sha(&literal(&vec![b'x'; 1024]))),
+                descriptor("node-v1", &sha(&expected)),
+            ],
+        ),
+    ]
+    .concat();
+    let tuple = builder
+        .add_node(
+            NodeSpec::new(
+                SemanticKind::Tuple,
+                CanonicalType::Tuple(Box::new([
+                    CanonicalType::Primitive(PrimitiveType::Text),
+                    CanonicalType::Primitive(PrimitiveType::Text),
+                ])),
+                origin,
+            )
+            .children([large, small]),
+        )
+        .unwrap();
+    assert_eq!(
+        builder.nodes[tuple.0].content_hash.digest(),
+        sha(&tuple_bytes)
+    );
+
+    let mut bounded_limits = limits;
+    bounded_limits.max_transcript_bytes = expected.len() - 1;
+    let mut bounded = SemanticGraphBuilder::new(SemanticLevel::Elaborated, context, bounded_limits);
+    let origin = bounded
+        .add_source_origin(SourceOrigin::new("fixture", 1, 0, 1).unwrap())
+        .unwrap();
+    bounded
+        .add_node(NodeSpec::new(
+            SemanticKind::Literal,
+            CanonicalType::Primitive(PrimitiveType::Unit),
+            origin,
+        ))
+        .unwrap();
+    assert_eq!(
+        bounded.add_node(
+            NodeSpec::new(
+                SemanticKind::Literal,
+                CanonicalType::Primitive(PrimitiveType::Text),
+                origin,
+            )
+            .text("z")
+        ),
+        Err(SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))
+    );
+}
+
 fn subject(component: &str, ordinal: u32, symbol: &str) -> String {
     sha(&[
         header("definition-v2"),
