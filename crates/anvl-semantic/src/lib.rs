@@ -2,6 +2,9 @@
 
 //! Bounded typed-semantic graph materialization for ANVL Core-0.
 
+#[cfg(test)]
+mod parallel_materialization_tests;
+
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
@@ -1218,6 +1221,14 @@ impl SemanticGraphBuilder {
     }
 
     pub fn add_node(&mut self, spec: NodeSpec) -> Result<NodeIndex, SemanticError> {
+        self.add_node_with_hash(spec, None)
+    }
+
+    fn add_node_with_hash(
+        &mut self,
+        spec: NodeSpec,
+        hash: Option<DigestDescriptor>,
+    ) -> Result<NodeIndex, SemanticError> {
         if self.level == SemanticLevel::CoreSsa {
             self.record_failure(SemanticError::UnsupportedLevel);
             return Err(SemanticError::UnsupportedLevel);
@@ -1258,17 +1269,21 @@ impl SemanticGraphBuilder {
             self.record_failure(SemanticError::LimitExceeded(GraphLimit::PropertyBytes));
             return Err(SemanticError::LimitExceeded(GraphLimit::PropertyBytes));
         }
-        let content_hash = match hash_node(
-            &self.context,
-            &self.limits,
-            &spec,
-            &self.nodes,
-            &mut self.hash_scratch,
-        ) {
-            Ok(hash) => hash,
-            Err(error) => {
-                self.record_failure(error.clone());
-                return Err(error);
+        let content_hash = if let Some(hash) = hash {
+            hash
+        } else {
+            match hash_node(
+                &self.context,
+                &self.limits,
+                &spec,
+                &self.nodes,
+                &mut self.hash_scratch,
+            ) {
+                Ok(hash) => hash,
+                Err(error) => {
+                    self.record_failure(error.clone());
+                    return Err(error);
+                }
             }
         };
         let index = NodeIndex(self.nodes.len());
@@ -2474,6 +2489,67 @@ pub fn materialize_checked_modules(
     target_pointer_width: u16,
     document_version: u64,
 ) -> Result<BuildGraph, SemanticError> {
+    materialize_checked_modules_with_workers(
+        inputs,
+        resolved,
+        checked,
+        context,
+        limits,
+        target_pointer_width,
+        document_version,
+        std::num::NonZeroUsize::MIN,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn materialize_checked_modules_with_workers(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    context: HashContext,
+    limits: SemanticLimits,
+    target_pointer_width: u16,
+    document_version: u64,
+    workers: std::num::NonZeroUsize,
+) -> Result<BuildGraph, SemanticError> {
+    let result = materialize_checked_modules_inner(
+        inputs,
+        resolved,
+        checked,
+        context.clone(),
+        limits,
+        target_pointer_width,
+        document_version,
+        workers,
+    );
+    if result.is_err() && workers.get() > 1 {
+        // Preserve serial failure precedence when speculative work or the ordered
+        // merge reaches any finite limit.
+        return materialize_checked_modules_inner(
+            inputs,
+            resolved,
+            checked,
+            context,
+            limits,
+            target_pointer_width,
+            document_version,
+            std::num::NonZeroUsize::MIN,
+        );
+    }
+    result
+}
+
+#[allow(clippy::too_many_arguments)]
+fn materialize_checked_modules_inner(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    context: HashContext,
+    limits: SemanticLimits,
+    target_pointer_width: u16,
+    document_version: u64,
+    workers: std::num::NonZeroUsize,
+) -> Result<BuildGraph, SemanticError> {
     if context.edition() != anvl_spec::EDITION
         || context.semantic_schema() != "anvl-semantic/1"
         || Some(context.rule_set().digest()) != anvl_spec::RULE_SET_HASH.strip_prefix("sha256:")
@@ -2555,98 +2631,115 @@ pub fn materialize_checked_modules(
             })
             .collect::<Vec<_>>();
         expressions.sort_by_key(|(start, end, _)| (end - start, *start, *end));
-        let mut materialized = Vec::<MaterializedExpression>::new();
-        let mut materialized_by_start = BTreeSet::<(usize, usize)>::new();
+        let build_expressions =
+            |builder: &mut SemanticGraphBuilder,
+             expressions: &[(usize, usize, &anvl_type::CheckedExpression)]| {
+                materialize_expressions(
+                    builder,
+                    expressions,
+                    *input,
+                    module,
+                    checked,
+                    &syntax_index,
+                    &operator_by_expression,
+                    &operation_by_expression,
+                    target_pointer_width,
+                    document_version,
+                )
+            };
+        let materialized = if workers.get() <= 1 || module.symbols().len() < 32 {
+            build_expressions(&mut builder, &expressions)?
+        } else {
+            // Hash children inside their definition, then restore the original
+            // module-wide expression order (length, start, end) during the merge.
+            let positions = expressions
+                .iter()
+                .enumerate()
+                .map(|(index, (start, end, _))| ((*start, *end), index))
+                .collect::<HashMap<_, _>>();
+            let mut spans = module
+                .symbols()
+                .iter()
+                .map(|symbol| {
+                    let declaration = declarations
+                        .find(symbol.kind(), symbol.span().start)
+                        .ok_or(SemanticError::InvalidDefinition)?;
+                    Ok(declaration.text_range())
+                })
+                .collect::<Result<Vec<_>, SemanticError>>()?;
+            spans.sort_by_key(|span| span.start);
+            let mut groups = vec![Vec::new(); spans.len() + 1];
+            for expression in &expressions {
+                let position = spans.partition_point(|span| span.start <= expression.0);
+                let group = position
+                    .checked_sub(1)
+                    .filter(|&index| expression.1 <= spans[index].end)
+                    .unwrap_or(spans.len());
+                groups[group].push(*expression);
+            }
+            let mut prepared = (0..expressions.len()).map(|_| None).collect::<Vec<_>>();
+            anvl_type::parallel::for_each_ordered(
+                &groups,
+                workers,
+                |_, group| {
+                    let mut local = SemanticGraphBuilder::new(
+                        SemanticLevel::Elaborated,
+                        builder.context.clone(),
+                        limits,
+                    );
+                    let materialized = build_expressions(&mut local, group)?;
+                    Ok::<_, SemanticError>((local, materialized))
+                },
+                |_, result| {
+                    let (local, materialized) = result?;
+                    for (mut node, expression) in local.nodes.into_iter().zip(&materialized) {
+                        for child in &mut node.children {
+                            let expression = &materialized[child.0];
+                            child.0 = positions[&(expression.start, expression.end)];
+                        }
+                        let position = positions[&(expression.start, expression.end)];
+                        let origin = local.provenance[node.provenance.0].clone();
+                        prepared[position] =
+                            Some((node, origin, expression.resolved_symbol.clone()));
+                    }
+                    Ok::<_, SemanticError>(())
+                },
+            )?;
+            let mut indexes = Vec::<NodeIndex>::with_capacity(expressions.len());
+            let mut materialized = Vec::with_capacity(expressions.len());
+            for (position, prepared) in prepared.into_iter().enumerate() {
+                let (node, origin, resolved_symbol) =
+                    prepared.ok_or(SemanticError::IncompleteBuild)?;
+                let provenance = builder.add_provenance(origin)?;
+                let spec = NodeSpec {
+                    kind: node.kind,
+                    ty: node.ty,
+                    effects: node.effects,
+                    value_category: node.value_category,
+                    access: node.access,
+                    resolved_symbol: node.resolved_symbol,
+                    children: node.children.iter().map(|child| indexes[child.0]).collect(),
+                    provenance,
+                    payload: node.payload,
+                };
+                let index = builder.add_node_with_hash(spec, Some(node.content_hash))?;
+                indexes.push(index);
+                materialized.push(MaterializedExpression {
+                    start: expressions[position].0,
+                    end: expressions[position].1,
+                    index,
+                    resolved_symbol,
+                });
+            }
+            materialized
+        };
+        let materialized_by_start = materialized
+            .iter()
+            .enumerate()
+            .map(|(position, expression)| (expression.start, position))
+            .collect::<BTreeSet<_>>();
         let mut generated_operations = Vec::<MaterializedExpression>::new();
         let mut generated_by_start = BTreeSet::<(usize, usize)>::new();
-        for (start, end, expression) in expressions {
-            let syntax = best_syntax_node(&syntax_index, start, end);
-            let children = direct_contained_expression_indexes(
-                start,
-                end,
-                &materialized,
-                &materialized_by_start,
-            );
-            let provenance = builder.add_source_origin(SourceOrigin::new(
-                &format!("{}:{}", input.package_id, input.module_path),
-                document_version,
-                start,
-                end,
-            )?)?;
-            let operator = operator_by_expression.get(&expression.key()).copied();
-            let syntax_summary = ExpressionSyntax::new(syntax.as_ref());
-            let (mut kind, mut payload, mut access) = classify_expression(
-                syntax.as_ref(),
-                &syntax_summary,
-                operator,
-                expression.ty(),
-                target_pointer_width,
-            );
-            if kind == SemanticKind::Reference
-                && let Some(binder) = checked.lowering_facts().local_read(&expression.key())
-            {
-                payload = Some(SemanticPayload::Text(
-                    format!(
-                        "local:{}:{}:{}",
-                        binder.owner_symbol(),
-                        binder.scope_ordinal(),
-                        binder.binder_ordinal()
-                    )
-                    .into(),
-                ));
-            }
-            if let Some(operation) = operation_by_expression.get(&expression.key()).copied() {
-                match operation.kind() {
-                    CheckedOperationKind::Copy => {
-                        kind = SemanticKind::Copy;
-                        payload = Some(SemanticPayload::Text(operation.subject().into()));
-                    }
-                    CheckedOperationKind::Move => {
-                        kind = SemanticKind::Move;
-                        access = AccessTransition::Take;
-                        payload = Some(SemanticPayload::Text(operation.subject().into()));
-                    }
-                    CheckedOperationKind::Drop | CheckedOperationKind::ReplacementDrop => {}
-                }
-            }
-            let resolved_symbol = checked
-                .lowering_facts()
-                .function_value(&expression.key())
-                .map(Box::<str>::from)
-                .or_else(|| local_resolved_symbol(syntax_summary.path.as_deref(), module));
-            let mut effects = expression.effects().to_vec();
-            if kind == SemanticKind::ContractCheck && !effects.contains(&Effect::Panic) {
-                effects.push(Effect::Panic);
-            }
-            let mut spec = NodeSpec::new(kind, expression.ty().clone(), provenance)
-                .effects(effects)
-                .children(children)
-                .access(access)
-                .value_category(
-                    if matches!(
-                        expression.ty(),
-                        CanonicalType::Primitive(anvl_type::PrimitiveType::Never)
-                    ) {
-                        ValueCategory::Never
-                    } else {
-                        ValueCategory::Value
-                    },
-                );
-            if let Some(payload) = payload {
-                spec = spec.payload(payload);
-            }
-            if let Some(symbol) = resolved_symbol.as_deref() {
-                spec = spec.resolved_symbol(symbol);
-            }
-            let index = builder.add_node(spec)?;
-            materialized_by_start.insert((start, materialized.len()));
-            materialized.push(MaterializedExpression {
-                start,
-                end,
-                index,
-                resolved_symbol,
-            });
-        }
 
         for operation in checked.operations().iter().filter(|operation| {
             matches!(
@@ -2971,6 +3064,109 @@ pub fn materialize_checked_modules(
         log_stream_types,
     }));
     Ok(graph)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn materialize_expressions(
+    builder: &mut SemanticGraphBuilder,
+    expressions: &[(usize, usize, &anvl_type::CheckedExpression)],
+    input: ModuleInput<'_>,
+    module: &anvl_resolve::ResolvedModule,
+    checked: &CheckedGraph,
+    syntax_index: &HashMap<(usize, usize), SyntaxNode>,
+    operator_by_expression: &BTreeMap<anvl_type::SourceExpressionId, &anvl_type::TypedOperator>,
+    operation_by_expression: &BTreeMap<anvl_type::SourceExpressionId, &anvl_type::CheckedOperation>,
+    target_pointer_width: u16,
+    document_version: u64,
+) -> Result<Vec<MaterializedExpression>, SemanticError> {
+    let mut materialized = Vec::<MaterializedExpression>::new();
+    let mut materialized_by_start = BTreeSet::new();
+    for &(start, end, expression) in expressions {
+        let syntax = best_syntax_node(syntax_index, start, end);
+        let children =
+            direct_contained_expression_indexes(start, end, &materialized, &materialized_by_start);
+        let provenance = builder.add_source_origin(SourceOrigin::new(
+            &format!("{}:{}", input.package_id, input.module_path),
+            document_version,
+            start,
+            end,
+        )?)?;
+        let operator = operator_by_expression.get(&expression.key()).copied();
+        let syntax_summary = ExpressionSyntax::new(syntax.as_ref());
+        let (mut kind, mut payload, mut access) = classify_expression(
+            syntax.as_ref(),
+            &syntax_summary,
+            operator,
+            expression.ty(),
+            target_pointer_width,
+        );
+        if kind == SemanticKind::Reference
+            && let Some(binder) = checked.lowering_facts().local_read(&expression.key())
+        {
+            payload = Some(SemanticPayload::Text(
+                format!(
+                    "local:{}:{}:{}",
+                    binder.owner_symbol(),
+                    binder.scope_ordinal(),
+                    binder.binder_ordinal()
+                )
+                .into(),
+            ));
+        }
+        if let Some(operation) = operation_by_expression.get(&expression.key()).copied() {
+            match operation.kind() {
+                CheckedOperationKind::Copy => {
+                    kind = SemanticKind::Copy;
+                    payload = Some(SemanticPayload::Text(operation.subject().into()));
+                }
+                CheckedOperationKind::Move => {
+                    kind = SemanticKind::Move;
+                    access = AccessTransition::Take;
+                    payload = Some(SemanticPayload::Text(operation.subject().into()));
+                }
+                CheckedOperationKind::Drop | CheckedOperationKind::ReplacementDrop => {}
+            }
+        }
+        let resolved_symbol = checked
+            .lowering_facts()
+            .function_value(&expression.key())
+            .map(Box::<str>::from)
+            .or_else(|| local_resolved_symbol(syntax_summary.path.as_deref(), module));
+        let mut effects = expression.effects().to_vec();
+        if kind == SemanticKind::ContractCheck && !effects.contains(&Effect::Panic) {
+            effects.push(Effect::Panic);
+        }
+        let mut spec = NodeSpec::new(kind, expression.ty().clone(), provenance)
+            .effects(effects)
+            .children(children)
+            .access(access)
+            .value_category(
+                if matches!(
+                    expression.ty(),
+                    CanonicalType::Primitive(anvl_type::PrimitiveType::Never)
+                ) {
+                    ValueCategory::Never
+                } else {
+                    ValueCategory::Value
+                },
+            );
+        if let Some(payload) = payload {
+            spec = spec.payload(payload);
+        }
+        if let Some(symbol) = resolved_symbol.as_deref() {
+            spec = spec.resolved_symbol(symbol);
+        }
+        let index = builder.add_node(spec)?;
+        materialized_by_start.insert((start, materialized.len()));
+        materialized.push(MaterializedExpression {
+            start,
+            end,
+            index,
+            resolved_symbol,
+        });
+    }
+
+    Ok(materialized)
 }
 
 fn checked_builtin_definition(
