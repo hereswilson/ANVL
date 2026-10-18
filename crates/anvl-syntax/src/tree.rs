@@ -223,16 +223,112 @@ impl GreenElement {
 }
 
 #[derive(Clone)]
-pub struct GreenNode(Arc<GreenNodeData>);
+pub struct GreenNode(Arc<GreenNodeData>, usize);
 
 #[derive(Debug)]
-struct GreenNodeData {
-    kind: NodeKind,
-    text_len: usize,
-    element_count: usize,
-    node_depth: usize,
-    children: Box<[GreenElement]>,
+enum GreenNodeData {
+    Branch {
+        kind: NodeKind,
+        text_len: usize,
+        element_count: usize,
+        node_depth: usize,
+        children: Box<[GreenElement]>,
+    },
+    Chain {
+        kinds: Vec<NodeKind>,
+        target: GreenNode,
+    },
 }
+
+#[derive(Clone, Copy)]
+pub(crate) struct GreenNodeRef<'a>(&'a Arc<GreenNodeData>, usize);
+
+impl<'a> GreenNodeRef<'a> {
+    pub(crate) fn to_green(self) -> GreenNode {
+        GreenNode(self.0.clone(), self.1)
+    }
+    fn kind(self) -> NodeKind {
+        match self.0.as_ref() {
+            GreenNodeData::Branch { kind, .. } => *kind,
+            GreenNodeData::Chain { kinds, .. } => kinds[self.1],
+        }
+    }
+    fn text_len(self) -> usize {
+        match self.0.as_ref() {
+            GreenNodeData::Branch { text_len, .. } => *text_len,
+            GreenNodeData::Chain { target, .. } => target.text_len(),
+        }
+    }
+    fn element_count(self) -> usize {
+        match self.0.as_ref() {
+            GreenNodeData::Branch { element_count, .. } => *element_count,
+            GreenNodeData::Chain { target, .. } => target.element_count() + self.1 + 1,
+        }
+    }
+    fn node_depth(self) -> usize {
+        match self.0.as_ref() {
+            GreenNodeData::Branch { node_depth, .. } => *node_depth,
+            GreenNodeData::Chain { target, .. } => target.node_depth() + self.1 + 1,
+        }
+    }
+    pub(crate) fn children_refs(self) -> GreenElementRefs<'a> {
+        match self.0.as_ref() {
+            GreenNodeData::Branch { children, .. } => GreenElementRefs::Slice(children.iter()),
+            GreenNodeData::Chain { target, .. } => GreenElementRefs::Single(Some(if self.1 == 0 {
+                target.borrowed()
+            } else {
+                Self(self.0, self.1 - 1)
+            })),
+        }
+    }
+}
+
+pub(crate) enum GreenElementRef<'a> {
+    Node(GreenNodeRef<'a>),
+    Token(&'a GreenToken),
+}
+impl GreenElementRef<'_> {
+    pub(crate) fn text_len(&self) -> usize {
+        match self {
+            Self::Node(node) => node.text_len(),
+            Self::Token(token) => token.text_len(),
+        }
+    }
+    fn shares_with(&self, other: &GreenElement) -> bool {
+        match (self, other) {
+            (Self::Node(left), GreenElement::Node(right)) => {
+                left.1 == right.1 && Arc::ptr_eq(left.0, &right.0)
+            }
+            (Self::Token(left), GreenElement::Token(right)) => left.shares_with(right),
+            _ => false,
+        }
+    }
+}
+
+pub(crate) enum GreenElementRefs<'a> {
+    Slice(std::slice::Iter<'a, GreenElement>),
+    Single(Option<GreenNodeRef<'a>>),
+}
+impl<'a> Iterator for GreenElementRefs<'a> {
+    type Item = GreenElementRef<'a>;
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Single(node) => node.take().map(GreenElementRef::Node),
+            Self::Slice(items) => items.next().map(|item| match item {
+                GreenElement::Node(node) => GreenElementRef::Node(node.borrowed()),
+                GreenElement::Token(token) => GreenElementRef::Token(token),
+            }),
+        }
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let len = match self {
+            Self::Slice(items) => items.len(),
+            Self::Single(node) => usize::from(node.is_some()),
+        };
+        (len, Some(len))
+    }
+}
+impl ExactSizeIterator for GreenElementRefs<'_> {}
 
 impl GreenNode {
     pub fn new(
@@ -240,7 +336,7 @@ impl GreenNode {
         children: impl IntoIterator<Item = GreenElement>,
         limits: TreeLimits,
     ) -> Result<Self, TreeError> {
-        let children = children.into_iter().collect::<Box<[_]>>();
+        let mut children = children.into_iter().collect::<Vec<_>>();
         let mut text_len = 0_usize;
         let mut element_count = 1_usize;
         let mut node_depth = 1_usize;
@@ -257,70 +353,134 @@ impl GreenNode {
             );
         }
         validate_totals(text_len, element_count, node_depth, limits)?;
-        Ok(Self(Arc::new(GreenNodeData {
-            kind,
-            text_len,
-            element_count,
-            node_depth,
-            children,
-        })))
+        if children.len() == 1 && matches!(children[0], GreenElement::Node(_)) {
+            let GreenElement::Node(mut target) = children.pop().expect("one node child") else {
+                unreachable!()
+            };
+            if let Some(GreenNodeData::Chain { kinds, .. }) = Arc::get_mut(&mut target.0) {
+                kinds.truncate(target.1 + 1);
+                kinds.push(kind);
+                target.1 += 1;
+                return Ok(target);
+            }
+            return Ok(Self(
+                Arc::new(GreenNodeData::Chain {
+                    kinds: vec![kind],
+                    target,
+                }),
+                0,
+            ));
+        }
+        Ok(Self(
+            Arc::new(GreenNodeData::Branch {
+                kind,
+                text_len,
+                element_count,
+                node_depth,
+                children: children.into_boxed_slice(),
+            }),
+            0,
+        ))
     }
-
+    fn borrowed(&self) -> GreenNodeRef<'_> {
+        GreenNodeRef(&self.0, self.1)
+    }
     pub fn kind(&self) -> NodeKind {
-        self.0.kind
+        self.borrowed().kind()
     }
-
     pub fn text_len(&self) -> usize {
-        self.0.text_len
+        self.borrowed().text_len()
     }
-
     pub fn element_count(&self) -> usize {
-        self.0.element_count
+        self.borrowed().element_count()
     }
-
     pub fn node_depth(&self) -> usize {
-        self.0.node_depth
+        self.borrowed().node_depth()
     }
-
     pub fn child_count(&self) -> usize {
-        self.0.children.len()
+        self.children_refs().len()
     }
-
-    pub(crate) fn children_ref(&self) -> &[GreenElement] {
-        &self.0.children
+    pub(crate) fn children_refs(&self) -> GreenElementRefs<'_> {
+        self.borrowed().children_refs()
     }
-
+    pub(crate) fn children_equal(&self, children: &[GreenElement]) -> bool {
+        self.child_count() == children.len()
+            && self
+                .children_refs()
+                .zip(children)
+                .all(|(left, right)| left.shares_with(right))
+    }
+    pub(crate) fn is_chain(&self) -> bool {
+        matches!(self.0.as_ref(), GreenNodeData::Chain { .. })
+    }
+    pub(crate) fn hash_chain<H: Hasher>(&self, state: &mut H) {
+        if let GreenNodeData::Chain { kinds, target } = self.0.as_ref() {
+            kinds[..=self.1].hash(state);
+            target.hash(state);
+        }
+    }
+    pub(crate) fn same_chain(&self, other: &Self) -> bool {
+        match (self.0.as_ref(), other.0.as_ref()) {
+            (
+                GreenNodeData::Chain {
+                    kinds: left,
+                    target: a,
+                },
+                GreenNodeData::Chain {
+                    kinds: right,
+                    target: b,
+                },
+            ) => left[..=self.1] == right[..=other.1] && a.shares_with(b),
+            _ => false,
+        }
+    }
     pub fn child(&self, index: usize) -> Option<GreenElement> {
-        self.0.children.get(index).cloned()
+        match self.0.as_ref() {
+            GreenNodeData::Branch { children, .. } => children.get(index).cloned(),
+            GreenNodeData::Chain { target, .. } if index == 0 => {
+                Some(GreenElement::Node(if self.1 == 0 {
+                    target.clone()
+                } else {
+                    Self(self.0.clone(), self.1 - 1)
+                }))
+            }
+            GreenNodeData::Chain { .. } => None,
+        }
     }
-
     pub fn children(&self) -> GreenChildren {
         GreenChildren {
             node: self.clone(),
             index: 0,
         }
     }
-
     pub fn text(&self) -> String {
         let mut result = String::with_capacity(self.text_len());
-        let mut stack = self.0.children.iter().rev().collect::<Vec<_>>();
-        while let Some(element) = stack.pop() {
-            match element {
-                GreenElement::Node(node) => stack.extend(node.0.children.iter().rev()),
-                GreenElement::Token(token) => result.push_str(token.text()),
+        let mut current = self.children_refs();
+        let mut parents = Vec::new();
+        loop {
+            match current.next() {
+                Some(GreenElementRef::Token(token)) => result.push_str(token.text()),
+                Some(GreenElementRef::Node(node)) => {
+                    parents.push(current);
+                    current = node.children_refs();
+                }
+                None => {
+                    if let Some(parent) = parents.pop() {
+                        current = parent;
+                    } else {
+                        break;
+                    }
+                }
             }
         }
         result
     }
-
     pub fn id(&self) -> GreenNodeId {
-        GreenNodeId(self.0.clone())
+        GreenNodeId(self.clone())
     }
-
     pub fn shares_with(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
+        self.1 == other.1 && Arc::ptr_eq(&self.0, &other.0)
     }
-
     fn replace_child(
         &self,
         index: usize,
@@ -335,55 +495,54 @@ impl GreenNode {
         Self::new(self.kind(), children, limits)
     }
 }
-
 impl fmt::Debug for GreenNode {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        struct Children<'a>(&'a GreenNode);
+        impl fmt::Debug for Children<'_> {
+            fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.debug_list().entries(self.0.children()).finish()
+            }
+        }
         formatter
             .debug_struct("GreenNode")
             .field("kind", &self.kind())
             .field("text_len", &self.text_len())
-            .field("children", &self.0.children)
+            .field("children", &Children(self))
             .finish()
     }
 }
-
 impl PartialEq for GreenNode {
     fn eq(&self, other: &Self) -> bool {
         self.shares_with(other)
     }
 }
-
 impl Eq for GreenNode {}
-
 impl Hash for GreenNode {
     fn hash<H: Hasher>(&self, state: &mut H) {
         std::ptr::hash(Arc::as_ptr(&self.0), state);
+        self.1.hash(state);
     }
 }
 
 #[derive(Clone)]
-pub struct GreenNodeId(Arc<GreenNodeData>);
-
+pub struct GreenNodeId(GreenNode);
 impl fmt::Debug for GreenNodeId {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("GreenNodeId")
-            .field("kind", &self.0.kind)
+            .field("kind", &self.0.kind())
             .finish_non_exhaustive()
     }
 }
-
 impl PartialEq for GreenNodeId {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
+        self.0 == other.0
     }
 }
-
 impl Eq for GreenNodeId {}
-
 impl Hash for GreenNodeId {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        std::ptr::hash(Arc::as_ptr(&self.0), state);
+        self.0.hash(state);
     }
 }
 
@@ -895,5 +1054,79 @@ mod tests {
     #[test]
     fn checked_width_addition_reports_overflow() {
         assert_eq!(checked_width(usize::MAX, 1), Err(TreeError::WidthOverflow));
+    }
+
+    fn chain_leaf() -> GreenNode {
+        GreenNode::new(
+            NodeKind::Syntax(SyntaxKind::Path),
+            [GreenToken::new(LeafKind::Token(TokenKind::Identifier), "x")
+                .unwrap()
+                .into()],
+            TreeLimits::new(64, 64, 64),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn compact_chains_keep_logical_nodes_and_distinct_identities() {
+        let limits = TreeLimits::new(64, 64, 64);
+        let middle = GreenNode::new(
+            NodeKind::Syntax(SyntaxKind::PrimaryType),
+            [chain_leaf().into()],
+            limits,
+        )
+        .unwrap();
+        let top =
+            GreenNode::new(NodeKind::Syntax(SyntaxKind::Type), [middle.into()], limits).unwrap();
+        let child = top.child(0).unwrap().into_node().unwrap();
+        assert!(Arc::ptr_eq(&top.0, &child.0));
+        assert_ne!(top.id(), child.id());
+        assert_eq!(top.kind(), NodeKind::Syntax(SyntaxKind::Type));
+        assert_eq!(child.kind(), NodeKind::Syntax(SyntaxKind::PrimaryType));
+        assert_eq!(
+            (top.text_len(), top.element_count(), top.node_depth()),
+            (1, 4, 3)
+        );
+        assert_eq!(top.text(), "x");
+        assert!(top.child(1).is_none());
+        let replaced = top.replace_child(0, chain_leaf().into(), limits).unwrap();
+        assert_eq!(replaced.element_count(), 3);
+        assert_eq!(top.element_count(), 4);
+    }
+
+    #[test]
+    fn published_chain_children_and_logical_limits_stay_immutable() {
+        let limits = TreeLimits::new(64, 64, 64);
+        let middle = GreenNode::new(
+            NodeKind::Syntax(SyntaxKind::PrimaryType),
+            [chain_leaf().into()],
+            limits,
+        )
+        .unwrap();
+        let identity = middle.id();
+        let top = GreenNode::new(
+            NodeKind::Syntax(SyntaxKind::Type),
+            [middle.clone().into()],
+            limits,
+        )
+        .unwrap();
+        assert_eq!(top.child(0).unwrap().into_node().unwrap().id(), identity);
+        assert_eq!(middle.element_count(), 3);
+        assert_eq!(
+            GreenNode::new(
+                NodeKind::Syntax(SyntaxKind::Type),
+                [middle.clone().into()],
+                TreeLimits::new(64, 3, 64)
+            ),
+            Err(TreeError::LimitExceeded(TreeLimit::Elements))
+        );
+        assert_eq!(
+            GreenNode::new(
+                NodeKind::Syntax(SyntaxKind::Type),
+                [middle.into()],
+                TreeLimits::new(64, 64, 2)
+            ),
+            Err(TreeError::LimitExceeded(TreeLimit::OpenNodeDepth))
+        );
     }
 }

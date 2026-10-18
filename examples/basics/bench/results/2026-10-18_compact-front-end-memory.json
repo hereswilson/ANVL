@@ -1,0 +1,945 @@
+{
+  "before": "target/anvl-oct18-semantic.exe",
+  "after": "target/anvl-oct18-memory.exe",
+  "results": [
+    {
+      "functions": 1000,
+      "workers": 1,
+      "before": [
+        0.2878936000051908,
+        0.2690316999796778,
+        0.2752258999971673,
+        0.2615778999752365,
+        0.27171639999141917,
+        0.2526780000189319,
+        0.2506590000120923
+      ],
+      "after": [
+        0.26255679997848347,
+        0.2620610000449233,
+        0.2669469999964349,
+        0.2410282000200823,
+        0.2588942000293173,
+        0.25823059998219833,
+        0.2539697000174783
+      ],
+      "before_peak": [
+        102961152,
+        103690240,
+        102404096,
+        103686144,
+        102961152,
+        99684352,
+        99262464
+      ],
+      "after_peak": [
+        55939072,
+        56524800,
+        55861248,
+        55865344,
+        56524800,
+        55873536,
+        56479744
+      ],
+      "before_median_s": 0.2690316999796778,
+      "before_median_peak_bytes": 102961152,
+      "after_median_s": 0.2588942000293173,
+      "after_median_peak_bytes": 55939072
+    },
+    {
+      "functions": 1000,
+      "workers": 22,
+      "before": [
+        0.19273989996872842,
+        0.19229139998788014,
+        0.18896290002157912,
+        0.17895890004001558,
+        0.180333900032565,
+        0.18957039999077097,
+        0.18129829998360947
+      ],
+      "after": [
+        0.17995299998437986,
+        0.17222389997914433,
+        0.16785910003818572,
+        0.16166289994725958,
+        0.1609908000100404,
+        0.1642283999826759,
+        0.15807669999776408
+      ],
+      "before_peak": [
+        122490880,
+        120000512,
+        119730176,
+        121323520,
+        116604928,
+        120262656,
+        124018688
+      ],
+      "after_peak": [
+        66031616,
+        65830912,
+        67010560,
+        66207744,
+        64839680,
+        65196032,
+        65069056
+      ],
+      "before_median_s": 0.18896290002157912,
+      "before_median_peak_bytes": 120262656,
+      "after_median_s": 0.1642283999826759,
+      "after_median_peak_bytes": 65830912
+    },
+    {
+      "functions": 4000,
+      "workers": 1,
+      "before": [
+        1.093123500002548,
+        1.1194818000076339,
+        1.077535499993246,
+        1.0360412999871187,
+        1.01428709999891,
+        1.0027447000029497,
+        1.042000100016594
+      ],
+      "after": [
+        1.0471496999962255,
+        1.047445499978494,
+        1.0270906999940053,
+        0.9717615999979898,
+        0.9500341999810189,
+        0.9590044000069611,
+        0.9769167999620549
+      ],
+      "before_peak": [
+        319201280,
+        315392000,
+        320180224,
+        332873728,
+        333299712,
+        333299712,
+        332918784
+      ],
+      "after_peak": [
+        151912448,
+        152186880,
+        152227840,
+        152543232,
+        152236032,
+        152551424,
+        152227840
+      ],
+      "before_median_s": 1.042000100016594,
+      "before_median_peak_bytes": 332873728,
+      "after_median_s": 0.9769167999620549,
+      "after_median_peak_bytes": 152227840
+    },
+    {
+      "functions": 4000,
+      "workers": 22,
+      "before": [
+        0.7670413000159897,
+        0.7581508999573998,
+        0.738225000037346,
+        0.7064185999915935,
+        0.697763100033626,
+        0.6954531999654137,
+        0.7127727000042796
+      ],
+      "after": [
+        0.670866800006479,
+        0.7003297000192106,
+        0.6421834999928251,
+        0.6118723999825306,
+        0.6196651000063866,
+        0.6182285999529995,
+        0.6160360000212677
+      ],
+      "before_peak": [
+        375070720,
+        377237504,
+        365600768,
+        365776896,
+        365408256,
+        364154880,
+        395444224
+      ],
+      "after_peak": [
+        185131008,
+        178786304,
+        182964224,
+        178130944,
+        185163776,
+        185610240,
+        183799808
+      ],
+      "before_median_s": 0.7127727000042796,
+      "before_median_peak_bytes": 365776896,
+      "after_median_s": 0.6196651000063866,
+      "after_median_peak_bytes": 183799808
+    },
+    {
+      "functions": 10000,
+      "workers": 1,
+      "before": [
+        2.891145500005223,
+        2.8331748000346124,
+        2.7763274000026286,
+        2.703206999984104,
+        2.657800000044517,
+        2.630641600000672,
+        2.812468699994497
+      ],
+      "after": [
+        2.7226301000337116,
+        2.6855949999880977,
+        2.640378399984911,
+        2.517250300035812,
+        2.452661699964665,
+        2.5331829999922775,
+        2.5850843000225723
+      ],
+      "before_peak": [
+        692531200,
+        702320640,
+        703746048,
+        702251008,
+        709316608,
+        709406720,
+        702332928
+      ],
+      "after_peak": [
+        296386560,
+        296460288,
+        295866368,
+        266805248,
+        265482240,
+        266743808,
+        295018496
+      ],
+      "before_median_s": 2.7763274000026286,
+      "before_median_peak_bytes": 702332928,
+      "after_median_s": 2.5850843000225723,
+      "after_median_peak_bytes": 295018496
+    },
+    {
+      "functions": 10000,
+      "workers": 22,
+      "before": [
+        1.9391808999935165,
+        1.929222500009928,
+        1.8991609999793582,
+        1.8170877000084147,
+        1.7716072999755852,
+        1.8366364000248723,
+        1.886873800016474
+      ],
+      "after": [
+        1.6998111000284553,
+        1.6783756000222638,
+        1.671493100002408,
+        1.7260023000417277,
+        1.5733571000164375,
+        1.578418499964755,
+        1.6918865999905393
+      ],
+      "before_peak": [
+        851730432,
+        879648768,
+        850722816,
+        848543744,
+        851652608,
+        850411520,
+        879063040
+      ],
+      "after_peak": [
+        293933056,
+        294821888,
+        294670336,
+        294064128,
+        295911424,
+        298110976,
+        291643392
+      ],
+      "before_median_s": 1.886873800016474,
+      "before_median_peak_bytes": 851652608,
+      "after_median_s": 1.6783756000222638,
+      "after_median_peak_bytes": 294670336
+    }
+  ],
+  "base_commit": "77376029",
+  "workers_available": 22,
+  "measurement": "Release Windows laptop; seven interleaved paired samples after warm-up, validation processes suspended during sampling. Peak working set in bytes.",
+  "score_before": "495/495 settled",
+  "score_after": "495/495 settled; --compare-workers identical on all 19 suites; 64 provisional separate",
+  "probe_files": "unchanged",
+  "scaling_result": "2026-10-18_141700_scaling.json",
+  "notes": [
+    "SHA-256 identities and canonical transcripts unchanged; frozen vectors pass.",
+    "Stage peaks are RSS sampled every 1 ms, not exact allocation totals. Zero samples for sub-millisecond metadata stages are represented as null.",
+    "Inspection APIs retain the complete semantic graph. CLI execution releases its nodes and provenance before elaboration, retaining immutable authenticated metadata.",
+    "Generic layout sharing and the build cache remain deferred."
+  ],
+  "stage_samples_10000": [
+    {
+      "side": "before",
+      "workers": 1,
+      "samples": [
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 242.525,
+            "peak_bytes": 287408128,
+            "end_bytes": 287408128
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 21.373,
+            "peak_bytes": 290627584,
+            "end_bytes": 290627584
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 785.716,
+            "peak_bytes": 408096768,
+            "end_bytes": 408096768
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 1067.308,
+            "peak_bytes": 711823360,
+            "end_bytes": 670576640
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 436.395,
+            "peak_bytes": 738299904,
+            "end_bytes": 738299904
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 361.651,
+            "peak_bytes": 790110208,
+            "end_bytes": 790110208
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 28.556,
+            "peak_bytes": 792895488,
+            "end_bytes": 792895488
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 60.022,
+            "peak_bytes": 792924160,
+            "end_bytes": 792924160
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 226.848,
+            "peak_bytes": 287412224,
+            "end_bytes": 287412224
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 18.814,
+            "peak_bytes": 290689024,
+            "end_bytes": 290689024
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 667.6,
+            "peak_bytes": 429924352,
+            "end_bytes": 429924352
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 1055.128,
+            "peak_bytes": 685596672,
+            "end_bytes": 685596672
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 421.281,
+            "peak_bytes": 691990528,
+            "end_bytes": 590745600
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 352.082,
+            "peak_bytes": 662994944,
+            "end_bytes": 662994944
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 26.332,
+            "peak_bytes": 666464256,
+            "end_bytes": 666464256
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 62.367,
+            "peak_bytes": 666710016,
+            "end_bytes": 666710016
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 220.59,
+            "peak_bytes": 287416320,
+            "end_bytes": 287416320
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 19.09,
+            "peak_bytes": 290467840,
+            "end_bytes": 290467840
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 661.514,
+            "peak_bytes": 429920256,
+            "end_bytes": 429920256
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 1003.083,
+            "peak_bytes": 685604864,
+            "end_bytes": 685604864
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 419.073,
+            "peak_bytes": 703578112,
+            "end_bytes": 580501504
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 343.979,
+            "peak_bytes": 658833408,
+            "end_bytes": 658833408
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 27.392,
+            "peak_bytes": 662343680,
+            "end_bytes": 662343680
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 56.967,
+            "peak_bytes": 662728704,
+            "end_bytes": 662728704
+          }
+        ]
+      ]
+    },
+    {
+      "side": "before",
+      "workers": 22,
+      "samples": [
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 213.541,
+            "peak_bytes": 287404032,
+            "end_bytes": 287404032
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 18.228,
+            "peak_bytes": 290623488,
+            "end_bytes": 290623488
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 421.406,
+            "peak_bytes": 429146112,
+            "end_bytes": 429146112
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 674.349,
+            "peak_bytes": 761446400,
+            "end_bytes": 761446400
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 214.13,
+            "peak_bytes": 841433088,
+            "end_bytes": 841433088
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 179.079,
+            "peak_bytes": 849338368,
+            "end_bytes": 849326080
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 24.249,
+            "peak_bytes": 849567744,
+            "end_bytes": 849567744
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 55.166,
+            "peak_bytes": 849596416,
+            "end_bytes": 849596416
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 215.011,
+            "peak_bytes": 287412224,
+            "end_bytes": 287412224
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 18.12,
+            "peak_bytes": 290635776,
+            "end_bytes": 290635776
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 418.098,
+            "peak_bytes": 429203456,
+            "end_bytes": 429203456
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 676.123,
+            "peak_bytes": 758267904,
+            "end_bytes": 758267904
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 218.838,
+            "peak_bytes": 841736192,
+            "end_bytes": 841736192
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 177.77,
+            "peak_bytes": 849342464,
+            "end_bytes": 849330176
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 25.082,
+            "peak_bytes": 849453056,
+            "end_bytes": 849453056
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 55.539,
+            "peak_bytes": 849502208,
+            "end_bytes": 849502208
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 212.592,
+            "peak_bytes": 287408128,
+            "end_bytes": 287408128
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 17.922,
+            "peak_bytes": 290619392,
+            "end_bytes": 290619392
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 437.189,
+            "peak_bytes": 429125632,
+            "end_bytes": 429125632
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 671.982,
+            "peak_bytes": 757116928,
+            "end_bytes": 757116928
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 214.113,
+            "peak_bytes": 838729728,
+            "end_bytes": 838729728
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 176.256,
+            "peak_bytes": 849694720,
+            "end_bytes": 849694720
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 24.561,
+            "peak_bytes": 849924096,
+            "end_bytes": 849924096
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 55.225,
+            "peak_bytes": 849969152,
+            "end_bytes": 849969152
+          }
+        ]
+      ]
+    },
+    {
+      "side": "after",
+      "workers": 1,
+      "samples": [
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 313.269,
+            "peak_bytes": 129265664,
+            "end_bytes": 129265664
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 22.62,
+            "peak_bytes": 131526656,
+            "end_bytes": 131526656
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 741.885,
+            "peak_bytes": 226238464,
+            "end_bytes": 223703040
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 709.915,
+            "peak_bytes": 294924288,
+            "end_bytes": 294924288
+          },
+          {
+            "stage": "source metadata",
+            "milliseconds": 18.166,
+            "peak_bytes": 295038976,
+            "end_bytes": 295038976
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 447.005,
+            "peak_bytes": 296411136,
+            "end_bytes": 233259008
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 0.003,
+            "peak_bytes": null,
+            "end_bytes": null
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 366.77,
+            "peak_bytes": 262025216,
+            "end_bytes": 262025216
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 48.459,
+            "peak_bytes": 262053888,
+            "end_bytes": 262053888
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 262.513,
+            "peak_bytes": 129257472,
+            "end_bytes": 129257472
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 17.288,
+            "peak_bytes": 131497984,
+            "end_bytes": 131497984
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 725.754,
+            "peak_bytes": 229449728,
+            "end_bytes": 154882048
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 672.888,
+            "peak_bytes": 256512000,
+            "end_bytes": 256512000
+          },
+          {
+            "stage": "source metadata",
+            "milliseconds": 18.208,
+            "peak_bytes": 256634880,
+            "end_bytes": 256634880
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 398.005,
+            "peak_bytes": 261124096,
+            "end_bytes": 236404736
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 0.003,
+            "peak_bytes": null,
+            "end_bytes": null
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 346.123,
+            "peak_bytes": 265179136,
+            "end_bytes": 265179136
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 48.656,
+            "peak_bytes": 265338880,
+            "end_bytes": 265338880
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 271.074,
+            "peak_bytes": 129290240,
+            "end_bytes": 129290240
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 17.905,
+            "peak_bytes": 131629056,
+            "end_bytes": 131629056
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 744.051,
+            "peak_bytes": 229298176,
+            "end_bytes": 213741568
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 671.705,
+            "peak_bytes": 293957632,
+            "end_bytes": 293957632
+          },
+          {
+            "stage": "source metadata",
+            "milliseconds": 16.746,
+            "peak_bytes": 294080512,
+            "end_bytes": 294080512
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 410.455,
+            "peak_bytes": 295469056,
+            "end_bytes": 236224512
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 0.003,
+            "peak_bytes": null,
+            "end_bytes": null
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 338.458,
+            "peak_bytes": 265183232,
+            "end_bytes": 265183232
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 45.709,
+            "peak_bytes": 265211904,
+            "end_bytes": 265211904
+          }
+        ]
+      ]
+    },
+    {
+      "side": "after",
+      "workers": 22,
+      "samples": [
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 259.883,
+            "peak_bytes": 129261568,
+            "end_bytes": 129261568
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 18.04,
+            "peak_bytes": 131518464,
+            "end_bytes": 131518464
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 438.667,
+            "peak_bytes": 231477248,
+            "end_bytes": 231477248
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 389.644,
+            "peak_bytes": 296435712,
+            "end_bytes": 238596096
+          },
+          {
+            "stage": "source metadata",
+            "milliseconds": 19.879,
+            "peak_bytes": 239136768,
+            "end_bytes": 239136768
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 216.045,
+            "peak_bytes": 267878400,
+            "end_bytes": 267878400
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 0.004,
+            "peak_bytes": null,
+            "end_bytes": null
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 204.83,
+            "peak_bytes": 280760320,
+            "end_bytes": 280760320
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 56.566,
+            "peak_bytes": 280788992,
+            "end_bytes": 280788992
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 274.975,
+            "peak_bytes": 129286144,
+            "end_bytes": 129286144
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 21.017,
+            "peak_bytes": 131624960,
+            "end_bytes": 131624960
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 448.329,
+            "peak_bytes": 231440384,
+            "end_bytes": 231440384
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 368.717,
+            "peak_bytes": 296448000,
+            "end_bytes": 260014080
+          },
+          {
+            "stage": "source metadata",
+            "milliseconds": 19.515,
+            "peak_bytes": 260395008,
+            "end_bytes": 260395008
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 223.336,
+            "peak_bytes": 274059264,
+            "end_bytes": 274059264
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 0.004,
+            "peak_bytes": null,
+            "end_bytes": null
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 196.95,
+            "peak_bytes": 285822976,
+            "end_bytes": 285822976
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 48.993,
+            "peak_bytes": 285913088,
+            "end_bytes": 285913088
+          }
+        ],
+        [
+          {
+            "stage": "parse",
+            "milliseconds": 258.126,
+            "peak_bytes": 129282048,
+            "end_bytes": 129282048
+          },
+          {
+            "stage": "resolve",
+            "milliseconds": 16.709,
+            "peak_bytes": 131522560,
+            "end_bytes": 131522560
+          },
+          {
+            "stage": "type check",
+            "milliseconds": 445.645,
+            "peak_bytes": 231456768,
+            "end_bytes": 231456768
+          },
+          {
+            "stage": "semantic graph",
+            "milliseconds": 402.682,
+            "peak_bytes": 296067072,
+            "end_bytes": 259096576
+          },
+          {
+            "stage": "source metadata",
+            "milliseconds": 22.143,
+            "peak_bytes": 259526656,
+            "end_bytes": 259526656
+          },
+          {
+            "stage": "elaboration",
+            "milliseconds": 241.083,
+            "peak_bytes": 276451328,
+            "end_bytes": 276451328
+          },
+          {
+            "stage": "metadata",
+            "milliseconds": 0.003,
+            "peak_bytes": null,
+            "end_bytes": null
+          },
+          {
+            "stage": "SSA",
+            "milliseconds": 200.841,
+            "peak_bytes": 285200384,
+            "end_bytes": 285200384
+          },
+          {
+            "stage": "admission",
+            "milliseconds": 47.054,
+            "peak_bytes": 285229056,
+            "end_bytes": 285229056
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -39,6 +39,13 @@ fn definition_workers_preserve_order_identities_and_finite_limit_failures() {
     )
     .unwrap();
     assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let root = parsed.root().view();
+    let reference_index = syntax_span_index(&all_syntax_nodes(&root));
+    let streamed_index = syntax_span_index_from_root(&root);
+    assert_eq!(reference_index.len(), streamed_index.len());
+    for (span, expected) in reference_index {
+        assert_eq!(streamed_index[&span].id(), expected.id());
+    }
     let descriptor = |domain, value: &str| {
         DigestDescriptor::parse(
             "anvl-digest/1",
@@ -88,6 +95,22 @@ fn definition_workers_preserve_order_identities_and_finite_limit_failures() {
         )
     };
     let serial = run(base, 1).unwrap();
+    let reference = materialize_checked_modules_inner(
+        &inputs,
+        &resolved,
+        &checked,
+        context.clone(),
+        base,
+        64,
+        1,
+        NonZeroUsize::MIN,
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        reference.inspection_json().unwrap(),
+        serial.inspection_json().unwrap()
+    );
     assert_eq!(serial.definition_count(), 65);
     assert!(serial.nodes().len() >= 64 * 8);
     for workers in [2, 3, 7] {

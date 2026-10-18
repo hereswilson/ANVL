@@ -11,7 +11,7 @@ type BodyJob<'a> = (&'a Instance<'a>, &'a DigestDescriptor);
 pub(super) fn measure(
     module: &ResolvedModule,
     checked: &CheckedGraph,
-    semantic: &BuildGraph,
+    semantic: &BuildMetadata,
     functions: &[Instance<'_>],
     subjects: &[DigestDescriptor],
     indexes: &std::collections::HashMap<instantiation::InstanceKey, DefinitionIndex>,

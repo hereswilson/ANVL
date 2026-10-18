@@ -33,7 +33,7 @@ pub mod parallel;
 mod parallel_bodies;
 #[cfg(test)]
 mod parallel_bodies_tests;
-use expression_id::ExpressionLabel;
+use expression_id::{ExpressionLabel, ExpressionModules};
 pub use expression_id::{ExpressionSubject, SourceExpressionId, source_expression_id};
 mod const_eval;
 mod conversion;
@@ -1244,7 +1244,7 @@ pub struct TypeChecker {
     live_inference_variables: usize,
     pattern_config: PatternConfig,
     pattern_metrics: PatternMetrics,
-    source_modules: Arc<[Box<str>]>,
+    source_modules: ExpressionModules,
     source_types: BTreeMap<SourceExpressionId, CanonicalType>,
     source_effects: BTreeMap<SourceExpressionId, BTreeSet<Effect>>,
     source_operations: Vec<CheckedOperation>,
@@ -1298,7 +1298,7 @@ impl TypeChecker {
             live_inference_variables: 0,
             pattern_config: PatternConfig::core0(),
             pattern_metrics: PatternMetrics::default(),
-            source_modules: Arc::new([]),
+            source_modules: ExpressionModules::default(),
             source_types: BTreeMap::new(),
             source_effects: BTreeMap::new(),
             source_operations: Vec::new(),
@@ -2935,12 +2935,110 @@ pub struct PatternMetrics {
     pub witnesses: usize,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Eq, PartialEq)]
+/// The closed language effect set, stored without an allocation.
+pub struct ClosedEffects {
+    values: [Effect; 3],
+    len: u8,
+}
+
+impl Default for ClosedEffects {
+    fn default() -> Self {
+        Self {
+            values: [Effect::Alloc; 3],
+            len: 0,
+        }
+    }
+}
+
+impl FromIterator<Effect> for ClosedEffects {
+    fn from_iter<T: IntoIterator<Item = Effect>>(effects: T) -> Self {
+        let mut result = Self::default();
+        for effect in effects {
+            if !result.as_slice().contains(&effect) {
+                result.values[usize::from(result.len)] = effect;
+                result.len += 1;
+            }
+        }
+        result.values[..usize::from(result.len)].sort();
+        result
+    }
+}
+
+impl From<BTreeSet<Effect>> for ClosedEffects {
+    fn from(effects: BTreeSet<Effect>) -> Self {
+        effects.into_iter().collect()
+    }
+}
+
+impl ClosedEffects {
+    pub fn as_slice(&self) -> &[Effect] {
+        &self.values[..usize::from(self.len)]
+    }
+}
+
+impl fmt::Debug for ClosedEffects {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.as_slice().fmt(formatter)
+    }
+}
+
+#[cfg(test)]
+mod closed_effect_tests {
+    use super::*;
+
+    #[test]
+    fn compact_effects_sort_deduplicate_and_keep_every_member() {
+        let effects: ClosedEffects = [
+            Effect::Panic,
+            Effect::Io,
+            Effect::Panic,
+            Effect::Alloc,
+            Effect::Io,
+        ]
+        .into_iter()
+        .collect();
+        assert_eq!(
+            effects.as_slice(),
+            &[Effect::Alloc, Effect::Io, Effect::Panic]
+        );
+        assert!(ClosedEffects::default().as_slice().is_empty());
+        assert_eq!(
+            [Effect::Io]
+                .into_iter()
+                .collect::<ClosedEffects>()
+                .as_slice(),
+            &[Effect::Io]
+        );
+    }
+}
+
+#[derive(Clone)]
 pub struct CheckedExpression {
-    key: SourceExpressionId,
     id: ExpressionLabel,
-    ty: CanonicalType,
-    effects: Box<[Effect]>,
+    ty: Arc<CanonicalType>,
+    effects: ClosedEffects,
+}
+
+impl PartialEq for CheckedExpression {
+    fn eq(&self, other: &Self) -> bool {
+        self.key() == other.key()
+            && self.id == other.id
+            && self.ty == other.ty
+            && self.effects == other.effects
+    }
+}
+impl Eq for CheckedExpression {}
+impl fmt::Debug for CheckedExpression {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("CheckedExpression")
+            .field("key", &self.key())
+            .field("id", &self.id)
+            .field("ty", &self.ty)
+            .field("effects", &self.effects)
+            .finish()
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -2978,20 +3076,20 @@ impl CheckedOperation {
 }
 
 impl CheckedExpression {
-    pub const fn key(&self) -> SourceExpressionId {
-        self.key
+    pub fn key(&self) -> SourceExpressionId {
+        self.id.source_key().expect("checked source expression")
     }
 
     pub fn id(&self) -> &str {
         self.id.as_str()
     }
 
-    pub const fn ty(&self) -> &CanonicalType {
+    pub fn ty(&self) -> &CanonicalType {
         &self.ty
     }
 
     pub fn effects(&self) -> &[Effect] {
-        &self.effects
+        self.effects.as_slice()
     }
 }
 
@@ -3403,9 +3501,9 @@ pub struct CheckedGraph {
     nominal_type_depth: usize,
     declarations: Box<[CheckedDeclaration]>,
     constants: Box<[CheckedConstant]>,
-    operators: Box<[TypedOperator]>,
+    operators: Vec<TypedOperator>,
     expressions: Box<[CheckedExpression]>,
-    operations: Box<[CheckedOperation]>,
+    operations: Vec<CheckedOperation>,
     diagnostics: Box<[TypeDiagnostic]>,
     holes: Box<[HoleObligation]>,
     build_accepted: bool,
@@ -3530,7 +3628,7 @@ impl CheckedGraph {
 
     pub fn source_expression(&self, id: &SourceExpressionId) -> Option<&CheckedExpression> {
         self.expressions
-            .binary_search_by_key(id, |expression| expression.key)
+            .binary_search_by_key(id, |expression| expression.key())
             .ok()
             .map(|index| &self.expressions[index])
     }
@@ -6947,6 +7045,18 @@ pub fn check_modules_with_workers(
     if checker.diagnostics.is_empty() && !checker.exhausted {
         instantiation::check_cycles(&mut checker);
     }
+    drop(body_seed);
+    drop(declaration_seed);
+    let function_arities = functions_by_id
+        .iter()
+        .map(|(id, function)| (id.clone(), function.generic.generic_names.len()))
+        .collect();
+    drop(functions_by_id);
+    drop(declaration_nodes);
+    drop(module_nodes);
+    drop(values_by_id);
+    drop(aliases);
+    drop(prelude_functions);
     declarations.sort_by(|left, right| left.symbol.cmp(&right.symbol));
     if checker.exhausted {
         declarations
@@ -6957,17 +7067,20 @@ pub fn check_modules_with_workers(
     checker.diagnostics.sort_by(|left, right| {
         (left.expression(), left.code()).cmp(&(right.expression(), right.code()))
     });
+    let mut expression_types = std::collections::HashMap::new();
     let expressions = checker
         .source_types
-        .iter()
+        .into_iter()
         .map(|(id, ty)| CheckedExpression {
-            key: *id,
-            id: ExpressionLabel::new(id, &checker.source_modules),
-            ty: ty.clone(),
+            id: ExpressionLabel::new(&id, &checker.source_modules),
+            ty: expression_types
+                .entry(ty)
+                .or_insert_with_key(|ty| Arc::new(ty.clone()))
+                .clone(),
             effects: checker
                 .source_effects
-                .get(id)
-                .map(|effects| effects.iter().copied().collect())
+                .remove(&id)
+                .map(ClosedEffects::from)
                 .unwrap_or_default(),
         })
         .collect();
@@ -6990,10 +7103,7 @@ pub fn check_modules_with_workers(
         indexed_places: checker.source_indexed_places,
         direct_calls: checker.source_direct_calls,
         function_uses: checker.source_function_uses,
-        function_arities: functions_by_id
-            .iter()
-            .map(|(id, function)| (id.clone(), function.generic.generic_names.len()))
-            .collect(),
+        function_arities,
         function_values: checker.source_function_values,
         builtin_function_values: checker.source_builtin_function_values,
         function_view_inputs: checker.source_function_view_inputs,
@@ -7020,9 +7130,9 @@ pub fn check_modules_with_workers(
         nominal_type_depth: limits.max_type_depth,
         declarations: declarations.into_boxed_slice(),
         constants,
-        operators: checker.operators.into_boxed_slice(),
+        operators: checker.operators,
         expressions,
-        operations: checker.source_operations.into_boxed_slice(),
+        operations: checker.source_operations,
         diagnostics: checker.diagnostics.into_boxed_slice(),
         holes: checker.holes.into_boxed_slice(),
         build_accepted,

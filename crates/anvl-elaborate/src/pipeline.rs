@@ -39,8 +39,8 @@ impl CompileTimer {
 }
 
 /// The same checked pipeline feeds both interpreters and backend lowering.
-pub struct Compilation {
-    pub semantic: anvl_semantic::BuildGraph,
+pub struct Compilation<S = anvl_semantic::BuildGraph> {
+    pub semantic: S,
     pub interface: anvl_semantic::SourceInterface,
     pub graph: anvl_runtime::ExecutableGraph,
     pub program: anvl_ssa::VerifiedProgram,
@@ -126,9 +126,16 @@ pub fn compile_source_with_profile_and_workers(
     workers: std::num::NonZeroUsize,
 ) -> Result<Compilation, CheckedCompilationError> {
     *diagnostic = None;
-    let mut compiled =
-        compile_pipeline_inner(bytes, target, profile, false, diagnostic, false, workers)
-            .map_err(CheckedCompilationError::Source)?;
+    let mut compiled = compile_pipeline_inner(
+        bytes,
+        target,
+        profile,
+        false,
+        diagnostic,
+        |graph| graph,
+        workers,
+    )
+    .map_err(CheckedCompilationError::Source)?;
     let mut timer = CompileTimer::new();
     compiled.program = compiled
         .program
@@ -138,14 +145,14 @@ pub fn compile_source_with_profile_and_workers(
     Ok(compiled)
 }
 
-/// One-shot CLI only: compilation arenas are retained until process exit.
+/// One-shot CLI compilation; front-end graphs are released before SSA.
 /// Resident and library users must use the ordinary compilation entry points.
 pub fn compile_source_for_process_exit(
     bytes: &[u8],
     target: TargetPointerWidth,
     budget: &mut anvl_semantic::AdmissionBudget,
     diagnostic: &mut Option<CompilationDiagnostic>,
-) -> Result<Compilation, CheckedCompilationError> {
+) -> Result<Compilation<()>, CheckedCompilationError> {
     compile_source_for_process_exit_with_workers(
         bytes,
         target,
@@ -162,7 +169,7 @@ pub fn compile_source_for_process_exit_with_workers(
     budget: &mut anvl_semantic::AdmissionBudget,
     diagnostic: &mut Option<CompilationDiagnostic>,
     workers: std::num::NonZeroUsize,
-) -> Result<Compilation, CheckedCompilationError> {
+) -> Result<Compilation<()>, CheckedCompilationError> {
     *diagnostic = None;
     let mut compiled = compile_pipeline_inner(
         bytes,
@@ -170,7 +177,7 @@ pub fn compile_source_for_process_exit_with_workers(
         CompilationLimits::ordinary_programs(),
         false,
         diagnostic,
-        true,
+        drop,
         workers,
     )
     .map_err(CheckedCompilationError::Source)?;
@@ -620,21 +627,21 @@ fn compile_pipeline(
         limits,
         log_stream,
         diagnostic,
-        false,
+        |graph| graph,
         std::num::NonZeroUsize::MIN,
     )
 }
 
 #[allow(clippy::too_many_arguments)]
-fn compile_pipeline_inner(
+fn compile_pipeline_inner<S>(
     bytes: &[u8],
     target: TargetPointerWidth,
     limits: CompilationLimits,
     log_stream: bool,
     diagnostic: &mut Option<CompilationDiagnostic>,
-    process_exit: bool,
+    retain_semantic: impl FnOnce(anvl_semantic::BuildGraph) -> S,
     workers: std::num::NonZeroUsize,
-) -> Result<Compilation, String> {
+) -> Result<Compilation<S>, String> {
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
     timer.finish("parse");
@@ -659,8 +666,13 @@ fn compile_pipeline_inner(
         .then(|| parse_source(TYPES, limits.max_source_bytes, &mut None))
         .transpose()?;
     let mut inputs = vec![input];
+    let trusted = library
+        .as_ref()
+        .map(|_| TrustedLogStream::authenticate(TYPES, CATALOG))
+        .transpose()
+        .map_err(debug)?;
     let resolved = if let Some(library) = &library {
-        let trusted = TrustedLogStream::authenticate(TYPES, CATALOG).map_err(debug)?;
+        let trusted = trusted.as_ref().expect("authenticated library profile");
         inputs.push(ModuleInput::new(
             "pkg:anvl-log-stream-0.1",
             "log_stream",
@@ -676,7 +688,7 @@ fn compile_pipeline_inner(
                 64,
                 limits.max_resolution_input_bytes,
             ),
-            &trusted,
+            trusted,
         )
     } else {
         resolve_graph(
@@ -718,12 +730,13 @@ fn compile_pipeline_inner(
         return Err("source name resolution rejected the program".into());
     }
 
+    let const_config = ConstConfig::core0(u16::from(target.bits())).map_err(debug)?;
     let checked = check_modules_with_workers(
         &inputs,
         &resolved,
         limits.type_check,
         CheckMode::Build,
-        ConstConfig::core0(u16::from(target.bits())).map_err(debug)?,
+        const_config,
         PatternConfig::core0(),
         workers,
     )
@@ -767,11 +780,12 @@ fn compile_pipeline_inner(
         }
         return Err(format!("program rejected: {:?}", checked.diagnostics()));
     }
+    let semantic_context = hash_context()?;
     let semantic = materialize_checked_modules_with_workers(
         &inputs,
         &resolved,
         &checked,
-        hash_context()?,
+        semantic_context,
         limits.semantic,
         u16::from(target.bits()),
         1,
@@ -779,6 +793,16 @@ fn compile_pipeline_inner(
     )
     .map_err(debug)?;
     timer.finish("semantic graph");
+    if timer.0.is_some() {
+        eprintln!(
+            "compile storage: {} expressions, {} operators, {} operations, {} semantic nodes, {} origins",
+            checked.expressions().len(),
+            checked.operators().len(),
+            checked.operations().len(),
+            semantic.nodes().len(),
+            semantic.provenance().len()
+        );
+    }
     let module = resolved
         .module("pkg:cli", "main")
         .ok_or("missing application module")?;
@@ -786,12 +810,166 @@ fn compile_pipeline_inner(
         .symbol("main")
         .ok_or("program must define fn main".to_owned())?
         .id();
+    // Compute presentation/interface data while the arena is live, but defer
+    // errors until after elaboration to preserve the pipeline's error priority.
+    let source_metadata = (|| {
+        let function_nodes = crate::function_nodes(&parsed.root().view());
+        let mut contract_ranges = std::collections::BTreeSet::new();
+        for symbol in module.symbols().iter().filter(|symbol| {
+            symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Fn
+        }) {
+            if let Some(function) = crate::function_node(&function_nodes, symbol.span().start) {
+                for clause in crate::children(function, anvl_spec::SyntaxKind::ContractClause) {
+                    if let Some(condition) =
+                        crate::child(&clause, anvl_spec::SyntaxKind::ContractExpression)
+                    {
+                        let range = condition.text_range();
+                        contract_ranges.insert((range.start, range.end));
+                    }
+                }
+            }
+        }
+        let document = format!("{}:{}", input.package_id, input.module_path);
+        let expression_hashes = semantic
+            .nodes()
+            .iter()
+            .filter_map(|node| {
+                let anvl_semantic::ProvenanceOrigin::Source(origin) =
+                    semantic.provenance().get(node.provenance().get())?
+                else {
+                    return None;
+                };
+                let range = (origin.byte_start(), origin.byte_end());
+                (origin.document() == document && contract_ranges.contains(&range))
+                    .then(|| (range, node.content_hash()))
+            })
+            .collect::<BTreeMap<_, _>>();
+        let nominal_context = semantic
+            .nominal_context()
+            .ok_or("missing interface nominal context")?;
+        let interface_entries = module
+            .symbols()
+            .iter()
+            .map(|symbol| {
+                let ty = checked
+                    .declaration(symbol.id())
+                    .and_then(|decl| decl.ty())
+                    .ok_or("missing interface type")?;
+                let mut entry = anvl_semantic::SourceInterfaceEntry::new(
+                    symbol.is_public(),
+                    symbol.normalized_name(),
+                    symbol.id(),
+                    match symbol.kind() {
+                        anvl_resolve::DeclarationKind::Fn => {
+                            anvl_semantic::DeclarationKind::Function
+                        }
+                        anvl_resolve::DeclarationKind::Struct => {
+                            anvl_semantic::DeclarationKind::Struct
+                        }
+                        anvl_resolve::DeclarationKind::Enum => anvl_semantic::DeclarationKind::Enum,
+                        anvl_resolve::DeclarationKind::Const => {
+                            anvl_semantic::DeclarationKind::Const
+                        }
+                        anvl_resolve::DeclarationKind::Type => anvl_semantic::DeclarationKind::Type,
+                    },
+                    symbol.generic_arity() as u32,
+                    ty.clone(),
+                );
+                if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Const {
+                    let constant = checked
+                        .constant(symbol.id())
+                        .ok_or("missing interface constant")?;
+                    entry = entry.constant_value(
+                        anvl_semantic::checked_constant_transcript(constant, limits.semantic)
+                            .map_err(debug)?,
+                    );
+                }
+                if symbol.is_public()
+                    && matches!(
+                        symbol.kind(),
+                        anvl_resolve::DeclarationKind::Struct | anvl_resolve::DeclarationKind::Enum
+                    )
+                {
+                    let declaration = nominal_context
+                        .declaration(symbol.id())
+                        .ok_or("missing interface nominal declaration")?;
+                    entry = entry.public_shape(
+                        anvl_semantic::checked_nominal_shape_transcript(
+                            declaration,
+                            limits.semantic,
+                        )
+                        .map_err(debug)?,
+                    );
+                }
+                if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Fn {
+                    let function = crate::function_node(&function_nodes, symbol.span().start)
+                        .ok_or("missing interface function")?;
+                    for clause in crate::children(function, anvl_spec::SyntaxKind::ContractClause) {
+                        let fact = checked
+                            .lowering_facts()
+                            .contract(&anvl_type::source_expression_id(module, &clause))
+                            .ok_or("missing interface contract")?;
+                        let phase = match fact.phase() {
+                            anvl_type::CheckedContractPhase::Requires => "requires",
+                            anvl_type::CheckedContractPhase::Ensures => "ensures",
+                        };
+                        let condition =
+                            crate::child(&clause, anvl_spec::SyntaxKind::ContractExpression)
+                                .ok_or("missing interface condition")?;
+                        let range = condition.text_range();
+                        let hash = expression_hashes
+                            .get(&(range.start, range.end))
+                            .ok_or("missing interface contract hash")?;
+                        entry =
+                            entry.contract(format!("{phase}:{}", hash.qualified()).into_bytes());
+                    }
+                }
+                Ok(entry)
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let interface =
+            anvl_semantic::source_interface(&hash_context()?, &interface_entries, limits.semantic)
+                .map_err(debug)?;
+        let display_names = collect_display_names(&inputs, &resolved, &semantic);
+        let mut generic_copies = BTreeMap::new();
+        let mut generic_names = BTreeMap::new();
+        let mut type_names = anvl_spec::PRELUDE_NOMINAL_TYPES
+            .iter()
+            .map(|ty| (Box::<str>::from(ty.symbol), Box::<str>::from(ty.name)))
+            .collect::<BTreeMap<_, _>>();
+        for symbol in resolved
+            .modules()
+            .iter()
+            .flat_map(|module| module.symbols())
+        {
+            type_names.insert(
+                Box::<str>::from(symbol.id()),
+                Box::<str>::from(symbol.name()),
+            );
+            if symbol.kind() == anvl_resolve::DeclarationKind::Fn && symbol.generic_arity() != 0 {
+                generic_copies.insert(Box::<str>::from(symbol.name()), 0);
+                if let Some(subject) = semantic.subject(symbol.id()) {
+                    generic_names.insert(subject.clone(), Box::<str>::from(symbol.name()));
+                }
+            }
+        }
+        Ok::<_, String>((
+            interface,
+            display_names,
+            generic_copies,
+            generic_names,
+            type_names,
+        ))
+    })();
+    let elaboration = semantic.elaboration_metadata();
+    let semantic = retain_semantic(semantic);
+    timer.finish("source metadata");
     let graph = if log_stream {
         elaborate_log_stream_module(
             &inputs,
             &resolved,
             &checked,
-            &semantic,
+            &elaboration,
             entry,
             target,
             limits.elaboration,
@@ -801,7 +979,7 @@ fn compile_pipeline_inner(
             input,
             &resolved,
             &checked,
-            &semantic,
+            &elaboration,
             entry,
             target,
             limits.elaboration,
@@ -844,7 +1022,7 @@ fn compile_pipeline_inner(
                             matches!(expression.ty(), CanonicalType::Nominal { .. })
                                 && !crate::supported_copy_type(
                                     expression.ty(),
-                                    &semantic,
+                                    &elaboration,
                                     limits.elaboration.max_nodes,
                                     limits.elaboration.max_depth,
                                 )
@@ -867,10 +1045,41 @@ fn compile_pipeline_inner(
         debug(error)
     })?;
     timer.finish("elaboration");
+    let (interface, display_names, mut generic_copies, generic_names, type_names) =
+        source_metadata?;
 
     let context = graph
         .nominal_context()
         .ok_or("missing executable type context")?;
+    let mut instance_names = BTreeMap::new();
+    for (subject, origin, arguments) in context.function_instantiations() {
+        if let Some(name) = generic_names.get(origin) {
+            *generic_copies
+                .get_mut(name.as_ref())
+                .ok_or("missing generic definition")? += 1;
+            instance_names.insert(
+                subject.clone(),
+                format!(
+                    "{name}<{}>",
+                    arguments
+                        .iter()
+                        .map(|ty| instance_type_name(ty, &type_names))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+                .into(),
+            );
+        }
+    }
+    timer.finish("metadata");
+    drop(type_names);
+    drop(generic_names);
+    drop(elaboration);
+    drop(inputs);
+    drop(library);
+    drop(parsed);
+    drop(checked);
+    drop(resolved);
     let signatures = graph
         .definitions()
         .iter()
@@ -933,154 +1142,6 @@ fn compile_pipeline_inner(
     let program =
         lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?;
     timer.finish("SSA");
-    let expression_hashes = semantic
-        .nodes()
-        .iter()
-        .filter_map(|node| {
-            let anvl_semantic::ProvenanceOrigin::Source(origin) =
-                semantic.provenance().get(node.provenance().get())?
-            else {
-                return None;
-            };
-            Some((
-                (
-                    origin.document().to_owned(),
-                    origin.byte_start(),
-                    origin.byte_end(),
-                ),
-                node.content_hash(),
-            ))
-        })
-        .collect::<BTreeMap<_, _>>();
-    let function_nodes = crate::function_nodes(&parsed.root().view());
-    let nominal_context = semantic
-        .nominal_context()
-        .ok_or("missing interface nominal context")?;
-    let interface_entries = module
-        .symbols()
-        .iter()
-        .map(|symbol| {
-            let ty = checked
-                .declaration(symbol.id())
-                .and_then(|decl| decl.ty())
-                .ok_or("missing interface type")?;
-            let mut entry = anvl_semantic::SourceInterfaceEntry::new(
-                symbol.is_public(),
-                symbol.normalized_name(),
-                symbol.id(),
-                match symbol.kind() {
-                    anvl_resolve::DeclarationKind::Fn => anvl_semantic::DeclarationKind::Function,
-                    anvl_resolve::DeclarationKind::Struct => anvl_semantic::DeclarationKind::Struct,
-                    anvl_resolve::DeclarationKind::Enum => anvl_semantic::DeclarationKind::Enum,
-                    anvl_resolve::DeclarationKind::Const => anvl_semantic::DeclarationKind::Const,
-                    anvl_resolve::DeclarationKind::Type => anvl_semantic::DeclarationKind::Type,
-                },
-                symbol.generic_arity() as u32,
-                ty.clone(),
-            );
-            if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Const {
-                let constant = checked
-                    .constant(symbol.id())
-                    .ok_or("missing interface constant")?;
-                entry = entry.constant_value(
-                    anvl_semantic::checked_constant_transcript(constant, limits.semantic)
-                        .map_err(debug)?,
-                );
-            }
-            if symbol.is_public()
-                && matches!(
-                    symbol.kind(),
-                    anvl_resolve::DeclarationKind::Struct | anvl_resolve::DeclarationKind::Enum
-                )
-            {
-                let declaration = nominal_context
-                    .declaration(symbol.id())
-                    .ok_or("missing interface nominal declaration")?;
-                entry = entry.public_shape(
-                    anvl_semantic::checked_nominal_shape_transcript(declaration, limits.semantic)
-                        .map_err(debug)?,
-                );
-            }
-            if symbol.is_public() && symbol.kind() == anvl_resolve::DeclarationKind::Fn {
-                let function = crate::function_node(&function_nodes, symbol.span().start)
-                    .ok_or("missing interface function")?;
-                for clause in crate::children(function, anvl_spec::SyntaxKind::ContractClause) {
-                    let fact = checked
-                        .lowering_facts()
-                        .contract(&anvl_type::source_expression_id(module, &clause))
-                        .ok_or("missing interface contract")?;
-                    let phase = match fact.phase() {
-                        anvl_type::CheckedContractPhase::Requires => "requires",
-                        anvl_type::CheckedContractPhase::Ensures => "ensures",
-                    };
-                    let condition =
-                        crate::child(&clause, anvl_spec::SyntaxKind::ContractExpression)
-                            .ok_or("missing interface condition")?;
-                    let range = condition.text_range();
-                    let hash = expression_hashes
-                        .get(&(
-                            format!("{}:{}", input.package_id, input.module_path),
-                            range.start,
-                            range.end,
-                        ))
-                        .ok_or("missing interface contract hash")?;
-                    entry = entry.contract(format!("{phase}:{}", hash.qualified()).into_bytes());
-                }
-            }
-            Ok(entry)
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let interface =
-        anvl_semantic::source_interface(&hash_context()?, &interface_entries, limits.semantic)
-            .map_err(debug)?;
-    let display_names = collect_display_names(&inputs, &resolved, &semantic);
-    let mut generic_copies = BTreeMap::new();
-    let mut generic_names = BTreeMap::new();
-    let mut type_names = anvl_spec::PRELUDE_NOMINAL_TYPES
-        .iter()
-        .map(|ty| (Box::<str>::from(ty.symbol), Box::<str>::from(ty.name)))
-        .collect::<BTreeMap<_, _>>();
-    for symbol in resolved
-        .modules()
-        .iter()
-        .flat_map(|module| module.symbols())
-    {
-        type_names.insert(
-            Box::<str>::from(symbol.id()),
-            Box::<str>::from(symbol.name()),
-        );
-        if symbol.kind() == anvl_resolve::DeclarationKind::Fn && symbol.generic_arity() != 0 {
-            generic_copies.insert(Box::<str>::from(symbol.name()), 0);
-            if let Some(subject) = semantic.subject(symbol.id()) {
-                generic_names.insert(subject.clone(), symbol.name());
-            }
-        }
-    }
-    let mut instance_names = BTreeMap::new();
-    for (subject, origin, arguments) in context.function_instantiations() {
-        if let Some(name) = generic_names.get(origin) {
-            *generic_copies
-                .get_mut(*name)
-                .ok_or("missing generic definition")? += 1;
-            instance_names.insert(
-                subject.clone(),
-                format!(
-                    "{name}<{}>",
-                    arguments
-                        .iter()
-                        .map(|ty| instance_type_name(ty, &type_names))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                )
-                .into(),
-            );
-        }
-    }
-    timer.finish("metadata");
-    if process_exit {
-        // The CLI exits immediately; the OS reclaims these large compilation arenas.
-        std::mem::forget((parsed, library, checked, resolved));
-    }
     Ok(Compilation {
         semantic,
         interface,
