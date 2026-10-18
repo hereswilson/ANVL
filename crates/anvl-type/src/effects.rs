@@ -72,6 +72,7 @@ enum ContractStatus {
 
 #[derive(Clone, Debug)]
 struct ContractFact {
+    source_id: SourceExpressionId,
     phase: ContractPhase,
     status: ContractStatus,
     expression: Box<str>,
@@ -79,6 +80,7 @@ struct ContractFact {
 
 #[derive(Clone, Debug)]
 struct AllocationFact {
+    source_id: SourceExpressionId,
     expression: Box<str>,
     fallibility: &'static str,
 }
@@ -110,13 +112,13 @@ pub(super) struct State {
 }
 
 impl State {
-    pub(super) fn checked_contracts(&self) -> BTreeMap<Box<str>, CheckedContract> {
+    pub(super) fn checked_contracts(&self) -> BTreeMap<SourceExpressionId, CheckedContract> {
         self.functions
             .values()
             .flat_map(|function| &function.contracts)
             .map(|contract| {
                 (
-                    contract.expression.clone(),
+                    contract.source_id,
                     CheckedContract {
                         phase: match contract.phase {
                             ContractPhase::Requires => CheckedContractPhase::Requires,
@@ -165,7 +167,7 @@ impl TypeChecker {
         self.effect_state.current = None;
     }
 
-    pub(super) fn observe_effect(&mut self, effect: Effect, expression: &str) {
+    pub(super) fn observe_effect(&mut self, effect: Effect, expression: &SourceExpressionId) {
         if !self.charge_operations(1) {
             return;
         }
@@ -180,13 +182,13 @@ impl TypeChecker {
         if fact.direct.insert(effect) {
             self.effect_state.metrics.effect_insertions += 1;
             fact.origins.entry(effect).or_insert(Origin {
-                expression: expression.into(),
+                expression: expression.expression_text(&self.source_modules),
                 callee: None,
             });
         }
     }
 
-    pub(super) fn observe_call(&mut self, callee: &str, expression: &str) {
+    pub(super) fn observe_call(&mut self, callee: &str, expression: &SourceExpressionId) {
         if !self.charge_operations(1) {
             return;
         }
@@ -199,20 +201,31 @@ impl TypeChecker {
             .get_mut(symbol)
             .unwrap()
             .calls
-            .insert(callee.into(), expression.into())
+            .insert(
+                callee.into(),
+                expression.expression_text(&self.source_modules),
+            )
             .is_none()
         {
             self.effect_state.metrics.call_edges += 1;
         }
     }
 
-    pub(super) fn observe_function_value_effects(&mut self, effects: &[Effect], expression: &str) {
+    pub(super) fn observe_function_value_effects(
+        &mut self,
+        effects: &[Effect],
+        expression: &SourceExpressionId,
+    ) {
         for effect in effects {
             self.observe_effect(*effect, expression);
         }
     }
 
-    pub(super) fn observe_allocation(&mut self, operation: PreludeOperation, expression: &str) {
+    pub(super) fn observe_allocation(
+        &mut self,
+        operation: PreludeOperation,
+        expression: &SourceExpressionId,
+    ) {
         let fallibility = match operation {
             PreludeOperation::Pure => return,
             PreludeOperation::InfallibleAllocation => "resource_abort",
@@ -230,7 +243,8 @@ impl TypeChecker {
             .unwrap()
             .allocations
             .push(AllocationFact {
-                expression: expression.into(),
+                source_id: *expression,
+                expression: expression.expression_text(&self.source_modules),
                 fallibility,
             });
     }
@@ -239,16 +253,21 @@ impl TypeChecker {
         &mut self,
         actual_symbol: &str,
         allowed: &[Effect],
-        expression: &str,
+        expression: &SourceExpressionId,
     ) {
         self.effect_state.inclusions.push(InclusionConstraint {
             actual_symbol: actual_symbol.into(),
             allowed: EffectSet::from_effects(allowed),
-            expression: expression.into(),
+            expression: expression.expression_text(&self.source_modules),
         });
     }
 
-    fn record_contract(&mut self, phase: ContractPhase, status: ContractStatus, expression: &str) {
+    fn record_contract(
+        &mut self,
+        phase: ContractPhase,
+        status: ContractStatus,
+        expression: &SourceExpressionId,
+    ) {
         if !self.charge_operations(1) {
             return;
         }
@@ -261,9 +280,10 @@ impl TypeChecker {
             .unwrap()
             .contracts
             .push(ContractFact {
+                source_id: *expression,
                 phase,
                 status,
-                expression: expression.into(),
+                expression: expression.expression_text(&self.source_modules),
             });
     }
 }
@@ -271,13 +291,13 @@ impl TypeChecker {
 pub(super) fn validate_clauses(
     function: &SyntaxNode,
     public: bool,
-    module_path: &str,
+    module: &ResolvedModule,
     checker: &mut TypeChecker,
 ) {
     if public && child(function, SyntaxKind::EffectClause).is_none() {
         checker.emit_reason(
             "E5003",
-            &expression_id(module_path, function),
+            &expression_id(module, function),
             "missing_public_clause",
         );
     }
@@ -287,7 +307,7 @@ pub(super) fn validate_clauses(
         let mut seen = BTreeSet::new();
         for name in children(&clause, SyntaxKind::EffectName) {
             let text = name.text().trim().to_owned();
-            let id = expression_id(module_path, &name);
+            let id = expression_id(module, &name);
             if !matches!(text.as_str(), "alloc" | "io" | "panic") {
                 checker.emit_reason("E5003", &id, "unknown_effect");
             } else if !seen.insert(text) {
@@ -332,7 +352,10 @@ pub(super) fn register_function(function: &SourceFunction, checker: &mut TypeChe
         origins.insert(
             Effect::Panic,
             Origin {
-                expression: expression_id("contract", node).into(),
+                expression: {
+                    let span = node.text_range();
+                    format!("contract:{:020}:{:020}", span.start, span.end).into()
+                },
                 callee: None,
             },
         );
@@ -370,7 +393,7 @@ pub(super) fn check_contracts(
             saw_ensures = true;
             ContractPhase::Ensures
         };
-        let id = expression_id(module.module_path(), &clause);
+        let id = expression_id(module, &clause);
         if requires && saw_ensures {
             checker.emit_reason("C6002", &id, "phase_order");
             continue;
@@ -500,7 +523,7 @@ pub(super) fn known_usize(node: &SyntaxNode, environment: &SourceEnvironment) ->
 pub(super) fn check_typed_function_value(
     actual: &CanonicalType,
     expected: &CanonicalType,
-    expression: &str,
+    expression: &SourceExpressionId,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
     if let (
@@ -526,7 +549,7 @@ pub(super) fn check_typed_function_value(
             expression,
             "function_effect_inclusion",
             excess.effects(),
-            vec![expression.into()].into_boxed_slice(),
+            vec![expression.expression_text(&checker.source_modules)].into_boxed_slice(),
         );
         return None;
     }
@@ -536,7 +559,7 @@ pub(super) fn check_typed_function_value(
 pub(super) fn check_function_value(
     function: &SourceFunction,
     expected: &CanonicalType,
-    expression: &str,
+    expression: &SourceExpressionId,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
     let CanonicalType::Function {
@@ -573,7 +596,11 @@ pub(super) fn check_function_value(
                 expression,
                 "function_effect_inclusion",
                 excess.effects(),
-                vec![function.generic.symbol().into(), expression.into()].into_boxed_slice(),
+                vec![
+                    function.generic.symbol().into(),
+                    expression.expression_text(&checker.source_modules),
+                ]
+                .into_boxed_slice(),
             );
             return None;
         }
@@ -1057,7 +1084,7 @@ pub(super) fn finalize(
                 for effect in callee.declared.unwrap_or(callee.inferred).effects() {
                     checker
                         .source_effects
-                        .entry(expression.clone())
+                        .entry(*expression)
                         .or_default()
                         .insert(effect);
                 }
@@ -1067,7 +1094,7 @@ pub(super) fn finalize(
             for allocation in &fact.allocations {
                 checker
                     .source_effects
-                    .entry(allocation.expression.clone())
+                    .entry(allocation.source_id)
                     .or_default()
                     .insert(Effect::Alloc);
             }

@@ -88,7 +88,12 @@ impl ConstState {
         }
     }
 
-    fn observe_depth(&mut self, depth: usize, expression: &str, checker: &mut TypeChecker) -> bool {
+    fn observe_depth(
+        &mut self,
+        depth: usize,
+        expression: &(impl ExpressionSubject + ?Sized),
+        checker: &mut TypeChecker,
+    ) -> bool {
         self.metrics.maximum_expression_depth = self.metrics.maximum_expression_depth.max(depth);
         if depth > self.config.max_expression_depth {
             self.exhaust(
@@ -108,7 +113,7 @@ impl ConstState {
         &mut self,
         resource: ConstLimit,
         amount: usize,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         checker: &mut TypeChecker,
     ) -> bool {
         if self.exhausted {
@@ -152,7 +157,7 @@ impl ConstState {
         resource: ConstLimit,
         limit: usize,
         attempted: usize,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         checker: &mut TypeChecker,
     ) {
         if self.exhausted {
@@ -173,7 +178,7 @@ impl ConstState {
     fn value(
         &mut self,
         value: ConstValue,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         checker: &mut TypeChecker,
     ) -> Result<Arc<ConstValue>, EvalError> {
         if self.charge(ConstLimit::MaterializedValueNodes, 1, expression, checker) {
@@ -230,7 +235,7 @@ pub(super) fn check_constants(
             let Some(ty) = values_by_id.get(symbol.id()).cloned() else {
                 continue;
             };
-            let expression_id = expression_id(module.module_path(), declaration);
+            let expression_id = expression_id(module, declaration);
             let previous = checker.current_declaration.replace(symbol.id().into());
             let mut dependencies = BTreeSet::new();
             let source_expression = child(declaration, SyntaxKind::Expression);
@@ -550,7 +555,7 @@ impl ConstBuilder<'_> {
         expected: Option<&CanonicalType>,
         depth: usize,
     ) -> Option<ConstExpr> {
-        let id = expression_id(self.module.module_path(), node);
+        let id = expression_id(self.module, node);
         if !self.state.observe_depth(depth, &id, self.checker) {
             return None;
         }
@@ -616,7 +621,11 @@ impl ConstBuilder<'_> {
         }
     }
 
-    fn invalid(&mut self, expression: &str, reason: &str) -> Option<ConstExpr> {
+    fn invalid(
+        &mut self,
+        expression: &(impl ExpressionSubject + ?Sized),
+        reason: &str,
+    ) -> Option<ConstExpr> {
         self.checker.emit_constant(
             "K6101",
             expression,
@@ -630,12 +639,12 @@ impl ConstBuilder<'_> {
         value: ConstValue,
         actual: CanonicalType,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<ConstExpr> {
         let ty = check_synthesized(actual, expected, expression, self.checker)?;
         Some(ConstExpr {
             ty,
-            expression: expression.into(),
+            expression: expression.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Literal(value),
         })
     }
@@ -644,7 +653,7 @@ impl ConstBuilder<'_> {
         &mut self,
         node: &SyntaxNode,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<ConstExpr> {
         let literal = token_text(node, TokenKind::IntegerLiteral)?;
         let ty = self
@@ -683,7 +692,7 @@ impl ConstBuilder<'_> {
         };
         Some(ConstExpr {
             ty,
-            expression: expression.into(),
+            expression: expression.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Literal(value),
         })
     }
@@ -692,7 +701,7 @@ impl ConstBuilder<'_> {
         &mut self,
         node: &SyntaxNode,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<ConstExpr> {
         let literal = token_text(node, TokenKind::FloatLiteral)?;
         let ty = self
@@ -712,7 +721,7 @@ impl ConstBuilder<'_> {
         };
         Some(ConstExpr {
             ty,
-            expression: expression.into(),
+            expression: expression.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Literal(value),
         })
     }
@@ -721,7 +730,7 @@ impl ConstBuilder<'_> {
         &mut self,
         node: &SyntaxNode,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<ConstExpr> {
         let literal = token_text(node, TokenKind::CharacterLiteral)?;
         let NormalizedValue::Character(value) = normalized_literal(&literal)? else {
@@ -768,11 +777,12 @@ impl ConstBuilder<'_> {
                 symbol,
                 &[current.ty.clone(), right.ty.clone()],
                 self.equality_definitions,
-                &expression_id(self.module.module_path(), node),
+                &expression_id(self.module, node),
             )?;
             current = ConstExpr {
                 ty: operator.result().clone(),
-                expression: expression_id(self.module.module_path(), node).into(),
+                expression: expression_id(self.module, node)
+                    .expression_text(&self.checker.source_modules),
                 kind: ConstExprKind::Operator {
                     operator,
                     operands: vec![current, right].into_boxed_slice(),
@@ -806,11 +816,12 @@ impl ConstBuilder<'_> {
                 symbol,
                 &[current.ty.clone()],
                 self.equality_definitions,
-                &expression_id(self.module.module_path(), node),
+                &expression_id(self.module, node),
             )?;
             current = ConstExpr {
                 ty: operator.result().clone(),
-                expression: expression_id(self.module.module_path(), node).into(),
+                expression: expression_id(self.module, node)
+                    .expression_text(&self.checker.source_modules),
                 kind: ConstExprKind::Operator {
                     operator,
                     operands: vec![current].into_boxed_slice(),
@@ -845,7 +856,7 @@ impl ConstBuilder<'_> {
                     self.checker.limits.max_type_depth,
                 )
             }) {
-                let id = expression_id(self.module.module_path(), node);
+                let id = expression_id(self.module, node);
                 let arguments = child(&suffixes[0], SyntaxKind::ArgumentList)
                     .map(|list| children(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
@@ -859,7 +870,7 @@ impl ConstBuilder<'_> {
                 {
                     self.checker.emit_reason(
                         "T3001",
-                        &expression_id(self.module.module_path(), &source),
+                        &expression_id(self.module, &source),
                         conversion::rejection_reason(&operand.ty, target, policy),
                     );
                     return None;
@@ -870,7 +881,7 @@ impl ConstBuilder<'_> {
                 }
                 return Some(ConstExpr {
                     ty,
-                    expression: id.into(),
+                    expression: id.expression_text(&self.checker.source_modules),
                     kind: ConstExprKind::Conversion {
                         target,
                         policy,
@@ -880,10 +891,7 @@ impl ConstBuilder<'_> {
             }
             return self.build_variant_call(&primary, &suffixes[0], expected, depth + 1);
         }
-        self.invalid(
-            &expression_id(self.module.module_path(), node),
-            "forbidden_postfix",
-        )
+        self.invalid(&expression_id(self.module, node), "forbidden_postfix")
     }
 
     fn build_tuple(
@@ -893,7 +901,7 @@ impl ConstBuilder<'_> {
         depth: usize,
     ) -> Option<ConstExpr> {
         let expressions = children(node, SyntaxKind::Expression);
-        let id = expression_id(self.module.module_path(), node);
+        let id = expression_id(self.module, node);
         if expressions.is_empty() {
             return self.literal(
                 ConstValue::Unit,
@@ -935,7 +943,7 @@ impl ConstBuilder<'_> {
         let ty = check_synthesized(ty, expected, &id, self.checker)?;
         Some(ConstExpr {
             ty,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Tuple(elements),
         })
     }
@@ -947,7 +955,7 @@ impl ConstBuilder<'_> {
         depth: usize,
     ) -> Option<ConstExpr> {
         let expressions = children(node, SyntaxKind::Expression);
-        let id = expression_id(self.module.module_path(), node);
+        let id = expression_id(self.module, node);
         let contextual = match expected {
             Some(CanonicalType::Array { element, .. }) => Some(element.as_ref()),
             Some(_) => {
@@ -1013,7 +1021,7 @@ impl ConstBuilder<'_> {
         };
         Some(ConstExpr {
             ty,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind,
         })
     }
@@ -1045,7 +1053,7 @@ impl ConstBuilder<'_> {
         node: &SyntaxNode,
     ) -> Option<ConstExpr> {
         let name = segments.last()?;
-        let id = expression_id(self.module.module_path(), node);
+        let id = expression_id(self.module, node);
         let Some((symbol, actual)) = self.environment.constants.get(name.as_ref()) else {
             self.checker
                 .emit("N2001", &id, expected.cloned(), None, true);
@@ -1055,7 +1063,7 @@ impl ConstBuilder<'_> {
         let ty = check_synthesized(actual.clone(), expected, &id, self.checker)?;
         Some(ConstExpr {
             ty,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Reference(symbol.clone()),
         })
     }
@@ -1076,7 +1084,7 @@ impl ConstBuilder<'_> {
             .find(|constant| constant.path == path)?;
         let primitive = PrimitiveType::parse(binding.ty)?;
         let ty = CanonicalType::Primitive(primitive);
-        let id = expression_id(self.module.module_path(), node);
+        let id = expression_id(self.module, node);
         let ty = check_synthesized(ty, expected, &id, self.checker)?;
         let text = if self.state.config.pointer_width == 32 {
             binding.value_32
@@ -1097,7 +1105,7 @@ impl ConstBuilder<'_> {
         };
         Some(ConstExpr {
             ty,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Literal(value),
         })
     }
@@ -1122,7 +1130,7 @@ impl ConstBuilder<'_> {
         if !variant.fields.is_empty() {
             return None;
         }
-        let id = expression_id(self.module.module_path(), node);
+        let id = expression_id(self.module, node);
         let ty = check_synthesized(
             CanonicalType::Nominal {
                 symbol: symbol.clone(),
@@ -1138,7 +1146,7 @@ impl ConstBuilder<'_> {
         }
         Some(ConstExpr {
             ty,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Variant {
                 symbol,
                 name: variant.name.clone(),
@@ -1158,7 +1166,7 @@ impl ConstBuilder<'_> {
         descendants(primary, SyntaxKind::Path, &mut paths);
         let path = paths.first()?;
         let segments = path_segments(path);
-        let id = expression_id(self.module.module_path(), suffix);
+        let id = expression_id(self.module, suffix);
         if segments.len() < 2 {
             return self.invalid(&id, "call");
         }
@@ -1211,7 +1219,7 @@ impl ConstBuilder<'_> {
                 &id,
                 self.checker,
             )?,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind: ConstExprKind::Variant {
                 symbol,
                 name: variant.name.clone(),
@@ -1228,7 +1236,7 @@ impl ConstBuilder<'_> {
         depth: usize,
     ) -> Option<ConstExpr> {
         let segments = path_segments(path);
-        let id = expression_id(self.module.module_path(), initializer);
+        let id = expression_id(self.module, initializer);
         let (type_segments, variant_name) = if segments.len() >= 2 {
             (
                 &segments[..segments.len() - 1],
@@ -1310,7 +1318,7 @@ impl ConstBuilder<'_> {
         )?;
         Some(ConstExpr {
             ty,
-            expression: id.into(),
+            expression: id.expression_text(&self.checker.source_modules),
             kind: if let Some(name) = variant {
                 ConstExprKind::Variant {
                     symbol,
@@ -1929,7 +1937,7 @@ fn logical_value_nodes(
     value: &ConstValue,
     state: &mut ConstState,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &(impl ExpressionSubject + ?Sized),
 ) -> Result<usize, EvalError> {
     if !state.charge(ConstLimit::OperationSteps, 1, expression, checker) {
         return Err(EvalError::Limit);
@@ -1981,7 +1989,7 @@ fn const_equal(
     right: &ConstValue,
     state: &mut ConstState,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &(impl ExpressionSubject + ?Sized),
 ) -> Result<bool, EvalError> {
     if !state.charge(ConstLimit::OperationSteps, 1, expression, checker) {
         return Err(EvalError::Limit);

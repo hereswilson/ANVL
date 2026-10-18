@@ -712,7 +712,7 @@ fn compile_pipeline(
                 let unsupported_call = *feature == "call_result_type"
                     && node.kind() == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::Postfix)
                     && checked
-                        .expression(&anvl_type::source_expression_id(input.module_path, &node))
+                        .source_expression(&anvl_type::source_expression_id(module, &node))
                         .is_some_and(|expression| {
                             matches!(expression.ty(), CanonicalType::Nominal { .. })
                                 && !crate::supported_copy_type(
@@ -879,7 +879,7 @@ fn compile_pipeline(
                 for clause in crate::children(function, anvl_spec::SyntaxKind::ContractClause) {
                     let fact = checked
                         .lowering_facts()
-                        .contract(&anvl_type::source_expression_id(input.module_path, &clause))
+                        .contract(&anvl_type::source_expression_id(module, &clause))
                         .ok_or("missing interface contract")?;
                     let phase = match fact.phase() {
                         anvl_type::CheckedContractPhase::Requires => "requires",

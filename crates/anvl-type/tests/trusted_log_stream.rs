@@ -103,7 +103,7 @@ fn authenticated_aliases_have_exact_signatures_copy_and_io_facts() {
             .filter_map(|expression| {
                 checked
                     .lowering_facts()
-                    .direct_call(expression.id())
+                    .direct_call(&expression.key())
                     .inspect(|_| {
                         assert_eq!(expression.effects(), [Effect::Io]);
                     })

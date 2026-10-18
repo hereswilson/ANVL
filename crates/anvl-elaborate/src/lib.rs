@@ -21,7 +21,7 @@ pub use pipeline::{
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
-use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, Symbol};
+use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule, Symbol};
 use anvl_runtime::{
     BinaryOperator, BinderId, CallArgument, CheckedPattern, ContractPhase, ContractProofStatus,
     DefinitionIndex, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph,
@@ -35,7 +35,7 @@ use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
 use anvl_type::{
     CanonicalType, CheckedBinderDescriptor, CheckedContractPhase, CheckedGraph,
     CheckedMatchPattern, CheckedScalarLiteral, ConstValue, Effect, ParameterMode, PrimitiveType,
-    source_expression_id,
+    SourceExpressionId, source_expression_id,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -234,13 +234,13 @@ fn elaborate_module(
     let operators = checked
         .operators()
         .iter()
-        .map(|operator| (operator.expression(), operator.symbol()))
+        .filter_map(|operator| operator.source_id().map(|id| (id, operator.symbol())))
         .collect::<HashSet<_>>();
     let mut preflight_nodes = 0;
     for ((symbol, node, arguments), subject) in functions.iter().zip(subjects.iter()) {
         preflight_nodes += preflight_function(
             Lowerer {
-                module_path: input.module_path,
+                module,
                 checked,
                 operators: &operators,
                 semantic,
@@ -269,7 +269,7 @@ fn elaborate_module(
         functions.into_iter().zip(subjects.iter().cloned())
     {
         let mut lowerer = Lowerer {
-            module_path: input.module_path,
+            module,
             checked,
             operators: &operators,
             semantic,
@@ -312,7 +312,7 @@ fn elaborate_module(
             .map(|(ordinal, parameter)| {
                 let descriptor = checked
                     .lowering_facts()
-                    .binder(&source_expression_id(input.module_path, &parameter))
+                    .binder(&source_expression_id(module, &parameter))
                     .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
                 Ok(Parameter::new(
                     lowerer.binder(descriptor)?,
@@ -342,7 +342,7 @@ fn elaborate_module(
             .ok_or(ElaborationError::MissingFact("function_value_target"))?
             .clone();
         let mut lowerer = Lowerer {
-            module_path: input.module_path,
+            module,
             checked,
             operators: &operators,
             semantic,
@@ -460,7 +460,7 @@ fn preflight_function(
         let descriptor = lowerer
             .checked
             .lowering_facts()
-            .binder(&source_expression_id(lowerer.module_path, &parameter))
+            .binder(&source_expression_id(lowerer.module, &parameter))
             .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
         if descriptor.owner_symbol() != lowerer.source_symbol
             || descriptor.scope_ordinal() != 0
@@ -485,9 +485,9 @@ struct Lowered {
 }
 
 struct Lowerer<'a> {
-    module_path: &'a str,
+    module: &'a ResolvedModule,
     checked: &'a CheckedGraph,
-    operators: &'a HashSet<(&'a str, &'a str)>,
+    operators: &'a HashSet<(SourceExpressionId, &'a str)>,
     semantic: &'a BuildGraph,
     indexes: &'a std::collections::HashMap<instantiation::InstanceKey, DefinitionIndex>,
     source_symbol: &'a str,
@@ -537,7 +537,7 @@ impl Lowerer<'_> {
             let fact = self
                 .checked
                 .lowering_facts()
-                .contract(&source_expression_id(self.module_path, &clause))
+                .contract(&source_expression_id(self.module, &clause))
                 .ok_or(ElaborationError::MissingFact("contract"))?;
             if fact.phase() != phase {
                 continue;
@@ -622,7 +622,7 @@ impl Lowerer<'_> {
                     if let Some(place) = self
                         .checked
                         .lowering_facts()
-                        .indexed_place(&source_expression_id(self.module_path, &binding_node))
+                        .indexed_place(&source_expression_id(self.module, &binding_node))
                         .cloned()
                     {
                         let target = self.binder(&place.root)?;
@@ -651,8 +651,7 @@ impl Lowerer<'_> {
                                     let source = expressions
                                         .iter()
                                         .find(|source| {
-                                            source_expression_id(self.module_path, source)
-                                                == id.as_ref()
+                                            source_expression_id(self.module, source) == *id
                                         })
                                         .ok_or(ElaborationError::MissingFact("place_index"))?;
                                     let index = self.lower_expression(source, depth + 1)?;
@@ -682,10 +681,7 @@ impl Lowerer<'_> {
                     if let Some(place) = self
                         .checked
                         .lowering_facts()
-                        .field_assignment_target(&source_expression_id(
-                            self.module_path,
-                            &binding_node,
-                        ))
+                        .field_assignment_target(&source_expression_id(self.module, &binding_node))
                         .cloned()
                     {
                         let value =
@@ -693,10 +689,10 @@ impl Lowerer<'_> {
                         bindings.push((None, value));
                         continue;
                     }
-                    if let Some((descriptor, bounds_panic)) =
-                        self.checked.lowering_facts().index_assignment_target(
-                            &source_expression_id(self.module_path, &binding_node),
-                        )
+                    if let Some((descriptor, bounds_panic)) = self
+                        .checked
+                        .lowering_facts()
+                        .index_assignment_target(&source_expression_id(self.module, &binding_node))
                     {
                         let target = self.binder(descriptor)?;
                         if target.owner() != &self.owner {
@@ -744,7 +740,7 @@ impl Lowerer<'_> {
                     let descriptor = self
                         .checked
                         .lowering_facts()
-                        .assignment_target(&source_expression_id(self.module_path, &binding_node))
+                        .assignment_target(&source_expression_id(self.module, &binding_node))
                         .ok_or(ElaborationError::Unsupported("assignment_place"))?;
                     let target = self.binder(descriptor)?;
                     if target.owner() != &self.owner {
@@ -792,7 +788,7 @@ impl Lowerer<'_> {
                 let descriptor = self
                     .checked
                     .lowering_facts()
-                    .binder(&source_expression_id(self.module_path, &binding_node))
+                    .binder(&source_expression_id(self.module, &binding_node))
                     .ok_or(ElaborationError::MissingFact("local_binder"))?;
                 let initializer = self.lower_expression(
                     &child(&binding_node, SyntaxKind::Expression)
@@ -1136,7 +1132,7 @@ impl Lowerer<'_> {
         if depth > self.max_depth {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
-        let id = source_expression_id(self.module_path, node);
+        let id = source_expression_id(self.module, node);
         let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
         if let Some(literal) = self.checked.lowering_facts().literal(&id) {
             return self.emit_checked(
@@ -1235,7 +1231,7 @@ impl Lowerer<'_> {
                     .to_vec();
                 let ty = self
                     .checked
-                    .expression(&id)
+                    .source_expression(&id)
                     .ok_or(ElaborationError::MissingFact("record_type"))?
                     .ty();
                 let CanonicalType::Nominal { symbol, .. } = ty else {
@@ -1277,7 +1273,7 @@ impl Lowerer<'_> {
                 if let Some(target) = self.checked.lowering_facts().function_value(&id) {
                     let signature = self
                         .checked
-                        .expression(&id)
+                        .source_expression(&id)
                         .ok_or(ElaborationError::MissingFact("function_value_type"))?
                         .ty()
                         .clone();
@@ -1375,7 +1371,7 @@ impl Lowerer<'_> {
                 if operands.len() != operators.len() + 1
                     || !operators
                         .iter()
-                        .all(|(_, spelling)| self.operators.contains(&(id.as_str(), *spelling)))
+                        .all(|(_, spelling)| self.operators.contains(&(id, *spelling)))
                 {
                     return Err(ElaborationError::MissingFact("typed_operator"));
                 }
@@ -1414,7 +1410,7 @@ impl Lowerer<'_> {
                     || !tokens
                         .iter()
                         .all(|token| token.leaf_kind() == LeafKind::Token(token_kind))
-                    || !self.operators.contains(&(id.as_str(), spelling))
+                    || !self.operators.contains(&(id, spelling))
                 {
                     return Err(ElaborationError::MissingFact("typed_operator"));
                 }
@@ -1455,7 +1451,7 @@ impl Lowerer<'_> {
                 let target = self.binder(descriptor)?;
                 let ty = self
                     .checked
-                    .expression(&id)
+                    .source_expression(&id)
                     .ok_or(ElaborationError::MissingFact("take_type"))?
                     .ty();
                 let operation = if !self.supports_copy(ty) && self.supports_value(ty) {
@@ -1488,7 +1484,7 @@ impl Lowerer<'_> {
             SyntaxKind::ArrayRepeatExpression => {
                 let ty = self
                     .checked
-                    .expression(&id)
+                    .source_expression(&id)
                     .ok_or(ElaborationError::MissingFact("array_type"))?
                     .ty();
                 if !self.supports_copy(ty) {
@@ -1514,7 +1510,7 @@ impl Lowerer<'_> {
             SyntaxKind::ArrayExpression => {
                 let ty = self
                     .checked
-                    .expression(&id)
+                    .source_expression(&id)
                     .ok_or(ElaborationError::MissingFact("array_type"))?
                     .ty();
                 let function_elements = matches!(ty, CanonicalType::Array { element, .. }
@@ -1556,7 +1552,7 @@ impl Lowerer<'_> {
                         let ordinal = self
                             .checked
                             .lowering_facts()
-                            .field_projection(&source_expression_id(self.module_path, suffix))
+                            .field_projection(&source_expression_id(self.module, suffix))
                             .ok_or(ElaborationError::MissingFact("field_projection"))?;
                         let CanonicalType::Nominal { symbol, .. } = &base.ty else {
                             return Err(ElaborationError::InvalidInput);
@@ -1745,12 +1741,12 @@ impl Lowerer<'_> {
         let ty = self
             .checked
             .lowering_facts()
-            .postfix_type(&source_expression_id(self.module_path, suffix))
+            .postfix_type(&source_expression_id(self.module, suffix))
             .ok_or(ElaborationError::MissingFact("postfix_type"))?
             .clone();
         let effects = self
             .checked
-            .expression(&source_expression_id(self.module_path, node))
+            .source_expression(&source_expression_id(self.module, node))
             .ok_or(ElaborationError::MissingFact("postfix_effects"))?
             .effects()
             .into();
@@ -1769,7 +1765,7 @@ impl Lowerer<'_> {
                 if let Some(signature) = self
                     .checked
                     .lowering_facts()
-                    .indirect_call(&source_expression_id(self.module_path, &suffix))
+                    .indirect_call(&source_expression_id(self.module, &suffix))
                     .cloned()
                 {
                     let callee = match value.take() {
@@ -1794,7 +1790,7 @@ impl Lowerer<'_> {
                     if let Some(constructor) = self
                         .checked
                         .lowering_facts()
-                        .variant_constructor(&source_expression_id(self.module_path, node))
+                        .variant_constructor(&source_expression_id(self.module, node))
                         .cloned()
                     {
                         self.lower_variant(node, &constructor, depth)?
@@ -1856,7 +1852,7 @@ impl Lowerer<'_> {
                     field_ordinal: self
                         .checked
                         .lowering_facts()
-                        .field_projection(&source_expression_id(self.module_path, &suffix))
+                        .field_projection(&source_expression_id(self.module, &suffix))
                         .ok_or(ElaborationError::MissingFact("field_ordinal"))?,
                 },
                 _ => return Err(ElaborationError::Unsupported("postfix")),
@@ -1925,7 +1921,7 @@ impl Lowerer<'_> {
         if let Some(conversion) = self
             .checked
             .lowering_facts()
-            .conversion(&source_expression_id(self.module_path, suffix))
+            .conversion(&source_expression_id(self.module, suffix))
             .copied()
         {
             let argument_nodes = arguments(suffix);
@@ -1965,21 +1961,21 @@ impl Lowerer<'_> {
         if let Some(call) = self
             .checked
             .lowering_facts()
-            .builtin_call(&source_expression_id(self.module_path, node))
+            .builtin_call(&source_expression_id(self.module, node))
         {
             return self.lower_builtin_call(node, suffix, call, depth);
         }
         if let Some(query) = self
             .checked
             .lowering_facts()
-            .text_query(&source_expression_id(self.module_path, node))
+            .text_query(&source_expression_id(self.module, node))
         {
             return self.lower_text_query(node, suffix, query, depth);
         }
         let result = self
             .checked
             .lowering_facts()
-            .postfix_type(&source_expression_id(self.module_path, suffix))
+            .postfix_type(&source_expression_id(self.module, suffix))
             .ok_or(ElaborationError::MissingFact("call_result_type"))?;
         if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_value(result) {
             return Err(ElaborationError::Unsupported("call_result_type"));
@@ -1987,11 +1983,11 @@ impl Lowerer<'_> {
         let target = self
             .checked
             .lowering_facts()
-            .direct_call(&source_expression_id(self.module_path, suffix))
+            .direct_call(&source_expression_id(self.module, suffix))
             .or_else(|| {
                 self.checked
                     .lowering_facts()
-                    .direct_call(&source_expression_id(self.module_path, node))
+                    .direct_call(&source_expression_id(self.module, node))
             })
             .ok_or(ElaborationError::MissingFact("direct_call"))?;
         let subject = self
@@ -2052,8 +2048,7 @@ impl Lowerer<'_> {
             }
         } else {
             SemanticOp::Call {
-                definition: self
-                    .instance(&source_expression_id(self.module_path, suffix), target)?,
+                definition: self.instance(&source_expression_id(self.module, suffix), target)?,
                 arguments: arguments.into_boxed_slice(),
             }
         };
@@ -2378,7 +2373,7 @@ impl Lowerer<'_> {
         let ordinals = self
             .checked
             .lowering_facts()
-            .record_fields(&source_expression_id(self.module_path, node))
+            .record_fields(&source_expression_id(self.module, node))
             .ok_or(ElaborationError::MissingFact("record_fields"))?
             .to_vec();
         let initializer =
@@ -2523,7 +2518,7 @@ impl Lowerer<'_> {
     fn lower_integer_literal(
         &mut self,
         node: &SyntaxNode,
-        id: &str,
+        id: &SourceExpressionId,
     ) -> Result<Lowered, ElaborationError> {
         let literal = self
             .checked
@@ -2540,7 +2535,7 @@ impl Lowerer<'_> {
     fn lower_unary(
         &mut self,
         node: &SyntaxNode,
-        id: &str,
+        id: &SourceExpressionId,
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
         let tokens = node
@@ -2563,7 +2558,7 @@ impl Lowerer<'_> {
                 LeafKind::Token(TokenKind::Tilde) => (UnaryOperator::BitwiseNot, "~"),
                 _ => return Err(ElaborationError::Unsupported("unary_operator")),
             };
-            if !self.operators.contains(&(id, spelling)) {
+            if !self.operators.contains(&(*id, spelling)) {
                 return Err(ElaborationError::MissingFact("typed_operator"));
             }
             value = self.emit_checked(
@@ -2589,7 +2584,7 @@ impl Lowerer<'_> {
         let fact = self
             .checked
             .lowering_facts()
-            .match_pattern(&source_expression_id(self.module_path, node));
+            .match_pattern(&source_expression_id(self.module, node));
         // Transparent Pattern and its child may have the same source span/id.
         // Inspect fields on the constructor node, not that wrapper.
         if syntax_kind(node) == Some(SyntaxKind::Pattern)
@@ -2756,7 +2751,7 @@ impl Lowerer<'_> {
 
     fn function_subject(
         &self,
-        expression: &str,
+        expression: &SourceExpressionId,
         target: &str,
     ) -> Result<DigestDescriptor, ElaborationError> {
         let origin = self
@@ -2784,7 +2779,7 @@ impl Lowerer<'_> {
 
     fn instance(
         &self,
-        expression: &str,
+        expression: &SourceExpressionId,
         target: &str,
     ) -> Result<DefinitionIndex, ElaborationError> {
         let arguments = self
@@ -2866,7 +2861,7 @@ impl Lowerer<'_> {
                 return self
                     .checked
                     .lowering_facts()
-                    .local_read(&source_expression_id(self.module_path, &current));
+                    .local_read(&source_expression_id(self.module, &current));
             }
             let mut children = current.children();
             let next = children.next()?;
@@ -2886,7 +2881,7 @@ impl Lowerer<'_> {
     ) -> Result<Lowered, ElaborationError> {
         let expression = self
             .checked
-            .expression(&source_expression_id(self.module_path, source))
+            .source_expression(&source_expression_id(self.module, source))
             .ok_or(ElaborationError::MissingFact("expression"))?;
         self.emit(
             expression.ty().clone(),

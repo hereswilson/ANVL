@@ -379,7 +379,7 @@ pub(super) fn check_variant_constructor(
     generics: &[Box<str>],
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &SourceExpressionId,
 ) -> Option<CanonicalType> {
     let constructor = match constructor {
         Ok(constructor) => constructor,
@@ -592,19 +592,11 @@ pub(super) fn check_match(
             && let Some(body_type) = &body_type
         {
             result_type = match result_type {
-                Some(previous) => checker.join(
-                    &previous,
-                    body_type,
-                    &expression_id(module.module_path(), arm),
-                ),
+                Some(previous) => checker.join(&previous, body_type, &expression_id(module, arm)),
                 None => Some(body_type.clone()),
             };
         }
-        typed_arms.push((
-            pattern,
-            guarded,
-            expression_id(module.module_path(), &pattern_node),
-        ));
+        typed_arms.push((pattern, guarded, expression_id(module, &pattern_node)));
         match_valid &= guard_valid && body_type.is_some();
     }
 
@@ -644,10 +636,7 @@ pub(super) fn check_match(
                 match render(witness, &mut budget) {
                     Ok(rendered) => {
                         budget.metrics.witnesses = budget.metrics.witnesses.saturating_add(1);
-                        checker.emit_pattern_witness(
-                            &expression_id(module.module_path(), node),
-                            &rendered,
-                        );
+                        checker.emit_pattern_witness(&expression_id(module, node), &rendered);
                     }
                     Err(fact) => {
                         checker.pattern_metrics = budget.metrics;
@@ -667,12 +656,7 @@ pub(super) fn check_match(
     }
 
     let result = result_type.unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
-    check_synthesized(
-        result,
-        expected,
-        &expression_id(module.module_path(), node),
-        checker,
-    )
+    check_synthesized(result, expected, &expression_id(module, node), checker)
 }
 
 pub(super) fn has_guard(arm: &SyntaxNode) -> bool {
@@ -713,10 +697,9 @@ fn build_pattern(
                     token.leaf_kind() == LeafKind::Token(TokenKind::Underscore)
                 })
             }) {
-                checker.source_match_patterns.insert(
-                    expression_id(module.module_path(), node).into(),
-                    CheckedMatchPattern::Wildcard,
-                );
+                checker
+                    .source_match_patterns
+                    .insert(expression_id(module, node), CheckedMatchPattern::Wildcard);
                 return Some(Pattern::Wild);
             }
             build_pattern(
@@ -799,7 +782,7 @@ fn bind(
     );
     if conversion::reserved_name(&normalized) || visible.contains(&normalized) {
         checker.emit_name_conflict(
-            &expression_id(module.module_path(), node),
+            &expression_id(module, node),
             distinct_source_name(&normalized, &visible),
         );
         return None;
@@ -808,18 +791,16 @@ fn bind(
     environment.values.insert(name.into(), ty.clone());
     checker
         .source_pattern_bindings
-        .insert(expression_id(module.module_path(), node).into(), ty.clone());
-    let id = expression_id(module.module_path(), node);
-    if let Some(descriptor) = environment.binder_descriptors.get(id.as_str()) {
-        checker
-            .source_binders
-            .insert(id.clone().into(), descriptor.clone());
+        .insert(expression_id(module, node), ty.clone());
+    let id = expression_id(module, node);
+    if let Some(descriptor) = environment.binder_descriptors.get(&id) {
+        checker.source_binders.insert(id, descriptor.clone());
         environment
             .local_binders
             .insert(name.into(), descriptor.clone());
         checker
             .source_match_patterns
-            .insert(id.into(), CheckedMatchPattern::Bind(descriptor.clone()));
+            .insert(id, CheckedMatchPattern::Bind(descriptor.clone()));
     }
     Some(())
 }
@@ -831,7 +812,7 @@ fn literal_pattern(
     checker: &mut TypeChecker,
     pointer_width: u16,
 ) -> Option<Pattern> {
-    let id = expression_id(module.module_path(), node);
+    let id = expression_id(module, node);
     let mut literal = None;
     let (key, display) = if token_text(node, TokenKind::KwTrue).is_some() {
         check_synthesized(
@@ -899,7 +880,7 @@ fn literal_pattern(
     if let Some(literal) = literal {
         checker
             .source_match_patterns
-            .insert(id.into(), CheckedMatchPattern::Literal(literal));
+            .insert(id, CheckedMatchPattern::Literal(literal));
     }
     Some(Pattern::Constructor(
         Constructor {
@@ -934,10 +915,9 @@ fn tuple_pattern(
         if expected != &CanonicalType::Primitive(PrimitiveType::Unit) {
             return invalid("T3001", node, expected, module, checker);
         }
-        checker.source_match_patterns.insert(
-            expression_id(module.module_path(), node).into(),
-            CheckedMatchPattern::Unit,
-        );
+        checker
+            .source_match_patterns
+            .insert(expression_id(module, node), CheckedMatchPattern::Unit);
         return Some(Pattern::Constructor(
             Constructor {
                 key: "unit".into(),
@@ -970,10 +950,9 @@ fn tuple_pattern(
             )
         })
         .collect::<Option<Box<[_]>>>()?;
-    checker.source_match_patterns.insert(
-        expression_id(module.module_path(), node).into(),
-        CheckedMatchPattern::Tuple,
-    );
+    checker
+        .source_match_patterns
+        .insert(expression_id(module, node), CheckedMatchPattern::Tuple);
     Some(Pattern::Constructor(
         Constructor {
             key: format!("tuple:{}", types.len()).into(),
@@ -1052,7 +1031,7 @@ fn variant_pattern(
         .collect::<Option<Box<[_]>>>()?;
     let type_name = display_name(environment, &definition);
     checker.source_match_patterns.insert(
-        expression_id(module.module_path(), node).into(),
+        expression_id(module, node),
         CheckedMatchPattern::Variant {
             symbol: symbol.clone(),
             ordinal: variant_ordinal as u32,
@@ -1194,7 +1173,7 @@ fn record_pattern(
         })
         .collect::<Option<Box<[_]>>>()?;
     checker.source_match_patterns.insert(
-        expression_id(module.module_path(), node).into(),
+        expression_id(module, node),
         CheckedMatchPattern::Record {
             symbol: symbol.clone(),
             variant: variant_ordinal,
@@ -1224,7 +1203,7 @@ fn invalid(
 ) -> Option<Pattern> {
     checker.emit(
         code,
-        &expression_id(module.module_path(), node),
+        &expression_id(module, node),
         Some(expected.clone()),
         None,
         true,

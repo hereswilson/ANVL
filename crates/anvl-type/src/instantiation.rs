@@ -98,7 +98,7 @@ pub(super) fn parameters_fit(ty: &CanonicalType, arity: usize) -> bool {
 pub(super) fn collect_canonical_evidence(
     template: &CanonicalType,
     actual: &CanonicalType,
-    expression: &str,
+    expression: &(impl ExpressionSubject + ?Sized),
     substitutions: &mut [Option<CanonicalType>],
     checker: &mut TypeChecker,
 ) -> bool {
@@ -195,7 +195,7 @@ pub(super) fn source_evidence_type(
 pub(super) fn function_value_arguments(
     function: &SourceFunction,
     expected: Option<&CanonicalType>,
-    expression: &str,
+    expression: &(impl ExpressionSubject + ?Sized),
     checker: &mut TypeChecker,
 ) -> Option<Box<[CanonicalType]>> {
     if function.generic.generic_names.is_empty() {
@@ -281,7 +281,7 @@ pub(super) fn validate_source_types(
                 let previous = checker.current_declaration.replace(symbol.id().into());
                 checker.emit_reason(
                     "T3001",
-                    &expression_id(module.module_path(), &annotation),
+                    &expression_id(module, &annotation),
                     "constant_requires_closed_type",
                 );
                 checker.current_declaration = previous;
@@ -334,13 +334,7 @@ pub(super) fn validate_source_types(
                 };
                 if let Some(code) = code {
                     let previous = checker.current_declaration.replace(symbol.id().into());
-                    checker.emit(
-                        code,
-                        &expression_id(module.module_path(), &path),
-                        None,
-                        None,
-                        true,
-                    );
+                    checker.emit(code, &expression_id(module, &path), None, None, true);
                     checker.current_declaration = previous;
                 }
             }
@@ -392,7 +386,7 @@ pub(super) fn check_cycles(checker: &mut TypeChecker) {
     let mut uses = checker
         .source_function_uses
         .iter()
-        .map(|(id, site)| (id.clone(), site.clone()))
+        .map(|(id, site)| (*id, site.clone()))
         .collect::<Vec<_>>();
     uses.sort_by_key(|(_, site)| {
         (
@@ -501,6 +495,7 @@ pub(super) fn collect_unreachable_calls(
     let mut limits = checker.limits;
     limits.max_operations = remaining;
     let mut probe = TypeChecker::new(limits, checker.mode).expect("bounded source probe");
+    probe.source_modules = checker.source_modules.clone();
     probe.current_declaration = checker.current_declaration.clone();
     probe.live_inference_variables = checker.live_inference_variables;
     probe.pattern_config = checker.pattern_config;
