@@ -1077,7 +1077,7 @@ pub struct DefinitionSpec {
     root: NodeIndex,
     signature: Box<[u8]>,
     nominal_shape: Box<[u8]>,
-    dependencies: Box<[Box<str>]>,
+    dependencies: Vec<Box<str>>,
 }
 
 impl DefinitionSpec {
@@ -1089,7 +1089,7 @@ impl DefinitionSpec {
             root,
             signature: Box::new([]),
             nominal_shape: Box::new([]),
-            dependencies: Box::new([]),
+            dependencies: Vec::new(),
         }
     }
 
@@ -1099,11 +1099,7 @@ impl DefinitionSpec {
     }
 
     pub fn dependency(mut self, symbol: &str) -> Self {
-        let mut dependencies = self.dependencies.into_vec();
-        dependencies.push(symbol.into());
-        dependencies.sort();
-        dependencies.dedup();
-        self.dependencies = dependencies.into_boxed_slice();
+        self.dependencies.push(symbol.into());
         self
     }
 }
@@ -1294,7 +1290,7 @@ impl SemanticGraphBuilder {
         Ok(index)
     }
 
-    pub fn add_definition(&mut self, spec: DefinitionSpec) -> Result<(), SemanticError> {
+    pub fn add_definition(&mut self, mut spec: DefinitionSpec) -> Result<(), SemanticError> {
         if self.definitions.len() >= self.limits.max_definitions {
             self.record_failure(SemanticError::LimitExceeded(GraphLimit::Definitions));
             return Err(SemanticError::LimitExceeded(GraphLimit::Definitions));
@@ -1309,6 +1305,8 @@ impl SemanticGraphBuilder {
             self.record_failure(SemanticError::IncompleteBuild);
             return Err(SemanticError::IncompleteBuild);
         }
+        spec.dependencies.sort();
+        spec.dependencies.dedup();
         if self.definitions.insert(spec.symbol.clone(), spec).is_some() {
             self.record_failure(SemanticError::DuplicateDefinition);
             return Err(SemanticError::DuplicateDefinition);

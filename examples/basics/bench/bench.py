@@ -325,7 +325,50 @@ def generate(language, count, edited):
     return "\n".join(lines) + "\n"
 
 
+def command_scaling(options, anvl):
+    """Check ANVL frontend scaling using whole-process wall time, never instruction counts."""
+    if options.repeat < 1:
+        raise SystemExit("scaling-check --repeat must be positive")
+    if anvl is None:
+        raise SystemExit("scaling check requires --anvl pointing to the release CLI")
+    results, commands = [], []
+    folder = options.work / "scaling"
+    folder.mkdir(parents=True, exist_ok=True)
+    for count in (1000, 10000):
+        source = folder / f"functions-{count}.anvl"
+        source.write_text(generate("anvl", count, 500), encoding="utf-8", newline="\n")
+        commands.append([str(anvl), "check", str(source)])
+        results.append({"functions": count, "seconds": [], "peak_bytes": []})
+    def sample(index, retain):
+        code, stdout, stderr, seconds, peak = measure(commands[index], options.timeout)
+        if code != 0 or stdout.strip() != "checked: main":
+            raise SystemExit(f"scaling check failed at {results[index]['functions']} functions: {stderr or stdout}")
+        if retain:
+            results[index]["seconds"].append(seconds)
+            if peak is not None:
+                results[index]["peak_bytes"].append(peak)
+    for index in range(2):
+        sample(index, False)
+    # Interleave sizes and reverse each pair to reduce thermal/order drift.
+    for repeat in range(options.repeat):
+        for index in ((0, 1) if repeat % 2 == 0 else (1, 0)):
+            sample(index, True)
+    for row in results:
+        row["median_seconds"] = statistics.median(row["seconds"])
+        row["median_peak_bytes"] = statistics.median(row["peak_bytes"]) if row["peak_bytes"] else None
+        print(f"{row['functions']:>5} functions: {row['median_seconds']:.4f} s; "
+              f"peak {row['median_peak_bytes']} bytes")
+    ratio = results[1]["median_seconds"] / results[0]["median_seconds"]
+    ok = ratio <= 10.5
+    save("scaling", {"results": results, "ratio": ratio, "maximum_ratio": 10.5, "ok": ok})
+    print(f"t(10k)/t(1k): {ratio:.3f} (maximum 10.5): {'ok' if ok else 'FAIL'}")
+    if not ok:
+        raise SystemExit(1)
+
+
 def command_compile(options, config, anvl):
+    if options.scaling_check:
+        return command_scaling(options, anvl)
     toolchains = config["toolchains"]
     names = available(options.toolchains.split(","), toolchains, anvl)
     count = options.functions
@@ -380,6 +423,9 @@ def main():
     run.add_argument("--baseline", default="rust-release")
     compile_ = sub.add_parser("compile", help="build-time benchmark")
     compile_.add_argument("--functions", type=int, default=1000)
+    compile_.add_argument("--scaling-check", action="store_true",
+                          help="check ANVL frontend 10k/1k wall-time ratio <= 10.5")
+    compile_.add_argument("--repeat", type=int, default=5, help="scaling-check samples after warm-up")
     compile_.add_argument("--toolchains", default="c-dev,c-release,rust-dev,rust-release,zig-debug,zig-release-fast,"
                                                  "go-dev,go-release,anvl-dev,anvl-release")
     options = parser.parse_args()

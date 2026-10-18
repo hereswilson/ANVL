@@ -1075,6 +1075,12 @@ pub(super) fn finalize(
         }
     }
     if !checker.exhausted {
+        let mut declaration_indexes = BTreeMap::new();
+        for (index, declaration) in declarations.iter().enumerate() {
+            declaration_indexes
+                .entry(declaration.symbol.clone())
+                .or_insert(index);
+        }
         for (symbol, function) in functions.iter_mut() {
             let fact = &state.functions[symbol];
             let effects = fact.declared.unwrap_or(fact.inferred).effects();
@@ -1082,11 +1088,8 @@ pub(super) fn finalize(
                 function.generic.effects = effects.clone();
                 function.canonical = function.generic.canonical_type().unwrap();
             }
-            if let Some(declaration) = declarations
-                .iter_mut()
-                .find(|declaration| declaration.symbol.as_ref() == symbol.as_ref())
-            {
-                declaration.ty = Some(function.canonical.clone());
+            if let Some(&index) = declaration_indexes.get(symbol) {
+                declarations[index].ty = Some(function.canonical.clone());
             }
         }
         // The inference graph deduplicates edges by callee, but execution facts

@@ -246,7 +246,7 @@ fn frontend_rejections_have_specific_codes_and_source_locations() {
 
 #[test]
 fn source_declaration_limit_has_a_readable_diagnostic() {
-    use anvl_elaborate::compile_source_with_admission_and_diagnostics;
+    use anvl_elaborate::{CompilationLimits, compile_source_with_profile};
     let mut source = String::from("module main;\nfn main() {}\n");
     for n in 0..4096 {
         source.push_str(&format!("fn f{n}() {{}}\n"));
@@ -254,10 +254,11 @@ fn source_declaration_limit_has_a_readable_diagnostic() {
     let mut budget = AdmissionBudget::new(AdmissionLimits::new(1_000_000, 100_000, 256).unwrap());
     let mut diagnostic = None;
     assert!(
-        compile_source_with_admission_and_diagnostics(
+        compile_source_with_profile(
             source.as_bytes(),
             TargetPointerWidth::W64,
             &mut budget,
+            CompilationLimits::restricted_programs(),
             &mut diagnostic
         )
         .is_err()
@@ -354,4 +355,42 @@ fn main()->E !{panic} {
 "#,
         Err(PanicPayload::Explicit("nested".into())),
     );
+}
+
+#[test]
+fn ordinary_profile_boundary_reports_the_configured_active_limit() {
+    use anvl_elaborate::{CompilationLimits, compile_source_with_profile};
+    let ordinary = CompilationLimits::ordinary_programs();
+    assert_eq!(
+        CompilationLimits::restricted_programs().max_declarations,
+        4096
+    );
+    assert_eq!(ordinary.max_declarations, 16_384);
+    assert_eq!(ordinary.semantic.max_definitions(), 16_384);
+    let profile = CompilationLimits {
+        max_declarations: 4,
+        ..ordinary
+    };
+    for (count, accepted) in [(4, true), (5, false)] {
+        let mut source = String::from("module main; fn main() {}\n");
+        for n in 1..count {
+            source.push_str(&format!("fn f{n}() {{}}\n"));
+        }
+        let mut budget =
+            AdmissionBudget::new(AdmissionLimits::new(1_000_000, 100_000, 256).unwrap());
+        let mut diagnostic = None;
+        let result = compile_source_with_profile(
+            source.as_bytes(),
+            TargetPointerWidth::W64,
+            &mut budget,
+            profile,
+            &mut diagnostic,
+        );
+        assert_eq!(result.is_ok(), accepted, "{:?}", result.as_ref().err());
+        if !accepted {
+            let diagnostic = diagnostic.unwrap();
+            assert_eq!(diagnostic.code, "CLI0001");
+            assert!(diagnostic.message.contains("4 declarations"));
+        }
+    }
 }

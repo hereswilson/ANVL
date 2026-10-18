@@ -2,7 +2,7 @@
 
 //! Direct bounded reference execution for ANVL Core-0.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::{error::Error, fmt};
 
@@ -963,7 +963,7 @@ pub struct ExecutableGraph {
     schema: Box<str>,
     nodes: Box<[ExecutableNode]>,
     definitions: Box<[ExecutableDefinition]>,
-    definition_indexes: BTreeMap<DigestDescriptor, DefinitionIndex>,
+    definition_indexes: HashMap<DigestDescriptor, DefinitionIndex>,
     entry: DefinitionIndex,
     runtime_nominals: Option<RuntimeNominalSubjects>,
     target_pointer_width: TargetPointerWidth,
@@ -1011,7 +1011,7 @@ pub struct ExecutableGraphBuilder {
     runtime_nominals: Option<RuntimeNominalSubjects>,
     target_pointer_width: TargetPointerWidth,
     /// Nodes added so far per owner, so a new node does not rescan the graph.
-    owner_ordinals: BTreeMap<DigestDescriptor, u64>,
+    owner_ordinals: HashMap<DigestDescriptor, u64>,
 }
 
 impl ExecutableGraphBuilder {
@@ -1028,7 +1028,7 @@ impl ExecutableGraphBuilder {
             definitions: Vec::new(),
             runtime_nominals: None,
             target_pointer_width: TargetPointerWidth::W64,
-            owner_ordinals: BTreeMap::new(),
+            owner_ordinals: HashMap::new(),
         }
     }
 
@@ -1185,24 +1185,26 @@ impl ExecutableGraphBuilder {
             {
                 return Err(GraphError::InvalidBinderOwner);
             }
-            let mut binders = BTreeMap::new();
+            // Owners were checked above; only the two local integer ordinals differ.
+            let key = |binder: &BinderId| (binder.scope_ordinal, binder.binder_ordinal);
+            let mut binders = std::collections::BTreeSet::new();
             if definition
                 .parameters
                 .iter()
-                .any(|parameter| binders.insert(parameter.binder.clone(), ()).is_some())
+                .any(|parameter| !binders.insert(key(&parameter.binder)))
                 || definition
                     .result_binder
                     .as_ref()
-                    .is_some_and(|binder| binders.insert(binder.clone(), ()).is_some())
+                    .is_some_and(|binder| !binders.insert(key(binder)))
             {
                 return Err(GraphError::DuplicateBinder);
             }
         }
-        let mut subjects = BTreeMap::new();
+        let mut subjects = HashMap::with_capacity(self.definitions.len());
         if self
             .definitions
             .iter()
-            .any(|definition| subjects.insert(definition.subject.clone(), ()).is_some())
+            .any(|definition| subjects.insert(&definition.subject, ()).is_some())
         {
             return Err(GraphError::DuplicateDefinition);
         }
