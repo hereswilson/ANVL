@@ -112,3 +112,16 @@ frontend wall-time and peak-memory check (median of five; ratio at most 10.5).
 - ANVL's interpreters at commit 7056dd8: see the table above. None of the medium
   kernels finish yet. `compile` works for ANVL only up to about 10 functions: 30
   hit `LimitExceeded(ProvenanceRecords)`, and 1,000 exceed the 64 KB source cap.
+
+### Frontend workers
+
+The CLI uses `available_parallelism()` by default. Pass `--workers 1` to
+`anvl check` or `anvl run` for serial compilation. Small definition sets stay
+serial to avoid thread startup cost. The library's existing entry points keep
+serial scheduling; explicit worker-count entry points use the same ordered
+merge and finite budgets. SSA verification runs for every lowered function.
+
+CI compares exit status, stdout and stderr bytes with one and multiple workers
+for every basics corpus (`run.py --compare-workers`). Compiler tests also compare
+complete semantic/executable/SSA projections and constrained-budget diagnostics.
+See [TOOLCHAINS.md](TOOLCHAINS.md) for the October 18 frontend measurements.

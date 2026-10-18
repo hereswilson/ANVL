@@ -6262,6 +6262,15 @@ pub fn lower_program(
     signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
     limits: SsaLimits,
 ) -> Result<VerifiedProgram, LoweringError> {
+    lower_program_with_workers(graph, signatures, limits, std::num::NonZeroUsize::MIN)
+}
+
+pub fn lower_program_with_workers(
+    graph: &ExecutableGraph,
+    signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+    workers: std::num::NonZeroUsize,
+) -> Result<VerifiedProgram, LoweringError> {
     let mut signatures_by_index = BTreeMap::new();
     for (index, signature) in signatures {
         if signatures_by_index.insert(index.get(), signature).is_some() {
@@ -6278,15 +6287,24 @@ pub fn lower_program(
         return Err(LoweringError::Signature);
     }
 
-    let mut functions = Vec::with_capacity(graph.definitions().len());
-    for (index, signature) in signatures_by_index {
-        functions.push(lower_definition(
-            graph,
-            DefinitionIndex::new(index),
-            signature,
-            limits,
-        )?);
-    }
+    let jobs = signatures_by_index.into_iter().collect::<Vec<_>>();
+    let mut functions = Vec::with_capacity(jobs.len());
+    anvl_type::parallel::for_each_ordered(
+        &jobs,
+        workers,
+        |_, (index, signature)| {
+            lower_definition(
+                graph,
+                DefinitionIndex::new(*index),
+                signature.clone(),
+                limits,
+            )
+        },
+        |_, result| {
+            functions.push(result?);
+            Ok::<_, LoweringError>(())
+        },
+    )?;
     for (definition, function) in graph.definitions().iter().zip(functions.iter()) {
         for contract in definition.requires().iter().chain(definition.ensures()) {
             let subject = graph

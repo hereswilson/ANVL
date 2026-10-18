@@ -5,7 +5,7 @@ mod display;
 
 use std::{env, fs, path::Path, process::ExitCode};
 
-use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit};
+use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit_with_workers};
 use anvl_runtime::{
     IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode,
     ReferenceCostPolicy, RuntimeValue, TargetPointerWidth, ValidatedValue,
@@ -37,10 +37,16 @@ fn run() -> Result<(), String> {
         .with_transitions(1_000_000_000)
         .with_value_elements(1_000_000_000)
         .with_value_bytes(2_000_000_000);
+    let mut workers = std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN);
     let mut values = Vec::new();
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
-        if text == "--admission-budget" {
+        if text == "--workers" {
+            let count = arguments.next().ok_or_else(usage)?;
+            let count = usize::try_from(positive_limit(count.to_str().ok_or_else(usage)?, text)?)
+                .map_err(|_| usage())?;
+            workers = std::num::NonZeroUsize::new(count).ok_or_else(usage)?;
+        } else if text == "--admission-budget" {
             let limit_text = arguments.next().ok_or_else(usage)?;
             let parts = limit_text
                 .to_str()
@@ -100,11 +106,12 @@ fn run() -> Result<(), String> {
         })
         .map_err(|error| format!("cannot read source: {error}"))?;
     let mut diagnostic = None;
-    let compiled = compile_source_for_process_exit(
+    let compiled = compile_source_for_process_exit_with_workers(
         &bytes,
         TargetPointerWidth::W64,
         &mut budget,
         &mut diagnostic,
+        workers,
     )
     .map_err(|error| {
         let hint = match &error {
@@ -396,7 +403,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nLIMITS: --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

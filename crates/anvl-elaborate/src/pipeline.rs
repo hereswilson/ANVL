@@ -1,5 +1,5 @@
 use crate::{
-    ElaborationLimits, elaborate_checked_module, elaborate_log_stream_module,
+    ElaborationLimits, elaborate_checked_module_with_workers, elaborate_log_stream_module,
     runtime_parameter_mode,
 };
 use anvl_resolve::{
@@ -9,10 +9,12 @@ use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::{DigestDescriptor, HashContext, SemanticLimits, materialize_checked_modules};
 use anvl_spec::{EDITION, RULE_SET_HASH, SEMANTIC_CONFIGURATION_HASH};
 use anvl_ssa::{
-    LoweringParameter, LoweringSignature, Ownership, SsaLimits, SsaType, lower_program,
+    LoweringParameter, LoweringSignature, Ownership, SsaLimits, SsaType, lower_program_with_workers,
 };
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
-use anvl_type::{CanonicalType, CheckMode, ConstConfig, PatternConfig, TypeLimits, check_modules};
+use anvl_type::{
+    CanonicalType, CheckMode, ConstConfig, PatternConfig, TypeLimits, check_modules_with_workers,
+};
 use std::collections::BTreeMap;
 use std::time::Instant;
 
@@ -103,9 +105,28 @@ pub fn compile_source_with_profile(
     profile: CompilationLimits,
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, CheckedCompilationError> {
+    compile_source_with_profile_and_workers(
+        bytes,
+        target,
+        budget,
+        profile,
+        diagnostic,
+        std::num::NonZeroUsize::MIN,
+    )
+}
+
+pub fn compile_source_with_profile_and_workers(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    profile: CompilationLimits,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation, CheckedCompilationError> {
     *diagnostic = None;
-    let mut compiled = compile_pipeline(bytes, target, profile, false, diagnostic)
-        .map_err(CheckedCompilationError::Source)?;
+    let mut compiled =
+        compile_pipeline_inner(bytes, target, profile, false, diagnostic, false, workers)
+            .map_err(CheckedCompilationError::Source)?;
     let mut timer = CompileTimer::new();
     compiled.program = compiled
         .program
@@ -123,6 +144,23 @@ pub fn compile_source_for_process_exit(
     budget: &mut anvl_semantic::AdmissionBudget,
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, CheckedCompilationError> {
+    compile_source_for_process_exit_with_workers(
+        bytes,
+        target,
+        budget,
+        diagnostic,
+        std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN),
+    )
+}
+
+/// One-shot CLI compilation with an explicit deterministic worker count.
+pub fn compile_source_for_process_exit_with_workers(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation, CheckedCompilationError> {
     *diagnostic = None;
     let mut compiled = compile_pipeline_inner(
         bytes,
@@ -131,6 +169,7 @@ pub fn compile_source_for_process_exit(
         false,
         diagnostic,
         true,
+        workers,
     )
     .map_err(CheckedCompilationError::Source)?;
     let mut timer = CompileTimer::new();
@@ -573,9 +612,18 @@ fn compile_pipeline(
     log_stream: bool,
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, String> {
-    compile_pipeline_inner(bytes, target, limits, log_stream, diagnostic, false)
+    compile_pipeline_inner(
+        bytes,
+        target,
+        limits,
+        log_stream,
+        diagnostic,
+        false,
+        std::num::NonZeroUsize::MIN,
+    )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn compile_pipeline_inner(
     bytes: &[u8],
     target: TargetPointerWidth,
@@ -583,6 +631,7 @@ fn compile_pipeline_inner(
     log_stream: bool,
     diagnostic: &mut Option<CompilationDiagnostic>,
     process_exit: bool,
+    workers: std::num::NonZeroUsize,
 ) -> Result<Compilation, String> {
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
@@ -667,13 +716,14 @@ fn compile_pipeline_inner(
         return Err("source name resolution rejected the program".into());
     }
 
-    let checked = check_modules(
+    let checked = check_modules_with_workers(
         &inputs,
         &resolved,
         limits.type_check,
         CheckMode::Build,
         ConstConfig::core0(u16::from(target.bits())).map_err(debug)?,
         PatternConfig::core0(),
+        workers,
     )
     .map_err(debug)?;
     timer.finish("type check");
@@ -744,7 +794,7 @@ fn compile_pipeline_inner(
             limits.elaboration,
         )
     } else {
-        elaborate_checked_module(
+        elaborate_checked_module_with_workers(
             input,
             &resolved,
             &checked,
@@ -752,6 +802,7 @@ fn compile_pipeline_inner(
             entry,
             target,
             limits.elaboration,
+            workers,
         )
     }
     .map_err(|error| {
@@ -876,7 +927,8 @@ fn compile_pipeline_inner(
             ))
         })
         .collect::<Result<Vec<_>, &str>>()?;
-    let program = lower_program(&graph, signatures, limits.ssa).map_err(debug)?;
+    let program =
+        lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?;
     timer.finish("SSA");
     let expression_hashes = semantic
         .nodes()
