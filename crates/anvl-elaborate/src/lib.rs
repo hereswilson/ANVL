@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+mod body_parallel_bench;
 mod instantiation;
 mod log_stream;
 mod pipeline;
@@ -236,6 +238,11 @@ fn elaborate_module(
         .iter()
         .filter_map(|operator| operator.source_id().map(|id| (id, operator.symbol())))
         .collect::<HashSet<_>>();
+    #[cfg(test)]
+    body_parallel_bench::measure(
+        module, checked, semantic, &functions, &subjects, &indexes, &context, &operators, target,
+        limits,
+    );
     let mut preflight_nodes = 0;
     for ((symbol, node, arguments), subject) in functions.iter().zip(subjects.iter()) {
         preflight_nodes += preflight_function(

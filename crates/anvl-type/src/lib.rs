@@ -38,6 +38,8 @@ pub use numeric_conversion::{
     ConversionPolicy, ConversionResult, NumericValue, conversion_can_fail, conversion_is_valid,
     convert_numeric,
 };
+#[cfg(test)]
+mod body_parallel_bench;
 mod effects;
 mod instantiation;
 pub use instantiation::CheckedFunctionUse;
@@ -6863,6 +6865,8 @@ pub fn check_modules(
                     .map(|name| normalize_identifier(name).into_boxed_str())
                     .collect(),
             );
+            #[cfg(test)]
+            body_parallel_bench::measure(module, &environment, checker, functions_by_id);
             for symbol in module.symbols() {
                 if let Some(function) = functions_by_id.get(symbol.id()) {
                     if resolved.external_function(symbol.id()).is_some() {
