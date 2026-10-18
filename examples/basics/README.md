@@ -40,7 +40,7 @@ Each dimension accepts a positive integer override: `--transitions`, `--frames`,
 anvl run FILE.anvl --transitions 2000000000 --value-elements 2000000000
 ```
 
-The CLI compilation profile accepts up to 4 MiB of source, 4,096 declarations
+The CLI compilation profile accepts up to 4 MiB of source, 16,384 declarations
 and 262,144 executable nodes, with finite stage budgets. Long statement sequences
 are lowered iteratively. The library's small default compilation profile remains
 available for explicit resource-boundary tests.

@@ -73,8 +73,10 @@ lexing), resolution, type checking, semantic graph construction, elaboration,
 SSA lowering and verification, metadata, and admission to stderr. The normal
 check/run result stays on stdout. Per-stage times exclude source IO and cleanup;
 whole-process measurements include them.
-The CLI's 4,096-declaration limit also applies to generated compile benchmarks;
-larger diagnostic measurements need the library's explicit compilation limits.
+The CLI's ordinary resource profile admits 16,384 declarations. The original
+4,096-declaration profile remains available as `CompilationLimits::restricted_programs()`.
+Use `python bench.py --anvl <binary> compile --scaling-check` for the 1k/10k
+frontend wall-time and peak-memory check (median of five; ratio at most 10.5).
 
 ## Toolchains (bench.json)
 

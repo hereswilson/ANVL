@@ -86,15 +86,26 @@ pub fn compile_source_with_admission_and_diagnostics(
     budget: &mut anvl_semantic::AdmissionBudget,
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, CheckedCompilationError> {
-    *diagnostic = None;
-    let mut compiled = compile_pipeline(
+    compile_source_with_profile(
         bytes,
         target,
+        budget,
         CompilationLimits::ordinary_programs(),
-        false,
         diagnostic,
     )
-    .map_err(CheckedCompilationError::Source)?;
+}
+
+/// Compile with an explicit finite resource profile and readable diagnostics.
+pub fn compile_source_with_profile(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    profile: CompilationLimits,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+) -> Result<Compilation, CheckedCompilationError> {
+    *diagnostic = None;
+    let mut compiled = compile_pipeline(bytes, target, profile, false, diagnostic)
+        .map_err(CheckedCompilationError::Source)?;
     let mut timer = CompileTimer::new();
     compiled.program = compiled
         .program
@@ -135,38 +146,62 @@ impl Default for CompilationLimits {
 }
 
 impl CompilationLimits {
-    /// Finite CLI capacity for ordinary programs, including 1,000 functions.
-    /// Small library profiles remain available for exact resource-boundary tests.
+    /// The original 4,096-declaration CLI profile, retained for restricted use.
+    pub fn restricted_programs() -> Self {
+        Self::program_profile(1)
+    }
+
+    /// Finite CLI capacity: 16,384 declarations with matching stage headroom.
     pub fn ordinary_programs() -> Self {
+        Self::program_profile(4)
+    }
+
+    fn program_profile(scale: usize) -> Self {
         Self {
             max_source_bytes: 4_194_304,
-            max_declarations: 4096,
+            max_declarations: 4096 * scale,
             max_resolution_input_bytes: 4_194_304 + 65_536,
-            type_check: TypeLimits::new(256, 10_000_000, 65_536, 262_144, 128, 262_144, 67_108_864)
-                .expect("valid ordinary-program type limits"),
+            type_check: TypeLimits::new(
+                256,
+                10_000_000 * scale,
+                65_536 * scale,
+                262_144 * scale,
+                128,
+                262_144 * scale,
+                67_108_864 * scale,
+            )
+            .expect("valid program-profile type limits"),
             semantic: SemanticLimits::new(
-                4096,
-                262_144,
-                1_048_576,
-                16_777_216,
-                524_288,
-                2_097_152,
-                4096,
-                1_048_576,
-                67_108_864,
-                67_108_864,
+                4096 * scale,
+                262_144 * scale,
+                1_048_576 * scale,
+                16_777_216 * scale,
+                524_288 * scale,
+                2_097_152 * scale,
+                4096 * scale,
+                1_048_576 * scale,
+                67_108_864 * scale,
+                67_108_864 * scale,
                 256,
                 128,
-                262_144,
-                134_217_728,
+                262_144 * scale,
+                134_217_728 * scale,
             )
-            .expect("valid ordinary-program semantic limits"),
-            elaboration: ElaborationLimits::new(4096, 262_144, 256),
+            .expect("valid program-profile semantic limits"),
+            elaboration: ElaborationLimits::new(4096 * scale, 262_144 * scale, 256),
             ssa: SsaLimits::new(
-                65_536, 65_536, 262_144, 524_288, 262_144, 1_048_576, 1_048_576, 16_777_216,
-                524_288, 128,
+                65_536 * scale,
+                65_536 * scale,
+                262_144 * scale,
+                524_288 * scale,
+                262_144 * scale,
+                1_048_576 * scale,
+                1_048_576 * scale,
+                16_777_216 * scale,
+                524_288 * scale,
+                128,
             )
-            .expect("valid ordinary-program SSA limits"),
+            .expect("valid program-profile SSA limits"),
         }
     }
 }

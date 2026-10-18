@@ -590,7 +590,10 @@ fn complete_v2_components_match_independent_framing() {
         }
         // Reverse insertion is intentional; canonical member ordering must not
         // depend on fixture insertion order.
-        let mut definitions = BTreeMap::new();
+        // Exercise the normal one-time dependency canonicalization boundary.
+        let mut builder =
+            SemanticGraphBuilder::new(SemanticLevel::Elaborated, context.clone(), limits);
+        builder.nodes.push(node.clone());
         for index in (0..count).rev() {
             let mut definition = DefinitionSpec::new(
                 &symbols[index],
@@ -613,13 +616,13 @@ fn complete_v2_components_match_independent_framing() {
                     definition = definition.dependency(dependency);
                 }
             }
-            definitions.insert(symbols[index].clone().into_boxed_str(), definition);
+            builder.add_definition(definition).unwrap();
         }
         let actual = build_definition_identities(
             &context,
             &limits,
             std::slice::from_ref(&node),
-            &definitions,
+            &builder.definitions,
         )
         .unwrap();
         for index in 0..count {
