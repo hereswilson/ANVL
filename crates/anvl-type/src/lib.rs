@@ -484,8 +484,10 @@ impl CanonicalType {
                 output.push_str("],");
                 result.write_canonical(output, depth + 1, max_depth)?;
                 output.push_str(",[");
-                let normalized = effects.iter().copied().collect::<BTreeSet<_>>();
-                for (index, effect) in normalized.into_iter().enumerate() {
+                let normalized = [Effect::Alloc, Effect::Io, Effect::Panic]
+                    .into_iter()
+                    .filter(|effect| effects.contains(effect));
+                for (index, effect) in normalized.enumerate() {
                     if index != 0 {
                         output.push(',');
                     }
@@ -1224,6 +1226,9 @@ pub struct TypeChecker {
     diagnostics: Vec<TypeDiagnostic>,
     holes: Vec<HoleObligation>,
     accepted_types: Vec<CanonicalType>,
+    retain_accepted_types: bool,
+    canonical_scratch: String,
+    expression_ranges: Vec<anvl_syntax::ByteSpan>,
     operators: Vec<TypedOperator>,
     exhausted: bool,
     next_diagnostic_token: u64,
@@ -1275,6 +1280,9 @@ impl TypeChecker {
             diagnostics: Vec::new(),
             holes: Vec::new(),
             accepted_types: Vec::new(),
+            retain_accepted_types: true,
+            canonical_scratch: String::new(),
+            expression_ranges: Vec::new(),
             operators: Vec::new(),
             exhausted: false,
             next_diagnostic_token: 1,
@@ -1892,27 +1900,32 @@ impl TypeChecker {
         if self.exhausted {
             return None;
         }
-        let response_bytes = match ty.canonical_bytes(self.limits.max_type_depth) {
-            Ok(bytes) => bytes.len(),
-            Err(TypeError::LimitExceeded(limit)) => {
-                self.exhaust(limit);
-                return None;
-            }
-            Err(_) => {
-                self.emit("T3001", "type", None, None, true);
-                return None;
-            }
-        };
+        self.canonical_scratch.clear();
+        let response_bytes =
+            match ty.write_canonical(&mut self.canonical_scratch, 1, self.limits.max_type_depth) {
+                Ok(()) => self.canonical_scratch.len(),
+                Err(TypeError::LimitExceeded(limit)) => {
+                    self.exhaust(limit);
+                    return None;
+                }
+                Err(_) => {
+                    self.emit("T3001", "type", None, None, true);
+                    return None;
+                }
+            };
         if !self.charge_response_bytes(response_bytes) {
             return None;
         }
-        self.accepted_types.push(ty.clone());
+        if self.retain_accepted_types {
+            self.accepted_types.push(ty.clone());
+        }
         Some(ty)
     }
 
     fn validate_depth(&mut self, ty: &CanonicalType) -> bool {
-        match ty.canonical_bytes(self.limits.max_type_depth) {
-            Ok(_) => true,
+        self.canonical_scratch.clear();
+        match ty.write_canonical(&mut self.canonical_scratch, 1, self.limits.max_type_depth) {
+            Ok(()) => true,
             Err(TypeError::LimitExceeded(TypeLimit::TypeDepth)) => {
                 self.exhaust(TypeLimit::TypeDepth);
                 false
@@ -3065,7 +3078,7 @@ pub struct CheckedIndexedPlace {
 
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct CheckedBinderDescriptor {
-    owner_symbol: Box<str>,
+    owner_symbol: Arc<str>,
     scope_ordinal: u32,
     binder_ordinal: u32,
 }
@@ -3934,6 +3947,12 @@ fn function_binder_descriptors(
     module: &ResolvedModule,
     owner_symbol: &str,
 ) -> BTreeMap<SourceExpressionId, CheckedBinderDescriptor> {
+    let owner_symbol: Arc<str> = owner_symbol.into();
+    let descriptor = |scope_ordinal, binder_ordinal| CheckedBinderDescriptor {
+        owner_symbol: owner_symbol.clone(),
+        scope_ordinal,
+        binder_ordinal,
+    };
     let mut output = BTreeMap::new();
     if let Some(parameters) = child(node, SyntaxKind::ParameterList) {
         for (ordinal, parameter) in children(&parameters, SyntaxKind::Parameter)
@@ -3942,7 +3961,7 @@ fn function_binder_descriptors(
         {
             output.insert(
                 expression_id(module, &parameter),
-                CheckedBinderDescriptor::new(owner_symbol, 0, ordinal as u32),
+                descriptor(0, ordinal as u32),
             );
         }
     }
@@ -3962,7 +3981,7 @@ fn function_binder_descriptors(
         for (ordinal, binding) in bindings.enumerate() {
             output.insert(
                 expression_id(module, &binding),
-                CheckedBinderDescriptor::new(owner_symbol, scope as u32 + 1, ordinal as u32),
+                descriptor(scope as u32 + 1, ordinal as u32),
             );
         }
     }
@@ -3988,11 +4007,7 @@ fn function_binder_descriptors(
             for (ordinal, site) in sites.into_iter().enumerate() {
                 output.insert(
                     expression_id(module, &site),
-                    CheckedBinderDescriptor::new(
-                        owner_symbol,
-                        match_scope_start + scope as u32,
-                        ordinal as u32,
-                    ),
+                    descriptor(match_scope_start + scope as u32, ordinal as u32),
                 );
             }
         }
@@ -4667,66 +4682,80 @@ fn check_source_expression(
 ) -> Option<CanonicalType> {
     // Walk transparent precedence wrappers once. They commonly share one span,
     // so recording the same type at every level only repeats allocation and lookup.
-    let mut current = node.clone();
-    let mut ranges = Vec::new();
-    loop {
-        if !matches!(
-            syntax_kind(&current),
-            Some(
-                SyntaxKind::Expression
-                    | SyntaxKind::ContractExpression
-                    | SyntaxKind::LogicalOr
-                    | SyntaxKind::LogicalAnd
-                    | SyntaxKind::Equality
-                    | SyntaxKind::Comparison
-                    | SyntaxKind::BitOr
-                    | SyntaxKind::BitXor
-                    | SyntaxKind::BitAnd
-                    | SyntaxKind::Shift
-                    | SyntaxKind::Additive
-                    | SyntaxKind::Multiplicative
-                    | SyntaxKind::Unary
-                    | SyntaxKind::Postfix
-                    | SyntaxKind::Primary
-                    | SyntaxKind::Literal
-            )
-        ) || current
-            .direct_tokens()
-            .any(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
-        {
-            break;
-        }
-        let mut children = current.children();
-        let Some(nested) = children.next() else { break };
-        if children.next().is_some() {
-            break;
-        }
-        if checker.exhausted || !checker.charge_operations(1) {
-            return None;
-        }
-        let range = current.text_range();
-        if ranges.last() != Some(&range) {
-            ranges.push(range);
-        }
-        current = nested;
-    }
-    let result =
-        check_source_expression_inner(&current, expected, module, generics, environment, checker);
-    if let Some(ty) = &result {
-        let range = current.text_range();
-        if ranges.last() != Some(&range) {
-            ranges.push(range);
-        }
-        for range in ranges {
-            let id = SourceExpressionId::new(module.source_ordinal(), range.start, range.end);
-            // Diverging expressions retain their bottom type under context.
-            if checker.source_types.get(&id)
-                != Some(&CanonicalType::Primitive(PrimitiveType::Never))
+    let range_start = checker.expression_ranges.len();
+    let result = (|| {
+        let mut current = node.clone();
+        loop {
+            if !matches!(
+                syntax_kind(&current),
+                Some(
+                    SyntaxKind::Expression
+                        | SyntaxKind::ContractExpression
+                        | SyntaxKind::LogicalOr
+                        | SyntaxKind::LogicalAnd
+                        | SyntaxKind::Equality
+                        | SyntaxKind::Comparison
+                        | SyntaxKind::BitOr
+                        | SyntaxKind::BitXor
+                        | SyntaxKind::BitAnd
+                        | SyntaxKind::Shift
+                        | SyntaxKind::Additive
+                        | SyntaxKind::Multiplicative
+                        | SyntaxKind::Unary
+                        | SyntaxKind::Postfix
+                        | SyntaxKind::Primary
+                        | SyntaxKind::Literal
+                )
+            ) || current
+                .direct_tokens()
+                .any(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             {
-                checker.source_types.insert(id, ty.clone());
+                break;
+            }
+            let mut children = current.children();
+            let Some(nested) = children.next() else { break };
+            if children.next().is_some() {
+                break;
+            }
+            if checker.exhausted || !checker.charge_operations(1) {
+                return None;
+            }
+            let range = current.text_range();
+            if checker.expression_ranges.len() == range_start
+                || checker.expression_ranges.last() != Some(&range)
+            {
+                checker.expression_ranges.push(range);
+            }
+            current = nested;
+        }
+        let result = check_source_expression_inner(
+            &current,
+            expected,
+            module,
+            generics,
+            environment,
+            checker,
+        );
+        if let Some(ty) = &result {
+            let range = current.text_range();
+            if checker.expression_ranges.len() == range_start
+                || checker.expression_ranges.last() != Some(&range)
+            {
+                checker.expression_ranges.push(range);
+            }
+            for range in &checker.expression_ranges[range_start..] {
+                let id = SourceExpressionId::new(module.source_ordinal(), range.start, range.end);
+                // Diverging expressions retain their bottom type under context.
+                if checker.source_types.get(&id)
+                    != Some(&CanonicalType::Primitive(PrimitiveType::Never))
+                {
+                    checker.source_types.insert(id, ty.clone());
+                }
             }
         }
-    }
+        result
+    })();
+    checker.expression_ranges.truncate(range_start);
     result
 }
 
@@ -6504,6 +6533,7 @@ pub fn check_modules(
         .iter()
         .map(|module| module.module_path().into())
         .collect();
+    checker.retain_accepted_types = false;
     checker.pattern_config = pattern_config;
     let mut declarations = Vec::new();
     let mut functions_by_id = BTreeMap::<Box<str>, SourceFunction>::new();
@@ -6846,6 +6876,7 @@ pub fn check_modules(
         }
     };
     check_bodies(&functions_by_id, &mut checker);
+    debug_assert!(checker.expression_ranges.is_empty());
     effects::finalize(&mut functions_by_id, &mut declarations, &mut checker);
     // Private summaries also flow through inferred function-value types. Recheck
     // their uses until the three closed effect bits reach the same fixed point;
@@ -7231,6 +7262,46 @@ mod internal_tests {
                 "probe", "x", "cb", "left", "right", "value", "left", "right"
             ]
         );
+    }
+
+    #[test]
+    fn canonical_scratch_reuses_storage_without_changing_charges_or_validation() {
+        let u8_type = CanonicalType::Primitive(PrimitiveType::U8);
+        let mut checker = TypeChecker::new(limits(), CheckMode::Build).unwrap();
+        let pair = CanonicalType::Tuple(vec![u8_type.clone(); 2].into_boxed_slice());
+        assert_eq!(checker.accept(pair.clone()), Some(pair.clone()));
+        assert_eq!(
+            checker.canonical_scratch,
+            "[\"tuple\",[[\"primitive\",\"u8\"],[\"primitive\",\"u8\"]]]"
+        );
+        let capacity = checker.canonical_scratch.capacity();
+        assert_eq!(checker.accept(u8_type.clone()), Some(u8_type.clone()));
+        assert_eq!(checker.canonical_scratch, "[\"primitive\",\"u8\"]");
+        assert_eq!(checker.canonical_scratch.capacity(), capacity);
+        // Independent literal transcript lengths, including both accepted types.
+        assert_eq!(checker.metrics.response_bytes, 49 + 18);
+        assert_eq!(checker.accepted_types(), &[pair, u8_type.clone()]);
+        let invalid = CanonicalType::Tuple(
+            vec![CanonicalType::Nominal {
+                symbol: "invalid".into(),
+                arguments: Box::new([]),
+            }]
+            .into_boxed_slice(),
+        );
+        assert!(!checker.validate_depth(&invalid));
+        assert!(checker.validate_depth(&u8_type));
+        assert_eq!(checker.canonical_scratch, "[\"primitive\",\"u8\"]");
+        assert_eq!(checker.diagnostic_codes(), ["T3001"]);
+        let mut bounded = TypeChecker::new(
+            TypeLimits::new(32, 100, 8, 16, 8, 16, 35).unwrap(),
+            CheckMode::Build,
+        )
+        .unwrap();
+        bounded.retain_accepted_types = false;
+        assert_eq!(bounded.accept(u8_type.clone()), Some(u8_type.clone()));
+        assert!(bounded.accepted_types().is_empty());
+        assert!(bounded.accept(u8_type).is_none());
+        assert!(bounded.exhausted);
     }
 
     fn limits() -> TypeLimits {

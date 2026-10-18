@@ -203,6 +203,51 @@ fn reused_node_hash_storage_keeps_exact_bytes_and_full_transcript_limits() {
     );
 }
 
+#[test]
+fn reused_type_storage_keeps_nested_framing_and_recovers_after_invalid_types() {
+    let limits = SemanticLimits::new(
+        16, 16, 16, 4096, 16, 16, 16, 16, 16384, 16384, 16, 16, 16, 16384,
+    )
+    .unwrap();
+    let u8_type = [field(1, b"primitive"), field(2, b"u8")].concat();
+    let u64_type = [field(1, b"primitive"), field(2, b"u64")].concat();
+    let expected = [field(1, b"tuple"), list(3, &[u8_type.clone(), u64_type])].concat();
+    let pair = CanonicalType::Tuple(Box::new([
+        CanonicalType::Primitive(PrimitiveType::U8),
+        CanonicalType::Primitive(PrimitiveType::U64),
+    ]));
+    let mut encoded = Encoder::new(limits.max_transcript_bytes);
+    encode_type_fields(&pair, &limits, 0, &mut encoded).unwrap();
+    assert_eq!(encoded.bytes, expected);
+    let capacity = encoded.bytes.capacity();
+    encoded.bytes.clear();
+    encode_type_fields(
+        &CanonicalType::Primitive(PrimitiveType::U8),
+        &limits,
+        0,
+        &mut encoded,
+    )
+    .unwrap();
+    assert_eq!(encoded.bytes, u8_type);
+    assert_eq!(encoded.bytes.capacity(), capacity);
+    encoded.bytes.clear();
+    assert_eq!(
+        encode_type_fields(
+            &CanonicalType::Tuple(Box::new([CanonicalType::Nominal {
+                symbol: "invalid".into(),
+                arguments: Box::new([]),
+            }])),
+            &limits,
+            0,
+            &mut encoded,
+        ),
+        Err(SemanticError::InvalidNode)
+    );
+    encoded.bytes.clear();
+    encode_type_fields(&pair, &limits, 0, &mut encoded).unwrap();
+    assert_eq!(encoded.bytes, expected);
+}
+
 fn subject(component: &str, ordinal: u32, symbol: &str) -> String {
     sha(&[
         header("definition-v2"),

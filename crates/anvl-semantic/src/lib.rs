@@ -3936,6 +3936,19 @@ fn encode_canonical_type(
         return Err(SemanticError::LimitExceeded(GraphLimit::DecoderDepth));
     }
     let mut encoded = Encoder::new(limits.max_transcript_bytes);
+    encode_type_fields(ty, limits, depth, &mut encoded)?;
+    Ok(encoded.finish())
+}
+
+fn encode_type_fields(
+    ty: &CanonicalType,
+    limits: &SemanticLimits,
+    depth: usize,
+    encoded: &mut Encoder,
+) -> Result<(), SemanticError> {
+    if depth >= limits.max_decoder_depth {
+        return Err(SemanticError::LimitExceeded(GraphLimit::DecoderDepth));
+    }
     match ty {
         CanonicalType::Primitive(primitive) => {
             encoded.field(0x01, b"primitive")?;
@@ -4006,12 +4019,13 @@ fn encode_canonical_type(
             encoded.field(0x02, &ordinal.to_be_bytes())?;
         }
     }
-    Ok(encoded.finish())
+    Ok(())
 }
 
 #[derive(Clone, Debug, Default)]
 struct NodeHashScratch {
     bytes: Vec<u8>,
+    nested_bytes: Vec<u8>,
     header: Option<(usize, Sha256)>,
 }
 
@@ -4034,6 +4048,11 @@ fn hash_node(
         bytes: std::mem::take(&mut scratch.bytes),
         limit: limits.max_transcript_bytes,
     };
+    let mut nested = Encoder {
+        bytes: std::mem::take(&mut scratch.nested_bytes),
+        limit: limits.max_transcript_bytes,
+    };
+    nested.bytes.clear();
     let result = (|| {
         let (header_len, mut hasher) = if let Some((len, state)) = &scratch.header {
             encoder.bytes.truncate(*len);
@@ -4048,7 +4067,8 @@ fn hash_node(
             (len, state)
         };
         encoder.field(0x40, spec.kind.as_str().as_bytes())?;
-        encoder.field(0x41, &canonical_type_transcript(&spec.ty, limits)?)?;
+        encode_type_fields(&spec.ty, limits, 0, &mut nested)?;
+        encoder.field(0x41, &nested.bytes)?;
         encoder.list(
             0x42,
             spec.effects.iter().map(|effect| effect.as_str().as_bytes()),
@@ -4069,22 +4089,22 @@ fn hash_node(
                 target_width,
                 value,
             } => {
-                let mut payload = Encoder::new(limits.max_transcript_bytes);
-                payload.field(0x01, &[u8::from(*signed)])?;
-                payload.field(0x02, &width.to_be_bytes())?;
+                nested.bytes.clear();
+                nested.field(0x01, &[u8::from(*signed)])?;
+                nested.field(0x02, &width.to_be_bytes())?;
                 if let Some(target_width) = target_width {
-                    payload.field(0x03, &target_width.to_be_bytes())?;
+                    nested.field(0x03, &target_width.to_be_bytes())?;
                 } else {
-                    payload.field(0x03, b"")?;
+                    nested.field(0x03, b"")?;
                 }
-                payload.field(0x04, value)?;
-                encoder.field(0x4a, &payload.finish())?;
+                nested.field(0x04, value)?;
+                encoder.field(0x4a, &nested.bytes)?;
             }
             SemanticPayload::Float { width, bits } => {
-                let mut payload = Encoder::new(limits.max_transcript_bytes);
-                payload.field(0x01, &[*width])?;
-                payload.field(0x02, bits)?;
-                encoder.field(0x4b, &payload.finish())?;
+                nested.bytes.clear();
+                nested.field(0x01, &[*width])?;
+                nested.field(0x02, bits)?;
+                encoder.field(0x4b, &nested.bytes)?;
             }
             SemanticPayload::Character(value) => encoder.field(0x4c, &value.to_be_bytes())?,
         }
@@ -4095,6 +4115,7 @@ fn hash_node(
         DigestDescriptor::from_digest("node-v1", hasher.finalize().into())
     })();
     scratch.bytes = encoder.bytes;
+    scratch.nested_bytes = nested.bytes;
     result
 }
 
