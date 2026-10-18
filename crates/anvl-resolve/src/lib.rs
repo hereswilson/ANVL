@@ -12,7 +12,7 @@ use anvl_diagnostic::{
     Message as DiagnosticMessage, Phase as DiagnosticPhase, Severity as DiagnosticSeverity,
 };
 use anvl_spec::{DIAGNOSTICS, KEYWORDS, SyntaxKind, TokenKind};
-use anvl_syntax::{ByteSpan, LeafKind, NodeKind, Parsed, SyntaxNode};
+use anvl_syntax::{ByteSpan, LeafKind, NodeKind, Parsed, SyntaxNodeView as SyntaxNode};
 use sha2::{Digest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 
@@ -140,7 +140,7 @@ impl TrustedLogStream {
         hash.update(b"anvl:log-stream-source:0.1\0");
         hash.update(self.types_digest);
         hash.update(self.catalog_digest);
-        hash.update(Sha256::digest(input.parsed.root().text().as_bytes()));
+        hash.update(Sha256::digest(input.parsed.root().view().text().as_bytes()));
         hash.finalize().into()
     }
 }
@@ -711,7 +711,7 @@ fn resolve_graph_internal(
         for bytes in [
             input.package_id.len(),
             input.module_path.len(),
-            input.parsed.root().text_range().end,
+            input.parsed.root().view().text_range().end,
         ] {
             charge(
                 &mut counts.input_bytes,
@@ -805,7 +805,7 @@ fn resolve_graph_internal(
 
 fn source_snapshot(input: ModuleInput<'_>, profile: Option<&TrustedLogStream>) -> [u8; 32] {
     profile.map_or_else(
-        || Sha256::digest(input.parsed.root().text().as_bytes()).into(),
+        || Sha256::digest(input.parsed.root().view().text().as_bytes()).into(),
         |profile| profile.source_identity(input),
     )
 }
@@ -823,7 +823,7 @@ fn install_log_stream(
             input.package_id == LOG_STREAM_PACKAGE && input.module_path == LOG_STREAM_MODULE
         })
         .ok_or(ResolveError::TrustedLogStreamRejected)?;
-    let actual: [u8; 32] = Sha256::digest(input.parsed.root().text().as_bytes()).into();
+    let actual: [u8; 32] = Sha256::digest(input.parsed.root().view().text().as_bytes()).into();
     if actual != profile.types_digest {
         return Err(ResolveError::TrustedLogStreamRejected);
     }
@@ -898,7 +898,7 @@ fn collect_module(
     diagnostics: &mut Vec<ResolveDiagnostic>,
     limits: ResolveLimits,
 ) -> Result<WorkModule, ResolveError> {
-    let root = input.parsed.root();
+    let root = input.parsed.root().view();
     let mut symbols = BTreeMap::new();
     let mut imports = Vec::new();
     let mut variants = Vec::new();

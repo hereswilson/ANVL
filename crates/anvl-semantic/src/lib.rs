@@ -17,7 +17,9 @@ use anvl_resolve::{
     DeclarationKind as ResolvedDeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule,
 };
 use anvl_spec::{SyntaxKind, TokenKind};
-use anvl_syntax::{LeafKind, LexLimits, NodeKind, NormalizedValue, SourceText, SyntaxNode, lex};
+use anvl_syntax::{
+    LeafKind, LexLimits, NodeKind, NormalizedValue, SourceText, SyntaxNodeView as SyntaxNode, lex,
+};
 use anvl_type::{CanonicalType, Effect, ParameterMode, PrimitiveType};
 use anvl_type::{
     CheckedDeclarationPayload, CheckedDeclarationShape, CheckedGraph, CheckedOperationKind,
@@ -514,7 +516,11 @@ mod diagnostic_tests {
             assert!(parsed.is_build_accepted());
             for target in [32, 64] {
                 assert_eq!(
-                    literal_payload(&parsed.root(), &CanonicalType::Primitive(primitive), target),
+                    literal_payload(
+                        &parsed.root().view(),
+                        &CanonicalType::Primitive(primitive),
+                        target
+                    ),
                     Some(SemanticPayload::Float {
                         width,
                         bits: expected.into()
@@ -2525,7 +2531,7 @@ pub fn materialize_checked_modules(
         let module = resolved
             .module(input.package_id, input.module_path)
             .ok_or(SemanticError::InvalidDefinition)?;
-        let root = input.parsed.root();
+        let root = input.parsed.root().view();
         let syntax_nodes = all_syntax_nodes(&root);
         let syntax_index = syntax_span_index(&syntax_nodes);
         let declarations = DeclarationIndex::new(&syntax_nodes);
@@ -3273,8 +3279,8 @@ impl ExpressionSyntax {
         }
         for element in node.children_with_tokens() {
             match element {
-                anvl_syntax::SyntaxElement::Node(child) => self.visit(&child),
-                anvl_syntax::SyntaxElement::Token(token) => {
+                anvl_syntax::SyntaxElementView::Node(child) => self.visit(&child),
+                anvl_syntax::SyntaxElementView::Token(token) => {
                     self.take |= token.leaf_kind() == LeafKind::Token(TokenKind::KwTake);
                 }
             }
@@ -3331,7 +3337,6 @@ fn classify_expression(
         if nested.next().is_some() {
             break;
         }
-        drop(nested);
         shape = child;
     }
     if shape.kind() == NodeKind::Syntax(SyntaxKind::ArrayRepeatExpression) {
@@ -4468,7 +4473,7 @@ mod span_lookup_tests {
             (SyntaxKind::ArrayExpression, SemanticKind::Array),
             (SyntaxKind::PathPrimary, SemanticKind::Reference),
         ];
-        let nodes = all_syntax_nodes(&parsed.root());
+        let nodes = all_syntax_nodes(&parsed.root().view());
         for (kind, _) in priorities {
             assert!(
                 nodes
@@ -4563,9 +4568,9 @@ mod span_lookup_tests {
         )
         .unwrap();
         assert!(parsed.is_build_accepted());
-        let nodes = all_syntax_nodes(&parsed.root());
+        let nodes = all_syntax_nodes(&parsed.root().view());
         let index = DeclarationIndex::new(&nodes);
-        let length = parsed.root().text_range().end;
+        let length = parsed.root().view().text_range().end;
         for kind in [
             ResolvedDeclarationKind::Struct,
             ResolvedDeclarationKind::Enum,

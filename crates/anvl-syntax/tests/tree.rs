@@ -277,3 +277,123 @@ fn bounded_generated_trees_are_deterministic_lossless_and_panic_free() {
         assert_eq!(cursor, expected.len());
     }
 }
+
+#[test]
+fn compiler_views_preserve_utf8_ranges_and_green_identity_without_parent_ownership() {
+    use anvl_syntax::ByteSpan;
+    let root = SyntaxNode::new_root(build_nested("α"));
+    let old_function = root.children().next().unwrap();
+    let view = root.view();
+    let function = view.children().next().unwrap();
+    assert_eq!(function.id(), old_function.id());
+    assert_eq!(function.text_range(), ByteSpan { start: 3, end: 7 });
+    let parameters = function.children().next().unwrap();
+    assert_eq!(
+        parameters.kind(),
+        NodeKind::Syntax(SyntaxKind::ParameterList)
+    );
+    assert_eq!(parameters.text_range(), ByteSpan { start: 5, end: 7 });
+    let expected = [
+        (LeafKind::Token(TokenKind::KwFn), "fn", 0, 2),
+        (
+            LeafKind::Trivia(anvl_spec::TriviaKind::HorizontalWhitespace),
+            " ",
+            2,
+            3,
+        ),
+        (LeafKind::Token(TokenKind::Identifier), "α", 3, 5),
+        (LeafKind::Token(TokenKind::LeftParen), "(", 5, 6),
+        (LeafKind::Token(TokenKind::RightParen), ")", 6, 7),
+        (LeafKind::Token(TokenKind::Eof), "", 7, 7),
+    ]
+    .map(|(kind, text, start, end)| (kind, text.to_owned(), ByteSpan { start, end }));
+    assert_eq!(
+        view.tokens()
+            .map(|token| (
+                token.leaf_kind(),
+                token.text().to_owned(),
+                token.text_range()
+            ))
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert_eq!(
+        view.direct_tokens()
+            .map(|token| token.text().to_owned())
+            .collect::<Vec<_>>(),
+        ["fn", " ", ""]
+    );
+    let mut elements = view.children_with_tokens();
+    assert_eq!(elements.len(), 4);
+    assert_eq!(
+        elements.nth(2).unwrap().text_range(),
+        ByteSpan { start: 3, end: 7 }
+    );
+    assert_eq!(elements.len(), 1);
+    assert_eq!(
+        elements.next().unwrap().text_range(),
+        ByteSpan { start: 7, end: 7 }
+    );
+    assert!(elements.next().is_none());
+    drop(view);
+    drop(root);
+    drop(old_function);
+    assert_eq!(function.text(), "α()");
+    assert_eq!(parameters.text(), "()");
+}
+
+#[test]
+fn compiler_views_keep_recovery_leaves_and_empty_nodes() {
+    use anvl_syntax::ByteSpan;
+    let mut builder = TreeBuilder::new(limits());
+    builder
+        .start_node(NodeKind::Syntax(SyntaxKind::SourceFile))
+        .unwrap();
+    builder.start_node(NodeKind::Error).unwrap();
+    builder
+        .leaf(LeafKind::Missing(TokenKind::Semicolon), "")
+        .unwrap();
+    builder
+        .leaf(LeafKind::Skipped(TokenKind::Identifier), "bad")
+        .unwrap();
+    builder.finish_node().unwrap();
+    builder
+        .start_node(NodeKind::Syntax(SyntaxKind::Block))
+        .unwrap();
+    builder.finish_node().unwrap();
+    builder.leaf(LeafKind::Token(TokenKind::Eof), "").unwrap();
+    builder.finish_node().unwrap();
+    let root = SyntaxNode::new_root(builder.finish().unwrap());
+    let view = root.view();
+    assert_eq!(
+        view.children()
+            .map(|node| (node.kind(), node.text_range()))
+            .collect::<Vec<_>>(),
+        [
+            (NodeKind::Error, ByteSpan { start: 0, end: 3 }),
+            (
+                NodeKind::Syntax(SyntaxKind::Block),
+                ByteSpan { start: 3, end: 3 }
+            ),
+        ]
+    );
+    assert_eq!(
+        view.tokens()
+            .map(|token| (token.leaf_kind(), token.text_range()))
+            .collect::<Vec<_>>(),
+        [
+            (
+                LeafKind::Missing(TokenKind::Semicolon),
+                ByteSpan { start: 0, end: 0 }
+            ),
+            (
+                LeafKind::Skipped(TokenKind::Identifier),
+                ByteSpan { start: 0, end: 3 }
+            ),
+            (
+                LeafKind::Token(TokenKind::Eof),
+                ByteSpan { start: 3, end: 3 }
+            ),
+        ]
+    );
+}

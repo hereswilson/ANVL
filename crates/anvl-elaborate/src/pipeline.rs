@@ -482,7 +482,7 @@ fn parse_source(
             *diagnostic = Some(report);
         }
         if diagnostic.is_none() {
-            let mut pending = vec![parsed.root()];
+            let mut pending = vec![parsed.root().view()];
             let mut hole = None;
             while let Some(node) = pending.pop() {
                 if matches!(
@@ -689,7 +689,7 @@ fn compile_pipeline(
             *diagnostic = Some(issue);
         }
         if let crate::ElaborationError::Unsupported(feature) = &error {
-            let mut pending = vec![parsed.root()];
+            let mut pending = vec![parsed.root().view()];
             let mut offset: Option<usize> = None;
             while let Some(node) = pending.pop() {
                 let guarded_match = *feature == "guarded_match"
@@ -824,7 +824,7 @@ fn compile_pipeline(
             ))
         })
         .collect::<BTreeMap<_, _>>();
-    let function_nodes = crate::function_nodes(&parsed.root());
+    let function_nodes = crate::function_nodes(&parsed.root().view());
     let nominal_context = semantic
         .nominal_context()
         .ok_or("missing interface nominal context")?;
@@ -1072,7 +1072,7 @@ fn collect_display_names(
         if let Some(input) = inputs.iter().find(|input| {
             input.package_id == module.package_id() && input.module_path == module.module_path()
         }) {
-            let mut pending = vec![input.parsed.root()];
+            let mut pending = vec![input.parsed.root().view()];
             while let Some(node) = pending.pop() {
                 if matches!(
                     node.kind(),

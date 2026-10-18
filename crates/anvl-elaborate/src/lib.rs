@@ -31,7 +31,7 @@ use anvl_runtime::{
 };
 use anvl_semantic::{AccessTransition, BuildGraph, DigestDescriptor, ValueCategory};
 use anvl_spec::{SyntaxKind, TokenKind};
-use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
+use anvl_syntax::{LeafKind, NodeKind, SyntaxNodeView as SyntaxNode};
 use anvl_type::{
     CanonicalType, CheckedBinderDescriptor, CheckedContractPhase, CheckedGraph,
     CheckedMatchPattern, CheckedScalarLiteral, ConstValue, Effect, ParameterMode, PrimitiveType,
@@ -206,7 +206,7 @@ fn elaborate_module(
     if functions.is_empty() || functions.len() > limits.max_definitions {
         return Err(ElaborationError::LimitExceeded("definitions"));
     }
-    let nodes = function_nodes(&input.parsed.root());
+    let nodes = function_nodes(&input.parsed.root().view());
     let functions = functions
         .into_iter()
         .map(|symbol| {
@@ -1106,8 +1106,7 @@ impl Lowerer<'_> {
                         | SyntaxKind::Literal
                 )
             ) || current
-                .children_with_tokens()
-                .filter_map(SyntaxElement::into_token)
+                .direct_tokens()
                 .any(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             {
                 break;
@@ -1117,7 +1116,6 @@ impl Lowerer<'_> {
             if children.next().is_some() {
                 break;
             }
-            drop(children);
             current = next;
             depth += 1;
         }
@@ -1153,23 +1151,19 @@ impl Lowerer<'_> {
         }
         match kind {
             SyntaxKind::Primary
-                if node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
-                    .any(|token| {
-                        matches!(
-                            token.leaf_kind(),
-                            LeafKind::Token(TokenKind::KwAssert | TokenKind::KwPanic)
-                        )
-                    }) =>
+                if node.direct_tokens().any(|token| {
+                    matches!(
+                        token.leaf_kind(),
+                        LeafKind::Token(TokenKind::KwAssert | TokenKind::KwPanic)
+                    )
+                }) =>
             {
                 let argument = self.lower_expression(
                     &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
                 let is_assert = node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
+                    .direct_tokens()
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwAssert));
                 let operation = if is_assert {
                     SemanticOp::Assert {
@@ -1401,8 +1395,7 @@ impl Lowerer<'_> {
                     (TokenKind::LogicalOr, "||", ShortCircuitOperator::Or)
                 };
                 let tokens = node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
+                    .direct_tokens()
                     .filter(|token| !matches!(token.leaf_kind(), LeafKind::Trivia(_)))
                     .collect::<Vec<_>>();
                 if operands.len() < 2
@@ -1433,13 +1426,11 @@ impl Lowerer<'_> {
             }
             SyntaxKind::Unary
                 if node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
+                    .direct_tokens()
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwTake)) =>
             {
                 let tokens = node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
+                    .direct_tokens()
                     .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
                     .collect::<Vec<_>>();
                 if tokens.len() != 1 {
@@ -1469,15 +1460,12 @@ impl Lowerer<'_> {
                 self.emit_checked(node, access, operation)
             }
             SyntaxKind::Unary
-                if node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
-                    .any(|token| {
-                        matches!(
-                            token.leaf_kind(),
-                            LeafKind::Token(TokenKind::Minus | TokenKind::Bang | TokenKind::Tilde)
-                        )
-                    }) =>
+                if node.direct_tokens().any(|token| {
+                    matches!(
+                        token.leaf_kind(),
+                        LeafKind::Token(TokenKind::Minus | TokenKind::Bang | TokenKind::Tilde)
+                    )
+                }) =>
             {
                 self.lower_unary(node, &id, depth)
             }
@@ -1709,8 +1697,7 @@ impl Lowerer<'_> {
             | SyntaxKind::Literal => self.lower_single(node, depth),
             SyntaxKind::TupleOrGroup => {
                 if node
-                    .children_with_tokens()
-                    .filter_map(SyntaxElement::into_token)
+                    .direct_tokens()
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma))
                 {
                     let elements = children(node, SyntaxKind::Expression)
@@ -2539,8 +2526,7 @@ impl Lowerer<'_> {
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
         let tokens = node
-            .children_with_tokens()
-            .filter_map(SyntaxElement::into_token)
+            .direct_tokens()
             .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             .collect::<Vec<_>>();
         if tokens.is_empty() {
@@ -2812,37 +2798,33 @@ impl Lowerer<'_> {
         node: &SyntaxNode,
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
-        if node
-            .children_with_tokens()
-            .filter_map(SyntaxElement::into_token)
-            .any(|token| {
-                matches!(
-                    token.leaf_kind(),
-                    LeafKind::Token(
-                        TokenKind::LogicalOr
-                            | TokenKind::LogicalAnd
-                            | TokenKind::EqualEqual
-                            | TokenKind::BangEqual
-                            | TokenKind::Less
-                            | TokenKind::LessEqual
-                            | TokenKind::Greater
-                            | TokenKind::GreaterEqual
-                            | TokenKind::Pipe
-                            | TokenKind::Caret
-                            | TokenKind::Ampersand
-                            | TokenKind::ShiftLeft
-                            | TokenKind::ShiftRight
-                            | TokenKind::Plus
-                            | TokenKind::Minus
-                            | TokenKind::Star
-                            | TokenKind::Slash
-                            | TokenKind::Percent
-                            | TokenKind::Bang
-                            | TokenKind::Tilde
-                    )
+        if node.direct_tokens().any(|token| {
+            matches!(
+                token.leaf_kind(),
+                LeafKind::Token(
+                    TokenKind::LogicalOr
+                        | TokenKind::LogicalAnd
+                        | TokenKind::EqualEqual
+                        | TokenKind::BangEqual
+                        | TokenKind::Less
+                        | TokenKind::LessEqual
+                        | TokenKind::Greater
+                        | TokenKind::GreaterEqual
+                        | TokenKind::Pipe
+                        | TokenKind::Caret
+                        | TokenKind::Ampersand
+                        | TokenKind::ShiftLeft
+                        | TokenKind::ShiftRight
+                        | TokenKind::Plus
+                        | TokenKind::Minus
+                        | TokenKind::Star
+                        | TokenKind::Slash
+                        | TokenKind::Percent
+                        | TokenKind::Bang
+                        | TokenKind::Tilde
                 )
-            })
-        {
+            )
+        }) {
             return Err(ElaborationError::Unsupported("operator"));
         }
         let children = node.children().collect::<Vec<_>>();
@@ -2868,7 +2850,6 @@ impl Lowerer<'_> {
             if children.next().is_some() {
                 return None;
             }
-            drop(children);
             current = next;
         }
     }
@@ -3000,8 +2981,7 @@ fn binary_operators(
     node: &SyntaxNode,
     kind: SyntaxKind,
 ) -> Result<Vec<(BinaryOperator, &'static str)>, ElaborationError> {
-    node.children_with_tokens()
-        .filter_map(SyntaxElement::into_token)
+    node.direct_tokens()
         .filter_map(|token| match token.leaf_kind() {
             LeafKind::Trivia(_) => None,
             LeafKind::Token(token) => Some(match (kind, token) {
@@ -3191,11 +3171,11 @@ mod tests {
         )
         .unwrap();
         assert!(parsed.is_build_accepted());
-        let scanned = descendants(&parsed.root())
+        let scanned = descendants(&parsed.root().view())
             .into_iter()
             .filter(|node| syntax_kind(node) == Some(SyntaxKind::FunctionDecl))
             .collect::<Vec<_>>();
-        let indexed = function_nodes(&parsed.root());
+        let indexed = function_nodes(&parsed.root().view());
         assert_eq!(indexed.len(), 3);
         for offset in 0..=text.len() {
             let expected = scanned

@@ -23,8 +23,8 @@ use anvl_spec::{
     PreludeVariantShape, ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
 };
 use anvl_syntax::{
-    LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, SourceText, SyntaxElement,
-    SyntaxNode, lex,
+    LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, SourceText,
+    SyntaxElementView as SyntaxElement, SyntaxNodeView as SyntaxNode, lex,
 };
 use sha2::{Digest, Sha256};
 
@@ -3563,6 +3563,7 @@ impl CheckedGraph {
 
 #[derive(Clone)]
 struct SourceFunction {
+    binders: Arc<BTreeMap<SourceExpressionId, CheckedBinderDescriptor>>,
     node: Option<SyntaxNode>,
     generic: GenericFunction,
     parameter_names: Box<[Box<str>]>,
@@ -3588,7 +3589,7 @@ struct SourceEnvironment {
     return_type: Option<CanonicalType>,
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    binder_descriptors: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
+    binder_descriptors: Arc<BTreeMap<SourceExpressionId, CheckedBinderDescriptor>>,
     // Block/branch environments share the enclosing loop's checked exit type.
     loop_results: Vec<std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>>,
 }
@@ -3820,7 +3821,7 @@ fn source_effects(node: &SyntaxNode) -> Box<[Effect]> {
 }
 
 fn parse_source_function(
-    node: &SyntaxNode,
+    node: &IndexedDeclaration,
     symbol: &str,
     module: &ResolvedModule,
 ) -> Result<SourceFunction, TypeError> {
@@ -3857,7 +3858,8 @@ fn parse_source_function(
     .with_parameter_modes(modes.into_boxed_slice())?;
     let canonical = generic.canonical_type()?;
     Ok(SourceFunction {
-        node: Some(node.clone()),
+        binders: Arc::new(function_binder_descriptors(node, module, symbol)),
+        node: Some(node.node.clone()),
         generic,
         parameter_names: parameter_names.into_boxed_slice(),
         canonical,
@@ -3911,6 +3913,7 @@ fn log_stream_function(
     // Unmarked catalog parameters use the same Read mode as source parameters.
     let canonical = generic.canonical_type()?;
     Ok(SourceFunction {
+        binders: Arc::default(),
         node: None,
         generic,
         parameter_names: parameters
@@ -3927,7 +3930,7 @@ fn expression_id(module: &ResolvedModule, node: &SyntaxNode) -> SourceExpression
 }
 
 fn function_binder_descriptors(
-    node: &SyntaxNode,
+    node: &IndexedDeclaration,
     module: &ResolvedModule,
     owner_symbol: &str,
 ) -> BTreeMap<SourceExpressionId, CheckedBinderDescriptor> {
@@ -3943,10 +3946,9 @@ fn function_binder_descriptors(
             );
         }
     }
-    let mut blocks = Vec::new();
-    descendants(node, SyntaxKind::Block, &mut blocks);
+    let blocks = &node.blocks;
     let match_scope_start = blocks.len() as u32 + 1;
-    for (scope, block) in blocks.into_iter().enumerate() {
+    for (scope, block) in blocks.iter().enumerate() {
         let bindings = block
             .children()
             .filter(|node| syntax_kind(node) == Some(SyntaxKind::Statement))
@@ -3967,13 +3969,22 @@ fn function_binder_descriptors(
     // Match arms introduce scopes separate from parameters and block locals.
     // Only successfully checked binding sites are later published. Qualified
     // constructor-name identifiers cannot become executable binders by spelling.
-    let mut arms = Vec::new();
-    descendants(node, SyntaxKind::MatchArm, &mut arms);
-    for (scope, arm) in arms.into_iter().enumerate() {
-        if let Some(pattern) = child(&arm, SyntaxKind::Pattern) {
+    for (scope, arm) in node.arms.iter().enumerate() {
+        if let Some(pattern) = child(arm, SyntaxKind::Pattern) {
             let mut sites = Vec::new();
-            descendants(&pattern, SyntaxKind::Identifier, &mut sites);
-            descendants(&pattern, SyntaxKind::FieldPattern, &mut sites);
+            let mut fields = Vec::new();
+            fn visit(node: &SyntaxNode, sites: &mut Vec<SyntaxNode>, fields: &mut Vec<SyntaxNode>) {
+                match syntax_kind(node) {
+                    Some(SyntaxKind::Identifier) => sites.push(node.clone()),
+                    Some(SyntaxKind::FieldPattern) => fields.push(node.clone()),
+                    _ => {}
+                }
+                for child in node.children() {
+                    visit(&child, sites, fields);
+                }
+            }
+            visit(&pattern, &mut sites, &mut fields);
+            sites.extend(fields);
             for (ordinal, site) in sites.into_iter().enumerate() {
                 output.insert(
                     expression_id(module, &site),
@@ -4001,8 +4012,7 @@ fn check_source_function_body(
         .replace(function.generic.symbol().into());
     checker.begin_effect_function(function.generic.symbol());
     let mut environment = module_environment.clone();
-    environment.binder_descriptors =
-        function_binder_descriptors(node, module, function.generic.symbol());
+    environment.binder_descriptors = function.binders.clone();
     let parameter_nodes = child(node, SyntaxKind::ParameterList)
         .map(|list| children(&list, SyntaxKind::Parameter))
         .unwrap_or_default();
@@ -4681,8 +4691,7 @@ fn check_source_expression(
                     | SyntaxKind::Literal
             )
         ) || current
-            .children_with_tokens()
-            .filter_map(SyntaxElement::into_token)
+            .direct_tokens()
             .any(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
         {
             break;
@@ -4692,7 +4701,6 @@ fn check_source_expression(
         if children.next().is_some() {
             break;
         }
-        drop(children);
         if checker.exhausted || !checker.charge_operations(1) {
             return None;
         }
@@ -5684,7 +5692,7 @@ fn direct_source_path(node: &SyntaxNode) -> Option<SyntaxNode> {
         if syntax_kind(&current) == Some(SyntaxKind::PathPrimary) {
             return child(&current, SyntaxKind::Path);
         }
-        if current.children_with_tokens().filter_map(SyntaxElement::into_token).any(|token| {
+        if current.direct_tokens().any(|token| {
             matches!(token.leaf_kind(), LeafKind::Token(kind) if !matches!(kind, TokenKind::LeftParen | TokenKind::RightParen))
         }) { return None; }
         let mut children = current.children();
@@ -5692,7 +5700,6 @@ fn direct_source_path(node: &SyntaxNode) -> Option<SyntaxNode> {
         if children.next().is_some() {
             return None;
         }
-        drop(children);
         current = nested;
     }
 }
@@ -6011,8 +6018,7 @@ fn check_source_tuple(
         );
     }
     let has_comma = node
-        .children_with_tokens()
-        .filter_map(SyntaxElement::into_token)
+        .direct_tokens()
         .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
     if expressions.len() == 1 && !has_comma {
         return check_source_expression(
@@ -6508,7 +6514,7 @@ pub fn check_modules(
     for input in inputs {
         module_nodes.insert(
             (input.package_id.into(), input.module_path.into()),
-            input.parsed.root(),
+            input.parsed.root().view(),
         );
     }
     let declaration_nodes: DeclarationNodes = module_nodes
@@ -6694,6 +6700,7 @@ pub fn check_modules(
                         checker.current_declaration.replace(symbol.id().into());
                     effects::validate_clauses(
                         declaration_node,
+                        &declaration_node.effect_clauses,
                         symbol.is_public(),
                         module,
                         &mut checker,
@@ -6979,25 +6986,115 @@ pub fn check_modules(
     })
 }
 
-type DeclarationNodes = BTreeMap<(Box<str>, Box<str>), BTreeMap<Box<str>, SyntaxNode>>;
+type DeclarationNodes = BTreeMap<(Box<str>, Box<str>), BTreeMap<Box<str>, IndexedDeclaration>>;
 
-fn index_declarations(root: &SyntaxNode) -> BTreeMap<Box<str>, SyntaxNode> {
-    let mut output = BTreeMap::new();
-    for kind in [
-        SyntaxKind::StructDecl,
-        SyntaxKind::EnumDecl,
-        SyntaxKind::TypeAlias,
-        SyntaxKind::ConstDecl,
-        SyntaxKind::FunctionDecl,
-    ] {
-        let mut declarations = Vec::new();
-        descendants(root, kind, &mut declarations);
-        for declaration in declarations {
-            if let Some(name) = declaration_name(&declaration) {
-                output.insert(name, declaration);
+struct IndexedDeclaration {
+    node: SyntaxNode,
+    primary_types: Vec<SyntaxNode>,
+    binding_names: Vec<SyntaxNode>,
+    effect_clauses: Vec<SyntaxNode>,
+    blocks: Vec<SyntaxNode>,
+    arms: Vec<SyntaxNode>,
+}
+
+impl std::ops::Deref for IndexedDeclaration {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.node
+    }
+}
+
+impl IndexedDeclaration {
+    fn new(node: SyntaxNode) -> Self {
+        let mut index = Self {
+            node,
+            primary_types: Vec::new(),
+            binding_names: Vec::new(),
+            effect_clauses: Vec::new(),
+            blocks: Vec::new(),
+            arms: Vec::new(),
+        };
+        let mut patterns = Vec::new();
+        let mut fields = Vec::new();
+        fn visit(
+            node: &SyntaxNode,
+            index: &mut IndexedDeclaration,
+            patterns: &mut Vec<SyntaxNode>,
+            fields: &mut Vec<SyntaxNode>,
+        ) {
+            match syntax_kind(node) {
+                Some(SyntaxKind::PrimaryType) => index.primary_types.push(node.clone()),
+                Some(SyntaxKind::EffectClause) => index.effect_clauses.push(node.clone()),
+                Some(SyntaxKind::Pattern) => patterns.push(node.clone()),
+                Some(SyntaxKind::FieldPattern) => fields.push(node.clone()),
+                Some(SyntaxKind::Block) => index.blocks.push(node.clone()),
+                Some(SyntaxKind::MatchArm) => index.arms.push(node.clone()),
+                _ => {}
+            }
+            for child in node.children() {
+                visit(&child, index, patterns, fields);
             }
         }
+        visit(&index.node.clone(), &mut index, &mut patterns, &mut fields);
+        if matches!(
+            syntax_kind(&index.node),
+            Some(SyntaxKind::FunctionDecl | SyntaxKind::ConstDecl)
+        ) && let Some(name) = child(&index.node, SyntaxKind::Identifier)
+        {
+            index.binding_names.push(name);
+        }
+        if let Some(parameters) = child(&index.node, SyntaxKind::ParameterList) {
+            index.binding_names.extend(
+                children(&parameters, SyntaxKind::Parameter)
+                    .iter()
+                    .filter_map(|parameter| child(parameter, SyntaxKind::Identifier)),
+            );
+        }
+        if syntax_kind(&index.node) == Some(SyntaxKind::FunctionDecl) {
+            index.binding_names.extend(
+                patterns
+                    .into_iter()
+                    .chain(fields)
+                    .filter(|pattern| {
+                        syntax_kind(pattern) != Some(SyntaxKind::FieldPattern)
+                            || child(pattern, SyntaxKind::Pattern).is_none()
+                    })
+                    .filter_map(|pattern| child(&pattern, SyntaxKind::Identifier)),
+            );
+        }
+        index
     }
+}
+
+fn index_declarations(root: &SyntaxNode) -> BTreeMap<Box<str>, IndexedDeclaration> {
+    fn priority(node: &SyntaxNode) -> Option<u8> {
+        Some(match syntax_kind(node)? {
+            SyntaxKind::StructDecl => 0,
+            SyntaxKind::EnumDecl => 1,
+            SyntaxKind::TypeAlias => 2,
+            SyntaxKind::ConstDecl => 3,
+            SyntaxKind::FunctionDecl => 4,
+            _ => return None,
+        })
+    }
+    fn visit(node: &SyntaxNode, output: &mut BTreeMap<Box<str>, IndexedDeclaration>) {
+        if let Some(rank) = priority(node)
+            && let Some(name) = declaration_name(node)
+        {
+            if output
+                .get(&name)
+                .is_none_or(|previous| priority(&previous.node).unwrap() <= rank)
+            {
+                output.insert(name, IndexedDeclaration::new(node.clone()));
+            }
+            return;
+        }
+        for child in node.children() {
+            visit(&child, output);
+        }
+    }
+    let mut output = BTreeMap::new();
+    visit(root, &mut output);
     output
 }
 
@@ -7014,7 +7111,7 @@ fn sha256_text(bytes: &[u8]) -> String {
 
 fn source_snapshot(input: ModuleInput<'_>, profile: Option<&TrustedLogStream>) -> Box<str> {
     let digest = profile.map_or_else(
-        || Sha256::digest(input.parsed.root().text().as_bytes()).into(),
+        || Sha256::digest(input.parsed.root().view().text().as_bytes()).into(),
         |profile| profile.source_identity(input),
     );
     sha256_text(&digest).into()
@@ -7069,6 +7166,72 @@ fn occurs(variable: usize, term: &InferenceTerm, checker: &mut TypeChecker) -> b
 #[cfg(test)]
 mod internal_tests {
     use super::*;
+
+    #[test]
+    fn declaration_index_preserves_repeated_scan_order_and_scope_facts() {
+        let text = "module sample; struct Pair { left: u8, right: u8, } enum Choice<T> { One(T), Empty, } type Number = u8; const VALUE: [u8;2] = [1_u8,2_u8]; fn probe(x: u8, cb: fn(u8)->u8 !{panic}) -> u8 !{panic} requires x>0_u8; { let (left,right)=(x,2_u8); let Pair{left,right}=Pair{left:x,right:2_u8}; match Choice::One(left) { Choice::One(value)=>cb(value)+right, Choice::Empty=>0_u8, } }";
+        let source = SourceText::new(text.as_bytes());
+        let lexical = lex(&source, LexLimits::new(text.len())).unwrap();
+        let parsed = anvl_syntax::parse(
+            &source,
+            &lexical,
+            anvl_syntax::ParseLimits::new(
+                20_000,
+                20_000,
+                256,
+                anvl_syntax::TreeLimits::new(text.len(), 20_000, 256),
+            ),
+        )
+        .unwrap();
+        assert!(parsed.is_build_accepted(), "{:?}", parsed.diagnostics());
+        let root = parsed.root().view();
+        let indexed = index_declarations(&root);
+        assert_eq!(indexed.len(), 5);
+        let mut repeated = BTreeMap::new();
+        for kind in [
+            SyntaxKind::StructDecl,
+            SyntaxKind::EnumDecl,
+            SyntaxKind::TypeAlias,
+            SyntaxKind::ConstDecl,
+            SyntaxKind::FunctionDecl,
+        ] {
+            let mut nodes = Vec::new();
+            descendants(&root, kind, &mut nodes);
+            assert_eq!(nodes.len(), 1);
+            for node in nodes {
+                repeated.insert(declaration_name(&node).unwrap(), node);
+            }
+        }
+        let ranges =
+            |nodes: &[SyntaxNode]| nodes.iter().map(SyntaxNode::text_range).collect::<Vec<_>>();
+        for (name, node) in repeated {
+            let index = &indexed[&name];
+            assert_eq!(index.node.kind(), node.kind());
+            assert_eq!(index.node.text_range(), node.text_range());
+            for (kind, actual) in [
+                (SyntaxKind::PrimaryType, &index.primary_types),
+                (SyntaxKind::EffectClause, &index.effect_clauses),
+                (SyntaxKind::Block, &index.blocks),
+                (SyntaxKind::MatchArm, &index.arms),
+            ] {
+                let mut expected = Vec::new();
+                descendants(&node, kind, &mut expected);
+                assert_eq!(ranges(actual), ranges(&expected), "{name}: {kind:?}");
+            }
+        }
+        let function = &indexed["probe"];
+        assert_eq!(function.effect_clauses.len(), 2);
+        assert_eq!(
+            function
+                .binding_names
+                .iter()
+                .map(|node| node.text().trim().to_owned())
+                .collect::<Vec<_>>(),
+            [
+                "probe", "x", "cb", "left", "right", "value", "left", "right"
+            ]
+        );
+    }
 
     fn limits() -> TypeLimits {
         TypeLimits::new(32, 100, 8, 16, 8, 16, 4_096).unwrap()

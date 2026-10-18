@@ -353,37 +353,10 @@ pub(super) fn reserved_name(name: &str) -> bool {
 
 pub(super) fn validate_binding_names(
     symbol: &anvl_resolve::Symbol,
-    declaration: &SyntaxNode,
+    names: &[SyntaxNode],
     module: &ResolvedModule,
     checker: &mut TypeChecker,
 ) {
-    let mut names = Vec::new();
-    if matches!(symbol.kind(), DeclarationKind::Fn | DeclarationKind::Const)
-        && let Some(name) = child(declaration, SyntaxKind::Identifier)
-    {
-        names.push(name);
-    }
-    if let Some(parameters) = child(declaration, SyntaxKind::ParameterList) {
-        names.extend(
-            children(&parameters, SyntaxKind::Parameter)
-                .iter()
-                .filter_map(|parameter| child(parameter, SyntaxKind::Identifier)),
-        );
-    }
-    if symbol.kind() == DeclarationKind::Fn {
-        let mut patterns = Vec::new();
-        descendants(declaration, SyntaxKind::Pattern, &mut patterns);
-        descendants(declaration, SyntaxKind::FieldPattern, &mut patterns);
-        names.extend(
-            patterns
-                .iter()
-                .filter(|pattern| {
-                    syntax_kind(pattern) != Some(SyntaxKind::FieldPattern)
-                        || child(pattern, SyntaxKind::Pattern).is_none()
-                })
-                .filter_map(|pattern| child(pattern, SyntaxKind::Identifier)),
-        );
-    }
     if !names.iter().any(|name| {
         name.tokens().any(|token| {
             token.leaf_kind() == LeafKind::Token(TokenKind::Identifier)
@@ -406,14 +379,14 @@ pub(super) fn validate_binding_names(
             .map(|name| normalize_identifier(&name).into_boxed_str()),
     );
     for name in names {
-        let Some(spelling) = token_text(&name, TokenKind::Identifier) else {
+        let Some(spelling) = token_text(name, TokenKind::Identifier) else {
             continue;
         };
         let normalized = normalize_identifier(&spelling);
         if reserved_name(&normalized) {
             let previous = checker.current_declaration.replace(symbol.id().into());
             checker.emit_name_conflict(
-                &expression_id(module, &name),
+                &expression_id(module, name),
                 distinct_source_name(&normalized, &visible),
             );
             checker.current_declaration = previous;

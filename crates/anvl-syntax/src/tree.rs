@@ -286,6 +286,10 @@ impl GreenNode {
         self.0.children.len()
     }
 
+    pub(crate) fn children_ref(&self) -> &[GreenElement] {
+        &self.0.children
+    }
+
     pub fn child(&self, index: usize) -> Option<GreenElement> {
         self.0.children.get(index).cloned()
     }
@@ -576,6 +580,10 @@ struct SyntaxNodeData {
 }
 
 impl SyntaxNode {
+    pub fn view(&self) -> crate::SyntaxNodeView {
+        crate::SyntaxNodeView::new(self.green(), self.0.offset)
+    }
+
     pub fn new_root(green: GreenNode) -> Self {
         Self(Arc::new(SyntaxNodeData {
             green,
