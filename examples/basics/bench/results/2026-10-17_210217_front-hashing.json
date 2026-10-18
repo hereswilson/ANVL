@@ -1,0 +1,340 @@
+{
+  "base_variant": "integer-keys",
+  "slice": "hashing",
+  "repeat": 5,
+  "method": "Interleaved fresh release processes, bench.generate(anvl,count,count//2), LF input, unchanged CLI limits.",
+  "results": [
+    {
+      "compiler": "integer-keys",
+      "functions": 1000,
+      "source_bytes": 227637,
+      "median_s": 1.1584930999670178,
+      "median_stages_ms": {
+        "parse": 40.217,
+        "resolve": 13.725,
+        "type check": 547.969,
+        "semantic graph": 299.465,
+        "elaboration": 148.306,
+        "SSA": 47.938,
+        "metadata": 3.505,
+        "admission": 9.847
+      },
+      "samples": [
+        {
+          "total_s": 1.1921269000158645,
+          "stages_ms": {
+            "parse": 40.433,
+            "resolve": 14.117,
+            "type check": 562.813,
+            "semantic graph": 294.62,
+            "elaboration": 148.306,
+            "SSA": 52.555,
+            "metadata": 5.363,
+            "admission": 10.307
+          }
+        },
+        {
+          "total_s": 1.1584930999670178,
+          "stages_ms": {
+            "parse": 40.217,
+            "resolve": 14.492,
+            "type check": 547.969,
+            "semantic graph": 299.599,
+            "elaboration": 150.73,
+            "SSA": 47.938,
+            "metadata": 3.554,
+            "admission": 9.201
+          }
+        },
+        {
+          "total_s": 1.1487454999587499,
+          "stages_ms": {
+            "parse": 39.882,
+            "resolve": 13.527,
+            "type check": 544.08,
+            "semantic graph": 299.465,
+            "elaboration": 146.753,
+            "SSA": 46.447,
+            "metadata": 3.321,
+            "admission": 9.825
+          }
+        },
+        {
+          "total_s": 1.2006167000508867,
+          "stages_ms": {
+            "parse": 40.389,
+            "resolve": 13.725,
+            "type check": 548.258,
+            "semantic graph": 314.676,
+            "elaboration": 174.098,
+            "SSA": 49.225,
+            "metadata": 3.505,
+            "admission": 10.812
+          }
+        },
+        {
+          "total_s": 1.128710500022862,
+          "stages_ms": {
+            "parse": 38.596,
+            "resolve": 13.493,
+            "type check": 530.802,
+            "semantic graph": 293.939,
+            "elaboration": 146.296,
+            "SSA": 46.419,
+            "metadata": 3.333,
+            "admission": 9.847
+          }
+        }
+      ]
+    },
+    {
+      "compiler": "hashing",
+      "functions": 1000,
+      "source_bytes": 227637,
+      "median_s": 1.0483042999985628,
+      "median_stages_ms": {
+        "parse": 40.198,
+        "resolve": 13.976,
+        "type check": 541.093,
+        "semantic graph": 212.475,
+        "elaboration": 132.382,
+        "SSA": 47.577,
+        "metadata": 3.358,
+        "admission": 8.761
+      },
+      "samples": [
+        {
+          "total_s": 1.1979348000022583,
+          "stages_ms": {
+            "parse": 41.841,
+            "resolve": 13.791,
+            "type check": 550.587,
+            "semantic graph": 212.282,
+            "elaboration": 133.526,
+            "SSA": 47.909,
+            "metadata": 3.358,
+            "admission": 8.81
+          }
+        },
+        {
+          "total_s": 1.0483042999985628,
+          "stages_ms": {
+            "parse": 43.111,
+            "resolve": 14.217,
+            "type check": 536.785,
+            "semantic graph": 215.488,
+            "elaboration": 135.823,
+            "SSA": 45.429,
+            "metadata": 3.189,
+            "admission": 8.761
+          }
+        },
+        {
+          "total_s": 1.0741313999751583,
+          "stages_ms": {
+            "parse": 40.198,
+            "resolve": 13.976,
+            "type check": 546.398,
+            "semantic graph": 236.89,
+            "elaboration": 131.938,
+            "SSA": 47.577,
+            "metadata": 3.262,
+            "admission": 10.046
+          }
+        },
+        {
+          "total_s": 1.0396494999877177,
+          "stages_ms": {
+            "parse": 38.486,
+            "resolve": 14.691,
+            "type check": 541.093,
+            "semantic graph": 209.704,
+            "elaboration": 132.382,
+            "SSA": 47.738,
+            "metadata": 3.473,
+            "admission": 8.206
+          }
+        },
+        {
+          "total_s": 1.034352199989371,
+          "stages_ms": {
+            "parse": 37.606,
+            "resolve": 13.608,
+            "type check": 536.697,
+            "semantic graph": 212.475,
+            "elaboration": 131.936,
+            "SSA": 45.291,
+            "metadata": 4.195,
+            "admission": 7.949
+          }
+        }
+      ]
+    },
+    {
+      "compiler": "integer-keys",
+      "functions": 4000,
+      "source_bytes": 923637,
+      "median_s": 4.6596325999707915,
+      "median_stages_ms": {
+        "parse": 160.236,
+        "resolve": 45.949,
+        "type check": 2156.651,
+        "semantic graph": 1259.636,
+        "elaboration": 631.858,
+        "SSA": 197.323,
+        "metadata": 15.574,
+        "admission": 45.19
+      },
+      "samples": [
+        {
+          "total_s": 4.687930900021456,
+          "stages_ms": {
+            "parse": 160.891,
+            "resolve": 46.084,
+            "type check": 2167.894,
+            "semantic graph": 1263.999,
+            "elaboration": 641.613,
+            "SSA": 196.383,
+            "metadata": 15.513,
+            "admission": 43.554
+          }
+        },
+        {
+          "total_s": 4.692169200046919,
+          "stages_ms": {
+            "parse": 162.158,
+            "resolve": 45.882,
+            "type check": 2177.921,
+            "semantic graph": 1271.215,
+            "elaboration": 631.858,
+            "SSA": 193.76,
+            "metadata": 15.773,
+            "admission": 45.19
+          }
+        },
+        {
+          "total_s": 4.640422100026626,
+          "stages_ms": {
+            "parse": 160.236,
+            "resolve": 59.687,
+            "type check": 2156.651,
+            "semantic graph": 1234.323,
+            "elaboration": 621.339,
+            "SSA": 197.323,
+            "metadata": 15.455,
+            "admission": 45.434
+          }
+        },
+        {
+          "total_s": 4.6596325999707915,
+          "stages_ms": {
+            "parse": 156.29,
+            "resolve": 45.949,
+            "type check": 2149.475,
+            "semantic graph": 1259.636,
+            "elaboration": 636.021,
+            "SSA": 200.82,
+            "metadata": 15.574,
+            "admission": 44.21
+          }
+        },
+        {
+          "total_s": 4.618200200027786,
+          "stages_ms": {
+            "parse": 158.91,
+            "resolve": 45.534,
+            "type check": 2132.977,
+            "semantic graph": 1239.573,
+            "elaboration": 629.998,
+            "SSA": 201.295,
+            "metadata": 15.969,
+            "admission": 45.545
+          }
+        }
+      ]
+    },
+    {
+      "compiler": "hashing",
+      "functions": 4000,
+      "source_bytes": 923637,
+      "median_s": 4.262052399979439,
+      "median_stages_ms": {
+        "parse": 162.445,
+        "resolve": 45.343,
+        "type check": 2154.935,
+        "semantic graph": 918.09,
+        "elaboration": 566.712,
+        "SSA": 191.666,
+        "metadata": 15.129,
+        "admission": 39.025
+      },
+      "samples": [
+        {
+          "total_s": 4.272642099997029,
+          "stages_ms": {
+            "parse": 167.214,
+            "resolve": 45.057,
+            "type check": 2180.969,
+            "semantic graph": 920.372,
+            "elaboration": 571.709,
+            "SSA": 191.666,
+            "metadata": 15.233,
+            "admission": 38.719
+          }
+        },
+        {
+          "total_s": 4.222382300009485,
+          "stages_ms": {
+            "parse": 162.445,
+            "resolve": 45.381,
+            "type check": 2152.135,
+            "semantic graph": 912.81,
+            "elaboration": 564.472,
+            "SSA": 192.914,
+            "metadata": 14.349,
+            "admission": 38.958
+          }
+        },
+        {
+          "total_s": 4.26325389998965,
+          "stages_ms": {
+            "parse": 166.124,
+            "resolve": 45.419,
+            "type check": 2189.316,
+            "semantic graph": 908.703,
+            "elaboration": 566.712,
+            "SSA": 188.747,
+            "metadata": 16.296,
+            "admission": 39.642
+          }
+        },
+        {
+          "total_s": 4.249822399986442,
+          "stages_ms": {
+            "parse": 160.635,
+            "resolve": 44.391,
+            "type check": 2154.935,
+            "semantic graph": 945.639,
+            "elaboration": 558.592,
+            "SSA": 186.483,
+            "metadata": 15.129,
+            "admission": 39.025
+          }
+        },
+        {
+          "total_s": 4.262052399979439,
+          "stages_ms": {
+            "parse": 159.022,
+            "resolve": 45.343,
+            "type check": 2139.032,
+            "semantic graph": 918.09,
+            "elaboration": 582.797,
+            "SSA": 200.539,
+            "metadata": 14.373,
+            "admission": 50.602
+          }
+        }
+      ]
+    }
+  ]
+}
