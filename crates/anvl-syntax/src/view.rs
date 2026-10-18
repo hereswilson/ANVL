@@ -1,4 +1,5 @@
-use crate::{ByteSpan, GreenElement, GreenNode, GreenNodeId, GreenToken, LeafKind, NodeKind};
+use crate::tree::{GreenElementRef as GreenElement, GreenElementRefs};
+use crate::{ByteSpan, GreenNode, GreenNodeId, GreenToken, LeafKind, NodeKind};
 
 /// Read-only compiler view: child iteration keeps green ownership and byte
 /// positions without allocating parent-linked editor nodes.
@@ -38,7 +39,7 @@ impl SyntaxNodeView {
     }
     pub fn children_with_tokens(&self) -> SyntaxElementViewChildren<'_> {
         SyntaxElementViewChildren {
-            elements: self.green.children_ref().iter(),
+            elements: self.green.children_refs(),
             offset: self.offset,
         }
     }
@@ -57,7 +58,7 @@ impl SyntaxNodeView {
     }
     /// Borrow the first matching token's spelling, without cloning a token or its text.
     pub fn first_token_text(&self, kind: LeafKind) -> Option<&str> {
-        let mut current = self.green.children_ref().iter();
+        let mut current = self.green.children_refs();
         let mut parents = Vec::new();
         loop {
             match current.next() {
@@ -66,7 +67,7 @@ impl SyntaxNodeView {
                 }
                 Some(GreenElement::Node(node)) => {
                     parents.push(current);
-                    current = node.children_ref().iter();
+                    current = node.children_refs();
                 }
                 None => current = parents.pop()?,
                 _ => {}
@@ -124,12 +125,12 @@ impl SyntaxElementView {
 }
 
 pub struct SyntaxElementViewChildren<'a> {
-    elements: std::slice::Iter<'a, GreenElement>,
+    elements: GreenElementRefs<'a>,
     offset: usize,
 }
 
 impl<'a> SyntaxElementViewChildren<'a> {
-    fn next_green(&mut self) -> Option<(&'a GreenElement, usize)> {
+    fn next_green(&mut self) -> Option<(GreenElement<'a>, usize)> {
         let child = self.elements.next()?;
         let offset = self.offset;
         self.offset += child.text_len();
@@ -142,7 +143,7 @@ impl Iterator for SyntaxElementViewChildren<'_> {
     fn next(&mut self) -> Option<Self::Item> {
         self.next_green().map(|(child, offset)| match child {
             GreenElement::Node(green) => {
-                SyntaxElementView::Node(SyntaxNodeView::new(green.clone(), offset))
+                SyntaxElementView::Node(SyntaxNodeView::new(green.to_green(), offset))
             }
             GreenElement::Token(green) => SyntaxElementView::Token(SyntaxTokenView {
                 green: green.clone(),
@@ -164,7 +165,7 @@ impl Iterator for SyntaxNodeViewChildren<'_> {
     fn next(&mut self) -> Option<Self::Item> {
         while let Some((child, offset)) = self.0.next_green() {
             if let GreenElement::Node(green) = child {
-                return Some(SyntaxNodeView::new(green.clone(), offset));
+                return Some(SyntaxNodeView::new(green.to_green(), offset));
             }
         }
         None
@@ -210,7 +211,7 @@ impl Iterator for SyntaxViewTokens<'_> {
                 }
                 Some((GreenElement::Node(green), offset)) => {
                     let next = SyntaxElementViewChildren {
-                        elements: green.children_ref().iter(),
+                        elements: green.children_refs(),
                         offset,
                     };
                     self.parents

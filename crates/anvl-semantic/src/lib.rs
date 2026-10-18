@@ -74,13 +74,12 @@ pub struct DigestDescriptor {
 
 struct DigestFields {
     domain: &'static str,
-    digest: [u8; 32],
     hexadecimal: [u8; 64],
 }
 
 impl PartialEq for DigestFields {
     fn eq(&self, other: &Self) -> bool {
-        self.domain == other.domain && self.digest == other.digest
+        self.domain == other.domain && self.hexadecimal == other.hexadecimal
     }
 }
 impl Eq for DigestFields {}
@@ -93,7 +92,7 @@ impl Ord for DigestFields {
     fn cmp(&self, other: &Self) -> Ordering {
         self.domain
             .cmp(other.domain)
-            .then_with(|| self.digest.cmp(&other.digest))
+            .then_with(|| self.hexadecimal.cmp(&other.hexadecimal))
     }
 }
 impl Hash for DigestFields {
@@ -152,7 +151,6 @@ impl DigestDescriptor {
         Ok(Self {
             fields: Arc::new(DigestFields {
                 domain,
-                digest,
                 hexadecimal,
             }),
         })
@@ -674,7 +672,7 @@ impl ProvenanceIndex {
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct SourceOrigin {
-    document: Box<str>,
+    document: Arc<str>,
     document_version: u64,
     byte_start: usize,
     byte_end: usize,
@@ -687,11 +685,20 @@ impl SourceOrigin {
         byte_start: usize,
         byte_end: usize,
     ) -> Result<Self, SemanticError> {
+        Self::new_shared(document.into(), document_version, byte_start, byte_end)
+    }
+
+    fn new_shared(
+        document: Arc<str>,
+        document_version: u64,
+        byte_start: usize,
+        byte_end: usize,
+    ) -> Result<Self, SemanticError> {
         if document.is_empty() || byte_start > byte_end {
             return Err(SemanticError::InvalidSourceOrigin);
         }
         Ok(Self {
-            document: document.into(),
+            document,
             document_version,
             byte_start,
             byte_end,
@@ -883,7 +890,7 @@ fn semantic_payload_bytes(payload: &SemanticPayload) -> usize {
 pub struct NodeSpec {
     kind: SemanticKind,
     ty: CanonicalType,
-    effects: Box<[Effect]>,
+    effects: anvl_type::ClosedEffects,
     value_category: ValueCategory,
     access: AccessTransition,
     resolved_symbol: Option<Box<str>>,
@@ -897,7 +904,7 @@ impl NodeSpec {
         Self {
             kind,
             ty,
-            effects: Box::new([]),
+            effects: anvl_type::ClosedEffects::default(),
             value_category: ValueCategory::Value,
             access: AccessTransition::None,
             resolved_symbol: None,
@@ -908,10 +915,7 @@ impl NodeSpec {
     }
 
     pub fn effects(mut self, effects: impl IntoIterator<Item = Effect>) -> Self {
-        let mut effects = effects.into_iter().collect::<Vec<_>>();
-        effects.sort();
-        effects.dedup();
-        self.effects = effects.into_boxed_slice();
+        self.effects = effects.into_iter().collect();
         self
     }
 
@@ -994,19 +998,73 @@ impl NodeSpec {
     }
 }
 
+#[derive(Clone)]
+struct NodeDigest {
+    raw: [u8; 32],
+    descriptor: std::sync::OnceLock<DigestDescriptor>,
+}
+impl NodeDigest {
+    fn new(raw: [u8; 32]) -> Self {
+        Self {
+            raw,
+            descriptor: std::sync::OnceLock::new(),
+        }
+    }
+    fn descriptor(&self) -> &DigestDescriptor {
+        self.descriptor.get_or_init(|| {
+            DigestDescriptor::from_digest("node-v1", self.raw).expect("fixed node digest domain")
+        })
+    }
+    #[cfg(test)]
+    fn digest(&self) -> &str {
+        self.descriptor().digest()
+    }
+    fn transcript_len(&self) -> usize {
+        16 + DIGEST_SCHEMA.len() + "node-v1".len() + HASH_ALGORITHM.len() + 64
+    }
+    fn write_transcript(&self, bytes: &mut Vec<u8>) {
+        for value in [DIGEST_SCHEMA, "node-v1", HASH_ALGORITHM] {
+            bytes.extend_from_slice(&(value.len() as u32).to_be_bytes());
+            bytes.extend_from_slice(value.as_bytes());
+        }
+        bytes.extend_from_slice(&64_u32.to_be_bytes());
+        const HEX: &[u8; 16] = b"0123456789abcdef";
+        for byte in self.raw {
+            bytes.push(HEX[usize::from(byte >> 4)]);
+            bytes.push(HEX[usize::from(byte & 15)]);
+        }
+    }
+    fn transcript_bytes(&self) -> Vec<u8> {
+        let mut bytes = Vec::with_capacity(self.transcript_len());
+        self.write_transcript(&mut bytes);
+        bytes
+    }
+}
+impl PartialEq for NodeDigest {
+    fn eq(&self, other: &Self) -> bool {
+        self.raw == other.raw
+    }
+}
+impl Eq for NodeDigest {}
+impl fmt::Debug for NodeDigest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.descriptor().fmt(formatter)
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SemanticNode {
     node_id: u64,
     kind: SemanticKind,
-    ty: CanonicalType,
-    effects: Box<[Effect]>,
+    ty: Arc<CanonicalType>,
+    effects: anvl_type::ClosedEffects,
     value_category: ValueCategory,
     access: AccessTransition,
     resolved_symbol: Option<Box<str>>,
     children: Box<[NodeIndex]>,
     provenance: ProvenanceIndex,
     payload: SemanticPayload,
-    content_hash: DigestDescriptor,
+    content_hash: NodeDigest,
 }
 
 impl SemanticNode {
@@ -1023,7 +1081,7 @@ impl SemanticNode {
     }
 
     pub fn effects(&self) -> &[Effect] {
-        &self.effects
+        self.effects.as_slice()
     }
 
     pub const fn value_category(&self) -> ValueCategory {
@@ -1047,7 +1105,7 @@ impl SemanticNode {
     }
 
     pub fn content_hash(&self) -> &DigestDescriptor {
-        &self.content_hash
+        self.content_hash.descriptor()
     }
 }
 
@@ -1138,6 +1196,7 @@ pub struct SemanticGraphBuilder {
     child_edges: usize,
     property_bytes: usize,
     hash_scratch: NodeHashScratch,
+    node_types: HashMap<CanonicalType, Arc<CanonicalType>>,
     definitions: BTreeMap<Box<str>, DefinitionSpec>,
     failed: Option<SemanticError>,
 }
@@ -1155,6 +1214,7 @@ impl SemanticGraphBuilder {
             child_edges: 0,
             property_bytes: 0,
             hash_scratch: NodeHashScratch::default(),
+            node_types: HashMap::new(),
             definitions: BTreeMap::new(),
             failed: None,
         }
@@ -1165,6 +1225,20 @@ impl SemanticGraphBuilder {
         origin: SourceOrigin,
     ) -> Result<ProvenanceIndex, SemanticError> {
         self.add_provenance(ProvenanceOrigin::Source(origin))
+    }
+
+    fn append_distinct_source_origin(
+        &mut self,
+        origin: SourceOrigin,
+    ) -> Result<ProvenanceIndex, SemanticError> {
+        if self.provenance.len() >= self.limits.max_provenance_records {
+            let error = SemanticError::LimitExceeded(GraphLimit::ProvenanceRecords);
+            self.record_failure(error.clone());
+            return Err(error);
+        }
+        let index = ProvenanceIndex(self.provenance.len());
+        self.provenance.push(ProvenanceOrigin::Source(origin));
+        Ok(index)
     }
 
     pub fn add_derived_origin(
@@ -1221,14 +1295,6 @@ impl SemanticGraphBuilder {
     }
 
     pub fn add_node(&mut self, spec: NodeSpec) -> Result<NodeIndex, SemanticError> {
-        self.add_node_with_hash(spec, None)
-    }
-
-    fn add_node_with_hash(
-        &mut self,
-        spec: NodeSpec,
-        hash: Option<DigestDescriptor>,
-    ) -> Result<NodeIndex, SemanticError> {
         if self.level == SemanticLevel::CoreSsa {
             self.record_failure(SemanticError::UnsupportedLevel);
             return Err(SemanticError::UnsupportedLevel);
@@ -1269,28 +1335,29 @@ impl SemanticGraphBuilder {
             self.record_failure(SemanticError::LimitExceeded(GraphLimit::PropertyBytes));
             return Err(SemanticError::LimitExceeded(GraphLimit::PropertyBytes));
         }
-        let content_hash = if let Some(hash) = hash {
-            hash
-        } else {
-            match hash_node(
-                &self.context,
-                &self.limits,
-                &spec,
-                &self.nodes,
-                &mut self.hash_scratch,
-            ) {
-                Ok(hash) => hash,
-                Err(error) => {
-                    self.record_failure(error.clone());
-                    return Err(error);
-                }
+        let content_hash = match hash_node(
+            &self.context,
+            &self.limits,
+            &spec,
+            &self.nodes,
+            &mut self.hash_scratch,
+        ) {
+            Ok(hash) => hash,
+            Err(error) => {
+                self.record_failure(error.clone());
+                return Err(error);
             }
         };
         let index = NodeIndex(self.nodes.len());
+        let ty = self
+            .node_types
+            .entry(spec.ty.clone())
+            .or_insert_with(|| Arc::new(spec.ty))
+            .clone();
         self.nodes.push(SemanticNode {
             node_id: index.0 as u64,
             kind: spec.kind,
-            ty: spec.ty,
+            ty,
             effects: spec.effects,
             value_category: spec.value_category,
             access: spec.access,
@@ -1330,6 +1397,7 @@ impl SemanticGraphBuilder {
     }
 
     pub fn finish_build(self) -> Result<BuildGraph, SemanticError> {
+        drop(self.provenance_lookup);
         if self.failed.is_some() || self.nodes.iter().any(|node| node.kind.is_analysis_only()) {
             return Err(SemanticError::IncompleteBuild);
         }
@@ -1340,15 +1408,17 @@ impl SemanticGraphBuilder {
             &self.definitions,
         )?;
         Ok(BuildGraph {
-            nominal_context: None,
-            level: self.level,
-            context: self.context,
-            limits: self.limits,
-            provenance: self.provenance.into_boxed_slice(),
-            nodes: self.nodes.into_boxed_slice(),
+            metadata: Arc::new(BuildMetadata {
+                nominal_context: None,
+                level: self.level,
+                context: self.context,
+                limits: self.limits,
+                identities,
+                completeness: Completeness { complete: true },
+            }),
+            provenance: self.provenance,
+            nodes: self.nodes,
             definitions: self.definitions,
-            identities,
-            completeness: Completeness { complete: true },
         })
     }
 
@@ -1360,8 +1430,8 @@ impl SemanticGraphBuilder {
             level: self.level,
             context: self.context,
             limits: self.limits,
-            provenance: self.provenance.into_boxed_slice(),
-            nodes: self.nodes.into_boxed_slice(),
+            provenance: self.provenance,
+            nodes: self.nodes,
             definitions: self.definitions,
             completeness: Completeness { complete: false },
             failure: self.failed,
@@ -1981,18 +2051,47 @@ impl CheckedNominalContext {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct BuildGraph {
+    metadata: Arc<BuildMetadata>,
+    provenance: Vec<ProvenanceOrigin>,
+    nodes: Vec<SemanticNode>,
+    definitions: BTreeMap<Box<str>, DefinitionSpec>,
+}
+
+/// Immutable elaboration inputs minted by a completed semantic build. Source
+/// binding and identities remain intact after inspection arenas are released.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BuildMetadata {
     nominal_context: Option<Arc<CheckedNominalContext>>,
     level: SemanticLevel,
     context: HashContext,
     limits: SemanticLimits,
-    provenance: Box<[ProvenanceOrigin]>,
-    nodes: Box<[SemanticNode]>,
-    definitions: BTreeMap<Box<str>, DefinitionSpec>,
     identities: BTreeMap<Box<str>, DefinitionIdentity>,
     completeness: Completeness,
 }
 
+impl std::ops::Deref for BuildGraph {
+    type Target = BuildMetadata;
+    fn deref(&self) -> &Self::Target {
+        &self.metadata
+    }
+}
+impl AsRef<BuildMetadata> for BuildGraph {
+    fn as_ref(&self) -> &BuildMetadata {
+        &self.metadata
+    }
+}
+impl AsRef<BuildMetadata> for BuildMetadata {
+    fn as_ref(&self) -> &BuildMetadata {
+        self
+    }
+}
 impl BuildGraph {
+    pub fn elaboration_metadata(&self) -> Arc<BuildMetadata> {
+        self.metadata.clone()
+    }
+}
+
+impl BuildMetadata {
     pub fn nominal_context(&self) -> Option<Arc<CheckedNominalContext>> {
         self.nominal_context.clone()
     }
@@ -2153,6 +2252,14 @@ impl BuildGraph {
         self.completeness
     }
 
+    pub fn subject(&self, symbol: &str) -> Option<&DigestDescriptor> {
+        self.identities
+            .get(symbol)
+            .map(|identity| &identity.subject)
+    }
+}
+
+impl BuildGraph {
     pub fn node(&self, index: NodeIndex) -> Option<&SemanticNode> {
         self.nodes.get(index.0)
     }
@@ -2168,12 +2275,6 @@ impl BuildGraph {
     pub fn provenance(&self) -> &[ProvenanceOrigin] {
         &self.provenance
     }
-
-    pub fn subject(&self, symbol: &str) -> Option<&DigestDescriptor> {
-        self.identities
-            .get(symbol)
-            .map(|identity| &identity.subject)
-    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -2181,8 +2282,8 @@ pub struct AnalysisGraph {
     level: SemanticLevel,
     context: HashContext,
     limits: SemanticLimits,
-    provenance: Box<[ProvenanceOrigin]>,
-    nodes: Box<[SemanticNode]>,
+    provenance: Vec<ProvenanceOrigin>,
+    nodes: Vec<SemanticNode>,
     definitions: BTreeMap<Box<str>, DefinitionSpec>,
     completeness: Completeness,
     failure: Option<SemanticError>,
@@ -2211,7 +2312,7 @@ pub struct SemanticProjection {
     symbols: Box<[Box<str>]>,
     subjects: Box<[DigestDescriptor]>,
     node_hashes: Box<[DigestDescriptor]>,
-    provenance: Box<[ProvenanceOrigin]>,
+    provenance: Vec<ProvenanceOrigin>,
 }
 
 impl SemanticProjection {
@@ -2282,7 +2383,7 @@ impl BuildGraph {
         }
         let node_hashes = node_indexes
             .into_iter()
-            .map(|index| self.nodes[index.0].content_hash.clone())
+            .map(|index| self.nodes[index.0].content_hash().clone())
             .collect();
         let symbols = subjects.into_iter().collect::<Box<[_]>>();
         Ok(SemanticProjection {
@@ -2318,7 +2419,7 @@ impl BuildGraph {
             node_hashes: self
                 .nodes
                 .iter()
-                .map(|node| node.content_hash.clone())
+                .map(|node| node.content_hash().clone())
                 .collect(),
             provenance: self.provenance.clone(),
         })
@@ -2385,7 +2486,7 @@ impl BuildGraph {
             output
                 .push_str(std::str::from_utf8(&canonical).map_err(|_| SemanticError::InvalidNode)?);
             output.push_str(",\"effects\":[");
-            for (effect_index, effect) in node.effects.iter().enumerate() {
+            for (effect_index, effect) in node.effects.as_slice().iter().enumerate() {
                 if effect_index != 0 {
                     output.push(',');
                 }
@@ -2448,7 +2549,7 @@ impl BuildGraph {
             output.push_str("],\"provenance\":");
             output.push_str(&node.provenance.0.to_string());
             output.push_str(",\"content_hash\":");
-            write_digest_json(&mut output, &node.content_hash);
+            write_digest_json(&mut output, node.content_hash());
             output.push('}');
         }
         output.push_str("],\"definitions\":[");
@@ -2477,7 +2578,6 @@ struct MaterializedExpression {
     start: usize,
     end: usize,
     index: NodeIndex,
-    resolved_symbol: Option<Box<str>>,
 }
 
 pub fn materialize_checked_modules(
@@ -2521,8 +2621,9 @@ pub fn materialize_checked_modules_with_workers(
         target_pointer_width,
         document_version,
         workers,
+        true,
     );
-    if result.is_err() && workers.get() > 1 {
+    if result.is_err() {
         // Preserve serial failure precedence when speculative work or the ordered
         // merge reaches any finite limit.
         return materialize_checked_modules_inner(
@@ -2534,6 +2635,7 @@ pub fn materialize_checked_modules_with_workers(
             target_pointer_width,
             document_version,
             std::num::NonZeroUsize::MIN,
+            false,
         );
     }
     result
@@ -2549,6 +2651,7 @@ fn materialize_checked_modules_inner(
     target_pointer_width: u16,
     document_version: u64,
     workers: std::num::NonZeroUsize,
+    split_definitions: bool,
 ) -> Result<BuildGraph, SemanticError> {
     if context.edition() != anvl_spec::EDITION
         || context.semantic_schema() != "anvl-semantic/1"
@@ -2584,6 +2687,25 @@ fn materialize_checked_modules_inner(
         return Err(SemanticError::IncompleteBuild);
     }
     let mut builder = SemanticGraphBuilder::new(SemanticLevel::Elaborated, context, limits);
+    let source_records = checked
+        .expressions()
+        .len()
+        .saturating_add(checked.declarations().len())
+        .saturating_add(32);
+    let drops = checked
+        .operations()
+        .iter()
+        .filter(|operation| {
+            matches!(
+                operation.kind(),
+                CheckedOperationKind::Drop | CheckedOperationKind::ReplacementDrop
+            )
+        })
+        .count();
+    builder.nodes.reserve(source_records.saturating_add(drops));
+    builder
+        .provenance
+        .reserve(source_records.saturating_add(drops));
     let mut pending_definitions = Vec::new();
     let mut known_definitions = resolved
         .modules()
@@ -2615,8 +2737,13 @@ fn materialize_checked_modules_inner(
             .module(input.package_id, input.module_path)
             .ok_or(SemanticError::InvalidDefinition)?;
         let root = input.parsed.root().view();
-        let syntax_nodes = all_syntax_nodes(&root);
-        let syntax_index = syntax_span_index(&syntax_nodes);
+        let split = split_definitions && module.symbols().len() >= 32;
+        let syntax_nodes = declaration_nodes(&root);
+        let syntax_index = if split {
+            HashMap::new()
+        } else {
+            syntax_span_index_from_root(&root)
+        };
         let declarations = DeclarationIndex::new(&syntax_nodes);
         let mut expressions = checked
             .expressions()
@@ -2645,9 +2772,10 @@ fn materialize_checked_modules_inner(
                     &operation_by_expression,
                     target_pointer_width,
                     document_version,
+                    false,
                 )
             };
-        let materialized = if workers.get() <= 1 || module.symbols().len() < 32 {
+        let materialized = if !split {
             build_expressions(&mut builder, &expressions)?
         } else {
             // Hash children inside their definition, then restore the original
@@ -2664,72 +2792,125 @@ fn materialize_checked_modules_inner(
                     let declaration = declarations
                         .find(symbol.kind(), symbol.span().start)
                         .ok_or(SemanticError::InvalidDefinition)?;
-                    Ok(declaration.text_range())
+                    Ok(declaration)
                 })
                 .collect::<Result<Vec<_>, SemanticError>>()?;
-            spans.sort_by_key(|span| span.start);
+            spans.sort_by_key(|node| node.text_range().start);
             let mut groups = vec![Vec::new(); spans.len() + 1];
             for expression in &expressions {
-                let position = spans.partition_point(|span| span.start <= expression.0);
+                let position =
+                    spans.partition_point(|node| node.text_range().start <= expression.0);
                 let group = position
                     .checked_sub(1)
-                    .filter(|&index| expression.1 <= spans[index].end)
+                    .filter(|&index| expression.1 <= spans[index].text_range().end)
                     .unwrap_or(spans.len());
                 groups[group].push(*expression);
             }
-            let mut prepared = (0..expressions.len()).map(|_| None).collect::<Vec<_>>();
+            let base = builder.nodes.len();
+            if expressions.len() > limits.max_nodes.saturating_sub(base) {
+                return Err(SemanticError::LimitExceeded(GraphLimit::Nodes));
+            }
+            let document: Arc<str> = format!("{}:{}", input.package_id, input.module_path).into();
+            let distinct_sources = inputs.len() == 1 && builder.provenance.is_empty();
+            let mut origins = Vec::with_capacity(expressions.len());
+            for &(start, end, _) in &expressions {
+                let origin =
+                    SourceOrigin::new_shared(document.clone(), document_version, start, end)?;
+                origins.push(if distinct_sources {
+                    builder.append_distinct_source_origin(origin)?
+                } else {
+                    builder.add_source_origin(origin)?
+                });
+            }
+            // Fill the final arena in place. Placeholder nodes are private and
+            // cannot escape; every slot must be replaced before publication.
+            let placeholder = SemanticNode {
+                node_id: 0,
+                kind: SemanticKind::Literal,
+                ty: Arc::new(CanonicalType::Primitive(anvl_type::PrimitiveType::Unit)),
+                effects: anvl_type::ClosedEffects::default(),
+                value_category: ValueCategory::Value,
+                access: AccessTransition::None,
+                resolved_symbol: None,
+                children: Box::new([]),
+                provenance: ProvenanceIndex(0),
+                payload: SemanticPayload::None,
+                content_hash: NodeDigest::new([0; 32]),
+            };
+            builder.nodes.resize(base + expressions.len(), placeholder);
+            let mut filled = vec![false; expressions.len()];
+            let materialized = expressions
+                .iter()
+                .enumerate()
+                .map(|(position, &(start, end, _))| MaterializedExpression {
+                    start,
+                    end,
+                    index: NodeIndex(base + position),
+                })
+                .collect::<Vec<_>>();
+            let context = builder.context.clone();
             anvl_type::parallel::for_each_ordered(
                 &groups,
                 workers,
-                |_, group| {
+                |index, group| {
                     let mut local = SemanticGraphBuilder::new(
                         SemanticLevel::Elaborated,
-                        builder.context.clone(),
+                        context.clone(),
                         limits,
                     );
-                    let materialized = build_expressions(&mut local, group)?;
-                    Ok::<_, SemanticError>((local, materialized))
+                    local.nodes.reserve(group.len());
+                    local.provenance.reserve(group.len());
+                    let index = if group.is_empty() {
+                        HashMap::new()
+                    } else {
+                        syntax_span_index_from_root(spans.get(index).unwrap_or(&root))
+                    };
+                    let materialized = materialize_expressions(
+                        &mut local,
+                        group,
+                        *input,
+                        module,
+                        checked,
+                        &index,
+                        &operator_by_expression,
+                        &operation_by_expression,
+                        target_pointer_width,
+                        document_version,
+                        true,
+                    )?;
+                    Ok::<_, SemanticError>((local.nodes, materialized))
                 },
                 |_, result| {
-                    let (local, materialized) = result?;
-                    for (mut node, expression) in local.nodes.into_iter().zip(&materialized) {
+                    let (nodes, local_expressions) = result?;
+                    for (mut node, expression) in nodes.into_iter().zip(&local_expressions) {
                         for child in &mut node.children {
-                            let expression = &materialized[child.0];
-                            child.0 = positions[&(expression.start, expression.end)];
+                            let expression = &local_expressions[child.0];
+                            child.0 = base + positions[&(expression.start, expression.end)];
                         }
                         let position = positions[&(expression.start, expression.end)];
-                        let origin = local.provenance[node.provenance.0].clone();
-                        prepared[position] =
-                            Some((node, origin, expression.resolved_symbol.clone()));
+                        if filled[position] {
+                            return Err(SemanticError::InvalidNode);
+                        }
+                        filled[position] = true;
+                        node.node_id = (base + position) as u64;
+                        node.provenance = origins[position];
+                        builder.child_edges = builder
+                            .child_edges
+                            .checked_add(node.children.len())
+                            .filter(|&count| count <= limits.max_child_edges)
+                            .ok_or(SemanticError::LimitExceeded(GraphLimit::ChildEdges))?;
+                        builder.property_bytes = builder
+                            .property_bytes
+                            .checked_add(semantic_payload_bytes(&node.payload))
+                            .filter(|&count| count <= limits.max_property_bytes)
+                            .ok_or(SemanticError::LimitExceeded(GraphLimit::PropertyBytes))?;
+                        builder.nodes[base + position] = node;
                     }
                     Ok::<_, SemanticError>(())
                 },
             )?;
-            let mut indexes = Vec::<NodeIndex>::with_capacity(expressions.len());
-            let mut materialized = Vec::with_capacity(expressions.len());
-            for (position, prepared) in prepared.into_iter().enumerate() {
-                let (node, origin, resolved_symbol) =
-                    prepared.ok_or(SemanticError::IncompleteBuild)?;
-                let provenance = builder.add_provenance(origin)?;
-                let spec = NodeSpec {
-                    kind: node.kind,
-                    ty: node.ty,
-                    effects: node.effects,
-                    value_category: node.value_category,
-                    access: node.access,
-                    resolved_symbol: node.resolved_symbol,
-                    children: node.children.iter().map(|child| indexes[child.0]).collect(),
-                    provenance,
-                    payload: node.payload,
-                };
-                let index = builder.add_node_with_hash(spec, Some(node.content_hash))?;
-                indexes.push(index);
-                materialized.push(MaterializedExpression {
-                    start: expressions[position].0,
-                    end: expressions[position].1,
-                    index,
-                    resolved_symbol,
-                });
+            if filled.iter().any(|filled| !filled) {
+                return Err(SemanticError::IncompleteBuild);
             }
             materialized
         };
@@ -2754,12 +2935,17 @@ fn materialize_checked_modules_inner(
                 continue;
             };
             let (start, end) = (id.start(), id.end());
-            let provenance = builder.add_source_origin(SourceOrigin::new(
-                &format!("{}:{}", input.package_id, input.module_path),
-                document_version,
-                start,
-                end,
-            )?)?;
+            let provenance = add_materialized_origin(
+                &mut builder,
+                SourceOrigin::new(
+                    &format!("{}:{}", input.package_id, input.module_path),
+                    document_version,
+                    start,
+                    end,
+                )?,
+                &materialized,
+                &materialized_by_start,
+            )?;
             let index = builder.add_node(
                 NodeSpec::new(
                     match operation.kind() {
@@ -2773,12 +2959,7 @@ fn materialize_checked_modules_inner(
                 .text(operation.subject()),
             )?;
             generated_by_start.insert((start, generated_operations.len()));
-            generated_operations.push(MaterializedExpression {
-                start,
-                end,
-                index,
-                resolved_symbol: None,
-            });
+            generated_operations.push(MaterializedExpression { start, end, index });
         }
 
         for symbol in module.symbols() {
@@ -2848,12 +3029,17 @@ fn materialize_checked_modules_inner(
                     .map(|operation| operation.index),
             );
             children.sort_by_key(|index| index.0);
-            let provenance = builder.add_source_origin(SourceOrigin::new(
-                &format!("{}:{}", input.package_id, input.module_path),
-                document_version,
-                span.start,
-                span.end,
-            )?)?;
+            let provenance = add_materialized_origin(
+                &mut builder,
+                SourceOrigin::new(
+                    &format!("{}:{}", input.package_id, input.module_path),
+                    document_version,
+                    span.start,
+                    span.end,
+                )?,
+                &materialized,
+                &materialized_by_start,
+            )?;
             let kind = match symbol.kind() {
                 ResolvedDeclarationKind::Struct => SemanticKind::Record,
                 ResolvedDeclarationKind::Enum => SemanticKind::Variant,
@@ -2954,7 +3140,7 @@ fn materialize_checked_modules_inner(
             let dependencies = inside_materialized
                 .iter()
                 .map(|&position| &materialized[position])
-                .filter_map(|expression| expression.resolved_symbol.as_deref())
+                .filter_map(|expression| builder.nodes[expression.index.0].resolved_symbol())
                 .filter(|dependency| known_definitions.contains(*dependency))
                 .collect::<BTreeSet<_>>();
             for dependency in dependencies {
@@ -2964,7 +3150,7 @@ fn materialize_checked_modules_inner(
                 .iter()
                 .map(|&position| &materialized[position])
             {
-                if let Some(dependency) = expression.resolved_symbol.as_deref()
+                if let Some(dependency) = builder.nodes[expression.index.0].resolved_symbol()
                     && checked
                         .lowering_facts()
                         .builtin_function_type(dependency)
@@ -2985,6 +3171,8 @@ fn materialize_checked_modules_inner(
             pending_definitions.push(definition);
         }
     }
+    drop(operator_by_expression);
+    drop(operation_by_expression);
     for definition in pending_definitions {
         builder.add_definition(definition)?;
     }
@@ -3024,6 +3212,7 @@ fn materialize_checked_modules_inner(
                 return Err(SemanticError::IncompleteBuild);
             }
             let subject = graph
+                .metadata
                 .identities
                 .get(symbol)
                 .ok_or(SemanticError::IncompleteBuild)?
@@ -3036,6 +3225,7 @@ fn materialize_checked_modules_inner(
         }
         if let Some((generic_arity, shape)) = definition.checked_nominal.take() {
             let subject = graph
+                .metadata
                 .identities
                 .get(symbol)
                 .ok_or(SemanticError::IncompleteBuild)?
@@ -3051,7 +3241,9 @@ fn materialize_checked_modules_inner(
             );
         }
     }
-    graph.nominal_context = Some(Arc::new(CheckedNominalContext {
+    Arc::get_mut(&mut graph.metadata)
+        .expect("unpublished metadata")
+        .nominal_context = Some(Arc::new(CheckedNominalContext {
         authority: graph.context.clone(),
         sources: checked
             .source_binding()
@@ -3067,6 +3259,25 @@ fn materialize_checked_modules_inner(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn add_materialized_origin(
+    builder: &mut SemanticGraphBuilder,
+    origin: SourceOrigin,
+    materialized: &[MaterializedExpression],
+    by_start: &BTreeSet<(usize, usize)>,
+) -> Result<ProvenanceIndex, SemanticError> {
+    for &(_, position) in by_start.range((origin.byte_start, 0)..=(origin.byte_start, usize::MAX)) {
+        let expression = &materialized[position];
+        if expression.end == origin.byte_end {
+            let provenance = builder.nodes[expression.index.0].provenance;
+            if builder.provenance[provenance.0] == ProvenanceOrigin::Source(origin.clone()) {
+                return Ok(provenance);
+            }
+        }
+    }
+    builder.add_source_origin(origin)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn materialize_expressions(
     builder: &mut SemanticGraphBuilder,
     expressions: &[(usize, usize, &anvl_type::CheckedExpression)],
@@ -3078,19 +3289,21 @@ fn materialize_expressions(
     operation_by_expression: &BTreeMap<anvl_type::SourceExpressionId, &anvl_type::CheckedOperation>,
     target_pointer_width: u16,
     document_version: u64,
+    distinct_sources: bool,
 ) -> Result<Vec<MaterializedExpression>, SemanticError> {
-    let mut materialized = Vec::<MaterializedExpression>::new();
+    let document: Arc<str> = format!("{}:{}", input.package_id, input.module_path).into();
+    let mut materialized = Vec::<MaterializedExpression>::with_capacity(expressions.len());
     let mut materialized_by_start = BTreeSet::new();
     for &(start, end, expression) in expressions {
         let syntax = best_syntax_node(syntax_index, start, end);
         let children =
             direct_contained_expression_indexes(start, end, &materialized, &materialized_by_start);
-        let provenance = builder.add_source_origin(SourceOrigin::new(
-            &format!("{}:{}", input.package_id, input.module_path),
-            document_version,
-            start,
-            end,
-        )?)?;
+        let origin = SourceOrigin::new_shared(document.clone(), document_version, start, end)?;
+        let provenance = if distinct_sources {
+            builder.append_distinct_source_origin(origin)?
+        } else {
+            builder.add_source_origin(origin)?
+        };
         let operator = operator_by_expression.get(&expression.key()).copied();
         let syntax_summary = ExpressionSyntax::new(syntax.as_ref());
         let (mut kind, mut payload, mut access) = classify_expression(
@@ -3153,20 +3366,30 @@ fn materialize_expressions(
         if let Some(payload) = payload {
             spec = spec.payload(payload);
         }
-        if let Some(symbol) = resolved_symbol.as_deref() {
-            spec = spec.resolved_symbol(symbol);
-        }
+        spec.resolved_symbol = resolved_symbol;
         let index = builder.add_node(spec)?;
         materialized_by_start.insert((start, materialized.len()));
-        materialized.push(MaterializedExpression {
-            start,
-            end,
-            index,
-            resolved_symbol,
-        });
+        materialized.push(MaterializedExpression { start, end, index });
     }
 
     Ok(materialized)
+}
+
+fn declaration_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
+    let mut nodes = Vec::new();
+    let mut pending = vec![root.clone()];
+    while let Some(node) = pending.pop() {
+        if let NodeKind::Syntax(kind) = node.kind()
+            && declaration_syntax_slot(kind).is_some()
+        {
+            nodes.push(node);
+        } else {
+            let mut children = node.children().collect::<Vec<_>>();
+            children.reverse();
+            pending.extend(children);
+        }
+    }
+    nodes
 }
 
 fn checked_builtin_definition(
@@ -3331,6 +3554,39 @@ pub fn checked_nominal_shape_transcript(
     )
 }
 
+fn syntax_span_index_from_root(root: &SyntaxNode) -> HashMap<(usize, usize), SyntaxNode> {
+    fn visit(node: &SyntaxNode, index: &mut HashMap<(usize, usize), SyntaxNode>) {
+        let span = node.text_range();
+        index
+            .entry((span.start, span.end))
+            .and_modify(|selected| {
+                if syntax_priority(node) >= syntax_priority(selected) {
+                    *selected = node.clone();
+                }
+            })
+            .or_insert_with(|| node.clone());
+        for child in node.children() {
+            visit(&child, index);
+        }
+    }
+    // Consecutive wrappers share a range. Counting range transitions is an
+    // allocation-free upper bound on distinct keys and avoids arena growth.
+    fn count(node: &SyntaxNode, previous: &mut Option<(usize, usize)>) -> usize {
+        let span = node.text_range();
+        let key = (span.start, span.end);
+        let mut total = usize::from(*previous != Some(key));
+        *previous = Some(key);
+        for child in node.children() {
+            total += count(&child, previous);
+        }
+        total
+    }
+    let mut index = HashMap::with_capacity(count(root, &mut None));
+    visit(root, &mut index);
+    index
+}
+
+#[cfg(test)]
 fn all_syntax_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
     fn collect(node: &SyntaxNode, output: &mut Vec<SyntaxNode>) {
         output.push(node.clone());
@@ -3343,6 +3599,7 @@ fn all_syntax_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
     output
 }
 
+#[cfg(test)]
 fn syntax_span_index(nodes: &[SyntaxNode]) -> HashMap<(usize, usize), SyntaxNode> {
     let mut index: HashMap<(usize, usize), SyntaxNode> = HashMap::with_capacity(nodes.len());
     for node in nodes {
@@ -4246,7 +4503,7 @@ fn hash_node(
     spec: &NodeSpec,
     nodes: &[SemanticNode],
     scratch: &mut NodeHashScratch,
-) -> Result<DigestDescriptor, SemanticError> {
+) -> Result<NodeDigest, SemanticError> {
     let mut encoder = Encoder {
         bytes: std::mem::take(&mut scratch.bytes),
         limit: limits.max_transcript_bytes,
@@ -4274,7 +4531,10 @@ fn hash_node(
         encoder.field(0x41, &nested.bytes)?;
         encoder.list(
             0x42,
-            spec.effects.iter().map(|effect| effect.as_str().as_bytes()),
+            spec.effects
+                .as_slice()
+                .iter()
+                .map(|effect| effect.as_str().as_bytes()),
         )?;
         encoder.field(0x43, spec.value_category.as_str().as_bytes())?;
         encoder.field(0x44, spec.access.as_str().as_bytes())?;
@@ -4312,10 +4572,10 @@ fn hash_node(
             SemanticPayload::Character(value) => encoder.field(0x4c, &value.to_be_bytes())?,
         }
         encoder.list_encoded(0x48, &spec.children, |encoder, child| {
-            encoder.descriptor_field(0, &nodes[child.0].content_hash)
+            encoder.node_digest_field(0, &nodes[child.0].content_hash)
         })?;
         hasher.update(&encoder.bytes[header_len..]);
-        DigestDescriptor::from_digest("node-v1", hasher.finalize().into())
+        Ok(NodeDigest::new(hasher.finalize().into()))
     })();
     scratch.bytes = encoder.bytes;
     scratch.nested_bytes = nested.bytes;
@@ -4601,6 +4861,12 @@ impl Encoder {
         Ok(())
     }
 
+    fn node_digest_field(&mut self, tag: u8, digest: &NodeDigest) -> Result<(), SemanticError> {
+        self.field_header(tag, digest.transcript_len())?;
+        digest.write_transcript(&mut self.bytes);
+        Ok(())
+    }
+
     fn descriptor_field(
         &mut self,
         tag: u8,
@@ -4851,7 +5117,6 @@ mod span_lookup_tests {
                     start,
                     end,
                     index: NodeIndex(position),
-                    resolved_symbol: None,
                 });
             }
             for _ in 0..20 {

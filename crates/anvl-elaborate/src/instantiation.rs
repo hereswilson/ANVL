@@ -14,7 +14,7 @@ pub(super) struct InstancePlan<'a> {
 pub(super) fn plan<'a>(
     source: &[(&'a Symbol, SyntaxNode)],
     checked: &CheckedGraph,
-    semantic: &BuildGraph,
+    semantic: &BuildMetadata,
     entry: &str,
     limits: ElaborationLimits,
 ) -> Result<InstancePlan<'a>, ElaborationError> {

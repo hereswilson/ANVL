@@ -33,7 +33,7 @@ use anvl_runtime::{
     Parameter, ParameterMode as RuntimeParameterMode, PlaceProjection, RuntimeValue, SemanticOp,
     ShortCircuitOperator, TargetPointerWidth, UnaryOperator,
 };
-use anvl_semantic::{AccessTransition, BuildGraph, DigestDescriptor, ValueCategory};
+use anvl_semantic::{AccessTransition, BuildMetadata, DigestDescriptor, ValueCategory};
 use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{LeafKind, NodeKind, SyntaxNodeView as SyntaxNode};
 use anvl_type::{
@@ -92,11 +92,12 @@ pub fn elaborate_checked_module(
     input: ModuleInput<'_>,
     resolved: &ResolvedGraph,
     checked: &CheckedGraph,
-    semantic: &BuildGraph,
+    semantic: &(impl AsRef<BuildMetadata> + ?Sized),
     entry_symbol: &str,
     target: TargetPointerWidth,
     limits: ElaborationLimits,
 ) -> Result<ExecutableGraph, ElaborationError> {
+    let semantic = semantic.as_ref();
     elaborate_checked_module_with_workers(
         input,
         resolved,
@@ -114,12 +115,13 @@ pub fn elaborate_checked_module_with_workers(
     input: ModuleInput<'_>,
     resolved: &ResolvedGraph,
     checked: &CheckedGraph,
-    semantic: &BuildGraph,
+    semantic: &(impl AsRef<BuildMetadata> + ?Sized),
     entry_symbol: &str,
     target: TargetPointerWidth,
     limits: ElaborationLimits,
     workers: std::num::NonZeroUsize,
 ) -> Result<ExecutableGraph, ElaborationError> {
+    let semantic = semantic.as_ref();
     if resolved.modules().len() != 1 || checked.trusted_log_stream().is_some() {
         return Err(ElaborationError::InvalidInput);
     }
@@ -141,11 +143,12 @@ pub fn elaborate_log_stream_module(
     inputs: &[ModuleInput<'_>],
     resolved: &ResolvedGraph,
     checked: &CheckedGraph,
-    semantic: &BuildGraph,
+    semantic: &(impl AsRef<BuildMetadata> + ?Sized),
     entry_symbol: &str,
     target: TargetPointerWidth,
     limits: ElaborationLimits,
 ) -> Result<ExecutableGraph, ElaborationError> {
+    let semantic = semantic.as_ref();
     if inputs.len() != 2
         || resolved.modules().len() != 2
         || checked.source_count() != 2
@@ -183,7 +186,7 @@ fn elaborate_module(
     input: ModuleInput<'_>,
     resolved: &ResolvedGraph,
     checked: &CheckedGraph,
-    semantic: &BuildGraph,
+    semantic: &BuildMetadata,
     entry_symbol: &str,
     target: TargetPointerWidth,
     limits: ElaborationLimits,
@@ -318,6 +321,7 @@ fn elaborate_module(
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
         .target_pointer_width(target)
         .nominal_context(context.clone());
+    builder.reserve_nodes(preflight_nodes);
     let mut definitions = Vec::with_capacity(functions.len());
     let mut total_nodes = preflight_nodes;
     anvl_type::parallel::for_each_ordered(
@@ -329,6 +333,7 @@ fn elaborate_module(
                 .target_pointer_width(target)
                 .nominal_context(context.clone())
                 .node_offset(offsets[index]);
+            fragment.reserve_nodes(counts[index]);
             let mut lowerer = Lowerer {
                 module,
                 checked,
@@ -558,7 +563,7 @@ struct Lowerer<'a> {
     module: &'a ResolvedModule,
     checked: &'a CheckedGraph,
     operators: &'a HashSet<(SourceExpressionId, &'a str)>,
-    semantic: &'a BuildGraph,
+    semantic: &'a BuildMetadata,
     indexes: &'a std::collections::HashMap<instantiation::InstanceKey, DefinitionIndex>,
     source_symbol: &'a str,
     type_arguments: &'a [CanonicalType],
@@ -3097,7 +3102,7 @@ fn binary_operators(
 
 fn binder(
     descriptor: &CheckedBinderDescriptor,
-    semantic: &BuildGraph,
+    semantic: &BuildMetadata,
 ) -> Result<BinderId, ElaborationError> {
     let owner = semantic
         .subject(descriptor.owner_symbol())
@@ -3165,7 +3170,7 @@ fn constant_integer_width(ty: &CanonicalType, target: u16) -> Option<IntegerWidt
 
 fn supported_value_type(
     ty: &CanonicalType,
-    semantic: &BuildGraph,
+    semantic: &BuildMetadata,
     max_nodes: usize,
     max_depth: usize,
 ) -> bool {
@@ -3189,7 +3194,7 @@ fn supported_value_type(
 
 fn supported_copy_type(
     ty: &CanonicalType,
-    semantic: &BuildGraph,
+    semantic: &BuildMetadata,
     max_nodes: usize,
     max_depth: usize,
 ) -> bool {

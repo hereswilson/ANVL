@@ -83,42 +83,106 @@ impl From<&SourceExpressionId> for SourceExpressionId {
     }
 }
 
+#[derive(Clone, Default)]
+pub(super) struct ExpressionModules {
+    paths: Arc<[Box<str>]>,
+    contexts: Arc<[Arc<ModuleLabel>]>,
+}
+impl fmt::Debug for ExpressionModules {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.paths.fmt(formatter)
+    }
+}
+#[derive(Eq, PartialEq)]
+struct ModuleLabel {
+    ordinal: usize,
+    name: Option<Box<str>>,
+}
+impl std::ops::Deref for ExpressionModules {
+    type Target = [Box<str>];
+    fn deref(&self) -> &Self::Target {
+        &self.paths
+    }
+}
+impl FromIterator<Box<str>> for ExpressionModules {
+    fn from_iter<T: IntoIterator<Item = Box<str>>>(items: T) -> Self {
+        let paths: Arc<[Box<str>]> = items.into_iter().collect();
+        let contexts = paths
+            .iter()
+            .enumerate()
+            .map(|(ordinal, name)| {
+                Arc::new(ModuleLabel {
+                    ordinal,
+                    name: Some(name.clone()),
+                })
+            })
+            .collect();
+        Self { paths, contexts }
+    }
+}
+#[derive(Clone)]
+struct SourceLabel {
+    module: Arc<ModuleLabel>,
+    start: usize,
+    end: usize,
+}
 #[derive(Clone)]
 pub(super) struct ExpressionLabel {
-    source: Option<SourceExpressionId>,
-    modules: Arc<[Box<str>]>,
-    text: std::sync::OnceLock<Box<str>>,
+    source: Option<SourceLabel>,
+    // Keep the lazy cache thin; source facts almost never need rendered labels.
+    text: std::sync::OnceLock<Box<Box<str>>>,
 }
-
 impl ExpressionLabel {
     pub(super) fn new(
         subject: &(impl ExpressionSubject + ?Sized),
-        modules: &Arc<[Box<str>]>,
+        modules: &ExpressionModules,
     ) -> Self {
-        let source = subject.source_id();
+        let source = subject.source_id().map(|id| SourceLabel {
+            module: modules
+                .contexts
+                .get(id.module())
+                .cloned()
+                .unwrap_or_else(|| {
+                    Arc::new(ModuleLabel {
+                        ordinal: id.module(),
+                        name: None,
+                    })
+                }),
+            start: id.start(),
+            end: id.end(),
+        });
         let text = std::sync::OnceLock::new();
         if source.is_none() {
-            let _ = text.set(subject.expression_text(modules));
+            let _ = text.set(Box::new(subject.expression_text(modules)));
         }
-        Self {
-            source,
-            modules: modules.clone(),
-            text,
-        }
+        Self { source, text }
     }
-
+    pub(super) fn source_key(&self) -> Option<SourceExpressionId> {
+        self.source
+            .as_ref()
+            .map(|source| SourceExpressionId::new(source.module.ordinal, source.start, source.end))
+    }
     pub(super) fn as_str(&self) -> &str {
         self.text.get_or_init(|| {
-            self.source
-                .expect("source label")
-                .expression_text(&self.modules)
+            let source = self.source.as_ref().expect("source label");
+            Box::new(
+                format!(
+                    "{}:{:020}:{:020}",
+                    source.module.name.as_deref().expect("source module"),
+                    source.start,
+                    source.end
+                )
+                .into(),
+            )
         })
     }
-
     fn same_source(&self, other: &Self) -> bool {
-        self.source.is_some()
-            && self.source == other.source
-            && Arc::ptr_eq(&self.modules, &other.modules)
+        match (&self.source, &other.source) {
+            (Some(left), Some(right)) => {
+                left.start == right.start && left.end == right.end && left.module == right.module
+            }
+            _ => false,
+        }
     }
 }
 
@@ -152,7 +216,7 @@ impl ExpressionSubject for ExpressionLabel {
         self.as_str().into()
     }
     fn source_id(&self) -> Option<SourceExpressionId> {
-        self.source
+        self.source_key()
     }
 }
 
@@ -161,7 +225,7 @@ mod label_tests {
     use super::*;
     #[test]
     fn lazy_labels_keep_lexical_order_and_ignore_cache_state() {
-        let modules: Arc<[Box<str>]> = vec!["z".into(), "a".into()].into();
+        let modules: ExpressionModules = vec!["z".into(), "a".into()].into_iter().collect();
         let label = ExpressionLabel::new(&SourceExpressionId::new(0, 2, 9), &modules);
         let clone = label.clone();
         assert!(label.text.get().is_none());

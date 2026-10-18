@@ -831,7 +831,7 @@ impl ExecutableNode {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ExecutableNodeFacts {
     canonical_type: CanonicalType,
-    effects: Box<[Effect]>,
+    effects: anvl_type::ClosedEffects,
     value_category: ValueCategory,
     access: AccessTransition,
     provenance_ordinal: Option<u32>,
@@ -845,12 +845,9 @@ impl ExecutableNodeFacts {
         access: AccessTransition,
         provenance_ordinal: u32,
     ) -> Self {
-        let mut effects = effects.into_iter().collect::<Vec<_>>();
-        effects.sort();
-        effects.dedup();
         Self {
             canonical_type,
-            effects: effects.into_boxed_slice(),
+            effects: effects.into_iter().collect(),
             value_category,
             access,
             provenance_ordinal: Some(provenance_ordinal),
@@ -860,7 +857,7 @@ impl ExecutableNodeFacts {
     fn synthetic() -> Self {
         Self {
             canonical_type: CanonicalType::Primitive(PrimitiveType::Unit),
-            effects: Box::new([]),
+            effects: anvl_type::ClosedEffects::default(),
             value_category: ValueCategory::Value,
             access: AccessTransition::None,
             provenance_ordinal: None,
@@ -872,7 +869,7 @@ impl ExecutableNodeFacts {
     }
 
     pub fn effects(&self) -> &[Effect] {
-        &self.effects
+        self.effects.as_slice()
     }
 
     pub const fn value_category(&self) -> ValueCategory {
@@ -982,7 +979,7 @@ impl Error for GraphError {}
 pub struct ExecutableGraph {
     nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
     schema: Box<str>,
-    nodes: Box<[ExecutableNode]>,
+    nodes: Vec<ExecutableNode>,
     definitions: Box<[ExecutableDefinition]>,
     definition_indexes: HashMap<DigestDescriptor, DefinitionIndex>,
     entry: DefinitionIndex,
@@ -1063,6 +1060,11 @@ impl ExecutableGraphBuilder {
     pub fn target_pointer_width(mut self, width: TargetPointerWidth) -> Self {
         self.target_pointer_width = width;
         self
+    }
+
+    /// Reserve the preflight node count without moving a growing arena.
+    pub fn reserve_nodes(&mut self, count: usize) {
+        self.nodes.reserve(count);
     }
 
     /// Assign absolute indexes to a fragment before its ordered merge.
@@ -1437,7 +1439,7 @@ impl ExecutableGraphBuilder {
             definition_indexes,
             nominal_context: self.nominal_context,
             schema: self.schema,
-            nodes: self.nodes.into_boxed_slice(),
+            nodes: self.nodes,
             definitions: self.definitions.into_boxed_slice(),
             entry,
             runtime_nominals: self.runtime_nominals,

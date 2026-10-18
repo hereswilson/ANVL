@@ -48,6 +48,43 @@ fn projection(compiled: &Compilation) -> String {
 }
 
 #[test]
+fn execution_only_compilation_matches_retained_inspection_graphs() {
+    let text = source();
+    let retained = compile(&text, 1).unwrap();
+    for workers in [1, 7] {
+        let mut budget =
+            AdmissionBudget::new(AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap());
+        let executable = anvl_elaborate::compile_source_for_process_exit_with_workers(
+            text.as_bytes(),
+            TargetPointerWidth::W64,
+            &mut budget,
+            &mut None,
+            NonZeroUsize::new(workers).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(retained.interface, executable.interface);
+        assert_eq!(retained.graph.nodes(), executable.graph.nodes());
+        assert_eq!(retained.graph.definitions(), executable.graph.definitions());
+        assert_eq!(retained.generic_copies, executable.generic_copies);
+        assert_eq!(retained.instance_names, executable.instance_names);
+        assert_eq!(
+            retained
+                .program
+                .functions()
+                .iter()
+                .map(|f| f.function())
+                .collect::<Vec<_>>(),
+            executable
+                .program
+                .functions()
+                .iter()
+                .map(|f| f.function())
+                .collect::<Vec<_>>()
+        );
+    }
+}
+
+#[test]
 fn complete_graphs_and_diagnostics_are_byte_identical_across_worker_counts() {
     let valid = source();
     let serial = compile(&valid, 1).unwrap();

@@ -116,7 +116,7 @@ pub struct LexicalItem {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Lexed {
-    items: Box<[LexicalItem]>,
+    items: Vec<LexicalItem>,
     diagnostics: Box<[SourceDiagnostic]>,
     complete: bool,
 }
@@ -169,14 +169,20 @@ pub fn lex(source: &SourceText, limits: LexLimits) -> Result<Lexed, LexError> {
                     },
                     value: None,
                 },
-            ]
-            .into_boxed_slice(),
+            ],
             diagnostics: diagnostics.into_boxed_slice(),
             complete: false,
         });
     }
 
-    Ok(Lexer::new(text, source.diagnostics()).run())
+    let mut lexer = Lexer::new(text, source.diagnostics());
+    if text.len() >= 65_536 {
+        // Count boundaries without normalized values before allocating the
+        // large contiguous token table, avoiding retained growth buffers.
+        let count = Lexer::count_items(text);
+        lexer.items = Vec::with_capacity(count);
+    }
+    Ok(lexer.run())
 }
 
 struct Lexer<'a> {
@@ -184,6 +190,8 @@ struct Lexer<'a> {
     bytes: &'a [u8],
     offset: usize,
     items: Vec<LexicalItem>,
+    count_only: bool,
+    item_count: usize,
     diagnostics: Vec<SourceDiagnostic>,
 }
 
@@ -194,11 +202,20 @@ impl<'a> Lexer<'a> {
             bytes: text.as_bytes(),
             offset: 0,
             items: Vec::new(),
+            count_only: false,
+            item_count: 0,
             diagnostics: source_diagnostics.to_vec(),
         }
     }
 
-    fn run(mut self) -> Lexed {
+    fn count_items(text: &'a str) -> usize {
+        let mut lexer = Self::new(text, &[]);
+        lexer.count_only = true;
+        lexer.scan();
+        lexer.item_count
+    }
+
+    fn scan(&mut self) {
         while self.offset < self.bytes.len() {
             let start = self.offset;
             match self.bytes[start] {
@@ -215,9 +232,13 @@ impl<'a> Lexer<'a> {
             debug_assert!(self.offset > start);
         }
         self.token(TokenKind::Eof, self.offset, self.offset, None);
+    }
+
+    fn run(mut self) -> Lexed {
+        self.scan();
         sort_diagnostics(&mut self.diagnostics);
         Lexed {
-            items: self.items.into_boxed_slice(),
+            items: self.items,
             diagnostics: self.diagnostics.into_boxed_slice(),
             complete: true,
         }
@@ -323,6 +344,10 @@ impl<'a> Lexer<'a> {
             }
             self.offset = start + relative + character.len_utf8();
         }
+        if self.count_only {
+            self.token(TokenKind::Identifier, start, self.offset, None);
+            return;
+        }
         let identity: String = self.text[start..self.offset].nfc().collect();
         let kind = token_kind_from_spelling(&identity).unwrap_or(TokenKind::Identifier);
         let value = (kind == TokenKind::Identifier)
@@ -333,6 +358,10 @@ impl<'a> Lexer<'a> {
     fn scan_number(&mut self) {
         let start = self.offset;
         self.offset = number_candidate_end(self.bytes, start);
+        if self.count_only {
+            self.token(TokenKind::IntegerLiteral, start, self.offset, None);
+            return;
+        }
         let candidate = &self.text[start..self.offset];
         let (integer_suffix, integer_body) = split_integer_suffix(candidate);
         let (float_suffix, float_body) = split_float_suffix(candidate);
@@ -494,6 +523,10 @@ impl<'a> Lexer<'a> {
     }
 
     fn token(&mut self, kind: TokenKind, start: usize, end: usize, value: Option<NormalizedValue>) {
+        if self.count_only {
+            self.item_count += 1;
+            return;
+        }
         self.items.push(LexicalItem {
             kind: LexicalKind::Token(kind),
             span: ByteSpan { start, end },
@@ -502,6 +535,10 @@ impl<'a> Lexer<'a> {
     }
 
     fn trivia(&mut self, kind: TriviaKind, start: usize, end: usize) {
+        if self.count_only {
+            self.item_count += 1;
+            return;
+        }
         self.items.push(LexicalItem {
             kind: LexicalKind::Trivia(kind),
             span: ByteSpan { start, end },
@@ -510,6 +547,9 @@ impl<'a> Lexer<'a> {
     }
 
     fn diagnostic(&mut self, code: &'static str, start: usize, end: usize) {
+        if self.count_only {
+            return;
+        }
         self.diagnostics.push(SourceDiagnostic {
             code,
             severity: Severity::Error,
@@ -746,4 +786,21 @@ fn sort_diagnostics(diagnostics: &mut [SourceDiagnostic]) {
             right.code,
         ))
     });
+}
+
+#[cfg(test)]
+mod capacity_tests {
+    use super::*;
+    #[test]
+    fn boundary_count_handles_trivia_quotes_suffixes_and_unicode() {
+        for (source, expected) in [
+            ("a b", 4),
+            ("/*x*/\n\"a b\"", 4),
+            ("x::y(0x10_u8, 1.25_f64)", 10),
+            ("/// doc\r\n'λ' // end", 6),
+        ] {
+            assert_eq!(Lexer::count_items(source), expected);
+            assert_eq!(Lexer::new(source, &[]).run().items.len(), expected);
+        }
+    }
 }

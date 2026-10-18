@@ -404,7 +404,7 @@ mod verification_tests {
         };
         let (site, _) = lowerer.value_sites[outcome.get() as usize].unwrap();
         assert!(matches!(
-            lowerer.blocks[site.block].instructions[site.instruction.unwrap()].operation,
+            lowerer.blocks[site.block].instructions[site.instruction.unwrap()].operation(),
             Operation::Checked {
                 result_ownership: Ownership::Affine,
                 ..
@@ -665,13 +665,17 @@ pub enum PatternValue {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResultDef {
     id: ValueId,
-    ty: SsaType,
+    ty: Arc<SsaType>,
     ownership: Ownership,
 }
 
 impl ResultDef {
-    pub const fn new(id: ValueId, ty: SsaType, ownership: Ownership) -> Self {
-        Self { id, ty, ownership }
+    pub fn new(id: ValueId, ty: SsaType, ownership: Ownership) -> Self {
+        Self {
+            id,
+            ty: Arc::new(ty),
+            ownership,
+        }
     }
 
     pub const fn id(&self) -> ValueId {
@@ -907,7 +911,7 @@ impl Operation {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Instruction {
     results: Box<[ResultDef]>,
-    operation: Operation,
+    operation: Arc<Operation>,
     semantic_subject: Option<NodeSubject>,
     report_provenance: Option<u32>,
 }
@@ -921,7 +925,7 @@ impl Instruction {
     ) -> Self {
         Self {
             results: results.into_iter().collect(),
-            operation,
+            operation: Arc::new(operation),
             semantic_subject,
             report_provenance,
         }
@@ -2975,7 +2979,7 @@ impl<'graph> Lowerer<'graph> {
             block.parameters.get_mut(ordinal)
         }
         .ok_or(LoweringError::InvalidNode)?;
-        if !result.ty.is_language() {
+        if !result.ty().is_language() {
             return Err(LoweringError::Signature);
         }
         result.ownership = ownership;
@@ -2989,7 +2993,7 @@ impl<'graph> Lowerer<'graph> {
                 .ok_or(LoweringError::InvalidNode)?;
             let Operation::Checked {
                 result_ownership, ..
-            } = &mut instruction.operation
+            } = Arc::make_mut(&mut instruction.operation)
             else {
                 return Err(LoweringError::InvalidNode);
             };
@@ -3024,7 +3028,7 @@ impl<'graph> Lowerer<'graph> {
                     .value_definition(value)
                     .ok_or(LoweringError::Signature)?;
                 if definition.ownership != Ownership::Affine
-                    || (definition.ty == SsaType::AccessToken) != reservations
+                    || (definition.ty() == &SsaType::AccessToken) != reservations
                     || !released.insert(value)
                 {
                     continue;
@@ -3338,7 +3342,7 @@ impl<'graph> Lowerer<'graph> {
                 let array_type = self
                     .value_definition(base)
                     .ok_or(LoweringError::Signature)?
-                    .ty
+                    .ty()
                     .clone();
                 let (current, updated) = self
                     .compile_checked(
@@ -3407,7 +3411,7 @@ impl<'graph> Lowerer<'graph> {
                 let array_type = self
                     .value_definition(base)
                     .ok_or(LoweringError::Signature)?
-                    .ty
+                    .ty()
                     .clone();
                 let (current, updated) = self
                     .compile_checked(
@@ -3681,7 +3685,7 @@ impl<'graph> Lowerer<'graph> {
                 let (current, right) = self.compile(*right, current, environment)?.open()?;
                 let operand_type = self
                     .value_definition(left)
-                    .map(|definition| &definition.ty)
+                    .map(|definition| definition.ty())
                     .ok_or(LoweringError::Signature)?;
                 if binary_operation_can_panic(*operator, operand_type) {
                     self.compile_checked(
@@ -3746,7 +3750,7 @@ impl<'graph> Lowerer<'graph> {
                 let (current, operand) = self.compile(*operand, block, environment)?.open()?;
                 let operand_type = self
                     .value_definition(operand)
-                    .map(|definition| &definition.ty)
+                    .map(|definition| definition.ty())
                     .ok_or(LoweringError::Signature)?;
                 if *operator == UnaryOperator::Negate && is_integer_type(operand_type) {
                     self.compile_checked(
@@ -4291,7 +4295,7 @@ impl<'graph> Lowerer<'graph> {
         let operand_type = self
             .value_definition(operand)
             .ok_or(LoweringError::Signature)?
-            .ty
+            .ty()
             .clone();
         if operand_type == self.result_type {
             return Ok((block, operand));
@@ -4659,8 +4663,11 @@ impl<'graph> Lowerer<'graph> {
                                 .cloned()
                                 .ok_or(LoweringError::Signature)?;
                             if definition.ownership == Ownership::Copy && before != after {
-                                let parameter =
-                                    self.add_parameter(next, definition.ty, Ownership::Copy)?;
+                                let parameter = self.add_parameter(
+                                    next,
+                                    definition.ty().clone(),
+                                    Ownership::Copy,
+                                )?;
                                 next_environment.insert(binding, parameter);
                                 let Some(Terminator::Branch { else_edge, .. }) =
                                     &mut self.block_mut(cursor)?.terminator
@@ -4815,12 +4822,13 @@ impl<'graph> Lowerer<'graph> {
                 .ok_or(LoweringError::Signature)?;
             if values.iter().skip(1).any(|value| {
                 self.value_definition(*value).is_none_or(|candidate| {
-                    candidate.ty != definition.ty || candidate.ownership != definition.ownership
+                    candidate.ty() != definition.ty() || candidate.ownership != definition.ownership
                 })
             }) {
                 return Err(LoweringError::Signature);
             }
-            let parameter = self.add_parameter(join, definition.ty, definition.ownership)?;
+            let parameter =
+                self.add_parameter(join, definition.ty().clone(), definition.ownership)?;
             for (edge_arguments, value) in arguments.iter_mut().zip(values) {
                 edge_arguments.push(EdgeArgument::Value(value));
             }
@@ -4869,7 +4877,7 @@ impl<'graph> Lowerer<'graph> {
                     .value_definition(value)
                     .cloned()
                     .ok_or(LoweringError::Signature)?;
-                Ok((value, definition.ty, definition.ownership))
+                Ok((value, definition.ty().clone(), definition.ownership))
             })
             .collect::<Result<Vec<_>, LoweringError>>()?;
         let header = self.new_block(None)?;
@@ -5075,7 +5083,7 @@ impl<'graph> Lowerer<'graph> {
                     .value_definition(value)
                     .cloned()
                     .ok_or(LoweringError::Signature)?;
-                Ok((value, definition.ty, definition.ownership))
+                Ok((value, definition.ty().clone(), definition.ownership))
             })
             .collect::<Result<Vec<_>, LoweringError>>()?;
         let header = self.new_block(None)?;
@@ -5162,7 +5170,7 @@ impl<'graph> Lowerer<'graph> {
             let definition = self
                 .value_definition(value)
                 .ok_or(LoweringError::Signature)?;
-            if &definition.ty != ty
+            if definition.ty() != ty
                 || ownership.is_some_and(|expected| expected != definition.ownership)
             {
                 return Err(LoweringError::Signature);
@@ -5185,7 +5193,7 @@ impl<'graph> Lowerer<'graph> {
                 .ok_or(LoweringError::Signature)?;
             if definition.ownership == Ownership::Affine {
                 arguments.push(EdgeArgument::Value(*value));
-                *value = self.add_parameter(block, definition.ty, Ownership::Affine)?;
+                *value = self.add_parameter(block, definition.ty().clone(), Ownership::Affine)?;
             }
         }
         Ok(arguments)
@@ -5358,13 +5366,16 @@ impl<'graph> Lowerer<'graph> {
                 .value_definition(right_value)
                 .cloned()
                 .ok_or(LoweringError::Signature)?;
-            if left_definition.ty != right_definition.ty
+            if left_definition.ty() != right_definition.ty()
                 || left_definition.ownership != right_definition.ownership
             {
                 return Err(LoweringError::Signature);
             }
-            let parameter =
-                self.add_parameter(join, left_definition.ty, left_definition.ownership)?;
+            let parameter = self.add_parameter(
+                join,
+                left_definition.ty().clone(),
+                left_definition.ownership,
+            )?;
             left_arguments.push(EdgeArgument::Value(*left_value));
             right_arguments.push(EdgeArgument::Value(right_value));
             merged.insert(binder.clone(), parameter);
@@ -5499,7 +5510,7 @@ impl<'graph> Lowerer<'graph> {
                             current,
                             node,
                             Operation::Move { value },
-                            definition.ty,
+                            definition.ty().clone(),
                             definition.ownership,
                         )?;
                     }
@@ -5580,7 +5591,7 @@ impl<'graph> Lowerer<'graph> {
                 .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
                 .map(|(value, _)| {
                     self.value_definition(*value)
-                        .map(|definition| (definition.ty.clone(), definition.ownership))
+                        .map(|definition| (definition.ty().clone(), definition.ownership))
                         .ok_or(LoweringError::Signature)
                 })
                 .collect::<Result<Vec<_>, _>>()?;
@@ -5656,7 +5667,7 @@ impl<'graph> Lowerer<'graph> {
             result: Box::new(result_type.clone()),
             inout: inout_defs
                 .iter()
-                .map(|definition| definition.ty.clone())
+                .map(|definition| definition.ty().clone())
                 .collect(),
         };
         let outcome = self.emit(
@@ -5683,9 +5694,9 @@ impl<'graph> Lowerer<'graph> {
         for (ordinal, (place, definition)) in inout_places.iter().zip(inout_defs.iter()).enumerate()
         {
             let success_update =
-                self.add_parameter(success, definition.ty.clone(), definition.ownership)?;
+                self.add_parameter(success, definition.ty().clone(), definition.ownership)?;
             let panic_update =
-                self.add_parameter(panic, definition.ty.clone(), definition.ownership)?;
+                self.add_parameter(panic, definition.ty().clone(), definition.ownership)?;
             let projection = u32::try_from(ordinal + 1)
                 .map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
             success_arguments.push(EdgeArgument::CheckedSuccessAt {
@@ -5729,8 +5740,9 @@ impl<'graph> Lowerer<'graph> {
                 *values
             } else {
                 let success_transfer =
-                    self.add_parameter(success, definition.ty.clone(), Ownership::Affine)?;
-                let panic_transfer = self.add_parameter(panic, definition.ty, Ownership::Affine)?;
+                    self.add_parameter(success, definition.ty().clone(), Ownership::Affine)?;
+                let panic_transfer =
+                    self.add_parameter(panic, definition.ty().clone(), Ownership::Affine)?;
                 success_arguments.push(EdgeArgument::Value(value));
                 panic_arguments.push(EdgeArgument::Value(value));
                 transferred.insert(value, (success_transfer, panic_transfer));
@@ -5821,8 +5833,9 @@ impl<'graph> Lowerer<'graph> {
                 *values
             } else {
                 let success_value =
-                    self.add_parameter(success, definition.ty.clone(), Ownership::Affine)?;
-                let panic_value = self.add_parameter(panic, definition.ty, Ownership::Affine)?;
+                    self.add_parameter(success, definition.ty().clone(), Ownership::Affine)?;
+                let panic_value =
+                    self.add_parameter(panic, definition.ty().clone(), Ownership::Affine)?;
                 success_arguments.push(EdgeArgument::Value(value));
                 panic_arguments.push(EdgeArgument::Value(value));
                 transferred.insert(value, (success_value, panic_value));
@@ -5882,7 +5895,7 @@ impl<'graph> Lowerer<'graph> {
         }
         for block in &mut self.blocks {
             for instruction in &mut block.instructions {
-                remap_operation(&mut instruction.operation, &value_map)?;
+                remap_operation(Arc::make_mut(&mut instruction.operation), &value_map)?;
             }
             if let Some(terminator) = &mut block.terminator {
                 remap_terminator(terminator, &value_map)?;
@@ -6265,6 +6278,122 @@ pub fn lower_program(
     lower_program_with_workers(graph, signatures, limits, std::num::NonZeroUsize::MIN)
 }
 
+#[derive(Default)]
+struct OperationPool {
+    buckets: Vec<(std::mem::Discriminant<Operation>, Vec<Arc<Operation>>)>,
+    types: Vec<Arc<SsaType>>,
+}
+
+#[cfg(test)]
+mod operation_pool_tests {
+    use super::*;
+
+    fn constant(value: u128, width: u16, provenance: u32) -> Instruction {
+        Instruction::new(
+            [],
+            Operation::Constant(Constant::Unsigned { width, value }),
+            None,
+            Some(provenance),
+        )
+    }
+
+    #[test]
+    fn sharing_keeps_payloads_headers_and_copy_on_write_distinct() {
+        let mut pool = OperationPool::default();
+        let mut first = constant(7, 64, 3);
+        let mut second = constant(7, 64, 9);
+        pool.intern(&mut first);
+        pool.intern(&mut second);
+        assert!(Arc::ptr_eq(&first.operation, &second.operation));
+        assert_eq!(first.report_provenance, Some(3));
+        assert_eq!(second.report_provenance, Some(9));
+        let mut different_width = constant(7, 8, 3);
+        pool.intern(&mut different_width);
+        assert!(!Arc::ptr_eq(&first.operation, &different_width.operation));
+        *Arc::make_mut(&mut second.operation) = Operation::Copy {
+            value: ValueId::new(4),
+        };
+        assert_eq!(
+            first.operation(),
+            &Operation::Constant(Constant::Unsigned {
+                width: 64,
+                value: 7
+            })
+        );
+        assert_eq!(
+            second.operation(),
+            &Operation::Copy {
+                value: ValueId::new(4)
+            }
+        );
+        for value in 0..64 {
+            let mut instruction = constant(value, 64, 0);
+            pool.intern(&mut instruction);
+            assert_eq!(
+                instruction.operation(),
+                &Operation::Constant(Constant::Unsigned { width: 64, value })
+            );
+        }
+        assert!(pool.buckets.iter().all(|(_, bucket)| bucket.len() <= 16));
+    }
+
+    #[test]
+    fn result_type_sharing_preserves_ids_ownership_and_type_differences() {
+        let mut pool = OperationPool::default();
+        let mut first = ResultDef::new(ValueId::new(2), SsaType::AccessToken, Ownership::Copy);
+        let mut second = ResultDef::new(ValueId::new(8), SsaType::AccessToken, Ownership::Affine);
+        let mut other = ResultDef::new(ValueId::new(9), SsaType::PanicInfo, Ownership::Copy);
+        for result in [&mut first, &mut second, &mut other] {
+            pool.intern_type(result);
+        }
+        assert!(Arc::ptr_eq(&first.ty, &second.ty));
+        assert!(!Arc::ptr_eq(&first.ty, &other.ty));
+        assert_eq!(
+            (first.id(), first.ownership()),
+            (ValueId::new(2), Ownership::Copy)
+        );
+        assert_eq!(
+            (second.id(), second.ownership()),
+            (ValueId::new(8), Ownership::Affine)
+        );
+        assert_eq!(other.ty(), &SsaType::PanicInfo);
+    }
+}
+impl OperationPool {
+    fn intern_type(&mut self, result: &mut ResultDef) {
+        if let Some(ty) = self.types.iter().find(|ty| *ty == &result.ty) {
+            result.ty = ty.clone();
+        } else if self.types.len() < 32 {
+            self.types.push(result.ty.clone());
+        }
+    }
+
+    fn intern(&mut self, instruction: &mut Instruction) {
+        for result in &mut instruction.results {
+            self.intern_type(result);
+        }
+        let kind = std::mem::discriminant(instruction.operation.as_ref());
+        let position = self
+            .buckets
+            .iter()
+            .position(|(tag, _)| *tag == kind)
+            .unwrap_or_else(|| {
+                self.buckets.push((kind, Vec::new()));
+                self.buckets.len() - 1
+            });
+        let bucket = &mut self.buckets[position].1;
+        if let Some(operation) = bucket
+            .iter()
+            .find(|operation| operation.as_ref() == instruction.operation.as_ref())
+        {
+            instruction.operation = operation.clone();
+        } else if bucket.len() < 16 {
+            // A fixed cap bounds both memory and comparisons for unique payloads.
+            bucket.push(instruction.operation.clone());
+        }
+    }
+}
+
 pub fn lower_program_with_workers(
     graph: &ExecutableGraph,
     signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
@@ -6288,17 +6417,33 @@ pub fn lower_program_with_workers(
     }
 
     let jobs = signatures_by_index.into_iter().collect::<Vec<_>>();
+    let pool_count = workers.get().min(jobs.len()).max(1);
+    let pools = (0..pool_count)
+        .map(|_| std::sync::Mutex::new(OperationPool::default()))
+        .collect::<Vec<_>>();
     let mut functions = Vec::with_capacity(jobs.len());
     anvl_type::parallel::for_each_ordered(
         &jobs,
         workers,
-        |_, (index, signature)| {
-            lower_definition(
+        |job, (index, signature)| {
+            let mut function = lower_definition(
                 graph,
                 DefinitionIndex::new(*index),
                 signature.clone(),
                 limits,
-            )
+            )?;
+            let mut pool = pools[job % pool_count]
+                .lock()
+                .expect("SSA operation pool poisoned");
+            for block in &mut function.function.blocks {
+                for parameter in &mut block.parameters {
+                    pool.intern_type(parameter);
+                }
+                for instruction in &mut block.instructions {
+                    pool.intern(instruction);
+                }
+            }
+            Ok::<_, LoweringError>(function)
         },
         |_, result| {
             functions.push(result?);
@@ -7125,7 +7270,7 @@ fn verify_with_context(
         .blocks
         .iter()
         .flat_map(|block| block.instructions.iter())
-        .filter_map(|instruction| match &instruction.operation {
+        .filter_map(|instruction| match instruction.operation() {
             Operation::Checked {
                 result_ownership, ..
             } => instruction
@@ -7146,7 +7291,7 @@ fn verify_with_context(
             arguments,
             argument_modes,
             ..
-        } = &instruction.operation
+        } = instruction.operation()
         else {
             continue;
         };
@@ -7181,7 +7326,7 @@ fn verify_with_context(
             .parameters
             .iter()
             .zip(function.signature.parameters.iter())
-            .any(|(parameter, ty)| parameter.ty != *ty)
+            .any(|(parameter, ty)| parameter.ty() != ty)
         || (!legacy_signature
             && function.blocks[0]
                 .parameters
@@ -7207,7 +7352,7 @@ fn verify_with_context(
                 operation: PureOperation::ArrayRepeat { .. },
                 result_type: SsaType::Language(CanonicalType::Array { element, .. }),
                 ..
-            } = &instruction.operation
+            } = instruction.operation()
             {
                 verify_repeat_copy_structure(element, &mut nominal_work)?;
             }
@@ -7218,13 +7363,13 @@ fn verify_with_context(
                     | CheckedOperation::PlaceUpdate { path }),
                 arguments,
                 ..
-            } = &instruction.operation
+            } = instruction.operation()
             {
                 let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
                 else {
                     return Err(invalid(VerificationCode::Operation));
                 };
-                let SsaType::Language(root) = &base.ty else {
+                let SsaType::Language(root) = base.ty() else {
                     return Err(invalid(VerificationCode::Operation));
                 };
                 let leaf =
@@ -7251,9 +7396,9 @@ fn verify_with_context(
                 operation: CheckedOperation::PlaceUpdate { .. },
                 arguments,
                 ..
-            } = &instruction.operation
+            } = instruction.operation()
                 && let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
-                && let SsaType::Language(ty) = &base.ty
+                && let SsaType::Language(ty) = base.ty()
             {
                 checked_copy_update = if let Some(context) = context {
                     context
@@ -7278,9 +7423,9 @@ fn verify_with_context(
                     operation: CheckedOperation::ArrayUpdate,
                     arguments,
                     ..
-                } = &instruction.operation
+                } = instruction.operation()
                 && let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
-                && let SsaType::Language(CanonicalType::Array { element, .. }) = &base.ty
+                && let SsaType::Language(CanonicalType::Array { element, .. }) = base.ty()
                 && !index_update_copy_element(element)
             {
                 // Extend only the nominal leaf excluded by the legacy filter;
@@ -7310,7 +7455,7 @@ fn verify_with_context(
             }
         }
         for (instruction_index, instruction) in block.instructions.iter().enumerate() {
-            if matches!(instruction.operation, Operation::Checked { .. }) {
+            if matches!(*instruction.operation, Operation::Checked { .. }) {
                 let outcome = instruction.results.first().map(ResultDef::id);
                 if instruction_index + 1 != block.instructions.len()
                     || !matches!(
@@ -7340,7 +7485,7 @@ fn verify_with_context(
                     EdgeArgument::Value(value) => {
                         !definitions.get(value).is_some_and(|definition| {
                             matches!(
-                                definition.0.ty,
+                                definition.0.ty(),
                                 SsaType::Checked(_) | SsaType::CheckedCall { .. }
                             )
                         })
@@ -7357,7 +7502,7 @@ fn verify_with_context(
                 if !valid_projection {
                     return Err(invalid(VerificationCode::CheckedControl));
                 }
-                if argument_type != parameter.ty {
+                if &argument_type != parameter.ty() {
                     return Err(invalid(VerificationCode::EdgeType));
                 }
                 let argument_ownership = match argument {
@@ -7444,9 +7589,9 @@ fn verify_with_context(
         .iter()
         .flat_map(|block| block.instructions.iter())
     {
-        if !proven_in_bounds(&instruction.operation, &function, &definitions)
+        if !proven_in_bounds(instruction.operation(), &function, &definitions)
             && !projected_in_bounds(
-                &instruction.operation,
+                instruction.operation(),
                 &function,
                 &definitions,
                 context,
@@ -7506,11 +7651,11 @@ fn proven_in_bounds(
     let Some((base, _)) = definitions.get(base) else {
         return false;
     };
-    let SsaType::Language(CanonicalType::Array { element, length }) = &base.ty else {
+    let SsaType::Language(CanonicalType::Array { element, length }) = base.ty() else {
         return false;
     };
     let expected = if matches!(checked, CheckedOperation::ArrayUpdate) {
-        base.ty.clone()
+        base.ty().clone()
     } else {
         SsaType::Language((**element).clone())
     };
@@ -7524,7 +7669,7 @@ fn proven_in_bounds(
         return false;
     };
     matches!(
-        &function.blocks[site.block].instructions[position].operation,
+        function.blocks[site.block].instructions[position].operation(),
         Operation::Constant(Constant::Usize { value, .. }) if *value < u128::from(*length)
     )
 }
@@ -7547,7 +7692,7 @@ fn projected_in_bounds(
     let Some((root, _)) = arguments.first().and_then(|id| definitions.get(id)) else {
         return Ok(false);
     };
-    let SsaType::Language(mut ty) = root.ty.clone() else {
+    let SsaType::Language(mut ty) = root.ty().clone() else {
         return Ok(false);
     };
     let mut indices = arguments[1..].iter();
@@ -7562,7 +7707,7 @@ fn projected_in_bounds(
             let Some(position) = site.instruction else {
                 return Ok(false);
             };
-            if !matches!(&function.blocks[site.block].instructions[position].operation, Operation::Constant(Constant::Usize { value, .. }) if *value < u128::from(*length))
+            if !matches!(function.blocks[site.block].instructions[position].operation(), Operation::Constant(Constant::Usize { value, .. }) if *value < u128::from(*length))
             {
                 return Ok(false);
             }
@@ -7693,9 +7838,9 @@ fn verify_instruction(
     let result_types = instruction
         .results
         .iter()
-        .map(|result| &result.ty)
+        .map(|result| result.ty())
         .collect::<Vec<_>>();
-    match &instruction.operation {
+    match instruction.operation() {
         Operation::Constant(constant)
             if constant.is_valid()
                 && result_types.as_slice() == [&constant.ssa_type()].as_slice() => {}
@@ -7703,7 +7848,7 @@ fn verify_instruction(
             let source = definitions
                 .get(value)
                 .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
-            if result_types.as_slice() != [&source.0.ty].as_slice()
+            if result_types.as_slice() != [source.0.ty()].as_slice()
                 || instruction.results[0].ownership != source.0.ownership
             {
                 return Err(invalid(VerificationCode::Operation));
@@ -7713,7 +7858,7 @@ fn verify_instruction(
             let source = definitions
                 .get(value)
                 .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
-            if result_types.as_slice() != [&source.0.ty].as_slice()
+            if result_types.as_slice() != [source.0.ty()].as_slice()
                 || instruction.results[0].ownership != source.0.ownership
             {
                 return Err(invalid(VerificationCode::Operation));
@@ -7735,7 +7880,7 @@ fn verify_instruction(
         Operation::EndAccess { token } => {
             if definitions
                 .get(token)
-                .is_none_or(|definition| definition.0.ty != SsaType::AccessToken)
+                .is_none_or(|definition| definition.0.ty() != &SsaType::AccessToken)
                 || !instruction.results.is_empty()
             {
                 return Err(invalid(VerificationCode::Operation));
@@ -7756,7 +7901,7 @@ fn verify_instruction(
                 || expected.is_none_or(|expected| {
                     definitions
                         .get(value)
-                        .is_none_or(|definition| &definition.0.ty != expected)
+                        .is_none_or(|definition| definition.0.ty() != expected)
                 })
             {
                 return Err(invalid(VerificationCode::Operation));
@@ -7801,7 +7946,7 @@ fn verify_instruction(
                             .filter_map(|(argument, _)| {
                                 definitions
                                     .get(argument)
-                                    .map(|definition| definition.0.ty.clone())
+                                    .map(|definition| definition.0.ty().clone())
                             })
                             .collect(),
                     }
@@ -7882,12 +8027,12 @@ fn verify_instruction(
         Operation::UnpackPattern { value, paths } => {
             if definitions
                 .get(value)
-                .is_none_or(|(result, _)| !result.ty.is_language())
+                .is_none_or(|(result, _)| !result.ty().is_language())
                 || paths.len() != instruction.results.len()
                 || instruction
                     .results
                     .iter()
-                    .any(|result| !result.ty.is_language())
+                    .any(|result| !result.ty().is_language())
             {
                 return Err(invalid(VerificationCode::Operation));
             }
@@ -7922,7 +8067,7 @@ fn verify_instruction(
             effects,
             ..
         } => {
-            if let Operation::IndirectCall { signature, .. } = &instruction.operation
+            if let Operation::IndirectCall { signature, .. } = instruction.operation()
                 && !valid_indirect_call(
                     signature,
                     arguments,
@@ -7941,7 +8086,9 @@ fn verify_instruction(
                         .zip(argument_modes.iter())
                         .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
                         .filter_map(|(argument, _)| {
-                            definitions.get(argument).map(|definition| &definition.0.ty)
+                            definitions
+                                .get(argument)
+                                .map(|definition| definition.0.ty())
                         }),
                 )
                 .collect::<Vec<_>>();
@@ -7982,8 +8129,8 @@ fn verify_instruction(
             if result_types.as_slice() != [&SsaType::PanicInfo].as_slice()
                 || message.is_some_and(|value| {
                     definitions.get(&value).is_none_or(|definition| {
-                        definition.0.ty
-                            != SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text))
+                        definition.0.ty()
+                            != &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text))
                     })
                 })
                 || payload.is_some() == message.is_some()
@@ -8034,7 +8181,7 @@ fn valid_indirect_call(
         && modes[0] == RuntimeParameterMode::Read
         && definitions
             .get(&arguments[0])
-            .is_some_and(|(value, _)| value.ty == SsaType::Language(signature.clone()))
+            .is_some_and(|(value, _)| value.ty() == &SsaType::Language(signature.clone()))
         && result_type == &SsaType::Language((**result).clone())
         && permitted.iter().all(|effect| effects.contains(effect))
         && parameters
@@ -8049,7 +8196,7 @@ fn valid_indirect_call(
                 };
                 *mode == expected_mode
                     && definitions.get(argument).is_some_and(|(value, _)| {
-                        value.ty == SsaType::Language(parameter.ty.clone())
+                        value.ty() == &SsaType::Language(parameter.ty.clone())
                     })
             })
 }
@@ -8069,7 +8216,7 @@ fn call_metadata_matches_local(
                 RuntimeParameterMode::Inout => token.is_some_and(|token| {
                     definitions
                         .get(&token)
-                        .is_some_and(|definition| definition.0.ty == SsaType::AccessToken)
+                        .is_some_and(|definition| definition.0.ty() == &SsaType::AccessToken)
                 }),
                 RuntimeParameterMode::Read | RuntimeParameterMode::Take => token.is_none(),
             })
@@ -8121,7 +8268,11 @@ fn valid_pure_operation(
 ) -> bool {
     let types = arguments
         .iter()
-        .map(|argument| definitions.get(argument).map(|definition| &definition.0.ty))
+        .map(|argument| {
+            definitions
+                .get(argument)
+                .map(|definition| definition.0.ty())
+        })
         .collect::<Option<Vec<_>>>();
     let Some(types) = types else {
         return false;
@@ -8262,7 +8413,11 @@ fn valid_checked_operation(
 ) -> bool {
     let types = arguments
         .iter()
-        .map(|argument| definitions.get(argument).map(|definition| &definition.0.ty))
+        .map(|argument| {
+            definitions
+                .get(argument)
+                .map(|definition| definition.0.ty())
+        })
         .collect::<Option<Vec<_>>>();
     let Some(types) = types else {
         return false;
@@ -8445,16 +8600,16 @@ fn edge_argument_type(
         .get(&id)
         .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
     let ty = match argument {
-        EdgeArgument::Value(_) => source.0.ty.clone(),
-        EdgeArgument::CheckedSuccess(_) => match &source.0.ty {
+        EdgeArgument::Value(_) => source.0.ty().clone(),
+        EdgeArgument::CheckedSuccess(_) => match source.0.ty() {
             SsaType::Checked(inner) => (**inner).clone(),
             _ => return Err(invalid(VerificationCode::EdgeType)),
         },
-        EdgeArgument::CheckedPanic(_) => match source.0.ty {
+        EdgeArgument::CheckedPanic(_) => match source.0.ty() {
             SsaType::Checked(_) => SsaType::PanicInfo,
             _ => return Err(invalid(VerificationCode::EdgeType)),
         },
-        EdgeArgument::CheckedSuccessAt { index, .. } => match &source.0.ty {
+        EdgeArgument::CheckedSuccessAt { index, .. } => match source.0.ty() {
             SsaType::CheckedCall { result, inout } if *index == 0 => (**result).clone(),
             SsaType::CheckedCall { inout, .. } => usize::try_from(index - 1)
                 .ok()
@@ -8463,7 +8618,7 @@ fn edge_argument_type(
                 .ok_or_else(|| invalid(VerificationCode::EdgeType))?,
             _ => return Err(invalid(VerificationCode::EdgeType)),
         },
-        EdgeArgument::CheckedPanicAt { index, .. } => match &source.0.ty {
+        EdgeArgument::CheckedPanicAt { index, .. } => match source.0.ty() {
             SsaType::CheckedCall { .. } if *index == 0 => SsaType::PanicInfo,
             SsaType::CheckedCall { inout, .. } => usize::try_from(index - 1)
                 .ok()
@@ -8484,7 +8639,7 @@ fn verify_terminator_types(
     let type_of = |value: &ValueId| {
         definitions
             .get(value)
-            .map(|entry| &entry.0.ty)
+            .map(|entry| entry.0.ty())
             .ok_or_else(|| invalid(VerificationCode::ValueDefinition))
     };
     let inout_types = signature
@@ -8602,7 +8757,7 @@ fn access_token_origins(
         budget.charge()?;
         for instruction in &block.instructions {
             budget.charge()?;
-            if let Operation::BeginAccess { root, mode } = instruction.operation {
+            if let Operation::BeginAccess { root, mode } = *instruction.operation {
                 let token = instruction.results[0].id;
                 origins.entry(token).or_default().insert((root, mode));
                 pending.push((token, root, mode));
@@ -8615,7 +8770,7 @@ fn access_token_origins(
                     .iter(),
             ) {
                 budget.charge()?;
-                if parameter.ty == SsaType::AccessToken {
+                if parameter.ty() == &SsaType::AccessToken {
                     let EdgeArgument::Value(token) = argument else {
                         return Err(invalid(VerificationCode::Access));
                     };
@@ -8652,7 +8807,7 @@ fn pattern_borrow_origins(
         .flat_map(|block| &block.instructions)
         .any(|instruction| {
             matches!(
-                instruction.operation,
+                *instruction.operation,
                 Operation::Pure {
                     operation: PureOperation::PatternBorrow { .. },
                     ..
@@ -8673,7 +8828,7 @@ fn pattern_borrow_origins(
                 operation: PureOperation::PatternBorrow { .. },
                 arguments,
                 ..
-            } = &instruction.operation
+            } = instruction.operation()
             {
                 let facts = access
                     .get(&arguments[1])
@@ -8706,7 +8861,7 @@ fn pattern_borrow_origins(
                 operation: CheckedOperation::Bounds,
                 arguments,
                 ..
-            } = &instruction.operation
+            } = instruction.operation()
             {
                 for result in &instruction.results {
                     if result.ownership == Ownership::Affine {
@@ -8753,7 +8908,7 @@ fn verify_ownership_and_access(
 ) -> Result<(), VerificationError> {
     let origins = if definitions
         .values()
-        .any(|(value, _)| value.ty == SsaType::AccessToken)
+        .any(|(value, _)| value.ty() == &SsaType::AccessToken)
     {
         access_token_origins(function, budget)?
     } else {
@@ -8767,7 +8922,7 @@ fn verify_ownership_and_access(
             if parameter.ownership == Ownership::Affine {
                 live.insert(parameter.id);
             }
-            if parameter.ty == SsaType::AccessToken {
+            if parameter.ty() == &SsaType::AccessToken {
                 let facts = origins
                     .get(&parameter.id)
                     .ok_or_else(|| invalid(VerificationCode::Access))?;
@@ -8779,7 +8934,7 @@ fn verify_ownership_and_access(
         }
         for instruction in &block.instructions {
             for operand in instruction.operation.operands() {
-                if !matches!(instruction.operation, Operation::Drop { .. })
+                if !matches!(*instruction.operation, Operation::Drop { .. })
                     && let Some(roots) = borrowed.get(&operand)
                 {
                     for root in roots {
@@ -8797,7 +8952,7 @@ fn verify_ownership_and_access(
                     return Err(invalid(VerificationCode::Ownership));
                 }
             }
-            match &instruction.operation {
+            match instruction.operation() {
                 Operation::Copy { value }
                     if definitions
                         .get(value)
@@ -8814,7 +8969,7 @@ fn verify_ownership_and_access(
                     {
                         return Err(invalid(VerificationCode::Access));
                     }
-                    if !matches!(instruction.operation, Operation::Drop { .. })
+                    if !matches!(*instruction.operation, Operation::Drop { .. })
                         && borrowed.contains_key(value)
                     {
                         return Err(invalid(VerificationCode::Access));
@@ -8917,7 +9072,7 @@ fn verify_ownership_and_access(
             }
             // MakePanic reads text into an owned payload; no access escapes.
             if matches!(
-                instruction.operation,
+                *instruction.operation,
                 Operation::CommitEntryInout { .. } | Operation::HostCall { .. }
             ) && instruction
                 .operation
@@ -8932,7 +9087,7 @@ fn verify_ownership_and_access(
                     live.insert(result.id);
                 }
             }
-            if let Operation::EndAccess { token } = instruction.operation {
+            if let Operation::EndAccess { token } = *instruction.operation {
                 live.remove(&token);
             }
         }
@@ -9034,7 +9189,7 @@ fn verify_ownership_and_access(
                 && definition.1.block == block_index
                 && !terminal_transfers.contains(value)
             {
-                return Err(invalid(if definition.0.ty == SsaType::AccessToken {
+                return Err(invalid(if definition.0.ty() == &SsaType::AccessToken {
                     VerificationCode::Access
                 } else {
                     VerificationCode::Ownership

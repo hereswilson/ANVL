@@ -495,7 +495,7 @@ fn canonical_function_effects_match_independent_node_framing() {
             CanonicalType::Function {
                 parameters: Box::new([]),
                 result: Box::new(CanonicalType::Primitive(PrimitiveType::U8)),
-                effects: Box::new([Effect::Io, Effect::Panic]),
+                effects: [Effect::Io, Effect::Panic].into_iter().collect(),
             },
             provenance,
         ))
@@ -525,15 +525,15 @@ fn complete_v2_components_match_independent_framing() {
     let node = SemanticNode {
         node_id: 0,
         kind: SemanticKind::Literal,
-        ty: CanonicalType::Primitive(PrimitiveType::Bool),
-        effects: Box::new([]),
+        ty: CanonicalType::Primitive(PrimitiveType::Bool).into(),
+        effects: anvl_type::ClosedEffects::default(),
         value_category: ValueCategory::Value,
         access: AccessTransition::None,
         resolved_symbol: None,
         children: Box::new([]),
         provenance: ProvenanceIndex(0),
         payload: SemanticPayload::Boolean(true),
-        content_hash: parse("node-v1", "a"),
+        content_hash: NodeDigest::new([0xaa; 32]),
     };
     let symbols = ["a", "b", "c", "d"].map(|digit| format!("s:sha256:{}", digit.repeat(64)));
     let local =

@@ -567,6 +567,8 @@ struct Parser<'a> {
     text: &'a str,
     items: &'a [LexicalItem],
     tokens: HashMap<(LeafKind, &'a str), GreenToken>,
+    small_nodes: HashMap<u64, GreenNode>,
+    chains: HashMap<u64, GreenNode>,
     index: usize,
     pending_greater: Option<ByteSpan>,
     limits: ParseLimits,
@@ -584,6 +586,8 @@ impl<'a> Parser<'a> {
             text,
             items,
             tokens: HashMap::new(),
+            small_nodes: HashMap::new(),
+            chains: HashMap::new(),
             index: 0,
             pending_greater: None,
             limits,
@@ -2029,13 +2033,63 @@ impl<'a> Parser<'a> {
     fn construct_node(
         &mut self,
         kind: crate::NodeKind,
-        children: Vec<GreenElement>,
+        mut children: Vec<GreenElement>,
     ) -> ParseResult<GreenNode> {
         self.charge_operation()?;
         if self.nodes >= self.limits.max_nodes {
             return Err(self.budget());
         }
         self.nodes += 1;
+        if children.len() == 1 && matches!(children[0], GreenElement::Node(_)) {
+            return Ok(GreenNode::new(kind, children, self.limits.tree)?);
+        }
+        for child in &mut children {
+            if let GreenElement::Node(node) = child
+                && node.is_chain()
+            {
+                use std::hash::Hasher;
+                let mut hasher = std::collections::hash_map::DefaultHasher::new();
+                node.hash_chain(&mut hasher);
+                use std::collections::hash_map::Entry;
+                match self.chains.entry(hasher.finish()) {
+                    Entry::Occupied(entry) if entry.get().same_chain(node) => {
+                        *node = entry.get().clone()
+                    }
+                    Entry::Vacant(entry) => {
+                        entry.insert(node.clone());
+                    }
+                    Entry::Occupied(_) => {}
+                }
+            }
+        }
+        // Cache position-free small subtrees; logical node/element budgets
+        // still count every source occurrence before sharing storage.
+        if children.len() <= 4
+            && children
+                .iter()
+                .try_fold(0usize, |width, child| width.checked_add(child.text_len()))
+                .is_some_and(|width| width <= 128)
+        {
+            use std::hash::{Hash, Hasher};
+            let mut hasher = std::collections::hash_map::DefaultHasher::new();
+            kind.hash(&mut hasher);
+            children.hash(&mut hasher);
+            use std::collections::hash_map::Entry;
+            return match self.small_nodes.entry(hasher.finish()) {
+                Entry::Occupied(entry)
+                    if entry.get().kind() == kind && entry.get().children_equal(&children) =>
+                {
+                    Ok(entry.get().clone())
+                }
+                // A hash collision changes only the reuse opportunity.
+                Entry::Occupied(_) => Ok(GreenNode::new(kind, children, self.limits.tree)?),
+                Entry::Vacant(entry) => {
+                    let node = GreenNode::new(kind, children, self.limits.tree)?;
+                    entry.insert(node.clone());
+                    Ok(node)
+                }
+            };
+        }
         Ok(GreenNode::new(kind, children, self.limits.tree)?)
     }
 
@@ -2429,5 +2483,55 @@ fn parsed_source_identity(text: &str, green: &GreenNode) -> [u8; 32] {
     } else {
         // A bounded lexical stream may represent only a prefix of the source.
         Sha256::digest(green.text().as_bytes()).into()
+    }
+}
+
+#[cfg(test)]
+mod storage_tests {
+    use super::*;
+
+    #[test]
+    fn shared_subtrees_keep_source_positions_and_logical_node_limits() {
+        let text = (0..64)
+            .map(|i| format!("fn func{i}() -> u64 {{ 1_u64 }}\n"))
+            .collect::<String>();
+        let source = SourceText::new(text.as_bytes().to_vec());
+        let lexed = crate::lex(&source, crate::LexLimits::new(1 << 20)).unwrap();
+        let limits = ParseLimits::new(
+            1 << 20,
+            1 << 20,
+            256,
+            TreeLimits::new(1 << 20, 1 << 20, 256),
+        );
+        let parsed = parse(&source, &lexed, limits).unwrap();
+        assert!(parsed.is_build_accepted());
+        assert_eq!(parsed.root().text(), text);
+        let mut pending = vec![parsed.root().view()];
+        let mut literals = Vec::new();
+        while let Some(node) = pending.pop() {
+            if node.kind() == crate::NodeKind::Syntax(SyntaxKind::Literal) {
+                literals.push(node.clone());
+            }
+            pending.extend(node.children());
+        }
+        assert_eq!(literals.len(), 64);
+        assert!(literals[0].shares_green_with(&literals[1]));
+        assert_ne!(literals[0].text_range(), literals[1].text_range());
+        assert_eq!(literals[0].text(), " 1_u64");
+        // Each declaration has more than eight logical syntax nodes even
+        // though almost all of its small green subtrees can share storage.
+        let bounded = parse(
+            &source,
+            &lexed,
+            ParseLimits::new(1 << 20, 512, 256, limits.tree),
+        )
+        .unwrap();
+        assert!(!bounded.is_build_accepted());
+        assert!(
+            bounded
+                .diagnostics()
+                .iter()
+                .any(|issue| issue.code == PARSER_RESOURCE_LIMIT_DIAGNOSTIC)
+        );
     }
 }
