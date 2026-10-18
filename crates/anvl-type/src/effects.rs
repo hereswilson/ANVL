@@ -767,7 +767,7 @@ fn exact_integer(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<i
         }
         SyntaxKind::IntegerLiteral => {
             let literal = token_text(node, TokenKind::IntegerLiteral)?;
-            i128::try_from(parse_integer(&literal)?).ok()
+            i128::try_from(parse_integer(literal)?).ok()
         }
         SyntaxKind::PathPrimary => {
             let path = child(node, SyntaxKind::Path)?;
@@ -860,7 +860,7 @@ fn known_integer_primitive(
 ) -> Option<PrimitiveType> {
     match syntax_kind(node)? {
         SyntaxKind::IntegerLiteral => {
-            integer_suffix_type(&token_text(node, TokenKind::IntegerLiteral)?)
+            integer_suffix_type(token_text(node, TokenKind::IntegerLiteral)?)
         }
         SyntaxKind::PathPrimary => {
             let path = child(node, SyntaxKind::Path)?;

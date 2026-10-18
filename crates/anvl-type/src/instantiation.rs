@@ -323,8 +323,9 @@ pub(super) fn validate_source_types(
                         .find(|nominal| nominal.name == local)
                         .map(|nominal| nominal.generic_arity)
                 };
-                let count = child(ty, SyntaxKind::TypeArguments)
-                    .map_or(0, |arguments| children(&arguments, SyntaxKind::Type).len());
+                let count = child(ty, SyntaxKind::TypeArguments).map_or(0, |arguments| {
+                    children_vec(&arguments, SyntaxKind::Type).len()
+                });
                 let code = match arity {
                     None => Some(if target.is_some() { "T3001" } else { "N2001" }),
                     Some(arity) if arity != count => Some("T3001"),

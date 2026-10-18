@@ -55,6 +55,24 @@ impl SyntaxNodeView {
             done: false,
         }
     }
+    /// Borrow the first matching token's spelling, without cloning a token or its text.
+    pub fn first_token_text(&self, kind: LeafKind) -> Option<&str> {
+        let mut current = self.green.children_ref().iter();
+        let mut parents = Vec::new();
+        loop {
+            match current.next() {
+                Some(GreenElement::Token(token)) if token.kind() == kind => {
+                    return Some(token.text());
+                }
+                Some(GreenElement::Node(node)) => {
+                    parents.push(current);
+                    current = node.children_ref().iter();
+                }
+                None => current = parents.pop()?,
+                _ => {}
+            }
+        }
+    }
 }
 
 #[derive(Clone, Debug)]

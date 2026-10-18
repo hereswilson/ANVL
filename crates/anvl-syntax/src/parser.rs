@@ -566,6 +566,7 @@ type ParseResult<T> = Result<T, Stop>;
 struct Parser<'a> {
     text: &'a str,
     items: &'a [LexicalItem],
+    tokens: HashMap<(LeafKind, &'a str), GreenToken>,
     index: usize,
     pending_greater: Option<ByteSpan>,
     limits: ParseLimits,
@@ -582,6 +583,7 @@ impl<'a> Parser<'a> {
         Self {
             text,
             items,
+            tokens: HashMap::new(),
             index: 0,
             pending_greater: None,
             limits,
@@ -595,7 +597,7 @@ impl<'a> Parser<'a> {
     }
 
     fn source_file(&mut self) -> ParseResult<GreenNode> {
-        let mut children = Vec::new();
+        let mut children = Vec::with_capacity(self.items.len() / 16 + 1);
         if self.at(TokenKind::KwModule) {
             children.push(self.module_decl()?.into());
         }
@@ -1959,7 +1961,7 @@ impl<'a> Parser<'a> {
             found: self.current_kind(),
         });
         self.recovered = true;
-        children.push(GreenToken::new(LeafKind::Missing(expected), "")?.into());
+        children.push(self.token(LeafKind::Missing(expected), "")?.into());
         Ok(())
     }
 
@@ -2066,7 +2068,7 @@ impl<'a> Parser<'a> {
         self.charge_operation()?;
         if let Some(span) = self.pending_greater.take() {
             children.push(
-                GreenToken::new(
+                self.token(
                     LeafKind::Token(TokenKind::Greater),
                     &self.text[span.start..span.end],
                 )?
@@ -2075,7 +2077,8 @@ impl<'a> Parser<'a> {
             return Ok(());
         }
         let token_index = self.token_index();
-        for item in &self.items[self.index..token_index] {
+        let items = self.items;
+        for item in &items[self.index..token_index] {
             children.push(self.element(item, false)?);
         }
         let item = &self.items[token_index];
@@ -2090,14 +2093,15 @@ impl<'a> Parser<'a> {
         }
         self.charge_operation()?;
         let token_index = self.token_index();
-        for item in &self.items[self.index..token_index] {
+        let items = self.items;
+        for item in &items[self.index..token_index] {
             children.push(self.element(item, false)?);
         }
         let item = &self.items[token_index];
         debug_assert_eq!(item.kind, LexicalKind::Token(TokenKind::ShiftRight));
         let midpoint = item.span.start + 1;
         children.push(
-            GreenToken::new(
+            self.token(
                 LeafKind::Token(TokenKind::Greater),
                 &self.text[item.span.start..midpoint],
             )?
@@ -2115,7 +2119,7 @@ impl<'a> Parser<'a> {
         self.charge_operation()?;
         if let Some(span) = self.pending_greater.take() {
             children.push(
-                GreenToken::new(
+                self.token(
                     LeafKind::Skipped(TokenKind::Greater),
                     &self.text[span.start..span.end],
                 )?
@@ -2124,7 +2128,8 @@ impl<'a> Parser<'a> {
             return Ok(());
         }
         let token_index = self.token_index();
-        for item in &self.items[self.index..token_index] {
+        let items = self.items;
+        for item in &items[self.index..token_index] {
             children.push(self.element(item, false)?);
         }
         let item = &self.items[token_index];
@@ -2133,13 +2138,15 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    fn element(&self, item: &LexicalItem, skipped: bool) -> Result<GreenElement, TreeError> {
+    fn element(&mut self, item: &LexicalItem, skipped: bool) -> Result<GreenElement, TreeError> {
         let kind = match item.kind {
             LexicalKind::Token(kind) if skipped => LeafKind::Skipped(kind),
             LexicalKind::Token(kind) => LeafKind::Token(kind),
             LexicalKind::Trivia(kind) => LeafKind::Trivia(kind),
         };
-        Ok(GreenToken::new(kind, &self.text[item.span.start..item.span.end])?.into())
+        Ok(self
+            .token(kind, &self.text[item.span.start..item.span.end])?
+            .into())
     }
 
     fn token_index(&self) -> usize {
@@ -2329,6 +2336,14 @@ impl<'a> Parser<'a> {
             break;
         }
         self.nth_kind(offset) == Some(TokenKind::Assign)
+    }
+    fn token(&mut self, kind: LeafKind, text: &'a str) -> Result<GreenToken, TreeError> {
+        if let Some(token) = self.tokens.get(&(kind, text)) {
+            return Ok(token.clone());
+        }
+        let token = GreenToken::new(kind, text)?;
+        self.tokens.insert((kind, text), token.clone());
+        Ok(token)
     }
 }
 

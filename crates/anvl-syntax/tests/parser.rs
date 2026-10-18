@@ -56,7 +56,7 @@ fn parser_rejects_fixed_token_spellings_from_a_different_source_without_panickin
     let limits = ParseLimits::new(50_000, 10_000, 256, tree_limits(original));
     assert!(parse(&source, &lexed, limits).unwrap().is_build_accepted());
     for changed in [
-        original.replace(">>", "é"),
+        original.replace(">>", "Ã©"),
         original.replace("type", "xxxx"),
     ] {
         let source = SourceText::new(changed.as_bytes());
@@ -291,7 +291,7 @@ fn cached_source_identity_preserves_lossless_bytes_including_bounded_parses() {
     use sha2::{Digest, Sha256};
     for text in [
         "",
-        "fn café() { 1 }\r\n",
+        "fn cafÃ©() { 1 }\r\n",
         "fn f( { ???",
         "// trailing\r\nfn f() {}",
     ] {
@@ -314,4 +314,43 @@ fn cached_source_identity_preserves_lossless_bytes_including_bounded_parses() {
         let expected: [u8; 32] = Sha256::digest(parsed.root().text().as_bytes()).into();
         assert_eq!(parsed.source_identity(), expected);
     }
+}
+
+#[test]
+fn repeated_tokens_share_storage_without_merging_kinds_or_spans() {
+    let text = "fn f(read x: i32) -> i32 { x + x }";
+    let parsed = parse_text(text);
+    let root = parsed.root().view();
+    assert_eq!(root.text(), text);
+    assert_eq!(
+        root.first_token_text(LeafKind::Token(TokenKind::Identifier)),
+        Some("f")
+    );
+    assert_eq!(
+        root.first_token_text(LeafKind::Token(TokenKind::KwFalse)),
+        None
+    );
+    let mut pending = vec![root.green()];
+    let mut identifiers = Vec::new();
+    while let Some(node) = pending.pop() {
+        for element in node.children() {
+            match element {
+                GreenElement::Node(node) => pending.push(node),
+                GreenElement::Token(token) if token.text() == "x" => identifiers.push(token),
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(identifiers.len(), 3);
+    assert!(identifiers[0].shares_with(&identifiers[1]));
+    assert!(identifiers[1].shares_with(&identifiers[2]));
+    let occurrences = root
+        .tokens()
+        .filter(|token| token.text() == "x")
+        .collect::<Vec<_>>();
+    assert!(
+        occurrences
+            .windows(2)
+            .all(|pair| pair[0].text_range() != pair[1].text_range())
+    );
 }

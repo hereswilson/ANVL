@@ -458,7 +458,6 @@ impl UsePlan {
                 let mut live = block
                     .terminator()
                     .direct_operands()
-                    .into_iter()
                     .collect::<BTreeSet<_>>();
                 for edge in block.terminator().edges() {
                     live.extend(live_in[edge.target().get() as usize].iter().copied());
@@ -490,7 +489,6 @@ impl UsePlan {
                 let mut live = block
                     .terminator()
                     .direct_operands()
-                    .into_iter()
                     .collect::<BTreeSet<_>>();
                 for edge in block.terminator().edges() {
                     live.extend(live_in[edge.target().get() as usize].iter().copied());

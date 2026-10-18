@@ -688,14 +688,21 @@ pub enum SemanticOp {
 
 impl SemanticOp {
     /// Returns the direct child nodes in source evaluation order.
-    pub fn child_indexes(&self) -> Box<[NodeIndex]> {
+    pub fn child_indexes(&self) -> impl DoubleEndedIterator<Item = NodeIndex> + Clone {
+        let mut head = [None; 3];
+        let mut nodes: &[NodeIndex] = &[];
+        let mut arguments: &[CallArgument] = &[];
+        let mut fields: &[(u32, NodeIndex)] = &[];
+        let mut projections: &[PlaceProjection] = &[];
+        let mut arms: &[MatchArm] = &[];
+        let mut tail = None;
         match self {
             Self::Literal(_)
             | Self::LocalRead { .. }
             | Self::Move { .. }
             | Self::Drop { .. }
             | Self::Continue
-            | Self::Panic(_) => Box::new([]),
+            | Self::Panic(_) => {}
             Self::LocalWrite { value, .. }
             | Self::FunctionView { operand: value }
             | Self::Convert { operand: value, .. }
@@ -708,81 +715,95 @@ impl SemanticOp {
             | Self::ContractCheck {
                 condition: value, ..
             }
-            | Self::Assert { condition: value } => Box::new([*value]),
-            Self::IndexWrite { value, index, .. } => Box::new([*value, *index]),
-            Self::TextQuery { text, index, .. } => std::iter::once(*text).chain(*index).collect(),
+            | Self::Assert { condition: value }
+            | Self::Unary { operand: value, .. }
+            | Self::PanicExplicit { message: value }
+            | Self::ProjectField { base: value, .. }
+            | Self::Return(value) => head[0] = Some(*value),
+            Self::IndexWrite { value, index, .. } => head = [Some(*value), Some(*index), None],
+            Self::TextQuery { text, index, .. } => head = [Some(*text), *index, None],
             Self::ProjectedWrite {
-                value, projections, ..
-            } => std::iter::once(*value)
-                .chain(projections.iter().filter_map(|step| match step {
-                    PlaceProjection::Index(index) => Some(*index),
-                    _ => None,
-                }))
-                .collect(),
-            Self::Unary { operand, .. } | Self::PanicExplicit { message: operand } => {
-                Box::new([*operand])
+                value,
+                projections: rest,
+                ..
+            } => {
+                head[0] = Some(*value);
+                projections = rest;
             }
-            Self::Block { statements, tail } => statements
-                .iter()
-                .copied()
-                .chain(*tail)
-                .collect::<Vec<_>>()
-                .into_boxed_slice(),
+            Self::Block {
+                statements,
+                tail: last,
+            } => {
+                nodes = statements;
+                tail = *last;
+            }
             Self::Let {
-                initializer, body, ..
-            }
-            | Self::Binary {
-                left: initializer,
-                right: body,
+                initializer: left,
+                body: right,
                 ..
             }
-            | Self::ShortCircuit {
-                left: initializer,
-                right: body,
-                ..
-            } => Box::new([*initializer, *body]),
+            | Self::Binary { left, right, .. }
+            | Self::ShortCircuit { left, right, .. }
+            | Self::While {
+                condition: left,
+                body: right,
+            }
+            | Self::Index {
+                base: left,
+                index: right,
+            } => head = [Some(*left), Some(*right), None],
             Self::If {
                 condition,
                 then_node,
                 else_node,
-            } => Box::new([*condition, *then_node, *else_node]),
-            Self::While { condition, body }
-            | Self::Index {
-                base: condition,
-                index: body,
-            } => Box::new([*condition, *body]),
-            Self::Break(value) => value.iter().copied().collect(),
-            Self::IndirectCall { callee, arguments } => std::iter::once(*callee)
-                .chain(arguments.iter().map(CallArgument::value))
-                .collect(),
-            Self::Call { arguments, .. } => arguments
-                .iter()
-                .map(CallArgument::value)
-                .collect::<Vec<_>>()
-                .into_boxed_slice(),
+            } => head = [Some(*condition), Some(*then_node), Some(*else_node)],
+            Self::Break(value) | Self::ConstructVariant { payload: value, .. } => head[0] = *value,
+            Self::IndirectCall {
+                callee,
+                arguments: rest,
+            } => {
+                head[0] = Some(*callee);
+                arguments = rest;
+            }
+            Self::Call {
+                arguments: rest, ..
+            } => arguments = rest,
             Self::ConstructRecord {
                 fields_in_evaluation_order,
                 ..
-            } => fields_in_evaluation_order
-                .iter()
-                .map(|(_, node)| *node)
-                .collect::<Vec<_>>()
-                .into_boxed_slice(),
-            Self::ProjectField { base, .. } => Box::new([*base]),
-            Self::ConstructVariant { payload, .. } => payload.iter().copied().collect(),
-            Self::Match { scrutinee, arms } => std::iter::once(*scrutinee)
-                .chain(
-                    arms.iter()
-                        .flat_map(|arm| arm.guard.into_iter().chain([arm.body])),
-                )
-                .collect::<Vec<_>>()
-                .into_boxed_slice(),
-            Self::Tuple(elements) | Self::Array(elements) => elements.clone(),
-            Self::HostCall { arguments, .. } | Self::Allocate { arguments, .. } => {
-                arguments.clone()
+            } => fields = fields_in_evaluation_order,
+            Self::Match {
+                scrutinee,
+                arms: rest,
+            } => {
+                head[0] = Some(*scrutinee);
+                arms = rest;
             }
-            Self::Return(value) => Box::new([*value]),
+            Self::Tuple(elements)
+            | Self::Array(elements)
+            | Self::HostCall {
+                arguments: elements,
+                ..
+            }
+            | Self::Allocate {
+                arguments: elements,
+                ..
+            } => nodes = elements,
         }
+        head.into_iter()
+            .flatten()
+            .chain(nodes.iter().copied())
+            .chain(arguments.iter().map(CallArgument::value))
+            .chain(fields.iter().map(|(_, node)| *node))
+            .chain(projections.iter().filter_map(|step| match step {
+                PlaceProjection::Index(index) => Some(*index),
+                _ => None,
+            }))
+            .chain(
+                arms.iter()
+                    .flat_map(|arm| arm.guard.into_iter().chain([arm.body])),
+            )
+            .chain(tail)
     }
 }
 
@@ -1131,7 +1152,7 @@ impl ExecutableGraphBuilder {
             if node.subject.owner().domain() != "definition-v2" {
                 return Err(GraphError::InvalidDefinition);
             }
-            if node.operation.child_indexes().iter().any(|index| {
+            if node.operation.child_indexes().any(|index| {
                 usize::try_from(index.0)
                     .ok()
                     .is_none_or(|value| value >= node_count)
@@ -1731,7 +1752,7 @@ fn validate_acyclic(nodes: &[ExecutableNode]) -> Result<(), GraphError> {
             }
             colors[index] = 1;
             stack.push((index, true));
-            for child in nodes[index].operation.child_indexes().iter().rev() {
+            for child in nodes[index].operation.child_indexes().rev() {
                 let child = usize::try_from(child.0).map_err(|_| GraphError::InvalidNodeIndex)?;
                 if colors[child] == 1 {
                     return Err(GraphError::ExpressionCycle);
