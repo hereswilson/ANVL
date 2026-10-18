@@ -15,11 +15,13 @@ mod formatter;
 mod lexer;
 mod parser;
 mod tree;
+mod view;
 
 pub use formatter::*;
 pub use lexer::*;
 pub use parser::*;
 pub use tree::*;
+pub use view::*;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ByteSpan {

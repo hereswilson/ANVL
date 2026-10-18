@@ -75,7 +75,7 @@ fn source_keys_keep_equal_ranges_distinct_across_modules() {
             let matching = nodes
                 .iter()
                 .filter(|node| node.text_range() == range)
-                .map(|node| anvl_type::source_expression_id(module, node))
+                .map(|node| anvl_type::source_expression_id(module, &node.view()))
                 .collect::<Vec<_>>();
             assert!(matching.len() >= 3, "transparent precedence wrappers");
             assert!(matching.iter().all(|key| *key == matching[0]));

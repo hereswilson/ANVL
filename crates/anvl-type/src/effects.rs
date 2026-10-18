@@ -290,6 +290,7 @@ impl TypeChecker {
 
 pub(super) fn validate_clauses(
     function: &SyntaxNode,
+    clauses: &[SyntaxNode],
     public: bool,
     module: &ResolvedModule,
     checker: &mut TypeChecker,
@@ -301,11 +302,9 @@ pub(super) fn validate_clauses(
             "missing_public_clause",
         );
     }
-    let mut clauses = Vec::new();
-    descendants(function, SyntaxKind::EffectClause, &mut clauses);
     for clause in clauses {
         let mut seen = BTreeSet::new();
-        for name in children(&clause, SyntaxKind::EffectName) {
+        for name in children(clause, SyntaxKind::EffectName) {
             let text = name.text().trim().to_owned();
             let id = expression_id(module, &name);
             if !matches!(text.as_str(), "alloc" | "io" | "panic") {
@@ -458,44 +457,59 @@ pub(super) fn check_contracts(
 }
 
 fn references_name(node: &SyntaxNode, expected: &str) -> bool {
-    let mut paths = Vec::new();
-    descendants(node, SyntaxKind::Path, &mut paths);
-    paths
-        .iter()
-        .any(|path| pattern::path_segments(path).join("::") == expected)
+    (syntax_kind(node) == Some(SyntaxKind::Path)
+        && pattern::path_segments(node).join("::") == expected)
+        || node
+            .children()
+            .any(|child| references_name(&child, expected))
 }
 
 fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
-    for (kind, reason) in [
-        (SyntaxKind::LoopExpression, "loop"),
-        (SyntaxKind::WhileExpression, "loop"),
-        (SyntaxKind::AssignmentStatement, "mutation"),
-    ] {
-        let mut forbidden = Vec::new();
-        descendants(node, kind, &mut forbidden);
-        if !forbidden.is_empty() {
-            return Some(reason);
+    #[derive(Default)]
+    struct Seen {
+        loops: bool,
+        mutation: bool,
+        ownership: bool,
+        panic: bool,
+        calls: bool,
+        propagation: bool,
+    }
+    fn visit(node: &SyntaxNode, seen: &mut Seen) {
+        match syntax_kind(node) {
+            Some(SyntaxKind::LoopExpression | SyntaxKind::WhileExpression) => seen.loops = true,
+            Some(SyntaxKind::AssignmentStatement) => seen.mutation = true,
+            Some(SyntaxKind::CallSuffix) => seen.calls = true,
+            Some(SyntaxKind::TrySuffix) => seen.propagation = true,
+            _ => {}
+        }
+        for element in node.children_with_tokens() {
+            match element {
+                SyntaxElement::Node(child) => visit(&child, seen),
+                SyntaxElement::Token(token) => match token.leaf_kind() {
+                    LeafKind::Token(TokenKind::KwTake | TokenKind::KwInout) => {
+                        seen.ownership = true
+                    }
+                    LeafKind::Token(TokenKind::KwAssert | TokenKind::KwPanic) => seen.panic = true,
+                    _ => {}
+                },
+            }
         }
     }
-    if node.tokens().any(|token| {
-        matches!(
-            token.leaf_kind(),
-            LeafKind::Token(TokenKind::KwTake | TokenKind::KwInout)
-        )
-    }) {
+    let mut seen = Seen::default();
+    visit(node, &mut seen);
+    if seen.loops {
+        return Some("loop");
+    }
+    if seen.mutation {
+        return Some("mutation");
+    }
+    if seen.ownership {
         return Some("ownership");
     }
-    if node.tokens().any(|token| {
-        matches!(
-            token.leaf_kind(),
-            LeafKind::Token(TokenKind::KwAssert | TokenKind::KwPanic)
-        )
-    }) {
+    if seen.panic {
         return Some("panic");
     }
-    let mut calls = Vec::new();
-    descendants(node, SyntaxKind::CallSuffix, &mut calls);
-    if !calls.is_empty() {
+    if seen.calls {
         let text = node.text().replace(char::is_whitespace, "");
         return Some(
             if text.contains("box(")
@@ -511,9 +525,7 @@ fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
             },
         );
     }
-    let mut propagation = Vec::new();
-    descendants(node, SyntaxKind::TrySuffix, &mut propagation);
-    (!propagation.is_empty()).then_some("propagation")
+    seen.propagation.then_some("propagation")
 }
 
 pub(super) fn known_usize(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<u128> {
@@ -1317,6 +1329,7 @@ fn add_prelude(
     output.insert(
         name.into(),
         SourceFunction {
+            binders: Arc::default(),
             node: None,
             generic,
             parameter_names: Box::new([]),

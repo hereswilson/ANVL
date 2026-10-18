@@ -271,7 +271,7 @@ pub(super) fn validate_source_types(
             let Some(declaration) = declarations.get(symbol.name()) else {
                 continue;
             };
-            conversion::validate_binding_names(symbol, declaration, module, checker);
+            conversion::validate_binding_names(symbol, &declaration.binding_names, module, checker);
             if symbol.kind() == DeclarationKind::Const
                 && let Some(annotation) = child(declaration, SyntaxKind::Type)
                 && annotation
@@ -288,13 +288,11 @@ pub(super) fn validate_source_types(
                 continue;
             }
             let generics = generic_names(declaration);
-            let mut types = Vec::new();
-            descendants(declaration, SyntaxKind::PrimaryType, &mut types);
-            for ty in types {
+            for ty in &declaration.primary_types {
                 if !checker.charge_operations(1) {
                     return;
                 }
-                let Some(path) = child(&ty, SyntaxKind::Path) else {
+                let Some(path) = child(ty, SyntaxKind::Path) else {
                     continue;
                 };
                 let name = path.text().replace(char::is_whitespace, "");
@@ -325,7 +323,7 @@ pub(super) fn validate_source_types(
                         .find(|nominal| nominal.name == local)
                         .map(|nominal| nominal.generic_arity)
                 };
-                let count = child(&ty, SyntaxKind::TypeArguments)
+                let count = child(ty, SyntaxKind::TypeArguments)
                     .map_or(0, |arguments| children(&arguments, SyntaxKind::Type).len());
                 let code = match arity {
                     None => Some(if target.is_some() { "T3001" } else { "N2001" }),
