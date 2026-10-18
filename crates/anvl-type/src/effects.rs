@@ -112,6 +112,28 @@ pub(super) struct State {
 }
 
 impl State {
+    pub(super) fn for_function(&self, symbol: &str) -> Self {
+        let (key, fact) = self
+            .functions
+            .get_key_value(symbol)
+            .expect("registered source function");
+        Self {
+            functions: [(key.clone(), fact.clone())].into_iter().collect(),
+            ..Self::default()
+        }
+    }
+
+    pub(super) fn merge_body(&mut self, other: Self) {
+        for (key, fact) in other.functions {
+            self.functions.insert(key, fact);
+        }
+        self.inclusions.extend(other.inclusions);
+        self.metrics.functions += other.metrics.functions;
+        self.metrics.call_edges += other.metrics.call_edges;
+        self.metrics.effect_insertions += other.metrics.effect_insertions;
+        self.metrics.worklist_visits += other.metrics.worklist_visits;
+    }
+
     pub(super) fn checked_contracts(&self) -> BTreeMap<SourceExpressionId, CheckedContract> {
         self.functions
             .values()

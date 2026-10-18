@@ -1,7 +1,7 @@
 """Run the ANVL basics corpus and compare each program with its expected answer.
 
 Usage (from anywhere):
-    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS]
+    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers]
 
 --dir picks a corpus folder (default: this folder, the feature probes;
 "programs" holds the small real programs). The default binary is
@@ -17,6 +17,7 @@ and never count as passes or failures of the language.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from collections import Counter
@@ -47,6 +48,8 @@ def main() -> int:
     parser.add_argument("binary", nargs="?", type=Path, default=default_binary())
     parser.add_argument("--dir", type=Path, default=HERE, help="corpus folder containing expected.json")
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
+    parser.add_argument("--compare-workers", action="store_true",
+                        help="require byte-identical exit status, stdout and stderr with 1 and N workers")
     options = parser.parse_args()
     if not options.binary.exists():
         print(f"anvl binary not found: {options.binary}")
@@ -62,7 +65,17 @@ def main() -> int:
         command = [str(options.binary), "run", str(corpus / case["file"]),
                    "--admission-budget", BUDGET, *case["args"]]
         try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=options.timeout)
+            if options.compare_workers:
+                workers = max(2, getattr(os, "process_cpu_count", os.cpu_count)() or 1)
+                serial = subprocess.run([*command, "--workers", "1"], capture_output=True, timeout=options.timeout)
+                parallel = subprocess.run([*command, "--workers", str(workers)], capture_output=True, timeout=options.timeout)
+                if (serial.returncode, serial.stdout, serial.stderr) != (parallel.returncode, parallel.stdout, parallel.stderr):
+                    print(f"WORKER-MISMATCH {case['file']}: exit status, stdout or stderr differs")
+                    return 2
+                result = subprocess.CompletedProcess(command, serial.returncode,
+                                                     serial.stdout.decode("utf-8"), serial.stderr.decode("utf-8"))
+            else:
+                result = subprocess.run(command, capture_output=True, text=True, timeout=options.timeout)
         except subprocess.TimeoutExpired:
             outcome, detail = "TIMEOUT", f"no result after {options.timeout:g}s"
             ok = False

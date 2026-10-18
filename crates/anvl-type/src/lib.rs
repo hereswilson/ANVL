@@ -29,6 +29,10 @@ use anvl_syntax::{
 use sha2::{Digest, Sha256};
 
 mod expression_id;
+pub mod parallel;
+mod parallel_bodies;
+#[cfg(test)]
+mod parallel_bodies_tests;
 use expression_id::ExpressionLabel;
 pub use expression_id::{ExpressionSubject, SourceExpressionId, source_expression_id};
 mod const_eval;
@@ -3595,7 +3599,7 @@ struct SourceEnvironment {
     constant_values: Arc<BTreeMap<Box<str>, Arc<ConstValue>>>,
     constant_symbols: Arc<BTreeMap<Box<str>, Box<str>>>,
     functions: Arc<BTreeMap<Box<str>, SourceFunction>>,
-    equality_definitions: Box<[EqualityDefinition]>,
+    equality_definitions: Arc<[EqualityDefinition]>,
     copy_definitions: Arc<[ownership::CopyDefinition]>,
     aliases: Arc<BTreeMap<Box<str>, AliasDefinition>>,
     pattern_definitions: Arc<[pattern::Definition]>,
@@ -6515,6 +6519,26 @@ pub fn check_modules(
     const_config: ConstConfig,
     pattern_config: PatternConfig,
 ) -> Result<CheckedGraph, TypeError> {
+    check_modules_with_workers(
+        inputs,
+        resolved,
+        limits,
+        mode,
+        const_config,
+        pattern_config,
+        std::num::NonZeroUsize::MIN,
+    )
+}
+
+pub fn check_modules_with_workers(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    limits: TypeLimits,
+    mode: CheckMode,
+    const_config: ConstConfig,
+    pattern_config: PatternConfig,
+    workers: std::num::NonZeroUsize,
+) -> Result<CheckedGraph, TypeError> {
     let source_rejected = inputs.iter().any(|input| {
         if mode == CheckMode::Build {
             !input.parsed.is_build_accepted()
@@ -6784,7 +6808,7 @@ pub fn check_modules(
                         checker: &mut TypeChecker| {
         for module in resolved.modules() {
             let mut environment = SourceEnvironment {
-                equality_definitions: equality_definitions.clone().into_boxed_slice(),
+                equality_definitions: equality_definitions.clone().into(),
                 copy_definitions: copy_definitions.clone(),
                 aliases: Arc::new(aliases.clone()),
                 pattern_definitions: pattern_definitions.clone(),
@@ -6870,16 +6894,14 @@ pub fn check_modules(
             );
             #[cfg(test)]
             body_parallel_bench::measure(module, &environment, checker, functions_by_id);
-            for symbol in module.symbols() {
-                if let Some(function) = functions_by_id.get(symbol.id()) {
-                    if resolved.external_function(symbol.id()).is_some() {
-                        // Reuse charged structural Copy derivation without a body.
-                        ownership::check_function(function, module, &environment, checker);
-                    } else {
-                        check_source_function_body(function, module, &environment, checker);
-                    }
-                }
-            }
+            parallel_bodies::check(
+                module,
+                &environment,
+                checker,
+                functions_by_id,
+                resolved,
+                workers,
+            );
         }
     };
     check_bodies(&functions_by_id, &mut checker);

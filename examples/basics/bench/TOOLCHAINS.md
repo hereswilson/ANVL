@@ -150,3 +150,46 @@ this corpus into `examples/basics`. Feature probes remain 22/45 and programs
 3/11. The small interpreter benchmark remains 3/6, with the same failures
 listed above; [relocation smoke results](results/2026-10-11_082414_run.json).
 This is a correctness check, not a new timing baseline.
+
+## October 18, 2026: frontend optimization round
+
+Same laptop, AC power, Rust 1.99.0. Whole-process `anvl check` on the unchanged
+generated 500-iteration programs; medians of seven samples after warmup. Final
+worker and allocator comparisons alternate both size and variant order. Peak
+memory is the median psutil peak working set in decimal MB. Starting CPU usage
+for the final worker pair was 1.1%; all raw samples and source SHA-256 values
+are retained in the linked JSON files.
+
+| State | 1,000 fns | 4,000 fns | 10,000 fns | Peak MB (1k / 4k / 10k) |
+|---|---:|---:|---:|---:|
+| 288c74bf baseline | 0.499 s | 2.034 s | CLI0001 | 92.5 / 327.3 / — |
+| 1: scaling fixes and profiles | 0.453 s | 1.902 s | 4.946 s | 92.3 / 327.2 / 795.6 |
+| 2: cached identities and redundant work | 0.382 s | 1.606 s | 4.194 s | 94.5 / 343.4 / 807.2 |
+| 3: allocations (serial) | 0.337 s | 1.455 s | 3.794 s | 87.4 / 315.1 / 736.9 |
+| 4: forced one worker | 0.338 s | 1.426 s | 3.733 s | 87.4 / 314.5 / 736.9 |
+| 4: automatic workers | 0.281 s | 1.175 s | 3.013 s | 89.1 / 319.2 / 741.3 |
+
+Results: [item 1](results/2026-10-18_item1_frontend.json),
+[item 2](results/2026-10-18_item2_frontend.json),
+[item 3 and allocator trial](results/2026-10-18_item3_frontend.json),
+[item 4 and serial control](results/2026-10-18_item4_frontend.json).
+
+The final automatic-worker result improves the starting wall time by 44% at
+1k and 42% at 4k. The serial 1k goal (0.33–0.38 s) is reached. The parallel
+0.22–0.26 s expectation is missed. The final paired 10k/1k ratio is 10.74;
+the separate strict [scaling command](results/2026-10-18_102054_scaling.json)
+measured 0.290 / 3.157 s and **fails** at 10.90 versus the unchanged 10.5 gate.
+These measurements do not establish the linear-scaling target as met.
+
+Separate allocator trial, without adopting a dependency: mimalloc 0.1.52
+(libmimalloc-sys 0.1.49) measured 0.251 / 0.998 / 2.594 s at 1k / 4k / 10k,
+25–32% faster than the paired default-heap build. Peaks were 95.1 / 338.7 /
+727.7 MB. The trial used a scratch copy; production manifests and lockfile
+contain no mimalloc dependency. The earlier higher-CPU pair is retained in
+the item 3 JSON as a diagnostic sample. [Allocator source](https://github.com/purpleprotocol/mimalloc_rust).
+
+The CLI ordinary profile admits 16,384 source declarations with finite explicit
+downstream limits; `restricted_programs()` preserves the former 4,096 profile.
+Generic copies stay excluded from source declaration counts. SHA-256 identities,
+authority assets, historical transcripts, probe files and expected answers stay
+unchanged; SSA verification is retained.

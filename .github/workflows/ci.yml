@@ -41,6 +41,19 @@ jobs:
           & pwsh -NoProfile -File ./scripts/check.ps1 @checkArgs 2>&1 | Tee-Object -FilePath target/ci-logs/check.log
           exit $LASTEXITCODE
 
+      - name: Compare worker output bytes
+        shell: pwsh
+        run: |
+          $python = if ($IsWindows) { "python" } else { "python3" }
+          $binary = if ($IsWindows) { "target/release/anvl.exe" } else { "target/release/anvl" }
+          & $python -m unittest discover -s examples/basics -p test_run.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $corpora = Get-ChildItem examples/basics -Filter expected.json -Recurse | Where-Object { $_.FullName -notmatch '[\\/]work[\\/]' }
+          foreach ($expected in $corpora) {
+            & $python examples/basics/run.py $binary --dir $expected.DirectoryName --compare-workers
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
       - name: Retain check log
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

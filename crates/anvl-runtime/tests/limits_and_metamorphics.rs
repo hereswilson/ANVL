@@ -18,6 +18,64 @@ fn subject(byte: char) -> DigestDescriptor {
     .unwrap()
 }
 
+#[test]
+fn ordered_fragments_preserve_indexes_and_reject_mixed_or_overlapping_bodies() {
+    use anvl_runtime::{GraphError, NodeIndex, TargetPointerWidth};
+    let mut serial = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+    let mut merged = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+    for (index, owner) in ['a', 'b'].into_iter().enumerate() {
+        let mut fragment =
+            ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).node_offset(index as u32);
+        let root = fragment
+            .add_node(subject(owner), SemanticOp::Literal(RuntimeValue::Unit))
+            .unwrap();
+        assert_eq!(root, NodeIndex::new(index as u32));
+        merged.append_fragment(fragment).unwrap();
+        let serial_root = serial
+            .add_node(subject(owner), SemanticOp::Literal(RuntimeValue::Unit))
+            .unwrap();
+        for builder in [&mut serial, &mut merged] {
+            builder
+                .add_definition(ExecutableDefinition::new(subject(owner), [], serial_root))
+                .unwrap();
+        }
+    }
+    assert_eq!(
+        merged.finish(DefinitionIndex::new(0)).unwrap(),
+        serial.finish(DefinitionIndex::new(0)).unwrap()
+    );
+    let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+    assert_eq!(
+        builder
+            .append_fragment(ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).node_offset(1)),
+        Err(GraphError::InvalidNodeIndex)
+    );
+    assert_eq!(
+        builder.append_fragment(ExecutableGraphBuilder::new("other-schema")),
+        Err(GraphError::InvalidDefinition)
+    );
+    assert_eq!(
+        builder.append_fragment(
+            ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
+                .target_pointer_width(TargetPointerWidth::W32)
+        ),
+        Err(GraphError::InvalidDefinition)
+    );
+    let mut first = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+    first
+        .add_node(subject('a'), SemanticOp::Literal(RuntimeValue::Unit))
+        .unwrap();
+    builder.append_fragment(first).unwrap();
+    let mut duplicate = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).node_offset(1);
+    duplicate
+        .add_node(subject('a'), SemanticOp::Literal(RuntimeValue::Unit))
+        .unwrap();
+    assert_eq!(
+        builder.append_fragment(duplicate),
+        Err(GraphError::InvalidDefinition)
+    );
+}
+
 fn finish(
     builder: ExecutableGraphBuilder,
     entry: DefinitionIndex,

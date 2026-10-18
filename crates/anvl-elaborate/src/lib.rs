@@ -14,10 +14,11 @@ pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
     DisplayShape, NominalDisplay, SourceExecutionError, SourceReferenceOutput, VariantDisplay,
     compile_log_stream_source, compile_source, compile_source_for_process_exit,
-    compile_source_with_admission, compile_source_with_admission_and_compilation_limits,
+    compile_source_for_process_exit_with_workers, compile_source_with_admission,
+    compile_source_with_admission_and_compilation_limits,
     compile_source_with_admission_and_diagnostics, compile_source_with_admission_and_limits,
     compile_source_with_compilation_limits, compile_source_with_limits,
-    compile_source_with_profile, execute_source_reference,
+    compile_source_with_profile, compile_source_with_profile_and_workers, execute_source_reference,
     execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
 };
 
@@ -96,6 +97,29 @@ pub fn elaborate_checked_module(
     target: TargetPointerWidth,
     limits: ElaborationLimits,
 ) -> Result<ExecutableGraph, ElaborationError> {
+    elaborate_checked_module_with_workers(
+        input,
+        resolved,
+        checked,
+        semantic,
+        entry_symbol,
+        target,
+        limits,
+        std::num::NonZeroUsize::MIN,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn elaborate_checked_module_with_workers(
+    input: ModuleInput<'_>,
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &BuildGraph,
+    entry_symbol: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+    workers: std::num::NonZeroUsize,
+) -> Result<ExecutableGraph, ElaborationError> {
     if resolved.modules().len() != 1 || checked.trusted_log_stream().is_some() {
         return Err(ElaborationError::InvalidInput);
     }
@@ -107,6 +131,7 @@ pub fn elaborate_checked_module(
         entry_symbol,
         target,
         limits,
+        workers,
     )
 }
 
@@ -149,9 +174,11 @@ pub fn elaborate_log_stream_module(
         entry_symbol,
         target,
         limits,
+        std::num::NonZeroUsize::MIN,
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn elaborate_module(
     input: ModuleInput<'_>,
     resolved: &ResolvedGraph,
@@ -160,6 +187,7 @@ fn elaborate_module(
     entry_symbol: &str,
     target: TargetPointerWidth,
     limits: ElaborationLimits,
+    workers: std::num::NonZeroUsize,
 ) -> Result<ExecutableGraph, ElaborationError> {
     if limits.max_definitions == 0
         || limits.max_nodes == 0
@@ -244,9 +272,10 @@ fn elaborate_module(
         module, checked, semantic, &functions, &subjects, &indexes, &context, &operators, target,
         limits,
     );
-    let mut preflight_nodes = 0;
-    for ((symbol, node, arguments), subject) in functions.iter().zip(subjects.iter()) {
-        preflight_nodes += preflight_function(
+    let preflight = |index: usize, max_nodes: usize| {
+        let (symbol, node, arguments) = &functions[index];
+        let subject = &subjects[index];
+        preflight_function(
             Lowerer {
                 module,
                 checked,
@@ -259,83 +288,116 @@ fn elaborate_module(
                 builder: None,
                 owner: subject.clone(),
                 ordinal: 0,
-                max_nodes: limits.max_nodes - preflight_nodes,
+                max_nodes,
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
                 cache_constants: false,
             },
             node,
-        )?;
-    }
-
+        )
+    };
+    let mut preflight_nodes = 0;
+    let mut counts = Vec::with_capacity(functions.len());
+    let mut offsets = Vec::with_capacity(functions.len());
+    anvl_type::parallel::for_each_ordered(
+        &functions,
+        workers,
+        |index, _| preflight(index, limits.max_nodes),
+        |index, result| {
+            let remaining = limits.max_nodes - preflight_nodes;
+            let count = match result {
+                Ok(count) if count <= remaining => count,
+                _ => preflight(index, remaining)?,
+            };
+            offsets.push(u32::try_from(preflight_nodes).map_err(|_| GraphError::TooManyNodes)?);
+            preflight_nodes += count;
+            counts.push(count);
+            Ok::<_, ElaborationError>(())
+        },
+    )?;
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
         .target_pointer_width(target)
         .nominal_context(context.clone());
     let mut definitions = Vec::with_capacity(functions.len());
-    let mut total_nodes = 0_usize;
-    for ((symbol, node, type_arguments), owner) in
-        functions.into_iter().zip(subjects.iter().cloned())
-    {
-        let mut lowerer = Lowerer {
-            module,
-            checked,
-            operators: &operators,
-            semantic,
-            indexes: &indexes,
-            builder: Some(&mut builder),
-            owner: owner.clone(),
-            source_symbol: symbol.id(),
-            type_arguments: &type_arguments,
-            context: &context,
-            ordinal: 0,
-            max_nodes: limits.max_nodes - total_nodes,
-            max_depth: limits.max_depth,
-            constants: BTreeMap::new(),
-            cache_constants: false,
-        };
-        let requires = lowerer.lower_contracts(&node, CheckedContractPhase::Requires, 1)?;
-        let body = lowerer.lower_body(
-            &child(&node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
-            1,
-        )?;
-        let ensures = lowerer.lower_contracts(&node, CheckedContractPhase::Ensures, 1)?;
-        let result_binder = checked
-            .lowering_facts()
-            .contract_result(symbol.id())
-            .map(|descriptor| lowerer.binder(descriptor))
-            .transpose()?;
-        total_nodes += lowerer.ordinal as usize;
-        let CanonicalType::Function {
-            parameters: typed_parameters,
-            ..
-        } = context
-            .function_type(&owner)
-            .ok_or(ElaborationError::MissingFact("function_type"))?
-        else {
-            return Err(ElaborationError::Unsupported("function_type"));
-        };
-        let parameters = parameters(&node)
-            .into_iter()
-            .enumerate()
-            .map(|(ordinal, parameter)| {
-                let descriptor = checked
-                    .lowering_facts()
-                    .binder(&source_expression_id(module, &parameter))
-                    .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
-                Ok(Parameter::new(
-                    lowerer.binder(descriptor)?,
-                    runtime_parameter_mode(typed_parameters[ordinal].mode)?,
-                ))
-            })
-            .collect::<Result<Vec<_>, ElaborationError>>()?;
-        definitions.push(
-            ExecutableDefinition::new(owner, parameters, body.index).contracts(
+    let mut total_nodes = preflight_nodes;
+    anvl_type::parallel::for_each_ordered(
+        &functions,
+        workers,
+        |index, (symbol, node, type_arguments)| {
+            let owner = subjects[index].clone();
+            let mut fragment = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
+                .target_pointer_width(target)
+                .nominal_context(context.clone())
+                .node_offset(offsets[index]);
+            let mut lowerer = Lowerer {
+                module,
+                checked,
+                operators: &operators,
+                semantic,
+                indexes: &indexes,
+                builder: Some(&mut fragment),
+                owner: owner.clone(),
+                source_symbol: symbol.id(),
+                type_arguments,
+                context: &context,
+                ordinal: 0,
+                max_nodes: limits.max_nodes,
+                max_depth: limits.max_depth,
+                constants: BTreeMap::new(),
+                cache_constants: false,
+            };
+            let requires = lowerer.lower_contracts(node, CheckedContractPhase::Requires, 1)?;
+            let body = lowerer.lower_body(
+                &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
+                1,
+            )?;
+            let ensures = lowerer.lower_contracts(node, CheckedContractPhase::Ensures, 1)?;
+            let result_binder = checked
+                .lowering_facts()
+                .contract_result(symbol.id())
+                .map(|descriptor| lowerer.binder(descriptor))
+                .transpose()?;
+            let emitted = lowerer.ordinal as usize;
+            let CanonicalType::Function {
+                parameters: typed_parameters,
+                ..
+            } = context
+                .function_type(&owner)
+                .ok_or(ElaborationError::MissingFact("function_type"))?
+            else {
+                return Err(ElaborationError::Unsupported("function_type"));
+            };
+            let parameters = parameters(node)
+                .into_iter()
+                .enumerate()
+                .map(|(ordinal, parameter)| {
+                    let descriptor = checked
+                        .lowering_facts()
+                        .binder(&source_expression_id(module, &parameter))
+                        .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
+                    Ok(Parameter::new(
+                        lowerer.binder(descriptor)?,
+                        runtime_parameter_mode(typed_parameters[ordinal].mode)?,
+                    ))
+                })
+                .collect::<Result<Vec<_>, ElaborationError>>()?;
+            let definition = ExecutableDefinition::new(owner, parameters, body.index).contracts(
                 requires,
                 ensures,
                 result_binder,
-            ),
-        );
-    }
+            );
+            if emitted != counts[index] {
+                return Err(ElaborationError::InvalidInput);
+            }
+            Ok::<_, ElaborationError>((fragment, definition))
+        },
+        |_, result| {
+            let (fragment, definition) = result?;
+            builder.append_fragment(fragment)?;
+            definitions.push(definition);
+            Ok::<_, ElaborationError>(())
+        },
+    )?;
     for (symbol, signature, query) in builtin_functions {
         let CanonicalType::Function {
             parameters,

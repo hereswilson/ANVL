@@ -1028,6 +1028,7 @@ pub struct ExecutableGraphBuilder {
     nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
     schema: Box<str>,
     nodes: Vec<ExecutableNode>,
+    node_offset: u32,
     definitions: Vec<ExecutableDefinition>,
     runtime_nominals: Option<RuntimeNominalSubjects>,
     target_pointer_width: TargetPointerWidth,
@@ -1046,6 +1047,7 @@ impl ExecutableGraphBuilder {
             nominal_context: None,
             schema: schema.into(),
             nodes: Vec::new(),
+            node_offset: 0,
             definitions: Vec::new(),
             runtime_nominals: None,
             target_pointer_width: TargetPointerWidth::W64,
@@ -1061,6 +1063,49 @@ impl ExecutableGraphBuilder {
     pub fn target_pointer_width(mut self, width: TargetPointerWidth) -> Self {
         self.target_pointer_width = width;
         self
+    }
+
+    /// Assign absolute indexes to a fragment before its ordered merge.
+    pub fn node_offset(mut self, offset: u32) -> Self {
+        self.node_offset = offset;
+        self
+    }
+
+    /// Merge an unsealed body fragment. The complete graph still must pass finish.
+    pub fn append_fragment(&mut self, mut fragment: Self) -> Result<(), GraphError> {
+        let expected = self
+            .node_offset
+            .checked_add(u32::try_from(self.nodes.len()).map_err(|_| GraphError::TooManyNodes)?)
+            .ok_or(GraphError::TooManyNodes)?;
+        if fragment.node_offset != expected {
+            return Err(GraphError::InvalidNodeIndex);
+        }
+        let same_context = match (&self.nominal_context, &fragment.nominal_context) {
+            (None, None) => true,
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            _ => false,
+        };
+        if self.schema != fragment.schema
+            || self.target_pointer_width != fragment.target_pointer_width
+            || self.runtime_nominals != fragment.runtime_nominals
+            || !same_context
+            || !fragment.definitions.is_empty()
+            || fragment
+                .owner_ordinals
+                .keys()
+                .any(|owner| self.owner_ordinals.contains_key(owner))
+        {
+            return Err(GraphError::InvalidDefinition);
+        }
+        self.nodes
+            .try_reserve(fragment.nodes.len())
+            .map_err(|_| GraphError::Capacity)?;
+        self.owner_ordinals
+            .try_reserve(fragment.owner_ordinals.len())
+            .map_err(|_| GraphError::Capacity)?;
+        self.nodes.append(&mut fragment.nodes);
+        self.owner_ordinals.extend(fragment.owner_ordinals);
+        Ok(())
     }
 
     pub fn add_node(
@@ -1086,7 +1131,10 @@ impl ExecutableGraphBuilder {
         facts: ExecutableNodeFacts,
         operation: SemanticOp,
     ) -> Result<NodeIndex, GraphError> {
-        let index = u32::try_from(self.nodes.len()).map_err(|_| GraphError::TooManyNodes)?;
+        let index = u32::try_from(self.nodes.len())
+            .map_err(|_| GraphError::TooManyNodes)?
+            .checked_add(self.node_offset)
+            .ok_or(GraphError::TooManyNodes)?;
         let count = self.owner_ordinals.get(&owner).copied().unwrap_or(0);
         let ordinal = u32::try_from(count).map_err(|_| GraphError::TooManyNodes)?;
         self.nodes
