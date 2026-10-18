@@ -1615,3 +1615,23 @@ fn qualified_conversion_name_segments_are_allowed_and_value_imports_are_reserved
         assert_eq!(checked.diagnostics()[0].suggested_name(), Some("u32_1"));
     }
 }
+
+#[test]
+fn failed_nested_expression_does_not_leave_ranges_on_later_expressions() {
+    let text = "module test; fn bad()->u8 !{} { let value:u8=(256); 7_u8 } fn good()->u16 !{} { if true { 8_u16 } else { 9_u16 } }";
+    let checked = check_source(text, CheckMode::Build);
+    assert_eq!(checked.diagnostic_codes(), ["T3002"]);
+    for (literal, ty) in [("7_u8", "u8"), ("8_u16", "u16"), ("9_u16", "u16")] {
+        let expression = checked
+            .expressions()
+            .iter()
+            .find(|expression| {
+                text[expression.key().start()..expression.key().end()].trim() == literal
+            })
+            .unwrap();
+        assert_eq!(expression.ty(), &primitive(ty), "{literal}");
+    }
+    assert!(!checked.expressions().iter().any(|expression| {
+        text[expression.key().start()..expression.key().end()].trim() == "256"
+    }));
+}

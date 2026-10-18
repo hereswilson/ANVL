@@ -1,0 +1,342 @@
+{
+  "base_variant": "traversal",
+  "slice": "storage",
+  "repeat": 5,
+  "method": "Interleaved fresh release processes, bench.generate(anvl,count,count//2), LF input, unchanged CLI limits.",
+  "results": [
+    {
+      "compiler": "traversal",
+      "functions": 1000,
+      "source_bytes": 227637,
+      "median_s": 0.48151579999830574,
+      "median_stages_ms": {
+        "parse": 37.742,
+        "resolve": 12.216,
+        "type check": 124.086,
+        "semantic graph": 138.43,
+        "elaboration": 67.818,
+        "SSA": 44.804,
+        "metadata": 3.103,
+        "admission": 9.078
+      },
+      "samples": [
+        {
+          "total_s": 0.6212223999900743,
+          "stages_ms": {
+            "parse": 37.01,
+            "resolve": 12.253,
+            "type check": 123.137,
+            "semantic graph": 138.43,
+            "elaboration": 67.818,
+            "SSA": 45.983,
+            "metadata": 3.0,
+            "admission": 9.078
+          }
+        },
+        {
+          "total_s": 0.48177999997278675,
+          "stages_ms": {
+            "parse": 37.742,
+            "resolve": 12.101,
+            "type check": 124.904,
+            "semantic graph": 139.417,
+            "elaboration": 70.619,
+            "SSA": 43.528,
+            "metadata": 2.986,
+            "admission": 9.367
+          }
+        },
+        {
+          "total_s": 0.48151579999830574,
+          "stages_ms": {
+            "parse": 38.544,
+            "resolve": 12.443,
+            "type check": 132.018,
+            "semantic graph": 133.829,
+            "elaboration": 66.916,
+            "SSA": 44.804,
+            "metadata": 3.103,
+            "admission": 8.525
+          }
+        },
+        {
+          "total_s": 0.47824550000950694,
+          "stages_ms": {
+            "parse": 38.225,
+            "resolve": 12.216,
+            "type check": 124.086,
+            "semantic graph": 135.565,
+            "elaboration": 66.909,
+            "SSA": 44.779,
+            "metadata": 3.473,
+            "admission": 9.152
+          }
+        },
+        {
+          "total_s": 0.47960699995746836,
+          "stages_ms": {
+            "parse": 36.408,
+            "resolve": 12.136,
+            "type check": 121.65,
+            "semantic graph": 139.469,
+            "elaboration": 68.832,
+            "SSA": 45.222,
+            "metadata": 4.38,
+            "admission": 7.872
+          }
+        }
+      ]
+    },
+    {
+      "compiler": "storage",
+      "functions": 1000,
+      "source_bytes": 227637,
+      "median_s": 0.487684799998533,
+      "median_stages_ms": {
+        "parse": 38.005,
+        "resolve": 12.268,
+        "type check": 129.184,
+        "semantic graph": 135.636,
+        "elaboration": 66.779,
+        "SSA": 45.146,
+        "metadata": 3.039,
+        "admission": 8.455
+      },
+      "samples": [
+        {
+          "total_s": 0.5973512000055052,
+          "stages_ms": {
+            "parse": 36.65,
+            "resolve": 12.268,
+            "type check": 123.562,
+            "semantic graph": 132.027,
+            "elaboration": 67.172,
+            "SSA": 45.146,
+            "metadata": 3.039,
+            "admission": 9.42
+          }
+        },
+        {
+          "total_s": 0.487684799998533,
+          "stages_ms": {
+            "parse": 39.687,
+            "resolve": 15.584,
+            "type check": 129.184,
+            "semantic graph": 138.82,
+            "elaboration": 66.779,
+            "SSA": 43.925,
+            "metadata": 3.202,
+            "admission": 8.322
+          }
+        },
+        {
+          "total_s": 0.48383790004299954,
+          "stages_ms": {
+            "parse": 38.738,
+            "resolve": 12.625,
+            "type check": 130.135,
+            "semantic graph": 135.993,
+            "elaboration": 67.624,
+            "SSA": 45.389,
+            "metadata": 3.501,
+            "admission": 8.094
+          }
+        },
+        {
+          "total_s": 0.4935509000206366,
+          "stages_ms": {
+            "parse": 38.005,
+            "resolve": 12.261,
+            "type check": 133.49,
+            "semantic graph": 135.636,
+            "elaboration": 66.69,
+            "SSA": 53.554,
+            "metadata": 2.952,
+            "admission": 8.455
+          }
+        },
+        {
+          "total_s": 0.4714784999960102,
+          "stages_ms": {
+            "parse": 37.434,
+            "resolve": 12.214,
+            "type check": 122.976,
+            "semantic graph": 132.399,
+            "elaboration": 66.697,
+            "SSA": 44.078,
+            "metadata": 3.009,
+            "admission": 8.8
+          }
+        }
+      ]
+    },
+    {
+      "compiler": "traversal",
+      "functions": 4000,
+      "source_bytes": 923637,
+      "median_s": 2.124129499949049,
+      "median_stages_ms": {
+        "parse": 154.848,
+        "resolve": 41.524,
+        "type check": 547.008,
+        "semantic graph": 664.55,
+        "elaboration": 322.933,
+        "SSA": 200.45,
+        "metadata": 14.875,
+        "admission": 46.624
+      },
+      "samples": [
+        {
+          "total_s": 2.124129499949049,
+          "stages_ms": {
+            "parse": 151.986,
+            "resolve": 52.286,
+            "type check": 543.668,
+            "semantic graph": 643.652,
+            "elaboration": 324.281,
+            "SSA": 200.997,
+            "metadata": 14.875,
+            "admission": 46.624
+          }
+        },
+        {
+          "total_s": 2.092067399993539,
+          "stages_ms": {
+            "parse": 154.848,
+            "resolve": 39.338,
+            "type check": 533.518,
+            "semantic graph": 672.411,
+            "elaboration": 303.644,
+            "SSA": 189.255,
+            "metadata": 13.712,
+            "admission": 43.981
+          }
+        },
+        {
+          "total_s": 2.1772334999986924,
+          "stages_ms": {
+            "parse": 154.822,
+            "resolve": 52.969,
+            "type check": 551.739,
+            "semantic graph": 670.753,
+            "elaboration": 339.003,
+            "SSA": 200.45,
+            "metadata": 15.09,
+            "admission": 47.182
+          }
+        },
+        {
+          "total_s": 2.179220999998506,
+          "stages_ms": {
+            "parse": 157.968,
+            "resolve": 40.654,
+            "type check": 575.616,
+            "semantic graph": 664.55,
+            "elaboration": 322.933,
+            "SSA": 206.641,
+            "metadata": 15.687,
+            "admission": 49.169
+          }
+        },
+        {
+          "total_s": 2.1071216000127606,
+          "stages_ms": {
+            "parse": 157.49,
+            "resolve": 41.524,
+            "type check": 547.008,
+            "semantic graph": 653.949,
+            "elaboration": 318.743,
+            "SSA": 189.044,
+            "metadata": 14.155,
+            "admission": 38.368
+          }
+        }
+      ]
+    },
+    {
+      "compiler": "storage",
+      "functions": 4000,
+      "source_bytes": 923637,
+      "median_s": 2.0261097000329755,
+      "median_stages_ms": {
+        "parse": 157.138,
+        "resolve": 40.344,
+        "type check": 489.233,
+        "semantic graph": 635.021,
+        "elaboration": 315.06,
+        "SSA": 190.741,
+        "metadata": 13.44,
+        "admission": 39.638
+      },
+      "samples": [
+        {
+          "total_s": 2.013242600020021,
+          "stages_ms": {
+            "parse": 151.528,
+            "resolve": 39.877,
+            "type check": 489.233,
+            "semantic graph": 633.843,
+            "elaboration": 314.117,
+            "SSA": 192.553,
+            "metadata": 13.278,
+            "admission": 40.008
+          }
+        },
+        {
+          "total_s": 2.0261097000329755,
+          "stages_ms": {
+            "parse": 154.016,
+            "resolve": 40.229,
+            "type check": 483.913,
+            "semantic graph": 631.406,
+            "elaboration": 330.291,
+            "SSA": 190.028,
+            "metadata": 15.555,
+            "admission": 39.638
+          }
+        },
+        {
+          "total_s": 2.0473087999853306,
+          "stages_ms": {
+            "parse": 164.445,
+            "resolve": 43.157,
+            "type check": 494.769,
+            "semantic graph": 647.247,
+            "elaboration": 315.06,
+            "SSA": 190.549,
+            "metadata": 13.44,
+            "admission": 39.276
+          }
+        },
+        {
+          "total_s": 2.0398400999838486,
+          "stages_ms": {
+            "parse": 164.227,
+            "resolve": 40.892,
+            "type check": 500.812,
+            "semantic graph": 635.021,
+            "elaboration": 320.328,
+            "SSA": 190.741,
+            "metadata": 13.47,
+            "admission": 36.888
+          }
+        },
+        {
+          "total_s": 2.0132728000171483,
+          "stages_ms": {
+            "parse": 157.138,
+            "resolve": 40.344,
+            "type check": 486.606,
+            "semantic graph": 639.42,
+            "elaboration": 305.307,
+            "SSA": 191.722,
+            "metadata": 13.288,
+            "admission": 40.937
+          }
+        }
+      ]
+    }
+  ],
+  "status": "superseded-candidate",
+  "notes": "Includes the discarded copy-on-write local maps. The final measured slice retains ordinary local maps; see 2026-10-17_215603_front-storage-final.json. Original timing samples are preserved."
+}

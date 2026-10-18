@@ -494,6 +494,7 @@ pub(super) fn collect_unreachable_calls(
     limits.max_operations = remaining;
     let mut probe = TypeChecker::new(limits, checker.mode).expect("bounded source probe");
     probe.source_modules = checker.source_modules.clone();
+    probe.retain_accepted_types = checker.retain_accepted_types;
     probe.current_declaration = checker.current_declaration.clone();
     probe.live_inference_variables = checker.live_inference_variables;
     probe.pattern_config = checker.pattern_config;
