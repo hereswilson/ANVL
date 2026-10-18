@@ -46,10 +46,9 @@ calls, so `anvl check`, dev and release always agree.
 - **Program-wide backstop:** 250,000 copies, raisable in the package manifest.
 - **Declaration limits:** copies never count toward the declaration limits of
   the active resource profile.
+- **Probe:** generics/51 (its busiest definition needs 2,097,152 copies).
 
 Amendment 2026-10-18, approved by owner Wilson in this optimization round: 4,096 described the implementation profile at the time; generic copies remain excluded from the declaration limits of every active resource profile.
-
-- **Probe:** generics/51 (its busiest definition needs 2,097,152 copies).
 
 **G4. Dev versus release.** Build modes may differ in how code is made:
 
