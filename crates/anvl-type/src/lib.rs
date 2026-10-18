@@ -28,6 +28,8 @@ use anvl_syntax::{
 };
 use sha2::{Digest, Sha256};
 
+mod expression_id;
+pub use expression_id::{ExpressionSubject, SourceExpressionId, source_expression_id};
 mod const_eval;
 mod conversion;
 mod numeric_conversion;
@@ -1011,6 +1013,7 @@ impl EqualityDefinition {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TypedOperator {
+    source_id: Option<SourceExpressionId>,
     expression: Box<str>,
     symbol: Box<str>,
     arity: usize,
@@ -1021,6 +1024,10 @@ pub struct TypedOperator {
 }
 
 impl TypedOperator {
+    pub const fn source_id(&self) -> Option<SourceExpressionId> {
+        self.source_id
+    }
+
     pub fn expression(&self) -> &str {
         &self.expression
     }
@@ -1225,35 +1232,36 @@ pub struct TypeChecker {
     live_inference_variables: usize,
     pattern_config: PatternConfig,
     pattern_metrics: PatternMetrics,
-    source_types: BTreeMap<Box<str>, CanonicalType>,
-    source_effects: BTreeMap<Box<str>, BTreeSet<Effect>>,
+    source_modules: Vec<Box<str>>,
+    source_types: BTreeMap<SourceExpressionId, CanonicalType>,
+    source_effects: BTreeMap<SourceExpressionId, BTreeSet<Effect>>,
     source_operations: Vec<CheckedOperation>,
-    source_pattern_bindings: BTreeMap<Box<str>, CanonicalType>,
-    source_match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
-    source_literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
-    source_conversions: BTreeMap<Box<str>, CheckedConversion>,
-    source_text_literals: BTreeMap<Box<str>, Box<str>>,
-    source_record_fields: BTreeMap<Box<str>, Box<[u32]>>,
-    source_field_projections: BTreeMap<Box<str>, u32>,
-    source_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    source_pattern_bindings: BTreeMap<SourceExpressionId, CanonicalType>,
+    source_match_patterns: BTreeMap<SourceExpressionId, CheckedMatchPattern>,
+    source_literals: BTreeMap<SourceExpressionId, CheckedScalarLiteral>,
+    source_conversions: BTreeMap<SourceExpressionId, CheckedConversion>,
+    source_text_literals: BTreeMap<SourceExpressionId, Box<str>>,
+    source_record_fields: BTreeMap<SourceExpressionId, Box<[u32]>>,
+    source_field_projections: BTreeMap<SourceExpressionId, u32>,
+    source_binders: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
     source_contract_results: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_parameter_copy: BTreeMap<Box<str>, Box<[bool]>>,
-    source_local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    source_constant_reads: BTreeMap<Box<str>, Box<str>>,
-    source_assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    source_index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
-    source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
-    source_indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
-    source_direct_calls: BTreeMap<Box<str>, Box<str>>,
-    source_function_uses: BTreeMap<Box<str>, CheckedFunctionUse>,
-    source_function_values: BTreeMap<Box<str>, Box<str>>,
+    source_local_reads: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
+    source_constant_reads: BTreeMap<SourceExpressionId, Box<str>>,
+    source_assignment_targets: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
+    source_index_assignment_targets: BTreeMap<SourceExpressionId, (CheckedBinderDescriptor, bool)>,
+    source_field_assignment_targets: BTreeMap<SourceExpressionId, CheckedFieldAssignment>,
+    source_indexed_places: BTreeMap<SourceExpressionId, CheckedIndexedPlace>,
+    source_direct_calls: BTreeMap<SourceExpressionId, Box<str>>,
+    source_function_uses: BTreeMap<SourceExpressionId, CheckedFunctionUse>,
+    source_function_values: BTreeMap<SourceExpressionId, Box<str>>,
     source_builtin_function_values: BTreeMap<Box<str>, (CanonicalType, CheckedTextQuery)>,
-    source_function_view_inputs: BTreeMap<Box<str>, CanonicalType>,
-    source_indirect_calls: BTreeMap<Box<str>, CanonicalType>,
-    source_variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
-    source_postfix_types: BTreeMap<Box<str>, CanonicalType>,
-    source_text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
-    source_builtin_calls: BTreeMap<Box<str>, CheckedBuiltinCall>,
+    source_function_view_inputs: BTreeMap<SourceExpressionId, CanonicalType>,
+    source_indirect_calls: BTreeMap<SourceExpressionId, CanonicalType>,
+    source_variant_constructors: BTreeMap<SourceExpressionId, CheckedVariantConstructor>,
+    source_postfix_types: BTreeMap<SourceExpressionId, CanonicalType>,
+    source_text_queries: BTreeMap<SourceExpressionId, CheckedTextQuery>,
+    source_builtin_calls: BTreeMap<SourceExpressionId, CheckedBuiltinCall>,
     effect_state: effects::State,
     in_contract: bool,
 }
@@ -1275,6 +1283,7 @@ impl TypeChecker {
             live_inference_variables: 0,
             pattern_config: PatternConfig::core0(),
             pattern_metrics: PatternMetrics::default(),
+            source_modules: Vec::new(),
             source_types: BTreeMap::new(),
             source_effects: BTreeMap::new(),
             source_operations: Vec::new(),
@@ -1309,9 +1318,15 @@ impl TypeChecker {
         })
     }
 
-    fn record_operation(&mut self, expression: &str, kind: CheckedOperationKind, subject: &str) {
+    fn record_operation(
+        &mut self,
+        expression: &(impl ExpressionSubject + ?Sized),
+        kind: CheckedOperationKind,
+        subject: &str,
+    ) {
         self.source_operations.push(CheckedOperation {
-            expression: expression.into(),
+            source_id: expression.source_id(),
+            expression: expression.expression_text(&self.source_modules),
             kind,
             subject: subject.into(),
         });
@@ -1352,7 +1367,7 @@ impl TypeChecker {
         &mut self,
         actual: &CanonicalType,
         expected: &CanonicalType,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if !self.charge_operations(1)
             || !self.validate_depth(actual)
@@ -1379,7 +1394,7 @@ impl TypeChecker {
         &mut self,
         literal: &str,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if !self.charge_operations(1) {
             return None;
@@ -1416,7 +1431,7 @@ impl TypeChecker {
         &mut self,
         literal: &str,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if !self.charge_operations(1) {
             return None;
@@ -1449,7 +1464,7 @@ impl TypeChecker {
         symbol: &str,
         operands: &[CanonicalType],
         definitions: &[EqualityDefinition],
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<TypedOperator> {
         if !self.charge_operations(1)
             || operands.iter().any(|operand| !self.validate_depth(operand))
@@ -1474,7 +1489,8 @@ impl TypeChecker {
         };
         let result = self.accept(result)?;
         let typed = TypedOperator {
-            expression: expression.into(),
+            source_id: expression.source_id(),
+            expression: expression.expression_text(&self.source_modules),
             symbol: symbol.into(),
             arity: operands.len(),
             result,
@@ -1638,7 +1654,7 @@ impl TypeChecker {
         &mut self,
         left: &CanonicalType,
         right: &CanonicalType,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if !self.charge_operations(1) || !self.validate_depth(left) || !self.validate_depth(right) {
             return None;
@@ -1664,7 +1680,7 @@ impl TypeChecker {
         &mut self,
         name: &str,
         expected: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if !self.charge_operations(1) {
             return None;
@@ -1674,7 +1690,7 @@ impl TypeChecker {
         }
         self.holes.push(HoleObligation {
             name: name.into(),
-            expression: expression.into(),
+            expression: expression.expression_text(&self.source_modules),
             expected: expected.cloned(),
         });
         self.emit_hole(expression, expected.cloned());
@@ -1686,7 +1702,7 @@ impl TypeChecker {
         function: &GenericFunction,
         arguments: &[CallArgument],
         expected_result: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if !self.begin_inference(function.generic_names.len()) {
             return None;
@@ -1701,7 +1717,7 @@ impl TypeChecker {
         function: &GenericFunction,
         arguments: &[CallArgument],
         expected_result: Option<&CanonicalType>,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
     ) -> Option<CanonicalType> {
         if self.exhausted || !self.charge_operations(1) {
             return None;
@@ -1756,7 +1772,7 @@ impl TypeChecker {
         &mut self,
         template: &TypeTemplate,
         actual: &CanonicalType,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         substitutions: &mut [Option<CanonicalType>],
     ) -> bool {
         if !self.charge_operations(1) || !self.validate_depth(actual) {
@@ -1911,7 +1927,7 @@ impl TypeChecker {
     fn emit(
         &mut self,
         code: &'static str,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         expected: Option<CanonicalType>,
         actual: Option<CanonicalType>,
         complete: bool,
@@ -1922,7 +1938,11 @@ impl TypeChecker {
         token
     }
 
-    fn emit_name_conflict(&mut self, expression: &str, suggested_name: Box<str>) {
+    fn emit_name_conflict(
+        &mut self,
+        expression: &(impl ExpressionSubject + ?Sized),
+        suggested_name: Box<str>,
+    ) {
         if !self.charge_response_bytes(suggested_name.len()) {
             return;
         }
@@ -1936,7 +1956,11 @@ impl TypeChecker {
         }
     }
 
-    fn emit_hole(&mut self, expression: &str, expected: Option<CanonicalType>) {
+    fn emit_hole(
+        &mut self,
+        expression: &(impl ExpressionSubject + ?Sized),
+        expected: Option<CanonicalType>,
+    ) {
         self.push_diagnostic("A7001", expression, expected, None, false, None);
     }
 
@@ -1944,7 +1968,7 @@ impl TypeChecker {
         &mut self,
         ordinal: u32,
         code: &'static str,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         expected: Option<CanonicalType>,
         actual: Option<CanonicalType>,
     ) {
@@ -1956,7 +1980,7 @@ impl TypeChecker {
     fn push_diagnostic(
         &mut self,
         code: &'static str,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         expected: Option<CanonicalType>,
         actual: Option<CanonicalType>,
         complete: bool,
@@ -1974,7 +1998,7 @@ impl TypeChecker {
             return;
         }
         let response_bytes = code.len()
-            + expression.len()
+            + expression.expression_text(&self.source_modules).len()
             + expected
                 .as_ref()
                 .and_then(|ty| ty.canonical_bytes(self.limits.max_type_depth).ok())
@@ -1990,7 +2014,7 @@ impl TypeChecker {
         self.metrics.explanation_operations += 1;
         self.diagnostics.push(TypeDiagnostic {
             code,
-            expression: expression.into(),
+            expression: expression.expression_text(&self.source_modules),
             suggested_name: None,
             expected,
             actual,
@@ -2007,7 +2031,12 @@ impl TypeChecker {
         });
     }
 
-    fn emit_reason(&mut self, code: &'static str, expression: &str, reason: &'static str) {
+    fn emit_reason(
+        &mut self,
+        code: &'static str,
+        expression: &(impl ExpressionSubject + ?Sized),
+        reason: &'static str,
+    ) {
         if !self.charge_response_bytes(reason.len()) {
             return;
         }
@@ -2020,7 +2049,7 @@ impl TypeChecker {
 
     fn emit_effect(
         &mut self,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         reason: &'static str,
         excess: Box<[Effect]>,
         causal_path: Box<[Box<str>]>,
@@ -2056,15 +2085,15 @@ impl TypeChecker {
 
     fn emit_access_conflict(
         &mut self,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         prior_mode: &'static str,
-        prior_expression: &str,
+        prior_expression: &(impl ExpressionSubject + ?Sized),
         prior_place: &str,
         later_mode: &'static str,
         later_place: &str,
     ) {
         let detail_bytes = prior_mode.len()
-            + prior_expression.len()
+            + prior_expression.expression_text(&self.source_modules).len()
             + prior_place.len()
             + later_mode.len()
             + later_place.len();
@@ -2076,7 +2105,7 @@ impl TypeChecker {
         if self.diagnostics.len() > before {
             self.diagnostics.last_mut().unwrap().access_conflict = Some(AccessConflictFact {
                 prior_mode,
-                prior_expression: prior_expression.into(),
+                prior_expression: prior_expression.expression_text(&self.source_modules),
                 prior_place: prior_place.into(),
                 later_mode,
                 later_place: later_place.into(),
@@ -2087,7 +2116,7 @@ impl TypeChecker {
     fn emit_constant(
         &mut self,
         code: &'static str,
-        expression: &str,
+        expression: &(impl ExpressionSubject + ?Sized),
         detail: ConstantDiagnosticDetail,
     ) {
         let before = self.diagnostics.len();
@@ -2097,7 +2126,11 @@ impl TypeChecker {
         }
     }
 
-    fn emit_pattern_witness(&mut self, expression: &str, witness: &str) {
+    fn emit_pattern_witness(
+        &mut self,
+        expression: &(impl ExpressionSubject + ?Sized),
+        witness: &str,
+    ) {
         if !self.charge_response_bytes(witness.len()) {
             return;
         }
@@ -2109,12 +2142,13 @@ impl TypeChecker {
         }
     }
 
-    fn emit_pattern_arm(&mut self, expression: &str) {
+    fn emit_pattern_arm(&mut self, expression: &(impl ExpressionSubject + ?Sized)) {
         let before = self.diagnostics.len();
         self.emit("T3021", expression, None, None, true);
         if self.diagnostics.len() > before {
-            self.diagnostics.last_mut().unwrap().pattern_detail =
-                Some(PatternDiagnosticDetail::Arm(expression.into()));
+            self.diagnostics.last_mut().unwrap().pattern_detail = Some(
+                PatternDiagnosticDetail::Arm(expression.expression_text(&self.source_modules)),
+            );
         }
     }
 
@@ -2883,6 +2917,7 @@ pub struct PatternMetrics {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CheckedExpression {
+    key: SourceExpressionId,
     id: Box<str>,
     ty: CanonicalType,
     effects: Box<[Effect]>,
@@ -2898,12 +2933,17 @@ pub enum CheckedOperationKind {
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct CheckedOperation {
+    source_id: Option<SourceExpressionId>,
     expression: Box<str>,
     kind: CheckedOperationKind,
     subject: Box<str>,
 }
 
 impl CheckedOperation {
+    pub const fn source_id(&self) -> Option<SourceExpressionId> {
+        self.source_id
+    }
+
     pub fn expression(&self) -> &str {
         &self.expression
     }
@@ -2918,6 +2958,10 @@ impl CheckedOperation {
 }
 
 impl CheckedExpression {
+    pub const fn key(&self) -> SourceExpressionId {
+        self.key
+    }
+
     pub fn id(&self) -> &str {
         &self.id
     }
@@ -3008,7 +3052,7 @@ pub struct CheckedFieldAssignment {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CheckedPlaceProjection {
     Field(u32),
-    Index(Box<str>),
+    Index(SourceExpressionId),
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -3115,40 +3159,40 @@ impl CheckedContract {
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CheckedLoweringFacts {
-    contracts: BTreeMap<Box<str>, CheckedContract>,
-    match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
+    contracts: BTreeMap<SourceExpressionId, CheckedContract>,
+    match_patterns: BTreeMap<SourceExpressionId, CheckedMatchPattern>,
     parameter_copy: BTreeMap<Box<str>, Box<[bool]>>,
-    literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
-    conversions: BTreeMap<Box<str>, CheckedConversion>,
-    text_literals: BTreeMap<Box<str>, Box<str>>,
-    record_fields: BTreeMap<Box<str>, Box<[u32]>>,
-    field_projections: BTreeMap<Box<str>, u32>,
-    binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    literals: BTreeMap<SourceExpressionId, CheckedScalarLiteral>,
+    conversions: BTreeMap<SourceExpressionId, CheckedConversion>,
+    text_literals: BTreeMap<SourceExpressionId, Box<str>>,
+    record_fields: BTreeMap<SourceExpressionId, Box<[u32]>>,
+    field_projections: BTreeMap<SourceExpressionId, u32>,
+    binders: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
     contract_results: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    constant_reads: BTreeMap<Box<str>, Box<str>>,
-    assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
-    field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
-    indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
-    direct_calls: BTreeMap<Box<str>, Box<str>>,
-    function_uses: BTreeMap<Box<str>, CheckedFunctionUse>,
+    local_reads: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
+    constant_reads: BTreeMap<SourceExpressionId, Box<str>>,
+    assignment_targets: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
+    index_assignment_targets: BTreeMap<SourceExpressionId, (CheckedBinderDescriptor, bool)>,
+    field_assignment_targets: BTreeMap<SourceExpressionId, CheckedFieldAssignment>,
+    indexed_places: BTreeMap<SourceExpressionId, CheckedIndexedPlace>,
+    direct_calls: BTreeMap<SourceExpressionId, Box<str>>,
+    function_uses: BTreeMap<SourceExpressionId, CheckedFunctionUse>,
     function_arities: BTreeMap<Box<str>, usize>,
-    function_values: BTreeMap<Box<str>, Box<str>>,
+    function_values: BTreeMap<SourceExpressionId, Box<str>>,
     builtin_function_values: BTreeMap<Box<str>, (CanonicalType, CheckedTextQuery)>,
-    function_view_inputs: BTreeMap<Box<str>, CanonicalType>,
-    indirect_calls: BTreeMap<Box<str>, CanonicalType>,
-    variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
-    postfix_types: BTreeMap<Box<str>, CanonicalType>,
-    text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
-    builtin_calls: BTreeMap<Box<str>, CheckedBuiltinCall>,
+    function_view_inputs: BTreeMap<SourceExpressionId, CanonicalType>,
+    indirect_calls: BTreeMap<SourceExpressionId, CanonicalType>,
+    variant_constructors: BTreeMap<SourceExpressionId, CheckedVariantConstructor>,
+    postfix_types: BTreeMap<SourceExpressionId, CanonicalType>,
+    text_queries: BTreeMap<SourceExpressionId, CheckedTextQuery>,
+    builtin_calls: BTreeMap<SourceExpressionId, CheckedBuiltinCall>,
 }
 
 impl CheckedLoweringFacts {
-    pub fn conversion(&self, expression: &str) -> Option<&CheckedConversion> {
+    pub fn conversion(&self, expression: &SourceExpressionId) -> Option<&CheckedConversion> {
         self.conversions.get(expression)
     }
-    pub fn function_use(&self, expression: &str) -> Option<&CheckedFunctionUse> {
+    pub fn function_use(&self, expression: &SourceExpressionId) -> Option<&CheckedFunctionUse> {
         self.function_uses.get(expression)
     }
     pub fn function_uses(&self) -> impl Iterator<Item = &CheckedFunctionUse> {
@@ -3172,34 +3216,37 @@ impl CheckedLoweringFacts {
     pub fn builtin_function_type(&self, symbol: &str) -> Option<&CanonicalType> {
         self.builtin_function_values.get(symbol).map(|(ty, _)| ty)
     }
-    pub fn function_view_input(&self, expression: &str) -> Option<&CanonicalType> {
+    pub fn function_view_input(&self, expression: &SourceExpressionId) -> Option<&CanonicalType> {
         self.function_view_inputs.get(expression)
     }
-    pub fn function_value(&self, expression: &str) -> Option<&str> {
+    pub fn function_value(&self, expression: &SourceExpressionId) -> Option<&str> {
         self.function_values.get(expression).map(AsRef::as_ref)
     }
-    pub fn indirect_call(&self, expression: &str) -> Option<&CanonicalType> {
+    pub fn indirect_call(&self, expression: &SourceExpressionId) -> Option<&CanonicalType> {
         self.indirect_calls.get(expression)
     }
     pub fn contract_result(&self, symbol: &str) -> Option<&CheckedBinderDescriptor> {
         self.contract_results.get(symbol)
     }
-    pub fn contract(&self, clause: &str) -> Option<CheckedContract> {
+    pub fn contract(&self, clause: &SourceExpressionId) -> Option<CheckedContract> {
         self.contracts.get(clause).copied()
     }
-    pub fn builtin_call(&self, expression: &str) -> Option<CheckedBuiltinCall> {
+    pub fn builtin_call(&self, expression: &SourceExpressionId) -> Option<CheckedBuiltinCall> {
         self.builtin_calls.get(expression).copied()
     }
-    pub fn text_query(&self, expression: &str) -> Option<CheckedTextQuery> {
+    pub fn text_query(&self, expression: &SourceExpressionId) -> Option<CheckedTextQuery> {
         self.text_queries.get(expression).copied()
     }
-    pub fn postfix_type(&self, suffix: &str) -> Option<&CanonicalType> {
+    pub fn postfix_type(&self, suffix: &SourceExpressionId) -> Option<&CanonicalType> {
         self.postfix_types.get(suffix)
     }
-    pub fn variant_constructor(&self, expression: &str) -> Option<&CheckedVariantConstructor> {
+    pub fn variant_constructor(
+        &self,
+        expression: &SourceExpressionId,
+    ) -> Option<&CheckedVariantConstructor> {
         self.variant_constructors.get(expression)
     }
-    pub fn match_pattern(&self, pattern: &str) -> Option<&CheckedMatchPattern> {
+    pub fn match_pattern(&self, pattern: &SourceExpressionId) -> Option<&CheckedMatchPattern> {
         self.match_patterns.get(pattern)
     }
 
@@ -3209,37 +3256,40 @@ impl CheckedLoweringFacts {
         self.parameter_copy.get(function).map(AsRef::as_ref)
     }
 
-    pub fn text_literal(&self, expression: &str) -> Option<&str> {
+    pub fn text_literal(&self, expression: &SourceExpressionId) -> Option<&str> {
         self.text_literals.get(expression).map(AsRef::as_ref)
     }
 
     /// Declaration ordinals in source evaluation order, after complete field checking.
-    pub fn record_fields(&self, expression: &str) -> Option<&[u32]> {
+    pub fn record_fields(&self, expression: &SourceExpressionId) -> Option<&[u32]> {
         self.record_fields.get(expression).map(AsRef::as_ref)
     }
 
-    pub fn field_projection(&self, expression: &str) -> Option<u32> {
+    pub fn field_projection(&self, expression: &SourceExpressionId) -> Option<u32> {
         self.field_projections.get(expression).copied()
     }
-    pub fn literal(&self, expression: &str) -> Option<CheckedScalarLiteral> {
+    pub fn literal(&self, expression: &SourceExpressionId) -> Option<CheckedScalarLiteral> {
         self.literals.get(expression).copied()
     }
 
-    pub fn binder(&self, declaration: &str) -> Option<&CheckedBinderDescriptor> {
+    pub fn binder(&self, declaration: &SourceExpressionId) -> Option<&CheckedBinderDescriptor> {
         self.binders.get(declaration)
     }
 
-    pub fn local_read(&self, expression: &str) -> Option<&CheckedBinderDescriptor> {
+    pub fn local_read(&self, expression: &SourceExpressionId) -> Option<&CheckedBinderDescriptor> {
         self.local_reads.get(expression)
     }
 
-    pub fn constant_read(&self, expression: &str) -> Option<&str> {
+    pub fn constant_read(&self, expression: &SourceExpressionId) -> Option<&str> {
         self.constant_reads.get(expression).map(AsRef::as_ref)
     }
 
     /// The checked root binder, not a spelling that a later stage must resolve again.
     /// Projected places are deliberately absent from the bounded scalar elaboration slice.
-    pub fn assignment_target(&self, statement: &str) -> Option<&CheckedBinderDescriptor> {
+    pub fn assignment_target(
+        &self,
+        statement: &SourceExpressionId,
+    ) -> Option<&CheckedBinderDescriptor> {
         self.assignment_targets.get(statement)
     }
 
@@ -3247,20 +3297,23 @@ impl CheckedLoweringFacts {
     /// The boolean records whether designation contributes a bounds panic effect.
     pub fn index_assignment_target(
         &self,
-        statement: &str,
+        statement: &SourceExpressionId,
     ) -> Option<&(CheckedBinderDescriptor, bool)> {
         self.index_assignment_targets.get(statement)
     }
 
-    pub fn field_assignment_target(&self, statement: &str) -> Option<&CheckedFieldAssignment> {
+    pub fn field_assignment_target(
+        &self,
+        statement: &SourceExpressionId,
+    ) -> Option<&CheckedFieldAssignment> {
         self.field_assignment_targets.get(statement)
     }
 
-    pub fn indexed_place(&self, statement: &str) -> Option<&CheckedIndexedPlace> {
+    pub fn indexed_place(&self, statement: &SourceExpressionId) -> Option<&CheckedIndexedPlace> {
         self.indexed_places.get(statement)
     }
 
-    pub fn direct_call(&self, expression: &str) -> Option<&str> {
+    pub fn direct_call(&self, expression: &SourceExpressionId) -> Option<&str> {
         self.direct_calls.get(expression).map(AsRef::as_ref)
     }
 }
@@ -3455,11 +3508,17 @@ impl CheckedGraph {
         &self.expressions
     }
 
-    pub fn expression(&self, id: &str) -> Option<&CheckedExpression> {
+    pub fn source_expression(&self, id: &SourceExpressionId) -> Option<&CheckedExpression> {
         self.expressions
-            .binary_search_by(|expression| expression.id.as_ref().cmp(id))
+            .binary_search_by_key(id, |expression| expression.key)
             .ok()
             .map(|index| &self.expressions[index])
+    }
+
+    pub fn expression(&self, id: &str) -> Option<&CheckedExpression> {
+        self.expressions
+            .iter()
+            .find(|expression| expression.id() == id)
     }
 
     pub fn operations(&self) -> &[CheckedOperation] {
@@ -3529,7 +3588,7 @@ struct SourceEnvironment {
     return_type: Option<CanonicalType>,
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
-    binder_descriptors: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    binder_descriptors: BTreeMap<SourceExpressionId, CheckedBinderDescriptor>,
     // Block/branch environments share the enclosing loop's checked exit type.
     loop_results: Vec<std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>>,
 }
@@ -3863,20 +3922,15 @@ fn log_stream_function(
     })
 }
 
-fn expression_id(module_path: &str, node: &SyntaxNode) -> String {
-    let span = node.text_range();
-    format!("{module_path}:{:020}:{:020}", span.start, span.end)
-}
-
-pub fn source_expression_id(module_path: &str, node: &SyntaxNode) -> String {
-    expression_id(module_path, node)
+fn expression_id(module: &ResolvedModule, node: &SyntaxNode) -> SourceExpressionId {
+    source_expression_id(module, node)
 }
 
 fn function_binder_descriptors(
     node: &SyntaxNode,
-    module_path: &str,
+    module: &ResolvedModule,
     owner_symbol: &str,
-) -> BTreeMap<Box<str>, CheckedBinderDescriptor> {
+) -> BTreeMap<SourceExpressionId, CheckedBinderDescriptor> {
     let mut output = BTreeMap::new();
     if let Some(parameters) = child(node, SyntaxKind::ParameterList) {
         for (ordinal, parameter) in children(&parameters, SyntaxKind::Parameter)
@@ -3884,7 +3938,7 @@ fn function_binder_descriptors(
             .enumerate()
         {
             output.insert(
-                expression_id(module_path, &parameter).into(),
+                expression_id(module, &parameter),
                 CheckedBinderDescriptor::new(owner_symbol, 0, ordinal as u32),
             );
         }
@@ -3905,7 +3959,7 @@ fn function_binder_descriptors(
             });
         for (ordinal, binding) in bindings.enumerate() {
             output.insert(
-                expression_id(module_path, &binding).into(),
+                expression_id(module, &binding),
                 CheckedBinderDescriptor::new(owner_symbol, scope as u32 + 1, ordinal as u32),
             );
         }
@@ -3922,7 +3976,7 @@ fn function_binder_descriptors(
             descendants(&pattern, SyntaxKind::FieldPattern, &mut sites);
             for (ordinal, site) in sites.into_iter().enumerate() {
                 output.insert(
-                    expression_id(module_path, &site).into(),
+                    expression_id(module, &site),
                     CheckedBinderDescriptor::new(
                         owner_symbol,
                         match_scope_start + scope as u32,
@@ -3948,7 +4002,7 @@ fn check_source_function_body(
     checker.begin_effect_function(function.generic.symbol());
     let mut environment = module_environment.clone();
     environment.binder_descriptors =
-        function_binder_descriptors(node, module.module_path(), function.generic.symbol());
+        function_binder_descriptors(node, module, function.generic.symbol());
     let parameter_nodes = child(node, SyntaxKind::ParameterList)
         .map(|list| children(&list, SyntaxKind::Parameter))
         .unwrap_or_default();
@@ -3961,24 +4015,18 @@ fn check_source_function_body(
         if let Ok(ty) = template.canonical_parameterized() {
             environment.values.insert(name.clone(), ty);
         }
-        let declaration = expression_id(module.module_path(), &parameter);
-        if let Some(descriptor) = environment.binder_descriptors.get(declaration.as_str()) {
+        let declaration = expression_id(module, &parameter);
+        if let Some(descriptor) = environment.binder_descriptors.get(&declaration) {
             checker
                 .source_binders
-                .insert(declaration.into(), descriptor.clone());
+                .insert(declaration, descriptor.clone());
             environment
                 .local_binders
                 .insert(name.clone(), descriptor.clone());
         }
     }
     let Some(block) = child(node, SyntaxKind::Block) else {
-        checker.emit(
-            "T3001",
-            &expression_id(module.module_path(), node),
-            None,
-            None,
-            true,
-        );
+        checker.emit("T3001", &expression_id(module, node), None, None, true);
         checker.end_effect_function();
         checker.current_declaration = previous_declaration;
         return;
@@ -4057,13 +4105,13 @@ fn check_source_block(
         check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Never),
             expected,
-            &expression_id(module.module_path(), block),
+            &expression_id(module, block),
             checker,
         )
     } else {
         let unit = CanonicalType::Primitive(PrimitiveType::Unit);
         if let Some(expected) = expected {
-            checker.check_value(&unit, expected, &expression_id(module.module_path(), block))
+            checker.check_value(&unit, expected, &expression_id(module, block))
         } else {
             checker.accept(unit)
         }
@@ -4100,7 +4148,7 @@ fn check_source_statement(
             let _ = checker.check_value(
                 &CanonicalType::Primitive(PrimitiveType::Unit),
                 expected,
-                &expression_id(module.module_path(), &return_statement),
+                &expression_id(module, &return_statement),
             );
         }
         terminated = true;
@@ -4115,11 +4163,7 @@ fn check_source_statement(
             let joined = previous.map_or_else(
                 || Some(result.clone()),
                 |previous| {
-                    checker.join(
-                        &previous,
-                        &result,
-                        &expression_id(module.module_path(), &break_statement),
-                    )
+                    checker.join(&previous, &result, &expression_id(module, &break_statement))
                 },
             );
             *exit.borrow_mut() = joined;
@@ -4169,10 +4213,7 @@ fn check_source_binding(
                 .chain(generics.iter().map(|name| name.as_ref())),
         );
         let suggested_name = distinct_source_name(&normalized, &visible);
-        checker.emit_name_conflict(
-            &expression_id(module.module_path(), binding),
-            suggested_name,
-        );
+        checker.emit_name_conflict(&expression_id(module, binding), suggested_name);
         return;
     }
     let annotation = child(binding, SyntaxKind::Type)
@@ -4199,11 +4240,11 @@ fn check_source_binding(
         )
     });
     if let Some(value) = value {
-        let declaration = expression_id(module.module_path(), binding);
-        if let Some(descriptor) = environment.binder_descriptors.get(declaration.as_str()) {
+        let declaration = expression_id(module, binding);
+        if let Some(descriptor) = environment.binder_descriptors.get(&declaration) {
             checker
                 .source_binders
-                .insert(declaration.into(), descriptor.clone());
+                .insert(declaration, descriptor.clone());
             environment
                 .local_binders
                 .insert(name.clone(), descriptor.clone());
@@ -4369,7 +4410,7 @@ fn check_source_assignment(
             ordinals.push(index);
         }
         checker.source_field_assignment_targets.insert(
-            expression_id(module.module_path(), assignment).into(),
+            expression_id(module, assignment),
             CheckedFieldAssignment {
                 root: root.clone(),
                 root_type: root_type.clone(),
@@ -4382,10 +4423,9 @@ fn check_source_assignment(
         && let Some((name, false)) = place_root(&place)
         && let Some(descriptor) = environment.local_binders.get(&name)
     {
-        checker.source_assignment_targets.insert(
-            expression_id(module.module_path(), assignment).into(),
-            descriptor.clone(),
-        );
+        checker
+            .source_assignment_targets
+            .insert(expression_id(module, assignment), descriptor.clone());
     }
     if expected.is_some()
         && actual.is_some()
@@ -4399,12 +4439,12 @@ fn check_source_assignment(
         )
     {
         checker.source_index_assignment_targets.insert(
-            expression_id(module.module_path(), assignment).into(),
+            expression_id(module, assignment),
             (
                 descriptor.clone(),
                 checker
                     .source_effects
-                    .get(expression_id(module.module_path(), &place).as_str())
+                    .get(&expression_id(module, &place))
                     .is_some_and(|effects| effects.contains(&Effect::Panic)),
             ),
         );
@@ -4454,22 +4494,22 @@ fn check_source_assignment(
                         return;
                     };
                     ty = *element_type;
-                    projections.push(CheckedPlaceProjection::Index(
-                        expression_id(module.module_path(), &element).into(),
-                    ));
+                    projections.push(CheckedPlaceProjection::Index(expression_id(
+                        module, &element,
+                    )));
                 }
                 _ => return,
             }
         }
         checker.source_indexed_places.insert(
-            expression_id(module.module_path(), assignment).into(),
+            expression_id(module, assignment),
             CheckedIndexedPlace {
                 root: root.clone(),
                 root_type: root_type.clone(),
                 projections: projections.into_boxed_slice(),
                 bounds_panic: checker
                     .source_effects
-                    .get(expression_id(module.module_path(), &place).as_str())
+                    .get(&expression_id(module, &place))
                     .is_some_and(|effects| effects.contains(&Effect::Panic)),
             },
         );
@@ -4487,7 +4527,7 @@ fn check_source_index_effect(
     let safe = matches!(base, CanonicalType::Array { length, .. }
         if effects::known_usize(index, environment)
             .is_some_and(|index| index < u128::from(*length)));
-    let id = expression_id(module.module_path(), subject);
+    let id = expression_id(module, subject);
     if checker.in_contract {
         if !safe {
             checker.emit_reason("E5002", &id, "partial_operator");
@@ -4507,7 +4547,7 @@ fn check_source_record(
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
-    let id = expression_id(module.module_path(), node);
+    let id = expression_id(module, node);
     let path = child(node, SyntaxKind::Path)?;
     let segments = pattern::path_segments(&path);
     let symbol = segments.first().and_then(|name| module.symbol(name));
@@ -4574,28 +4614,26 @@ fn check_source_record(
             )?;
         } else {
             let name = declaration_name(field)?;
-            let field_id = expression_id(module.module_path(), field);
+            let field_id = expression_id(module, field);
             let Some(actual) = environment.values.get(&name).cloned() else {
                 checker.emit("N2001", &field_id, Some(expected.clone()), None, true);
                 return None;
             };
             let actual = check_synthesized(actual, Some(expected), &field_id, checker)?;
-            checker.source_types.insert(field_id.clone().into(), actual);
+            checker.source_types.insert(field_id, actual);
             if let Some(binder) = environment.local_binders.get(&name) {
-                checker
-                    .source_local_reads
-                    .insert(field_id.into(), binder.clone());
+                checker.source_local_reads.insert(field_id, binder.clone());
             } else if let Some(symbol) = environment.constant_symbols.get(&name) {
                 checker
                     .source_constant_reads
-                    .insert(field_id.into(), symbol.clone());
+                    .insert(field_id, symbol.clone());
             }
         }
     }
     let result = check_synthesized(ty, expected, &id, checker)?;
     if let Some(ordinal) = variant {
         checker.source_variant_constructors.insert(
-            id.clone().into(),
+            id,
             CheckedVariantConstructor {
                 symbol: symbol.id().into(),
                 ordinal,
@@ -4605,7 +4643,7 @@ fn check_source_record(
     }
     checker
         .source_record_fields
-        .insert(id.into(), ordinals.into_boxed_slice());
+        .insert(id, ordinals.into_boxed_slice());
     Some(result)
 }
 
@@ -4672,17 +4710,12 @@ fn check_source_expression(
             ranges.push(range);
         }
         for range in ranges {
-            let id = format!(
-                "{}:{:020}:{:020}",
-                module.module_path(),
-                range.start,
-                range.end
-            );
+            let id = SourceExpressionId::new(module.source_ordinal(), range.start, range.end);
             // Diverging expressions retain their bottom type under context.
-            if checker.source_types.get(id.as_str())
+            if checker.source_types.get(&id)
                 != Some(&CanonicalType::Primitive(PrimitiveType::Never))
             {
-                checker.source_types.insert(id.into(), ty.clone());
+                checker.source_types.insert(id, ty.clone());
             }
         }
     }
@@ -4700,7 +4733,7 @@ fn check_source_expression_inner(
     if checker.exhausted || !checker.charge_operations(1) {
         return None;
     }
-    let id = expression_id(module.module_path(), node);
+    let id = expression_id(module, node);
     match syntax_kind(node)? {
         SyntaxKind::Expression | SyntaxKind::ContractExpression => {
             let nested = node.children().next()?;
@@ -4777,7 +4810,7 @@ fn check_source_expression_inner(
                 );
                 if result.is_some() {
                     checker.source_literals.insert(
-                        id.into(),
+                        id,
                         CheckedScalarLiteral::Bool(token_text(node, TokenKind::KwTrue).is_some()),
                     );
                 }
@@ -4801,7 +4834,7 @@ fn check_source_expression_inner(
                     CheckedScalarLiteral::integer(ty, value, environment.pointer_width)
                 });
                 if let Some(fact) = fact {
-                    checker.source_literals.insert(id.into(), fact);
+                    checker.source_literals.insert(id, fact);
                 }
             }
             result
@@ -4822,7 +4855,7 @@ fn check_source_expression_inner(
                 }
                 _ => return None,
             };
-            checker.source_literals.insert(id.into(), fact);
+            checker.source_literals.insert(id, fact);
             Some(result)
         }
         SyntaxKind::CharLiteral => {
@@ -4840,7 +4873,7 @@ fn check_source_expression_inner(
             if result.is_some() {
                 checker
                     .source_literals
-                    .insert(id.into(), CheckedScalarLiteral::Character(value));
+                    .insert(id, CheckedScalarLiteral::Character(value));
             }
             result
         }
@@ -4855,7 +4888,7 @@ fn check_source_expression_inner(
                 &id,
                 checker,
             )?;
-            checker.source_text_literals.insert(id.into(), value);
+            checker.source_text_literals.insert(id, value);
             Some(ty)
         }
         SyntaxKind::PathPrimary => {
@@ -4890,7 +4923,7 @@ fn check_source_expression_inner(
                     ConstValue::Unsigned(text.parse().ok()?)
                 };
                 let literal = conversion::scalar_literal(&ty, &value, environment.pointer_width)?;
-                checker.source_literals.insert(id.into(), literal);
+                checker.source_literals.insert(id, literal);
                 return Some(ty);
             }
             let local_name = name.rsplit("::").next().unwrap_or(&name);
@@ -4933,9 +4966,9 @@ fn check_source_expression_inner(
                         && let Some(owner) = &checker.current_declaration
                     {
                         checker.source_function_uses.insert(
-                            id.clone().into(),
+                            id,
                             CheckedFunctionUse {
-                                expression: id.clone().into(),
+                                expression: id.expression_text(&checker.source_modules),
                                 owner: owner.clone(),
                                 definition: function.generic.symbol().into(),
                                 arguments: type_arguments,
@@ -4944,7 +4977,7 @@ fn check_source_expression_inner(
                     }
                     checker
                         .source_function_values
-                        .insert(id.into(), function.generic.symbol().into());
+                        .insert(id, function.generic.symbol().into());
                     let query = match name.as_str() {
                         "text::byte_len" => Some(CheckedTextQuery::ByteLen),
                         "text::scalar_count" => Some(CheckedTextQuery::ScalarCount),
@@ -4988,9 +5021,7 @@ fn check_source_expression_inner(
                     )
                 ) && ty != *expected
                 {
-                    checker
-                        .source_function_view_inputs
-                        .insert(id.clone().into(), ty.clone());
+                    checker.source_function_view_inputs.insert(id, ty.clone());
                 }
                 effects::check_typed_function_value(&ty, expected, &id, checker)
             } else {
@@ -4998,13 +5029,9 @@ fn check_source_expression_inner(
             };
             if result.is_some() {
                 if let Some(descriptor) = environment.local_binders.get(local_name) {
-                    checker
-                        .source_local_reads
-                        .insert(id.into(), descriptor.clone());
+                    checker.source_local_reads.insert(id, descriptor.clone());
                 } else if let Some(symbol) = environment.constant_symbols.get(local_name) {
-                    checker
-                        .source_constant_reads
-                        .insert(id.into(), symbol.clone());
+                    checker.source_constant_reads.insert(id, symbol.clone());
                 }
             }
             result
@@ -5039,9 +5066,7 @@ fn check_source_expression_inner(
                 .borrow()
                 .clone()
                 .unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
-            checker
-                .source_types
-                .insert(id.clone().into(), result.clone());
+            checker.source_types.insert(id, result.clone());
             check_synthesized(result, expected, &id, checker)
         }
         SyntaxKind::WhileExpression => {
@@ -5272,8 +5297,7 @@ fn check_source_binary(
         environment,
         checker,
     )?;
-    let mut exact_current =
-        conversion::known_value(first, module.module_path(), environment, checker);
+    let mut exact_current = conversion::known_value(first, module, environment, checker);
     for (position, (symbol, right)) in symbols.iter().zip(&operands[1..]).enumerate() {
         let binding = operator_binding(symbol, 2)?;
         let right_context = if binding
@@ -5293,12 +5317,8 @@ fn check_source_binary(
             checker,
         )?;
         let operand_types = [current.clone(), right.clone()];
-        let exact_right = conversion::known_value(
-            &operands[position + 1],
-            module.module_path(),
-            environment,
-            checker,
-        );
+        let exact_right =
+            conversion::known_value(&operands[position + 1], module, environment, checker);
         let exact_result =
             exact_current
                 .as_ref()
@@ -5313,7 +5333,7 @@ fn check_source_binary(
                     )
                     .ok()
                 });
-        let id = expression_id(module.module_path(), node);
+        let id = expression_id(module, node);
         let typed = checker.check_operator(
             symbol,
             &operand_types,
@@ -5339,14 +5359,9 @@ fn check_source_binary(
     {
         checker
             .source_literals
-            .insert(expression_id(module.module_path(), node).into(), literal);
+            .insert(expression_id(module, node), literal);
     }
-    check_synthesized(
-        current,
-        expected,
-        &expression_id(module.module_path(), node),
-        checker,
-    )
+    check_synthesized(current, expected, &expression_id(module, node), checker)
 }
 
 fn check_source_unary(
@@ -5372,11 +5387,10 @@ fn check_source_unary(
         environment,
         checker,
     )?;
-    let mut exact_current =
-        conversion::known_value(&operand, module.module_path(), environment, checker);
+    let mut exact_current = conversion::known_value(&operand, module, environment, checker);
     for symbol in symbols.iter().rev() {
         let operand_types = [current.clone()];
-        let id = expression_id(module.module_path(), node);
+        let id = expression_id(module, node);
         let typed = checker.check_operator(
             symbol,
             &operand_types,
@@ -5405,20 +5419,15 @@ fn check_source_unary(
     {
         checker
             .source_literals
-            .insert(expression_id(module.module_path(), node).into(), literal);
+            .insert(expression_id(module, node), literal);
     }
-    check_synthesized(
-        current,
-        expected,
-        &expression_id(module.module_path(), node),
-        checker,
-    )
+    check_synthesized(current, expected, &expression_id(module, node), checker)
 }
 
 fn check_synthesized(
     actual: CanonicalType,
     expected: Option<&CanonicalType>,
-    expression: &str,
+    expression: &(impl ExpressionSubject + ?Sized),
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
     if let Some(expected) = expected {
@@ -5486,7 +5495,7 @@ fn check_source_postfix(
                         generics,
                         environment,
                         checker,
-                        &expression_id(module.module_path(), node),
+                        &expression_id(module, node),
                     )
                 } else if let Some(function) = environment
                     .functions
@@ -5502,7 +5511,7 @@ fn check_source_postfix(
                         generics,
                         environment,
                         checker,
-                        &expression_id(module.module_path(), node),
+                        &expression_id(module, node),
                     )
                 } else {
                     let callable = match current.take() {
@@ -5516,10 +5525,9 @@ fn check_source_postfix(
                             checker,
                         )?,
                     };
-                    checker.source_indirect_calls.insert(
-                        expression_id(module.module_path(), suffix).into(),
-                        callable.clone(),
-                    );
+                    checker
+                        .source_indirect_calls
+                        .insert(expression_id(module, suffix), callable.clone());
                     check_source_function_type_call(
                         &callable,
                         &arguments,
@@ -5528,7 +5536,7 @@ fn check_source_postfix(
                         generics,
                         environment,
                         checker,
-                        &expression_id(module.module_path(), node),
+                        &expression_id(module, node),
                     )
                 }
             }
@@ -5549,7 +5557,7 @@ fn check_source_postfix(
                 else {
                     checker.emit(
                         "T3001",
-                        &expression_id(module.module_path(), suffix),
+                        &expression_id(module, suffix),
                         None,
                         Some(base),
                         true,
@@ -5560,19 +5568,12 @@ fn check_source_postfix(
                     .iter()
                     .position(|(name, _)| name.as_ref() == normalize_identifier(&field));
                 if let Some(ordinal) = ordinal {
-                    checker.source_field_projections.insert(
-                        expression_id(module.module_path(), suffix).into(),
-                        ordinal as u32,
-                    );
+                    checker
+                        .source_field_projections
+                        .insert(expression_id(module, suffix), ordinal as u32);
                     Some(fields[ordinal].1.clone())
                 } else {
-                    checker.emit(
-                        "T3001",
-                        &expression_id(module.module_path(), suffix),
-                        None,
-                        None,
-                        true,
-                    );
+                    checker.emit("T3001", &expression_id(module, suffix), None, None, true);
                     None
                 }
             }
@@ -5614,10 +5615,9 @@ fn check_source_postfix(
                 );
                 match base {
                     CanonicalType::Array { element, .. } => {
-                        checker.source_types.insert(
-                            expression_id(module.module_path(), suffix).into(),
-                            (*element).clone(),
-                        );
+                        checker
+                            .source_types
+                            .insert(expression_id(module, suffix), (*element).clone());
                         Some(*element)
                     }
                     _ => None,
@@ -5639,7 +5639,7 @@ fn check_source_postfix(
                 if propagated.is_none() {
                     checker.emit(
                         "T3001",
-                        &expression_id(module.module_path(), suffix),
+                        &expression_id(module, suffix),
                         environment.return_type.clone(),
                         Some(base),
                         true,
@@ -5651,49 +5651,31 @@ fn check_source_postfix(
         };
         if current.is_none() {
             if checker.diagnostics.len() == diagnostics_before {
-                checker.emit(
-                    "T3001",
-                    &expression_id(module.module_path(), suffix),
-                    None,
-                    None,
-                    true,
-                );
+                checker.emit("T3001", &expression_id(module, suffix), None, None, true);
             }
             return None;
         }
         if syntax_kind(suffix) == Some(SyntaxKind::CallSuffix) && index == 0 {
-            let node_id = expression_id(module.module_path(), node);
-            let suffix_id = expression_id(module.module_path(), suffix);
-            if let Some(site) = checker.source_function_uses.remove(node_id.as_str()) {
-                checker
-                    .source_function_uses
-                    .insert(suffix_id.clone().into(), site);
+            let node_id = expression_id(module, node);
+            let suffix_id = expression_id(module, suffix);
+            if let Some(site) = checker.source_function_uses.remove(&node_id) {
+                checker.source_function_uses.insert(suffix_id, site);
             }
-            if let Some(target) = checker.source_direct_calls.get(node_id.as_str()).cloned() {
-                checker
-                    .source_direct_calls
-                    .insert(suffix_id.clone().into(), target);
+            if let Some(target) = checker.source_direct_calls.get(&node_id).cloned() {
+                checker.source_direct_calls.insert(suffix_id, target);
             }
-            if let Some(call) = checker.source_builtin_calls.get(node_id.as_str()).copied() {
-                checker
-                    .source_builtin_calls
-                    .insert(suffix_id.clone().into(), call);
+            if let Some(call) = checker.source_builtin_calls.get(&node_id).copied() {
+                checker.source_builtin_calls.insert(suffix_id, call);
             }
-            if let Some(query) = checker.source_text_queries.get(node_id.as_str()).copied() {
-                checker.source_text_queries.insert(suffix_id.into(), query);
+            if let Some(query) = checker.source_text_queries.get(&node_id).copied() {
+                checker.source_text_queries.insert(suffix_id, query);
             }
         }
-        checker.source_postfix_types.insert(
-            expression_id(module.module_path(), suffix).into(),
-            current.clone()?,
-        );
+        checker
+            .source_postfix_types
+            .insert(expression_id(module, suffix), current.clone()?);
     }
-    check_synthesized(
-        current?,
-        expected,
-        &expression_id(module.module_path(), node),
-        checker,
-    )
+    check_synthesized(current?, expected, &expression_id(module, node), checker)
 }
 
 fn direct_source_path(node: &SyntaxNode) -> Option<SyntaxNode> {
@@ -5763,7 +5745,7 @@ fn check_source_call(
     generics: &[Box<str>],
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &SourceExpressionId,
 ) -> Option<CanonicalType> {
     if !checker.begin_inference(function.generic.generic_names.len()) {
         return None;
@@ -5791,7 +5773,7 @@ fn check_source_call_inner(
     generics: &[Box<str>],
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &SourceExpressionId,
 ) -> Option<CanonicalType> {
     if arguments.len() != function.generic.parameters.len() {
         checker.emit("T3001", expression, None, None, true);
@@ -5839,7 +5821,7 @@ fn check_source_call_inner(
             && !checker.collect_evidence(
                 template,
                 &actual,
-                &expression_id(module.module_path(), argument),
+                &expression_id(module, argument),
                 &mut substitutions,
             )
         {
@@ -5858,13 +5840,7 @@ fn check_source_call_inner(
             .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout));
         if marked_inout != (*mode == ParameterMode::Write) {
-            checker.emit(
-                "T3001",
-                &expression_id(module.module_path(), argument),
-                None,
-                None,
-                true,
-            );
+            checker.emit("T3001", &expression_id(module, argument), None, None, true);
             return None;
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
@@ -5899,7 +5875,7 @@ fn check_source_call_inner(
         if !checker.collect_evidence(
             template,
             &actual,
-            &expression_id(module.module_path(), argument),
+            &expression_id(module, argument),
             &mut substitutions,
         ) {
             return None;
@@ -5952,7 +5928,7 @@ fn check_source_call_inner(
         checker.source_function_uses.insert(
             expression.into(),
             CheckedFunctionUse {
-                expression: expression.into(),
+                expression: expression.expression_text(&checker.source_modules),
                 owner: owner.clone(),
                 definition: function.generic.symbol().into(),
                 arguments: substitutions
@@ -5975,7 +5951,7 @@ fn check_source_function_type_call(
     generics: &[Box<str>],
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &SourceExpressionId,
 ) -> Option<CanonicalType> {
     let CanonicalType::Function {
         parameters,
@@ -5996,13 +5972,7 @@ fn check_source_function_type_call(
             .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout));
         if marked_inout != (parameter.mode == ParameterMode::Write) {
-            checker.emit(
-                "T3001",
-                &expression_id(module.module_path(), argument),
-                None,
-                None,
-                true,
-            );
+            checker.emit("T3001", &expression_id(module, argument), None, None, true);
             return None;
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
@@ -6036,7 +6006,7 @@ fn check_source_tuple(
         return check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Unit),
             expected,
-            &expression_id(module.module_path(), node),
+            &expression_id(module, node),
             checker,
         );
     }
@@ -6061,7 +6031,7 @@ fn check_source_tuple(
         Some(expected) => {
             checker.emit(
                 "T3001",
-                &expression_id(module.module_path(), node),
+                &expression_id(module, node),
                 Some(expected.clone()),
                 None,
                 true,
@@ -6087,7 +6057,7 @@ fn check_source_tuple(
     check_synthesized(
         CanonicalType::Tuple(elements),
         expected,
-        &expression_id(module.module_path(), node),
+        &expression_id(module, node),
         checker,
     )
 }
@@ -6115,7 +6085,7 @@ fn check_source_array(
         Some(expected) => {
             checker.emit(
                 "T3001",
-                &expression_id(module.module_path(), node),
+                &expression_id(module, node),
                 Some(expected.clone()),
                 None,
                 true,
@@ -6145,7 +6115,7 @@ fn check_source_array(
     let Some(element) = element_type else {
         checker.emit(
             "T3004",
-            &expression_id(module.module_path(), node),
+            &expression_id(module, node),
             expected.cloned(),
             None,
             true,
@@ -6155,7 +6125,7 @@ fn check_source_array(
     if repeat && !ownership::is_copy(&element, &environment.copy_definitions, checker, 1) {
         checker.emit(
             "T3001",
-            &expression_id(module.module_path(), node),
+            &expression_id(module, node),
             expected.cloned(),
             Some(element),
             true,
@@ -6168,7 +6138,7 @@ fn check_source_array(
             length,
         },
         expected,
-        &expression_id(module.module_path(), node),
+        &expression_id(module, node),
         checker,
     )
 }
@@ -6185,13 +6155,7 @@ fn source_repeat_length(
         .and_then(|length| u64::try_from(length).ok())
         .filter(|length| pointer_width == 64 || *length <= u64::from(u32::MAX));
     if length.is_none() {
-        checker.emit(
-            "T3002",
-            &expression_id(module.module_path(), node),
-            None,
-            None,
-            true,
-        );
+        checker.emit("T3002", &expression_id(module, node), None, None, true);
     }
     length
 }
@@ -6233,18 +6197,14 @@ fn check_source_if(
         check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Unit),
             expected,
-            &expression_id(module.module_path(), node),
+            &expression_id(module, node),
             checker,
         )?
     };
     if expected.is_some() {
         expected.cloned()
     } else {
-        checker.join(
-            &then_type,
-            &else_type,
-            &expression_id(module.module_path(), node),
-        )
+        checker.join(&then_type, &else_type, &expression_id(module, node))
     }
 }
 
@@ -6533,6 +6493,11 @@ pub fn check_modules(
         return Err(TypeError::RejectedInput);
     }
     let mut checker = TypeChecker::new(limits, mode)?;
+    checker.source_modules = resolved
+        .modules()
+        .iter()
+        .map(|module| module.module_path().into())
+        .collect();
     checker.pattern_config = pattern_config;
     let mut declarations = Vec::new();
     let mut functions_by_id = BTreeMap::<Box<str>, SourceFunction>::new();
@@ -6730,7 +6695,7 @@ pub fn check_modules(
                     effects::validate_clauses(
                         declaration_node,
                         symbol.is_public(),
-                        module.module_path(),
+                        module,
                         &mut checker,
                     );
                     checker.current_declaration = previous_declaration;
@@ -6929,7 +6894,8 @@ pub fn check_modules(
         .source_types
         .iter()
         .map(|(id, ty)| CheckedExpression {
-            id: id.clone(),
+            key: *id,
+            id: id.expression_text(&checker.source_modules),
             ty: ty.clone(),
             effects: checker
                 .source_effects
@@ -7065,7 +7031,7 @@ fn bind_inference_variable(
     variable: usize,
     term: &InferenceTerm,
     checker: &mut TypeChecker,
-    expression: &str,
+    expression: &(impl ExpressionSubject + ?Sized),
 ) -> Option<InferenceTerm> {
     if term == &InferenceTerm::Variable(variable) {
         return Some(term.clone());

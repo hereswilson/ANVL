@@ -88,7 +88,7 @@ pub(super) fn check_call(
     environment: &mut SourceEnvironment,
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
-    let id = expression_id(module.module_path(), node);
+    let id = expression_id(module, node);
     let arguments = child(suffix, SyntaxKind::ArgumentList)
         .map(|list| children(&list, SyntaxKind::Argument))
         .unwrap_or_default();
@@ -101,13 +101,7 @@ pub(super) fn check_call(
         .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
         .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout))
     {
-        checker.emit(
-            "T3001",
-            &expression_id(module.module_path(), argument),
-            None,
-            None,
-            true,
-        );
+        checker.emit("T3001", &expression_id(module, argument), None, None, true);
         return None;
     }
     let expression = child(argument, SyntaxKind::Expression)?;
@@ -128,7 +122,7 @@ pub(super) fn check_call(
     if !valid {
         checker.emit_reason(
             "T3001",
-            &expression_id(module.module_path(), &expression),
+            &expression_id(module, &expression),
             rejection_reason(&source, target, policy),
         );
         return None;
@@ -137,7 +131,7 @@ pub(super) fn check_call(
         checker.emit_reason("E5002", &id, "call");
         return None;
     }
-    let constant = known_value(&expression, module.module_path(), environment, checker)
+    let constant = known_value(&expression, module, environment, checker)
         .and_then(|value| numeric_value(&value))
         .and_then(|value| convert_numeric(value, target, policy, environment.pointer_width));
     if let CanonicalType::Primitive(source) = source
@@ -153,13 +147,13 @@ pub(super) fn check_call(
         && let Some(literal) =
             scalar_literal(&result, &constant_value(value), environment.pointer_width)
     {
-        checker.source_literals.insert(id.clone().into(), literal);
+        checker.source_literals.insert(id, literal);
     }
     let CanonicalType::Primitive(source) = source else {
         return None;
     };
     checker.source_conversions.insert(
-        expression_id(module.module_path(), suffix).into(),
+        expression_id(module, suffix),
         CheckedConversion {
             source,
             target,
@@ -261,14 +255,11 @@ pub(super) fn scalar_literal(
 
 pub(super) fn known_value(
     node: &SyntaxNode,
-    module: &str,
+    module: &ResolvedModule,
     environment: &SourceEnvironment,
     checker: &TypeChecker,
 ) -> Option<ConstValue> {
-    if let Some(literal) = checker
-        .source_literals
-        .get(expression_id(module, node).as_str())
-    {
+    if let Some(literal) = checker.source_literals.get(&expression_id(module, node)) {
         return Some(match literal {
             CheckedScalarLiteral::I8(n) => ConstValue::Signed(i128::from(*n)),
             CheckedScalarLiteral::I16(n) => ConstValue::Signed(i128::from(*n)),
@@ -422,7 +413,7 @@ pub(super) fn validate_binding_names(
         if reserved_name(&normalized) {
             let previous = checker.current_declaration.replace(symbol.id().into());
             checker.emit_name_conflict(
-                &expression_id(module.module_path(), &name),
+                &expression_id(module, &name),
                 distinct_source_name(&normalized, &visible),
             );
             checker.current_declaration = previous;

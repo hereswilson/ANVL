@@ -2441,17 +2441,18 @@ pub fn materialize_checked_modules(
         .collect::<BTreeSet<_>>();
     // First operator/operation per expression ID, matching the earlier
     // per-expression `find` without rescanning every list for each expression.
-    let mut operator_by_expression = BTreeMap::<&str, &anvl_type::TypedOperator>::new();
+    let mut operator_by_expression =
+        BTreeMap::<anvl_type::SourceExpressionId, &anvl_type::TypedOperator>::new();
     for operator in checked.operators() {
-        operator_by_expression
-            .entry(operator.expression())
-            .or_insert(operator);
+        if let Some(id) = operator.source_id() {
+            operator_by_expression.entry(id).or_insert(operator);
+        }
     }
     let mut operation_by_expression = BTreeMap::new();
     for operation in checked.operations() {
-        operation_by_expression
-            .entry(operation.expression())
-            .or_insert(operation);
+        if let Some(id) = operation.source_id() {
+            operation_by_expression.entry(id).or_insert(operation);
+        }
     }
     for input in inputs {
         let module = resolved
@@ -2465,8 +2466,12 @@ pub fn materialize_checked_modules(
             .expressions()
             .iter()
             .filter_map(|expression| {
-                parse_expression_span(expression.id(), input.module_path)
-                    .map(|(start, end)| (start, end, expression))
+                let id = expression.key();
+                (id.module() == module.source_ordinal()).then_some((
+                    id.start(),
+                    id.end(),
+                    expression,
+                ))
             })
             .collect::<Vec<_>>();
         expressions.sort_by_key(|(start, end, _)| (end - start, *start, *end));
@@ -2488,7 +2493,7 @@ pub fn materialize_checked_modules(
                 start,
                 end,
             )?)?;
-            let operator = operator_by_expression.get(expression.id()).copied();
+            let operator = operator_by_expression.get(&expression.key()).copied();
             let syntax_summary = ExpressionSyntax::new(syntax.as_ref());
             let (mut kind, mut payload, mut access) = classify_expression(
                 syntax.as_ref(),
@@ -2498,7 +2503,7 @@ pub fn materialize_checked_modules(
                 target_pointer_width,
             );
             if kind == SemanticKind::Reference
-                && let Some(binder) = checked.lowering_facts().local_read(expression.id())
+                && let Some(binder) = checked.lowering_facts().local_read(&expression.key())
             {
                 payload = Some(SemanticPayload::Text(
                     format!(
@@ -2510,7 +2515,7 @@ pub fn materialize_checked_modules(
                     .into(),
                 ));
             }
-            if let Some(operation) = operation_by_expression.get(expression.id()).copied() {
+            if let Some(operation) = operation_by_expression.get(&expression.key()).copied() {
                 match operation.kind() {
                     CheckedOperationKind::Copy => {
                         kind = SemanticKind::Copy;
@@ -2526,7 +2531,7 @@ pub fn materialize_checked_modules(
             }
             let resolved_symbol = checked
                 .lowering_facts()
-                .function_value(expression.id())
+                .function_value(&expression.key())
                 .map(Box::<str>::from)
                 .or_else(|| local_resolved_symbol(syntax_summary.path.as_deref(), module));
             let mut effects = expression.effects().to_vec();
@@ -2569,11 +2574,13 @@ pub fn materialize_checked_modules(
                 CheckedOperationKind::Drop | CheckedOperationKind::ReplacementDrop
             )
         }) {
-            let Some((start, end)) =
-                parse_expression_span(operation.expression(), input.module_path)
+            let Some(id) = operation
+                .source_id()
+                .filter(|id| id.module() == module.source_ordinal())
             else {
                 continue;
             };
+            let (start, end) = (id.start(), id.end());
             let provenance = builder.add_source_origin(SourceOrigin::new(
                 &format!("{}:{}", input.package_id, input.module_path),
                 document_version,
@@ -2884,12 +2891,6 @@ pub fn materialize_checked_modules(
         log_stream_types,
     }));
     Ok(graph)
-}
-
-fn parse_expression_span(id: &str, module_path: &str) -> Option<(usize, usize)> {
-    let suffix = id.strip_prefix(module_path)?.strip_prefix(':')?;
-    let (start, end) = suffix.split_once(':')?;
-    Some((start.parse().ok()?, end.parse().ok()?))
 }
 
 fn checked_builtin_definition(

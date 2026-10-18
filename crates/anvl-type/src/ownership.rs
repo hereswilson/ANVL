@@ -163,7 +163,7 @@ struct Capability {
 struct ActiveAccess {
     mode: AccessMode,
     place: NormalizedPlace,
-    source: Box<str>,
+    source: SourceExpressionId,
 }
 
 enum PlaceDesignation {
@@ -285,7 +285,7 @@ enum CleanupKind {
 struct CleanupFact {
     root: Box<str>,
     kind: CleanupKind,
-    site: Box<str>,
+    site: SourceExpressionId,
 }
 
 struct LoopFrame {
@@ -441,18 +441,13 @@ impl Walker<'_> {
     fn expression_type(&self, node: &SyntaxNode) -> Option<CanonicalType> {
         self.checker
             .source_types
-            .get(expression_id(self.module.module_path(), node).as_str())
+            .get(&expression_id(self.module, node))
             .cloned()
     }
 
     fn emit(&mut self, code: &'static str, node: &SyntaxNode) {
-        self.checker.emit(
-            code,
-            &expression_id(self.module.module_path(), node),
-            None,
-            None,
-            true,
-        );
+        self.checker
+            .emit(code, &expression_id(self.module, node), None, None, true);
     }
 
     fn use_root(
@@ -491,7 +486,7 @@ impl Walker<'_> {
                 .find(|active| places_overlap(&active.place, &place))
             {
                 self.checker.emit_access_conflict(
-                    &expression_id(self.module.module_path(), node),
+                    &expression_id(self.module, node),
                     prior.mode.as_str(),
                     &prior.source,
                     &prior.place.display(),
@@ -518,11 +513,8 @@ impl Walker<'_> {
             }
         };
         if let Some(operation) = operation {
-            self.checker.record_operation(
-                &expression_id(self.module.module_path(), node),
-                operation,
-                name,
-            );
+            self.checker
+                .record_operation(&expression_id(self.module, node), operation, name);
         }
         true
     }
@@ -535,7 +527,7 @@ impl Walker<'_> {
         let expression_children = children(block, SyntaxKind::Expression);
         let tail_id = expression_children
             .last()
-            .map(|node| expression_id(self.module.module_path(), node));
+            .map(|node| expression_id(self.module, node));
         let mut valid = true;
         for node in block.children() {
             if !flow.reachable || self.checker.exhausted {
@@ -546,9 +538,7 @@ impl Walker<'_> {
                     valid &= self.walk_statement(&node, flow);
                 }
                 Some(SyntaxKind::Expression) => {
-                    let context = if tail_id.as_deref()
-                        == Some(expression_id(self.module.module_path(), &node).as_str())
-                    {
+                    let context = if tail_id == Some(expression_id(self.module, &node)) {
                         tail
                     } else {
                         UseContext::Read
@@ -694,7 +684,7 @@ impl Walker<'_> {
             self.cleanup.push(CleanupFact {
                 root: name.clone(),
                 kind: CleanupKind::ReplacementDrop,
-                site: expression_id(self.module.module_path(), assignment).into(),
+                site: expression_id(self.module, assignment),
             });
         }
         root.initialized = true;
@@ -1199,7 +1189,7 @@ impl Walker<'_> {
         if let Some(prior) = conflict {
             if report_conflict {
                 self.checker.emit_access_conflict(
-                    &expression_id(self.module.module_path(), node),
+                    &expression_id(self.module, node),
                     prior.mode.as_str(),
                     &prior.source,
                     &prior.place.display(),
@@ -1212,7 +1202,7 @@ impl Walker<'_> {
         self.active.push(ActiveAccess {
             mode,
             place,
-            source: expression_id(self.module.module_path(), node).into(),
+            source: expression_id(self.module, node),
         });
         true
     }
@@ -1247,7 +1237,7 @@ impl Walker<'_> {
         if self
             .checker
             .source_indirect_calls
-            .contains_key(expression_id(self.module.module_path(), call).as_str())
+            .contains_key(&expression_id(self.module, call))
             && child(node, SyntaxKind::CallSuffix)
                 .is_some_and(|first| first.text_range() == call.text_range())
             && let PlaceDesignation::Place { normalized, .. } =
@@ -1259,7 +1249,7 @@ impl Walker<'_> {
             let mode = match self
                 .checker
                 .source_indirect_calls
-                .get(expression_id(self.module.module_path(), call).as_str())
+                .get(&expression_id(self.module, call))
             {
                 Some(CanonicalType::Function { parameters, .. }) => {
                     parameters.get(index).map(|parameter| parameter.mode)
@@ -1448,7 +1438,7 @@ impl Walker<'_> {
                     self.active.push(ActiveAccess {
                         mode: AccessMode::Shared,
                         place: capability.place.clone(),
-                        source: expression_id(self.module.module_path(), &arm).into(),
+                        source: expression_id(self.module, &arm),
                     });
                 }
                 arm_flow.declare(name, false, copy, consuming, capability);
@@ -1494,8 +1484,8 @@ impl Walker<'_> {
         identifiers
             .into_iter()
             .filter_map(|identifier| {
-                let id = expression_id(self.module.module_path(), &identifier);
-                let ty = self.checker.source_pattern_bindings.get(id.as_str())?;
+                let id = expression_id(self.module, &identifier);
+                let ty = self.checker.source_pattern_bindings.get(&id)?;
                 let name = token_text(&identifier, TokenKind::Identifier)?;
                 Some((name, ty.clone()))
             })
@@ -1621,7 +1611,7 @@ impl Walker<'_> {
                 self.cleanup.push(CleanupFact {
                     root: name,
                     kind: CleanupKind::Drop,
-                    site: expression_id(self.module.module_path(), site).into(),
+                    site: expression_id(self.module, site),
                 });
             }
         }
@@ -1635,7 +1625,7 @@ impl Walker<'_> {
             self.cleanup.push(CleanupFact {
                 root: name,
                 kind: CleanupKind::Drop,
-                site: expression_id(self.module.module_path(), site).into(),
+                site: expression_id(self.module, site),
             });
         }
     }

@@ -15,6 +15,84 @@ fn primitive(name: &str) -> CanonicalType {
 }
 
 #[test]
+fn source_keys_keep_equal_ranges_distinct_across_modules() {
+    let texts = [
+        "module left; fn value() -> u8 !{} { 7_u8 }",
+        "module rght; fn value() -> i8 !{} { 7_i8 }",
+    ];
+    let parsed = texts.map(|text| {
+        let source = SourceText::new(text.as_bytes());
+        let lexed = lex(&source, LexLimits::new(16_384)).unwrap();
+        parse(
+            &source,
+            &lexed,
+            ParseLimits::new(10_000, 10_000, 128, TreeLimits::new(16_384, 10_000, 128)),
+        )
+        .unwrap()
+    });
+    for reverse in [false, true] {
+        let mut inputs = [
+            ModuleInput::new("pkg:test", "left", &parsed[0]),
+            ModuleInput::new("pkg:test", "rght", &parsed[1]),
+        ];
+        if reverse {
+            inputs.reverse();
+        }
+        let resolved =
+            resolve_graph(&inputs, ResolveLimits::new(8, 64, 64, 10_000, 64, 16_384)).unwrap();
+        let checked = check_modules(
+            &inputs,
+            &resolved,
+            generous_limits(),
+            CheckMode::Build,
+            anvl_type::ConstConfig::core0(64).unwrap(),
+            anvl_type::PatternConfig::core0(),
+        )
+        .unwrap();
+        assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+        let mut keys = Vec::new();
+        for (index, name, ty) in [(0, "left", "u8"), (1, "rght", "i8")] {
+            let module = resolved.module("pkg:test", name).unwrap();
+            let mut pending = vec![parsed[index].root()];
+            let mut nodes = Vec::new();
+            while let Some(node) = pending.pop() {
+                pending.extend(node.children());
+                nodes.push(node);
+            }
+            let literal = nodes
+                .iter()
+                .find(|node| {
+                    node.kind()
+                        == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::IntegerLiteral)
+                })
+                .unwrap();
+            let range = literal.text_range();
+            assert_eq!(
+                texts[index][range.start..range.end].trim(),
+                if index == 0 { "7_u8" } else { "7_i8" }
+            );
+            let (start, end) = (range.start, range.end);
+            let matching = nodes
+                .iter()
+                .filter(|node| node.text_range() == range)
+                .map(|node| anvl_type::source_expression_id(module, node))
+                .collect::<Vec<_>>();
+            assert!(matching.len() >= 3, "transparent precedence wrappers");
+            assert!(matching.iter().all(|key| *key == matching[0]));
+            let fact = checked.source_expression(&matching[0]).unwrap();
+            assert_eq!(fact.ty(), &primitive(ty));
+            assert_eq!(fact.id(), format!("{name}:{start:020}:{end:020}"));
+            keys.push(matching[0]);
+        }
+        assert_eq!(
+            (keys[0].start(), keys[0].end()),
+            (keys[1].start(), keys[1].end())
+        );
+        assert_ne!(keys[0], keys[1]);
+    }
+}
+
+#[test]
 fn checking_rejects_resolution_from_a_different_source_snapshot() {
     let parse_text = |text: &str| {
         let source = SourceText::new(text.as_bytes());

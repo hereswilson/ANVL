@@ -437,6 +437,7 @@ impl ResolveDiagnostic {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedModule {
+    source_ordinal: usize,
     package_id: Box<str>,
     module_path: Box<str>,
     symbols: Box<[Symbol]>,
@@ -446,6 +447,11 @@ pub struct ResolvedModule {
 }
 
 impl ResolvedModule {
+    /// Deterministic build-local module ordinal, not a semantic identity.
+    pub const fn source_ordinal(&self) -> usize {
+        self.source_ordinal
+    }
+
     pub fn package_id(&self) -> &str {
         &self.package_id
     }
@@ -750,12 +756,14 @@ fn resolve_graph_internal(
 
     let modules = work
         .into_values()
-        .map(|mut module| {
+        .enumerate()
+        .map(|(source_ordinal, mut module)| {
             module.variants.sort_by(|left, right| {
                 (left.parent_id.as_ref(), left.ordinal)
                     .cmp(&(right.parent_id.as_ref(), right.ordinal))
             });
             let module = ResolvedModule {
+                source_ordinal,
                 package_id: module.package_id,
                 module_path: module.module_path,
                 symbols: module.symbols.into_values().collect(),
