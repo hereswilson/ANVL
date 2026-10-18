@@ -513,16 +513,21 @@ fn preflight_function(
     else {
         return Err(ElaborationError::Unsupported("function_type"));
     };
-    let supports_value = |ty| lowerer.supports_value(ty);
-    if types.len() != parameters(node).len()
-        || types.iter().any(|parameter| {
-            runtime_parameter_mode(parameter.mode).is_err() || !supports_value(&parameter.ty)
-        })
-        || !(supports_value(result)
-            || matches!(
-                **result,
-                CanonicalType::Primitive(PrimitiveType::Text | PrimitiveType::Unit)
-            ))
+    if types.len() != parameters(node).len() {
+        return Err(ElaborationError::Unsupported("signature"));
+    }
+    for parameter in types {
+        if runtime_parameter_mode(parameter.mode).is_err()
+            || !lowerer.supports_value(&parameter.ty)?
+        {
+            return Err(ElaborationError::Unsupported("signature"));
+        }
+    }
+    if !(lowerer.supports_value(result)?
+        || matches!(
+            **result,
+            CanonicalType::Primitive(PrimitiveType::Text | PrimitiveType::Unit)
+        ))
         || effects.iter().any(|effect| {
             *effect != Effect::Panic
                 && *effect != Effect::Alloc
@@ -701,7 +706,7 @@ impl Lowerer<'_> {
                         .cloned()
                     {
                         let target = self.binder(&place.root)?;
-                        if target.owner() != &self.owner || !self.supports_copy(&place.root_type) {
+                        if target.owner() != &self.owner || !self.supports_copy(&place.root_type)? {
                             return Err(ElaborationError::Unsupported("assignment_type"));
                         }
                         let value = self.lower_expression(
@@ -709,7 +714,7 @@ impl Lowerer<'_> {
                                 .ok_or(ElaborationError::InvalidInput)?,
                             depth + 1,
                         )?;
-                        if !self.supports_copy(&value.ty) {
+                        if !self.supports_copy(&value.ty)? {
                             return Err(ElaborationError::Unsupported("assignment_type"));
                         }
                         let syntax_place = child(&binding_node, SyntaxKind::Place)
@@ -778,7 +783,7 @@ impl Lowerer<'_> {
                                 .ok_or(ElaborationError::InvalidInput)?,
                             depth + 1,
                         )?;
-                        if !self.supports_copy(&value.ty) {
+                        if !self.supports_copy(&value.ty)? {
                             return Err(ElaborationError::Unsupported("assignment_type"));
                         }
                         let place = child(&binding_node, SyntaxKind::Place)
@@ -826,10 +831,10 @@ impl Lowerer<'_> {
                             .ok_or(ElaborationError::InvalidInput)?,
                         depth + 1,
                     )?;
-                    if !self.supports_value(&value.ty) {
+                    if !self.supports_value(&value.ty)? {
                         return Err(ElaborationError::Unsupported("assignment_type"));
                     }
-                    let operation = if self.supports_copy(&value.ty) {
+                    let operation = if self.supports_copy(&value.ty)? {
                         SemanticOp::LocalWrite {
                             binder: target,
                             value: value.index,
@@ -904,7 +909,7 @@ impl Lowerer<'_> {
                         binder,
                         initializer: initializer.index,
                         body: body.index,
-                        affine: !self.supports_copy(&initializer.ty),
+                        affine: !self.supports_copy(&initializer.ty)?,
                     },
                 ),
                 None => (
@@ -930,14 +935,14 @@ impl Lowerer<'_> {
             return Err(ElaborationError::LimitExceeded("depth"));
         }
         let root = self.binder(&place.root)?;
-        if root.owner() != &self.owner || !self.supports_copy(&place.root_type) {
+        if root.owner() != &self.owner || !self.supports_copy(&place.root_type)? {
             return Err(ElaborationError::Unsupported("assignment_type"));
         }
         let value = self.lower_expression(
             &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
             depth + 1,
         )?;
-        if !self.supports_copy(&value.ty) {
+        if !self.supports_copy(&value.ty)? {
             return Err(ElaborationError::Unsupported("assignment_type"));
         }
         // Reserve a disjoint compiler-only scope; evaluate the RHS exactly once first.
@@ -1324,7 +1329,7 @@ impl Lowerer<'_> {
                         &child(field, SyntaxKind::Expression).unwrap_or_else(|| field.clone()),
                         depth + 1,
                     )?;
-                    if !self.supports_value(&value.ty) {
+                    if !self.supports_value(&value.ty)? {
                         return Err(ElaborationError::Unsupported("record_field_type"));
                     }
                     lowered.push((*ordinal, value.index));
@@ -1521,9 +1526,9 @@ impl Lowerer<'_> {
                     .source_expression(&id)
                     .ok_or(ElaborationError::MissingFact("take_type"))?
                     .ty();
-                let operation = if !self.supports_copy(ty) && self.supports_value(ty) {
+                let operation = if !self.supports_copy(ty)? && self.supports_value(ty)? {
                     SemanticOp::Move { binder: target }
-                } else if self.supports_copy(ty) {
+                } else if self.supports_copy(ty)? {
                     SemanticOp::LocalRead { binder: target }
                 } else {
                     return Err(ElaborationError::Unsupported("take_type"));
@@ -1551,7 +1556,7 @@ impl Lowerer<'_> {
                     .source_expression(&id)
                     .ok_or(ElaborationError::MissingFact("array_type"))?
                     .ty();
-                if !self.supports_copy(ty) {
+                if !self.supports_copy(ty)? {
                     return Err(ElaborationError::Unsupported("array_element_type"));
                 }
                 let CanonicalType::Array { length, .. } = ty else {
@@ -1579,7 +1584,7 @@ impl Lowerer<'_> {
                     .ty();
                 let function_elements = matches!(ty, CanonicalType::Array { element, .. }
                     if matches!(element.as_ref(), CanonicalType::Function { .. }));
-                if !self.supports_value(ty) || (!self.supports_copy(ty) && !function_elements) {
+                if !self.supports_value(ty)? || (!self.supports_copy(ty)? && !function_elements) {
                     return Err(ElaborationError::Unsupported("array_element_type"));
                 }
                 let elements = children_vec(node, SyntaxKind::Expression)
@@ -1675,7 +1680,7 @@ impl Lowerer<'_> {
                     &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
-                if !self.supports_value(&scrutinee.ty) {
+                if !self.supports_value(&scrutinee.ty)? {
                     return Err(ElaborationError::Unsupported("affine_match"));
                 }
                 let mut arms = Vec::new();
@@ -2040,7 +2045,7 @@ impl Lowerer<'_> {
             .lowering_facts()
             .postfix_type(&source_expression_id(self.module, suffix))
             .ok_or(ElaborationError::MissingFact("call_result_type"))?;
-        if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_value(result) {
+        if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_value(result)? {
             return Err(ElaborationError::Unsupported("call_result_type"));
         }
         let target = self
@@ -2469,7 +2474,7 @@ impl Lowerer<'_> {
                 }
                 return Ok(body);
             }
-            let affine = !self.supports_copy(&initializer.ty);
+            let affine = !self.supports_copy(&initializer.ty)?;
             // Source scopes are bounded; this private scope cannot overlap a source binder.
             let binder = BinderId::new(self.owner.clone(), u32::MAX, self.ordinal);
             let read = self.emit(
@@ -2787,7 +2792,7 @@ impl Lowerer<'_> {
         }
         let mut budget = anvl_semantic::AdmissionBudget::new(
             anvl_semantic::AdmissionLimits::new(self.max_nodes, self.max_nodes, self.max_depth)
-                .ok_or(ElaborationError::InvalidInput)?,
+                .ok_or(ElaborationError::LimitExceeded("nodes"))?,
         );
         self.context
             .instantiate_closed_type(
@@ -2859,14 +2864,21 @@ impl Lowerer<'_> {
             .ok_or(ElaborationError::MissingFact("function_instantiation"))
     }
 
-    fn supports_copy(&self, ty: &CanonicalType) -> bool {
-        self.close_type(ty)
-            .is_ok_and(|ty| supported_copy_type(&ty, self.semantic, self.max_nodes, self.max_depth))
+    fn supports_copy(&self, ty: &CanonicalType) -> Result<bool, ElaborationError> {
+        supported_copy_type(
+            &self.close_type(ty)?,
+            self.semantic,
+            self.max_nodes,
+            self.max_depth,
+        )
     }
-    fn supports_value(&self, ty: &CanonicalType) -> bool {
-        self.close_type(ty).is_ok_and(|ty| {
-            supported_value_type(&ty, self.semantic, self.max_nodes, self.max_depth)
-        })
+    fn supports_value(&self, ty: &CanonicalType) -> Result<bool, ElaborationError> {
+        supported_value_type(
+            &self.close_type(ty)?,
+            self.semantic,
+            self.max_nodes,
+            self.max_depth,
+        )
     }
 
     fn lower_single(
@@ -3168,28 +3180,53 @@ fn constant_integer_width(ty: &CanonicalType, target: u16) -> Option<IntegerWidt
     })
 }
 
+// Unsupported types remain a feature result; admission exhaustion is a
+// resource error and must survive preflight and the ordered fallback.
+fn admitted_support(
+    result: Result<bool, anvl_semantic::AdmissionError>,
+) -> Result<bool, ElaborationError> {
+    use anvl_semantic::{AdmissionError, AdmissionLimit};
+    match result {
+        Ok(supported) => Ok(supported),
+        Err(AdmissionError::Limit(AdmissionLimit::Depth)) => {
+            Err(ElaborationError::LimitExceeded("depth"))
+        }
+        Err(AdmissionError::Limit(_)) => Err(ElaborationError::LimitExceeded("nodes")),
+        Err(AdmissionError::ContextMismatch | AdmissionError::TypeMismatch) => Ok(false),
+    }
+}
+
+fn support_budget(
+    max_nodes: usize,
+    max_depth: usize,
+) -> Result<anvl_semantic::AdmissionBudget, ElaborationError> {
+    let limits = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth).ok_or(
+        ElaborationError::LimitExceeded(if max_depth == 0 { "depth" } else { "nodes" }),
+    )?;
+    Ok(anvl_semantic::AdmissionBudget::new(limits))
+}
+
 fn supported_value_type(
     ty: &CanonicalType,
     semantic: &BuildMetadata,
     max_nodes: usize,
     max_depth: usize,
-) -> bool {
+) -> Result<bool, ElaborationError> {
     let Some(context) = semantic.nominal_context() else {
-        return false;
+        return Ok(false);
     };
     if matches!(ty, CanonicalType::Parameter { .. }) {
-        return false;
+        return Ok(false);
     }
-    let Some(limits) = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth) else {
-        return false;
-    };
-    context
-        .validate_closed_type(
-            ty,
-            context.target_pointer_width(),
-            &mut anvl_semantic::AdmissionBudget::new(limits),
-        )
-        .is_ok()
+    admitted_support(
+        context
+            .validate_closed_type(
+                ty,
+                context.target_pointer_width(),
+                &mut support_budget(max_nodes, max_depth)?,
+            )
+            .map(|()| true),
+    )
 }
 
 fn supported_copy_type(
@@ -3197,19 +3234,16 @@ fn supported_copy_type(
     semantic: &BuildMetadata,
     max_nodes: usize,
     max_depth: usize,
-) -> bool {
+) -> Result<bool, ElaborationError> {
     let Some(context) = semantic.nominal_context() else {
-        return false;
+        return Ok(false);
     };
-    let Some(limits) = anvl_semantic::AdmissionLimits::new(max_nodes, max_nodes, max_depth) else {
-        return false;
-    };
-    context.is_copy_type_at_depth(
+    admitted_support(context.is_copy_type_at_depth(
         ty,
         context.target_pointer_width(),
-        &mut anvl_semantic::AdmissionBudget::new(limits),
+        &mut support_budget(max_nodes, max_depth)?,
         1,
-    ) == Ok(true)
+    ))
 }
 
 fn runtime_parameter_mode(mode: ParameterMode) -> Result<RuntimeParameterMode, ElaborationError> {
