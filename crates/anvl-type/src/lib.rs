@@ -29,6 +29,7 @@ use anvl_syntax::{
 use sha2::{Digest, Sha256};
 
 mod expression_id;
+use expression_id::ExpressionLabel;
 pub use expression_id::{ExpressionSubject, SourceExpressionId, source_expression_id};
 mod const_eval;
 mod conversion;
@@ -1018,7 +1019,7 @@ impl EqualityDefinition {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TypedOperator {
     source_id: Option<SourceExpressionId>,
-    expression: Box<str>,
+    expression: ExpressionLabel,
     symbol: Box<str>,
     arity: usize,
     result: CanonicalType,
@@ -1033,7 +1034,7 @@ impl TypedOperator {
     }
 
     pub fn expression(&self) -> &str {
-        &self.expression
+        self.expression.as_str()
     }
 
     pub fn symbol(&self) -> &str {
@@ -1239,7 +1240,7 @@ pub struct TypeChecker {
     live_inference_variables: usize,
     pattern_config: PatternConfig,
     pattern_metrics: PatternMetrics,
-    source_modules: Vec<Box<str>>,
+    source_modules: Arc<[Box<str>]>,
     source_types: BTreeMap<SourceExpressionId, CanonicalType>,
     source_effects: BTreeMap<SourceExpressionId, BTreeSet<Effect>>,
     source_operations: Vec<CheckedOperation>,
@@ -1293,7 +1294,7 @@ impl TypeChecker {
             live_inference_variables: 0,
             pattern_config: PatternConfig::core0(),
             pattern_metrics: PatternMetrics::default(),
-            source_modules: Vec::new(),
+            source_modules: Arc::new([]),
             source_types: BTreeMap::new(),
             source_effects: BTreeMap::new(),
             source_operations: Vec::new(),
@@ -1336,7 +1337,7 @@ impl TypeChecker {
     ) {
         self.source_operations.push(CheckedOperation {
             source_id: expression.source_id(),
-            expression: expression.expression_text(&self.source_modules),
+            expression: ExpressionLabel::new(expression, &self.source_modules),
             kind,
             subject: subject.into(),
         });
@@ -1500,7 +1501,7 @@ impl TypeChecker {
         let result = self.accept(result)?;
         let typed = TypedOperator {
             source_id: expression.source_id(),
-            expression: expression.expression_text(&self.source_modules),
+            expression: ExpressionLabel::new(expression, &self.source_modules),
             symbol: symbol.into(),
             arity: operands.len(),
             result,
@@ -2933,7 +2934,7 @@ pub struct PatternMetrics {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CheckedExpression {
     key: SourceExpressionId,
-    id: Box<str>,
+    id: ExpressionLabel,
     ty: CanonicalType,
     effects: Box<[Effect]>,
 }
@@ -2949,7 +2950,7 @@ pub enum CheckedOperationKind {
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct CheckedOperation {
     source_id: Option<SourceExpressionId>,
-    expression: Box<str>,
+    expression: ExpressionLabel,
     kind: CheckedOperationKind,
     subject: Box<str>,
 }
@@ -2960,7 +2961,7 @@ impl CheckedOperation {
     }
 
     pub fn expression(&self) -> &str {
-        &self.expression
+        self.expression.as_str()
     }
 
     pub const fn kind(&self) -> CheckedOperationKind {
@@ -2978,7 +2979,7 @@ impl CheckedExpression {
     }
 
     pub fn id(&self) -> &str {
-        &self.id
+        self.id.as_str()
     }
 
     pub const fn ty(&self) -> &CanonicalType {
@@ -5007,7 +5008,7 @@ fn check_source_expression_inner(
                         checker.source_function_uses.insert(
                             id,
                             CheckedFunctionUse {
-                                expression: id.expression_text(&checker.source_modules),
+                                expression: ExpressionLabel::new(&id, &checker.source_modules),
                                 owner: owner.clone(),
                                 definition: function.generic.symbol().into(),
                                 arguments: type_arguments,
@@ -5966,7 +5967,7 @@ fn check_source_call_inner(
         checker.source_function_uses.insert(
             expression.into(),
             CheckedFunctionUse {
-                expression: expression.expression_text(&checker.source_modules),
+                expression: ExpressionLabel::new(&expression, &checker.source_modules),
                 owner: owner.clone(),
                 definition: function.generic.symbol().into(),
                 arguments: substitutions
@@ -6937,7 +6938,7 @@ pub fn check_modules(
         .iter()
         .map(|(id, ty)| CheckedExpression {
             key: *id,
-            id: id.expression_text(&checker.source_modules),
+            id: ExpressionLabel::new(id, &checker.source_modules),
             ty: ty.clone(),
             effects: checker
                 .source_effects
@@ -7146,7 +7147,7 @@ fn sha256_text(bytes: &[u8]) -> String {
 
 fn source_snapshot(input: ModuleInput<'_>, profile: Option<&TrustedLogStream>) -> Box<str> {
     let digest = profile.map_or_else(
-        || Sha256::digest(input.parsed.root().view().text().as_bytes()).into(),
+        || input.parsed.source_identity(),
         |profile| profile.source_identity(input),
     );
     sha256_text(&digest).into()
