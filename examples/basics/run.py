@@ -6,7 +6,7 @@ Usage (from anywhere):
 --dir picks a corpus folder (default: this folder, the feature probes;
 "programs" holds the small real programs). The default binary is
 ../../target/debug/anvl(.exe), built with:
-    cargo build -p anvl-elaborate --bin anvl
+    cargo build --locked -p anvl-elaborate --features cli --bin anvl
 
 Rules:
 - value:  exit code 0 and stdout equals the expected value

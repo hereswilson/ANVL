@@ -1,7 +1,9 @@
 use anvl_elaborate::{Compilation, CompilationLimits, compile_source_with_profile_and_workers};
 use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
-use std::{num::NonZeroUsize, process::Command};
+use std::num::NonZeroUsize;
+#[cfg(feature = "cli")]
+use std::process::Command;
 
 fn source() -> String {
     let mut text = String::new();
@@ -112,6 +114,7 @@ fn complete_graphs_and_diagnostics_are_byte_identical_across_worker_counts() {
 }
 
 #[test]
+#[cfg(feature = "cli")]
 fn cli_workers_preserve_execution_and_require_positive_counts() {
     let path =
         std::env::temp_dir().join(format!("anvl-worker-execution-{}.anvl", std::process::id()));
