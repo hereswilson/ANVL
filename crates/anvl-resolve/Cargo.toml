@@ -10,5 +10,5 @@ license.workspace = true
 anvl-diagnostic = { path = "../anvl-diagnostic" }
 anvl-spec = { path = "../anvl-spec" }
 anvl-syntax = { path = "../anvl-syntax" }
-sha2 = { version = "=0.11.0", default-features = false }
-unicode-normalization = "=0.1.25"
+sha2 = { version = "=0.11.1", default-features = false }
+unicode-normalization = "=0.1.26"
