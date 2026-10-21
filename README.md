@@ -41,19 +41,21 @@ run from its root; `rust-toolchain.toml` selects the pinned toolchain. The first
 build may take longer than the walkthrough. Repository `.ps1` checks additionally
 require PowerShell 7; the Cargo commands also work from Bash.
 
-Building the `anvl` binary also requires a C toolchain: Visual Studio C++ Build
+Building the `anvl` binary enables the `cli` feature and requires a C toolchain: Visual Studio C++ Build
 Tools and a Windows SDK on MSVC targets, or a C compiler such as GCC/Clang on
 Linux. Its pinned `mimalloc` 0.1.52 dependency compiles bundled mimalloc C sources
 (through C++17 on MSVC). Only this binary selects the global allocator; library
-crates leave allocator selection to their caller. The single `ALLOCATOR` declaration
+crates leave allocator selection to their caller. The `cli` feature is off by
+default: `cargo build --locked -p anvl-elaborate --lib` does not compile mimalloc
+or its bundled C code. The single `ALLOCATOR` declaration
 in `crates/anvl-elaborate/src/bin/anvl.rs` can be replaced when an ANVL allocator
 is available (owner approval, 2026-10-18).
 
 From the repository root:
 
 ```powershell
-cargo run --locked --quiet -p anvl-elaborate --bin anvl -- check examples/quickstart.anvl --admission-budget 100000,10000,128
-cargo run --locked --quiet -p anvl-elaborate --bin anvl -- run examples/quickstart.anvl --admission-budget 100000,10000,128
+cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- check examples/quickstart.anvl --admission-budget 100000,10000,128
+cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- run examples/quickstart.anvl --admission-budget 100000,10000,128
 ```
 
 The required admission budget is `nodes,instantiations,depth`, all positive.

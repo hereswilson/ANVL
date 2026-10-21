@@ -44,13 +44,13 @@ feature counts or passing metadata checks.
 ## Build and test
 
 - The toolchain is pinned in `rust-toolchain.toml`; always pass `--locked`.
-- Build the CLI: `cargo build --release -p anvl-elaborate --bin anvl`
+- Build the CLI: `cargo build --release --locked -p anvl-elaborate --features cli --bin anvl`
 - Run a program: `target\release\anvl.exe run file.anvl --admission-budget 1000000,100000,256`
 - Focused tests first: `cargo test --locked -p <crate> --test <feature>`
   (add `<name> -- --exact` for one test).
 - Before each commit that touches compiler code, run `cargo fmt --all -- --check`,
-  `cargo clippy --workspace --all-targets --locked -- -D warnings` and
-  `cargo test --workspace --all-targets --locked`.
+  `cargo clippy --workspace --all-targets --locked --features anvl-elaborate/cli -- -D warnings` and
+  `cargo test --workspace --all-targets --locked --features anvl-elaborate/cli`.
 - Some interpreter-heavy tests (for example `log003_kernel`) take minutes in
   debug builds. Run them when you touch those areas or before a batch ends.
 - Windows is the primary machine and needs PowerShell 7 for the `.ps1` tools.

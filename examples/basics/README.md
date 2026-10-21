@@ -20,7 +20,7 @@ Each carries the answer it should produce once the feature works.
 - `run.py`: runs every program and compares it with the expected answer.
 
 ```
-cargo build --release --locked -p anvl-elaborate --bin anvl  # in the repo
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl  # in the repo
 python examples/basics/run.py target/release/anvl.exe
 python examples/basics/run.py target/release/anvl.exe --dir programs
 # On Unix, use target/release/anvl.

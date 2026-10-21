@@ -2,7 +2,7 @@ param([switch]$PrintSbom, [switch]$UpdateSbom)
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
-$metadataText = (& cargo metadata --locked --offline --format-version 1) -join "`n"
+$metadataText = (& cargo metadata --locked --offline --format-version 1 --features anvl-elaborate/cli) -join "`n"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $metadata = $metadataText | ConvertFrom-Json
 $workspaceIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)

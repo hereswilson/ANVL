@@ -6,6 +6,26 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
+[features]
+cli = ["dep:mimalloc"]
+
+[[bin]]
+name = "anvl"
+path = "src/bin/anvl.rs"
+required-features = ["cli"]
+
+[[test]]
+name = "cli"
+required-features = ["cli"]
+
+[[test]]
+name = "cli_capacity"
+required-features = ["cli"]
+
+[[test]]
+name = "cli_display"
+required-features = ["cli"]
+
 [dependencies]
 anvl-resolve = { path = "../anvl-resolve" }
 anvl-runtime = { path = "../anvl-runtime" }
@@ -14,4 +34,4 @@ anvl-spec = { path = "../anvl-spec" }
 anvl-ssa = { path = "../anvl-ssa" }
 anvl-syntax = { path = "../anvl-syntax" }
 anvl-type = { path = "../anvl-type" }
-mimalloc = { version = "=0.1.52", default-features = false }
+mimalloc = { version = "=0.1.52", default-features = false, optional = true }

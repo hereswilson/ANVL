@@ -9,13 +9,13 @@ if (-not $Assure) {
         & cargo fmt --all -- --check
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-        & cargo clippy --workspace --all-targets --locked -- -D warnings
+        & cargo clippy --workspace --all-targets --locked --features anvl-elaborate/cli -- -D warnings
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-        & cargo test --workspace --all-targets --locked
+        & cargo test --workspace --all-targets --locked --features anvl-elaborate/cli
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-        & cargo build --release --locked -p anvl-elaborate --bin anvl
+        & cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
         $exe = if ($IsWindows) { "anvl.exe" } else { "anvl" }
@@ -261,7 +261,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-& cargo test --workspace --all-targets --locked
+& cargo test --workspace --all-targets --locked --features anvl-elaborate/cli
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -458,7 +458,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-& cargo clippy --workspace --all-targets --locked -- -D warnings
+& cargo clippy --workspace --all-targets --locked --features anvl-elaborate/cli -- -D warnings
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
