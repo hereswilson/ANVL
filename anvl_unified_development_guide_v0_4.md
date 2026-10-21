@@ -1158,7 +1158,7 @@ fn example() -> text !{} {
 | LIFE-003 | Panic unwinding. panic unwinds frames and executes the same drops exactly once. A drop operation in Core-0 cannot fail or panic because user-defined destructors are deferred. |
 | --- | --- |
 
-
+LIFE-003 clarification (owner approval, 2026-10-21): [Decision 0054 D1](spec/decisions/0054-shared-native-lowering.md) accepts terminating native Core-0 panics as an as-if implementation at the child-process boundary with read-only scalar entries. The pinned non-returning helper records the panic, flushes host output and the observation channel, and exits; skipped drops only release unobservable memory (ERR-004, OWN-001, DYN-003, DYN-007, ALC-004). Normal cleanup and abstract drop order remain binding. Before admitting catchable panics, user destructors, in-process test isolation, deallocation transcripts or native entry `inout`, reopen D1 and move to a versioned value-plus-status register return with drops on panic edges.
 
 ## 8. Expressions and control flow
 
