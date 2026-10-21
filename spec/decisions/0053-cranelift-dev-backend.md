@@ -43,9 +43,10 @@ implementation go-aheads after reviewing the proposed lowering:
    with the SSA interpreter.
 2. Implement Cranelift dev code generation: COFF and ELF through the object
    crate, unwind tables enabled, Cranelift's verifier enabled in CI and disabled
-   in dev, and lld against a pinned C runtime. `anvl run` and tests use the
-   backend, with a flag retaining interpreter execution. Default adoption is
-   still subject to the next gate.
+   in dev, and lld against a pinned C runtime. Native execution in `anvl run`
+   and tests is opt-in through a flag; the interpreters remain the default
+   until the next safety gate passes (B1). Decision 0054's native execution
+   contract must be implemented and qualified for this step.
 3. Discharge the safety gate and measure compile, link and runtime costs on
    the laptop before the backend becomes the default.
 4. Implement per-machine code caching and lazy generation under Decision
@@ -77,8 +78,10 @@ programs, diagnostics, results, panic kinds, effects, failing checks or checked
 contracts. The existing exceptions are stack depth, memory use and timing.
 SHA-256 semantic identities and canonical transcripts remain unchanged.
 
-B4's detailed design and amendment to Decision 0044 belong in a **proposed**
-decision, to be pressure-tested and signed off before implementation. Until
-that sign-off, this record authorizes neither a new lowering implementation
-nor the cache, LLVM migration, a stable ABI, a new native target tier, or a
-completed safety/debug/containment claim.
+B4's detailed design and full amendment to Decision 0044 are recorded in
+[Decision 0054](0054-shared-native-lowering.md), accepted after the owner's
+D1–D3 decisions on 2026-10-21. Its revision still goes to Claude for checking
+before implementation; each phase needs the separate owner go-ahead. The
+0050 G5 amendment requires body sharing before default dev-backend adoption.
+This acceptance is not an implementation, stable ABI, new native target tier,
+or completed safety/debug/containment claim.

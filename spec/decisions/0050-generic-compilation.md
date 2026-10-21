@@ -75,6 +75,26 @@ it off by default, and rustc only turns it on at opt-level 2 and above. Use
 forwarding stubs (thunks), unless the spec guarantees that programs can never
 compare function values from different instantiations.
 
+**G5 amendment, accepted 2026-10-21.** Wilson's D3 approval in the coding-agent
+message "Owner decisions on proposed Decision 0054, 2026-10-21, after Claude's
+pressure test" supersedes "from the start" above and G1's immediate body-sharing
+requirement. [Decision 0054](0054-shared-native-lowering.md) v1 computes and
+records G1 layout keys but emits one body per concrete instance, with PanicInfo
+constants baked in. G5 body sharing is a separate step, required before
+Cranelift becomes the default dev backend. G2/G3 checks and counts still happen
+before sharing; the eventual G1 key/sharing policy and G4 remain binding.
+
+When sharing lands, only shared bodies whose panic sites or callees depend on
+the instance take one hidden pointer to a static instance record. Function
+values point to context-supplying entries where needed. The context/thunk
+requirement follows per-instance PanicInfo subjects (ERR-004), not G5's
+conditional comparability rule: Core-0 function values are not comparable
+(guide §8.1, line 1182; LEAN-007), so entries with identical behavior may
+be folded. A key or shape conflict falls back to no sharing and emits an
+internal diagnostic that fails CI. LLVM release still enables MergeFunctions
+explicitly under this context contract. Acceptance records these obligations;
+it does not authorize the sharing implementation now.
+
 ## Staged implementation
 
 Record call type arguments and reject growing instantiation cycles first, then
