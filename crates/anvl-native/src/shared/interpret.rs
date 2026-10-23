@@ -1,6 +1,9 @@
 use super::memory::{Memory, Pointer};
 use super::*;
-use anvl_runtime::{EvaluationLimit, Outcome, PanicInfo, RuntimeValue, SemanticObservation};
+use anvl_runtime::{
+    AllocationResponse, EvaluationLimit, InvalidInput, MachineInput, MachineLimits, Outcome,
+    PanicInfo, ResourceAbort, RuntimeValue, SemanticObservation,
+};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ExecutionLimits {
@@ -25,6 +28,7 @@ impl Default for ExecutionLimits {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum InterpretError {
     Input,
+    InvalidInput(InvalidInput),
     Invalid(&'static str),
     Memory(MemoryFault),
     Limit(EvaluationLimit),
@@ -47,6 +51,15 @@ enum Value {
         ordinal: u32,
         payload: Option<Box<Value>>,
     },
+    Text {
+        pointer: Pointer,
+        len: usize,
+        heap: bool,
+    },
+    Box {
+        pointer: Pointer,
+        ordinal: u64,
+    },
     Address(Pointer),
 }
 struct Frame {
@@ -66,6 +79,10 @@ struct Machine<'a> {
     transitions: u64,
     live_values: usize,
     root_inout: Vec<(Repr, Pointer)>,
+    read_inputs: Vec<(Repr, Value)>,
+    returned: Option<(Repr, Value)>,
+    allocator: replay::Allocator,
+    literal_pointers: Vec<Vec<Option<Pointer>>>,
 }
 
 /// Execute only the independently verified form, never SSA/reference operations.
@@ -75,6 +92,18 @@ pub fn interpret(
     arguments: &[RuntimeValue],
     limits: ExecutionLimits,
 ) -> Result<SemanticObservation, InterpretError> {
+    let input = MachineInput::new(arguments.iter().cloned(), [], [], MachineLimits::generous())
+        .map_err(|_| InterpretError::Input)?
+        .with_sufficient_resources();
+    interpret_with_input(program, &input, limits)
+}
+
+pub fn interpret_with_input(
+    program: &VerifiedLoweredProgram,
+    input: &MachineInput,
+    limits: ExecutionLimits,
+) -> Result<SemanticObservation, InterpretError> {
+    let arguments = input.arguments();
     let p = &program.program;
     let mut machine = Machine {
         program: p,
@@ -84,6 +113,14 @@ pub fn interpret(
         transitions: 0,
         live_values: 0,
         root_inout: Vec::new(),
+        read_inputs: Vec::new(),
+        returned: None,
+        allocator: replay::Allocator::new(input),
+        literal_pointers: p
+            .functions
+            .iter()
+            .map(|f| vec![None; f.literals.len()])
+            .collect(),
     };
     let signature = &p.functions[p.entry as usize].signature;
     if arguments.len() != signature.parameters.len() {
@@ -93,7 +130,7 @@ pub fn interpret(
         .parameters
         .iter()
         .zip(arguments)
-        .map(|((kind, _, _), a)| encode(&p.layouts, *kind, a))
+        .map(|((kind, _, _), a)| encode(&p.layouts, *kind, a, &mut machine.memory))
         .collect::<Result<Vec<_>, _>>()?;
     let mut inout = signature
         .parameters
@@ -113,6 +150,9 @@ pub fn interpret(
                 machine.root_inout.push((*kind, pointer));
                 inputs.push(Value::Address(pointer));
             } else {
+                if *mode == ParameterMode::Read && kind.needs_drop(&p.layouts) {
+                    machine.read_inputs.push((*kind, bits.clone()));
+                }
                 inputs.push(bits);
             }
         }
@@ -121,13 +161,30 @@ pub fn interpret(
     })();
     for (i, (kind, pointer)) in machine.root_inout.iter().copied().enumerate() {
         let value = load_value(&machine.memory, &p.layouts, pointer, kind)?;
-        inout[i] = decode(&p.layouts, kind, &value)?;
+        inout[i] = decode(&p.layouts, kind, &value, &machine.memory)?;
     }
+    let result = result.and_then(|outcome| {
+        machine.allocator.finish().map_err(replay_error)?;
+        if !input.host().is_empty() {
+            return Err(InterpretError::InvalidInput(
+                InvalidInput::ExtraHostResponse,
+            ));
+        }
+        Ok(outcome)
+    });
     match result {
         Ok(outcome) => {
             if matches!(outcome, Outcome::Return(_)) {
-                for (_, pointer) in &machine.root_inout {
-                    machine.memory.free(*pointer)?;
+                if let Some((ty, value)) = machine.returned.take() {
+                    machine.drop_value(ty, value, &[])?;
+                }
+                for (ty, pointer) in machine.root_inout.clone() {
+                    let value = load_value(&machine.memory, &p.layouts, pointer, ty)?;
+                    machine.drop_value(ty, value, &[])?;
+                    machine.memory.free(pointer)?;
+                }
+                for (ty, value) in std::mem::take(&mut machine.read_inputs) {
+                    machine.drop_value(ty, value, &[])?;
                 }
                 machine.memory.normal_exit()?;
             }
@@ -137,7 +194,7 @@ pub fn interpret(
                 None,
                 None,
                 [],
-                [],
+                machine.allocator.events,
                 inout,
             ))
         }
@@ -147,10 +204,25 @@ pub fn interpret(
             Some(limit),
             None,
             [],
+            machine.allocator.events,
+            inout,
+        )),
+        Err(InterpretError::InvalidInput(invalid)) => Ok(SemanticObservation::new(
+            false,
+            None,
+            None,
+            Some(invalid),
             [],
+            machine.allocator.events,
             inout,
         )),
         Err(e) => Err(e),
+    }
+}
+fn replay_error(error: replay::ReplayError) -> InterpretError {
+    match error {
+        replay::ReplayError::Invalid(i) => InterpretError::InvalidInput(i),
+        replay::ReplayError::Limit(l) => InterpretError::Limit(l),
     }
 }
 
@@ -165,7 +237,46 @@ fn load(memory: &Memory, pointer: Pointer, kind: ScalarType) -> Result<u128, Int
     Ok(bits)
 }
 
-fn encode(layouts: &[Layout], repr: Repr, input: &RuntimeValue) -> Result<Value, InterpretError> {
+fn encode(
+    layouts: &[Layout],
+    repr: Repr,
+    input: &RuntimeValue,
+    memory: &mut Memory,
+) -> Result<Value, InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape() {
+        let layout = &layouts[id as usize];
+        if layout.is_text {
+            let RuntimeValue::Text(text) = input else {
+                return Err(InterpretError::Input);
+            };
+            let pointer = memory.allocate_static(text.as_bytes())?;
+            return Ok(Value::Text {
+                pointer,
+                len: text.len(),
+                heap: false,
+            });
+        }
+        if let Some(element) = layout.box_element {
+            let RuntimeValue::LogicalBox {
+                allocation_ordinal,
+                value,
+            } = input
+            else {
+                return Err(InterpretError::Input);
+            };
+            let value = encode(layouts, element, value, memory)?;
+            let pointer = memory.allocate_box(
+                element.size(layouts),
+                element.alignment(layouts),
+                *allocation_ordinal,
+            )?;
+            store_value(memory, layouts, pointer, element, &value)?;
+            return Ok(Value::Box {
+                pointer,
+                ordinal: *allocation_ordinal,
+            });
+        }
+    }
     if let Shape::Aggregate(id) = repr.shape()
         && let Some(schema) = &layouts[id as usize].enum_schema
     {
@@ -186,7 +297,7 @@ fn encode(layouts: &[Layout], repr: Repr, input: &RuntimeValue) -> Result<Value,
             .ok_or(InterpretError::Input)?;
         let payload = match (variant.payload, payload.as_deref()) {
             (None, None) => None,
-            (Some(ty), Some(v)) => Some(Box::new(encode(layouts, ty, v)?)),
+            (Some(ty), Some(v)) => Some(Box::new(encode(layouts, ty, v, memory)?)),
             _ => return Err(InterpretError::Input),
         };
         return Ok(Value::Variant {
@@ -216,13 +327,54 @@ fn encode(layouts: &[Layout], repr: Repr, input: &RuntimeValue) -> Result<Value,
             values
                 .iter()
                 .zip(&layout.fields)
-                .map(|(v, f)| encode(layouts, f.repr, v))
+                .map(|(v, f)| encode(layouts, f.repr, v, memory))
                 .collect::<Result<_, _>>()
                 .map(Value::Components)
         }
     }
 }
-fn decode(layouts: &[Layout], repr: Repr, value: &Value) -> Result<RuntimeValue, InterpretError> {
+fn decode(
+    layouts: &[Layout],
+    repr: Repr,
+    value: &Value,
+    memory: &Memory,
+) -> Result<RuntimeValue, InterpretError> {
+    decode_depth(layouts, repr, value, memory, 1)
+}
+fn decode_depth(
+    layouts: &[Layout],
+    repr: Repr,
+    value: &Value,
+    memory: &Memory,
+    depth: usize,
+) -> Result<RuntimeValue, InterpretError> {
+    if depth > 256 {
+        return Err(InterpretError::Limit(EvaluationLimit::ValueDepth));
+    }
+    if let Shape::Aggregate(id) = repr.shape() {
+        let layout = &layouts[id as usize];
+        if layout.is_text {
+            let bytes = text_bytes(memory, value)?;
+            return Ok(RuntimeValue::Text(
+                std::str::from_utf8(bytes)
+                    .map_err(|_| InterpretError::Invalid("UTF-8"))?
+                    .into(),
+            ));
+        }
+        if let Some(element) = layout.box_element {
+            let Value::Box { pointer, ordinal } = value else {
+                return Err(InterpretError::Invalid("Box value"));
+            };
+            if memory.box_ordinal(*pointer)? != *ordinal {
+                return Err(InterpretError::Invalid("Box identity"));
+            }
+            let payload = load_value(memory, layouts, *pointer, element)?;
+            return Ok(RuntimeValue::LogicalBox {
+                allocation_ordinal: *ordinal,
+                value: Box::new(decode_depth(layouts, element, &payload, memory, depth + 1)?),
+            });
+        }
+    }
     if let Shape::Aggregate(id) = repr.shape()
         && let Some(schema) = &layouts[id as usize].enum_schema
     {
@@ -235,7 +387,7 @@ fn decode(layouts: &[Layout], repr: Repr, value: &Value) -> Result<RuntimeValue,
             .ok_or(InterpretError::Invalid("enum tag"))?;
         let payload = match (variant.payload, payload.as_deref()) {
             (None, None) => None,
-            (Some(ty), Some(v)) => Some(Box::new(decode(layouts, ty, v)?)),
+            (Some(ty), Some(v)) => Some(Box::new(decode_depth(layouts, ty, v, memory, depth + 1)?)),
             _ => return Err(InterpretError::Invalid("enum payload")),
         };
         return Ok(RuntimeValue::Variant {
@@ -259,7 +411,7 @@ fn decode(layouts: &[Layout], repr: Repr, value: &Value) -> Result<RuntimeValue,
             let fields = values
                 .iter()
                 .zip(&layout.fields)
-                .map(|(v, f)| decode(layouts, f.repr, v))
+                .map(|(v, f)| decode_depth(layouts, f.repr, v, memory, depth + 1))
                 .collect::<Result<_, _>>()?;
             Ok(if let Some(definition) = &layout.definition {
                 RuntimeValue::Record {
@@ -274,6 +426,23 @@ fn decode(layouts: &[Layout], repr: Repr, value: &Value) -> Result<RuntimeValue,
     }
 }
 fn validate(layouts: &[Layout], repr: Repr, value: &Value) -> Result<(), InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape() {
+        let layout = &layouts[id as usize];
+        if layout.is_text {
+            return if matches!(value, Value::Text { .. }) {
+                Ok(())
+            } else {
+                Err(InterpretError::Invalid("text value"))
+            };
+        }
+        if layout.box_element.is_some() {
+            return if matches!(value, Value::Box { .. }) {
+                Ok(())
+            } else {
+                Err(InterpretError::Invalid("Box value"))
+            };
+        }
+    }
     if let Shape::Aggregate(id) = repr.shape()
         && let Some(schema) = &layouts[id as usize].enum_schema
     {
@@ -325,6 +494,37 @@ fn load_value(
         Shape::Aggregate(id) => {
             let layout = &layouts[id as usize];
             memory.read(pointer, 0, layout.alignment)?;
+            if layout.is_text {
+                let data =
+                    memory.word_pointer(load(memory, pointer, ScalarType::Unsigned(64))? as u64)?;
+                let len = usize::try_from(load(
+                    memory,
+                    field_pointer(pointer, 8)?,
+                    ScalarType::Unsigned(64),
+                )?)
+                .map_err(|_| InterpretError::Invalid("text length"))?;
+                let kind = load(
+                    memory,
+                    field_pointer(pointer, 16)?,
+                    ScalarType::Unsigned(64),
+                )?;
+                if kind > 1 {
+                    return Err(InterpretError::Invalid("text storage kind"));
+                }
+                let value = Value::Text {
+                    pointer: data,
+                    len,
+                    heap: kind == 0,
+                };
+                text_bytes(memory, &value)?;
+                return Ok(value);
+            }
+            if layout.box_element.is_some() {
+                let pointer =
+                    memory.word_pointer(load(memory, pointer, ScalarType::Unsigned(64))? as u64)?;
+                let ordinal = memory.box_ordinal(pointer)?;
+                return Ok(Value::Box { pointer, ordinal });
+            }
             if let Some(schema) = &layout.enum_schema {
                 let ordinal = u32::try_from(load(memory, pointer, ScalarType::Unsigned(32))?)
                     .map_err(|_| InterpretError::Invalid("enum tag"))?;
@@ -362,6 +562,44 @@ fn store_value(
     repr: Repr,
     value: &Value,
 ) -> Result<(), InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape() {
+        let layout = &layouts[id as usize];
+        if layout.is_text {
+            let Value::Text {
+                pointer: data,
+                len,
+                heap,
+            } = value
+            else {
+                return Err(InterpretError::Invalid("text store"));
+            };
+            text_bytes(memory, value)?;
+            let word = memory.pointer_word(*data)?;
+            memory.write(pointer, &word.to_le_bytes(), 8)?;
+            memory.write(field_pointer(pointer, 8)?, &(*len as u64).to_le_bytes(), 8)?;
+            memory.write(
+                field_pointer(pointer, 16)?,
+                &u64::from(!heap).to_le_bytes(),
+                8,
+            )?;
+            return Ok(());
+        }
+        if layout.box_element.is_some() {
+            let Value::Box {
+                pointer: data,
+                ordinal,
+            } = value
+            else {
+                return Err(InterpretError::Invalid("Box store"));
+            };
+            if memory.box_ordinal(*data)? != *ordinal {
+                return Err(InterpretError::Invalid("Box identity"));
+            }
+            let word = memory.pointer_word(*data)?;
+            memory.write(pointer, &word.to_le_bytes(), 8)?;
+            return Ok(());
+        }
+    }
     if let Shape::Aggregate(id) = repr.shape()
         && let Some(schema) = &layouts[id as usize].enum_schema
     {
@@ -409,7 +647,115 @@ fn store_value(
     }
 }
 
+fn text_bytes<'a>(memory: &'a Memory, value: &Value) -> Result<&'a [u8], InterpretError> {
+    let Value::Text { pointer, len, .. } = value else {
+        return Err(InterpretError::Invalid("text operand"));
+    };
+    let bytes = memory.read(*pointer, *len, 1)?;
+    std::str::from_utf8(bytes).map_err(|_| InterpretError::Invalid("UTF-8"))?;
+    Ok(bytes)
+}
+
 impl Machine<'_> {
+    fn drop_value(
+        &mut self,
+        ty: Repr,
+        value: Value,
+        keep: &[Box<[anvl_ssa::PatternStep]>],
+    ) -> Result<(), InterpretError> {
+        enum Task {
+            Value(Repr, Value, Vec<Vec<anvl_ssa::PatternStep>>),
+            Free(Pointer),
+        }
+        let mut tasks = vec![Task::Value(
+            ty,
+            value,
+            keep.iter().map(|p| p.to_vec()).collect(),
+        )];
+        while let Some(task) = tasks.pop() {
+            self.step()?;
+            let Task::Value(ty, value, keep) = task else {
+                let Task::Free(pointer) = task else {
+                    unreachable!()
+                };
+                self.memory.free(pointer)?;
+                continue;
+            };
+            if keep.iter().any(Vec::is_empty) {
+                continue;
+            }
+            let Some(id) = ty.aggregate_id() else {
+                continue;
+            };
+            let layout = &self.program.layouts[id as usize];
+            if layout.is_text {
+                let Value::Text { pointer, heap, .. } = value else {
+                    return Err(InterpretError::Invalid("text drop"));
+                };
+                if heap {
+                    self.memory.free(pointer)?;
+                }
+                continue;
+            }
+            if let Some(element) = layout.box_element {
+                let Value::Box { pointer, ordinal } = value else {
+                    return Err(InterpretError::Invalid("Box drop"));
+                };
+                if self.memory.box_ordinal(pointer)? != ordinal {
+                    return Err(InterpretError::Invalid("Box identity"));
+                }
+                let child = load_value(&self.memory, &self.program.layouts, pointer, element)?;
+                tasks.push(Task::Free(pointer));
+                tasks.push(Task::Value(element, child, Vec::new()));
+                continue;
+            }
+            if let Some(schema) = &layout.enum_schema {
+                let Value::Variant { ordinal, payload } = value else {
+                    return Err(InterpretError::Invalid("enum drop"));
+                };
+                let variant = schema
+                    .variants
+                    .get(ordinal as usize)
+                    .ok_or(InterpretError::Invalid("enum tag"))?;
+                if let (Some(ty), Some(value)) = (variant.payload, payload) {
+                    let retained = keep
+                        .iter()
+                        .filter(|p| {
+                            matches!(p.first(), Some(anvl_ssa::PatternStep::VariantPayload))
+                        })
+                        .map(|p| p[1..].to_vec())
+                        .collect();
+                    tasks.push(Task::Value(ty, *value, retained));
+                }
+                continue;
+            }
+            let Value::Components(values) = value else {
+                return Err(InterpretError::Invalid("aggregate drop"));
+            };
+            if values.len() != layout.fields.len() {
+                return Err(InterpretError::Invalid("aggregate drop arity"));
+            }
+            for (index, (value, field)) in values
+                .into_vec()
+                .into_iter()
+                .zip(&layout.fields)
+                .enumerate()
+                .rev()
+            {
+                let retained =
+                    keep.iter()
+                        .filter_map(|p| match p.first() {
+                            Some(
+                                anvl_ssa::PatternStep::Tuple(i) | anvl_ssa::PatternStep::Field(i),
+                            ) if *i as usize == index => Some(p[1..].to_vec()),
+                            _ => None,
+                        })
+                        .collect();
+                tasks.push(Task::Value(field.repr, value, retained));
+            }
+        }
+        Ok(())
+    }
     fn step(&mut self) -> Result<(), InterpretError> {
         if self.transitions >= self.limits.transitions {
             return Err(InterpretError::Limit(EvaluationLimit::Transitions));
@@ -606,6 +952,196 @@ impl Machine<'_> {
             if let Some(op) = function.operations[block.operations.clone()].get(frame.position) {
                 self.frames.last_mut().unwrap().position += 1;
                 match op {
+                    Op::TextLiteral { result, literal } => {
+                        let function_id = self.frames.last().unwrap().function;
+                        let pointer = if let Some(pointer) =
+                            self.literal_pointers[function_id][*literal as usize]
+                        {
+                            pointer
+                        } else {
+                            let pointer = self
+                                .memory
+                                .allocate_static(function.literals[*literal as usize].as_bytes())?;
+                            self.literal_pointers[function_id][*literal as usize] = Some(pointer);
+                            pointer
+                        };
+                        self.set(
+                            *result,
+                            Value::Text {
+                                pointer,
+                                len: function.literals[*literal as usize].len(),
+                                heap: false,
+                            },
+                        )?;
+                    }
+                    Op::TextEqual {
+                        result,
+                        left,
+                        right,
+                    } => {
+                        let a = self.value(*left)?;
+                        let b = self.value(*right)?;
+                        let equal = text_bytes(&self.memory, &a)? == text_bytes(&self.memory, &b)?;
+                        self.set(*result, Value::Bits(u128::from(equal)))?;
+                    }
+                    Op::TextLength {
+                        result,
+                        source,
+                        scalars,
+                    } => {
+                        let value = self.value(*source)?;
+                        let bytes = text_bytes(&self.memory, &value)?;
+                        let n = if *scalars {
+                            std::str::from_utf8(bytes)
+                                .map_err(|_| InterpretError::Invalid("UTF-8"))?
+                                .chars()
+                                .count()
+                        } else {
+                            bytes.len()
+                        };
+                        self.set(*result, Value::Bits(n as u128))?;
+                    }
+                    Op::TextScalar {
+                        result,
+                        source,
+                        index,
+                    } => {
+                        let value = self.value(*source)?;
+                        let bytes = text_bytes(&self.memory, &value)?;
+                        let index = usize::try_from(self.bits(*index)?)
+                            .map_err(|_| InterpretError::Invalid("scalar index"))?;
+                        let scalar = std::str::from_utf8(bytes)
+                            .map_err(|_| InterpretError::Invalid("UTF-8"))?
+                            .chars()
+                            .nth(index)
+                            .map(u32::from)
+                            .unwrap_or(u32::MAX);
+                        self.set(*result, Value::Bits(u128::from(scalar)))?;
+                    }
+                    Op::TextExtent {
+                        result,
+                        left,
+                        right,
+                    } => {
+                        let a = self.value(*left)?;
+                        let n = text_bytes(&self.memory, &a)?.len() as u128;
+                        let n = if let Some(right) = right {
+                            let b = self.value(*right)?;
+                            n + text_bytes(&self.memory, &b)?.len() as u128
+                        } else {
+                            n
+                        };
+                        self.set(*result, Value::Bits(n))?;
+                    }
+                    Op::Request {
+                        result,
+                        operation,
+                        extent,
+                    } => {
+                        let extent = u64::try_from(self.bits(*extent)?)
+                            .map_err(|_| InterpretError::Invalid("allocation extent"))?;
+                        let (ordinal, response) = self
+                            .allocator
+                            .request(*operation, extent, 0)
+                            .map_err(replay_error)?;
+                        self.set(
+                            *result,
+                            Value::Bits(
+                                (u128::from(ordinal) << 1)
+                                    | u128::from(response == AllocationResponse::Success),
+                            ),
+                        )?;
+                    }
+                    Op::Succeeded { result, receipt } => {
+                        self.set(*result, Value::Bits(self.bits(*receipt)? & 1))?;
+                    }
+                    Op::NewBox {
+                        result,
+                        initial,
+                        receipt,
+                        ..
+                    } => {
+                        let receipt = self.bits(*receipt)?;
+                        if receipt & 1 == 0 {
+                            return Err(InterpretError::Invalid("failed allocation receipt"));
+                        }
+                        let ordinal = u64::try_from(receipt >> 1)
+                            .map_err(|_| InterpretError::Invalid("allocation ordinal"))?;
+                        let ty = function.types[*result as usize]
+                            .ok_or(InterpretError::Invalid("Box type"))?;
+                        let id = ty
+                            .aggregate_id()
+                            .ok_or(InterpretError::Invalid("Box type"))?;
+                        let element = self.program.layouts[id as usize]
+                            .box_element
+                            .ok_or(InterpretError::Invalid("Box layout"))?;
+                        let value = self.value(*initial)?;
+                        let pointer = self.memory.allocate_box(
+                            element.size(&self.program.layouts),
+                            element.alignment(&self.program.layouts),
+                            ordinal,
+                        )?;
+                        store_value(
+                            &mut self.memory,
+                            &self.program.layouts,
+                            pointer,
+                            element,
+                            &value,
+                        )?;
+                        self.set(*result, Value::Box { pointer, ordinal })?;
+                    }
+                    Op::NewText {
+                        result,
+                        left,
+                        right,
+                        receipt,
+                        ..
+                    } => {
+                        if self.bits(*receipt)? & 1 == 0 {
+                            return Err(InterpretError::Invalid("failed allocation receipt"));
+                        }
+                        let a = self.value(*left)?;
+                        let mut bytes = text_bytes(&self.memory, &a)?.to_vec();
+                        if let Some(right) = right {
+                            let b = self.value(*right)?;
+                            bytes.extend_from_slice(text_bytes(&self.memory, &b)?);
+                        }
+                        let pointer = self.memory.allocate(bytes.len(), 1)?;
+                        self.memory.write(pointer, &bytes, 1)?;
+                        self.memory.seal(pointer)?;
+                        self.set(
+                            *result,
+                            Value::Text {
+                                pointer,
+                                len: bytes.len(),
+                                heap: true,
+                            },
+                        )?;
+                    }
+                    Op::Unbox { result, boxed } => {
+                        let Value::Box { pointer, ordinal } = self.value(*boxed)? else {
+                            return Err(InterpretError::Invalid("unbox value"));
+                        };
+                        if self.memory.box_ordinal(pointer)? != ordinal {
+                            return Err(InterpretError::Invalid("Box identity"));
+                        }
+                        let ty = function.types[*result as usize]
+                            .ok_or(InterpretError::Invalid("unbox type"))?;
+                        let value = load_value(&self.memory, &self.program.layouts, pointer, ty)?;
+                        self.memory.free(pointer)?;
+                        self.set(*result, value)?;
+                    }
+                    Op::Drop { value, keep } => {
+                        let ty = function.types[*value as usize]
+                            .ok_or(InterpretError::Invalid("drop type"))?;
+                        let value = self.value(*value)?;
+                        let keep = function
+                            .drop_masks
+                            .get(*keep as usize)
+                            .ok_or(InterpretError::Invalid("drop mask"))?
+                            .clone();
+                        self.drop_value(ty, value, &keep)?;
+                    }
                     Op::Constant { result, bits } => {
                         self.set(*result, Value::Bits(constant_bits(bits)))?
                     }
@@ -742,6 +1278,10 @@ impl Machine<'_> {
                                 Value::Variant { ordinal, payload } => {
                                     Value::Variant { ordinal, payload }
                                 }
+                                Value::Text { pointer, len, heap } => {
+                                    Value::Text { pointer, len, heap }
+                                }
+                                Value::Box { pointer, ordinal } => Value::Box { pointer, ordinal },
                                 Value::Bits(bits) => {
                                     let kind = self.kind(a.value)?;
                                     // Materialize the fixed wire lanes, then decode the callee's
@@ -825,6 +1365,7 @@ impl Machine<'_> {
                 continue;
             }
             match &block.end {
+                End::Abort => return Ok(Outcome::ResourceAbort(ResourceAbort::OutOfMemory)),
                 End::Unreachable => {
                     return Err(InterpretError::Invalid("unreachable guard failure"));
                 }
@@ -839,14 +1380,23 @@ impl Machine<'_> {
                         no
                     },
                 )?,
-                End::Panic { site } => {
+                End::Panic { site, text } => {
                     let site = &function.sites[*site as usize];
                     return Ok(Outcome::Panic(PanicInfo::new(
                         function.subject.clone(),
                         anvl_runtime::NodeSubject::new(function.subject.clone(), site.node),
-                        site.payload
-                            .clone()
-                            .ok_or(InterpretError::Invalid("panic payload"))?,
+                        if let Some(text) = text {
+                            let value = self.value(*text)?;
+                            PanicPayload::Explicit(
+                                std::str::from_utf8(text_bytes(&self.memory, &value)?)
+                                    .map_err(|_| InterpretError::Invalid("UTF-8"))?
+                                    .into(),
+                            )
+                        } else {
+                            site.payload
+                                .clone()
+                                .ok_or(InterpretError::Invalid("panic payload"))?
+                        },
                     )));
                 }
                 End::Return(r) => {
@@ -869,11 +1419,9 @@ impl Machine<'_> {
                         };
                         self.set(destination, value)?;
                     } else {
-                        return Ok(Outcome::Return(decode(
-                            &self.program.layouts,
-                            kind,
-                            &value,
-                        )?));
+                        let decoded = decode(&self.program.layouts, kind, &value, &self.memory)?;
+                        self.returned = Some((kind, value));
+                        return Ok(Outcome::Return(decoded));
                     }
                 }
             }

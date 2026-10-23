@@ -275,7 +275,7 @@ fn run() -> Result<(), String> {
         .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
         .run()
         .into_semantic_observation();
-    let shared_arguments = shared.as_ref().map(|_| input.arguments().to_vec());
+    let shared_input = shared.as_ref().map(|_| input.clone());
     let lowered = SsaInterpreter::new_with_admitted_input(&program, input)
         .map_err(|error| {
             format!(
@@ -328,9 +328,9 @@ fn run() -> Result<(), String> {
         return Err("reference and checked SSA execution disagree".into());
     }
     if let Some(shared) = shared {
-        let observation = shared::interpret(
+        let observation = shared::interpret_with_input(
             &shared,
-            &shared_arguments.unwrap_or_default(),
+            &shared_input.ok_or("missing lowered input")?,
             shared::ExecutionLimits::default(),
         )
         .map_err(|error| format!("lowered comparison failed: interpreter: {error:?}"))?;

@@ -4,6 +4,7 @@
 mod interpret;
 mod lower;
 mod memory;
+mod replay;
 mod representation;
 mod scalar;
 mod source;
@@ -17,7 +18,7 @@ use anvl_type::ConversionPolicy;
 use representation::{Layout, Repr, Representations, Shape};
 use smallvec::SmallVec;
 
-pub use interpret::{ExecutionLimits, InterpretError, interpret};
+pub use interpret::{ExecutionLimits, InterpretError, interpret, interpret_with_input};
 pub use lower::lower;
 pub use memory::MemoryFault;
 pub use scalar::ScalarType;
@@ -245,6 +246,62 @@ struct Check {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Op {
+    TextLiteral {
+        result: Reg,
+        literal: u32,
+    },
+    TextEqual {
+        result: Reg,
+        left: Reg,
+        right: Reg,
+    },
+    TextLength {
+        result: Reg,
+        source: Reg,
+        scalars: bool,
+    },
+    TextScalar {
+        result: Reg,
+        source: Reg,
+        index: Reg,
+    },
+    TextExtent {
+        result: Reg,
+        left: Reg,
+        right: Option<Reg>,
+    },
+    // Receipt encodes ordinal << 1 | success; it is never a source value.
+    Request {
+        result: Reg,
+        operation: anvl_runtime::AllocationOperation,
+        extent: Reg,
+    },
+    Succeeded {
+        result: Reg,
+        receipt: Reg,
+    },
+    NewBox {
+        result: Reg,
+        initial: Reg,
+        receipt: Reg,
+        guard: Reg,
+    },
+    NewText {
+        result: Reg,
+        left: Reg,
+        right: Option<Reg>,
+        receipt: Reg,
+        guard: Reg,
+    },
+    Unbox {
+        result: Reg,
+        boxed: Reg,
+    },
+    Drop {
+        value: Reg,
+        keep: u32,
+    },
+
     Constant {
         result: Reg,
         bits: [u32; 4],
@@ -360,11 +417,12 @@ struct Edge {
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum End {
     Unreachable,
+    Abort,
     Return(Reg),
     Jump(Edge),
     Branch { condition: Reg, yes: Edge, no: Edge },
     Guard { check: CheckId, yes: Edge, no: Edge },
-    Panic { site: u32 },
+    Panic { site: u32, text: Option<Reg> },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -422,6 +480,8 @@ struct Function {
     locals: Vec<Repr>,
     operand_data: Vec<Reg>,
     call_argument_data: Vec<Argument>,
+    literals: Vec<Box<str>>,
+    drop_masks: Vec<Box<[Box<[anvl_ssa::PatternStep]>]>>,
 }
 
 impl Function {

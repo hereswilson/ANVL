@@ -9,6 +9,7 @@ pub enum MemoryFault {
     Leak,
     Alignment,
     InvalidFree,
+    ReadOnly,
     ObjectLimit,
     ByteLimit,
 }
@@ -23,6 +24,9 @@ struct Object {
     bytes: Vec<u8>,
     initialized: Vec<bool>,
     live: bool,
+    permanent: bool,
+    read_only: bool,
+    box_ordinal: Option<u64>,
     alignment: usize,
 }
 
@@ -58,10 +62,55 @@ impl Memory {
             bytes: vec![0; size],
             initialized: vec![false; size],
             live: true,
+            permanent: false,
+            read_only: false,
+            box_ordinal: None,
             alignment,
         });
         self.bytes = bytes;
         Ok(Pointer { object, offset: 0 })
+    }
+    pub fn seal(&mut self, pointer: Pointer) -> Result<(), MemoryFault> {
+        self.range(pointer, 0, 1)?;
+        self.objects[pointer.object as usize].read_only = true;
+        Ok(())
+    }
+    pub fn allocate_box(
+        &mut self,
+        size: usize,
+        alignment: usize,
+        ordinal: u64,
+    ) -> Result<Pointer, MemoryFault> {
+        let pointer = self.allocate(size, alignment)?;
+        self.objects[pointer.object as usize].box_ordinal = Some(ordinal);
+        Ok(pointer)
+    }
+    pub fn box_ordinal(&self, pointer: Pointer) -> Result<u64, MemoryFault> {
+        self.range(pointer, 0, 1)?;
+        self.objects[pointer.object as usize]
+            .box_ordinal
+            .ok_or(MemoryFault::Bounds)
+    }
+    pub fn allocate_static(&mut self, bytes: &[u8]) -> Result<Pointer, MemoryFault> {
+        let pointer = self.allocate(bytes.len(), 1)?;
+        self.write(pointer, bytes, 1)?;
+        self.objects[pointer.object as usize].permanent = true;
+        self.objects[pointer.object as usize].read_only = true;
+        Ok(pointer)
+    }
+    pub fn pointer_word(&self, pointer: Pointer) -> Result<u64, MemoryFault> {
+        self.range(pointer, 0, 1)?;
+        if pointer.offset != 0 {
+            return Err(MemoryFault::Bounds);
+        }
+        Ok(u64::from(pointer.object) + 1)
+    }
+    pub fn word_pointer(&self, word: u64) -> Result<Pointer, MemoryFault> {
+        let object = u32::try_from(word.checked_sub(1).ok_or(MemoryFault::Bounds)?)
+            .map_err(|_| MemoryFault::Bounds)?;
+        let pointer = Pointer { object, offset: 0 };
+        self.range(pointer, 0, 1)?;
+        Ok(pointer)
     }
     fn range(
         &self,
@@ -99,6 +148,9 @@ impl Memory {
     pub fn write(&mut self, p: Pointer, bytes: &[u8], alignment: usize) -> Result<(), MemoryFault> {
         let range = self.range(p, bytes.len(), alignment)?;
         let object = &mut self.objects[p.object as usize];
+        if object.read_only {
+            return Err(MemoryFault::ReadOnly);
+        }
         object.bytes[range.clone()].copy_from_slice(bytes);
         object.initialized[range].fill(true);
         Ok(())
@@ -114,6 +166,9 @@ impl Memory {
         if !object.live {
             return Err(MemoryFault::DoubleFree);
         }
+        if object.permanent {
+            return Err(MemoryFault::InvalidFree);
+        }
         object.live = false;
         self.bytes -= object.bytes.len();
         // Preserve the tombstone: stale identities must never name new storage.
@@ -122,7 +177,7 @@ impl Memory {
         Ok(())
     }
     pub fn normal_exit(&self) -> Result<(), MemoryFault> {
-        if self.objects.iter().any(|o| o.live) {
+        if self.objects.iter().any(|o| o.live && !o.permanent) {
             Err(MemoryFault::Leak)
         } else {
             Ok(())
@@ -157,5 +212,23 @@ mod tests {
             Err(MemoryFault::Alignment)
         );
         assert_eq!(m.allocate(129, 1), Err(MemoryFault::ByteLimit));
+    }
+    #[test]
+    fn static_storage_and_zero_size_owning_pointers_have_distinct_contracts() {
+        let mut memory = Memory::new(8, 128);
+        let text = memory.allocate_static(b"abc").unwrap();
+        assert_eq!(memory.read(text, 3, 1).unwrap(), b"abc");
+        assert_eq!(memory.free(text), Err(MemoryFault::InvalidFree));
+        assert_eq!(memory.write(text, b"z", 1), Err(MemoryFault::ReadOnly));
+        assert_eq!(memory.normal_exit(), Ok(()));
+        let a = memory.allocate(0, 16).unwrap();
+        let b = memory.allocate(0, 16).unwrap();
+        let word = memory.pointer_word(a).unwrap();
+        assert_ne!(word, memory.pointer_word(b).unwrap());
+        assert_eq!(memory.word_pointer(word), Ok(a));
+        memory.free(a).unwrap();
+        assert_eq!(memory.word_pointer(word), Err(MemoryFault::UseAfterFree));
+        memory.free(b).unwrap();
+        assert_eq!(memory.normal_exit(), Ok(()));
     }
 }
