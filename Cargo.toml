@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/anvl-change", "crates/anvl-diagnostic", "crates/anvl-elaborate", "crates/anvl-host", "crates/anvl-native", "crates/anvl-resolve", "crates/anvl-runner", "crates/anvl-runtime", "crates/anvl-semantic", "crates/anvl-service", "crates/anvl-spec", "crates/anvl-ssa", "crates/anvl-syntax", "crates/anvl-type", "crates/anvl-wasm"]
+members = ["crates/anvl-alloc-config", "crates/anvl-change", "crates/anvl-diagnostic", "crates/anvl-elaborate", "crates/anvl-host", "crates/anvl-native", "crates/anvl-resolve", "crates/anvl-runner", "crates/anvl-runtime", "crates/anvl-semantic", "crates/anvl-service", "crates/anvl-spec", "crates/anvl-ssa", "crates/anvl-syntax", "crates/anvl-type", "crates/anvl-wasm"]
 
 [workspace.package]
 edition = "2024"

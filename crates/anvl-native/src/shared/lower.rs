@@ -2,43 +2,82 @@ use super::source::normal_edges;
 use super::*;
 use anvl_runtime::{BinaryOperator as B, TargetPointerWidth};
 use anvl_ssa::{
-    CheckedOperation as C, Constant, EdgeArgument, Operation as S, PureOperation as P, SsaType,
+    CheckedOperation as C, Constant, EdgeArgument, Operation as S, PureOperation as P,
     Terminator as T, ValueId, VerifiedFunction, VerifiedProgram,
 };
-use anvl_type::CanonicalType;
-use std::{
-    collections::{HashMap, VecDeque},
-    num::NonZeroUsize,
-};
+use rustc_hash::FxHashMap as HashMap;
+use std::{collections::VecDeque, num::NonZeroUsize};
 
-fn scalar_type(ty: &SsaType) -> Result<ScalarType, Error> {
-    match ty {
-        SsaType::Language(CanonicalType::Primitive(p)) => ScalarType::primitive(*p),
-        SsaType::Checked(inner) => scalar_type(inner),
-        SsaType::CheckedCall { result, .. } => scalar_type(result),
-        _ => Err(Error::Unsupported("non-scalar type")),
-    }
+pub(super) fn signature(
+    verified: &VerifiedFunction,
+    representations: &Representations,
+) -> Result<Signature, Error> {
+    let s = verified.function().signature();
+    let parameters = verified
+        .primitive_parameter_types()
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let repr = if let Some(p) = p {
+                ScalarType::primitive(*p)
+                    .map(Repr::scalar)
+                    .or_else(|_| representations.get(&s.parameters()[i]))?
+            } else {
+                representations.get(&s.parameters()[i])?
+            };
+            let mode = verified.parameter_mode(i);
+            Ok((repr, mode, repr.wire_value(&representations.layouts, mode)))
+        })
+        .collect::<Result<Vec<_>, Error>>()?;
+    let result = if let Some(p) = verified.result_primitive_type() {
+        ScalarType::primitive(p)
+            .map(Repr::scalar)
+            .or_else(|_| representations.get(s.result()))?
+    } else {
+        representations.get(s.result())?
+    };
+    Ok(Signature {
+        parameters,
+        result,
+        result_wire: result.wire_value(&representations.layouts, ParameterMode::Read),
+    })
 }
 
-pub(super) fn signature(f: &anvl_ssa::Function) -> Result<Signature, Error> {
-    let s = f.signature();
-    Ok(Signature {
-        parameters: s
-            .parameters()
-            .iter()
-            .enumerate()
-            .map(|(i, t)| {
-                Ok((
-                    scalar_type(t)?,
-                    s.parameter_modes()
-                        .get(i)
-                        .copied()
-                        .unwrap_or(ParameterMode::Read),
-                ))
-            })
-            .collect::<Result<_, Error>>()?,
-        result: scalar_type(s.result())?,
-    })
+pub(super) fn signature_matches(
+    source: &VerifiedFunction,
+    representations: &Representations,
+    signature: &Signature,
+) -> Result<bool, Error> {
+    let original = source.function().signature();
+    if original.parameters().len() != signature.parameters.len() {
+        return Ok(false);
+    }
+    for (i, (actual, mode, wire)) in signature.parameters.iter().enumerate() {
+        let expected = if let Some(p) = source.primitive_parameter_types()[i] {
+            ScalarType::primitive(p)
+                .map(Repr::scalar)
+                .or_else(|_| representations.get(&original.parameters()[i]))?
+        } else {
+            representations.get(&original.parameters()[i])?
+        };
+        let expected_mode = source.parameter_mode(i);
+        if *actual != expected
+            || *mode != expected_mode
+            || *wire != expected.wire_value(&representations.layouts, expected_mode)
+        {
+            return Ok(false);
+        }
+    }
+    let expected = if let Some(p) = source.result_primitive_type() {
+        ScalarType::primitive(p)
+            .map(Repr::scalar)
+            .or_else(|_| representations.get(original.result()))?
+    } else {
+        representations.get(original.result())?
+    };
+    Ok(signature.result == expected
+        && signature.result_wire
+            == expected.wire_value(&representations.layouts, ParameterMode::Read))
 }
 
 /// Only verified SSA and a closed target descriptor enter this pass.
@@ -48,12 +87,31 @@ pub fn lower(
     limits: Limits,
     workers: NonZeroUsize,
 ) -> Result<LoweredProgram, Error> {
+    lower_with(source, target, limits, workers, 0, |_, _, _, _, _| Ok(0))
+}
+
+pub(super) fn lower_with(
+    source: &VerifiedProgram,
+    target: Target,
+    limits: Limits,
+    workers: NonZeroUsize,
+    verification_work: usize,
+    check: impl Fn(
+        &VerifiedFunction,
+        &Function,
+        &[CallTarget],
+        &Representations,
+        &mut verify::Scratch,
+    ) -> Result<usize, Error>
+    + Sync,
+) -> Result<LoweredProgram, Error> {
     if source.target_pointer_width() != TargetPointerWidth::W64 {
         return Err(Error::Unsupported("target width"));
     }
     if source.functions().len() > limits.functions {
         return Err(Error::Limit("functions"));
     }
+    let representations = Representations::collect(source, limits)?;
     let by_subject = source
         .functions()
         .iter()
@@ -66,26 +124,16 @@ pub fn lower(
     let mut active = vec![false; source.functions().len()];
     let mut pending = vec![entry];
     let mut fuel = Fuel(limits.work);
+    fuel.charge(representations.work)?;
     while let Some(index) = pending.pop() {
         if active[index] {
             continue;
         }
         active[index] = true;
-        for block in source.functions()[index].function().blocks_ref() {
-            fuel.charge(1 + block.instructions().len())?;
-            for instruction in block.instructions() {
-                let callee = match instruction.operation() {
-                    S::Call { callee, .. }
-                    | S::Checked {
-                        operation: C::Call { callee, .. },
-                        ..
-                    } => Some(callee),
-                    _ => None,
-                };
-                if let Some(callee) = callee {
-                    pending.push(*by_subject.get(callee).ok_or(Error::Invalid("callee"))?);
-                }
-            }
+        let function = &source.functions()[index];
+        fuel.charge(function.block_count() + function.instruction_count())?;
+        for callee in function.referenced_definitions() {
+            pending.push(*by_subject.get(callee).ok_or(Error::Invalid("callee"))?);
         }
     }
     let jobs = source
@@ -93,21 +141,56 @@ pub fn lower(
         .iter()
         .enumerate()
         .filter(|(i, _)| active[*i])
-        .map(|(_, f)| f)
         .collect::<Vec<_>>();
     let ids = jobs
         .iter()
         .enumerate()
-        .map(|(i, f)| (f.function().subject(), i as u32))
+        .map(|(i, (_, f))| (f.function().subject(), i as u32))
         .collect::<HashMap<_, _>>();
+    let targets = jobs
+        .iter()
+        .map(|(_, f)| {
+            Ok(CallTarget {
+                subject: f.function().subject().clone(),
+                signature: std::sync::Arc::new(signature(f, &representations)?),
+            })
+        })
+        .collect::<Result<Vec<_>, Error>>()?;
+    let mut verification_fuel = Fuel(limits.work);
+    verification_fuel.charge(verification_work)?;
     let mut functions = Vec::with_capacity(jobs.len());
-    anvl_type::parallel::for_each_ordered(
+    #[derive(Default)]
+    struct Worker {
+        lower: Scratch,
+        verify: verify::Scratch,
+    }
+    anvl_type::parallel::for_each_ordered_with_state(
         &jobs,
         workers,
-        |_, f| lower_function(f, &ids, limits),
+        Worker::default,
+        |ordinal, (index, f), scratch| {
+            let (function, work) = lower_function(
+                f,
+                *index as u32,
+                &ids,
+                &representations,
+                &targets[ordinal],
+                limits,
+                &mut scratch.lower,
+            )?;
+            let verified_work = check(
+                f,
+                &function,
+                &targets,
+                &representations,
+                &mut scratch.verify,
+            )?;
+            Ok::<_, Error>((function, work, verified_work))
+        },
         |_, result| {
-            let (function, work) = result?;
+            let (function, work, verified_work) = result?;
             fuel.charge(work)?;
+            verification_fuel.charge(verified_work)?;
             functions.push(function);
             Ok::<_, Error>(())
         },
@@ -116,11 +199,13 @@ pub fn lower(
         target,
         entry: *ids.get(source.entry()).ok_or(Error::Invalid("entry"))?,
         functions,
+        layouts: representations.layouts,
     })
 }
 
 struct Builder<'a> {
-    source: &'a anvl_ssa::Function,
+    block_parameters: Vec<std::ops::Range<Reg>>,
+    representations: &'a Representations,
     ids: &'a HashMap<&'a DigestDescriptor, u32>,
     output: Function,
     blocks: Vec<Option<Block>>,
@@ -133,13 +218,14 @@ struct Builder<'a> {
     limits: Limits,
     fuel: Fuel,
     emitted: usize,
+    current_origin: u32,
 }
 
 #[derive(Default)]
 struct Code {
     operations: Vec<Op>,
-    origins: Vec<Origin>,
-    current: Origin,
+    origins: Vec<u32>,
+    current: u32,
 }
 impl Code {
     fn push(&mut self, op: Op) {
@@ -148,17 +234,38 @@ impl Code {
     }
 }
 
+#[derive(Default)]
+struct Scratch {
+    reachable: Vec<bool>,
+    pending: VecDeque<u32>,
+    block_parameters: Vec<std::ops::Range<Reg>>,
+    offsets: Vec<u32>,
+    blocks: Vec<Option<Block>>,
+    code: Code,
+    remap: Vec<Option<u32>>,
+    predecessors: Vec<u32>,
+    inline: Vec<bool>,
+}
+
 fn lower_function<'a>(
     verified: &'a VerifiedFunction,
+    source_index: u32,
     ids: &'a HashMap<&'a DigestDescriptor, u32>,
+    representations: &'a Representations,
+    binding: &CallTarget,
     limits: Limits,
+    scratch: &mut Scratch,
 ) -> Result<(Function, usize), Error> {
     let source = verified.function();
     if source.blocks_ref().len() > limits.blocks {
         return Err(Error::Limit("blocks"));
     }
-    let mut reachable = vec![false; source.blocks_ref().len()];
-    let mut pending = VecDeque::from([0u32]);
+    let reachable = &mut scratch.reachable;
+    reachable.clear();
+    reachable.resize(source.blocks_ref().len(), false);
+    let pending = &mut scratch.pending;
+    pending.clear();
+    pending.push_back(0);
     while let Some(id) = pending.pop_front() {
         let seen = reachable
             .get_mut(id as usize)
@@ -172,127 +279,202 @@ fn lower_function<'a>(
             pending.push_back(edge.target().get());
         }
     }
-    let max = source
-        .blocks_ref()
-        .iter()
-        .flat_map(|b| {
-            b.parameters()
-                .iter()
-                .chain(b.instructions().iter().flat_map(|i| i.results()))
-        })
-        .map(|d| d.id().get() as usize + 1)
-        .max()
-        .unwrap_or(0);
-    if max > limits.values {
+    let source_count = verified.instruction_count();
+    if verified.value_count() > limits.values {
         return Err(Error::Limit("values"));
     }
-    let sig = signature(source)?;
+    let mut types = verified
+        .primitive_value_types()
+        .iter()
+        .map(|p| {
+            p.and_then(|p| ScalarType::primitive(p).ok())
+                .map(Ty::scalar)
+        })
+        .collect::<Vec<_>>();
+    let mut source_origins = Vec::with_capacity(source_count + 1);
+    source_origins.push(Origin::default());
+    let origin_offsets = &mut scratch.offsets;
+    origin_offsets.clear();
+    let mut projection_calls = Vec::new();
+    let mut has_text = false;
+    let mut block_parameters = std::mem::take(&mut scratch.block_parameters);
+    block_parameters.clear();
+    let mut next_value = 0u32;
+    let compound = !verified.layout_types().is_empty();
+    let scan_calls = compound || !verified.referenced_definitions().is_empty();
+    for block in source.blocks_ref() {
+        let active = reachable[block.id().get() as usize];
+        let mut define = |d: &anvl_ssa::ResultDef| -> Result<(), Error> {
+            let index = d.id().get() as usize;
+            if index >= limits.values {
+                return Err(Error::Limit("values"));
+            }
+            if active && types[index].is_none() {
+                types[index] = representations.get(d.ty()).ok().map(Repr::ty);
+            }
+            Ok(())
+        };
+        let first = next_value;
+        next_value = next_value
+            .checked_add(
+                u32::try_from(block.parameters().len()).map_err(|_| Error::Limit("values"))?,
+            )
+            .ok_or(Error::Limit("values"))?;
+        block_parameters.push(first..next_value);
+        if compound {
+            for d in block.parameters() {
+                define(d)?;
+            }
+        }
+        origin_offsets.push(source_origins.len() as u32);
+        for ins in block.instructions() {
+            source_origins.push(Origin::instruction(ins));
+            next_value = next_value
+                .checked_add(
+                    u32::try_from(ins.results().len()).map_err(|_| Error::Limit("values"))?,
+                )
+                .ok_or(Error::Limit("values"))?;
+            if compound {
+                for d in ins.results() {
+                    define(d)?;
+                }
+            }
+            if active && scan_calls {
+                match ins.operation() {
+                    S::Constant(Constant::Text(_)) => has_text = true,
+                    S::Checked {
+                        operation: C::Call { .. },
+                        argument_modes,
+                        ..
+                    } if argument_modes.contains(&ParameterMode::Inout) => {
+                        projection_calls.push(ins)
+                    }
+                    S::Call { .. } if ins.results().len() > 1 => projection_calls.push(ins),
+                    _ => {}
+                }
+            }
+        }
+    }
+    debug_assert_eq!(next_value as usize, verified.value_count());
+    let max = types.len();
+    let sig = binding.signature.clone();
     let output = Function {
+        source_index,
+        source_origins,
         subject: source.subject().clone(),
         signature: sig,
-        types: vec![None; max],
+        types,
         blocks: Vec::new(),
-        operations: Vec::new(),
-        origins: Vec::new(),
+        operations: Vec::with_capacity(source_count),
+        origins: Vec::with_capacity(source_count),
         checks: Vec::new(),
         sites: Vec::new(),
         locals: Vec::new(),
+        operand_data: Vec::new(),
+        call_argument_data: Vec::new(),
     };
+    let mut blocks = std::mem::take(&mut scratch.blocks);
+    blocks.clear();
+    blocks.resize(source.blocks_ref().len(), None);
     let mut b = Builder {
-        source,
+        block_parameters,
+        representations,
         ids,
         output,
-        blocks: vec![None; source.blocks_ref().len()],
-        outcomes: HashMap::new(),
-        text: HashMap::new(),
-        panics: HashMap::new(),
-        accesses: HashMap::new(),
+        blocks,
+        outcomes: HashMap::default(),
+        text: HashMap::default(),
+        panics: HashMap::default(),
+        accesses: HashMap::default(),
         parameter_places: Vec::new(),
         parameter_addresses: Vec::new(),
         limits,
         fuel: Fuel(limits.work),
         emitted: 0,
+        current_origin: 0,
     };
     b.fuel.charge(max)?;
-    for block in source
-        .blocks_ref()
-        .iter()
-        .filter(|block| reachable[block.id().get() as usize])
-    {
-        for d in block
-            .parameters()
-            .iter()
-            .chain(block.instructions().iter().flat_map(|i| i.results()))
-        {
-            if let Ok(kind) = scalar_type(d.ty()) {
-                b.output.types[d.id().get() as usize] = Some(Ty::Scalar(kind));
-            }
-        }
+    if has_text {
+        b.text = source::static_text(source, &mut b.fuel)?;
     }
-    b.text = source::static_text(source, &mut b.fuel)?;
     // Create physical references for inout parameters; their SSA snapshots
     // remain ordinary values. CommitEntryInout becomes a write-through store.
-    let entry_parameters = &source.blocks_ref()[0].parameters();
-    for (i, (_, mode)) in b.output.signature.parameters.clone().iter().enumerate() {
-        if *mode == ParameterMode::Inout {
-            let kind = b.kind(entry_parameters[i].id().get())?;
-            let address = b.reg(Ty::Address(kind))?;
+    for i in 0..b.output.signature.parameters.len() {
+        if b.output.signature.parameters[i].1 == ParameterMode::Inout {
+            let kind = b.repr(i as u32)?;
+            let address = b.reg(Ty::address(kind))?;
             b.parameter_addresses.push(address);
         }
     }
-    b.parameter_places = source::parameter_places(source, &reachable, max, &mut b.fuel)?;
-    // Predeclare multi-result call projections before visiting CFG blocks.
-    for block in source
-        .blocks_ref()
-        .iter()
-        .filter(|block| reachable[block.id().get() as usize])
-    {
-        for ins in block.instructions() {
-            if let S::Checked {
-                result_type,
-                arguments,
-                argument_modes,
-                operation,
-                ..
-            } = ins.operation()
-            {
-                let r = ins.results()[0].id().get();
-                let mut values = Vec::new();
-                if matches!(operation, C::Call { .. }) {
-                    for (arg, mode) in arguments.iter().zip(argument_modes) {
-                        if *mode == ParameterMode::Inout {
-                            let kind = b.kind(arg.get())?;
-                            values.push(b.reg(Ty::Scalar(kind))?);
-                        }
-                    }
-                } else {
-                    let _ = scalar_type(result_type)?;
+    b.parameter_places = source::parameter_places(source, reachable, max, &mut b.fuel)?;
+    // Only calls with inout results need projections before CFG traversal.
+    for ins in projection_calls {
+        if let S::Checked {
+            arguments,
+            argument_modes,
+            ..
+        } = ins.operation()
+        {
+            let r = ins.results()[0].id().get();
+            let mut values = Vec::new();
+            for (arg, mode) in arguments.iter().zip(argument_modes) {
+                if *mode == ParameterMode::Inout {
+                    let kind = b.repr(arg.get())?;
+                    values.push(b.reg(kind.ty())?);
                 }
-                if !values.is_empty() {
-                    b.outcomes.insert(r, values);
-                }
-            } else if matches!(ins.operation(), S::Call { .. }) && ins.results().len() > 1 {
-                b.outcomes.insert(
-                    ins.results()[0].id().get(),
-                    ins.results().iter().skip(1).map(|r| r.id().get()).collect(),
-                );
             }
+            if !values.is_empty() {
+                b.outcomes.insert(r, values);
+            }
+        } else {
+            b.outcomes.insert(
+                ins.results()[0].id().get(),
+                ins.results().iter().skip(1).map(|r| r.id().get()).collect(),
+            );
         }
     }
-    let mut ops = Code::default();
+    let predecessors = &mut scratch.predecessors;
+    predecessors.clear();
+    predecessors.resize(source.blocks_ref().len(), 0);
     for block in source
         .blocks_ref()
         .iter()
         .filter(|block| reachable[block.id().get() as usize])
     {
-        let id = block.id().get();
+        for edge in normal_edges(block.terminator()) {
+            b.fuel.charge(1)?;
+            predecessors[edge.target().get() as usize] += 1;
+        }
+    }
+    let inline = &mut scratch.inline;
+    inline.clear();
+    inline.resize(source.blocks_ref().len(), false);
+    for block in source
+        .blocks_ref()
+        .iter()
+        .filter(|block| reachable[block.id().get() as usize])
+    {
+        if let T::Jump(edge) | T::CheckedSwitch { success: edge, .. } = block.terminator()
+            && edge.target().get() > block.id().get()
+            && predecessors[edge.target().get() as usize] == 1
+        {
+            inline[edge.target().get() as usize] = true;
+        }
+    }
+    let mut ops = std::mem::take(&mut scratch.code);
+    ops.current = 0;
+    for head in source
+        .blocks_ref()
+        .iter()
+        .filter(|block| reachable[block.id().get() as usize] && !inline[block.id().get() as usize])
+    {
+        let id = head.id().get();
         let mut current = id;
-        let parameters = block
-            .parameters()
-            .iter()
-            .filter(|p| b.output.types[p.id().get() as usize].is_some())
-            .map(|p| p.id().get())
-            .collect();
+        let parameters = b.block_parameters[id as usize]
+            .clone()
+            .filter(|p| b.output.types[*p as usize].is_some())
+            .collect::<Regs>();
+        let parameters = b.operands(parameters)?;
         b.blocks[id as usize] = Some(Block {
             parameters,
             operations: 0..0,
@@ -306,11 +488,38 @@ fn lower_function<'a>(
                 });
             }
         }
-        for ins in block.instructions() {
-            b.instruction(ins, &mut current, &mut ops)?;
+        let mut block = head;
+        loop {
+            let id = block.id().get();
+            let mut result_start = b.block_parameters[id as usize].end;
+            for (i, ins) in block.instructions().iter().enumerate() {
+                b.current_origin = origin_offsets[id as usize] + i as u32;
+                b.instruction(ins, result_start, &mut current, &mut ops)?;
+                result_start += ins.results().len() as u32;
+            }
+            if let T::Jump(edge) | T::CheckedSwitch { success: edge, .. } = block.terminator()
+                && inline[edge.target().get() as usize]
+            {
+                let target = &source.blocks_ref()[edge.target().get() as usize];
+                let values = b.edge_values(edge)?;
+                ops.current = 0;
+                for (result, value) in b.block_parameters[target.id().get() as usize]
+                    .clone()
+                    .filter(|p| b.output.types[*p as usize].is_some())
+                    .zip(values)
+                {
+                    ops.push(Op::Copy {
+                        result,
+                        source: value,
+                    });
+                }
+                block = target;
+            } else {
+                let end = b.terminator(block.terminator(), &mut current, &mut ops)?;
+                b.finish(current, &mut ops, end)?;
+                break;
+            }
         }
-        let end = b.terminator(block.terminator(), &mut current, &mut ops)?;
-        b.finish(current, &mut ops, end)?;
     }
     // Each normal return reaches its explicit storage epilogue. Panic exits do not.
     if !b.output.locals.is_empty() {
@@ -327,16 +536,18 @@ fn lower_function<'a>(
             let epilogue = b.block()?;
             b.blocks[index].as_mut().unwrap().end = End::Jump(Edge {
                 target: epilogue,
-                arguments: vec![],
+                arguments: Operands::default(),
             });
-            ops.current = Origin::default();
+            ops.current = 0;
             for slot in (0..b.output.locals.len()).rev() {
                 ops.push(Op::Release { slot: slot as u32 });
             }
             b.finish(epilogue, &mut ops, End::Return(value))?;
         }
     }
-    let mut remap = vec![None; b.blocks.len()];
+    let remap = &mut scratch.remap;
+    remap.clear();
+    remap.resize(b.blocks.len(), None);
     let mut next = 0;
     for (i, block) in b.blocks.iter().enumerate() {
         if block.is_some() {
@@ -345,7 +556,7 @@ fn lower_function<'a>(
         }
     }
     b.output.blocks.reserve_exact(next as usize);
-    for mut block in b.blocks.into_iter().flatten() {
+    for mut block in b.blocks.drain(..).flatten() {
         let rewrite = |e: &mut Edge| -> Result<(), Error> {
             e.target = remap
                 .get(e.target as usize)
@@ -363,17 +574,41 @@ fn lower_function<'a>(
         }
         b.output.blocks.push(block);
     }
-    b.output.operations.shrink_to_fit();
-    b.output.origins.shrink_to_fit();
+    scratch.block_parameters = b.block_parameters;
+    scratch.blocks = b.blocks;
+    scratch.code = ops;
     Ok((b.output, limits.work - b.fuel.0))
 }
 
 impl Builder<'_> {
-    fn kind(&self, r: Reg) -> Result<ScalarType, Error> {
-        match self.output.types.get(r as usize).copied().flatten() {
-            Some(Ty::Scalar(k)) => Ok(k),
-            _ => Err(Error::Unsupported("non-scalar value")),
+    fn repr(&self, r: Reg) -> Result<Repr, Error> {
+        self.output
+            .types
+            .get(r as usize)
+            .copied()
+            .flatten()
+            .and_then(Ty::value)
+            .ok_or(Error::Unsupported("non-value representation"))
+    }
+
+    fn operands(&mut self, values: impl IntoIterator<Item = Reg>) -> Result<Operands, Error> {
+        let start =
+            u32::try_from(self.output.operand_data.len()).map_err(|_| Error::Limit("operands"))?;
+        for value in values {
+            self.fuel.charge(1)?;
+            self.output.operand_data.push(value);
         }
+        let end =
+            u32::try_from(self.output.operand_data.len()).map_err(|_| Error::Limit("operands"))?;
+        Ok(Operands {
+            start,
+            count: end - start,
+        })
+    }
+    fn kind(&self, r: Reg) -> Result<ScalarType, Error> {
+        self.repr(r)?
+            .scalar_kind()
+            .ok_or(Error::Unsupported("non-scalar value"))
     }
     fn reg(&mut self, ty: Ty) -> Result<Reg, Error> {
         self.fuel.charge(1)?;
@@ -391,7 +626,7 @@ impl Builder<'_> {
         }
         let id = self.blocks.len() as u32;
         self.blocks.push(Some(Block {
-            parameters: vec![],
+            parameters: Operands::default(),
             operations: 0..0,
             end: End::Return(0),
         }));
@@ -431,6 +666,7 @@ impl Builder<'_> {
         }
         let id = self.output.sites.len() as u32;
         self.output.sites.push(Site {
+            origin: self.current_origin,
             node: node.structural_ordinal(),
             payload,
             provenance: ins.report_provenance(),
@@ -458,11 +694,11 @@ impl Builder<'_> {
                 check,
                 yes: Edge {
                     target: yes,
-                    arguments: vec![],
+                    arguments: Operands::default(),
                 },
                 no: Edge {
                     target: no,
-                    arguments: vec![],
+                    arguments: Operands::default(),
                 },
             },
         )?;
@@ -552,7 +788,7 @@ impl Builder<'_> {
         }
         let float = self.kind(r)?.float();
         let out = if float {
-            self.reg(Ty::Scalar(self.kind(r)?))?
+            self.reg(Ty::scalar(self.kind(r)?))?
         } else {
             r
         };
@@ -570,13 +806,11 @@ impl Builder<'_> {
         }
         Ok(())
     }
-    fn edge(&self, e: &anvl_ssa::Edge) -> Result<Edge, Error> {
-        let destination = &self.source.blocks_ref()[e.target().get() as usize];
-        let args = e
-            .arguments()
+    fn edge_values(&mut self, e: &anvl_ssa::Edge) -> Result<Regs, Error> {
+        e.arguments()
             .iter()
-            .zip(destination.parameters())
-            .filter(|(_, p)| self.output.types[p.id().get() as usize].is_some())
+            .zip(self.block_parameters[e.target().get() as usize].clone())
+            .filter(|(_, p)| self.output.types[*p as usize].is_some())
             .map(|(a, _)| match a {
                 EdgeArgument::Value(v) => Ok(v.get()),
                 EdgeArgument::CheckedSuccess(v) => Ok(v.get()),
@@ -589,21 +823,25 @@ impl Builder<'_> {
                     .ok_or(Error::Invalid("call projection")),
                 _ => Err(Error::Invalid("panic result in normal edge")),
             })
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<Result<Regs, _>>()
+    }
+    fn edge(&mut self, e: &anvl_ssa::Edge) -> Result<Edge, Error> {
+        let args = self.edge_values(e)?;
         Ok(Edge {
             target: e.target().get(),
-            arguments: args,
+            arguments: self.operands(args)?,
         })
     }
     fn instruction(
         &mut self,
         ins: &anvl_ssa::Instruction,
+        result_start: Reg,
         current: &mut u32,
         ops: &mut Code,
     ) -> Result<(), Error> {
         self.fuel.charge(1)?;
-        ops.current = Origin::instruction(ins);
-        let r = ins.results().first().map(|d| d.id().get());
+        ops.current = self.current_origin;
+        let r = (!ins.results().is_empty()).then_some(result_start);
         match ins.operation() {
             S::Constant(c) => {
                 let r = r.ok_or(Error::Invalid("constant"))?;
@@ -618,12 +856,12 @@ impl Builder<'_> {
                     Constant::Text(_) => return Ok(()),
                     Constant::Function { .. } => return Err(Error::Unsupported("function values")),
                 };
-                ops.push(Op::Constant { result: r, bits });
+                ops.push(Op::constant(r, bits));
             }
             S::Copy { value } | S::Move { value } => {
                 let r = r.ok_or(Error::Invalid("copy"))?;
                 if !self.text.contains_key(&r) {
-                    let _ = self.kind(value.get())?;
+                    let _ = self.repr(value.get())?;
                     ops.push(Op::Copy {
                         result: r,
                         source: value.get(),
@@ -632,7 +870,7 @@ impl Builder<'_> {
             }
             S::Drop { value } => {
                 if !self.text.contains_key(&value.get()) {
-                    let _ = self.kind(value.get())?;
+                    let _ = self.repr(value.get())?;
                 }
             }
             S::EndAccess { .. } => {}
@@ -640,8 +878,8 @@ impl Builder<'_> {
                 if *mode == anvl_ssa::AccessMode::Read {
                     return Ok(());
                 }
-                let kind = self.kind(root.get())?;
-                let address = self.reg(Ty::Address(kind))?;
+                let kind = self.repr(root.get())?;
+                let address = self.reg(Ty::address(kind))?;
                 if let Some(ordinal) = self
                     .parameter_places
                     .get(root.get() as usize)
@@ -710,14 +948,7 @@ impl Builder<'_> {
             } => {
                 let r = r.ok_or(Error::Invalid("checked result"))?;
                 match operation {
-                    C::Binary(op) => self.primitive(
-                        r,
-                        Primitive::Binary(*op),
-                        Ids::new(arguments.iter().map(|v| v.get()))?,
-                        ins,
-                        current,
-                        ops,
-                    )?,
+                    C::Binary(op) => self.binary(r, *op, arguments, ins, current, ops)?,
                     C::Unary(op) => self.primitive(
                         r,
                         Primitive::Unary(*op),
@@ -743,7 +974,7 @@ impl Builder<'_> {
                             current,
                             ops,
                         )?;
-                        ops.push(Op::Constant { result: r, bits: 0 });
+                        ops.push(Op::constant(r, 0));
                     }
                     C::Call { callee, .. } => self.call(
                         r,
@@ -754,6 +985,26 @@ impl Builder<'_> {
                         ins,
                         ops,
                     )?,
+                    C::PlaceUpdate { path }
+                        if path
+                            .iter()
+                            .all(|s| matches!(s, anvl_ssa::ProjectionKind::Field(_))) =>
+                    {
+                        let path = path
+                            .iter()
+                            .map(|s| match s {
+                                anvl_ssa::ProjectionKind::Field(i) => *i,
+                                _ => unreachable!(),
+                            })
+                            .collect::<Vec<_>>();
+                        self.update(
+                            r,
+                            arguments[0].get(),
+                            arguments.last().ok_or(Error::Invalid("update RHS"))?.get(),
+                            &path,
+                            ops,
+                        )?;
+                    }
                     _ => return Err(Error::Unsupported("checked aggregate operation")),
                 }
             }
@@ -772,17 +1023,189 @@ impl Builder<'_> {
                 ins,
                 ops,
             )?,
-            S::UnpackPattern { value, paths } if paths.iter().all(|p| p.is_empty()) => {
-                for result in ins.results() {
-                    ops.push(Op::Copy {
-                        result: result.id().get(),
-                        source: value.get(),
-                    });
+            S::UnpackPattern { value, paths } => {
+                for (index, path) in paths.iter().enumerate() {
+                    self.project_path(result_start + index as u32, value.get(), path, ops)?;
                 }
             }
             _ => return Err(Error::Unsupported("representation family")),
         }
         Ok(())
+    }
+    fn project(&mut self, base: Reg, field: u32, ops: &mut Code) -> Result<Reg, Error> {
+        let Some(id) = self.repr(base)?.aggregate_id() else {
+            return Err(Error::Unsupported("projection family"));
+        };
+        let ty = self.representations.layouts[id as usize]
+            .fields
+            .get(field as usize)
+            .ok_or(Error::Invalid("field ordinal"))?
+            .repr
+            .ty();
+        let result = self.reg(ty)?;
+        ops.push(Op::Project {
+            result,
+            base,
+            field,
+        });
+        Ok(result)
+    }
+    fn project_path(
+        &mut self,
+        result: Reg,
+        mut base: Reg,
+        path: &[anvl_ssa::PatternStep],
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        for step in path {
+            let field = match step {
+                anvl_ssa::PatternStep::Tuple(i) | anvl_ssa::PatternStep::Field(i) => *i,
+                _ => return Err(Error::Unsupported("enum pattern payload")),
+            };
+            base = self.project(base, field, ops)?;
+        }
+        ops.push(Op::Copy {
+            result,
+            source: base,
+        });
+        Ok(())
+    }
+    fn update(
+        &mut self,
+        result: Reg,
+        base: Reg,
+        rhs: Reg,
+        path: &[u32],
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        self.fuel.charge(1)?;
+        let Some((field, tail)) = path.split_first() else {
+            ops.push(Op::Copy {
+                result,
+                source: rhs,
+            });
+            return Ok(());
+        };
+        let Some(id) = self.repr(base)?.aggregate_id() else {
+            return Err(Error::Invalid("update base"));
+        };
+        let count = self.representations.layouts[id as usize].fields.len();
+        let mut fields = Vec::with_capacity(count);
+        for i in 0..count {
+            let value = self.project(base, i as u32, ops)?;
+            fields.push(if i == *field as usize {
+                let updated = self.reg(self.repr(value)?.ty())?;
+                self.update(updated, value, rhs, tail, ops)?;
+                updated
+            } else {
+                value
+            });
+        }
+        if *field as usize >= count {
+            return Err(Error::Invalid("update field"));
+        }
+        let fields = self.operands(fields)?;
+        ops.push(Op::Compose { result, fields });
+        Ok(())
+    }
+    fn binary(
+        &mut self,
+        result: Reg,
+        operation: B,
+        args: &[ValueId],
+        ins: &anvl_ssa::Instruction,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        if self.repr(args[0].get())?.scalar_kind().is_some() {
+            return self.primitive(
+                result,
+                Primitive::Binary(operation),
+                Ids::new(args.iter().map(|v| v.get()))?,
+                ins,
+                current,
+                ops,
+            );
+        }
+        if !matches!(operation, B::Equal | B::NotEqual) {
+            return Err(Error::Unsupported("aggregate binary"));
+        }
+        let equal = self.equal(args[0].get(), args[1].get(), current, ops)?;
+        ops.push(if operation == B::Equal {
+            Op::Copy {
+                result,
+                source: equal,
+            }
+        } else {
+            Op::Primitive {
+                result,
+                primitive: Primitive::Unary(anvl_runtime::UnaryOperator::LogicalNot),
+                arguments: Ids::one(equal),
+                guards: Ids::default(),
+            }
+        });
+        Ok(())
+    }
+    fn equal(
+        &mut self,
+        left: Reg,
+        right: Reg,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<Reg, Error> {
+        self.fuel.charge(1)?;
+        let result = self.reg(Ty::scalar(ScalarType::Bool))?;
+        let Some(id) = self.repr(left)?.aggregate_id() else {
+            ops.push(Op::Primitive {
+                result,
+                primitive: Primitive::Binary(B::Equal),
+                arguments: Ids::two(left, right),
+                guards: Ids::default(),
+            });
+            return Ok(result);
+        };
+        let join = self.block()?;
+        let parameters = self.operands([result])?;
+        self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
+        let count = self.representations.layouts[id as usize].fields.len();
+        let false_value = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::constant(false_value, 0));
+        for i in 0..count {
+            let a = self.project(left, i as u32, ops)?;
+            let b = self.project(right, i as u32, ops)?;
+            let condition = self.equal(a, b, current, ops)?;
+            let next = self.block()?;
+            let false_arguments = self.operands([false_value])?;
+            self.finish(
+                *current,
+                ops,
+                End::Branch {
+                    condition,
+                    yes: Edge {
+                        target: next,
+                        arguments: Operands::default(),
+                    },
+                    no: Edge {
+                        target: join,
+                        arguments: false_arguments,
+                    },
+                },
+            )?;
+            *current = next;
+        }
+        let yes = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::constant(yes, 1));
+        let arguments = self.operands([yes])?;
+        self.finish(
+            *current,
+            ops,
+            End::Jump(Edge {
+                target: join,
+                arguments,
+            }),
+        )?;
+        *current = join;
+        Ok(result)
     }
     fn conversion(
         &mut self,
@@ -819,14 +1242,7 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         match p {
-            P::Binary(op) => self.primitive(
-                r,
-                Primitive::Binary(*op),
-                Ids::new(args.iter().map(|v| v.get()))?,
-                ins,
-                current,
-                ops,
-            ),
+            P::Binary(op) => self.binary(r, *op, args, ins, current, ops),
             P::Unary(op) => self.primitive(
                 r,
                 Primitive::Unary(*op),
@@ -836,17 +1252,47 @@ impl Builder<'_> {
                 ops,
             ),
             P::Convert(c) => self.conversion(r, c, args, ins, current, ops),
-            P::PatternProject { path } | P::PatternBorrow { path } if path.is_empty() => {
-                ops.push(Op::Copy {
+            P::Tuple => {
+                ops.push(Op::Compose {
                     result: r,
-                    source: args[0].get(),
+                    fields: self.operands(args.iter().map(|v| v.get()))?,
                 });
                 Ok(())
             }
-            P::PatternTest {
-                pattern: anvl_ssa::PatternShape::Wildcard,
-            } => {
-                ops.push(Op::Constant { result: r, bits: 1 });
+            P::ConstructRecord { field_ordinals, .. } => {
+                let Some(id) = self.repr(r)?.aggregate_id() else {
+                    return Err(Error::Invalid("record result"));
+                };
+                let mut fields = vec![None; self.representations.layouts[id as usize].fields.len()];
+                for (arg, ordinal) in args.iter().zip(field_ordinals) {
+                    let slot = fields
+                        .get_mut(*ordinal as usize)
+                        .ok_or(Error::Invalid("record ordinal"))?;
+                    if slot.replace(arg.get()).is_some() {
+                        return Err(Error::Invalid("duplicate record field"));
+                    }
+                }
+                let fields = fields
+                    .into_iter()
+                    .map(|r| r.ok_or(Error::Invalid("missing record field")))
+                    .collect::<Result<Regs, _>>()?;
+                let fields = self.operands(fields)?;
+                ops.push(Op::Compose { result: r, fields });
+                Ok(())
+            }
+            P::ProjectField { field_ordinal } => {
+                ops.push(Op::Project {
+                    result: r,
+                    base: args[0].get(),
+                    field: *field_ordinal,
+                });
+                Ok(())
+            }
+            P::PatternProject { path } | P::PatternBorrow { path } => {
+                self.project_path(r, args[0].get(), path, ops)
+            }
+            P::PatternTest { pattern } if irrefutable(pattern) => {
+                ops.push(Op::constant(r, 1));
                 Ok(())
             }
             _ => Err(Error::Unsupported("aggregate or pattern operation")),
@@ -864,10 +1310,10 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         let function = *self.ids.get(callee).ok_or(Error::Invalid("call target"))?;
-        let mut arguments = Vec::new();
+        let mut arguments = SmallVec::<[Argument; 2]>::new();
         let mut inout = Vec::new();
         for (i, arg) in args.iter().enumerate() {
-            let kind = self.kind(arg.get())?;
+            let kind = self.repr(arg.get())?;
             if modes.get(i) == Some(&ParameterMode::Inout) {
                 let token = tokens
                     .get(i)
@@ -883,18 +1329,50 @@ impl Builder<'_> {
                 });
                 inout.push(address);
             } else {
+                let value = if kind.wire(&self.representations.layouts) == WireClass::Address {
+                    let address = self.reg(Ty::address(kind))?;
+                    let slot = self.output.locals.len() as u32;
+                    self.output.locals.push(kind);
+                    ops.push(Op::LocalAddress {
+                        result: address,
+                        slot,
+                        initial: arg.get(),
+                    });
+                    address
+                } else {
+                    arg.get()
+                };
                 arguments.push(Argument {
-                    value: arg.get(),
-                    extension: kind.extension(),
+                    value,
+                    extension: if value == arg.get() {
+                        kind.extension()
+                    } else {
+                        Extension::None
+                    },
                 });
             }
         }
         let site = self.site(ins, None)?;
+        let result_repr = self.repr(r)?;
+        let return_slot = if result_repr.wire(&self.representations.layouts) == WireClass::Address {
+            let slot = self.output.locals.len() as u32;
+            self.output.locals.push(result_repr);
+            std::num::NonZeroU32::new(slot + 1)
+        } else {
+            None
+        };
+        let start = u32::try_from(self.output.call_argument_data.len())
+            .map_err(|_| Error::Limit("call arguments"))?;
+        let count = u32::try_from(arguments.len()).map_err(|_| Error::Limit("call arguments"))?;
+        self.fuel.charge(arguments.len())?;
+        self.output.call_argument_data.extend(arguments);
+        let arguments = Operands { start, count };
         ops.push(Op::Call {
             result: r,
             function,
             arguments,
             site,
+            return_slot,
         });
         if !inout.is_empty() {
             let results = self
@@ -935,12 +1413,9 @@ impl Builder<'_> {
             } => {
                 for case in cases {
                     let k = self.kind(scrutinee.get())?;
-                    let literal = self.reg(Ty::Scalar(k))?;
-                    let condition = self.reg(Ty::Scalar(ScalarType::Bool))?;
-                    ops.push(Op::Constant {
-                        result: literal,
-                        bits: case.value,
-                    });
+                    let literal = self.reg(Ty::scalar(k))?;
+                    let condition = self.reg(Ty::scalar(ScalarType::Bool))?;
+                    ops.push(Op::constant(literal, case.value));
                     ops.push(Op::Primitive {
                         result: condition,
                         primitive: Primitive::Binary(B::Equal),
@@ -948,15 +1423,16 @@ impl Builder<'_> {
                         guards: Ids::default(),
                     });
                     let next = self.block()?;
+                    let yes = self.edge(&case.edge)?;
                     self.finish(
                         *current,
                         ops,
                         End::Branch {
                             condition,
-                            yes: self.edge(&case.edge)?,
+                            yes,
                             no: Edge {
                                 target: next,
-                                arguments: vec![],
+                                arguments: Operands::default(),
                             },
                         },
                     )?;
@@ -965,5 +1441,15 @@ impl Builder<'_> {
                 End::Jump(self.edge(default)?)
             }
         })
+    }
+}
+
+fn irrefutable(pattern: &anvl_ssa::PatternShape) -> bool {
+    use anvl_ssa::PatternShape;
+    match pattern {
+        PatternShape::Wildcard => true,
+        PatternShape::Tuple(fields) => fields.iter().all(irrefutable),
+        PatternShape::Record { fields, .. } => fields.iter().all(|(_, p)| irrefutable(p)),
+        _ => false,
     }
 }

@@ -70,7 +70,7 @@ fn source_binding_rejects_the_wrong_assertion_operand_and_aliased_inout() {
     let source = compile("module main; fn main(x:bool,y:bool)->u8 !{panic} {assert(x);7_u8}");
     let mut mutant = draft(&source);
     let f = &mut mutant.functions[0];
-    let other = f.blocks[0].parameters[1];
+    let other = f.operands(f.blocks[0].parameters).unwrap()[1];
     f.checks[0].predicate = Predicate::True(other);
     assert_eq!(
         verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
@@ -81,10 +81,13 @@ fn source_binding_rejects_the_wrong_assertion_operand_and_aliased_inout() {
     );
     let mut mutant = draft(&source);
     let mut changed = false;
-    for op in mutant.functions.iter_mut().flat_map(|f| &mut f.operations) {
-        if let Op::Call { arguments, .. } = op {
-            arguments[1] = arguments[0].clone();
-            changed = true;
+    for function in &mut mutant.functions {
+        for op in &function.operations {
+            if let Op::Call { arguments, .. } = op {
+                let start = arguments.start as usize;
+                function.call_argument_data[start + 1] = function.call_argument_data[start].clone();
+                changed = true;
+            }
         }
     }
     assert!(changed);
@@ -102,10 +105,120 @@ fn source_value_types_cannot_be_relabelled_even_for_unused_results() {
     let Predicate::True(reg) = f.checks[0].predicate else {
         unreachable!()
     };
-    f.types[reg as usize] = Some(Ty::Scalar(ScalarType::Unsigned(8)));
+    f.types[reg as usize] = Some(Ty::scalar(ScalarType::Unsigned(8)));
     assert_eq!(
         verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
         Err(Error::Invalid("source value type binding"))
+    );
+}
+
+#[test]
+fn aggregate_layout_wire_and_origin_mutations_are_rejected() {
+    let source = compile(
+        "module main; struct R {a:u8,b:u64,c:u16,} fn id(x:R)->R !{} {x} fn main()->bool !{} {id(R {a:1_u8,b:2_u64,c:3_u16}).b==2_u64}",
+    );
+    let original = draft(&source);
+    let layout = original
+        .layouts
+        .iter()
+        .find(|l| l.definition.is_some())
+        .unwrap();
+    assert_eq!(
+        (layout.size, layout.alignment, layout.wire),
+        (24, 8, WireClass::Address)
+    );
+    assert_eq!(
+        layout.fields.iter().map(|f| f.offset).collect::<Vec<_>>(),
+        [0, 8, 16]
+    );
+    let mut mutant = original.clone();
+    mutant
+        .layouts
+        .iter_mut()
+        .find(|l| l.definition.is_some())
+        .unwrap()
+        .fields[1]
+        .offset = 1;
+    reject(&source, mutant);
+    let mut mutant = original.clone();
+    let function = mutant
+        .functions
+        .iter_mut()
+        .find(|f| f.signature.result_wire.class == WireClass::Address)
+        .unwrap();
+    std::sync::Arc::make_mut(&mut function.signature)
+        .result_wire
+        .class = WireClass::ScalarPair;
+    reject(&source, mutant);
+    let mut mutant = original;
+    mutant.functions[0].origins[0] = u32::MAX;
+    reject(&source, mutant);
+    assert_eq!(std::mem::size_of::<Option<Ty>>(), 4);
+    assert!(std::mem::size_of::<Op>() <= 32);
+}
+
+#[test]
+fn aggregate_inout_stores_precede_later_panics_and_preserve_rhs_atomicity() {
+    let source = compile(
+        "module main; struct R {a:u8,b:u8,} fn fail(inout x:R) !{panic} {x.a=7_u8;x.b=1_u8/0_u8;} fn main(inout x:R) !{panic} {fail(inout x);}",
+    );
+    let entry = source
+        .functions()
+        .iter()
+        .find(|f| f.function().subject() == source.entry())
+        .unwrap()
+        .function();
+    let anvl_ssa::SsaType::Language(anvl_type::CanonicalType::Nominal { symbol, .. }) =
+        &entry.signature().parameters()[0]
+    else {
+        unreachable!()
+    };
+    let definition = source
+        .nominal_context()
+        .unwrap()
+        .declaration(symbol)
+        .unwrap()
+        .subject()
+        .clone();
+    let byte = |value| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    };
+    let argument = RuntimeValue::Record {
+        definition: definition.clone(),
+        fields: Box::new([byte(1), byte(2)]),
+    };
+    let expected = anvl_ssa::SsaInterpreter::new(
+        &source,
+        anvl_runtime::MachineInput::new(
+            [argument.clone()],
+            [],
+            [],
+            anvl_runtime::MachineLimits::generous(),
+        )
+        .unwrap(),
+    )
+    .run();
+    assert_eq!(
+        expected.inout_outputs(),
+        &[RuntimeValue::Record {
+            definition,
+            fields: Box::new([byte(7), byte(2)])
+        }]
+    );
+    assert!(
+        matches!(expected.outcome(), Some(Outcome::Panic(info)) if info.payload()==&PanicPayload::DivideByZero)
+    );
+    let verified = verify(
+        &source,
+        draft(&source),
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    assert_eq!(
+        interpret(&verified, &[argument], ExecutionLimits::default()).unwrap(),
+        expected
     );
 }
 
@@ -177,10 +290,12 @@ fn nan_and_narrow_call_extension_mutations_are_rejected() {
     let source = compile("module main; fn id(x:i8)->i8 {x} fn main(x:i8)->i8 {id(x)}");
     let mut mutant = draft(&source);
     let mut changed = false;
-    for op in mutant.functions.iter_mut().flat_map(|f| &mut f.operations) {
-        if let Op::Call { arguments, .. } = op {
-            arguments[0].extension = Extension::None;
-            changed = true;
+    for function in &mut mutant.functions {
+        for op in &function.operations {
+            if let Op::Call { arguments, .. } = op {
+                function.call_argument_data[arguments.start as usize].extension = Extension::None;
+                changed = true;
+            }
         }
     }
     assert!(changed);
@@ -328,8 +443,20 @@ fn source_panic_cleanup_rejects_host_and_allocator_effect_mutations() {
             block.terminator().clone(),
         );
         function.blocks_mut()[edge.target().get() as usize] = bad;
+        let values = function
+            .blocks_ref()
+            .iter()
+            .flat_map(|b| {
+                b.parameters()
+                    .iter()
+                    .chain(b.instructions().iter().flat_map(|i| i.results()))
+            })
+            .map(|d| d.id().get() as usize + 1)
+            .max()
+            .unwrap_or(0);
+        let mut paths = source::PanicPaths::new(values, function.blocks_ref().len());
         assert_eq!(
-            source::panic_path(&function, &edge, &[], &mut Fuel(10_000)),
+            paths.check(&function, &edge, &[], &mut Fuel(10_000)),
             Err(Error::Invalid("effect on discarded panic path"))
         );
     }
@@ -337,74 +464,158 @@ fn source_panic_cleanup_rejects_host_and_allocator_effect_mutations() {
 
 #[test]
 fn workers_and_limit_exhaustion_are_deterministic() {
-    let mut code = String::from("module main;\n");
-    for i in 0..40 {
-        code.push_str(&format!("fn func{i}(x:u8)->u8 !{{panic}} {{x+1_u8}}\n"));
-    }
-    code.push_str("fn main()->u8 !{panic} {");
-    for i in 0..40 {
-        code.push_str(&format!("let x{i}=func{i}(1_u8);"));
-    }
-    code.push_str("2_u8}");
-    let source = compile(&code);
-    let expected = draft(&source);
-    let verified = verify(
-        &source,
-        expected.clone(),
-        Limits::default(),
-        NonZeroUsize::MIN,
-    )
-    .unwrap();
-    for workers in [1, 2, 3, 7, 22] {
-        let workers = NonZeroUsize::new(workers).unwrap();
-        assert_eq!(
-            lower(&source, Target::WindowsX64V2, Limits::default(), workers).unwrap(),
-            expected
-        );
-        assert_eq!(
-            verify(&source, expected.clone(), Limits::default(), workers).unwrap(),
-            verified
-        );
-        for work in [0, 1, 40, 200, 1000, 5000] {
-            let limits = Limits {
-                work,
-                ..Limits::default()
-            };
-            assert_eq!(
-                lower(&source, Target::WindowsX64V2, limits, workers),
-                lower(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
-            );
-            assert_eq!(
-                verify(&source, expected.clone(), limits, workers),
-                verify(&source, expected.clone(), limits, NonZeroUsize::MIN)
-            );
+    for records in [false, true] {
+        let mut code = String::from("module main;\n");
+        if records {
+            code.push_str("struct R {n:u8,}\n");
         }
-        for limits in [
-            Limits {
-                functions: 0,
-                ..Limits::default()
-            },
-            Limits {
-                blocks: 1,
-                ..Limits::default()
-            },
-            Limits {
-                values: 1,
-                ..Limits::default()
-            },
-            Limits {
-                instructions: 1,
-                ..Limits::default()
-            },
-        ] {
+        for i in 0..40 {
+            code.push_str(&if records {
+                format!("fn func{i}(x:R)->R !{{panic}} {{R {{n:x.n+1_u8}}}}\n")
+            } else {
+                format!("fn func{i}(x:u8)->u8 !{{panic}} {{x+1_u8}}\n")
+            });
+        }
+        code.push_str("fn main()->u8 !{panic} {");
+        for i in 0..40 {
+            code.push_str(&if records {
+                format!("let x{i}=func{i}(R {{n:1_u8}});")
+            } else {
+                format!("let x{i}=func{i}(1_u8);")
+            });
+        }
+        code.push_str("2_u8}");
+        let source = compile(&code);
+        let expected = draft(&source);
+        let verified = verify(
+            &source,
+            expected.clone(),
+            Limits::default(),
+            NonZeroUsize::MIN,
+        )
+        .unwrap();
+        for workers in [1, 2, 3, 7, 22] {
+            let workers = NonZeroUsize::new(workers).unwrap();
             assert_eq!(
-                lower(&source, Target::WindowsX64V2, limits, workers),
-                lower(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                lower(&source, Target::WindowsX64V2, Limits::default(), workers).unwrap(),
+                expected
             );
             assert_eq!(
-                verify(&source, expected.clone(), limits, workers),
-                verify(&source, expected.clone(), limits, NonZeroUsize::MIN)
+                verify(&source, expected.clone(), Limits::default(), workers).unwrap(),
+                verified
             );
+            assert_eq!(
+                lower_and_verify(&source, Target::WindowsX64V2, Limits::default(), workers)
+                    .unwrap(),
+                verified
+            );
+            for work in [0, 1, 40, 200, 1000, 5000] {
+                let limits = Limits {
+                    work,
+                    ..Limits::default()
+                };
+                assert_eq!(
+                    lower(&source, Target::WindowsX64V2, limits, workers),
+                    lower(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                );
+                assert_eq!(
+                    verify(&source, expected.clone(), limits, workers),
+                    verify(&source, expected.clone(), limits, NonZeroUsize::MIN)
+                );
+                assert_eq!(
+                    lower_and_verify(&source, Target::WindowsX64V2, limits, workers),
+                    lower_and_verify(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                );
+            }
+            for limits in [
+                Limits {
+                    functions: 0,
+                    ..Limits::default()
+                },
+                Limits {
+                    blocks: 1,
+                    ..Limits::default()
+                },
+                Limits {
+                    values: 1,
+                    ..Limits::default()
+                },
+                Limits {
+                    instructions: 1,
+                    ..Limits::default()
+                },
+            ] {
+                assert_eq!(
+                    lower(&source, Target::WindowsX64V2, limits, workers),
+                    lower(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                );
+                assert_eq!(
+                    verify(&source, expected.clone(), limits, workers),
+                    verify(&source, expected.clone(), limits, NonZeroUsize::MIN)
+                );
+                assert_eq!(
+                    lower_and_verify(&source, Target::WindowsX64V2, limits, workers),
+                    lower_and_verify(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                );
+            }
         }
     }
+}
+
+#[test]
+fn compact_origins_preserve_all_optional_field_states() {
+    let values = [None, Some(0), Some(1), Some(u32::MAX)];
+    for node in values {
+        for provenance in values {
+            for other_node in values {
+                for other_provenance in values {
+                    assert_eq!(
+                        Origin::new(node, provenance) == Origin::new(other_node, other_provenance),
+                        (node, provenance) == (other_node, other_provenance)
+                    );
+                }
+            }
+        }
+    }
+    assert_eq!(std::mem::size_of::<Origin>(), 12);
+    assert_eq!(Origin::default(), Origin::new(None, None));
+}
+
+#[test]
+fn dense_call_sites_reject_a_different_same_shape_callee() {
+    let source = compile(
+        "module main; fn first(x:u8)->u8 {x} fn second(x:u8)->u8 {7_u8} fn main()->u8 !{panic} {first(3_u8)+second(5_u8)}",
+    );
+    let mut mutant = draft(&source);
+    let f = mutant
+        .functions
+        .iter_mut()
+        .find(|f| f.subject == *source.entry())
+        .unwrap();
+    let targets = f
+        .operations
+        .iter()
+        .filter_map(|op| {
+            if let Op::Call { function, .. } = op {
+                Some(*function)
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(targets.len(), 2);
+    assert_ne!(targets[0], targets[1]);
+    let Op::Call { function, .. } = f
+        .operations
+        .iter_mut()
+        .find(|op| matches!(op, Op::Call { .. }))
+        .unwrap()
+    else {
+        unreachable!()
+    };
+    *function = targets[1];
+    assert_eq!(
+        verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
+        Err(Error::Invalid("call source binding"))
+    );
 }

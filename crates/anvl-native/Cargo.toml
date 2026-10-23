@@ -14,6 +14,8 @@ anvl-type = { path = "../anvl-type" }
 base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
+rustc-hash = "=2.1.3"
+smallvec = { version = "=1.16.0", default-features = false, features = ["union"] }
 sha2 = { version = "=0.11.0", default-features = false }
 
 [dev-dependencies]

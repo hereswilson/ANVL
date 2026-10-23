@@ -20,6 +20,7 @@ use anvl_type::{CanonicalType, PrimitiveType};
 use std::io::Read;
 
 fn main() -> ExitCode {
+    anvl_alloc_config::configure_one_shot_cli();
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
@@ -369,27 +370,23 @@ fn compare_lowering(
         shared::Target::LinuxX64V2
     };
     let started = std::time::Instant::now();
-    let draft = match shared::lower(program, target, shared::Limits::default(), workers) {
-        Ok(draft) => draft,
-        Err(shared::Error::Unsupported(reason)) => {
-            eprintln!("lowered: unsupported: {reason}");
-            return Ok(None);
-        }
-        Err(error) => return Err(format!("lowered comparison failed: lowering: {error:?}")),
-    };
+    let verified =
+        match shared::lower_and_verify(program, target, shared::Limits::default(), workers) {
+            Ok(verified) => verified,
+            Err(shared::Error::Unsupported(reason)) => {
+                eprintln!("lowered: unsupported: {reason}");
+                return Ok(None);
+            }
+            Err(error) => {
+                return Err(format!(
+                    "lowered comparison failed: lowering/verifier: {error:?}"
+                ));
+            }
+        };
     if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         eprintln!(
-            "compile stage: shared lowering: {:.3} ms",
-            started.elapsed().as_secs_f64() * 1000.0
-        );
-    }
-    let started = std::time::Instant::now();
-    let verified = shared::verify(program, draft, shared::Limits::default(), workers)
-        .map_err(|error| format!("lowered comparison failed: verifier: {error:?}"))?;
-    if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
-        eprintln!(
-            "compile stage: shared verify: {:.3} ms",
-            started.elapsed().as_secs_f64() * 1000.0
+            "compile stage: shared lowering+verify: {:.3} ms",
+            started.elapsed().as_secs_f64() * 1000.
         );
     }
     Ok(Some(verified))

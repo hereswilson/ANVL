@@ -910,7 +910,7 @@ impl Operation {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Instruction {
-    results: Box<[ResultDef]>,
+    results: smallvec::SmallVec<[ResultDef; 1]>,
     operation: Arc<Operation>,
     semantic_subject: Option<NodeSubject>,
     report_provenance: Option<u32>,
@@ -1485,6 +1485,44 @@ pub struct VerifiedFunction {
     immediate_dominators: Box<[Option<BlockId>]>,
     edge_count: usize,
     inferred_effects: Box<[Effect]>,
+    value_count: usize,
+    instruction_count: usize,
+    referenced_definitions: Box<[DigestDescriptor]>,
+    layout_types: Box<[CanonicalType]>,
+    primitive_value_types: Box<[Option<PrimitiveType>]>,
+    result_primitive_type: Option<PrimitiveType>,
+    parameters_all_read: bool,
+}
+
+fn primitive_value_type(ty: &SsaType) -> Option<PrimitiveType> {
+    match ty {
+        SsaType::Language(CanonicalType::Primitive(p)) => Some(*p),
+        SsaType::Checked(t) | SsaType::CheckedCall { result: t, .. } => primitive_value_type(t),
+        _ => None,
+    }
+}
+
+fn collect_layout_types<'a>(
+    ty: &'a SsaType,
+    known: &mut std::collections::HashSet<&'a CanonicalType>,
+    result: &mut Vec<&'a CanonicalType>,
+) {
+    match ty {
+        SsaType::Language(CanonicalType::Primitive(p)) if *p != PrimitiveType::Text => {}
+        SsaType::Language(ty) => {
+            if known.insert(ty) {
+                result.push(ty);
+            }
+        }
+        SsaType::Checked(t) => collect_layout_types(t, known, result),
+        SsaType::CheckedCall { result: ty, inout } => {
+            collect_layout_types(ty, known, result);
+            for ty in inout {
+                collect_layout_types(ty, known, result);
+            }
+        }
+        _ => {}
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -2603,6 +2641,40 @@ impl VerifiedFunction {
 
     pub fn function(&self) -> &Function {
         &self.function
+    }
+
+    pub const fn value_count(&self) -> usize {
+        self.value_count
+    }
+    pub const fn instruction_count(&self) -> usize {
+        self.instruction_count
+    }
+    pub fn referenced_definitions(&self) -> &[DigestDescriptor] {
+        &self.referenced_definitions
+    }
+    pub fn layout_types(&self) -> &[CanonicalType] {
+        &self.layout_types
+    }
+    pub fn primitive_value_types(&self) -> &[Option<PrimitiveType>] {
+        &self.primitive_value_types
+    }
+    pub fn primitive_parameter_types(&self) -> &[Option<PrimitiveType>] {
+        &self.primitive_value_types[..self.function.signature.parameters.len()]
+    }
+    pub const fn result_primitive_type(&self) -> Option<PrimitiveType> {
+        self.result_primitive_type
+    }
+    pub fn parameter_mode(&self, ordinal: usize) -> RuntimeParameterMode {
+        if self.parameters_all_read {
+            RuntimeParameterMode::Read
+        } else {
+            self.function
+                .signature
+                .parameter_modes
+                .get(ordinal)
+                .copied()
+                .unwrap_or(RuntimeParameterMode::Read)
+        }
     }
 
     pub fn block_count(&self) -> usize {
@@ -7583,12 +7655,39 @@ fn verify_with_context(
 
     verify_ownership_and_access(&function, &definitions, &mut budget)?;
 
+    let mut layout_types = Vec::new();
+    let mut known_types = std::collections::HashSet::new();
+    for ty in function
+        .signature
+        .parameters
+        .iter()
+        .chain([&function.signature.result])
+    {
+        collect_layout_types(ty, &mut known_types, &mut layout_types);
+    }
+    for (result, _) in definitions.values() {
+        collect_layout_types(result.ty(), &mut known_types, &mut layout_types);
+    }
+    let layout_types = layout_types.into_iter().cloned().collect();
+    let primitive_value_types = definitions
+        .values()
+        .map(|(result, _)| primitive_value_type(result.ty()))
+        .collect();
+    let mut referenced_definitions = Vec::new();
     let mut inferred_effects = Vec::new();
     for instruction in function
         .blocks
         .iter()
         .flat_map(|block| block.instructions.iter())
     {
+        match instruction.operation() {
+            Operation::Call { callee, .. }
+            | Operation::Checked {
+                operation: CheckedOperation::Call { callee, .. },
+                ..
+            } => referenced_definitions.push(callee.clone()),
+            _ => {}
+        }
         if !proven_in_bounds(instruction.operation(), &function, &definitions)
             && !projected_in_bounds(
                 instruction.operation(),
@@ -7610,9 +7709,22 @@ fn verify_with_context(
         return Err(invalid(VerificationCode::Effect));
     }
 
+    let result_primitive_type = primitive_value_type(&function.signature.result);
+    let parameters_all_read = function
+        .signature
+        .parameter_modes
+        .iter()
+        .all(|m| *m == RuntimeParameterMode::Read);
     Ok(VerifiedFunction {
         nominal_context: None,
         verification_path_work: limits.path_work,
+        value_count: values,
+        instruction_count: instructions,
+        referenced_definitions: referenced_definitions.into_boxed_slice(),
+        layout_types,
+        primitive_value_types,
+        result_primitive_type,
+        parameters_all_read,
         function,
         immediate_dominators: idom
             .into_iter()
