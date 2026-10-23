@@ -61,7 +61,9 @@ pub(super) fn requirements(
             if target.integer()
                 && !matches!(
                     policy,
-                    ConversionPolicy::Wrapping | ConversionPolicy::Saturating
+                    ConversionPolicy::Wrapping
+                        | ConversionPolicy::Saturating
+                        | ConversionPolicy::Checked
                 ) =>
         {
             Some((
@@ -382,7 +384,13 @@ fn dominance<'a>(
 
 fn result(op: &Op) -> Option<Reg> {
     match op {
-        Op::Compose { result, .. }
+        Op::FitsConversion { result, .. }
+        | Op::CheckedCast { result, .. }
+        | Op::Variant { result, .. }
+        | Op::ReadTag { result, .. }
+        | Op::Payload { result, .. }
+        | Op::Impossible { result, .. }
+        | Op::Compose { result, .. }
         | Op::Project { result, .. }
         | Op::Constant { result, .. }
         | Op::Copy { result, .. }
@@ -430,6 +438,70 @@ fn address(f: &Function, r: Reg) -> Result<Repr, Error> {
         .flatten()
         .and_then(Repr::pointee)
         .ok_or(Error::Invalid("address type"))
+}
+
+fn enum_schema(
+    repr: Repr,
+    representations: &Representations,
+) -> Result<&representation::EnumLayout, Error> {
+    repr.aggregate_id()
+        .and_then(|id| representations.layouts.get(id as usize))
+        .and_then(|l| l.enum_schema.as_ref())
+        .ok_or(Error::Invalid("enum type"))
+}
+fn definition_op<'a>(
+    f: &'a Function,
+    definitions: &[Option<(std::num::NonZeroU32, u32)>],
+    mut value: Reg,
+    fuel: &mut Fuel,
+) -> Result<&'a Op, Error> {
+    for _ in 0..f.types.len() {
+        fuel.charge(1)?;
+        let (block, position) = definitions
+            .get(value as usize)
+            .copied()
+            .flatten()
+            .ok_or(Error::Invalid("guard definition"))?;
+        if position == 0 {
+            return Err(Error::Invalid("guard parameter"));
+        }
+        let op = &f.operations
+            [f.blocks[(block.get() - 1) as usize].operations.start + position as usize - 1];
+        if let Op::Copy { source, .. } = op {
+            value = *source;
+        } else {
+            return Ok(op);
+        }
+    }
+    Err(Error::Invalid("cyclic guard value"))
+}
+fn tag_predicate(
+    f: &Function,
+    definitions: &[Option<(std::num::NonZeroU32, u32)>],
+    condition: Reg,
+    base: Reg,
+    ordinal: u32,
+    fuel: &mut Fuel,
+) -> Result<bool, Error> {
+    let Op::Primitive {
+        primitive: Primitive::Binary(B::Equal),
+        arguments,
+        ..
+    } = definition_op(f, definitions, condition, fuel)?
+    else {
+        return Ok(false);
+    };
+    if arguments.len() != 2 {
+        return Ok(false);
+    }
+    for (tag, literal) in [(arguments[0], arguments[1]), (arguments[1], arguments[0])] {
+        if matches!(definition_op(f,definitions,tag,fuel)?,Op::ReadTag {base:actual,..} if *actual==base)
+            && matches!(definition_op(f,definitions,literal,fuel)?,Op::Constant {bits,..} if constant_bits(bits)==u128::from(ordinal))
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn verify_function(
@@ -619,6 +691,36 @@ fn verify_function(
     if guarded.iter().any(Option::is_none) {
         return Err(Error::Invalid("missing guard"));
     }
+    let mut established = Vec::new();
+    if f.operations
+        .iter()
+        .any(|op| matches!(op, Op::Payload { .. } | Op::CheckedCast { .. }))
+    {
+        established.resize(f.types.len(), None);
+        let mut requested = vec![false; f.types.len()];
+        for op in &f.operations {
+            if let Op::Payload { guard, .. } | Op::CheckedCast { guard, .. } = op {
+                *requested
+                    .get_mut(*guard as usize)
+                    .ok_or(Error::Invalid("guard range"))? = true;
+            }
+        }
+        for (bi, b) in f.blocks.iter().enumerate() {
+            if let End::Branch { condition, yes, no } = &b.end
+                && requested.get(*condition as usize) == Some(&true)
+            {
+                if dom.predecessors.get(yes.target as usize) != [bi] {
+                    return Err(Error::Invalid("value guard bypass"));
+                }
+                if established[*condition as usize]
+                    .replace((yes.target as usize, no.target as usize))
+                    .is_some()
+                {
+                    return Err(Error::Invalid("duplicate value guard"));
+                }
+            }
+        }
+    }
     let check_use = |r: Reg, bi: usize, pos: usize, allow_raw: bool| -> Result<(), Error> {
         let (block, definition) = definitions
             .get(r as usize)
@@ -672,11 +774,114 @@ fn verify_function(
             let pos = oi + 1;
             let read = |r| check_use(r, bi, pos, false);
             match op {
+                Op::FitsConversion {
+                    result,
+                    source,
+                    target,
+                } => {
+                    read(*source)?;
+                    if scalar(f, *result)? != ScalarType::Bool
+                        || !scalar::checked_valid(scalar(f, *source)?, *target)
+                    {
+                        return Err(Error::Invalid("checked conversion types"));
+                    }
+                }
+                Op::CheckedCast {
+                    result,
+                    source,
+                    target,
+                    guard,
+                } => {
+                    read(*source)?;
+                    read(*guard)?;
+                    if scalar(f, *result)? != *target
+                        || !scalar::checked_valid(scalar(f, *source)?, *target)
+                    {
+                        return Err(Error::Invalid("checked cast types"));
+                    }
+                    let (success, _) = established
+                        .get(*guard as usize)
+                        .copied()
+                        .flatten()
+                        .ok_or(Error::Invalid("unguarded cast"))?;
+                    if !dom.dominates(success, bi)
+                        || !matches!(definition_op(f,definitions,*guard,&mut fuel)?,Op::FitsConversion {source:actual,target:t,..} if actual==source && t==target)
+                    {
+                        return Err(Error::Invalid("checked cast guard premises"));
+                    }
+                }
+                Op::Impossible { .. } => {
+                    let origin = f.origins[b.operations.start + oi] as usize;
+                    if facts.match_failures.get(origin) != Some(&true) {
+                        return Err(Error::Invalid("match failure binding"));
+                    }
+                }
+                Op::Variant {
+                    result,
+                    ordinal,
+                    payload,
+                } => {
+                    let schema = enum_schema(value_type(f, *result)?, representations)?;
+                    let variant = schema
+                        .variants
+                        .get(*ordinal as usize)
+                        .ok_or(Error::Invalid("variant ordinal"))?;
+                    match (variant.payload, payload) {
+                        (None, None) => {}
+                        (Some(expected), Some(value)) => {
+                            read(*value)?;
+                            if value_type(f, *value)? != expected {
+                                return Err(Error::Invalid("variant payload type"));
+                            }
+                        }
+                        _ => return Err(Error::Invalid("variant payload arity")),
+                    }
+                }
+                Op::ReadTag { result, base } => {
+                    read(*base)?;
+                    enum_schema(value_type(f, *base)?, representations)?;
+                    if scalar(f, *result)? != ScalarType::Unsigned(32) {
+                        return Err(Error::Invalid("tag type"));
+                    }
+                }
+                Op::Payload {
+                    result,
+                    base,
+                    ordinal,
+                    guard,
+                } => {
+                    read(*base)?;
+                    read(*guard)?;
+                    let schema = enum_schema(value_type(f, *base)?, representations)?;
+                    let expected = schema
+                        .variants
+                        .get(*ordinal as usize)
+                        .and_then(|v| v.payload)
+                        .ok_or(Error::Invalid("payload ordinal"))?;
+                    if value_type(f, *result)? != expected {
+                        return Err(Error::Invalid("payload type"));
+                    }
+                    let (success, failure) = established
+                        .get(*guard as usize)
+                        .copied()
+                        .flatten()
+                        .ok_or(Error::Invalid("unguarded payload"))?;
+                    if !f.blocks[failure].operations.is_empty()
+                        || !matches!(f.blocks[failure].end, End::Unreachable)
+                        || !dom.dominates(success, bi)
+                        || !tag_predicate(f, definitions, *guard, *base, *ordinal, &mut fuel)?
+                    {
+                        return Err(Error::Invalid("payload guard premises"));
+                    }
+                }
                 Op::Compose { result, fields } => {
                     let Some(id) = value_type(f, *result)?.aggregate_id() else {
                         return Err(Error::Invalid("bundle result"));
                     };
                     let layout = &representations.layouts[id as usize];
+                    if layout.enum_schema.is_some() {
+                        return Err(Error::Invalid("enum bundle"));
+                    }
                     if fields.len() != layout.fields.len() {
                         return Err(Error::Invalid("bundle arity"));
                     }
@@ -999,7 +1204,7 @@ fn verify_function(
                     consume(s, None)?;
                 }
             }
-            End::Jump(_) => {}
+            End::Unreachable | End::Jump(_) => {}
         }
     }
     for (raw, canon) in raw_float.iter().zip(canonicalized.iter()) {

@@ -466,6 +466,35 @@ pub(super) fn convert(source: ScalarType, target: ScalarType, policy: C, a: u128
     })
 }
 
+pub(super) fn checked_valid(source: ScalarType, target: ScalarType) -> bool {
+    (target == ScalarType::Char && source.integer())
+        || (target.integer() && (source.integer() || source.float()))
+}
+/// Exact, non-panicking conversion. No float cast precedes its range proof.
+pub(super) fn checked(source: ScalarType, target: ScalarType, a: u128) -> Option<u128> {
+    if !checked_valid(source, target) {
+        return None;
+    }
+    if target == ScalarType::Char {
+        if source.signed() && source.signed_value(a) < 0 {
+            return None;
+        }
+        return char::from_u32(u32::try_from(a).ok()?).map(|_| a);
+    }
+    if !source.float() {
+        return convert(source, target, C::Exact, a);
+    }
+    let (negative, n) = float_magnitude(rounded_float(source, a, C::Exact))?;
+    if !fits_magnitude(target, negative, n) {
+        return None;
+    }
+    Some(if negative {
+        0u128.wrapping_sub(n) & target.mask()
+    } else {
+        n
+    })
+}
+
 pub(super) fn evaluate(primitive: &Primitive, kinds: &[ScalarType], args: &[u128]) -> Option<u128> {
     match primitive {
         Primitive::Binary(op) => binary(*op, *kinds.first()?, *args.first()?, *args.get(1)?),
@@ -481,6 +510,59 @@ pub(super) fn evaluate(primitive: &Primitive, kinds: &[ScalarType], args: &[u128
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exhaustive_checked_small_integer_and_unicode_domains() {
+        for word in 0..=u16::MAX {
+            let unsigned = u128::from(word);
+            let signed = i128::from(word as i16);
+            assert_eq!(
+                checked(ScalarType::Unsigned(16), ScalarType::Unsigned(8), unsigned),
+                u8::try_from(word).ok().map(u128::from)
+            );
+            assert_eq!(
+                checked(ScalarType::Signed(16), ScalarType::Signed(8), unsigned),
+                i8::try_from(signed).ok().map(|n| n as u8 as u128)
+            );
+            assert_eq!(
+                checked(ScalarType::Signed(16), ScalarType::Unsigned(8), unsigned),
+                u8::try_from(signed).ok().map(u128::from)
+            );
+            assert_eq!(
+                checked(ScalarType::Unsigned(32), ScalarType::Char, unsigned),
+                (!(0xd800..=0xdfff).contains(&word)).then_some(unsigned)
+            );
+        }
+        for (n, valid) in [
+            (0x10000, true),
+            (0x10ffff, true),
+            (0x110000, false),
+            (u32::MAX, false),
+        ] {
+            assert_eq!(
+                checked(ScalarType::Unsigned(32), ScalarType::Char, u128::from(n)),
+                valid.then_some(u128::from(n))
+            );
+        }
+        for (f, expected) in [
+            (0.0, Some(0)),
+            (-0.0, Some(0)),
+            (255.0, Some(255)),
+            (255.9, None),
+            (-0.9, None),
+            (f64::NAN, None),
+            (f64::INFINITY, None),
+        ] {
+            assert_eq!(
+                checked(
+                    ScalarType::F64,
+                    ScalarType::Unsigned(8),
+                    u128::from(f.to_bits())
+                ),
+                expected
+            );
+        }
+    }
 
     #[test]
     fn exhaustive_small_integer_contracts_use_wider_arithmetic_as_the_oracle() {

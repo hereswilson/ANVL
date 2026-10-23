@@ -204,6 +204,9 @@ pub(super) fn lower_with(
 }
 
 struct Builder<'a> {
+    source: &'a VerifiedFunction,
+    source_block: u32,
+    admission: anvl_semantic::AdmissionBudget,
     block_parameters: Vec<std::ops::Range<Reg>>,
     representations: &'a Representations,
     ids: &'a HashMap<&'a DigestDescriptor, u32>,
@@ -377,6 +380,12 @@ fn lower_function<'a>(
     blocks.clear();
     blocks.resize(source.blocks_ref().len(), None);
     let mut b = Builder {
+        source: verified,
+        source_block: 0,
+        admission: anvl_semantic::AdmissionBudget::new(
+            anvl_semantic::AdmissionLimits::new(limits.work.max(1), limits.work.max(1), 64)
+                .unwrap(),
+        ),
         block_parameters,
         representations,
         ids,
@@ -491,6 +500,7 @@ fn lower_function<'a>(
         let mut block = head;
         loop {
             let id = block.id().get();
+            b.source_block = id;
             let mut result_start = b.block_parameters[id as usize].end;
             for (i, ins) in block.instructions().iter().enumerate() {
                 b.current_origin = origin_offsets[id as usize] + i as u32;
@@ -1025,7 +1035,13 @@ impl Builder<'_> {
             )?,
             S::UnpackPattern { value, paths } => {
                 for (index, path) in paths.iter().enumerate() {
-                    self.project_path(result_start + index as u32, value.get(), path, ops)?;
+                    self.project_path(
+                        result_start + index as u32,
+                        value.get(),
+                        path,
+                        current,
+                        ops,
+                    )?;
                 }
             }
             _ => return Err(Error::Unsupported("representation family")),
@@ -1055,9 +1071,27 @@ impl Builder<'_> {
         result: Reg,
         mut base: Reg,
         path: &[anvl_ssa::PatternStep],
+        current: &mut u32,
         ops: &mut Code,
     ) -> Result<(), Error> {
-        for step in path {
+        let original = base;
+        for (index, step) in path.iter().enumerate() {
+            if matches!(step, anvl_ssa::PatternStep::VariantPayload) {
+                let before = self.admission.nodes_used();
+                let (_, ordinal) = self
+                    .source
+                    .guarded_variant(
+                        ValueId::new(original),
+                        anvl_ssa::BlockId::new(self.source_block),
+                        &path[..index],
+                        &mut self.admission,
+                    )
+                    .map_err(|_| Error::Limit("payload proof"))?
+                    .ok_or(Error::Invalid("source payload proof"))?;
+                self.fuel.charge(self.admission.nodes_used() - before)?;
+                base = self.payload(base, ordinal, current, ops)?;
+                continue;
+            }
             let field = match step {
                 anvl_ssa::PatternStep::Tuple(i) | anvl_ssa::PatternStep::Field(i) => *i,
                 _ => return Err(Error::Unsupported("enum pattern payload")),
@@ -1069,6 +1103,310 @@ impl Builder<'_> {
             source: base,
         });
         Ok(())
+    }
+
+    fn tag(&mut self, base: Reg, ops: &mut Code) -> Result<Reg, Error> {
+        let result = self.reg(Ty::scalar(ScalarType::Unsigned(32)))?;
+        ops.push(Op::ReadTag { result, base });
+        Ok(result)
+    }
+    fn tag_is(&mut self, base: Reg, ordinal: u32, ops: &mut Code) -> Result<Reg, Error> {
+        let tag = self.tag(base, ops)?;
+        let literal = self.reg(Ty::scalar(ScalarType::Unsigned(32)))?;
+        ops.push(Op::constant(literal, u128::from(ordinal)));
+        let result = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::Primitive {
+            result,
+            primitive: Primitive::Binary(B::Equal),
+            arguments: Ids::two(tag, literal),
+            guards: Ids::default(),
+        });
+        Ok(result)
+    }
+    fn payload(
+        &mut self,
+        base: Reg,
+        ordinal: u32,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<Reg, Error> {
+        let id = self
+            .repr(base)?
+            .aggregate_id()
+            .ok_or(Error::Invalid("payload base"))?;
+        let ty = self.representations.layouts[id as usize]
+            .enum_schema
+            .as_ref()
+            .and_then(|s| s.variants.get(ordinal as usize))
+            .and_then(|v| v.payload)
+            .ok_or(Error::Invalid("payload ordinal"))?;
+        let guard = self.tag_is(base, ordinal, ops)?;
+        let yes = self.block()?;
+        let no = self.block()?;
+        self.finish(no, &mut Code::default(), End::Unreachable)?;
+        self.finish(
+            *current,
+            ops,
+            End::Branch {
+                condition: guard,
+                yes: Edge {
+                    target: yes,
+                    arguments: Operands::default(),
+                },
+                no: Edge {
+                    target: no,
+                    arguments: Operands::default(),
+                },
+            },
+        )?;
+        *current = yes;
+        let result = self.reg(ty)?;
+        ops.push(Op::Payload {
+            result,
+            base,
+            ordinal,
+            guard,
+        });
+        Ok(result)
+    }
+    fn and_then(
+        &mut self,
+        condition: Reg,
+        current: &mut u32,
+        ops: &mut Code,
+        body: impl FnOnce(&mut Self, &mut u32, &mut Code) -> Result<Reg, Error>,
+    ) -> Result<Reg, Error> {
+        let result = self.reg(Ty::scalar(ScalarType::Bool))?;
+        let join = self.block()?;
+        let yes = self.block()?;
+        let parameters = self.operands([result])?;
+        self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
+        let no = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::constant(no, 0));
+        let arguments = self.operands([no])?;
+        self.finish(
+            *current,
+            ops,
+            End::Branch {
+                condition,
+                yes: Edge {
+                    target: yes,
+                    arguments: Operands::default(),
+                },
+                no: Edge {
+                    target: join,
+                    arguments,
+                },
+            },
+        )?;
+        *current = yes;
+        let value = body(self, current, ops)?;
+        let arguments = self.operands([value])?;
+        self.finish(
+            *current,
+            ops,
+            End::Jump(Edge {
+                target: join,
+                arguments,
+            }),
+        )?;
+        *current = join;
+        Ok(result)
+    }
+    fn pattern(
+        &mut self,
+        pattern: &anvl_ssa::PatternShape,
+        base: Reg,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<Reg, Error> {
+        use anvl_ssa::PatternShape as Pat;
+        self.fuel.charge(1)?;
+        if irrefutable(pattern) {
+            let result = self.reg(Ty::scalar(ScalarType::Bool))?;
+            ops.push(Op::constant(result, 1));
+            return Ok(result);
+        }
+        match pattern {
+            Pat::Wildcard => unreachable!(),
+            Pat::Literal(value) => {
+                let literal = self.pattern_literal(value, self.repr(base)?, ops)?;
+                self.equal(base, literal, current, ops)
+            }
+            Pat::Variant {
+                variant_ordinal,
+                payload,
+                ..
+            } => {
+                let condition = self.tag_is(base, *variant_ordinal, ops)?;
+                if let Some(pattern) = payload {
+                    self.and_then(condition, current, ops, |b, current, ops| {
+                        let payload = b.payload(base, *variant_ordinal, current, ops)?;
+                        b.pattern(pattern, payload, current, ops)
+                    })
+                } else {
+                    Ok(condition)
+                }
+            }
+            Pat::Tuple(fields) => {
+                let mut condition = self.reg(Ty::scalar(ScalarType::Bool))?;
+                ops.push(Op::constant(condition, 1));
+                for (i, field) in fields.iter().enumerate() {
+                    condition = self.and_then(condition, current, ops, |b, current, ops| {
+                        let value = b.project(base, i as u32, ops)?;
+                        b.pattern(field, value, current, ops)
+                    })?;
+                }
+                Ok(condition)
+            }
+            Pat::Record { fields, .. } => {
+                let mut condition = self.reg(Ty::scalar(ScalarType::Bool))?;
+                ops.push(Op::constant(condition, 1));
+                for (ordinal, field) in fields {
+                    condition = self.and_then(condition, current, ops, |b, current, ops| {
+                        let value = b.project(base, *ordinal, ops)?;
+                        b.pattern(field, value, current, ops)
+                    })?;
+                }
+                Ok(condition)
+            }
+        }
+    }
+    fn pattern_literal(
+        &mut self,
+        value: &anvl_ssa::PatternValue,
+        ty: Repr,
+        ops: &mut Code,
+    ) -> Result<Reg, Error> {
+        use anvl_ssa::PatternValue as V;
+        self.fuel.charge(1)?;
+        let result = self.reg(ty)?;
+        let bits = match value {
+            V::Unit => 0,
+            V::Bool(b) => u128::from(*b),
+            V::Character(c) => u128::from(u32::from(*c)),
+            V::Signed { value, .. } => *value as u128 & self.kind(result)?.mask(),
+            V::Unsigned { value, .. } => *value,
+            V::Float32(b) => u128::from(*b),
+            V::Float64(b) => u128::from(*b),
+            V::Tuple(values) | V::Record { fields: values, .. } => {
+                let id = ty
+                    .aggregate_id()
+                    .ok_or(Error::Invalid("pattern aggregate"))?;
+                let fields = self.representations.layouts[id as usize].fields.clone();
+                let values = values
+                    .iter()
+                    .zip(fields)
+                    .map(|(v, f)| self.pattern_literal(v, f.repr, ops))
+                    .collect::<Result<Regs, _>>()?;
+                ops.push(Op::Compose {
+                    result,
+                    fields: self.operands(values)?,
+                });
+                return Ok(result);
+            }
+            V::Variant {
+                variant_ordinal,
+                payload,
+                ..
+            } => {
+                let id = ty.aggregate_id().ok_or(Error::Invalid("pattern enum"))?;
+                let payload_ty = self.representations.layouts[id as usize]
+                    .enum_schema
+                    .as_ref()
+                    .and_then(|s| s.variants.get(*variant_ordinal as usize))
+                    .and_then(|v| v.payload);
+                let payload = match (payload_ty, payload.as_deref()) {
+                    (None, None) => None,
+                    (Some(ty), Some(v)) => Some(self.pattern_literal(v, ty, ops)?),
+                    _ => return Err(Error::Invalid("pattern payload")),
+                };
+                ops.push(Op::Variant {
+                    result,
+                    ordinal: *variant_ordinal,
+                    payload,
+                });
+                return Ok(result);
+            }
+            _ => return Err(Error::Unsupported("pattern literal family")),
+        };
+        ops.push(Op::constant(result, bits));
+        Ok(result)
+    }
+    fn equal_enum(
+        &mut self,
+        left: Reg,
+        right: Reg,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<Reg, Error> {
+        let id = self
+            .repr(left)?
+            .aggregate_id()
+            .ok_or(Error::Invalid("enum equality"))?;
+        let schema = self.representations.layouts[id as usize]
+            .enum_schema
+            .as_ref()
+            .ok_or(Error::Invalid("enum equality"))?
+            .clone();
+        let a = self.tag(left, ops)?;
+        let b = self.tag(right, ops)?;
+        let same = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::Primitive {
+            result: same,
+            primitive: Primitive::Binary(B::Equal),
+            arguments: Ids::two(a, b),
+            guards: Ids::default(),
+        });
+        self.and_then(same, current, ops, |b, current, ops| {
+            let result = b.reg(Ty::scalar(ScalarType::Bool))?;
+            let join = b.block()?;
+            let parameters = b.operands([result])?;
+            b.blocks[join as usize].as_mut().unwrap().parameters = parameters;
+            for (ordinal, variant) in schema.variants.iter().enumerate() {
+                let condition = b.tag_is(left, ordinal as u32, ops)?;
+                let yes = b.block()?;
+                let no = b.block()?;
+                b.finish(
+                    *current,
+                    ops,
+                    End::Branch {
+                        condition,
+                        yes: Edge {
+                            target: yes,
+                            arguments: Operands::default(),
+                        },
+                        no: Edge {
+                            target: no,
+                            arguments: Operands::default(),
+                        },
+                    },
+                )?;
+                *current = yes;
+                let value = if variant.payload.is_some() {
+                    let a = b.payload(left, ordinal as u32, current, ops)?;
+                    let c = b.payload(right, ordinal as u32, current, ops)?;
+                    b.equal(a, c, current, ops)?
+                } else {
+                    let r = b.reg(Ty::scalar(ScalarType::Bool))?;
+                    ops.push(Op::constant(r, 1));
+                    r
+                };
+                let arguments = b.operands([value])?;
+                b.finish(
+                    *current,
+                    ops,
+                    End::Jump(Edge {
+                        target: join,
+                        arguments,
+                    }),
+                )?;
+                *current = no;
+            }
+            b.finish(*current, ops, End::Unreachable)?;
+            *current = join;
+            Ok(result)
+        })
     }
     fn update(
         &mut self,
@@ -1164,6 +1502,12 @@ impl Builder<'_> {
             });
             return Ok(result);
         };
+        if self.representations.layouts[id as usize]
+            .enum_schema
+            .is_some()
+        {
+            return self.equal_enum(left, right, current, ops);
+        }
         let join = self.block()?;
         let parameters = self.operands([result])?;
         self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
@@ -1217,7 +1561,91 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         if c.policy == ConversionPolicy::Checked {
-            return Err(Error::Unsupported("Option conversion"));
+            let target = ScalarType::primitive(c.target)?;
+            let id = self
+                .repr(r)?
+                .aggregate_id()
+                .ok_or(Error::Invalid("checked result"))?;
+            let schema = self.representations.layouts[id as usize]
+                .enum_schema
+                .as_ref()
+                .ok_or(Error::Invalid("checked Option"))?;
+            let some = schema
+                .variants
+                .iter()
+                .position(|v| v.name.as_ref() == "Some" && v.payload == Some(Repr::scalar(target)))
+                .ok_or(Error::Invalid("checked Some"))? as u32;
+            let none = schema
+                .variants
+                .iter()
+                .position(|v| v.name.as_ref() == "None" && v.payload.is_none())
+                .ok_or(Error::Invalid("checked None"))? as u32;
+            let source = args[0].get();
+            let condition = self.reg(Ty::scalar(ScalarType::Bool))?;
+            ops.push(Op::FitsConversion {
+                result: condition,
+                source,
+                target,
+            });
+            let yes = self.block()?;
+            let no = self.block()?;
+            let join = self.block()?;
+            let parameters = self.operands([r])?;
+            self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
+            self.finish(
+                *current,
+                ops,
+                End::Branch {
+                    condition,
+                    yes: Edge {
+                        target: yes,
+                        arguments: Operands::default(),
+                    },
+                    no: Edge {
+                        target: no,
+                        arguments: Operands::default(),
+                    },
+                },
+            )?;
+            let absent = self.reg(self.repr(r)?)?;
+            ops.push(Op::Variant {
+                result: absent,
+                ordinal: none,
+                payload: None,
+            });
+            let arguments = self.operands([absent])?;
+            self.finish(
+                no,
+                ops,
+                End::Jump(Edge {
+                    target: join,
+                    arguments,
+                }),
+            )?;
+            let value = self.reg(Ty::scalar(target))?;
+            ops.push(Op::CheckedCast {
+                result: value,
+                source,
+                target,
+                guard: condition,
+            });
+            let present = self.reg(self.repr(r)?)?;
+            ops.push(Op::Variant {
+                result: present,
+                ordinal: some,
+                payload: Some(value),
+            });
+            let arguments = self.operands([present])?;
+            self.finish(
+                yes,
+                ops,
+                End::Jump(Edge {
+                    target: join,
+                    arguments,
+                }),
+            )?;
+            *current = join;
+            return Ok(());
         }
         self.primitive(
             r,
@@ -1289,10 +1717,28 @@ impl Builder<'_> {
                 Ok(())
             }
             P::PatternProject { path } | P::PatternBorrow { path } => {
-                self.project_path(r, args[0].get(), path, ops)
+                self.project_path(r, args[0].get(), path, current, ops)
             }
-            P::PatternTest { pattern } if irrefutable(pattern) => {
-                ops.push(Op::constant(r, 1));
+            P::ConstructVariant {
+                variant_ordinal, ..
+            } => {
+                ops.push(Op::Variant {
+                    result: r,
+                    ordinal: *variant_ordinal,
+                    payload: args.first().map(|v| v.get()),
+                });
+                Ok(())
+            }
+            P::PatternTest { pattern } => {
+                let value = self.pattern(pattern, args[0].get(), current, ops)?;
+                ops.push(Op::Copy {
+                    result: r,
+                    source: value,
+                });
+                Ok(())
+            }
+            P::MatchFailure => {
+                ops.push(Op::Impossible { result: r });
                 Ok(())
             }
             _ => Err(Error::Unsupported("aggregate or pattern operation")),

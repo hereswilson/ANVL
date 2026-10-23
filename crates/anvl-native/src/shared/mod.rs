@@ -258,6 +258,35 @@ enum Op {
         result: Reg,
         fields: Operands,
     },
+    Variant {
+        result: Reg,
+        ordinal: u32,
+        payload: Option<Reg>,
+    },
+    ReadTag {
+        result: Reg,
+        base: Reg,
+    },
+    Payload {
+        result: Reg,
+        base: Reg,
+        ordinal: u32,
+        guard: Reg,
+    },
+    Impossible {
+        result: Reg,
+    },
+    FitsConversion {
+        result: Reg,
+        source: Reg,
+        target: ScalarType,
+    },
+    CheckedCast {
+        result: Reg,
+        source: Reg,
+        target: ScalarType,
+        guard: Reg,
+    },
     Project {
         result: Reg,
         base: Reg,
@@ -330,6 +359,7 @@ struct Edge {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum End {
+    Unreachable,
     Return(Reg),
     Jump(Edge),
     Branch { condition: Reg, yes: Edge, no: Edge },

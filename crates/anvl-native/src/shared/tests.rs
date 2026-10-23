@@ -464,13 +464,18 @@ fn source_panic_cleanup_rejects_host_and_allocator_effect_mutations() {
 
 #[test]
 fn workers_and_limit_exhaustion_are_deterministic() {
-    for records in [false, true] {
+    for family in 0..3 {
+        let records = family == 1;
+        let enums = family == 2;
         let mut code = String::from("module main;\n");
         if records {
             code.push_str("struct R {n:u8,}\n");
         }
+        if enums {
+            code.push_str("enum E {A(u8),B,}\n");
+        }
         for i in 0..40 {
-            code.push_str(&if records {
+            code.push_str(&if enums {format!("fn func{i}(x:E)->E !{{panic}} {{match x {{E::A(n)=>E::A(n+1_u8),E::B=>E::B,}}}}\n")} else if records {
                 format!("fn func{i}(x:R)->R !{{panic}} {{R {{n:x.n+1_u8}}}}\n")
             } else {
                 format!("fn func{i}(x:u8)->u8 !{{panic}} {{x+1_u8}}\n")
@@ -478,7 +483,9 @@ fn workers_and_limit_exhaustion_are_deterministic() {
         }
         code.push_str("fn main()->u8 !{panic} {");
         for i in 0..40 {
-            code.push_str(&if records {
+            code.push_str(&if enums {
+                format!("let x{i}=func{i}(E::A(1_u8));")
+            } else if records {
                 format!("let x{i}=func{i}(R {{n:1_u8}});")
             } else {
                 format!("let x{i}=func{i}(1_u8);")
@@ -618,4 +625,226 @@ fn dense_call_sites_reject_a_different_same_shape_callee() {
         verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
         Err(Error::Invalid("call source binding"))
     );
+}
+
+#[test]
+fn explicit_enum_layout_facts_and_guard_mutations_are_discriminated() {
+    let source = compile(
+        "module main; enum Wide {Empty,Data(u128),} fn main()->bool {let o:Option<u64> =Option::Some(1_u64);let r:Result<u32,u32> =Result::Err(2_u32);let e=Wide::Empty;o==Option::Some(1_u64) && r==Result::Err(2_u32) && e==Wide::Empty}",
+    );
+    let program = draft(&source);
+    for layout in &program.layouts {
+        if let Some(schema) = &layout.enum_schema {
+            match schema.variants[0].name.as_ref() {
+                "None" | "Some" => {
+                    assert_eq!(
+                        (layout.size, layout.alignment, schema.payload_offset),
+                        (16, 8, 8)
+                    );
+                    assert_eq!(layout.wire, WireClass::ScalarPair);
+                }
+                "Ok" => {
+                    assert_eq!(
+                        (layout.size, layout.alignment, schema.payload_offset),
+                        (8, 4, 4)
+                    );
+                    assert_eq!(layout.wire, WireClass::ScalarPair);
+                }
+                "Empty" => {
+                    assert_eq!(
+                        (layout.size, layout.alignment, schema.payload_offset),
+                        (32, 16, 16)
+                    );
+                    assert_eq!(layout.wire, WireClass::Address);
+                }
+                _ => {}
+            }
+        }
+    }
+    let source = compile(
+        "module main; enum E {A(u8),B(u8),} fn main()->u8 !{panic} {match E::A(7_u8) {E::A(n)=>n,E::B(n)=>n+1_u8,}}",
+    );
+    let original = draft(&source);
+    let mut mutant = original.clone();
+    let f = &mut mutant.functions[0];
+    let guard = f
+        .operations
+        .iter()
+        .find_map(|op| {
+            if let Op::Payload { guard, .. } = op {
+                Some(*guard)
+            } else {
+                None
+            }
+        })
+        .unwrap();
+    let block = f
+        .blocks
+        .iter_mut()
+        .find(|b| matches!(b.end,End::Branch {condition,..} if condition==guard))
+        .unwrap();
+    let End::Branch { yes, no, .. } = &mut block.end else {
+        unreachable!()
+    };
+    std::mem::swap(yes, no);
+    assert_eq!(
+        verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
+        Err(Error::Invalid("payload guard premises"))
+    );
+    let mut mutant = original.clone();
+    let Op::Variant { ordinal, .. } = mutant.functions[0]
+        .operations
+        .iter_mut()
+        .find(|op| matches!(op, Op::Variant { .. }))
+        .unwrap()
+    else {
+        unreachable!()
+    };
+    *ordinal = 99;
+    reject(&source, mutant);
+    let expected = interpret(
+        &verify(
+            &source,
+            original.clone(),
+            Limits::default(),
+            NonZeroUsize::MIN,
+        )
+        .unwrap(),
+        &[],
+        ExecutionLimits::default(),
+    )
+    .unwrap();
+    assert_eq!(
+        expected.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 7
+        }))
+    );
+    let mut mutant = original;
+    let Op::Variant { ordinal, .. } = mutant.functions[0]
+        .operations
+        .iter_mut()
+        .find(|op| matches!(op, Op::Variant { .. }))
+        .unwrap()
+    else {
+        unreachable!()
+    };
+    *ordinal = 1;
+    let mutant = verify(&source, mutant, Limits::default(), NonZeroUsize::MIN).unwrap();
+    assert_ne!(
+        interpret(&mutant, &[], ExecutionLimits::default()).unwrap(),
+        expected
+    );
+}
+
+#[test]
+fn exact_checked_casts_require_the_true_fit_edge() {
+    let source = compile("module main; fn main(x:u16)->Option<u8> {u8::checked_from(x)}");
+    let mut mutant = draft(&source);
+    let f = &mut mutant.functions[0];
+    let guard = f
+        .operations
+        .iter()
+        .find_map(|op| {
+            if let Op::CheckedCast { guard, .. } = op {
+                Some(*guard)
+            } else {
+                None
+            }
+        })
+        .unwrap();
+    let block = f
+        .blocks
+        .iter_mut()
+        .find(|b| matches!(b.end,End::Branch {condition,..} if condition==guard))
+        .unwrap();
+    let End::Branch { yes, no, .. } = &mut block.end else {
+        unreachable!()
+    };
+    std::mem::swap(yes, no);
+    assert_eq!(
+        verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
+        Err(Error::Invalid("checked cast guard premises"))
+    );
+}
+
+#[test]
+fn enum_inout_stores_precede_later_panic_and_malformed_entries_fail_admission() {
+    let source = compile(
+        "module main; fn set(inout x:Option<u32>) {x=Option::Some(9_u32);} fn main(inout mark:u32,z:u8)->u8 !{panic} {var e:Option<u32> =Option::None;set(inout e);match e {Option::Some(n)=>{mark=n;1_u8/z},Option::None=>0_u8,}}",
+    );
+    let arguments = [
+        RuntimeValue::Unsigned {
+            width: IntegerWidth::W32,
+            value: 0,
+        },
+        RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 0,
+        },
+    ];
+    let expected = anvl_ssa::SsaInterpreter::new(
+        &source,
+        anvl_runtime::MachineInput::new(
+            arguments.clone(),
+            [],
+            [],
+            anvl_runtime::MachineLimits::generous(),
+        )
+        .unwrap(),
+    )
+    .run();
+    assert!(
+        matches!(expected.outcome(),Some(Outcome::Panic(p)) if p.payload()==&PanicPayload::DivideByZero)
+    );
+    assert_eq!(
+        expected.inout_outputs(),
+        &[RuntimeValue::Unsigned {
+            width: IntegerWidth::W32,
+            value: 9
+        }]
+    );
+    let verified = lower_and_verify(
+        &source,
+        Target::WindowsX64V2,
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    assert_eq!(
+        interpret(&verified, &arguments, ExecutionLimits::default()).unwrap(),
+        expected
+    );
+    let source = compile("module main; fn main(x:Option<u8>)->bool {x==Option::None}");
+    let definition = source
+        .nominal_context()
+        .unwrap()
+        .builtin_subject("Option")
+        .unwrap()
+        .clone();
+    let verified = lower_and_verify(
+        &source,
+        Target::WindowsX64V2,
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    for input in [
+        RuntimeValue::Variant {
+            definition: definition.clone(),
+            variant_ordinal: 99,
+            payload: None,
+        },
+        RuntimeValue::Variant {
+            definition,
+            variant_ordinal: 0,
+            payload: Some(Box::new(RuntimeValue::Bool(true))),
+        },
+    ] {
+        assert_eq!(
+            interpret(&verified, &[input], ExecutionLimits::default()),
+            Err(InterpretError::Input)
+        );
+    }
 }

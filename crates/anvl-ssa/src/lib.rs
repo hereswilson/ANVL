@@ -1756,7 +1756,8 @@ impl VerifiedFunction {
         Ok(reached)
     }
 
-    fn guarded_variant<'a>(
+    /// Read-only pattern evidence for consumers of verified SSA.
+    pub fn guarded_variant<'a>(
         &'a self,
         base: ValueId,
         block: BlockId,
