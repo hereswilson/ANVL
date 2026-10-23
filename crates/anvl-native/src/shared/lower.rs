@@ -87,7 +87,15 @@ pub fn lower(
     limits: Limits,
     workers: NonZeroUsize,
 ) -> Result<LoweredProgram, Error> {
-    lower_with(source, target, limits, workers, 0, |_, _, _, _, _| Ok(0))
+    lower_with(
+        source,
+        target,
+        limits,
+        workers,
+        0,
+        |_, _, _, _, _| Ok(0),
+        |_, _| Ok(()),
+    )
 }
 
 pub(super) fn lower_with(
@@ -104,6 +112,7 @@ pub(super) fn lower_with(
         &mut verify::Scratch,
     ) -> Result<usize, Error>
     + Sync,
+    final_check: impl Fn(&[Function], &mut Fuel) -> Result<(), Error>,
 ) -> Result<LoweredProgram, Error> {
     if source.target_pointer_width() != TargetPointerWidth::W64 {
         return Err(Error::Unsupported("target width"));
@@ -151,6 +160,7 @@ pub(super) fn lower_with(
         .iter()
         .map(|(_, f)| {
             Ok(CallTarget {
+                effects: effect_mask(f.function().declared_effects()),
                 subject: f.function().subject().clone(),
                 signature: std::sync::Arc::new(signature(f, &representations)?),
             })
@@ -195,6 +205,8 @@ pub(super) fn lower_with(
             Ok::<_, Error>(())
         },
     )?;
+    keys::attach(source, target, &mut functions, &representations, &mut fuel)?;
+    final_check(&functions, &mut verification_fuel)?;
     Ok(LoweredProgram {
         target,
         entry: *ids.get(source.entry()).ok_or(Error::Invalid("entry"))?,
@@ -347,13 +359,15 @@ fn lower_function<'a>(
             if active && scan_calls {
                 match ins.operation() {
                     S::Checked {
-                        operation: C::Call { .. },
+                        operation: C::Call { .. } | C::IndirectCall { .. },
                         argument_modes,
                         ..
                     } if argument_modes.contains(&ParameterMode::Inout) => {
                         projection_calls.push(ins)
                     }
-                    S::Call { .. } if ins.results().len() > 1 => projection_calls.push(ins),
+                    S::Call { .. } | S::IndirectCall { .. } if ins.results().len() > 1 => {
+                        projection_calls.push(ins)
+                    }
                     _ => {}
                 }
             }
@@ -363,6 +377,8 @@ fn lower_function<'a>(
     let max = types.len();
     let sig = binding.signature.clone();
     let output = Function {
+        instance_key: None,
+        effects: effect_mask(source.declared_effects()),
         source_index,
         source_origins,
         subject: source.subject().clone(),
@@ -888,7 +904,17 @@ impl Builder<'_> {
                         ops.push(Op::TextLiteral { result: r, literal });
                         return Ok(());
                     }
-                    Constant::Function { .. } => return Err(Error::Unsupported("function values")),
+                    Constant::Function { definition, .. } => {
+                        let function = *self
+                            .ids
+                            .get(definition)
+                            .ok_or(Error::Invalid("function value target"))?;
+                        ops.push(Op::Function {
+                            result: r,
+                            function,
+                        });
+                        return Ok(());
+                    }
                 };
                 ops.push(Op::constant(r, bits));
             }
@@ -1024,10 +1050,19 @@ impl Builder<'_> {
                     }
                     C::Call { callee, .. } => self.call(
                         r,
-                        callee,
+                        Callee::Direct(*self.ids.get(callee).ok_or(Error::Invalid("call target"))?),
                         arguments,
                         argument_modes,
                         access_tokens,
+                        ins,
+                        ops,
+                    )?,
+                    C::IndirectCall { .. } => self.call(
+                        r,
+                        Callee::Indirect(arguments[0].get()),
+                        &arguments[1..],
+                        &argument_modes[1..],
+                        &access_tokens[1..],
                         ins,
                         ops,
                     )?,
@@ -1054,7 +1089,6 @@ impl Builder<'_> {
                         current,
                         ops,
                     )?,
-                    _ => return Err(Error::Unsupported("checked aggregate operation")),
                 }
             }
             S::Call {
@@ -1065,10 +1099,24 @@ impl Builder<'_> {
                 ..
             } => self.call(
                 r.ok_or(Error::Invalid("call result"))?,
-                callee,
+                Callee::Direct(*self.ids.get(callee).ok_or(Error::Invalid("call target"))?),
                 arguments,
                 argument_modes,
                 access_tokens,
+                ins,
+                ops,
+            )?,
+            S::IndirectCall {
+                arguments,
+                argument_modes,
+                access_tokens,
+                ..
+            } => self.call(
+                r.ok_or(Error::Invalid("indirect result"))?,
+                Callee::Indirect(arguments[0].get()),
+                &arguments[1..],
+                &argument_modes[1..],
+                &access_tokens[1..],
                 ins,
                 ops,
             )?,
@@ -1895,6 +1943,9 @@ impl Builder<'_> {
             });
             return Ok(result);
         };
+        if self.representations.layouts[id as usize].callable.is_some() {
+            return Err(Error::Invalid("function equality"));
+        }
         if self.representations.layouts[id as usize]
             .box_element
             .is_some()
@@ -2092,6 +2143,13 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         match p {
+            P::FunctionView { .. } => {
+                ops.push(Op::FunctionView {
+                    result: r,
+                    source: args[0].get(),
+                });
+                Ok(())
+            }
             P::ArraySnapshot => {
                 ops.push(Op::Copy {
                     result: r,
@@ -2213,21 +2271,19 @@ impl Builder<'_> {
                 ops.push(Op::Impossible { result: r });
                 Ok(())
             }
-            _ => Err(Error::Unsupported("aggregate or pattern operation")),
         }
     }
     #[allow(clippy::too_many_arguments)]
     fn call(
         &mut self,
         r: Reg,
-        callee: &DigestDescriptor,
+        function: Callee,
         args: &[ValueId],
         modes: &[ParameterMode],
         tokens: &[Option<ValueId>],
         ins: &anvl_ssa::Instruction,
         ops: &mut Code,
     ) -> Result<(), Error> {
-        let function = *self.ids.get(callee).ok_or(Error::Invalid("call target"))?;
         let mut arguments = SmallVec::<[Argument; 2]>::new();
         let mut inout = Vec::new();
         for (i, arg) in args.iter().enumerate() {

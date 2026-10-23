@@ -111,6 +111,7 @@ pub fn verify(
         .functions
         .iter()
         .map(|f| CallTarget {
+            effects: f.effects,
             subject: f.subject.clone(),
             signature: f.signature.clone(),
         })
@@ -133,6 +134,13 @@ pub fn verify(
             verify_function(s, f, &targets, &representations, limits, scratch)
         },
         |_, result| fuel.charge(result?),
+    )?;
+    keys::verify_all(
+        source,
+        program.target,
+        &program.functions,
+        &representations,
+        &mut fuel,
     )?;
     Ok(VerifiedLoweredProgram { program })
 }
@@ -160,6 +168,7 @@ pub fn lower_and_verify(
             }
             verify_function(source, f, targets, &representations, limits, scratch)
         },
+        |functions, fuel| keys::verify_all(source, target, functions, &representations, fuel),
     )?;
     if program.layouts != representations.layouts
         || program
@@ -385,7 +394,9 @@ fn dominance<'a>(
 
 fn result(op: &Op) -> Option<Reg> {
     match op {
-        Op::Repeat { result, .. }
+        Op::Function { result, .. }
+        | Op::FunctionView { result, .. }
+        | Op::Repeat { result, .. }
         | Op::Index { result, .. }
         | Op::ArraySet { result, .. }
         | Op::TextLiteral { result, .. }
@@ -561,6 +572,9 @@ fn verify_function(
         return Err(Error::Limit("instructions"));
     }
     let mut fuel = Fuel(limits.work);
+    if f.effects != effect_mask(verified.function().declared_effects()) {
+        return Err(Error::Invalid("function effects binding"));
+    }
     fuel.charge(count)?;
     if f.operations.len() != f.origins.len() {
         return Err(Error::Invalid("operation provenance"));
@@ -822,6 +836,35 @@ fn verify_function(
             let origin = f.origins[b.operations.start + oi];
             let heap = facts.heap.get(&origin);
             match op {
+                Op::Function { result, function } => {
+                    let target = functions
+                        .get(*function as usize)
+                        .ok_or(Error::Invalid("function value target"))?;
+                    let repr = value_type(f, *result)?;
+                    if callable_signature(repr, &representations.layouts)?
+                        != target.signature.as_ref()
+                        || target.effects & !callable_effects(repr, &representations.layouts)? != 0
+                        || !matches!(heap,Some(source::HeapFact::Function(r,definition)) if r==result && definition==&target.subject)
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("function value binding"));
+                    }
+                }
+                Op::FunctionView { result, source } => {
+                    read(*source)?;
+                    let actual = value_type(f, *source)?;
+                    let view = value_type(f, *result)?;
+                    if callable_signature(actual, &representations.layouts)?
+                        != callable_signature(view, &representations.layouts)?
+                        || callable_effects(actual, &representations.layouts)?
+                            & !callable_effects(view, &representations.layouts)?
+                            != 0
+                        || !matches!(heap,Some(source::HeapFact::FunctionView(r,s)) if r==result && s==source)
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("function view binding"));
+                    }
+                }
                 Op::Repeat { result, seed } => {
                     read(*seed)?;
                     let a = layout(*result)?
@@ -1404,41 +1447,52 @@ fn verify_function(
                     return_slot,
                 } => {
                     let arguments = f.call_arguments(*arguments)?;
-                    let callee = functions
-                        .get(*function as usize)
-                        .ok_or(Error::Invalid("call target"))?;
-                    if arguments.len() != callee.signature.parameters.len()
-                        || value_type(f, *result)? != callee.signature.result
-                    {
-                        return Err(Error::Invalid("call signature"));
-                    }
-                    let expected_address = callee.signature.result.wire(&representations.layouts)
-                        == WireClass::Address;
-                    if expected_address != return_slot.is_some()
-                        || return_slot.is_some_and(|slot| {
-                            f.locals.get((slot.get() - 1) as usize)
-                                != Some(&callee.signature.result)
-                        })
-                    {
-                        return Err(Error::Invalid("return storage"));
-                    }
                     let site = f
                         .sites
                         .get(*site as usize)
                         .filter(|s| s.payload.is_none())
                         .ok_or(Error::Invalid("call site"))?;
-                    if call_targets
-                        .get(site.origin as usize)
-                        .and_then(Option::as_ref)
-                        != Some(&callee.subject)
+                    let signature = match function {
+                        Callee::Direct(id) => {
+                            let callee = functions
+                                .get(*id as usize)
+                                .ok_or(Error::Invalid("call target"))?;
+                            if call_targets
+                                .get(site.origin as usize)
+                                .and_then(Option::as_ref)
+                                != Some(&callee.subject)
+                            {
+                                return Err(Error::Invalid("call source binding"));
+                            }
+                            callee.signature.as_ref()
+                        }
+                        Callee::Indirect(value) => {
+                            read(*value)?;
+                            if !matches!(heap,Some(source::HeapFact::IndirectCall(r,callee)) if r==result && callee==value)
+                                || !heap_consumed.insert((origin, 0))
+                            {
+                                return Err(Error::Invalid("indirect call binding"));
+                            }
+                            callable_signature(value_type(f, *value)?, &representations.layouts)?
+                        }
+                    };
+                    if arguments.len() != signature.parameters.len()
+                        || value_type(f, *result)? != signature.result
                     {
-                        return Err(Error::Invalid("call source binding"));
+                        return Err(Error::Invalid("call signature"));
+                    }
+                    let expected_address =
+                        signature.result.wire(&representations.layouts) == WireClass::Address;
+                    if expected_address != return_slot.is_some()
+                        || return_slot.is_some_and(|slot| {
+                            f.locals.get((slot.get() - 1) as usize) != Some(&signature.result)
+                        })
+                    {
+                        return Err(Error::Invalid("return storage"));
                     }
                     let mut borrowed = HashSet::default();
-                    for (ordinal, (a, (kind, mode, _))) in arguments
-                        .iter()
-                        .zip(&callee.signature.parameters)
-                        .enumerate()
+                    for (ordinal, (a, (kind, mode, _))) in
+                        arguments.iter().zip(&signature.parameters).enumerate()
                     {
                         read(a.value)?;
                         if *mode == ParameterMode::Inout {

@@ -2,6 +2,7 @@
 //! Constructors stay private; consumers can only execute verified programs.
 
 mod interpret;
+mod keys;
 mod lower;
 mod memory;
 mod replay;
@@ -122,6 +123,7 @@ struct Signature {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct CallTarget {
+    effects: u8,
     subject: DigestDescriptor,
     signature: std::sync::Arc<Signature>,
 }
@@ -248,8 +250,21 @@ struct Check {
     site: u32,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Callee {
+    Direct(FunctionId),
+    Indirect(Reg),
+}
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Op {
+    Function {
+        result: Reg,
+        function: FunctionId,
+    },
+    FunctionView {
+        result: Reg,
+        source: Reg,
+    },
     Repeat {
         result: Reg,
         seed: Reg,
@@ -383,7 +398,7 @@ enum Op {
     },
     Call {
         result: Reg,
-        function: FunctionId,
+        function: Callee,
         arguments: Operands,
         site: u32,
         return_slot: Option<std::num::NonZeroU32>,
@@ -489,6 +504,8 @@ struct Site {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Function {
+    instance_key: Option<Box<keys::InstanceKey>>,
+    effects: u8,
     source_index: u32,
     subject: DigestDescriptor,
     signature: std::sync::Arc<Signature>,
@@ -568,4 +585,30 @@ impl Fuel {
         self.0 = self.0.checked_sub(work).ok_or(Error::Limit("work"))?;
         Ok(())
     }
+}
+
+fn effect_mask(effects: &[anvl_type::Effect]) -> u8 {
+    effects.iter().fold(0, |mask, effect| {
+        mask | match effect {
+            anvl_type::Effect::Alloc => 1,
+            anvl_type::Effect::Io => 2,
+            anvl_type::Effect::Panic => 4,
+        }
+    })
+}
+fn callable_signature(repr: Repr, layouts: &[Layout]) -> Result<&Signature, Error> {
+    repr.aggregate_id()
+        .and_then(|id| layouts.get(id as usize))
+        .and_then(|l| l.callable.as_deref())
+        .ok_or(Error::Invalid("callable type"))
+}
+fn callable_effects(repr: Repr, layouts: &[Layout]) -> Result<u8, Error> {
+    let layout = repr
+        .aggregate_id()
+        .and_then(|id| layouts.get(id as usize))
+        .ok_or(Error::Invalid("callable type"))?;
+    let anvl_type::CanonicalType::Function { effects, .. } = &layout.source else {
+        return Err(Error::Invalid("callable type"));
+    };
+    Ok(effect_mask(effects))
 }

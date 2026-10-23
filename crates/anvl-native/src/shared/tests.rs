@@ -1250,3 +1250,214 @@ fn forwarded_accesses_cannot_swap_distinct_same_typed_storage() {
         Err(Error::Invalid("call access source binding"))
     );
 }
+
+#[test]
+fn instance_keys_ignore_nominal_names_alias_topology_and_unused_drop_routines() {
+    let source = compile(
+        "module main; struct R {n:u8,} struct S {n:u8,} struct T {n:u8,} struct A {x:R,y:R,} struct B {x:S,y:T,} fn id<U>(take x:U)->U {take x} fn main()->u8 !{panic} {let a=id(A {x:R {n:1_u8},y:R {n:2_u8}});let b=id(B {x:S {n:3_u8},y:T {n:4_u8}});a.x.n+b.y.n}",
+    );
+    let original = draft(&source);
+    let copies = original
+        .functions
+        .iter()
+        .filter(|f| f.instance_key.is_some())
+        .collect::<Vec<_>>();
+    assert_eq!(copies.len(), 2);
+    assert_ne!(copies[0].subject, copies[1].subject);
+    assert_eq!(copies[0].instance_key, copies[1].instance_key);
+    let source = compile(
+        "module main; struct A {a:u8,b:u64,c:u8,} struct B {a:u64,b:u8,c:u64,} struct Marker<T> {} fn tag<T>(x:Marker<T>)->u8 {1_u8} fn main()->u8 !{panic} {let a:Marker<A> =Marker {};let b:Marker<B> =Marker {};let c:Marker<Box<text>> =Marker {};tag(a)+tag(b)+tag(c)} ",
+    );
+    let raw = draft(&source);
+    let copies = raw
+        .functions
+        .iter()
+        .filter_map(|f| f.instance_key.as_deref())
+        .collect::<Vec<_>>();
+    assert_eq!(copies.len(), 3);
+    assert!(
+        copies
+            .iter()
+            .all(|k| k.routines.iter().all(|r| r.kind != keys::Kind::Drop))
+    );
+    let records = copies
+        .iter()
+        .filter(|k| k.arguments[0].size == 24)
+        .collect::<Vec<_>>();
+    assert_eq!(records.len(), 2);
+    assert_eq!(records[0], records[1]);
+}
+#[test]
+fn recursive_drop_and_enum_keys_are_structural_but_keep_tag_meaning() {
+    let source = compile(
+        "module main; enum A {Nil,Next(Box<A>),} enum B {End,Cons(Box<B>),} fn dispose<T>(take x:T) {} fn main() !{alloc} {dispose(A::Next(box(A::Nil)));dispose(B::Cons(box(B::End)));}",
+    );
+    let original = draft(&source);
+    let copies = original
+        .functions
+        .iter()
+        .filter_map(|f| f.instance_key.as_deref())
+        .collect::<Vec<_>>();
+    assert_eq!(copies.len(), 2);
+    assert_eq!(copies[0], copies[1]);
+    assert!(
+        copies[0]
+            .routines
+            .iter()
+            .any(|r| r.kind == keys::Kind::Drop)
+    );
+    let source = compile(
+        "module main; enum A {A(u8),B,} enum B {X(u8),Y,} enum C {Y,X(u8),} fn id<T>(take x:T)->T {take x} fn main() {let a=id(A::A(1_u8));let b=id(B::X(2_u8));let c=id(C::X(3_u8));}",
+    );
+    let original = draft(&source);
+    let copies = original
+        .functions
+        .iter()
+        .filter_map(|f| f.instance_key.as_deref())
+        .collect::<Vec<_>>();
+    assert_eq!(copies.len(), 3);
+    let equal_pairs = (0..3)
+        .flat_map(|i| (i + 1..3).map(move |j| (i, j)))
+        .filter(|(i, j)| copies[*i] == copies[*j])
+        .count();
+    assert_eq!(equal_pairs, 1);
+}
+#[test]
+fn key_omissions_and_digest_preserving_corruption_fail_verification() {
+    let source = compile("module main; fn id<T>(take x:T)->T {take x} fn main()->u8 {id(7_u8)}");
+    let original = draft(&source);
+    let mut mutant = original.clone();
+    mutant
+        .functions
+        .iter_mut()
+        .find(|f| f.instance_key.is_some())
+        .unwrap()
+        .instance_key = None;
+    reject(&source, mutant);
+    let mut mutant = original;
+    let key = mutant
+        .functions
+        .iter_mut()
+        .find_map(|f| f.instance_key.as_deref_mut())
+        .unwrap();
+    let routine = std::sync::Arc::make_mut(&mut key.routines[0]);
+    let digest = routine.digest;
+    routine.fields = std::sync::Arc::from([255u8]);
+    assert_eq!(routine.digest, digest);
+    reject(&source, mutant);
+}
+#[test]
+fn callable_target_signature_effects_and_indirect_operands_are_source_bound() {
+    let source = compile(
+        "module main; fn first(x:i8)->i8 {x} fn second(x:i8)->i8 {7_i8} fn main()->i8 {let f=first;let g=second;f(-3_i8)}",
+    );
+    let original = draft(&source);
+    let mut mutant = original.clone();
+    let f = mutant
+        .functions
+        .iter_mut()
+        .find(|f| &f.subject == source.entry())
+        .unwrap();
+    let values = f
+        .operations
+        .iter()
+        .filter_map(|op| {
+            if let Op::Function { result, .. } = op {
+                Some(*result)
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(values.len(), 2);
+    for op in &mut f.operations {
+        if let Op::Call {
+            function: Callee::Indirect(value),
+            ..
+        } = op
+        {
+            *value = values[1];
+            break;
+        }
+    }
+    reject(&source, mutant);
+    let mut mutant = original.clone();
+    let f = mutant
+        .functions
+        .iter_mut()
+        .find(|f| &f.subject == source.entry())
+        .unwrap();
+    for argument in &mut f.call_argument_data {
+        if argument.extension == Extension::Sign {
+            argument.extension = Extension::None;
+            break;
+        }
+    }
+    reject(&source, mutant);
+    let mut mutant = original;
+    mutant.functions[0].effects ^= 4;
+    reject(&source, mutant);
+}
+
+#[test]
+fn generic_and_callable_keys_and_mid_stage_budgets_are_deterministic() {
+    for generic in [false, true] {
+        let mut code = String::from("module main; fn inc(x:u8)->u8 !{panic} {x+1_u8} ");
+        if generic {
+            code.push_str("fn id<T>(take x:T)->T {take x} ");
+        }
+        for i in 0..20 {
+            if generic {
+                code.push_str(&format!("struct R{i} {{n:u8,}} "));
+            } else {
+                code.push_str(&format!(
+                    "fn apply{i}(f:fn(u8)->u8 !{{panic}},x:u8)->u8 !{{panic}} {{f(x)}} "
+                ));
+            }
+        }
+        code.push_str("fn main() !{panic} {");
+        for i in 0..20 {
+            code.push_str(&if generic {
+                format!("let x{i}=id(R{i} {{n:1_u8}});")
+            } else {
+                format!("let x{i}=apply{i}(inc,1_u8);")
+            });
+        }
+        code.push('}');
+        let source = compile(&code);
+        let original = draft(&source);
+        let expected = verify(
+            &source,
+            original.clone(),
+            Limits::default(),
+            NonZeroUsize::MIN,
+        )
+        .unwrap();
+        for n in [1, 2, 3, 7, 22] {
+            let workers = NonZeroUsize::new(n).unwrap();
+            assert_eq!(
+                lower_and_verify(&source, Target::WindowsX64V2, Limits::default(), workers)
+                    .unwrap(),
+                expected
+            );
+            for work in [0, 1, 80, 1000, 5000, 10000, 20000, 50000] {
+                let limits = Limits {
+                    work,
+                    ..Limits::default()
+                };
+                assert_eq!(
+                    lower(&source, Target::WindowsX64V2, limits, workers),
+                    lower(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                );
+                assert_eq!(
+                    verify(&source, original.clone(), limits, workers),
+                    verify(&source, original.clone(), limits, NonZeroUsize::MIN)
+                );
+                assert_eq!(
+                    lower_and_verify(&source, Target::WindowsX64V2, limits, workers),
+                    lower_and_verify(&source, Target::WindowsX64V2, limits, NonZeroUsize::MIN)
+                );
+            }
+        }
+    }
+}
