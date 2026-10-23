@@ -155,50 +155,6 @@ pub(super) fn parameter_places(
         .collect())
 }
 
-pub(super) fn static_text(
-    f: &anvl_ssa::Function,
-    fuel: &mut Fuel,
-) -> Result<HashMap<u32, Box<str>>, Error> {
-    let mut result = HashMap::default();
-    for block in f.blocks_ref() {
-        for ins in block.instructions() {
-            fuel.charge(1)?;
-            if let S::Constant(Constant::Text(t)) = ins.operation() {
-                result.insert(ins.results()[0].id().get(), t.clone());
-            }
-        }
-    }
-    if result.is_empty() {
-        return Ok(result);
-    }
-    let copies = f
-        .blocks_ref()
-        .iter()
-        .flat_map(|b| b.instructions())
-        .filter_map(|ins| match ins.operation() {
-            S::Copy { value } | S::Move { value } if !ins.results().is_empty() => {
-                Some((ins.results()[0].id().get(), value.get()))
-            }
-            _ => None,
-        })
-        .collect::<Vec<_>>();
-    loop {
-        let before = result.len();
-        for (to, from) in &copies {
-            fuel.charge(1)?;
-            if !result.contains_key(to)
-                && let Some(t) = result.get(from).cloned()
-            {
-                result.insert(*to, t);
-            }
-        }
-        if before == result.len() {
-            break;
-        }
-    }
-    Ok(result)
-}
-
 #[derive(Clone, Copy, Default)]
 struct PanicMark {
     epoch: u32,
@@ -311,6 +267,14 @@ impl PanicPaths {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum HeapFact {
+    Literal(Reg, Box<str>),
+    Allocate(anvl_runtime::AllocationOperation, Ids, Repr),
+    Query(Reg, anvl_runtime::TextQuery, Ids),
+    Unbox(Reg, Reg),
+}
+pub(super) type DropFact = (u32, Reg, Box<[Box<[anvl_ssa::PatternStep]>]>);
 #[derive(Default)]
 pub(super) struct Scratch {
     kinds: Vec<Option<Repr>>,
@@ -320,8 +284,14 @@ pub(super) struct Scratch {
     offsets: Vec<u32>,
     required: Vec<(u32, PanicPayload, Option<Predicate>)>,
     panic_paths: PanicPaths,
+    heap: HashMap<u32, HeapFact>,
+    drops: Vec<DropFact>,
+    panic_text: HashMap<u32, Reg>,
 }
 pub(super) struct Facts<'a> {
+    pub heap: &'a HashMap<u32, HeapFact>,
+    pub drops: &'a [DropFact],
+    pub panic_text: &'a HashMap<u32, Reg>,
     pub origins: &'a [Origin],
     pub call_targets: &'a [Option<DigestDescriptor>],
     pub match_failures: &'a [bool],
@@ -350,6 +320,9 @@ pub(super) fn facts<'a>(
         offsets,
         required,
         panic_paths,
+        heap,
+        drops,
+        panic_text,
     } = scratch;
     kinds.clear();
     kinds.extend(verified.primitive_value_types().iter().map(|p| {
@@ -368,7 +341,10 @@ pub(super) fn facts<'a>(
     }
     offsets.clear();
     required.clear();
-    let mut needs_text = false;
+    heap.clear();
+    drops.clear();
+    panic_text.clear();
+    let mut owned = vec![false; kinds.len()];
     for block in f.blocks_ref() {
         offsets.push(origins.len() as u32);
         if !verified.layout_types().is_empty() {
@@ -378,6 +354,7 @@ pub(super) fn facts<'a>(
                 .chain(block.instructions().iter().flat_map(|i| i.results()))
             {
                 let i = d.id().get() as usize;
+                owned[i] = d.ownership() == anvl_ssa::Ownership::Affine;
                 if kinds[i].is_none() {
                     kinds[i] = representations.get(d.ty()).ok();
                 }
@@ -403,20 +380,13 @@ pub(super) fn facts<'a>(
                 } => {
                     call_targets[origins.len() - 1] = Some(callee.clone());
                 }
-                S::MakePanic {
-                    message: Some(_), ..
-                } => needs_text = true,
+
                 _ => {}
             }
         }
     }
     let max = kinds.len();
     let places = parameter_places(f, &active, max, fuel)?;
-    let texts = if needs_text {
-        static_text(f, fuel)?
-    } else {
-        HashMap::default()
-    };
     panic_paths.values.resize(max, PanicMark::default());
     panic_paths.seen.resize(f.blocks_ref().len(), 0);
     let mut calls = HashMap::default();
@@ -425,9 +395,78 @@ pub(super) fn facts<'a>(
         .iter()
         .filter(|b| active[b.id().get() as usize])
     {
+        let mut panic_cleanup = false;
         for (index, ins) in block.instructions().iter().enumerate() {
             let source_origin = offsets[block.id().get() as usize] + index as u32;
             fuel.charge(1)?;
+            let first = || {
+                ins.results()
+                    .first()
+                    .map(|d| d.id().get())
+                    .ok_or(Error::Invalid("heap source result"))
+            };
+            let drop_needed =
+                |v: u32| kinds[v as usize].is_some_and(|t| t.needs_drop(&representations.layouts));
+            match ins.operation() {
+                S::Constant(Constant::Text(text)) => {
+                    heap.insert(source_origin, HeapFact::Literal(first()?, text.clone()));
+                }
+                S::Allocate {
+                    operation,
+                    arguments,
+                    ..
+                } => {
+                    let args = Ids::new(arguments.iter().map(|v| v.get()))?;
+                    if *operation == anvl_runtime::AllocationOperation::TryBox
+                        && drop_needed(args[0])
+                    {
+                        drops.push((source_origin, args[0], Box::new([])));
+                    }
+                    heap.insert(
+                        source_origin,
+                        HeapFact::Allocate(
+                            *operation,
+                            args,
+                            kinds[first()? as usize].ok_or(Error::Invalid("allocation type"))?,
+                        ),
+                    );
+                }
+                S::Pure {
+                    operation:
+                        P::TextQuery {
+                            operation: query, ..
+                        },
+                    arguments,
+                    ..
+                } => {
+                    heap.insert(
+                        source_origin,
+                        HeapFact::Query(
+                            first()?,
+                            query.clone(),
+                            Ids::new(arguments.iter().map(|v| v.get()))?,
+                        ),
+                    );
+                }
+                S::Pure {
+                    operation: P::Unbox,
+                    arguments,
+                    ..
+                } => {
+                    heap.insert(source_origin, HeapFact::Unbox(first()?, arguments[0].get()));
+                }
+                S::Drop { value } if !panic_cleanup && drop_needed(value.get()) => {
+                    drops.push((source_origin, value.get(), Box::new([])))
+                }
+                S::UnpackPattern { value, paths }
+                    if owned[value.get() as usize]
+                        && drop_needed(value.get())
+                        && !paths.iter().any(|p| p.is_empty()) =>
+                {
+                    drops.push((source_origin, value.get(), paths.clone()))
+                }
+                _ => {}
+            }
             let (primitive, args) = match ins.operation() {
                 S::Pure {
                     operation: P::Binary(op),
@@ -513,16 +552,16 @@ pub(super) fn facts<'a>(
                     (None, &[][..])
                 }
                 S::MakePanic { payload, message } => {
-                    let p = if let Some(p) = payload {
-                        p.clone()
-                    } else {
-                        PanicPayload::Explicit(
-                            texts
-                                .get(&message.ok_or(Error::Invalid("panic text"))?.get())
-                                .cloned()
-                                .ok_or(Error::Unsupported("dynamic panic text"))?,
-                        )
-                    };
+                    panic_cleanup = true;
+                    let p = payload
+                        .clone()
+                        .unwrap_or_else(|| PanicPayload::Explicit("".into()));
+                    if payload.is_none() {
+                        panic_text.insert(
+                            source_origin,
+                            message.ok_or(Error::Invalid("panic text"))?.get(),
+                        );
+                    }
                     required.push((source_origin, p, None));
                     (None, &[][..])
                 }
@@ -569,6 +608,9 @@ pub(super) fn facts<'a>(
         }
     }
     Ok(Facts {
+        heap,
+        drops,
+        panic_text,
         origins,
         call_targets,
         match_failures,

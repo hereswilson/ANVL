@@ -384,7 +384,17 @@ fn dominance<'a>(
 
 fn result(op: &Op) -> Option<Reg> {
     match op {
-        Op::FitsConversion { result, .. }
+        Op::TextLiteral { result, .. }
+        | Op::TextEqual { result, .. }
+        | Op::TextLength { result, .. }
+        | Op::TextScalar { result, .. }
+        | Op::TextExtent { result, .. }
+        | Op::Request { result, .. }
+        | Op::Succeeded { result, .. }
+        | Op::NewBox { result, .. }
+        | Op::NewText { result, .. }
+        | Op::Unbox { result, .. }
+        | Op::FitsConversion { result, .. }
         | Op::CheckedCast { result, .. }
         | Op::Variant { result, .. }
         | Op::ReadTag { result, .. }
@@ -661,7 +671,7 @@ fn verify_function(
             }
             let failure = &f.blocks[no.target as usize];
             if !failure.operations.is_empty()
-                || !matches!(failure.end,End::Panic{site} if site==c.site)
+                || !matches!(failure.end,End::Panic{site,text:None} if site==c.site)
             {
                 return Err(Error::Invalid("guard panic path"));
             }
@@ -692,14 +702,20 @@ fn verify_function(
         return Err(Error::Invalid("missing guard"));
     }
     let mut established = Vec::new();
-    if f.operations
-        .iter()
-        .any(|op| matches!(op, Op::Payload { .. } | Op::CheckedCast { .. }))
-    {
+    if f.operations.iter().any(|op| {
+        matches!(
+            op,
+            Op::Payload { .. } | Op::CheckedCast { .. } | Op::NewBox { .. } | Op::NewText { .. }
+        )
+    }) {
         established.resize(f.types.len(), None);
         let mut requested = vec![false; f.types.len()];
         for op in &f.operations {
-            if let Op::Payload { guard, .. } | Op::CheckedCast { guard, .. } = op {
+            if let Op::Payload { guard, .. }
+            | Op::CheckedCast { guard, .. }
+            | Op::NewBox { guard, .. }
+            | Op::NewText { guard, .. } = op
+            {
                 *requested
                     .get_mut(*guard as usize)
                     .ok_or(Error::Invalid("guard range"))? = true;
@@ -769,11 +785,270 @@ fn verify_function(
         consumed[index] = true;
         Ok(())
     };
+    let mut heap_consumed = HashSet::default();
+    let mut drops_consumed = vec![false; facts.drops.len()];
+    let drop_indices = facts
+        .drops
+        .iter()
+        .enumerate()
+        .map(|(i, (origin, _, _))| (*origin, i))
+        .collect::<rustc_hash::FxHashMap<_, _>>();
+    let layout = |r| {
+        value_type(f, r)?
+            .aggregate_id()
+            .and_then(|id| representations.layouts.get(id as usize))
+            .ok_or(Error::Invalid("heap value type"))
+    };
     for (bi, b) in f.blocks.iter().enumerate() {
         for (oi, op) in f.operations[b.operations.clone()].iter().enumerate() {
             let pos = oi + 1;
             let read = |r| check_use(r, bi, pos, false);
+            let origin = f.origins[b.operations.start + oi];
+            let heap = facts.heap.get(&origin);
             match op {
+                Op::TextLiteral { result, literal } => {
+                    if !layout(*result)?.is_text
+                        || !matches!(heap,Some(source::HeapFact::Literal(expected,text)) if expected==result && f.literals.get(*literal as usize)==Some(text))
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("literal binding"));
+                    }
+                }
+                Op::TextEqual {
+                    result,
+                    left,
+                    right,
+                } => {
+                    read(*left)?;
+                    read(*right)?;
+                    if scalar(f, *result)? != ScalarType::Bool
+                        || !layout(*left)?.is_text
+                        || value_type(f, *left)? != value_type(f, *right)?
+                    {
+                        return Err(Error::Invalid("text equality types"));
+                    }
+                }
+                Op::TextLength {
+                    result,
+                    source,
+                    scalars,
+                } => {
+                    read(*source)?;
+                    let query = if *scalars {
+                        anvl_runtime::TextQuery::ScalarCount
+                    } else {
+                        anvl_runtime::TextQuery::ByteLen
+                    };
+                    if !layout(*source)?.is_text
+                        || scalar(f, *result)? != ScalarType::Usize
+                        || !matches!(heap,Some(source::HeapFact::Query(r,q,args)) if r==result && *q==query && args.as_ref()==[*source])
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("text query binding"));
+                    }
+                }
+                Op::TextScalar {
+                    result,
+                    source,
+                    index,
+                } => {
+                    read(*source)?;
+                    read(*index)?;
+                    if !layout(*source)?.is_text
+                        || scalar(f, *result)? != ScalarType::Unsigned(32)
+                        || scalar(f, *index)? != ScalarType::Usize
+                        || !matches!(heap,Some(source::HeapFact::Query(_,anvl_runtime::TextQuery::ScalarAt {..},args)) if args.as_ref()==[*source,*index])
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("text scalar binding"));
+                    }
+                }
+                Op::TextExtent {
+                    result,
+                    left,
+                    right,
+                } => {
+                    read(*left)?;
+                    if let Some(right) = right {
+                        read(*right)?;
+                        if !layout(*right)?.is_text {
+                            return Err(Error::Invalid("extent type"));
+                        }
+                    }
+                    if !layout(*left)?.is_text || scalar(f, *result)? != ScalarType::Unsigned(128) {
+                        return Err(Error::Invalid("extent types"));
+                    }
+                    let Some(source::HeapFact::Allocate(operation, args, _)) = heap else {
+                        return Err(Error::Invalid("extent binding"));
+                    };
+                    let concat = matches!(
+                        operation,
+                        anvl_runtime::AllocationOperation::TextConcat
+                            | anvl_runtime::AllocationOperation::TryTextConcat
+                    );
+                    if matches!(
+                        operation,
+                        anvl_runtime::AllocationOperation::Box
+                            | anvl_runtime::AllocationOperation::TryBox
+                    ) || args[0] != *left
+                        || *right != concat.then(|| args[1])
+                    {
+                        return Err(Error::Invalid("extent source"));
+                    }
+                }
+                Op::Request {
+                    result,
+                    operation,
+                    extent,
+                } => {
+                    read(*extent)?;
+                    if scalar(f, *result)? != ScalarType::Unsigned(128)
+                        || scalar(f, *extent)? != ScalarType::Usize
+                        || !matches!(heap,Some(source::HeapFact::Allocate(expected,_,_)) if expected==operation)
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("allocation request binding"));
+                    }
+                    let extent = definition_op(f, definitions, *extent, &mut fuel)?;
+                    if matches!(
+                        operation,
+                        anvl_runtime::AllocationOperation::Box
+                            | anvl_runtime::AllocationOperation::TryBox
+                    ) {
+                        if !matches!(extent,Op::Constant {bits,..} if constant_bits(bits)==1) {
+                            return Err(Error::Invalid("Box extent"));
+                        }
+                    } else {
+                        let Op::CheckedCast {
+                            source,
+                            target: ScalarType::Usize,
+                            ..
+                        } = extent
+                        else {
+                            return Err(Error::Invalid("request before capacity check"));
+                        };
+                        if !matches!(
+                            definition_op(f, definitions, *source, &mut fuel)?,
+                            Op::TextExtent { .. }
+                        ) {
+                            return Err(Error::Invalid("allocation extent producer"));
+                        }
+                    }
+                }
+                Op::Succeeded { result, receipt } => {
+                    read(*receipt)?;
+                    if scalar(f, *result)? != ScalarType::Bool
+                        || !matches!(
+                            definition_op(f, definitions, *receipt, &mut fuel)?,
+                            Op::Request { .. }
+                        )
+                    {
+                        return Err(Error::Invalid("allocation receipt"));
+                    }
+                }
+                Op::NewBox {
+                    result,
+                    initial,
+                    receipt,
+                    guard,
+                }
+                | Op::NewText {
+                    result,
+                    left: initial,
+                    receipt,
+                    guard,
+                    ..
+                } => {
+                    read(*initial)?;
+                    read(*receipt)?;
+                    read(*guard)?;
+                    let (success, _) = established
+                        .get(*guard as usize)
+                        .copied()
+                        .flatten()
+                        .ok_or(Error::Invalid("unguarded allocation"))?;
+                    if !dom.dominates(success, bi)
+                        || !matches!(definition_op(f,definitions,*guard,&mut fuel)?,Op::Succeeded {receipt:actual,..} if actual==receipt)
+                    {
+                        return Err(Error::Invalid("allocation guard premises"));
+                    }
+                    let Op::Request { operation, .. } =
+                        definition_op(f, definitions, *receipt, &mut fuel)?
+                    else {
+                        return Err(Error::Invalid("allocation receipt producer"));
+                    };
+                    let Some(source::HeapFact::Allocate(expected, args, source_type)) = heap else {
+                        return Err(Error::Invalid("allocation construction binding"));
+                    };
+                    if operation != expected
+                        || *initial != args[0]
+                        || !heap_consumed.insert((origin, 1))
+                    {
+                        return Err(Error::Invalid("allocation construction source"));
+                    }
+                    let expected_type = if operation.is_fallible() {
+                        enum_schema(*source_type, representations)?
+                            .variants
+                            .iter()
+                            .find(|v| v.name.as_ref() == "Ok")
+                            .and_then(|v| v.payload)
+                            .ok_or(Error::Invalid("allocation success type"))?
+                    } else {
+                        *source_type
+                    };
+                    if value_type(f, *result)? != expected_type {
+                        return Err(Error::Invalid("allocation result type"));
+                    }
+                    if let Op::NewBox { .. } = op {
+                        if !matches!(
+                            operation,
+                            anvl_runtime::AllocationOperation::Box
+                                | anvl_runtime::AllocationOperation::TryBox
+                        ) || layout(*result)?.box_element != Some(value_type(f, *initial)?)
+                        {
+                            return Err(Error::Invalid("Box construction type"));
+                        }
+                    } else if let Op::NewText { right, .. } = op {
+                        let concat = matches!(
+                            operation,
+                            anvl_runtime::AllocationOperation::TextConcat
+                                | anvl_runtime::AllocationOperation::TryTextConcat
+                        );
+                        if let Some(right) = right {
+                            read(*right)?;
+                        }
+                        if !layout(*result)?.is_text
+                            || *right != concat.then(|| args[1])
+                            || !layout(*initial)?.is_text
+                        {
+                            return Err(Error::Invalid("text construction type"));
+                        }
+                    }
+                }
+                Op::Unbox { result, boxed } => {
+                    read(*boxed)?;
+                    if layout(*boxed)?.box_element != Some(value_type(f, *result)?)
+                        || !matches!(heap,Some(source::HeapFact::Unbox(r,b)) if r==result && b==boxed)
+                        || !heap_consumed.insert((origin, 0))
+                    {
+                        return Err(Error::Invalid("unbox binding"));
+                    }
+                }
+                Op::Drop { value, keep } => {
+                    read(*value)?;
+                    let mask = f
+                        .drop_masks
+                        .get(*keep as usize)
+                        .ok_or(Error::Invalid("drop mask"))?;
+                    let index = *drop_indices
+                        .get(&origin)
+                        .ok_or(Error::Invalid("drop source coverage"))?;
+                    let (_, expected, expected_mask) = &facts.drops[index];
+                    if drops_consumed[index] || expected != value || expected_mask != mask {
+                        return Err(Error::Invalid("drop source coverage"));
+                    }
+                    drops_consumed[index] = true;
+                }
                 Op::FitsConversion {
                     result,
                     source,
@@ -879,7 +1154,10 @@ fn verify_function(
                         return Err(Error::Invalid("bundle result"));
                     };
                     let layout = &representations.layouts[id as usize];
-                    if layout.enum_schema.is_some() {
+                    if layout.enum_schema.is_some()
+                        || layout.is_text
+                        || layout.box_element.is_some()
+                    {
                         return Err(Error::Invalid("enum bundle"));
                     }
                     if fields.len() != layout.fields.len() {
@@ -1192,7 +1470,13 @@ fn verify_function(
                     .ok_or(Error::Invalid("panic site"))?;
                 consume(site, Some(&c.predicate))?;
             }
-            End::Panic { site } => {
+            End::Panic { site, text } => {
+                if let Some(text) = text {
+                    check_use(*text, bi, pos, false)?;
+                    if !layout(*text)?.is_text {
+                        return Err(Error::Invalid("panic text type"));
+                    }
+                }
                 let s = f
                     .sites
                     .get(*site as usize)
@@ -1201,7 +1485,41 @@ fn verify_function(
                     return Err(Error::Invalid("panic payload"));
                 }
                 if !panic_is_guard[*site as usize] {
+                    if facts.panic_text.get(&s.origin).copied() != *text {
+                        return Err(Error::Invalid("panic text binding"));
+                    }
                     consume(s, None)?;
+                }
+            }
+            End::Abort => {
+                let incoming = dom.predecessors.get(bi);
+                if incoming.is_empty() {
+                    return Err(Error::Invalid("abort without allocation"));
+                }
+                for &predecessor in incoming {
+                    let End::Branch { condition, no, .. } = &f.blocks[predecessor].end else {
+                        return Err(Error::Invalid("abort path"));
+                    };
+                    if no.target as usize != bi {
+                        return Err(Error::Invalid("abort on success"));
+                    }
+                    let producer = definition_op(f, definitions, *condition, &mut fuel)?;
+                    let receipt = match producer {
+                        Op::Succeeded { receipt, .. } => {
+                            definition_op(f, definitions, *receipt, &mut fuel)?
+                        }
+                        Op::FitsConversion {
+                            source,
+                            target: ScalarType::Usize,
+                            ..
+                        } => definition_op(f, definitions, *source, &mut fuel)?,
+                        _ => return Err(Error::Invalid("abort predicate")),
+                    };
+                    if !matches!(receipt,Op::Request {operation,..} if !operation.is_fallible())
+                        && !matches!(receipt, Op::TextExtent { .. })
+                    {
+                        return Err(Error::Invalid("abort binding"));
+                    }
                 }
             }
             End::Unreachable | End::Jump(_) => {}
@@ -1215,6 +1533,18 @@ fn verify_function(
     for s in &f.sites {
         if source_origins.get(s.origin as usize) != Some(&Origin::new(Some(s.node), s.provenance)) {
             return Err(Error::Invalid("source subject binding"));
+        }
+    }
+    if drops_consumed.contains(&false) {
+        return Err(Error::Invalid("missing drop"));
+    }
+    for (&origin, fact) in facts.heap {
+        fuel.charge(1)?;
+        if !heap_consumed.contains(&(origin, 0))
+            || (matches!(fact, source::HeapFact::Allocate(..))
+                && !heap_consumed.contains(&(origin, 1)))
+        {
+            return Err(Error::Invalid("heap source coverage"));
         }
     }
     if consumed.contains(&false) {

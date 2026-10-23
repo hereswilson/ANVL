@@ -93,6 +93,22 @@ impl Repr {
             Shape::Aggregate(id) => layouts[id as usize].wire,
         }
     }
+    pub fn needs_drop(self, layouts: &[Layout]) -> bool {
+        let Some(id) = self.aggregate_id() else {
+            return false;
+        };
+        let layout = &layouts[id as usize];
+        layout.is_text
+            || layout.box_element.is_some()
+            || if let Some(schema) = &layout.enum_schema {
+                schema
+                    .variants
+                    .iter()
+                    .any(|v| v.payload.is_some_and(|p| p.needs_drop(layouts)))
+            } else {
+                layout.fields.iter().any(|f| f.repr.needs_drop(layouts))
+            }
+    }
     pub fn wire_value(self, layouts: &[Layout], mode: ParameterMode) -> WireValue {
         let class = if mode == ParameterMode::Inout {
             WireClass::Address
@@ -126,6 +142,11 @@ impl Repr {
                 }
             }
             Shape::Aggregate(id) => {
+                if layouts[id as usize].box_element.is_some() {
+                    result[*next] = Some((ScalarType::Unsigned(64), Extension::None));
+                    *next += 1;
+                    return;
+                }
                 if let Some(schema) = &layouts[id as usize].enum_schema {
                     result[*next] = Some((ScalarType::Unsigned(32), Extension::Zero));
                     *next += 1;
@@ -167,6 +188,8 @@ pub(super) struct Layout {
     pub definition: Option<DigestDescriptor>,
     pub fields: Vec<Field>,
     pub enum_schema: Option<EnumLayout>,
+    pub box_element: Option<Repr>,
+    pub is_text: bool,
     pub size: usize,
     pub alignment: usize,
     pub lanes: usize,
@@ -219,7 +242,9 @@ impl Representations {
         }
     }
     fn language(&self, ty: &CanonicalType) -> Result<Repr, Error> {
-        if let CanonicalType::Primitive(p) = ty {
+        if let CanonicalType::Primitive(p) = ty
+            && *p != anvl_type::PrimitiveType::Text
+        {
             return ScalarType::primitive(*p).map(Repr::scalar);
         }
         self.ids
@@ -241,6 +266,60 @@ impl Representations {
         }
         if let Ok(repr) = self.language(ty) {
             return Ok(repr);
+        }
+        if *ty == CanonicalType::Primitive(anvl_type::PrimitiveType::Text) {
+            let id = u32::try_from(self.layouts.len()).map_err(|_| Error::Limit("layouts"))?;
+            if id >= 1 << 26 {
+                return Err(Error::Limit("layouts"));
+            }
+            self.layouts.push(Layout {
+                source: ty.clone(),
+                definition: None,
+                fields: Vec::new(),
+                enum_schema: None,
+                box_element: None,
+                is_text: true,
+                size: 24,
+                alignment: 8,
+                lanes: 3,
+                wire: WireClass::Address,
+            });
+            self.ids.insert(ty.clone(), id);
+            return Ok(Repr::aggregate(id));
+        }
+        if let CanonicalType::Nominal { symbol, arguments } = ty
+            && context.is_some_and(|c| c.is_builtin_nominal(symbol, "Box"))
+        {
+            let [element] = arguments.as_ref() else {
+                return Err(Error::Invalid("Box argument"));
+            };
+            let marker = self.layouts.len();
+            let id = u32::try_from(marker).map_err(|_| Error::Limit("layouts"))?;
+            if id >= 1 << 26 {
+                return Err(Error::Limit("layouts"));
+            }
+            self.layouts.push(Layout {
+                source: ty.clone(),
+                definition: None,
+                fields: Vec::new(),
+                enum_schema: None,
+                box_element: Some(Repr::scalar(ScalarType::Never)),
+                is_text: false,
+                size: 8,
+                alignment: 8,
+                lanes: 1,
+                wire: WireClass::Integer,
+            });
+            self.ids.insert(ty.clone(), id);
+            match self.add(element, context, fuel, depth + 1) {
+                Ok(element) => self.layouts[marker].box_element = Some(element),
+                Err(error) => {
+                    self.layouts.truncate(marker);
+                    self.ids.retain(|_, id| (*id as usize) < marker);
+                    return Err(error);
+                }
+            }
+            return Ok(Repr::aggregate(id));
         }
         let (definition, types) = match ty {
             CanonicalType::Tuple(fields) => (None, fields.to_vec()),
@@ -301,6 +380,9 @@ impl Representations {
         } else {
             WireClass::Address
         };
+        if let Some(id) = self.ids.get(ty) {
+            return Ok(Repr::aggregate(*id));
+        }
         let id = u32::try_from(self.layouts.len()).map_err(|_| Error::Limit("layouts"))?;
         if id >= 1 << 26 {
             return Err(Error::Limit("layouts"));
@@ -310,6 +392,8 @@ impl Representations {
             definition,
             fields,
             enum_schema: None,
+            box_element: None,
+            is_text: false,
             size,
             alignment,
             lanes,
@@ -394,6 +478,9 @@ impl Representations {
         } else {
             WireClass::Address
         };
+        if let Some(id) = self.ids.get(ty) {
+            return Ok(Repr::aggregate(*id));
+        }
         let id = u32::try_from(self.layouts.len()).map_err(|_| Error::Limit("layouts"))?;
         if id >= 1 << 26 {
             return Err(Error::Limit("layouts"));
@@ -402,6 +489,8 @@ impl Representations {
             source: ty.clone(),
             definition: Some(declaration.subject().clone()),
             fields: Vec::new(),
+            box_element: None,
+            is_text: false,
             enum_schema: Some(EnumLayout {
                 variants,
                 payload_offset,

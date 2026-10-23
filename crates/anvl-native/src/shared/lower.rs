@@ -213,8 +213,9 @@ struct Builder<'a> {
     output: Function,
     blocks: Vec<Option<Block>>,
     outcomes: HashMap<u32, Vec<Reg>>,
-    text: HashMap<u32, Box<str>>,
-    panics: HashMap<u32, u32>,
+    panics: HashMap<u32, (u32, Option<Reg>)>,
+    owned: Vec<bool>,
+    discarded_drops: bool,
     accesses: HashMap<u32, Reg>,
     parameter_places: Vec<Option<u32>>,
     parameter_addresses: Vec<Reg>,
@@ -286,6 +287,7 @@ fn lower_function<'a>(
     if verified.value_count() > limits.values {
         return Err(Error::Limit("values"));
     }
+    let mut owned = vec![false; verified.value_count()];
     let mut types = verified
         .primitive_value_types()
         .iter()
@@ -299,7 +301,6 @@ fn lower_function<'a>(
     let origin_offsets = &mut scratch.offsets;
     origin_offsets.clear();
     let mut projection_calls = Vec::new();
-    let mut has_text = false;
     let mut block_parameters = std::mem::take(&mut scratch.block_parameters);
     block_parameters.clear();
     let mut next_value = 0u32;
@@ -309,6 +310,7 @@ fn lower_function<'a>(
         let active = reachable[block.id().get() as usize];
         let mut define = |d: &anvl_ssa::ResultDef| -> Result<(), Error> {
             let index = d.id().get() as usize;
+            owned[index] = d.ownership() == anvl_ssa::Ownership::Affine;
             if index >= limits.values {
                 return Err(Error::Limit("values"));
             }
@@ -344,7 +346,6 @@ fn lower_function<'a>(
             }
             if active && scan_calls {
                 match ins.operation() {
-                    S::Constant(Constant::Text(_)) => has_text = true,
                     S::Checked {
                         operation: C::Call { .. },
                         argument_modes,
@@ -375,6 +376,8 @@ fn lower_function<'a>(
         locals: Vec::new(),
         operand_data: Vec::new(),
         call_argument_data: Vec::new(),
+        literals: Vec::new(),
+        drop_masks: vec![Box::new([])],
     };
     let mut blocks = std::mem::take(&mut scratch.blocks);
     blocks.clear();
@@ -392,8 +395,9 @@ fn lower_function<'a>(
         output,
         blocks,
         outcomes: HashMap::default(),
-        text: HashMap::default(),
         panics: HashMap::default(),
+        owned,
+        discarded_drops: false,
         accesses: HashMap::default(),
         parameter_places: Vec::new(),
         parameter_addresses: Vec::new(),
@@ -403,9 +407,6 @@ fn lower_function<'a>(
         current_origin: 0,
     };
     b.fuel.charge(max)?;
-    if has_text {
-        b.text = source::static_text(source, &mut b.fuel)?;
-    }
     // Create physical references for inout parameters; their SSA snapshots
     // remain ordinary values. CommitEntryInout becomes a write-through store.
     for i in 0..b.output.signature.parameters.len() {
@@ -501,6 +502,7 @@ fn lower_function<'a>(
         loop {
             let id = block.id().get();
             b.source_block = id;
+            b.discarded_drops = false;
             let mut result_start = b.block_parameters[id as usize].end;
             for (i, ins) in block.instructions().iter().enumerate() {
                 b.current_origin = origin_offsets[id as usize] + i as u32;
@@ -696,7 +698,7 @@ impl Builder<'_> {
         self.output.checks.push(Check { predicate, site });
         let yes = self.block()?;
         let no = self.block()?;
-        self.finish(no, &mut Code::default(), End::Panic { site })?;
+        self.finish(no, &mut Code::default(), End::Panic { site, text: None })?;
         self.finish(
             *current,
             ops,
@@ -863,26 +865,27 @@ impl Builder<'_> {
                     Constant::Float32(v) => u128::from(*v),
                     Constant::Float64(v) => u128::from(*v),
                     Constant::Character(v) => u128::from(u32::from(*v)),
-                    Constant::Text(_) => return Ok(()),
+                    Constant::Text(text) => {
+                        let literal = u32::try_from(self.output.literals.len())
+                            .map_err(|_| Error::Limit("text literals"))?;
+                        self.output.literals.push(text.clone());
+                        ops.push(Op::TextLiteral { result: r, literal });
+                        return Ok(());
+                    }
                     Constant::Function { .. } => return Err(Error::Unsupported("function values")),
                 };
                 ops.push(Op::constant(r, bits));
             }
             S::Copy { value } | S::Move { value } => {
                 let r = r.ok_or(Error::Invalid("copy"))?;
-                if !self.text.contains_key(&r) {
-                    let _ = self.repr(value.get())?;
-                    ops.push(Op::Copy {
-                        result: r,
-                        source: value.get(),
-                    });
-                }
+                let _ = self.repr(value.get())?;
+                ops.push(Op::Copy {
+                    result: r,
+                    source: value.get(),
+                });
             }
-            S::Drop { value } => {
-                if !self.text.contains_key(&value.get()) {
-                    let _ = self.repr(value.get())?;
-                }
-            }
+            S::Drop { value } if !self.discarded_drops => self.drop_value(value.get(), &[], ops)?,
+            S::Drop { .. } => {}
             S::EndAccess { .. } => {}
             S::BeginAccess { root, mode } => {
                 if *mode == anvl_ssa::AccessMode::Read {
@@ -923,20 +926,31 @@ impl Builder<'_> {
                 });
             }
             S::MakePanic { payload, message } => {
-                let payload = if let Some(p) = payload {
-                    p.clone()
+                // D1 terminates before SSA cleanup; retain the explicit message.
+                self.discarded_drops = true;
+                let text = if payload.is_none() {
+                    Some(message.ok_or(Error::Invalid("panic message"))?.get())
                 } else {
-                    PanicPayload::Explicit(
-                        self.text
-                            .get(&message.ok_or(Error::Invalid("panic message"))?.get())
-                            .cloned()
-                            .ok_or(Error::Unsupported("dynamic panic text"))?,
-                    )
+                    None
                 };
-                let site = self.site(ins, Some(payload.clone()))?;
+                let payload = payload
+                    .clone()
+                    .unwrap_or_else(|| PanicPayload::Explicit("".into()));
+                let site = self.site(ins, Some(payload))?;
                 self.panics
-                    .insert(r.ok_or(Error::Invalid("panic result"))?, site);
+                    .insert(r.ok_or(Error::Invalid("panic result"))?, (site, text));
             }
+            S::Allocate {
+                operation,
+                arguments,
+                ..
+            } => self.allocate(
+                r.ok_or(Error::Invalid("allocation result"))?,
+                *operation,
+                arguments,
+                current,
+                ops,
+            )?,
             S::Pure {
                 operation,
                 arguments,
@@ -1043,10 +1057,270 @@ impl Builder<'_> {
                         ops,
                     )?;
                 }
+                if self.owned[value.get() as usize] && !paths.iter().any(|p| p.is_empty()) {
+                    self.drop_value(value.get(), paths, ops)?;
+                }
             }
             _ => return Err(Error::Unsupported("representation family")),
         }
         Ok(())
+    }
+    fn allocation_error(&mut self, ty: Repr, name: &str, ops: &mut Code) -> Result<Reg, Error> {
+        let id = ty
+            .aggregate_id()
+            .ok_or(Error::Invalid("allocation Result"))?;
+        let schema = self.representations.layouts[id as usize]
+            .enum_schema
+            .as_ref()
+            .ok_or(Error::Invalid("allocation Result"))?;
+        let error_tag = schema
+            .variants
+            .iter()
+            .position(|v| v.name.as_ref() == "Err")
+            .ok_or(Error::Invalid("allocation Err"))? as u32;
+        let error_ty = schema.variants[error_tag as usize]
+            .payload
+            .ok_or(Error::Invalid("allocation error type"))?;
+        let error_id = error_ty
+            .aggregate_id()
+            .ok_or(Error::Invalid("AllocError"))?;
+        let error_schema = self.representations.layouts[error_id as usize]
+            .enum_schema
+            .as_ref()
+            .ok_or(Error::Invalid("AllocError"))?;
+        let ordinal = error_schema
+            .variants
+            .iter()
+            .position(|v| v.name.as_ref() == name && v.payload.is_none())
+            .ok_or(Error::Invalid("AllocError tag"))? as u32;
+        let error = self.reg(error_ty)?;
+        ops.push(Op::Variant {
+            result: error,
+            ordinal,
+            payload: None,
+        });
+        let result = self.reg(ty)?;
+        ops.push(Op::Variant {
+            result,
+            ordinal: error_tag,
+            payload: Some(error),
+        });
+        Ok(result)
+    }
+    fn allocate(
+        &mut self,
+        r: Reg,
+        operation: anvl_runtime::AllocationOperation,
+        args: &[ValueId],
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        use anvl_runtime::AllocationOperation as A;
+        let ty = self.repr(r)?;
+        let (heap_ty, success) = if operation.is_fallible() {
+            let id = ty
+                .aggregate_id()
+                .ok_or(Error::Invalid("allocation Result"))?;
+            let schema = self.representations.layouts[id as usize]
+                .enum_schema
+                .as_ref()
+                .ok_or(Error::Invalid("allocation Result"))?;
+            let tag = schema
+                .variants
+                .iter()
+                .position(|v| v.name.as_ref() == "Ok")
+                .ok_or(Error::Invalid("allocation Ok"))? as u32;
+            (
+                schema.variants[tag as usize]
+                    .payload
+                    .ok_or(Error::Invalid("allocation Ok payload"))?,
+                Some(tag),
+            )
+        } else {
+            (ty, None)
+        };
+        let join = self.block()?;
+        let parameters = self.operands([r])?;
+        self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
+        let is_box = matches!(operation, A::Box | A::TryBox);
+        let right = if matches!(operation, A::TextConcat | A::TryTextConcat) {
+            Some(args[1].get())
+        } else {
+            None
+        };
+        let extent = if is_box {
+            self.scalar_literal(ScalarType::Usize, 1, ops)?
+        } else {
+            let wide = self.reg(Ty::scalar(ScalarType::Unsigned(128)))?;
+            ops.push(Op::TextExtent {
+                result: wide,
+                left: args[0].get(),
+                right,
+            });
+            let fits = self.reg(Ty::scalar(ScalarType::Bool))?;
+            ops.push(Op::FitsConversion {
+                result: fits,
+                source: wide,
+                target: ScalarType::Usize,
+            });
+            let yes = self.block()?;
+            let no = self.block()?;
+            self.finish(
+                *current,
+                ops,
+                End::Branch {
+                    condition: fits,
+                    yes: Edge {
+                        target: yes,
+                        arguments: Operands::default(),
+                    },
+                    no: Edge {
+                        target: no,
+                        arguments: Operands::default(),
+                    },
+                },
+            )?;
+            if operation.is_fallible() {
+                let error = self.allocation_error(ty, "CapacityOverflow", ops)?;
+                let arguments = self.operands([error])?;
+                self.finish(
+                    no,
+                    ops,
+                    End::Jump(Edge {
+                        target: join,
+                        arguments,
+                    }),
+                )?;
+            } else {
+                self.finish(no, ops, End::Abort)?;
+            }
+            *current = yes;
+            let extent = self.reg(Ty::scalar(ScalarType::Usize))?;
+            ops.push(Op::CheckedCast {
+                result: extent,
+                source: wide,
+                target: ScalarType::Usize,
+                guard: fits,
+            });
+            extent
+        };
+        let receipt = self.reg(Ty::scalar(ScalarType::Unsigned(128)))?;
+        ops.push(Op::Request {
+            result: receipt,
+            operation,
+            extent,
+        });
+        let guard = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::Succeeded {
+            result: guard,
+            receipt,
+        });
+        let yes = self.block()?;
+        let no = self.block()?;
+        self.finish(
+            *current,
+            ops,
+            End::Branch {
+                condition: guard,
+                yes: Edge {
+                    target: yes,
+                    arguments: Operands::default(),
+                },
+                no: Edge {
+                    target: no,
+                    arguments: Operands::default(),
+                },
+            },
+        )?;
+        if operation.is_fallible() {
+            if is_box {
+                self.drop_value(args[0].get(), &[], ops)?;
+            }
+            let error = self.allocation_error(ty, "OutOfMemory", ops)?;
+            let arguments = self.operands([error])?;
+            self.finish(
+                no,
+                ops,
+                End::Jump(Edge {
+                    target: join,
+                    arguments,
+                }),
+            )?;
+        } else {
+            self.finish(no, ops, End::Abort)?;
+        }
+        *current = yes;
+        let value = self.reg(heap_ty)?;
+        if is_box {
+            ops.push(Op::NewBox {
+                result: value,
+                initial: args[0].get(),
+                receipt,
+                guard,
+            });
+        } else {
+            ops.push(Op::NewText {
+                result: value,
+                left: args[0].get(),
+                right,
+                receipt,
+                guard,
+            });
+        }
+        let value = if let Some(ordinal) = success {
+            let result = self.reg(ty)?;
+            ops.push(Op::Variant {
+                result,
+                ordinal,
+                payload: Some(value),
+            });
+            result
+        } else {
+            value
+        };
+        let arguments = self.operands([value])?;
+        self.finish(
+            *current,
+            ops,
+            End::Jump(Edge {
+                target: join,
+                arguments,
+            }),
+        )?;
+        *current = join;
+        Ok(())
+    }
+    fn drop_value(
+        &mut self,
+        value: Reg,
+        keep: &[Box<[anvl_ssa::PatternStep]>],
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        if !self.repr(value)?.needs_drop(&self.representations.layouts) {
+            return Ok(());
+        }
+        let mask = if keep.is_empty() {
+            0
+        } else {
+            let index = u32::try_from(self.output.drop_masks.len())
+                .map_err(|_| Error::Limit("drop masks"))?;
+            self.output
+                .drop_masks
+                .push(keep.to_vec().into_boxed_slice());
+            index
+        };
+        ops.push(Op::Drop { value, keep: mask });
+        Ok(())
+    }
+    fn scalar_literal(
+        &mut self,
+        kind: ScalarType,
+        bits: u128,
+        ops: &mut Code,
+    ) -> Result<Reg, Error> {
+        let result = self.reg(Ty::scalar(kind))?;
+        ops.push(Op::constant(result, bits));
+        Ok(result)
     }
     fn project(&mut self, base: Reg, field: u32, ops: &mut Code) -> Result<Reg, Error> {
         let Some(id) = self.repr(base)?.aggregate_id() else {
@@ -1503,6 +1777,21 @@ impl Builder<'_> {
             return Ok(result);
         };
         if self.representations.layouts[id as usize]
+            .box_element
+            .is_some()
+        {
+            return Err(Error::Invalid("Box equality"));
+        }
+        if self.representations.layouts[id as usize].is_text {
+            let result = self.reg(Ty::scalar(ScalarType::Bool))?;
+            ops.push(Op::TextEqual {
+                result,
+                left,
+                right,
+            });
+            return Ok(result);
+        }
+        if self.representations.layouts[id as usize]
             .enum_schema
             .is_some()
         {
@@ -1561,91 +1850,13 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         if c.policy == ConversionPolicy::Checked {
-            let target = ScalarType::primitive(c.target)?;
-            let id = self
-                .repr(r)?
-                .aggregate_id()
-                .ok_or(Error::Invalid("checked result"))?;
-            let schema = self.representations.layouts[id as usize]
-                .enum_schema
-                .as_ref()
-                .ok_or(Error::Invalid("checked Option"))?;
-            let some = schema
-                .variants
-                .iter()
-                .position(|v| v.name.as_ref() == "Some" && v.payload == Some(Repr::scalar(target)))
-                .ok_or(Error::Invalid("checked Some"))? as u32;
-            let none = schema
-                .variants
-                .iter()
-                .position(|v| v.name.as_ref() == "None" && v.payload.is_none())
-                .ok_or(Error::Invalid("checked None"))? as u32;
-            let source = args[0].get();
-            let condition = self.reg(Ty::scalar(ScalarType::Bool))?;
-            ops.push(Op::FitsConversion {
-                result: condition,
-                source,
-                target,
-            });
-            let yes = self.block()?;
-            let no = self.block()?;
-            let join = self.block()?;
-            let parameters = self.operands([r])?;
-            self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
-            self.finish(
-                *current,
+            return self.checked_option(
+                r,
+                args[0].get(),
+                ScalarType::primitive(c.target)?,
+                current,
                 ops,
-                End::Branch {
-                    condition,
-                    yes: Edge {
-                        target: yes,
-                        arguments: Operands::default(),
-                    },
-                    no: Edge {
-                        target: no,
-                        arguments: Operands::default(),
-                    },
-                },
-            )?;
-            let absent = self.reg(self.repr(r)?)?;
-            ops.push(Op::Variant {
-                result: absent,
-                ordinal: none,
-                payload: None,
-            });
-            let arguments = self.operands([absent])?;
-            self.finish(
-                no,
-                ops,
-                End::Jump(Edge {
-                    target: join,
-                    arguments,
-                }),
-            )?;
-            let value = self.reg(Ty::scalar(target))?;
-            ops.push(Op::CheckedCast {
-                result: value,
-                source,
-                target,
-                guard: condition,
-            });
-            let present = self.reg(self.repr(r)?)?;
-            ops.push(Op::Variant {
-                result: present,
-                ordinal: some,
-                payload: Some(value),
-            });
-            let arguments = self.operands([present])?;
-            self.finish(
-                yes,
-                ops,
-                End::Jump(Edge {
-                    target: join,
-                    arguments,
-                }),
-            )?;
-            *current = join;
-            return Ok(());
+            );
         }
         self.primitive(
             r,
@@ -1660,6 +1871,98 @@ impl Builder<'_> {
             ops,
         )
     }
+    fn checked_option(
+        &mut self,
+        r: Reg,
+        source: Reg,
+        target: ScalarType,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        let id = self
+            .repr(r)?
+            .aggregate_id()
+            .ok_or(Error::Invalid("checked result"))?;
+        let schema = self.representations.layouts[id as usize]
+            .enum_schema
+            .as_ref()
+            .ok_or(Error::Invalid("checked Option"))?;
+        let some = schema
+            .variants
+            .iter()
+            .position(|v| v.name.as_ref() == "Some" && v.payload == Some(Repr::scalar(target)))
+            .ok_or(Error::Invalid("checked Some"))? as u32;
+        let none = schema
+            .variants
+            .iter()
+            .position(|v| v.name.as_ref() == "None" && v.payload.is_none())
+            .ok_or(Error::Invalid("checked None"))? as u32;
+        let condition = self.reg(Ty::scalar(ScalarType::Bool))?;
+        ops.push(Op::FitsConversion {
+            result: condition,
+            source,
+            target,
+        });
+        let yes = self.block()?;
+        let no = self.block()?;
+        let join = self.block()?;
+        let parameters = self.operands([r])?;
+        self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
+        self.finish(
+            *current,
+            ops,
+            End::Branch {
+                condition,
+                yes: Edge {
+                    target: yes,
+                    arguments: Operands::default(),
+                },
+                no: Edge {
+                    target: no,
+                    arguments: Operands::default(),
+                },
+            },
+        )?;
+        let absent = self.reg(self.repr(r)?)?;
+        ops.push(Op::Variant {
+            result: absent,
+            ordinal: none,
+            payload: None,
+        });
+        let arguments = self.operands([absent])?;
+        self.finish(
+            no,
+            ops,
+            End::Jump(Edge {
+                target: join,
+                arguments,
+            }),
+        )?;
+        let value = self.reg(Ty::scalar(target))?;
+        ops.push(Op::CheckedCast {
+            result: value,
+            source,
+            target,
+            guard: condition,
+        });
+        let present = self.reg(self.repr(r)?)?;
+        ops.push(Op::Variant {
+            result: present,
+            ordinal: some,
+            payload: Some(value),
+        });
+        let arguments = self.operands([present])?;
+        self.finish(
+            yes,
+            ops,
+            End::Jump(Edge {
+                target: join,
+                arguments,
+            }),
+        )?;
+        *current = join;
+        Ok(())
+    }
     fn pure(
         &mut self,
         r: Reg,
@@ -1670,6 +1973,40 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         match p {
+            P::Unbox => {
+                ops.push(Op::Unbox {
+                    result: r,
+                    boxed: args[0].get(),
+                });
+                Ok(())
+            }
+            P::TextQuery { operation, .. } => match operation {
+                anvl_runtime::TextQuery::ByteLen => {
+                    ops.push(Op::TextLength {
+                        result: r,
+                        source: args[0].get(),
+                        scalars: false,
+                    });
+                    Ok(())
+                }
+                anvl_runtime::TextQuery::ScalarCount => {
+                    ops.push(Op::TextLength {
+                        result: r,
+                        source: args[0].get(),
+                        scalars: true,
+                    });
+                    Ok(())
+                }
+                anvl_runtime::TextQuery::ScalarAt { .. } => {
+                    let scalar = self.reg(Ty::scalar(ScalarType::Unsigned(32)))?;
+                    ops.push(Op::TextScalar {
+                        result: scalar,
+                        source: args[0].get(),
+                        index: args[1].get(),
+                    });
+                    self.checked_option(r, scalar, ScalarType::Char, current, ops)
+                }
+            },
             P::Binary(op) => self.binary(r, *op, args, ins, current, ops),
             P::Unary(op) => self.primitive(
                 r,
@@ -1846,12 +2183,13 @@ impl Builder<'_> {
                 no: self.edge(else_edge)?,
             },
             T::CheckedSwitch { success, .. } => End::Jump(self.edge(success)?),
-            T::Panic(v) | T::PanicWithInout { info: v, .. } => End::Panic {
-                site: *self
+            T::Panic(v) | T::PanicWithInout { info: v, .. } => {
+                let (site, text) = *self
                     .panics
                     .get(&v.get())
-                    .ok_or(Error::Invalid("panic metadata"))?,
-            },
+                    .ok_or(Error::Invalid("panic metadata"))?;
+                End::Panic { site, text }
+            }
             T::Switch {
                 scrutinee,
                 cases,

@@ -848,3 +848,96 @@ fn enum_inout_stores_precede_later_panic_and_malformed_entries_fail_admission() 
         );
     }
 }
+
+#[test]
+fn heap_drop_mutations_are_rejected_and_independently_fault_in_the_oracle() {
+    let source = compile(
+        r#"module main; fn main()->usize !{alloc} {let s=text::concat("left","right");text::byte_len(s)}"#,
+    );
+    let original = draft(&source);
+    for count in [0, 2] {
+        let mut mutant = original.clone();
+        let f = &mut mutant.functions[0];
+        let owned = f
+            .operations
+            .iter()
+            .find_map(|op| {
+                if let Op::TextLength { source, .. } = op {
+                    Some(*source)
+                } else {
+                    None
+                }
+            })
+            .unwrap();
+        let i = f
+            .operations
+            .iter()
+            .position(|op| matches!(op,Op::Drop {value,..} if *value==owned))
+            .unwrap();
+        let owner = f
+            .blocks
+            .iter()
+            .position(|b| b.operations.contains(&i))
+            .unwrap();
+        let op = f.operations[i].clone();
+        let origin = f.origins[i];
+        f.operations
+            .splice(i..i + 1, std::iter::repeat_n(op, count));
+        f.origins
+            .splice(i..i + 1, std::iter::repeat_n(origin, count));
+        let delta = count as isize - 1;
+        for (j, b) in f.blocks.iter_mut().enumerate() {
+            if j == owner {
+                b.operations.end = b.operations.end.checked_add_signed(delta).unwrap();
+            } else if b.operations.start > i {
+                b.operations.start = b.operations.start.checked_add_signed(delta).unwrap();
+                b.operations.end = b.operations.end.checked_add_signed(delta).unwrap();
+            }
+        }
+        reject(&source, mutant.clone());
+        assert_eq!(
+            interpret(
+                &VerifiedLoweredProgram { program: mutant },
+                &[],
+                ExecutionLimits::default()
+            ),
+            Err(InterpretError::Memory(if count == 0 {
+                MemoryFault::Leak
+            } else {
+                MemoryFault::DoubleFree
+            }))
+        );
+    }
+}
+#[test]
+fn requests_require_the_capacity_check_and_allocation_success_guard() {
+    let source = compile(r#"module main; fn main()->text !{alloc} {text::concat("a","b")}"#);
+    let original = draft(&source);
+    let mut mutant = original.clone();
+    let f = &mut mutant.functions[0];
+    let extent = f
+        .operations
+        .iter()
+        .find_map(|op| match op {
+            Op::Request { extent, .. } => Some(*extent),
+            _ => None,
+        })
+        .unwrap();
+    let op = f
+        .operations
+        .iter_mut()
+        .find(|op| matches!(op,Op::CheckedCast {result,..} if *result==extent))
+        .unwrap();
+    *op = Op::constant(extent, 2);
+    assert_eq!(
+        verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
+        Err(Error::Invalid("request before capacity check"))
+    );
+    let mut mutant = original;
+    for op in &mut mutant.functions[0].operations {
+        if let Op::Succeeded { result, .. } = *op {
+            *op = Op::constant(result, 1);
+        }
+    }
+    reject(&source, mutant);
+}
