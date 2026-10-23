@@ -7,7 +7,7 @@ publish.workspace = true
 license.workspace = true
 
 [features]
-cli = ["dep:mimalloc", "dep:anvl-native"]
+cli = ["dep:mimalloc", "dep:anvl-alloc-config", "dep:anvl-native"]
 
 [[bin]]
 name = "anvl"
@@ -27,6 +27,7 @@ name = "cli_display"
 required-features = ["cli"]
 
 [dependencies]
+anvl-alloc-config = { path = "../anvl-alloc-config", optional = true }
 anvl-native = { path = "../anvl-native", optional = true }
 anvl-resolve = { path = "../anvl-resolve" }
 anvl-runtime = { path = "../anvl-runtime" }

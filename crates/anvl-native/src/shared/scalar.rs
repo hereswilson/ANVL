@@ -17,8 +17,8 @@ pub enum ScalarType {
     Never,
     Bool,
     Char,
-    Signed(u16),
-    Unsigned(u16),
+    Signed(u8),
+    Unsigned(u8),
     Usize,
     F32,
     F64,
@@ -71,7 +71,7 @@ impl ScalarType {
             Self::Bool => 8,
             Self::Char | Self::F32 => 32,
             Self::F64 | Self::Usize => 64,
-            Self::Signed(n) | Self::Unsigned(n) => n,
+            Self::Signed(n) | Self::Unsigned(n) => u16::from(n),
         }
     }
     pub(super) fn bytes(self) -> usize {

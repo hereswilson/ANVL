@@ -4,6 +4,7 @@
 mod interpret;
 mod lower;
 mod memory;
+mod representation;
 mod scalar;
 mod source;
 #[cfg(test)]
@@ -13,17 +14,31 @@ mod verify;
 use anvl_runtime::{BinaryOperator, NodeSubject, PanicPayload, ParameterMode, UnaryOperator};
 use anvl_semantic::DigestDescriptor;
 use anvl_type::ConversionPolicy;
+use representation::{Layout, Repr, Representations, Shape};
+use smallvec::SmallVec;
 
 pub use interpret::{ExecutionLimits, InterpretError, interpret};
 pub use lower::lower;
 pub use memory::MemoryFault;
 pub use scalar::ScalarType;
-pub use verify::verify;
+pub use verify::{lower_and_verify, verify};
 
 type Reg = u32;
 type BlockId = u32;
 type FunctionId = u32;
 type CheckId = u32;
+type Regs = SmallVec<[Reg; 2]>;
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct Operands {
+    start: u32,
+    count: u32,
+}
+impl Operands {
+    fn len(self) -> usize {
+        self.count as usize
+    }
+}
 
 /// Closed admitted descriptor: never derives ISA features from the host.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -86,6 +101,7 @@ pub enum WireClass {
     Float32,
     Float64,
     IntegerPair,
+    ScalarPair,
     Address,
 }
 
@@ -98,15 +114,23 @@ enum Extension {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Signature {
-    parameters: Vec<(ScalarType, ParameterMode)>,
-    result: ScalarType,
+    parameters: Vec<(Repr, ParameterMode, WireValue)>,
+    result: Repr,
+    result_wire: WireValue,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Ty {
-    Scalar(ScalarType),
-    Address(ScalarType),
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct CallTarget {
+    subject: DigestDescriptor,
+    signature: std::sync::Arc<Signature>,
 }
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct WireValue {
+    class: WireClass,
+    lanes: [Option<(ScalarType, Extension)>; 2],
+}
+type Ty = Repr;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Argument {
@@ -115,10 +139,16 @@ struct Argument {
 }
 
 /// Scalar primitives have at most two operands and two guards.
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 struct Ids {
     values: [u32; 2],
-    len: u8,
+}
+impl Default for Ids {
+    fn default() -> Self {
+        Self {
+            values: [u32::MAX; 2],
+        }
+    }
 }
 impl Ids {
     fn new(values: impl IntoIterator<Item = u32>) -> Result<Self, Error> {
@@ -130,29 +160,37 @@ impl Ids {
     }
     fn one(value: u32) -> Self {
         Self {
-            values: [value, 0],
-            len: 1,
+            values: [value, u32::MAX],
         }
     }
     fn two(a: u32, b: u32) -> Self {
-        Self {
-            values: [a, b],
-            len: 2,
-        }
+        Self { values: [a, b] }
     }
     fn push(&mut self, value: u32) -> Result<(), Error> {
+        if value == u32::MAX {
+            return Err(Error::Invalid("scalar operand bound"));
+        }
+        let len = self.len();
         *self
             .values
-            .get_mut(self.len as usize)
+            .get_mut(len)
             .ok_or(Error::Invalid("scalar operand bound"))? = value;
-        self.len += 1;
         Ok(())
+    }
+    fn len(&self) -> usize {
+        if self.values[0] == u32::MAX {
+            0
+        } else if self.values[1] == u32::MAX {
+            1
+        } else {
+            2
+        }
     }
 }
 impl std::ops::Deref for Ids {
     type Target = [u32];
     fn deref(&self) -> &[u32] {
-        &self.values[..self.len as usize]
+        &self.values[..self.len()]
     }
 }
 impl<'a> IntoIterator for &'a Ids {
@@ -209,11 +247,21 @@ struct Check {
 enum Op {
     Constant {
         result: Reg,
-        bits: u128,
+        bits: [u32; 4],
     },
     Copy {
         result: Reg,
         source: Reg,
+    },
+    /// A compile-time bundle of scalar SSA components, never a storage allocation.
+    Compose {
+        result: Reg,
+        fields: Operands,
+    },
+    Project {
+        result: Reg,
+        base: Reg,
+        field: u32,
     },
     Primitive {
         result: Reg,
@@ -228,8 +276,9 @@ enum Op {
     Call {
         result: Reg,
         function: FunctionId,
-        arguments: Vec<Argument>,
+        arguments: Operands,
         site: u32,
+        return_slot: Option<std::num::NonZeroU32>,
     },
     LocalAddress {
         result: Reg,
@@ -253,10 +302,30 @@ enum Op {
     },
 }
 
+impl Op {
+    fn constant(result: Reg, bits: u128) -> Self {
+        Self::Constant {
+            result,
+            bits: [
+                bits as u32,
+                (bits >> 32) as u32,
+                (bits >> 64) as u32,
+                (bits >> 96) as u32,
+            ],
+        }
+    }
+}
+fn constant_bits(words: &[u32; 4]) -> u128 {
+    u128::from(words[0])
+        | u128::from(words[1]) << 32
+        | u128::from(words[2]) << 64
+        | u128::from(words[3]) << 96
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Edge {
     target: BlockId,
-    arguments: Vec<Reg>,
+    arguments: Operands,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -270,7 +339,7 @@ enum End {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Block {
-    parameters: Vec<Reg>,
+    parameters: Operands,
     operations: std::ops::Range<usize>,
     end: End,
 }
@@ -279,21 +348,30 @@ struct Block {
 /// compiler-owned entry/epilogue operation or an unlabelled SSA instruction.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 struct Origin {
-    node: Option<u32>,
-    provenance: Option<u32>,
+    node: u32,
+    provenance: u32,
+    present: u32,
 }
 
 impl Origin {
-    fn instruction(ins: &anvl_ssa::Instruction) -> Self {
+    fn new(node: Option<u32>, provenance: Option<u32>) -> Self {
         Self {
-            node: ins.semantic_subject().map(NodeSubject::structural_ordinal),
-            provenance: ins.report_provenance(),
+            node: node.unwrap_or_default(),
+            provenance: provenance.unwrap_or_default(),
+            present: u32::from(node.is_some()) | (u32::from(provenance.is_some()) << 1),
         }
+    }
+    fn instruction(ins: &anvl_ssa::Instruction) -> Self {
+        Self::new(
+            ins.semantic_subject().map(NodeSubject::structural_ordinal),
+            ins.report_provenance(),
+        )
     }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Site {
+    origin: u32,
     node: u32,
     payload: Option<PanicPayload>,
     provenance: Option<u32>,
@@ -301,15 +379,40 @@ struct Site {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Function {
+    source_index: u32,
     subject: DigestDescriptor,
-    signature: Signature,
+    signature: std::sync::Arc<Signature>,
     types: Vec<Option<Ty>>,
     blocks: Vec<Block>,
     operations: Vec<Op>,
-    origins: Vec<Origin>,
+    origins: Vec<u32>,
+    source_origins: Vec<Origin>,
     checks: Vec<Check>,
     sites: Vec<Site>,
-    locals: Vec<ScalarType>,
+    locals: Vec<Repr>,
+    operand_data: Vec<Reg>,
+    call_argument_data: Vec<Argument>,
+}
+
+impl Function {
+    fn operands(&self, list: Operands) -> Result<&[Reg], Error> {
+        let end = list
+            .start
+            .checked_add(list.count)
+            .ok_or(Error::Invalid("operand range"))?;
+        self.operand_data
+            .get(list.start as usize..end as usize)
+            .ok_or(Error::Invalid("operand range"))
+    }
+    fn call_arguments(&self, list: Operands) -> Result<&[Argument], Error> {
+        let end = list
+            .start
+            .checked_add(list.count)
+            .ok_or(Error::Invalid("call argument range"))?;
+        self.call_argument_data
+            .get(list.start as usize..end as usize)
+            .ok_or(Error::Invalid("call argument range"))
+    }
 }
 
 /// Opaque unverified output. No public IR or deserialization constructor.
@@ -318,6 +421,7 @@ pub struct LoweredProgram {
     target: Target,
     entry: FunctionId,
     functions: Vec<Function>,
+    layouts: Vec<Layout>,
 }
 
 /// Only the shared verifier can construct this admission witness.

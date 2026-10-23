@@ -1,0 +1,301 @@
+//! Pinned layouts and scalar component bundles; padding never becomes a value.
+use super::*;
+use anvl_semantic::{AdmissionBudget, AdmissionLimits, CheckedNominalContext};
+use anvl_ssa::{SsaType, VerifiedProgram};
+use anvl_type::{CanonicalType, CheckedDeclarationShape};
+use rustc_hash::FxHashMap;
+
+/// One nonzero word, including the address bit, keeps Option<Ty> four bytes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) struct Repr(std::num::NonZeroU32);
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Shape {
+    Scalar(ScalarType),
+    Aggregate(u32),
+}
+impl Repr {
+    const ADDRESS: u32 = 1 << 31;
+    pub fn scalar(k: ScalarType) -> Self {
+        let code = match k {
+            ScalarType::Unit => 1,
+            ScalarType::Never => 2,
+            ScalarType::Bool => 3,
+            ScalarType::Char => 4,
+            ScalarType::Usize => 5,
+            ScalarType::F32 => 6,
+            ScalarType::F64 => 7,
+            ScalarType::Unsigned(n) => (u32::from(n) << 5) | 8,
+            ScalarType::Signed(n) => (u32::from(n) << 5) | 9,
+        };
+        Self(std::num::NonZeroU32::new(code).unwrap())
+    }
+    pub fn aggregate(id: u32) -> Self {
+        assert!(id < 1 << 26);
+        Self(std::num::NonZeroU32::new((id << 5) | 16).unwrap())
+    }
+    pub fn address(repr: Self) -> Self {
+        Self(std::num::NonZeroU32::new(repr.0.get() | Self::ADDRESS).unwrap())
+    }
+    pub fn value(self) -> Option<Self> {
+        (self.0.get() & Self::ADDRESS == 0).then_some(self)
+    }
+    pub fn pointee(self) -> Option<Self> {
+        (self.0.get() & Self::ADDRESS != 0)
+            .then(|| Self(std::num::NonZeroU32::new(self.0.get() & !Self::ADDRESS).unwrap()))
+    }
+    pub fn scalar_kind(self) -> Option<ScalarType> {
+        self.value()?;
+        Some(match self.0.get() {
+            1 => ScalarType::Unit,
+            2 => ScalarType::Never,
+            3 => ScalarType::Bool,
+            4 => ScalarType::Char,
+            5 => ScalarType::Usize,
+            6 => ScalarType::F32,
+            7 => ScalarType::F64,
+            code if code & 31 == 8 => ScalarType::Unsigned(u8::try_from(code >> 5).ok()?),
+            code if code & 31 == 9 => ScalarType::Signed(u8::try_from(code >> 5).ok()?),
+            _ => return None,
+        })
+    }
+    pub fn aggregate_id(self) -> Option<u32> {
+        (self.value().is_some() && self.0.get() & 31 == 16).then_some(self.0.get() >> 5)
+    }
+    pub fn shape(self) -> Shape {
+        if let Some(k) = self.scalar_kind() {
+            Shape::Scalar(k)
+        } else {
+            Shape::Aggregate(self.aggregate_id().expect("admitted value representation"))
+        }
+    }
+    pub fn ty(self) -> Ty {
+        self
+    }
+    pub fn extension(self) -> Extension {
+        self.scalar_kind()
+            .map_or(Extension::None, ScalarType::extension)
+    }
+    pub fn size(self, layouts: &[Layout]) -> usize {
+        match self.shape() {
+            Shape::Scalar(k) => k.bytes(),
+            Shape::Aggregate(id) => layouts[id as usize].size,
+        }
+    }
+    pub fn alignment(self, layouts: &[Layout]) -> usize {
+        match self.shape() {
+            Shape::Scalar(k) => k.bytes().max(1),
+            Shape::Aggregate(id) => layouts[id as usize].alignment,
+        }
+    }
+    pub fn wire(self, layouts: &[Layout]) -> WireClass {
+        match self.shape() {
+            Shape::Scalar(k) => k.wire_class(),
+            Shape::Aggregate(id) => layouts[id as usize].wire,
+        }
+    }
+    pub fn wire_value(self, layouts: &[Layout], mode: ParameterMode) -> WireValue {
+        let class = if mode == ParameterMode::Inout {
+            WireClass::Address
+        } else {
+            self.wire(layouts)
+        };
+        let mut lanes = [None; 2];
+        if class != WireClass::Address {
+            self.lanes(layouts, &mut lanes, &mut 0);
+        }
+        WireValue { class, lanes }
+    }
+    fn lanes(
+        self,
+        layouts: &[Layout],
+        result: &mut [Option<(ScalarType, Extension)>; 2],
+        next: &mut usize,
+    ) {
+        match self.shape() {
+            Shape::Scalar(ScalarType::Unit | ScalarType::Never) => {}
+            Shape::Scalar(k) => {
+                let count = if k.bits() == 128 { 2 } else { 1 };
+                let lane = if count == 2 {
+                    (ScalarType::Unsigned(64), Extension::None)
+                } else {
+                    (k, k.extension())
+                };
+                for _ in 0..count {
+                    result[*next] = Some(lane);
+                    *next += 1;
+                }
+            }
+            Shape::Aggregate(id) => {
+                for field in &layouts[id as usize].fields {
+                    field.repr.lanes(layouts, result, next);
+                }
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct Field {
+    pub repr: Repr,
+    pub offset: usize,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct Layout {
+    pub source: CanonicalType,
+    pub definition: Option<DigestDescriptor>,
+    pub fields: Vec<Field>,
+    pub size: usize,
+    pub alignment: usize,
+    pub lanes: usize,
+    pub wire: WireClass,
+}
+
+pub(super) struct Representations {
+    pub layouts: Vec<Layout>,
+    ids: FxHashMap<CanonicalType, u32>,
+    pub work: usize,
+    admission: AdmissionBudget,
+}
+impl Representations {
+    pub fn empty() -> Self {
+        Self {
+            layouts: Vec::new(),
+            ids: FxHashMap::default(),
+            work: 0,
+            admission: AdmissionBudget::new(AdmissionLimits::new(1, 1, 64).unwrap()),
+        }
+    }
+    pub fn collect(source: &VerifiedProgram, limits: Limits) -> Result<Self, Error> {
+        let mut result = Self {
+            layouts: Vec::new(),
+            ids: FxHashMap::default(),
+            work: 0,
+            admission: AdmissionBudget::new(
+                AdmissionLimits::new(limits.work.max(1), limits.work.max(1), 64).unwrap(),
+            ),
+        };
+        let context = source.nominal_context();
+        let mut fuel = Fuel(limits.work);
+        for f in source.functions() {
+            for ty in f.layout_types() {
+                if let Err(e) = result.add(ty, context.as_deref(), &mut fuel, 0)
+                    && !matches!(e, Error::Unsupported(_))
+                {
+                    return Err(e);
+                }
+            }
+        }
+        result.work = limits.work - fuel.0;
+        Ok(result)
+    }
+    pub fn get(&self, ty: &SsaType) -> Result<Repr, Error> {
+        match ty {
+            SsaType::Language(t) => self.language(t),
+            SsaType::Checked(t) | SsaType::CheckedCall { result: t, .. } => self.get(t),
+            _ => Err(Error::Unsupported("non-value type")),
+        }
+    }
+    fn language(&self, ty: &CanonicalType) -> Result<Repr, Error> {
+        if let CanonicalType::Primitive(p) = ty {
+            return ScalarType::primitive(*p).map(Repr::scalar);
+        }
+        self.ids
+            .get(ty)
+            .copied()
+            .map(Repr::aggregate)
+            .ok_or(Error::Unsupported("representation family"))
+    }
+    fn add(
+        &mut self,
+        ty: &CanonicalType,
+        context: Option<&CheckedNominalContext>,
+        fuel: &mut Fuel,
+        depth: usize,
+    ) -> Result<Repr, Error> {
+        fuel.charge(1)?;
+        if depth > 64 {
+            return Err(Error::Limit("layout depth"));
+        }
+        if let Ok(repr) = self.language(ty) {
+            return Ok(repr);
+        }
+        let (definition, types) = match ty {
+            CanonicalType::Tuple(fields) => (None, fields.to_vec()),
+            CanonicalType::Nominal { symbol, arguments } => {
+                let context = context.ok_or(Error::Unsupported("nominal context"))?;
+                let declaration = context
+                    .declaration(symbol)
+                    .ok_or(Error::Invalid("layout declaration"))?;
+                let CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+                    return Err(Error::Unsupported("enum or opaque layout"));
+                };
+                let types = fields
+                    .iter()
+                    .map(|(_, t)| {
+                        context
+                            .instantiate_closed_type(t, arguments, 64, &mut self.admission)
+                            .map_err(|_| Error::Limit("layout instantiation"))
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                (Some(declaration.subject().clone()), types)
+            }
+            _ => return Err(Error::Unsupported("representation family")),
+        };
+        let (mut size, mut alignment, mut lanes) = (0usize, 1usize, 0usize);
+        let mut fields = Vec::with_capacity(types.len());
+        for ty in types {
+            let repr = self.add(&ty, context, fuel, depth + 1)?;
+            let align = repr.alignment(&self.layouts);
+            size = aligned(size, align)?;
+            fields.push(Field { repr, offset: size });
+            size = size
+                .checked_add(repr.size(&self.layouts))
+                .ok_or(Error::Limit("layout size"))?;
+            alignment = alignment.max(align);
+            lanes = lanes
+                .checked_add(match repr.shape() {
+                    Shape::Scalar(k) => {
+                        if k == ScalarType::Unit {
+                            0
+                        } else if k.bits() == 128 {
+                            2
+                        } else {
+                            1
+                        }
+                    }
+                    Shape::Aggregate(id) => self.layouts[id as usize].lanes,
+                })
+                .ok_or(Error::Limit("layout lanes"))?;
+        }
+        size = aligned(size, alignment)?;
+        let wire = if size == 0 {
+            WireClass::Erased
+        } else if size < 24 && lanes <= 2 {
+            WireClass::ScalarPair
+        } else {
+            WireClass::Address
+        };
+        let id = u32::try_from(self.layouts.len()).map_err(|_| Error::Limit("layouts"))?;
+        if id >= 1 << 26 {
+            return Err(Error::Limit("layouts"));
+        }
+        self.layouts.push(Layout {
+            source: ty.clone(),
+            definition,
+            fields,
+            size,
+            alignment,
+            lanes,
+            wire,
+        });
+        self.ids.insert(ty.clone(), id);
+        Ok(Repr::aggregate(id))
+    }
+}
+fn aligned(value: usize, alignment: usize) -> Result<usize, Error> {
+    value
+        .checked_add(alignment - 1)
+        .map(|v| v & !(alignment - 1))
+        .ok_or(Error::Limit("layout size"))
+}

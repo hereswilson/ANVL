@@ -1,10 +1,23 @@
 use super::*;
 use anvl_runtime::{BinaryOperator as B, UnaryOperator as U};
 use anvl_ssa::VerifiedProgram;
-use std::{
-    collections::{HashMap, HashSet},
-    num::NonZeroUsize,
-};
+use rustc_hash::FxHashSet as HashSet;
+use std::num::NonZeroUsize;
+
+#[derive(Default)]
+pub(super) struct Scratch {
+    owned: Vec<bool>,
+    heads: Vec<[u32; 2]>,
+    consumed: Vec<bool>,
+    definitions: Vec<Option<(std::num::NonZeroU32, u32)>>,
+    places: Vec<Option<(bool, u32)>>,
+    raw_float: Vec<bool>,
+    canonicalized: Vec<bool>,
+    guarded: Vec<Option<std::num::NonZeroU32>>,
+    panic_is_guard: Vec<bool>,
+    source: source::Scratch,
+    dominance: DominanceScratch,
+}
 
 pub(super) fn requirements(
     primitive: &Primitive,
@@ -75,11 +88,14 @@ pub fn verify(
     if program.functions.len() > limits.functions {
         return Err(Error::Limit("functions"));
     }
-    let original = source
-        .functions()
-        .iter()
-        .map(|f| (f.function().subject(), f.function()))
-        .collect::<HashMap<_, _>>();
+    let representations = if program.layouts.is_empty() {
+        Representations::empty()
+    } else {
+        Representations::collect(source, limits)?
+    };
+    if representations.layouts != program.layouts {
+        return Err(Error::Invalid("layout binding"));
+    }
     if source.target_pointer_width() != anvl_runtime::TargetPointerWidth::W64
         || program
             .functions
@@ -88,25 +104,72 @@ pub fn verify(
     {
         return Err(Error::Invalid("entry binding"));
     }
+    let targets = program
+        .functions
+        .iter()
+        .map(|f| CallTarget {
+            subject: f.subject.clone(),
+            signature: f.signature.clone(),
+        })
+        .collect::<Vec<_>>();
     let mut fuel = Fuel(limits.work);
-    anvl_type::parallel::for_each_ordered(
+    fuel.charge(representations.work)?;
+    anvl_type::parallel::for_each_ordered_with_state(
         &program.functions,
         workers,
-        |_, f| {
-            let s = original
-                .get(&f.subject)
+        Scratch::default,
+        |_, f, scratch| {
+            let s = source
+                .functions()
+                .get(f.source_index as usize)
+                .filter(|s| s.function().subject() == &f.subject)
                 .ok_or(Error::Invalid("source binding"))?;
-            if lower::signature(s)? != f.signature {
+            if !lower::signature_matches(s, &representations, &f.signature)? {
                 return Err(Error::Invalid("signature binding"));
             }
-            verify_function(s, f, &program.functions, limits)
+            verify_function(s, f, &targets, &representations, limits, scratch)
         },
         |_, result| fuel.charge(result?),
     )?;
     Ok(VerifiedLoweredProgram { program })
 }
 
-fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> {
+/// Pipeline the same independent passes per definition to retain source locality.
+/// Global budgets and diagnostic selection still merge in definition order.
+pub fn lower_and_verify(
+    source: &VerifiedProgram,
+    target: Target,
+    limits: Limits,
+    workers: NonZeroUsize,
+) -> Result<VerifiedLoweredProgram, Error> {
+    let representations = Representations::collect(source, limits)?;
+    let program = lower::lower_with(
+        source,
+        target,
+        limits,
+        workers,
+        representations.work,
+        |source, f, targets, _, scratch| {
+            if source.function().subject() != &f.subject
+                || !lower::signature_matches(source, &representations, &f.signature)?
+            {
+                return Err(Error::Invalid("signature binding"));
+            }
+            verify_function(source, f, targets, &representations, limits, scratch)
+        },
+    )?;
+    if program.layouts != representations.layouts
+        || program
+            .functions
+            .get(program.entry as usize)
+            .is_none_or(|f| &f.subject != source.entry())
+    {
+        return Err(Error::Invalid("program binding"));
+    }
+    Ok(VerifiedLoweredProgram { program })
+}
+
+fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> + Clone {
     let pair = match end {
         End::Jump(e) => [Some(e), None],
         End::Branch { yes, no, .. } | End::Guard { yes, no, .. } => [Some(yes), Some(no)],
@@ -115,38 +178,109 @@ fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> {
     pair.into_iter().flatten()
 }
 
-struct Dominance {
+#[derive(Default)]
+struct Adjacency {
+    offsets: Vec<usize>,
+    items: Vec<usize>,
+}
+impl Adjacency {
+    fn get(&self, node: usize) -> &[usize] {
+        &self.items[self.offsets[node]..self.offsets[node + 1]]
+    }
+}
+fn adjacency(
+    n: usize,
+    edges: impl Iterator<Item = (usize, usize)> + Clone,
+    fuel: &mut Fuel,
+    table: &mut Adjacency,
+    cursors: &mut Vec<usize>,
+) -> Result<(), Error> {
+    let Adjacency { offsets, items } = table;
+    offsets.clear();
+    offsets.resize(n + 1, 0);
+    for (node, _) in edges.clone() {
+        fuel.charge(1)?;
+        *offsets
+            .get_mut(node.checked_add(1).ok_or(Error::Invalid("edge target"))?)
+            .ok_or(Error::Invalid("edge target"))? += 1;
+    }
+    for i in 1..=n {
+        offsets[i] += offsets[i - 1];
+    }
+    cursors.clear();
+    cursors.extend_from_slice(&offsets[..n]);
+    items.clear();
+    items.resize(offsets[n], 0);
+    for (node, item) in edges {
+        items[cursors[node]] = item;
+        cursors[node] += 1;
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+struct DominanceScratch {
+    predecessors: Adjacency,
+    children: Adjacency,
+    cursors: Vec<usize>,
+    visited: Vec<bool>,
+    post: Vec<usize>,
+    stack: Vec<(usize, bool)>,
+    rank: Vec<usize>,
+    idom: Vec<Option<usize>>,
     enter: Vec<usize>,
     exit: Vec<usize>,
-    predecessors: Vec<Vec<usize>>,
 }
-impl Dominance {
+struct Dominance<'a> {
+    enter: &'a [usize],
+    exit: &'a [usize],
+    predecessors: &'a Adjacency,
+}
+impl Dominance<'_> {
     fn dominates(&self, a: usize, b: usize) -> bool {
         self.enter[a] <= self.enter[b] && self.exit[b] <= self.exit[a]
     }
 }
 
-fn dominance(f: &Function, fuel: &mut Fuel) -> Result<Dominance, Error> {
+fn dominance<'a>(
+    f: &Function,
+    fuel: &mut Fuel,
+    scratch: &'a mut DominanceScratch,
+) -> Result<Dominance<'a>, Error> {
+    let DominanceScratch {
+        predecessors,
+        children,
+        cursors,
+        visited,
+        post,
+        stack,
+        rank,
+        idom,
+        enter,
+        exit,
+    } = scratch;
     let n = f.blocks.len();
     if n == 0 {
         return Err(Error::Invalid("empty function"));
     }
-    let mut predecessors = vec![Vec::new(); n];
-    for (i, b) in f.blocks.iter().enumerate() {
-        for e in edges(&b.end) {
-            fuel.charge(1)?;
-            let p = predecessors
-                .get_mut(e.target as usize)
-                .ok_or(Error::Invalid("edge target"))?;
-            p.push(i);
-        }
-    }
-    if !predecessors[0].is_empty() {
+    adjacency(
+        n,
+        f.blocks
+            .iter()
+            .enumerate()
+            .flat_map(|(i, b)| edges(&b.end).map(move |e| (e.target as usize, i))),
+        fuel,
+        predecessors,
+        cursors,
+    )?;
+    if !predecessors.get(0).is_empty() {
         return Err(Error::Invalid("entry predecessor"));
     }
-    let mut visited = vec![false; n];
-    let mut post = Vec::with_capacity(n);
-    let mut stack = vec![(0, false)];
+    visited.clear();
+    visited.resize(n, false);
+    post.clear();
+    stack.clear();
+    stack.push((0, false));
     while let Some((i, exit)) = stack.pop() {
         fuel.charge(1)?;
         if exit {
@@ -166,16 +300,19 @@ fn dominance(f: &Function, fuel: &mut Fuel) -> Result<Dominance, Error> {
         return Err(Error::Invalid("unreachable block"));
     }
     post.reverse();
-    let mut rank = vec![0; n];
+    rank.clear();
+    rank.resize(n, 0);
     for (i, b) in post.iter().enumerate() {
         rank[*b] = i;
     }
-    let mut idom = vec![None; n];
+    idom.clear();
+    idom.resize(n, None);
     idom[0] = Some(0);
     loop {
         let mut changed = false;
         for b in post.iter().copied().skip(1) {
-            let mut known = predecessors[b]
+            let mut known = predecessors
+                .get(b)
                 .iter()
                 .copied()
                 .filter(|p| idom[*p].is_some());
@@ -202,12 +339,26 @@ fn dominance(f: &Function, fuel: &mut Fuel) -> Result<Dominance, Error> {
             break;
         }
     }
-    let mut children = vec![Vec::new(); n];
-    for (b, parent) in idom.iter().enumerate().skip(1) {
-        children[parent.ok_or(Error::Invalid("dominator closure"))?].push(b);
+    if idom.iter().any(Option::is_none) {
+        return Err(Error::Invalid("dominator closure"));
     }
-    let (mut enter, mut exit) = (vec![0; n], vec![0; n]);
-    let (mut clock, mut stack) = (0, vec![(0, false)]);
+    adjacency(
+        n,
+        idom.iter()
+            .enumerate()
+            .skip(1)
+            .map(|(b, parent)| (parent.unwrap(), b)),
+        fuel,
+        children,
+        cursors,
+    )?;
+    enter.clear();
+    enter.resize(n, 0);
+    exit.clear();
+    exit.resize(n, 0);
+    let mut clock = 0;
+    stack.clear();
+    stack.push((0, false));
     while let Some((i, done)) = stack.pop() {
         fuel.charge(1)?;
         if done {
@@ -217,7 +368,7 @@ fn dominance(f: &Function, fuel: &mut Fuel) -> Result<Dominance, Error> {
             enter[i] = clock;
             clock += 1;
             stack.push((i, true));
-            for c in children[i].iter().rev() {
+            for c in children.get(i).iter().rev() {
                 stack.push((*c, false));
             }
         }
@@ -231,7 +382,9 @@ fn dominance(f: &Function, fuel: &mut Fuel) -> Result<Dominance, Error> {
 
 fn result(op: &Op) -> Option<Reg> {
     match op {
-        Op::Constant { result, .. }
+        Op::Compose { result, .. }
+        | Op::Project { result, .. }
+        | Op::Constant { result, .. }
         | Op::Copy { result, .. }
         | Op::Primitive { result, .. }
         | Op::CanonicalNaN { result, .. }
@@ -255,36 +408,51 @@ fn predicate_arguments(p: &Predicate) -> Ids {
 }
 
 fn scalar(f: &Function, r: Reg) -> Result<ScalarType, Error> {
-    match f.types.get(r as usize).copied().flatten() {
-        Some(Ty::Scalar(k)) => Ok(k),
-        _ => Err(Error::Invalid("scalar type")),
-    }
+    f.types
+        .get(r as usize)
+        .copied()
+        .flatten()
+        .and_then(Repr::scalar_kind)
+        .ok_or(Error::Invalid("scalar type"))
 }
-fn address(f: &Function, r: Reg) -> Result<ScalarType, Error> {
-    match f.types.get(r as usize).copied().flatten() {
-        Some(Ty::Address(k)) => Ok(k),
-        _ => Err(Error::Invalid("address type")),
-    }
+fn value_type(f: &Function, r: Reg) -> Result<Repr, Error> {
+    f.types
+        .get(r as usize)
+        .copied()
+        .flatten()
+        .and_then(Ty::value)
+        .ok_or(Error::Invalid("value type"))
 }
-
-fn payload_tag(p: &PanicPayload) -> u8 {
-    match p {
-        PanicPayload::Explicit(_) => 0,
-        PanicPayload::Overflow => 1,
-        PanicPayload::DivideByZero => 2,
-        PanicPayload::InvalidShift => 3,
-        PanicPayload::Bounds => 4,
-        PanicPayload::AssertionFailed => 5,
-        PanicPayload::ContractViolation { .. } => 6,
-    }
+fn address(f: &Function, r: Reg) -> Result<Repr, Error> {
+    f.types
+        .get(r as usize)
+        .copied()
+        .flatten()
+        .and_then(Repr::pointee)
+        .ok_or(Error::Invalid("address type"))
 }
 
 fn verify_function(
-    source: &anvl_ssa::Function,
+    verified: &anvl_ssa::VerifiedFunction,
     f: &Function,
-    functions: &[Function],
+    functions: &[CallTarget],
+    representations: &Representations,
     limits: Limits,
+    scratch: &mut Scratch,
 ) -> Result<usize, Error> {
+    let Scratch {
+        owned,
+        heads,
+        consumed,
+        definitions,
+        places,
+        raw_float,
+        canonicalized,
+        guarded,
+        panic_is_guard,
+        source,
+        dominance: dominance_scratch,
+    } = scratch;
     if f.blocks.len() > limits.blocks {
         return Err(Error::Limit("blocks"));
     }
@@ -300,7 +468,8 @@ fn verify_function(
     if f.operations.len() != f.origins.len() {
         return Err(Error::Invalid("operation provenance"));
     }
-    let mut owned = vec![false; f.operations.len()];
+    owned.clear();
+    owned.resize(f.operations.len(), false);
     for b in &f.blocks {
         let range = owned
             .get_mut(b.operations.clone())
@@ -316,79 +485,72 @@ fn verify_function(
     }
 
     for ty in f.types.iter().flatten() {
-        let k = match ty {
-            Ty::Scalar(k) | Ty::Address(k) => *k,
-        };
-        if matches!(k,ScalarType::Signed(n)|ScalarType::Unsigned(n) if !matches!(n,8|16|32|64|128))
+        let repr = ty
+            .value()
+            .or_else(|| ty.pointee())
+            .ok_or(Error::Invalid("type encoding"))?;
+        if let Some(k) = repr.scalar_kind() {
+            if matches!(k, ScalarType::Signed(n) | ScalarType::Unsigned(n) if !matches!(n,8|16|32|64|128))
+            {
+                return Err(Error::Invalid("scalar width"));
+            }
+        } else if repr
+            .aggregate_id()
+            .is_none_or(|id| id as usize >= representations.layouts.len())
         {
-            return Err(Error::Invalid("scalar width"));
+            return Err(Error::Invalid("layout range"));
         }
     }
-    let mut required = HashMap::<(u32, u8), (PanicPayload, Option<Predicate>, usize)>::new();
-    let facts = source::facts(source, limits, &mut fuel)?;
-    for (i, expected) in facts.value_types.into_iter().enumerate() {
+    let facts = source::facts(verified, representations, limits, &mut fuel, source)?;
+    for (i, expected) in facts.value_types.iter().enumerate() {
         fuel.charge(1)?;
         if let Some(actual) = f.types.get(i).copied().flatten()
-            && Some(actual) != expected.map(Ty::Scalar)
+            && Some(actual) != expected.map(Repr::ty)
         {
             return Err(Error::Invalid("source value type binding"));
         }
     }
-    for (node, payload, predicate) in facts.checks {
-        let key = (node, payload_tag(&payload));
-        let entry = required
-            .entry(key)
-            .or_insert((payload.clone(), predicate.clone(), 0));
-        if entry.0 != payload || entry.1 != predicate {
-            return Err(Error::Invalid("source payload binding"));
-        }
-        entry.2 += 1;
+    let required = facts.checks;
+    heads.clear();
+    heads.resize(facts.origins.len(), [u32::MAX; 2]);
+    for (index, (origin, _, _)) in required.iter().enumerate() {
+        let slots = heads
+            .get_mut(*origin as usize)
+            .ok_or(Error::Invalid("source check origin"))?;
+        let slot = slots
+            .iter_mut()
+            .find(|s| **s == u32::MAX)
+            .ok_or(Error::Invalid("source check bound"))?;
+        *slot = index as u32;
     }
-    let mut call_targets = HashMap::new();
-    let mut source_origins = HashSet::from([Origin::default()]);
-    for block in source.blocks_ref() {
-        for ins in block.instructions() {
-            fuel.charge(1)?;
-            if ins
-                .semantic_subject()
-                .is_some_and(|node| node.owner() != &f.subject)
-            {
-                return Err(Error::Invalid("instruction subject owner"));
-            }
-            source_origins.insert(Origin::instruction(ins));
-            let target = match ins.operation() {
-                anvl_ssa::Operation::Call { callee, .. }
-                | anvl_ssa::Operation::Checked {
-                    operation: anvl_ssa::CheckedOperation::Call { callee, .. },
-                    ..
-                } => Some(callee),
-                _ => None,
-            };
-            if let Some(target) = target {
-                call_targets.insert(
-                    ins.semantic_subject()
-                        .ok_or(Error::Invalid("call source"))?
-                        .structural_ordinal(),
-                    target,
-                );
-            }
-        }
+    consumed.clear();
+    consumed.resize(required.len(), false);
+    let call_targets = facts.call_targets;
+    let source_origins = facts.origins;
+    if source_origins != f.source_origins.as_slice() {
+        return Err(Error::Invalid("source origin table"));
     }
-    let dom = dominance(f, &mut fuel)?;
-    let mut definitions = vec![None; f.types.len()];
-    let mut places = vec![None; f.types.len()];
-    let mut raw_float = vec![false; f.types.len()];
-    let mut canonicalized = vec![false; f.types.len()];
-    let mut guarded = vec![None; f.checks.len()];
-    let mut panic_is_guard = vec![false; f.sites.len()];
+    let dom = dominance(f, &mut fuel, dominance_scratch)?;
+    definitions.clear();
+    definitions.resize(f.types.len(), None);
+    places.clear();
+    places.resize(f.types.len(), None);
+    raw_float.clear();
+    raw_float.resize(f.types.len(), false);
+    canonicalized.clear();
+    canonicalized.resize(f.types.len(), false);
+    guarded.clear();
+    guarded.resize(f.checks.len(), None);
+    panic_is_guard.clear();
+    panic_is_guard.resize(f.sites.len(), false);
     for (bi, b) in f.blocks.iter().enumerate() {
         if f.origins[b.operations.clone()]
             .iter()
-            .any(|o| !source_origins.contains(o))
+            .any(|o| *o as usize >= source_origins.len())
         {
             return Err(Error::Invalid("operation provenance"));
         }
-        for (r, pos) in b.parameters.iter().map(|r| (*r, 0)).chain(
+        for (r, pos) in f.operands(b.parameters)?.iter().map(|r| (*r, 0)).chain(
             f.operations[b.operations.clone()]
                 .iter()
                 .enumerate()
@@ -397,7 +559,12 @@ fn verify_function(
             let d = definitions
                 .get_mut(r as usize)
                 .ok_or(Error::Invalid("definition range"))?;
-            if d.replace((bi, pos)).is_some() || f.types[r as usize].is_none() {
+            let block = std::num::NonZeroU32::new(
+                u32::try_from(bi + 1).map_err(|_| Error::Limit("blocks"))?,
+            )
+            .ok_or(Error::Limit("blocks"))?;
+            let position = u32::try_from(pos).map_err(|_| Error::Limit("instructions"))?;
+            if d.replace((block, position)).is_some() || f.types[r as usize].is_none() {
                 return Err(Error::Invalid("duplicate or untyped definition"));
             }
         }
@@ -407,12 +574,17 @@ fn verify_function(
                 .get(*check as usize)
                 .ok_or(Error::Invalid("check range"))?;
             if guarded[*check as usize]
-                .replace(yes.target as usize)
+                .replace(
+                    std::num::NonZeroU32::new(
+                        yes.target.checked_add(1).ok_or(Error::Limit("blocks"))?,
+                    )
+                    .ok_or(Error::Invalid("guard target"))?,
+                )
                 .is_some()
             {
                 return Err(Error::Invalid("duplicate guard"));
             }
-            if dom.predecessors[yes.target as usize] != [bi] {
+            if dom.predecessors.get(yes.target as usize) != [bi] {
                 return Err(Error::Invalid("guard edge bypass"));
             }
             let failure = &f.blocks[no.target as usize];
@@ -453,6 +625,8 @@ fn verify_function(
             .copied()
             .flatten()
             .ok_or(Error::Invalid("undefined value"))?;
+        let block = (block.get() - 1) as usize;
+        let definition = definition as usize;
         if (block == bi && definition >= pos) || (block != bi && !dom.dominates(block, bi)) {
             return Err(Error::Invalid("definition does not dominate use"));
         }
@@ -464,8 +638,12 @@ fn verify_function(
     if f.blocks[0].parameters.len() != f.signature.parameters.len() {
         return Err(Error::Invalid("entry parameter count"));
     }
-    for (reg, (kind, _)) in f.blocks[0].parameters.iter().zip(&f.signature.parameters) {
-        if scalar(f, *reg)? != *kind {
+    for (reg, (kind, _, _)) in f
+        .operands(f.blocks[0].parameters)?
+        .iter()
+        .zip(&f.signature.parameters)
+    {
+        if value_type(f, *reg)? != *kind {
             return Err(Error::Invalid("entry parameter type"));
         }
     }
@@ -474,13 +652,19 @@ fn verify_function(
             .payload
             .as_ref()
             .ok_or(Error::Invalid("panic payload"))?;
-        let entry = required
-            .get_mut(&(site.node, payload_tag(payload)))
+        let indices = heads
+            .get(site.origin as usize)
             .ok_or(Error::Invalid("source check coverage"))?;
-        if entry.0 != *payload || entry.1.as_ref() != predicate || entry.2 == 0 {
-            return Err(Error::Invalid("source check coverage"));
-        }
-        entry.2 -= 1;
+        let index = indices
+            .iter()
+            .copied()
+            .filter(|i| *i != u32::MAX)
+            .map(|i| i as usize)
+            .find(|i| {
+                !consumed[*i] && required[*i].1 == *payload && required[*i].2.as_ref() == predicate
+            })
+            .ok_or(Error::Invalid("source check coverage"))?;
+        consumed[index] = true;
         Ok(())
     };
     for (bi, b) in f.blocks.iter().enumerate() {
@@ -488,14 +672,47 @@ fn verify_function(
             let pos = oi + 1;
             let read = |r| check_use(r, bi, pos, false);
             match op {
+                Op::Compose { result, fields } => {
+                    let Some(id) = value_type(f, *result)?.aggregate_id() else {
+                        return Err(Error::Invalid("bundle result"));
+                    };
+                    let layout = &representations.layouts[id as usize];
+                    if fields.len() != layout.fields.len() {
+                        return Err(Error::Invalid("bundle arity"));
+                    }
+                    for (r, field) in f.operands(*fields)?.iter().zip(&layout.fields) {
+                        read(*r)?;
+                        if value_type(f, *r)? != field.repr {
+                            return Err(Error::Invalid("bundle component type"));
+                        }
+                    }
+                }
+                Op::Project {
+                    result,
+                    base,
+                    field,
+                } => {
+                    read(*base)?;
+                    let Some(id) = value_type(f, *base)?.aggregate_id() else {
+                        return Err(Error::Invalid("projection base"));
+                    };
+                    if representations.layouts[id as usize]
+                        .fields
+                        .get(*field as usize)
+                        .map(|f| f.repr)
+                        != Some(value_type(f, *result)?)
+                    {
+                        return Err(Error::Invalid("projection type"));
+                    }
+                }
                 Op::Constant { result, bits } => {
-                    if !scalar(f, *result)?.valid(*bits) {
+                    if !scalar(f, *result)?.valid(constant_bits(bits)) {
                         return Err(Error::Invalid("constant bits"));
                     }
                 }
                 Op::Copy { result, source } => {
                     read(*source)?;
-                    if scalar(f, *result)? != scalar(f, *source)? {
+                    if value_type(f, *result)? != value_type(f, *source)? {
                         return Err(Error::Invalid("copy type"));
                     }
                 }
@@ -599,7 +816,7 @@ fn verify_function(
                             .ok_or(Error::Invalid("guard site"))?;
                         if c.predicate != predicate
                             || site.payload.as_ref() != Some(&payload)
-                            || !dom.dominates(success, bi)
+                            || !dom.dominates((success.get() - 1) as usize, bi)
                         {
                             return Err(Error::Invalid("primitive guard premises"));
                         }
@@ -610,25 +827,41 @@ fn verify_function(
                     function,
                     arguments,
                     site,
+                    return_slot,
                 } => {
+                    let arguments = f.call_arguments(*arguments)?;
                     let callee = functions
                         .get(*function as usize)
                         .ok_or(Error::Invalid("call target"))?;
                     if arguments.len() != callee.signature.parameters.len()
-                        || scalar(f, *result)? != callee.signature.result
+                        || value_type(f, *result)? != callee.signature.result
                     {
                         return Err(Error::Invalid("call signature"));
+                    }
+                    let expected_address = callee.signature.result.wire(&representations.layouts)
+                        == WireClass::Address;
+                    if expected_address != return_slot.is_some()
+                        || return_slot.is_some_and(|slot| {
+                            f.locals.get((slot.get() - 1) as usize)
+                                != Some(&callee.signature.result)
+                        })
+                    {
+                        return Err(Error::Invalid("return storage"));
                     }
                     let site = f
                         .sites
                         .get(*site as usize)
                         .filter(|s| s.payload.is_none())
                         .ok_or(Error::Invalid("call site"))?;
-                    if call_targets.get(&site.node).copied() != Some(&callee.subject) {
+                    if call_targets
+                        .get(site.origin as usize)
+                        .and_then(Option::as_ref)
+                        != Some(&callee.subject)
+                    {
                         return Err(Error::Invalid("call source binding"));
                     }
-                    let mut borrowed = HashSet::new();
-                    for (a, (kind, mode)) in arguments.iter().zip(&callee.signature.parameters) {
+                    let mut borrowed = HashSet::default();
+                    for (a, (kind, mode, _)) in arguments.iter().zip(&callee.signature.parameters) {
                         read(a.value)?;
                         if *mode == ParameterMode::Inout {
                             if address(f, a.value)? != *kind || a.extension != Extension::None {
@@ -639,7 +872,13 @@ fn verify_function(
                             if !borrowed.insert(place) {
                                 return Err(Error::Invalid("overlapping inout arguments"));
                             }
-                        } else if scalar(f, a.value)? != *kind || a.extension != kind.extension() {
+                        } else if kind.wire(&representations.layouts) == WireClass::Address {
+                            if address(f, a.value)? != *kind || a.extension != Extension::None {
+                                return Err(Error::Invalid("indirect argument"));
+                            }
+                        } else if value_type(f, a.value)? != *kind
+                            || a.extension != kind.extension()
+                        {
                             return Err(Error::Invalid("call lane extension"));
                         }
                     }
@@ -649,7 +888,7 @@ fn verify_function(
                         .signature
                         .parameters
                         .iter()
-                        .filter(|(_, m)| *m == ParameterMode::Inout)
+                        .filter(|(_, m, _)| *m == ParameterMode::Inout)
                         .nth(*ordinal as usize)
                         .ok_or(Error::Invalid("inout parameter"))?
                         .0;
@@ -667,20 +906,20 @@ fn verify_function(
                         .locals
                         .get(*slot as usize)
                         .ok_or(Error::Invalid("local slot"))?;
-                    if address(f, *result)? != kind || scalar(f, *initial)? != kind {
+                    if address(f, *result)? != kind || value_type(f, *initial)? != kind {
                         return Err(Error::Invalid("local address type"));
                     }
                 }
                 Op::Load { result, address: a } => {
                     read(*a)?;
-                    if address(f, *a)? != scalar(f, *result)? {
+                    if address(f, *a)? != value_type(f, *result)? {
                         return Err(Error::Invalid("load type"));
                     }
                 }
                 Op::Store { address: a, value } => {
                     read(*a)?;
                     read(*value)?;
-                    if address(f, *a)? != scalar(f, *value)? {
+                    if address(f, *a)? != value_type(f, *value)? {
                         return Err(Error::Invalid("store type"));
                     }
                 }
@@ -700,9 +939,13 @@ fn verify_function(
             if target.parameters.len() != e.arguments.len() {
                 return Err(Error::Invalid("edge arity"));
             }
-            for (a, p) in e.arguments.iter().zip(&target.parameters) {
+            for (a, p) in f
+                .operands(e.arguments)?
+                .iter()
+                .zip(f.operands(target.parameters)?)
+            {
                 check_use(*a, bi, pos, false)?;
-                if scalar(f, *a)? != scalar(f, *p)? {
+                if value_type(f, *a)? != value_type(f, *p)? {
                     return Err(Error::Invalid("edge type"));
                 }
             }
@@ -710,7 +953,9 @@ fn verify_function(
         match &b.end {
             End::Return(r) => {
                 check_use(*r, bi, pos, false)?;
-                if scalar(f, *r)? != f.signature.result && scalar(f, *r)? != ScalarType::Never {
+                if value_type(f, *r)? != f.signature.result
+                    && value_type(f, *r)? != Repr::scalar(ScalarType::Never)
+                {
                     return Err(Error::Invalid("return type"));
                 }
                 let tail = f.operations[b.operations.clone()]
@@ -757,20 +1002,17 @@ fn verify_function(
             End::Jump(_) => {}
         }
     }
-    for (raw, canon) in raw_float.iter().zip(canonicalized) {
-        if *raw && !canon {
+    for (raw, canon) in raw_float.iter().zip(canonicalized.iter()) {
+        if *raw && !*canon {
             return Err(Error::Invalid("missing NaN canonicalization"));
         }
     }
     for s in &f.sites {
-        if !source_origins.contains(&Origin {
-            node: Some(s.node),
-            provenance: s.provenance,
-        }) {
+        if source_origins.get(s.origin as usize) != Some(&Origin::new(Some(s.node), s.provenance)) {
             return Err(Error::Invalid("source subject binding"));
         }
     }
-    if required.values().any(|(_, _, count)| *count != 0) {
+    if consumed.contains(&false) {
         return Err(Error::Invalid("source check coverage"));
     }
     Ok(limits.work - fuel.0)

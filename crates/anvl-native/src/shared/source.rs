@@ -2,19 +2,10 @@
 use super::*;
 use anvl_ssa::{
     CheckedOperation as C, Constant, EdgeArgument as A, Operation as S, PureOperation as P,
-    SsaType, Terminator as T,
+    Terminator as T,
 };
-use anvl_type::CanonicalType;
-use std::collections::{HashMap, HashSet};
+use rustc_hash::FxHashMap as HashMap;
 
-pub(super) fn kind(ty: &SsaType) -> Result<ScalarType, Error> {
-    match ty {
-        SsaType::Language(CanonicalType::Primitive(p)) => ScalarType::primitive(*p),
-        SsaType::Checked(t) => kind(t),
-        SsaType::CheckedCall { result, .. } => kind(result),
-        _ => Err(Error::Unsupported("non-scalar type")),
-    }
-}
 pub(super) fn normal_edges(t: &T) -> impl DoubleEndedIterator<Item = &anvl_ssa::Edge> {
     let (cases, first, second): (&[anvl_ssa::SwitchCase], _, _) = match t {
         T::Jump(e) => (&[], Some(e), None),
@@ -49,7 +40,7 @@ pub(super) fn reachable(f: &anvl_ssa::Function, fuel: &mut Fuel) -> Result<Vec<b
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Origin {
+enum PlaceOrigin {
     Unknown,
     Value,
     Parameter(u32),
@@ -70,12 +61,12 @@ pub(super) fn parameter_places(
     {
         return Ok(Vec::new());
     }
-    let mut state = vec![Origin::Value; count];
+    let mut state = vec![PlaceOrigin::Value; count];
     let mut pinned = vec![false; count];
     let mut ordinal = 0;
     for (i, p) in f.blocks_ref()[0].parameters().iter().enumerate() {
         if f.signature().parameter_modes().get(i) == Some(&ParameterMode::Inout) {
-            state[p.id().get() as usize] = Origin::Parameter(ordinal);
+            state[p.id().get() as usize] = PlaceOrigin::Parameter(ordinal);
             pinned[p.id().get() as usize] = true;
             ordinal += 1;
         }
@@ -90,24 +81,24 @@ pub(super) fn parameter_places(
     {
         if block.id().get() != 0 {
             for p in block.parameters() {
-                state[p.id().get() as usize] = Origin::Unknown;
+                state[p.id().get() as usize] = PlaceOrigin::Unknown;
             }
         }
         for ins in block.instructions() {
             fuel.charge(1)?;
             if let S::CommitEntryInout { ordinal, value } = ins.operation() {
                 let i = value.get() as usize;
-                if pinned[i] && state[i] != Origin::Parameter(*ordinal) {
+                if pinned[i] && state[i] != PlaceOrigin::Parameter(*ordinal) {
                     return Err(Error::Unsupported("ambiguous inout snapshot"));
                 }
-                state[i] = Origin::Parameter(*ordinal);
+                state[i] = PlaceOrigin::Parameter(*ordinal);
                 pinned[i] = true;
             }
         }
     }
     loop {
         fuel.charge(count)?;
-        let mut incoming = vec![Origin::Unknown; count];
+        let mut incoming = vec![PlaceOrigin::Unknown; count];
         for block in f
             .blocks_ref()
             .iter()
@@ -123,22 +114,22 @@ pub(super) fn parameter_places(
                     }
                     let candidate = match a {
                         A::Value(v) => state[v.get() as usize],
-                        _ => Origin::Value,
+                        _ => PlaceOrigin::Value,
                     };
                     incoming[i] = match (incoming[i], candidate) {
-                        (Origin::Unknown, x) => x,
-                        (x, Origin::Unknown) => x,
+                        (PlaceOrigin::Unknown, x) => x,
+                        (x, PlaceOrigin::Unknown) => x,
                         (a, b) if a == b => a,
-                        _ => Origin::Value,
+                        _ => PlaceOrigin::Value,
                     };
                 }
             }
         }
         let mut changed = false;
         for (i, value) in incoming.into_iter().enumerate() {
-            if !pinned[i] && value != Origin::Unknown {
-                let next = if state[i] == Origin::Value {
-                    Origin::Value
+            if !pinned[i] && value != PlaceOrigin::Unknown {
+                let next = if state[i] == PlaceOrigin::Value {
+                    PlaceOrigin::Value
                 } else {
                     value
                 };
@@ -155,7 +146,7 @@ pub(super) fn parameter_places(
     Ok(state
         .into_iter()
         .map(|s| {
-            if let Origin::Parameter(i) = s {
+            if let PlaceOrigin::Parameter(i) = s {
                 Some(i)
             } else {
                 None
@@ -168,7 +159,7 @@ pub(super) fn static_text(
     f: &anvl_ssa::Function,
     fuel: &mut Fuel,
 ) -> Result<HashMap<u32, Box<str>>, Error> {
-    let mut result = HashMap::new();
+    let mut result = HashMap::default();
     for block in f.blocks_ref() {
         for ins in block.instructions() {
             fuel.charge(1)?;
@@ -208,130 +199,222 @@ pub(super) fn static_text(
     Ok(result)
 }
 
-pub(super) fn panic_path(
-    f: &anvl_ssa::Function,
-    edge: &anvl_ssa::Edge,
-    call_inout: &[Option<u32>],
-    fuel: &mut Fuel,
-) -> Result<(), Error> {
-    let mut aliases = HashMap::new();
-    let mut panic_values = HashSet::new();
-    let target = &f.blocks_ref()[edge.target().get() as usize];
-    for (p, a) in target.parameters().iter().zip(edge.arguments()) {
-        match a {
-            A::CheckedPanic(_) | A::CheckedPanicAt { index: 0, .. } => {
-                panic_values.insert(p.id().get());
-            }
-            A::CheckedPanicAt { index, .. } => {
-                if let Some(Some(i)) = call_inout.get(*index as usize - 1) {
-                    aliases.insert(p.id().get(), *i);
-                }
-            }
-            _ => {}
+#[derive(Clone, Copy, Default)]
+struct PanicMark {
+    epoch: u32,
+    alias: Option<u32>,
+    panic: bool,
+}
+#[derive(Default)]
+pub(super) struct PanicPaths {
+    values: Vec<PanicMark>,
+    seen: Vec<u32>,
+    forward: Vec<(u32, Option<u32>, bool)>,
+    epoch: u32,
+}
+impl PanicPaths {
+    #[cfg(test)]
+    pub(super) fn new(values: usize, blocks: usize) -> Self {
+        Self {
+            values: vec![PanicMark::default(); values],
+            seen: vec![0; blocks],
+            forward: Vec::new(),
+            epoch: 0,
         }
     }
-    let mut id = edge.target().get();
-    let mut seen = HashSet::new();
-    loop {
-        fuel.charge(1)?;
-        if !seen.insert(id) {
-            return Err(Error::Invalid("cyclic discarded panic path"));
+    fn get(&self, id: u32) -> PanicMark {
+        let mark = self.values[id as usize];
+        if mark.epoch == self.epoch {
+            mark
+        } else {
+            PanicMark::default()
         }
-        let block = &f.blocks_ref()[id as usize];
-        for ins in block.instructions() {
+    }
+    fn mark(&mut self, id: u32, alias: Option<u32>, panic: bool) {
+        let previous = self.get(id);
+        self.values[id as usize] = PanicMark {
+            epoch: self.epoch,
+            alias: alias.or(previous.alias),
+            panic: panic || previous.panic,
+        };
+    }
+    pub(super) fn check(
+        &mut self,
+        f: &anvl_ssa::Function,
+        edge: &anvl_ssa::Edge,
+        call_inout: &[Option<u32>],
+        fuel: &mut Fuel,
+    ) -> Result<(), Error> {
+        self.epoch = self
+            .epoch
+            .checked_add(1)
+            .ok_or(Error::Limit("panic paths"))?;
+        let target = &f.blocks_ref()[edge.target().get() as usize];
+        for (p, a) in target.parameters().iter().zip(edge.arguments()) {
+            match a {
+                A::CheckedPanic(_) | A::CheckedPanicAt { index: 0, .. } => {
+                    self.mark(p.id().get(), None, true)
+                }
+                A::CheckedPanicAt { index, .. } => self.mark(
+                    p.id().get(),
+                    call_inout.get(*index as usize - 1).copied().flatten(),
+                    false,
+                ),
+                _ => {}
+            }
+        }
+        let mut id = edge.target().get();
+        loop {
             fuel.charge(1)?;
-            match ins.operation() {
-                S::Copy { value } => {
-                    let r = ins.results()[0].id().get();
-                    if let Some(i) = aliases.get(&value.get()).copied() {
-                        aliases.insert(r, i);
+            let seen = &mut self.seen[id as usize];
+            if *seen == self.epoch {
+                return Err(Error::Invalid("cyclic discarded panic path"));
+            }
+            *seen = self.epoch;
+            let block = &f.blocks_ref()[id as usize];
+            for ins in block.instructions() {
+                fuel.charge(1)?;
+                match ins.operation() {
+                    S::Copy { value } => {
+                        let m = self.get(value.get());
+                        self.mark(ins.results()[0].id().get(), m.alias, m.panic);
                     }
-                    if panic_values.contains(&value.get()) {
-                        panic_values.insert(r);
-                    }
+                    S::Drop { .. } | S::EndAccess { .. } | S::Pure { .. } | S::Constant(_) => {}
+                    // This only publishes the call's already write-through value.
+                    S::CommitEntryInout { ordinal, value }
+                        if self.get(value.get()).alias == Some(*ordinal) => {}
+                    _ => return Err(Error::Invalid("effect on discarded panic path")),
                 }
-                S::Drop { .. } | S::EndAccess { .. } | S::Pure { .. } | S::Constant(_) => {}
-                // Erase only a proven identity publication of a call's already
-                // write-through inout result. It is not an additional store.
-                S::CommitEntryInout { ordinal, value }
-                    if aliases.get(&value.get()) == Some(ordinal) => {}
-                _ => return Err(Error::Invalid("effect on discarded panic path")),
             }
-        }
-        match block.terminator() {
-            T::Panic(v) | T::PanicWithInout { info: v, .. } if panic_values.contains(&v.get()) => {
-                return Ok(());
-            }
-            T::Jump(e) => {
-                let to = &f.blocks_ref()[e.target().get() as usize];
-                let (mut next_aliases, mut next_panics) = (HashMap::new(), HashSet::new());
-                for (p, a) in to.parameters().iter().zip(e.arguments()) {
-                    if let A::Value(v) = a {
-                        if let Some(i) = aliases.get(&v.get()).copied() {
-                            next_aliases.insert(p.id().get(), i);
-                        }
-                        if panic_values.contains(&v.get()) {
-                            next_panics.insert(p.id().get());
+            match block.terminator() {
+                T::Panic(v) | T::PanicWithInout { info: v, .. } if self.get(v.get()).panic => {
+                    return Ok(());
+                }
+                T::Jump(e) => {
+                    let to = &f.blocks_ref()[e.target().get() as usize];
+                    self.forward.clear();
+                    for (p, a) in to.parameters().iter().zip(e.arguments()) {
+                        if let A::Value(v) = a {
+                            let m = self.get(v.get());
+                            self.forward.push((p.id().get(), m.alias, m.panic));
                         }
                     }
+                    for i in 0..self.forward.len() {
+                        let (id, alias, panic) = self.forward[i];
+                        self.mark(id, alias, panic);
+                    }
+                    id = e.target().get();
                 }
-                aliases.extend(next_aliases);
-                panic_values.extend(next_panics);
-                id = e.target().get();
+                _ => return Err(Error::Invalid("panic cleanup changes outcome")),
             }
-            _ => return Err(Error::Invalid("panic cleanup changes outcome")),
         }
     }
 }
 
-pub(super) struct Facts {
-    pub value_types: Vec<Option<ScalarType>>,
-    pub checks: Vec<(u32, PanicPayload, Option<Predicate>)>,
+#[derive(Default)]
+pub(super) struct Scratch {
+    kinds: Vec<Option<Repr>>,
+    origins: Vec<Origin>,
+    call_targets: Vec<Option<DigestDescriptor>>,
+    offsets: Vec<u32>,
+    required: Vec<(u32, PanicPayload, Option<Predicate>)>,
+    panic_paths: PanicPaths,
+}
+pub(super) struct Facts<'a> {
+    pub origins: &'a [Origin],
+    pub call_targets: &'a [Option<DigestDescriptor>],
+    pub value_types: &'a [Option<Repr>],
+    pub checks: &'a [(u32, PanicPayload, Option<Predicate>)],
 }
 
-pub(super) fn facts(
-    f: &anvl_ssa::Function,
+pub(super) fn facts<'a>(
+    verified: &anvl_ssa::VerifiedFunction,
+    representations: &Representations,
     limits: Limits,
     fuel: &mut Fuel,
-) -> Result<Facts, Error> {
+    scratch: &'a mut Scratch,
+) -> Result<Facts<'a>, Error> {
+    let f = verified.function();
     let active = reachable(f, fuel)?;
-    let max = f
-        .blocks_ref()
-        .iter()
-        .flat_map(|b| {
-            b.parameters()
-                .iter()
-                .chain(b.instructions().iter().flat_map(|i| i.results()))
-        })
-        .map(|d| d.id().get() as usize + 1)
-        .max()
-        .unwrap_or(0);
-    if max > limits.values {
+    let count = verified.instruction_count();
+    if verified.value_count() > limits.values {
         return Err(Error::Limit("values"));
     }
-    let mut kinds = vec![None; max];
+    let Scratch {
+        kinds,
+        origins,
+        call_targets,
+        offsets,
+        required,
+        panic_paths,
+    } = scratch;
+    kinds.clear();
+    kinds.extend(verified.primitive_value_types().iter().map(|p| {
+        p.and_then(|p| ScalarType::primitive(p).ok())
+            .map(Repr::scalar)
+    }));
+    fuel.charge(kinds.len())?;
+    origins.clear();
+    origins.reserve(count + 1);
+    origins.push(Origin::default());
+    call_targets.clear();
+    if !verified.referenced_definitions().is_empty() {
+        call_targets.resize(count + 1, None);
+    }
+    offsets.clear();
+    required.clear();
+    let mut needs_text = false;
     for block in f.blocks_ref() {
-        for d in block
-            .parameters()
-            .iter()
-            .chain(block.instructions().iter().flat_map(|i| i.results()))
-        {
+        offsets.push(origins.len() as u32);
+        if !verified.layout_types().is_empty() {
+            for d in block
+                .parameters()
+                .iter()
+                .chain(block.instructions().iter().flat_map(|i| i.results()))
+            {
+                let i = d.id().get() as usize;
+                if kinds[i].is_none() {
+                    kinds[i] = representations.get(d.ty()).ok();
+                }
+            }
+        }
+        for ins in block.instructions() {
             fuel.charge(1)?;
-            if let Ok(k) = kind(d.ty()) {
-                kinds[d.id().get() as usize] = Some(k);
+            // VerifiedFunction already proves each instruction's owner (SSA-SUBJECT).
+            // Shared verification binds that owner once and checks local ordinals here.
+            origins.push(Origin::instruction(ins));
+            match ins.operation() {
+                S::Call { callee, .. }
+                | S::Checked {
+                    operation: C::Call { callee, .. },
+                    ..
+                } => {
+                    call_targets[origins.len() - 1] = Some(callee.clone());
+                }
+                S::MakePanic {
+                    message: Some(_), ..
+                } => needs_text = true,
+                _ => {}
             }
         }
     }
+    let max = kinds.len();
     let places = parameter_places(f, &active, max, fuel)?;
-    let texts = static_text(f, fuel)?;
-    let mut required = Vec::new();
-    let mut calls = HashMap::new();
+    let texts = if needs_text {
+        static_text(f, fuel)?
+    } else {
+        HashMap::default()
+    };
+    panic_paths.values.resize(max, PanicMark::default());
+    panic_paths.seen.resize(f.blocks_ref().len(), 0);
+    let mut calls = HashMap::default();
     for block in f
         .blocks_ref()
         .iter()
         .filter(|b| active[b.id().get() as usize])
     {
-        for ins in block.instructions() {
+        for (index, ins) in block.instructions().iter().enumerate() {
+            let source_origin = offsets[block.id().get() as usize] + index as u32;
             fuel.charge(1)?;
             let (primitive, args) = match ins.operation() {
                 S::Pure {
@@ -396,9 +479,7 @@ pub(super) fn facts(
                     ..
                 } => {
                     required.push((
-                        ins.semantic_subject()
-                            .ok_or(Error::Invalid("assert source"))?
-                            .structural_ordinal(),
+                        source_origin,
                         PanicPayload::AssertionFailed,
                         Some(Predicate::True(arguments[0].get())),
                     ));
@@ -410,9 +491,7 @@ pub(super) fn facts(
                     ..
                 } => {
                     required.push((
-                        ins.semantic_subject()
-                            .ok_or(Error::Invalid("contract source"))?
-                            .structural_ordinal(),
+                        source_origin,
                         PanicPayload::ContractViolation {
                             phase: *phase,
                             ordinal: *ordinal,
@@ -432,13 +511,7 @@ pub(super) fn facts(
                                 .ok_or(Error::Unsupported("dynamic panic text"))?,
                         )
                     };
-                    required.push((
-                        ins.semantic_subject()
-                            .ok_or(Error::Invalid("panic source"))?
-                            .structural_ordinal(),
-                        p,
-                        None,
-                    ));
+                    required.push((source_origin, p, None));
                     (None, &[][..])
                 }
                 _ => (None, &[][..]),
@@ -453,23 +526,29 @@ pub(super) fn facts(
                     .copied()
                     .flatten()
                     .ok_or(Error::Invalid("source operand type"))?;
+                let Some(k) = k.scalar_kind() else {
+                    if matches!(
+                        p,
+                        Primitive::Binary(
+                            anvl_runtime::BinaryOperator::Equal
+                                | anvl_runtime::BinaryOperator::NotEqual
+                        )
+                    ) {
+                        continue;
+                    }
+                    return Err(Error::Invalid("aggregate scalar primitive"));
+                };
                 for (predicate, payload) in
                     verify::requirements(&p, &Ids::new(args.iter().map(|v| v.get()))?, k)?
                         .into_iter()
                         .flatten()
                 {
-                    required.push((
-                        ins.semantic_subject()
-                            .ok_or(Error::Invalid("check source"))?
-                            .structural_ordinal(),
-                        payload,
-                        Some(predicate),
-                    ));
+                    required.push((source_origin, payload, Some(predicate)));
                 }
             }
         }
         if let T::CheckedSwitch { outcome, panic, .. } = block.terminator() {
-            panic_path(
+            panic_paths.check(
                 f,
                 panic,
                 calls.get(&outcome.get()).map(Vec::as_slice).unwrap_or(&[]),
@@ -478,6 +557,8 @@ pub(super) fn facts(
         }
     }
     Ok(Facts {
+        origins,
+        call_targets,
         value_types: kinds,
         checks: required,
     })
