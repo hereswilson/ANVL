@@ -38,5 +38,35 @@ class WorkerComparisonTests(unittest.TestCase):
         self.assertEqual(self.run_comparison(b"different\r\n"), 2)
 
 
+class LoweredComparisonTests(unittest.TestCase):
+    def run_case(self, stderr, provisional=False):
+        with tempfile.TemporaryDirectory() as directory:
+            corpus = Path(directory)
+            (corpus / "expected.json").write_text(json.dumps([
+                {"file": "case.anvl", "args": [], "expect": {"kind": "value", "value": "66"},
+                 "provisional": provisional}
+            ]), encoding="utf-8")
+            argv = ["run.py", __file__, "--dir", directory, "--compare-lowered"]
+            output = io.StringIO()
+            with patch.object(sys, "argv", argv), patch.object(runner.subprocess, "run",
+                    return_value=subprocess.CompletedProcess([], 0, "66\n", stderr)) as execute:
+                with contextlib.redirect_stdout(output):
+                    status = runner.main()
+                self.assertIn("--compare-lowered", execute.call_args.args[0])
+            return status, output.getvalue()
+
+    def test_matching_and_unsupported_are_distinct_coverage(self):
+        status, output = self.run_case("lowered: matched\n")
+        self.assertEqual(status, 0)
+        self.assertIn("1 of 1 executable probes lowered and matching", output)
+        status, output = self.run_case("lowered: unsupported: array\n")
+        self.assertEqual(status, 0)
+        self.assertIn("0 of 1 executable probes lowered and matching", output)
+
+    def test_provisional_differential_mismatch_is_always_fatal(self):
+        status, _ = self.run_case("anvl: lowered comparison failed: observations differ\n", True)
+        self.assertEqual(status, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 """Run the ANVL basics corpus and compare each program with its expected answer.
 
 Usage (from anywhere):
-    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers]
+    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-lowered]
 
 --dir picks a corpus folder (default: this folder, the feature probes;
 "programs" holds the small real programs). The default binary is
@@ -50,6 +50,8 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
     parser.add_argument("--compare-workers", action="store_true",
                         help="require byte-identical exit status, stdout and stderr with 1 and N workers")
+    parser.add_argument("--compare-lowered", action="store_true",
+                        help="compare the supported shared-lowering subset with SSA and report executable coverage")
     options = parser.parse_args()
     if not options.binary.exists():
         print(f"anvl binary not found: {options.binary}")
@@ -61,9 +63,14 @@ def main() -> int:
     cases = json.loads((corpus / "expected.json").read_text(encoding="utf-8"))
     passed_by_kind: Counter = Counter()
     failures = timeouts = provisional = 0
+    lowered_matches = executable = 0
     for case in cases:
         command = [str(options.binary), "run", str(corpus / case["file"]),
                    "--admission-budget", BUDGET, *case["args"]]
+        if options.compare_lowered:
+            command.append("--compare-lowered")
+        if case["expect"]["kind"] in ("value", "panic"):
+            executable += 1
         try:
             if options.compare_workers:
                 workers = max(2, getattr(os, "process_cpu_count", os.cpu_count)() or 1)
@@ -81,6 +88,12 @@ def main() -> int:
             ok = False
         else:
             combined = (result.stdout + result.stderr).strip()
+            if options.compare_lowered and "lowered comparison failed:" in result.stderr:
+                print(f"LOWERED-MISMATCH {case['file']}: {result.stderr.strip()}")
+                return 2
+            if (options.compare_lowered and case["expect"]["kind"] in ("value", "panic")
+                    and "lowered: matched" in result.stderr.splitlines()):
+                lowered_matches += 1
             ok = check(case, result.stdout, combined, result.returncode)
             outcome = "PASS" if ok else "FAIL"
             detail = "" if ok else (combined.splitlines()[0][:110] if combined else "(no output)") + f" [exit {result.returncode}]"
@@ -100,6 +113,9 @@ def main() -> int:
     print(f"\n{passed} of {settled} settled cases pass "
           f"({passed_by_kind['value']} values, {passed_by_kind['panic']} panics, {passed_by_kind['reject']} rejections); "
           f"{failures} fail, {timeouts} timed out; {provisional} provisional reported separately")
+    if options.compare_lowered:
+        print(f"{lowered_matches} of {executable} executable probes lowered and matching "
+              "(settled and provisional; rejection probes excluded)")
     return 0 if passed == settled else 1
 
 

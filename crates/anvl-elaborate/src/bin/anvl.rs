@@ -9,6 +9,7 @@ mod display;
 use std::{env, fs, path::Path, process::ExitCode};
 
 use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit_with_workers};
+use anvl_native::shared;
 use anvl_runtime::{
     IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode,
     ReferenceCostPolicy, RuntimeValue, TargetPointerWidth, ValidatedValue,
@@ -42,9 +43,12 @@ fn run() -> Result<(), String> {
         .with_value_bytes(2_000_000_000);
     let mut workers = std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN);
     let mut values = Vec::new();
+    let mut compare_lowered = false;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
-        if text == "--workers" {
+        if text == "--compare-lowered" {
+            compare_lowered = true;
+        } else if text == "--workers" {
             let count = arguments.next().ok_or_else(usage)?;
             let count = usize::try_from(positive_limit(count.to_str().ok_or_else(usage)?, text)?)
                 .map_err(|_| usage())?;
@@ -153,10 +157,37 @@ fn run() -> Result<(), String> {
         eprintln!("warning: {total} generic copies (more than 10,000)");
     }
     if command == "check" {
+        if compare_lowered {
+            // Checking the native form needs SSA, not either interpreter's inputs.
+            let program = compiled.program;
+            let started = std::time::Instant::now();
+            drop((
+                compiled.semantic,
+                compiled.interface,
+                compiled.graph,
+                compiled.display_names,
+                compiled.generic_copies,
+                compiled.instance_names,
+            ));
+            if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+                eprintln!(
+                    "compile stage: release interpreter inputs: {:.3} ms",
+                    started.elapsed().as_secs_f64() * 1000.0
+                );
+            }
+            let lowered = compare_lowering(&program, workers)?;
+            std::mem::forget((program, lowered));
+        } else {
+            std::mem::forget(compiled);
+        }
         println!("checked: main");
-        std::mem::forget(compiled);
         return Ok(());
     }
+    let shared = if compare_lowered {
+        compare_lowering(&compiled.program, workers)?
+    } else {
+        None
+    };
     let graph = compiled.graph;
     let program = compiled.program;
 
@@ -243,6 +274,7 @@ fn run() -> Result<(), String> {
         .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
         .run()
         .into_semantic_observation();
+    let shared_arguments = shared.as_ref().map(|_| input.arguments().to_vec());
     let lowered = SsaInterpreter::new_with_admitted_input(&program, input)
         .map_err(|error| {
             format!(
@@ -294,6 +326,20 @@ fn run() -> Result<(), String> {
     if !agree {
         return Err("reference and checked SSA execution disagree".into());
     }
+    if let Some(shared) = shared {
+        let observation = shared::interpret(
+            &shared,
+            &shared_arguments.unwrap_or_default(),
+            shared::ExecutionLimits::default(),
+        )
+        .map_err(|error| format!("lowered comparison failed: interpreter: {error:?}"))?;
+        if !observation.complete() || observation != lowered {
+            return Err(format!(
+                "lowered comparison failed: observations differ: {observation:?} versus {lowered:?}"
+            ));
+        }
+        eprintln!("lowered: matched");
+    }
     match direct.outcome() {
         Some(Outcome::Return(value)) => println!(
             "{}",
@@ -311,6 +357,42 @@ fn run() -> Result<(), String> {
         None => return Err("execution did not produce a complete outcome".into()),
     }
     Ok(())
+}
+
+fn compare_lowering(
+    program: &anvl_ssa::VerifiedProgram,
+    workers: std::num::NonZeroUsize,
+) -> Result<Option<shared::VerifiedLoweredProgram>, String> {
+    let target = if cfg!(windows) {
+        shared::Target::WindowsX64V2
+    } else {
+        shared::Target::LinuxX64V2
+    };
+    let started = std::time::Instant::now();
+    let draft = match shared::lower(program, target, shared::Limits::default(), workers) {
+        Ok(draft) => draft,
+        Err(shared::Error::Unsupported(reason)) => {
+            eprintln!("lowered: unsupported: {reason}");
+            return Ok(None);
+        }
+        Err(error) => return Err(format!("lowered comparison failed: lowering: {error:?}")),
+    };
+    if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+        eprintln!(
+            "compile stage: shared lowering: {:.3} ms",
+            started.elapsed().as_secs_f64() * 1000.0
+        );
+    }
+    let started = std::time::Instant::now();
+    let verified = shared::verify(program, draft, shared::Limits::default(), workers)
+        .map_err(|error| format!("lowered comparison failed: verifier: {error:?}"))?;
+    if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+        eprintln!(
+            "compile stage: shared verify: {:.3} ms",
+            started.elapsed().as_secs_f64() * 1000.0
+        );
+    }
+    Ok(Some(verified))
 }
 
 fn parse_scalar_argument(
@@ -406,7 +488,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nCOMPARISON: --compare-lowered (check coverage or compare supported runs);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {
