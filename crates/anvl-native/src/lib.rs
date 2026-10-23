@@ -5,6 +5,7 @@
 pub mod emit;
 pub mod layout;
 pub mod scalar;
+pub mod shared;
 pub mod toolchain;
 
 use anvl_runtime::TargetPointerWidth;
