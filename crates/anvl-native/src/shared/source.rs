@@ -316,6 +316,7 @@ pub(super) struct Scratch {
     kinds: Vec<Option<Repr>>,
     origins: Vec<Origin>,
     call_targets: Vec<Option<DigestDescriptor>>,
+    match_failures: Vec<bool>,
     offsets: Vec<u32>,
     required: Vec<(u32, PanicPayload, Option<Predicate>)>,
     panic_paths: PanicPaths,
@@ -323,6 +324,7 @@ pub(super) struct Scratch {
 pub(super) struct Facts<'a> {
     pub origins: &'a [Origin],
     pub call_targets: &'a [Option<DigestDescriptor>],
+    pub match_failures: &'a [bool],
     pub value_types: &'a [Option<Repr>],
     pub checks: &'a [(u32, PanicPayload, Option<Predicate>)],
 }
@@ -344,6 +346,7 @@ pub(super) fn facts<'a>(
         kinds,
         origins,
         call_targets,
+        match_failures,
         offsets,
         required,
         panic_paths,
@@ -357,6 +360,8 @@ pub(super) fn facts<'a>(
     origins.clear();
     origins.reserve(count + 1);
     origins.push(Origin::default());
+    match_failures.clear();
+    match_failures.push(false);
     call_targets.clear();
     if !verified.referenced_definitions().is_empty() {
         call_targets.resize(count + 1, None);
@@ -383,6 +388,13 @@ pub(super) fn facts<'a>(
             // VerifiedFunction already proves each instruction's owner (SSA-SUBJECT).
             // Shared verification binds that owner once and checks local ordinals here.
             origins.push(Origin::instruction(ins));
+            match_failures.push(matches!(
+                ins.operation(),
+                S::Pure {
+                    operation: P::MatchFailure,
+                    ..
+                }
+            ));
             match ins.operation() {
                 S::Call { callee, .. }
                 | S::Checked {
@@ -559,6 +571,7 @@ pub(super) fn facts<'a>(
     Ok(Facts {
         origins,
         call_targets,
+        match_failures,
         value_types: kinds,
         checks: required,
     })

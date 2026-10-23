@@ -126,6 +126,15 @@ impl Repr {
                 }
             }
             Shape::Aggregate(id) => {
+                if let Some(schema) = &layouts[id as usize].enum_schema {
+                    result[*next] = Some((ScalarType::Unsigned(32), Extension::Zero));
+                    *next += 1;
+                    if schema.payload_lanes != 0 {
+                        result[*next] = Some((ScalarType::Unsigned(64), Extension::None));
+                        *next += 1;
+                    }
+                    return;
+                }
                 for field in &layouts[id as usize].fields {
                     field.repr.lanes(layouts, result, next);
                 }
@@ -141,10 +150,23 @@ pub(super) struct Field {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct VariantLayout {
+    pub name: Box<str>,
+    pub payload: Option<Repr>,
+}
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct EnumLayout {
+    pub variants: Vec<VariantLayout>,
+    pub payload_offset: usize,
+    // Register unions use a u32 tag and one raw, zero-padded u64 payload lane.
+    pub payload_lanes: usize,
+}
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct Layout {
     pub source: CanonicalType,
     pub definition: Option<DigestDescriptor>,
     pub fields: Vec<Field>,
+    pub enum_schema: Option<EnumLayout>,
     pub size: usize,
     pub alignment: usize,
     pub lanes: usize,
@@ -227,6 +249,9 @@ impl Representations {
                 let declaration = context
                     .declaration(symbol)
                     .ok_or(Error::Invalid("layout declaration"))?;
+                if matches!(declaration.shape(), CheckedDeclarationShape::Enum(_)) {
+                    return self.add_enum(ty, context, fuel, depth);
+                }
                 let CheckedDeclarationShape::Record(fields) = declaration.shape() else {
                     return Err(Error::Unsupported("enum or opaque layout"));
                 };
@@ -284,6 +309,104 @@ impl Representations {
             source: ty.clone(),
             definition,
             fields,
+            enum_schema: None,
+            size,
+            alignment,
+            lanes,
+            wire,
+        });
+        self.ids.insert(ty.clone(), id);
+        Ok(Repr::aggregate(id))
+    }
+    fn add_enum(
+        &mut self,
+        ty: &CanonicalType,
+        context: &CheckedNominalContext,
+        fuel: &mut Fuel,
+        depth: usize,
+    ) -> Result<Repr, Error> {
+        use anvl_type::CheckedDeclarationPayload as Payload;
+        let CanonicalType::Nominal { symbol, arguments } = ty else {
+            return Err(Error::Invalid("enum type"));
+        };
+        let declaration = context
+            .declaration(symbol)
+            .ok_or(Error::Invalid("enum declaration"))?;
+        let CheckedDeclarationShape::Enum(source_variants) = declaration.shape() else {
+            return Err(Error::Invalid("enum declaration"));
+        };
+        let mut variants = Vec::with_capacity(source_variants.len());
+        let (mut payload_size, mut payload_alignment, mut payload_lanes) = (0usize, 1usize, 0usize);
+        for (name, payload) in source_variants {
+            fuel.charge(1)?;
+            let fields = match payload {
+                Payload::Unit => None,
+                Payload::Tuple(fields) => Some(fields.to_vec()),
+                Payload::Record(fields) => Some(fields.iter().map(|(_, t)| t.clone()).collect()),
+            };
+            let repr = if let Some(fields) = fields {
+                let fields = fields
+                    .iter()
+                    .map(|t| {
+                        context
+                            .instantiate_closed_type(t, arguments, 64, &mut self.admission)
+                            .map_err(|_| Error::Limit("enum instantiation"))
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                let ty = if matches!(payload, Payload::Tuple(_)) && fields.len() == 1 {
+                    fields.into_iter().next().unwrap()
+                } else {
+                    CanonicalType::Tuple(fields.into_boxed_slice())
+                };
+                let repr = self.add(&ty, Some(context), fuel, depth + 1)?;
+                payload_size = payload_size.max(repr.size(&self.layouts));
+                payload_alignment = payload_alignment.max(repr.alignment(&self.layouts));
+                let lanes = match repr.shape() {
+                    Shape::Scalar(k) => {
+                        usize::from(!matches!(k, ScalarType::Unit | ScalarType::Never))
+                            * (if k.bits() == 128 { 2 } else { 1 })
+                    }
+                    Shape::Aggregate(id) => self.layouts[id as usize].lanes,
+                };
+                payload_lanes = payload_lanes.max(lanes);
+                Some(repr)
+            } else {
+                None
+            };
+            variants.push(VariantLayout {
+                name: name.clone(),
+                payload: repr,
+            });
+        }
+        let alignment = payload_alignment.max(4);
+        let payload_offset = aligned(4, payload_alignment)?;
+        let size = aligned(
+            payload_offset
+                .checked_add(payload_size)
+                .ok_or(Error::Limit("enum size"))?,
+            alignment,
+        )?;
+        let lanes = payload_lanes
+            .checked_add(1)
+            .ok_or(Error::Limit("enum lanes"))?;
+        let wire = if size < 24 && lanes <= 2 {
+            WireClass::ScalarPair
+        } else {
+            WireClass::Address
+        };
+        let id = u32::try_from(self.layouts.len()).map_err(|_| Error::Limit("layouts"))?;
+        if id >= 1 << 26 {
+            return Err(Error::Limit("layouts"));
+        }
+        self.layouts.push(Layout {
+            source: ty.clone(),
+            definition: Some(declaration.subject().clone()),
+            fields: Vec::new(),
+            enum_schema: Some(EnumLayout {
+                variants,
+                payload_offset,
+                payload_lanes,
+            }),
             size,
             alignment,
             lanes,

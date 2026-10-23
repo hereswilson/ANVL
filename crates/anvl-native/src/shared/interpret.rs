@@ -43,6 +43,10 @@ impl From<MemoryFault> for InterpretError {
 enum Value {
     Bits(u128),
     Components(Box<[Value]>),
+    Variant {
+        ordinal: u32,
+        payload: Option<Box<Value>>,
+    },
     Address(Pointer),
 }
 struct Frame {
@@ -162,6 +166,34 @@ fn load(memory: &Memory, pointer: Pointer, kind: ScalarType) -> Result<u128, Int
 }
 
 fn encode(layouts: &[Layout], repr: Repr, input: &RuntimeValue) -> Result<Value, InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape()
+        && let Some(schema) = &layouts[id as usize].enum_schema
+    {
+        let RuntimeValue::Variant {
+            definition,
+            variant_ordinal,
+            payload,
+        } = input
+        else {
+            return Err(InterpretError::Input);
+        };
+        if layouts[id as usize].definition.as_ref() != Some(definition) {
+            return Err(InterpretError::Input);
+        }
+        let variant = schema
+            .variants
+            .get(*variant_ordinal as usize)
+            .ok_or(InterpretError::Input)?;
+        let payload = match (variant.payload, payload.as_deref()) {
+            (None, None) => None,
+            (Some(ty), Some(v)) => Some(Box::new(encode(layouts, ty, v)?)),
+            _ => return Err(InterpretError::Input),
+        };
+        return Ok(Value::Variant {
+            ordinal: *variant_ordinal,
+            payload,
+        });
+    }
     match repr.shape() {
         Shape::Scalar(k) => k
             .encode(input)
@@ -191,6 +223,30 @@ fn encode(layouts: &[Layout], repr: Repr, input: &RuntimeValue) -> Result<Value,
     }
 }
 fn decode(layouts: &[Layout], repr: Repr, value: &Value) -> Result<RuntimeValue, InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape()
+        && let Some(schema) = &layouts[id as usize].enum_schema
+    {
+        let Value::Variant { ordinal, payload } = value else {
+            return Err(InterpretError::Invalid("enum value"));
+        };
+        let variant = schema
+            .variants
+            .get(*ordinal as usize)
+            .ok_or(InterpretError::Invalid("enum tag"))?;
+        let payload = match (variant.payload, payload.as_deref()) {
+            (None, None) => None,
+            (Some(ty), Some(v)) => Some(Box::new(decode(layouts, ty, v)?)),
+            _ => return Err(InterpretError::Invalid("enum payload")),
+        };
+        return Ok(RuntimeValue::Variant {
+            definition: layouts[id as usize]
+                .definition
+                .clone()
+                .ok_or(InterpretError::Invalid("enum subject"))?,
+            variant_ordinal: *ordinal,
+            payload,
+        });
+    }
     match (repr.shape(), value) {
         (Shape::Scalar(k), Value::Bits(bits)) => k
             .decode(*bits)
@@ -218,6 +274,22 @@ fn decode(layouts: &[Layout], repr: Repr, value: &Value) -> Result<RuntimeValue,
     }
 }
 fn validate(layouts: &[Layout], repr: Repr, value: &Value) -> Result<(), InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape()
+        && let Some(schema) = &layouts[id as usize].enum_schema
+    {
+        let Value::Variant { ordinal, payload } = value else {
+            return Err(InterpretError::Invalid("enum value"));
+        };
+        let variant = schema
+            .variants
+            .get(*ordinal as usize)
+            .ok_or(InterpretError::Invalid("enum tag"))?;
+        return match (variant.payload, payload.as_deref()) {
+            (None, None) => Ok(()),
+            (Some(ty), Some(v)) => validate(layouts, ty, v),
+            _ => Err(InterpretError::Invalid("enum payload")),
+        };
+    }
     match (repr.shape(), value) {
         (Shape::Scalar(k), Value::Bits(bits)) if k.valid(*bits) => Ok(()),
         (Shape::Aggregate(id), Value::Components(values)) => {
@@ -253,6 +325,27 @@ fn load_value(
         Shape::Aggregate(id) => {
             let layout = &layouts[id as usize];
             memory.read(pointer, 0, layout.alignment)?;
+            if let Some(schema) = &layout.enum_schema {
+                let ordinal = u32::try_from(load(memory, pointer, ScalarType::Unsigned(32))?)
+                    .map_err(|_| InterpretError::Invalid("enum tag"))?;
+                let variant = schema
+                    .variants
+                    .get(ordinal as usize)
+                    .ok_or(InterpretError::Invalid("enum tag"))?;
+                let payload = variant
+                    .payload
+                    .map(|ty| {
+                        load_value(
+                            memory,
+                            layouts,
+                            field_pointer(pointer, schema.payload_offset)?,
+                            ty,
+                        )
+                        .map(Box::new)
+                    })
+                    .transpose()?;
+                return Ok(Value::Variant { ordinal, payload });
+            }
             layout
                 .fields
                 .iter()
@@ -269,6 +362,28 @@ fn store_value(
     repr: Repr,
     value: &Value,
 ) -> Result<(), InterpretError> {
+    if let Shape::Aggregate(id) = repr.shape()
+        && let Some(schema) = &layouts[id as usize].enum_schema
+    {
+        validate(layouts, repr, value)?;
+        let Value::Variant { ordinal, payload } = value else {
+            unreachable!()
+        };
+        memory.write(pointer, &ordinal.to_le_bytes(), 4)?;
+        if let (Some(ty), Some(payload)) = (
+            schema.variants[*ordinal as usize].payload,
+            payload.as_deref(),
+        ) {
+            store_value(
+                memory,
+                layouts,
+                field_pointer(pointer, schema.payload_offset)?,
+                ty,
+                payload,
+            )?;
+        }
+        return Ok(());
+    }
     match (repr.shape(), value) {
         (Shape::Scalar(k), Value::Bits(bits)) if k.valid(*bits) => memory
             .write(pointer, &bits.to_le_bytes()[..k.bytes()], k.bytes().max(1))
@@ -495,6 +610,68 @@ impl Machine<'_> {
                         self.set(*result, Value::Bits(constant_bits(bits)))?
                     }
                     Op::Copy { result, source } => self.set(*result, self.value(*source)?)?,
+                    Op::Variant {
+                        result,
+                        ordinal,
+                        payload,
+                    } => {
+                        let value = Value::Variant {
+                            ordinal: *ordinal,
+                            payload: payload.map(|r| self.value(r).map(Box::new)).transpose()?,
+                        };
+                        let ty = function.types[*result as usize]
+                            .ok_or(InterpretError::Invalid("variant type"))?;
+                        validate(&self.program.layouts, ty, &value)?;
+                        self.set(*result, value)?;
+                    }
+                    Op::ReadTag { result, base } => {
+                        let Value::Variant { ordinal, .. } = self.value(*base)? else {
+                            return Err(InterpretError::Invalid("tag base"));
+                        };
+                        self.set(*result, Value::Bits(u128::from(ordinal)))?;
+                    }
+                    Op::Payload {
+                        result,
+                        base,
+                        ordinal,
+                        ..
+                    } => {
+                        let Value::Variant {
+                            ordinal: actual,
+                            payload: Some(payload),
+                        } = self.value(*base)?
+                        else {
+                            return Err(InterpretError::Invalid("payload base"));
+                        };
+                        if actual != *ordinal {
+                            return Err(InterpretError::Invalid("inactive payload"));
+                        }
+                        self.set(*result, *payload)?;
+                    }
+                    Op::FitsConversion {
+                        result,
+                        source,
+                        target,
+                    } => {
+                        let fits =
+                            scalar::checked(self.kind(*source)?, *target, self.bits(*source)?)
+                                .is_some();
+                        self.set(*result, Value::Bits(u128::from(fits)))?;
+                    }
+                    Op::CheckedCast {
+                        result,
+                        source,
+                        target,
+                        ..
+                    } => {
+                        let bits =
+                            scalar::checked(self.kind(*source)?, *target, self.bits(*source)?)
+                                .ok_or(InterpretError::Invalid("unchecked conversion domain"))?;
+                        self.set(*result, Value::Bits(bits))?;
+                    }
+                    Op::Impossible { .. } => {
+                        return Err(InterpretError::Invalid("unreachable source match"));
+                    }
                     Op::Compose { result, fields } => {
                         let values = function
                             .operands(*fields)
@@ -562,6 +739,9 @@ impl Machine<'_> {
                             inputs.push(match value {
                                 Value::Address(p) => Value::Address(p),
                                 Value::Components(fields) => Value::Components(fields),
+                                Value::Variant { ordinal, payload } => {
+                                    Value::Variant { ordinal, payload }
+                                }
                                 Value::Bits(bits) => {
                                     let kind = self.kind(a.value)?;
                                     // Materialize the fixed wire lanes, then decode the callee's
@@ -645,6 +825,9 @@ impl Machine<'_> {
                 continue;
             }
             match &block.end {
+                End::Unreachable => {
+                    return Err(InterpretError::Invalid("unreachable guard failure"));
+                }
                 End::Jump(e) => self.jump(e)?,
                 End::Branch { condition, yes, no } => {
                     self.jump(if self.bits(*condition)? == 1 { yes } else { no })?
