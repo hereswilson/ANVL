@@ -215,6 +215,10 @@ enum Primitive {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Predicate {
+    InBounds {
+        index: Reg,
+        length: u64,
+    },
     BinaryFits {
         operation: BinaryOperator,
         left: Reg,
@@ -246,6 +250,23 @@ struct Check {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Op {
+    Repeat {
+        result: Reg,
+        seed: Reg,
+    },
+    Index {
+        result: Reg,
+        base: Reg,
+        index: Reg,
+        guard: CheckId,
+    },
+    ArraySet {
+        result: Reg,
+        base: Reg,
+        index: Reg,
+        value: Reg,
+        guard: CheckId,
+    },
     TextLiteral {
         result: Reg,
         literal: u32,
@@ -310,7 +331,8 @@ enum Op {
         result: Reg,
         source: Reg,
     },
-    /// A compile-time bundle of scalar SSA components, never a storage allocation.
+    /// Publish a component bundle only after every element has completed.
+    /// No partially initialized aggregate is exposed to source operations.
     Compose {
         result: Reg,
         fields: Operands,

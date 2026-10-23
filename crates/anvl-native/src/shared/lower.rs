@@ -417,6 +417,22 @@ fn lower_function<'a>(
         }
     }
     b.parameter_places = source::parameter_places(source, reachable, max, &mut b.fuel)?;
+    if !projection_calls.is_empty() {
+        let aliases = source::exclusive_accesses(source, reachable, max, &mut b.fuel)?;
+        let mut addresses = HashMap::default();
+        for (token, binding) in aliases.into_iter().enumerate() {
+            if let Some((root, origin)) = binding {
+                let address = if let Some(address) = addresses.get(&origin) {
+                    *address
+                } else {
+                    let address = b.reg(Ty::address(b.repr(root)?))?;
+                    addresses.insert(origin, address);
+                    address
+                };
+                b.accesses.insert(token as u32, address);
+            }
+        }
+    }
     // Only calls with inout results need projections before CFG traversal.
     for ins in projection_calls {
         if let S::Checked {
@@ -876,6 +892,7 @@ impl Builder<'_> {
                 };
                 ops.push(Op::constant(r, bits));
             }
+            S::Copy { value } | S::Move { value } if self.accesses.contains_key(&value.get()) => {}
             S::Copy { value } | S::Move { value } => {
                 let r = r.ok_or(Error::Invalid("copy"))?;
                 let _ = self.repr(value.get())?;
@@ -892,7 +909,12 @@ impl Builder<'_> {
                     return Ok(());
                 }
                 let kind = self.repr(root.get())?;
-                let address = self.reg(Ty::address(kind))?;
+                let token = r.ok_or(Error::Invalid("access token"))?;
+                let address = if let Some(address) = self.accesses.get(&token) {
+                    *address
+                } else {
+                    self.reg(Ty::address(kind))?
+                };
                 if let Some(ordinal) = self
                     .parameter_places
                     .get(root.get() as usize)
@@ -1009,26 +1031,29 @@ impl Builder<'_> {
                         ins,
                         ops,
                     )?,
-                    C::PlaceUpdate { path }
-                        if path
-                            .iter()
-                            .all(|s| matches!(s, anvl_ssa::ProjectionKind::Field(_))) =>
-                    {
-                        let path = path
-                            .iter()
-                            .map(|s| match s {
-                                anvl_ssa::ProjectionKind::Field(i) => *i,
-                                _ => unreachable!(),
-                            })
-                            .collect::<Vec<_>>();
-                        self.update(
+                    C::Bounds | C::ArrayUpdate => {
+                        let path = [anvl_ssa::ProjectionKind::Index];
+                        self.place(
                             r,
                             arguments[0].get(),
-                            arguments.last().ok_or(Error::Invalid("update RHS"))?.get(),
+                            &arguments[1..],
                             &path,
+                            matches!(operation, C::ArrayUpdate),
+                            ins,
+                            current,
                             ops,
                         )?;
                     }
+                    C::PlaceBounds { path } | C::PlaceUpdate { path } => self.place(
+                        r,
+                        arguments[0].get(),
+                        &arguments[1..],
+                        path,
+                        matches!(operation, C::PlaceUpdate { .. }),
+                        ins,
+                        current,
+                        ops,
+                    )?,
                     _ => return Err(Error::Unsupported("checked aggregate operation")),
                 }
             }
@@ -1327,8 +1352,7 @@ impl Builder<'_> {
             return Err(Error::Unsupported("projection family"));
         };
         let ty = self.representations.layouts[id as usize]
-            .fields
-            .get(field as usize)
+            .component(field as usize)
             .ok_or(Error::Invalid("field ordinal"))?
             .repr
             .ty();
@@ -1556,6 +1580,13 @@ impl Builder<'_> {
         self.fuel.charge(1)?;
         let result = self.reg(ty)?;
         let bits = match value {
+            V::Text(text) => {
+                let literal = u32::try_from(self.output.literals.len())
+                    .map_err(|_| Error::Limit("text literals"))?;
+                self.output.literals.push(text.clone());
+                ops.push(Op::TextLiteral { result, literal });
+                return Ok(result);
+            }
             V::Unit => 0,
             V::Bool(b) => u128::from(*b),
             V::Character(c) => u128::from(u32::from(*c)),
@@ -1563,11 +1594,13 @@ impl Builder<'_> {
             V::Unsigned { value, .. } => *value,
             V::Float32(b) => u128::from(*b),
             V::Float64(b) => u128::from(*b),
-            V::Tuple(values) | V::Record { fields: values, .. } => {
+            V::Tuple(values) | V::Array(values) | V::Record { fields: values, .. } => {
                 let id = ty
                     .aggregate_id()
                     .ok_or(Error::Invalid("pattern aggregate"))?;
-                let fields = self.representations.layouts[id as usize].fields.clone();
+                let fields = self.representations.layouts[id as usize]
+                    .components()
+                    .collect::<Vec<_>>();
                 let values = values
                     .iter()
                     .zip(fields)
@@ -1602,7 +1635,6 @@ impl Builder<'_> {
                 });
                 return Ok(result);
             }
-            _ => return Err(Error::Unsupported("pattern literal family")),
         };
         ops.push(Op::constant(result, bits));
         Ok(result)
@@ -1682,6 +1714,93 @@ impl Builder<'_> {
             Ok(result)
         })
     }
+    #[allow(clippy::too_many_arguments)]
+    fn place(
+        &mut self,
+        result: Reg,
+        mut base: Reg,
+        args: &[ValueId],
+        path: &[anvl_ssa::ProjectionKind],
+        update: bool,
+        ins: &anvl_ssa::Instruction,
+        current: &mut u32,
+        ops: &mut Code,
+    ) -> Result<(), Error> {
+        let mut indices = args.iter();
+        let mut parents = Vec::new();
+        for step in path {
+            self.fuel.charge(1)?;
+            match step {
+                anvl_ssa::ProjectionKind::Field(field) => {
+                    let child = self.project(base, *field, ops)?;
+                    parents.push((base, Some(*field), 0, 0));
+                    base = child;
+                }
+                anvl_ssa::ProjectionKind::Index => {
+                    let index = indices.next().ok_or(Error::Invalid("place index"))?.get();
+                    let id = self
+                        .repr(base)?
+                        .aggregate_id()
+                        .ok_or(Error::Invalid("array base"))?;
+                    let array = self.representations.layouts[id as usize]
+                        .array
+                        .ok_or(Error::Invalid("array type"))?;
+                    let guard = self.guard(
+                        Predicate::InBounds {
+                            index,
+                            length: array.count as u64,
+                        },
+                        PanicPayload::Bounds,
+                        ins,
+                        current,
+                        ops,
+                    )?;
+                    let child = self.reg(array.element)?;
+                    ops.push(Op::Index {
+                        result: child,
+                        base,
+                        index,
+                        guard,
+                    });
+                    parents.push((base, None, index, guard));
+                    base = child;
+                }
+            }
+        }
+        if update {
+            let mut value = indices.next().ok_or(Error::Invalid("place RHS"))?.get();
+            for (parent, field, index, guard) in parents.into_iter().rev() {
+                let next = self.reg(self.repr(parent)?)?;
+                if let Some(field) = field {
+                    self.update(next, parent, value, &[field], ops)?;
+                } else {
+                    ops.push(Op::ArraySet {
+                        result: next,
+                        base: parent,
+                        index,
+                        value,
+                        guard,
+                    });
+                }
+                value = next;
+            }
+            ops.push(Op::Copy {
+                result,
+                source: value,
+            });
+        } else if self.repr(result)? == Repr::scalar(ScalarType::Unit) {
+            ops.push(Op::constant(result, 0));
+        } else {
+            ops.push(Op::Copy {
+                result,
+                source: base,
+            });
+        }
+        if indices.next().is_some() {
+            return Err(Error::Invalid("place argument count"));
+        }
+        Ok(())
+    }
     fn update(
         &mut self,
         result: Reg,
@@ -1701,7 +1820,7 @@ impl Builder<'_> {
         let Some(id) = self.repr(base)?.aggregate_id() else {
             return Err(Error::Invalid("update base"));
         };
-        let count = self.representations.layouts[id as usize].fields.len();
+        let count = self.representations.layouts[id as usize].component_count();
         let mut fields = Vec::with_capacity(count);
         for i in 0..count {
             let value = self.project(base, i as u32, ops)?;
@@ -1800,7 +1919,7 @@ impl Builder<'_> {
         let join = self.block()?;
         let parameters = self.operands([result])?;
         self.blocks[join as usize].as_mut().unwrap().parameters = parameters;
-        let count = self.representations.layouts[id as usize].fields.len();
+        let count = self.representations.layouts[id as usize].component_count();
         let false_value = self.reg(Ty::scalar(ScalarType::Bool))?;
         ops.push(Op::constant(false_value, 0));
         for i in 0..count {
@@ -1973,6 +2092,20 @@ impl Builder<'_> {
         ops: &mut Code,
     ) -> Result<(), Error> {
         match p {
+            P::ArraySnapshot => {
+                ops.push(Op::Copy {
+                    result: r,
+                    source: args[0].get(),
+                });
+                Ok(())
+            }
+            P::ArrayRepeat { .. } => {
+                ops.push(Op::Repeat {
+                    result: r,
+                    seed: args[0].get(),
+                });
+                Ok(())
+            }
             P::Unbox => {
                 ops.push(Op::Unbox {
                     result: r,
@@ -2017,7 +2150,8 @@ impl Builder<'_> {
                 ops,
             ),
             P::Convert(c) => self.conversion(r, c, args, ins, current, ops),
-            P::Tuple => {
+            P::Tuple | P::Array => {
+                self.fuel.charge(args.len())?;
                 ops.push(Op::Compose {
                     result: r,
                     fields: self.operands(args.iter().map(|v| v.get()))?,
@@ -2028,7 +2162,8 @@ impl Builder<'_> {
                 let Some(id) = self.repr(r)?.aggregate_id() else {
                     return Err(Error::Invalid("record result"));
                 };
-                let mut fields = vec![None; self.representations.layouts[id as usize].fields.len()];
+                let mut fields =
+                    vec![None; self.representations.layouts[id as usize].component_count()];
                 for (arg, ordinal) in args.iter().zip(field_ordinals) {
                     let slot = fields
                         .get_mut(*ordinal as usize)

@@ -46,7 +46,8 @@ impl From<MemoryFault> for InterpretError {
 #[derive(Clone)]
 enum Value {
     Bits(u128),
-    Components(Box<[Value]>),
+    // Immutable buffers make reads cheap; updates copy before writing.
+    Components(std::sync::Arc<[Value]>),
     Variant {
         ordinal: u32,
         payload: Option<Box<Value>>,
@@ -313,7 +314,12 @@ fn encode(
         Shape::Aggregate(id) => {
             let layout = &layouts[id as usize];
             let values = match input {
-                RuntimeValue::Tuple(fields) if layout.definition.is_none() => fields,
+                RuntimeValue::Array(fields) if layout.array.is_some() => fields,
+                RuntimeValue::Tuple(fields)
+                    if layout.definition.is_none() && layout.array.is_none() =>
+                {
+                    fields
+                }
                 RuntimeValue::Record { definition, fields }
                     if layout.definition.as_ref() == Some(definition) =>
                 {
@@ -321,12 +327,12 @@ fn encode(
                 }
                 _ => return Err(InterpretError::Input),
             };
-            if values.len() != layout.fields.len() {
+            if values.len() != layout.component_count() {
                 return Err(InterpretError::Input);
             }
             values
                 .iter()
-                .zip(&layout.fields)
+                .zip(layout.components())
                 .map(|(v, f)| encode(layouts, f.repr, v, memory))
                 .collect::<Result<_, _>>()
                 .map(Value::Components)
@@ -405,15 +411,17 @@ fn decode_depth(
             .ok_or(InterpretError::Invalid("scalar bits")),
         (Shape::Aggregate(id), Value::Components(values)) => {
             let layout = &layouts[id as usize];
-            if values.len() != layout.fields.len() {
+            if values.len() != layout.component_count() {
                 return Err(InterpretError::Invalid("component count"));
             }
             let fields = values
                 .iter()
-                .zip(&layout.fields)
+                .zip(layout.components())
                 .map(|(v, f)| decode_depth(layouts, f.repr, v, memory, depth + 1))
                 .collect::<Result<_, _>>()?;
-            Ok(if let Some(definition) = &layout.definition {
+            Ok(if layout.array.is_some() {
+                RuntimeValue::Array(fields)
+            } else if let Some(definition) = &layout.definition {
                 RuntimeValue::Record {
                     definition: definition.clone(),
                     fields,
@@ -462,7 +470,8 @@ fn validate(layouts: &[Layout], repr: Repr, value: &Value) -> Result<(), Interpr
     match (repr.shape(), value) {
         (Shape::Scalar(k), Value::Bits(bits)) if k.valid(*bits) => Ok(()),
         (Shape::Aggregate(id), Value::Components(values)) => {
-            let fields = &layouts[id as usize].fields;
+            let layout = &layouts[id as usize];
+            let fields = layout.components();
             if fields.len() != values.len() {
                 return Err(InterpretError::Invalid("component count"));
             }
@@ -547,8 +556,7 @@ fn load_value(
                 return Ok(Value::Variant { ordinal, payload });
             }
             layout
-                .fields
-                .iter()
+                .components()
                 .map(|f| load_value(memory, layouts, field_pointer(pointer, f.offset)?, f.repr))
                 .collect::<Result<_, _>>()
                 .map(Value::Components)
@@ -629,10 +637,10 @@ fn store_value(
         (Shape::Aggregate(id), Value::Components(values)) => {
             let layout = &layouts[id as usize];
             memory.read(pointer, 0, layout.alignment)?;
-            if values.len() != layout.fields.len() {
+            if values.len() != layout.component_count() {
                 return Err(InterpretError::Invalid("component count"));
             }
-            for (v, f) in values.iter().zip(&layout.fields) {
+            for (v, f) in values.iter().zip(layout.components()) {
                 store_value(
                     memory,
                     layouts,
@@ -732,13 +740,13 @@ impl Machine<'_> {
             let Value::Components(values) = value else {
                 return Err(InterpretError::Invalid("aggregate drop"));
             };
-            if values.len() != layout.fields.len() {
+            if values.len() != layout.component_count() {
                 return Err(InterpretError::Invalid("aggregate drop arity"));
             }
             for (index, (value, field)) in values
-                .into_vec()
-                .into_iter()
-                .zip(&layout.fields)
+                .iter()
+                .cloned()
+                .zip(layout.components())
                 .enumerate()
                 .rev()
             {
@@ -913,6 +921,7 @@ impl Machine<'_> {
     }
     fn predicate(&self, p: &Predicate) -> Result<bool, InterpretError> {
         Ok(match p {
+            Predicate::InBounds { index, length } => self.bits(*index)? < u128::from(*length),
             Predicate::True(r) => self.bits(*r)? == 1,
             Predicate::Nonzero(r) => self.bits(*r)? != 0,
             Predicate::BinaryFits {
@@ -952,6 +961,62 @@ impl Machine<'_> {
             if let Some(op) = function.operations[block.operations.clone()].get(frame.position) {
                 self.frames.last_mut().unwrap().position += 1;
                 match op {
+                    Op::Repeat { result, seed } => {
+                        let repr = self.repr(*result)?;
+                        let id = repr
+                            .aggregate_id()
+                            .ok_or(InterpretError::Invalid("repeat type"))?;
+                        let count = self.program.layouts[id as usize]
+                            .array
+                            .ok_or(InterpretError::Invalid("repeat type"))?
+                            .count;
+                        if count > self.limits.values {
+                            return Err(InterpretError::Limit(EvaluationLimit::ValueElements));
+                        }
+                        let value = self.value(*seed)?;
+                        let mut values = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            self.step()?;
+                            values.push(value.clone());
+                        }
+                        self.set(*result, Value::Components(values.into()))?;
+                    }
+                    Op::Index {
+                        result,
+                        base,
+                        index,
+                        ..
+                    } => {
+                        let Value::Components(values) = self.value(*base)? else {
+                            return Err(InterpretError::Invalid("array representation"));
+                        };
+                        let index = usize::try_from(self.bits(*index)?)
+                            .map_err(|_| InterpretError::Memory(MemoryFault::Bounds))?;
+                        let value = values
+                            .get(index)
+                            .cloned()
+                            .ok_or(InterpretError::Memory(MemoryFault::Bounds))?;
+                        self.set(*result, value)?;
+                    }
+                    Op::ArraySet {
+                        result,
+                        base,
+                        index,
+                        value,
+                        ..
+                    } => {
+                        let Value::Components(mut values) = self.value(*base)? else {
+                            return Err(InterpretError::Invalid("array representation"));
+                        };
+                        let index = usize::try_from(self.bits(*index)?)
+                            .map_err(|_| InterpretError::Memory(MemoryFault::Bounds))?;
+                        let value = self.value(*value)?;
+                        let slot = std::sync::Arc::make_mut(&mut values)
+                            .get_mut(index)
+                            .ok_or(InterpretError::Memory(MemoryFault::Bounds))?;
+                        *slot = value;
+                        self.set(*result, Value::Components(values))?;
+                    }
                     Op::TextLiteral { result, literal } => {
                         let function_id = self.frames.last().unwrap().function;
                         let pointer = if let Some(pointer) =

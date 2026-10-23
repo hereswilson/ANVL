@@ -157,7 +157,7 @@ fn float_specials_wide_integers_and_rounding() {
 
 #[test]
 fn other_families_fail_closed_and_limits_are_incomplete() {
-    let program = compile("module main; fn main()->u8 {let a=[1_u8,2_u8];1_u8}");
+    let program = compile("module main; fn id(x:u8)->u8 {x} fn main()->u8 {let f=id;f(1_u8)}");
     assert!(matches!(
         shared::lower(
             &program,

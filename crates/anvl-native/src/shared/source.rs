@@ -39,6 +39,77 @@ pub(super) fn reachable(f: &anvl_ssa::Function, fuel: &mut Fuel) -> Result<Vec<b
     Ok(active)
 }
 
+/// Exclusive tokens forwarded across checked edges keep their originating access.
+/// Different origins at a merge are deliberately unsupported, never guessed.
+pub(super) fn exclusive_accesses(
+    f: &anvl_ssa::Function,
+    active: &[bool],
+    count: usize,
+    fuel: &mut Fuel,
+) -> Result<Vec<Option<(Reg, u32)>>, Error> {
+    let mut aliases = vec![None; count];
+    let mut forwards = Vec::new();
+    let mut origin = 1u32;
+    for block in f.blocks_ref() {
+        for ins in block.instructions() {
+            fuel.charge(1)?;
+            if active[block.id().get() as usize] {
+                match ins.operation() {
+                    S::BeginAccess {
+                        root,
+                        mode: anvl_ssa::AccessMode::Inout,
+                    } => aliases[ins.results()[0].id().get() as usize] = Some((root.get(), origin)),
+                    S::Copy { value } | S::Move { value }
+                        if ins.results()[0].ty() == &anvl_ssa::SsaType::AccessToken =>
+                    {
+                        forwards.push((ins.results()[0].id().get(), value.get()))
+                    }
+                    _ => {}
+                }
+            }
+            origin = origin
+                .checked_add(1)
+                .ok_or(Error::Limit("source origins"))?;
+        }
+        if active[block.id().get() as usize] {
+            for edge in normal_edges(block.terminator()) {
+                for (p, a) in f.blocks_ref()[edge.target().get() as usize]
+                    .parameters()
+                    .iter()
+                    .zip(edge.arguments())
+                {
+                    if p.ty() == &anvl_ssa::SsaType::AccessToken
+                        && let A::Value(a) = a
+                    {
+                        forwards.push((p.id().get(), a.get()));
+                    }
+                }
+            }
+        }
+    }
+    loop {
+        let mut changed = false;
+        for &(to, from) in &forwards {
+            fuel.charge(1)?;
+            if let Some(root) = aliases[from as usize] {
+                match aliases[to as usize] {
+                    None => {
+                        aliases[to as usize] = Some(root);
+                        changed = true;
+                    }
+                    Some(prior) if prior != root => {
+                        return Err(Error::Unsupported("merged exclusive access origins"));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    Ok(aliases)
+}
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum PlaceOrigin {
     Unknown,
@@ -270,9 +341,50 @@ impl PanicPaths {
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum HeapFact {
     Literal(Reg, Box<str>),
+    PatternTexts(Vec<Box<str>>),
     Allocate(anvl_runtime::AllocationOperation, Ids, Repr),
     Query(Reg, anvl_runtime::TextQuery, Ids),
     Unbox(Reg, Reg),
+}
+fn pattern_texts(
+    pattern: &anvl_ssa::PatternShape,
+    fuel: &mut Fuel,
+) -> Result<Vec<Box<str>>, Error> {
+    enum Part<'a> {
+        Shape(&'a anvl_ssa::PatternShape),
+        Value(&'a anvl_ssa::PatternValue),
+    }
+    let mut todo = vec![Part::Shape(pattern)];
+    let mut texts = Vec::new();
+    while let Some(part) = todo.pop() {
+        fuel.charge(1)?;
+        match part {
+            Part::Shape(p) => match p {
+                anvl_ssa::PatternShape::Literal(v) => todo.push(Part::Value(v)),
+                anvl_ssa::PatternShape::Tuple(v) => todo.extend(v.iter().map(Part::Shape)),
+                anvl_ssa::PatternShape::Record { fields, .. } => {
+                    todo.extend(fields.iter().map(|(_, p)| Part::Shape(p)))
+                }
+                anvl_ssa::PatternShape::Variant {
+                    payload: Some(p), ..
+                } => todo.push(Part::Shape(p)),
+                _ => {}
+            },
+            Part::Value(v) => match v {
+                anvl_ssa::PatternValue::Text(text) => texts.push(text.clone()),
+                anvl_ssa::PatternValue::Tuple(v)
+                | anvl_ssa::PatternValue::Array(v)
+                | anvl_ssa::PatternValue::Record { fields: v, .. } => {
+                    todo.extend(v.iter().map(Part::Value))
+                }
+                anvl_ssa::PatternValue::Variant {
+                    payload: Some(p), ..
+                } => todo.push(Part::Value(p)),
+                _ => {}
+            },
+        }
+    }
+    Ok(texts)
 }
 pub(super) type DropFact = (u32, Reg, Box<[Box<[anvl_ssa::PatternStep]>]>);
 #[derive(Default)]
@@ -287,11 +399,15 @@ pub(super) struct Scratch {
     heap: HashMap<u32, HeapFact>,
     drops: Vec<DropFact>,
     panic_text: HashMap<u32, Reg>,
+    call_access: HashMap<u32, Vec<Option<u32>>>,
+    exclusive_roots: HashMap<u32, (Reg, Option<u32>)>,
 }
 pub(super) struct Facts<'a> {
     pub heap: &'a HashMap<u32, HeapFact>,
     pub drops: &'a [DropFact],
     pub panic_text: &'a HashMap<u32, Reg>,
+    pub call_access: &'a HashMap<u32, Vec<Option<u32>>>,
+    pub exclusive_roots: &'a HashMap<u32, (Reg, Option<u32>)>,
     pub origins: &'a [Origin],
     pub call_targets: &'a [Option<DigestDescriptor>],
     pub match_failures: &'a [bool],
@@ -323,6 +439,8 @@ pub(super) fn facts<'a>(
         heap,
         drops,
         panic_text,
+        call_access,
+        exclusive_roots,
     } = scratch;
     kinds.clear();
     kinds.extend(verified.primitive_value_types().iter().map(|p| {
@@ -341,6 +459,9 @@ pub(super) fn facts<'a>(
     }
     offsets.clear();
     required.clear();
+    call_access.clear();
+    exclusive_roots.clear();
+    let mut needs_access = false;
     heap.clear();
     drops.clear();
     panic_text.clear();
@@ -373,11 +494,17 @@ pub(super) fn facts<'a>(
                 }
             ));
             match ins.operation() {
-                S::Call { callee, .. }
+                S::Call {
+                    callee,
+                    argument_modes,
+                    ..
+                }
                 | S::Checked {
                     operation: C::Call { callee, .. },
+                    argument_modes,
                     ..
                 } => {
+                    needs_access |= argument_modes.contains(&ParameterMode::Inout);
                     call_targets[origins.len() - 1] = Some(callee.clone());
                 }
 
@@ -387,6 +514,11 @@ pub(super) fn facts<'a>(
     }
     let max = kinds.len();
     let places = parameter_places(f, &active, max, fuel)?;
+    let aliases = if needs_access {
+        exclusive_accesses(f, &active, max, fuel)?
+    } else {
+        Vec::new()
+    };
     panic_paths.values.resize(max, PanicMark::default());
     panic_paths.seen.resize(f.blocks_ref().len(), 0);
     let mut calls = HashMap::default();
@@ -407,6 +539,49 @@ pub(super) fn facts<'a>(
             };
             let drop_needed =
                 |v: u32| kinds[v as usize].is_some_and(|t| t.needs_drop(&representations.layouts));
+            match ins.operation() {
+                S::Call {
+                    argument_modes,
+                    access_tokens,
+                    ..
+                }
+                | S::Checked {
+                    argument_modes,
+                    access_tokens,
+                    ..
+                } if argument_modes.contains(&ParameterMode::Inout) => {
+                    let origins = argument_modes
+                        .iter()
+                        .zip(access_tokens)
+                        .map(|(mode, token)| {
+                            if *mode != ParameterMode::Inout {
+                                return Ok(None);
+                            }
+                            let token = token.ok_or(Error::Invalid("call access token"))?.get();
+                            aliases
+                                .get(token as usize)
+                                .copied()
+                                .flatten()
+                                .map(|(_, origin)| Some(origin))
+                                .ok_or(Error::Unsupported("unresolved call access"))
+                        })
+                        .collect::<Result<Vec<_>, Error>>()?;
+                    call_access.insert(source_origin, origins);
+                }
+                S::BeginAccess {
+                    root,
+                    mode: anvl_ssa::AccessMode::Inout,
+                } => {
+                    exclusive_roots.insert(
+                        source_origin,
+                        (
+                            root.get(),
+                            places.get(root.get() as usize).copied().flatten(),
+                        ),
+                    );
+                }
+                _ => {}
+            }
             match ins.operation() {
                 S::Constant(Constant::Text(text)) => {
                     heap.insert(source_origin, HeapFact::Literal(first()?, text.clone()));
@@ -447,6 +622,15 @@ pub(super) fn facts<'a>(
                             Ids::new(arguments.iter().map(|v| v.get()))?,
                         ),
                     );
+                }
+                S::Pure {
+                    operation: P::PatternTest { pattern },
+                    ..
+                } => {
+                    let texts = pattern_texts(pattern, fuel)?;
+                    if !texts.is_empty() {
+                        heap.insert(source_origin, HeapFact::PatternTexts(texts));
+                    }
                 }
                 S::Pure {
                     operation: P::Unbox,
@@ -551,6 +735,68 @@ pub(super) fn facts<'a>(
                     ));
                     (None, &[][..])
                 }
+                S::Checked {
+                    operation: C::Bounds | C::ArrayUpdate,
+                    arguments,
+                    ..
+                } => {
+                    let repr = kinds[arguments[0].get() as usize]
+                        .ok_or(Error::Invalid("array source type"))?;
+                    let array = repr
+                        .aggregate_id()
+                        .and_then(|id| representations.layouts[id as usize].array)
+                        .ok_or(Error::Invalid("array source type"))?;
+                    required.push((
+                        source_origin,
+                        PanicPayload::Bounds,
+                        Some(Predicate::InBounds {
+                            index: arguments[1].get(),
+                            length: array.count as u64,
+                        }),
+                    ));
+                    (None, &[][..])
+                }
+                S::Checked {
+                    operation: C::PlaceBounds { path } | C::PlaceUpdate { path },
+                    arguments,
+                    ..
+                } => {
+                    let mut repr = kinds[arguments[0].get() as usize]
+                        .ok_or(Error::Invalid("place source type"))?;
+                    let mut indices = arguments[1..].iter();
+                    for step in path {
+                        fuel.charge(1)?;
+                        let id = repr
+                            .aggregate_id()
+                            .ok_or(Error::Invalid("place source layout"))?;
+                        let layout = &representations.layouts[id as usize];
+                        repr = match step {
+                            anvl_ssa::ProjectionKind::Field(i) => {
+                                layout
+                                    .component(*i as usize)
+                                    .ok_or(Error::Invalid("place source field"))?
+                                    .repr
+                            }
+                            anvl_ssa::ProjectionKind::Index => {
+                                let a = layout.array.ok_or(Error::Invalid("place source array"))?;
+                                let index = indices
+                                    .next()
+                                    .ok_or(Error::Invalid("place source index"))?
+                                    .get();
+                                required.push((
+                                    source_origin,
+                                    PanicPayload::Bounds,
+                                    Some(Predicate::InBounds {
+                                        index,
+                                        length: a.count as u64,
+                                    }),
+                                ));
+                                a.element
+                            }
+                        };
+                    }
+                    (None, &[][..])
+                }
                 S::MakePanic { payload, message } => {
                     panic_cleanup = true;
                     let p = payload
@@ -608,6 +854,8 @@ pub(super) fn facts<'a>(
         }
     }
     Ok(Facts {
+        call_access,
+        exclusive_roots,
         heap,
         drops,
         panic_text,
