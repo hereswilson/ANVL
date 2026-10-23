@@ -313,6 +313,7 @@ fn lower_function<'a>(
     let origin_offsets = &mut scratch.offsets;
     origin_offsets.clear();
     let mut projection_calls = Vec::new();
+    let mut site_capacity = 0;
     let mut block_parameters = std::mem::take(&mut scratch.block_parameters);
     block_parameters.clear();
     let mut next_value = 0u32;
@@ -346,6 +347,9 @@ fn lower_function<'a>(
         origin_offsets.push(source_origins.len() as u32);
         for ins in block.instructions() {
             source_origins.push(Origin::instruction(ins));
+            if active && matches!(ins.operation(), S::Checked { .. } | S::MakePanic { .. }) {
+                site_capacity += 1;
+            }
             next_value = next_value
                 .checked_add(
                     u32::try_from(ins.results().len()).map_err(|_| Error::Limit("values"))?,
@@ -388,7 +392,8 @@ fn lower_function<'a>(
         operations: Vec::with_capacity(source_count),
         origins: Vec::with_capacity(source_count),
         checks: Vec::new(),
-        sites: Vec::new(),
+        // Reserve from the existing scan, avoiding repeated copies in large callers.
+        sites: Vec::with_capacity(site_capacity),
         locals: Vec::new(),
         operand_data: Vec::new(),
         call_argument_data: Vec::new(),
