@@ -7687,6 +7687,9 @@ fn verify_with_context(
                 operation: CheckedOperation::Call { callee, .. },
                 ..
             } => referenced_definitions.push(callee.clone()),
+            Operation::Constant(Constant::Function { definition, .. }) => {
+                referenced_definitions.push(definition.clone())
+            }
             _ => {}
         }
         if !proven_in_bounds(instruction.operation(), &function, &definitions)

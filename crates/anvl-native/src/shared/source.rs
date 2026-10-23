@@ -340,6 +340,9 @@ impl PanicPaths {
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum HeapFact {
+    Function(Reg, DigestDescriptor),
+    FunctionView(Reg, Reg),
+    IndirectCall(Reg, Reg),
     Literal(Reg, Box<str>),
     PatternTexts(Vec<Box<str>>),
     Allocate(anvl_runtime::AllocationOperation, Ids, Repr),
@@ -507,6 +510,12 @@ pub(super) fn facts<'a>(
                     needs_access |= argument_modes.contains(&ParameterMode::Inout);
                     call_targets[origins.len() - 1] = Some(callee.clone());
                 }
+                S::IndirectCall { argument_modes, .. }
+                | S::Checked {
+                    operation: C::IndirectCall { .. },
+                    argument_modes,
+                    ..
+                } => needs_access |= argument_modes.contains(&ParameterMode::Inout),
 
                 _ => {}
             }
@@ -545,14 +554,28 @@ pub(super) fn facts<'a>(
                     access_tokens,
                     ..
                 }
+                | S::IndirectCall {
+                    argument_modes,
+                    access_tokens,
+                    ..
+                }
                 | S::Checked {
                     argument_modes,
                     access_tokens,
                     ..
                 } if argument_modes.contains(&ParameterMode::Inout) => {
+                    let offset = usize::from(matches!(
+                        ins.operation(),
+                        S::IndirectCall { .. }
+                            | S::Checked {
+                                operation: C::IndirectCall { .. },
+                                ..
+                            }
+                    ));
                     let origins = argument_modes
                         .iter()
                         .zip(access_tokens)
+                        .skip(offset)
                         .map(|(mode, token)| {
                             if *mode != ParameterMode::Inout {
                                 return Ok(None);
@@ -583,6 +606,33 @@ pub(super) fn facts<'a>(
                 _ => {}
             }
             match ins.operation() {
+                S::Constant(Constant::Function { definition, .. }) => {
+                    heap.insert(
+                        source_origin,
+                        HeapFact::Function(first()?, definition.clone()),
+                    );
+                }
+                S::Pure {
+                    operation: P::FunctionView { .. },
+                    arguments,
+                    ..
+                } => {
+                    heap.insert(
+                        source_origin,
+                        HeapFact::FunctionView(first()?, arguments[0].get()),
+                    );
+                }
+                S::IndirectCall { arguments, .. }
+                | S::Checked {
+                    operation: C::IndirectCall { .. },
+                    arguments,
+                    ..
+                } => {
+                    heap.insert(
+                        source_origin,
+                        HeapFact::IndirectCall(first()?, arguments[0].get()),
+                    );
+                }
                 S::Constant(Constant::Text(text)) => {
                     heap.insert(source_origin, HeapFact::Literal(first()?, text.clone()));
                 }
@@ -690,7 +740,7 @@ pub(super) fn facts<'a>(
                     arguments.as_ref(),
                 ),
                 S::Checked {
-                    operation: C::Call { .. },
+                    operation: C::Call { .. } | C::IndirectCall { .. },
                     arguments,
                     argument_modes,
                     ..

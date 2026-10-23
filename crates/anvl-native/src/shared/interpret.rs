@@ -46,6 +46,7 @@ impl From<MemoryFault> for InterpretError {
 #[derive(Clone)]
 enum Value {
     Bits(u128),
+    Function(FunctionId),
     // Immutable buffers make reads cheap; updates copy before writing.
     Components(std::sync::Arc<[Value]>),
     Variant {
@@ -131,7 +132,7 @@ pub fn interpret_with_input(
         .parameters
         .iter()
         .zip(arguments)
-        .map(|((kind, _, _), a)| encode(&p.layouts, *kind, a, &mut machine.memory))
+        .map(|((kind, _, _), a)| encode(p, *kind, a, &mut machine.memory))
         .collect::<Result<Vec<_>, _>>()?;
     let mut inout = signature
         .parameters
@@ -162,7 +163,7 @@ pub fn interpret_with_input(
     })();
     for (i, (kind, pointer)) in machine.root_inout.iter().copied().enumerate() {
         let value = load_value(&machine.memory, &p.layouts, pointer, kind)?;
-        inout[i] = decode(&p.layouts, kind, &value, &machine.memory)?;
+        inout[i] = decode(p, kind, &value, &machine.memory)?;
     }
     let result = result.and_then(|outcome| {
         machine.allocator.finish().map_err(replay_error)?;
@@ -239,13 +240,36 @@ fn load(memory: &Memory, pointer: Pointer, kind: ScalarType) -> Result<u128, Int
 }
 
 fn encode(
-    layouts: &[Layout],
+    program: &LoweredProgram,
     repr: Repr,
     input: &RuntimeValue,
     memory: &mut Memory,
 ) -> Result<Value, InterpretError> {
+    let layouts = &program.layouts;
     if let Shape::Aggregate(id) = repr.shape() {
         let layout = &layouts[id as usize];
+        if layout.callable.is_some() {
+            let RuntimeValue::Function {
+                definition,
+                signature,
+                target,
+            } = input
+            else {
+                return Err(InterpretError::Input);
+            };
+            if *target != anvl_runtime::TargetPointerWidth::W64
+                || signature.as_ref() != &layout.source
+            {
+                return Err(InterpretError::Input);
+            }
+            let id = program
+                .functions
+                .iter()
+                .position(|f| &f.subject == definition)
+                .ok_or(InterpretError::Input)?;
+            function_entry(program, repr, id as u32).map_err(|_| InterpretError::Input)?;
+            return Ok(Value::Function(id as u32));
+        }
         if layout.is_text {
             let RuntimeValue::Text(text) = input else {
                 return Err(InterpretError::Input);
@@ -265,7 +289,7 @@ fn encode(
             else {
                 return Err(InterpretError::Input);
             };
-            let value = encode(layouts, element, value, memory)?;
+            let value = encode(program, element, value, memory)?;
             let pointer = memory.allocate_box(
                 element.size(layouts),
                 element.alignment(layouts),
@@ -298,7 +322,7 @@ fn encode(
             .ok_or(InterpretError::Input)?;
         let payload = match (variant.payload, payload.as_deref()) {
             (None, None) => None,
-            (Some(ty), Some(v)) => Some(Box::new(encode(layouts, ty, v, memory)?)),
+            (Some(ty), Some(v)) => Some(Box::new(encode(program, ty, v, memory)?)),
             _ => return Err(InterpretError::Input),
         };
         return Ok(Value::Variant {
@@ -333,32 +357,39 @@ fn encode(
             values
                 .iter()
                 .zip(layout.components())
-                .map(|(v, f)| encode(layouts, f.repr, v, memory))
+                .map(|(v, f)| encode(program, f.repr, v, memory))
                 .collect::<Result<_, _>>()
                 .map(Value::Components)
         }
     }
 }
 fn decode(
-    layouts: &[Layout],
+    program: &LoweredProgram,
     repr: Repr,
     value: &Value,
     memory: &Memory,
 ) -> Result<RuntimeValue, InterpretError> {
-    decode_depth(layouts, repr, value, memory, 1)
+    decode_depth(program, repr, value, memory, 1)
 }
 fn decode_depth(
-    layouts: &[Layout],
+    program: &LoweredProgram,
     repr: Repr,
     value: &Value,
     memory: &Memory,
     depth: usize,
 ) -> Result<RuntimeValue, InterpretError> {
+    let layouts = &program.layouts;
     if depth > 256 {
         return Err(InterpretError::Limit(EvaluationLimit::ValueDepth));
     }
     if let Shape::Aggregate(id) = repr.shape() {
         let layout = &layouts[id as usize];
+        if layout.callable.is_some() {
+            let Value::Function(id) = value else {
+                return Err(InterpretError::Invalid("function value"));
+            };
+            return function_value(program, repr, *id);
+        }
         if layout.is_text {
             let bytes = text_bytes(memory, value)?;
             return Ok(RuntimeValue::Text(
@@ -377,7 +408,7 @@ fn decode_depth(
             let payload = load_value(memory, layouts, *pointer, element)?;
             return Ok(RuntimeValue::LogicalBox {
                 allocation_ordinal: *ordinal,
-                value: Box::new(decode_depth(layouts, element, &payload, memory, depth + 1)?),
+                value: Box::new(decode_depth(program, element, &payload, memory, depth + 1)?),
             });
         }
     }
@@ -393,7 +424,7 @@ fn decode_depth(
             .ok_or(InterpretError::Invalid("enum tag"))?;
         let payload = match (variant.payload, payload.as_deref()) {
             (None, None) => None,
-            (Some(ty), Some(v)) => Some(Box::new(decode_depth(layouts, ty, v, memory, depth + 1)?)),
+            (Some(ty), Some(v)) => Some(Box::new(decode_depth(program, ty, v, memory, depth + 1)?)),
             _ => return Err(InterpretError::Invalid("enum payload")),
         };
         return Ok(RuntimeValue::Variant {
@@ -417,7 +448,7 @@ fn decode_depth(
             let fields = values
                 .iter()
                 .zip(layout.components())
-                .map(|(v, f)| decode_depth(layouts, f.repr, v, memory, depth + 1))
+                .map(|(v, f)| decode_depth(program, f.repr, v, memory, depth + 1))
                 .collect::<Result<_, _>>()?;
             Ok(if layout.array.is_some() {
                 RuntimeValue::Array(fields)
@@ -436,6 +467,13 @@ fn decode_depth(
 fn validate(layouts: &[Layout], repr: Repr, value: &Value) -> Result<(), InterpretError> {
     if let Shape::Aggregate(id) = repr.shape() {
         let layout = &layouts[id as usize];
+        if layout.callable.is_some() {
+            return if matches!(value, Value::Function(_)) {
+                Ok(())
+            } else {
+                Err(InterpretError::Invalid("function value"))
+            };
+        }
         if layout.is_text {
             return if matches!(value, Value::Text { .. }) {
                 Ok(())
@@ -503,6 +541,15 @@ fn load_value(
         Shape::Aggregate(id) => {
             let layout = &layouts[id as usize];
             memory.read(pointer, 0, layout.alignment)?;
+            if layout.callable.is_some() {
+                let word = load(memory, pointer, ScalarType::Unsigned(64))?;
+                let id = u32::try_from(
+                    word.checked_sub(1)
+                        .ok_or(InterpretError::Invalid("function entry word"))?,
+                )
+                .map_err(|_| InterpretError::Invalid("function entry word"))?;
+                return Ok(Value::Function(id));
+            }
             if layout.is_text {
                 let data =
                     memory.word_pointer(load(memory, pointer, ScalarType::Unsigned(64))? as u64)?;
@@ -572,6 +619,13 @@ fn store_value(
 ) -> Result<(), InterpretError> {
     if let Shape::Aggregate(id) = repr.shape() {
         let layout = &layouts[id as usize];
+        if layout.callable.is_some() {
+            let Value::Function(id) = value else {
+                return Err(InterpretError::Invalid("function store"));
+            };
+            memory.write(pointer, &(u64::from(*id) + 1).to_le_bytes(), 8)?;
+            return Ok(());
+        }
         if layout.is_text {
             let Value::Text {
                 pointer: data,
@@ -655,6 +709,43 @@ fn store_value(
     }
 }
 
+fn function_entry(
+    program: &LoweredProgram,
+    repr: Repr,
+    id: FunctionId,
+) -> Result<&Function, InterpretError> {
+    let function = program
+        .functions
+        .get(id as usize)
+        .ok_or(InterpretError::Invalid("function entry"))?;
+    let signature = callable_signature(repr, &program.layouts)
+        .map_err(|_| InterpretError::Invalid("callable type"))?;
+    if function.signature.as_ref() != signature
+        || function.effects
+            & !callable_effects(repr, &program.layouts)
+                .map_err(|_| InterpretError::Invalid("callable effects"))?
+            != 0
+    {
+        return Err(InterpretError::Invalid("function entry signature"));
+    }
+    Ok(function)
+}
+fn function_value(
+    program: &LoweredProgram,
+    repr: Repr,
+    id: FunctionId,
+) -> Result<RuntimeValue, InterpretError> {
+    let function = function_entry(program, repr, id)?;
+    let layout = &program.layouts[repr
+        .aggregate_id()
+        .ok_or(InterpretError::Invalid("function layout"))?
+        as usize];
+    Ok(RuntimeValue::Function {
+        definition: function.subject.clone(),
+        signature: std::sync::Arc::new(layout.source.clone()),
+        target: anvl_runtime::TargetPointerWidth::W64,
+    })
+}
 fn text_bytes<'a>(memory: &'a Memory, value: &Value) -> Result<&'a [u8], InterpretError> {
     let Value::Text { pointer, len, .. } = value else {
         return Err(InterpretError::Invalid("text operand"));
@@ -689,6 +780,9 @@ impl Machine<'_> {
                 self.memory.free(pointer)?;
                 continue;
             };
+            if !ty.needs_drop(&self.program.layouts) {
+                continue;
+            }
             if keep.iter().any(Vec::is_empty) {
                 continue;
             }
@@ -961,6 +1055,12 @@ impl Machine<'_> {
             if let Some(op) = function.operations[block.operations.clone()].get(frame.position) {
                 self.frames.last_mut().unwrap().position += 1;
                 match op {
+                    Op::Function { result, function } => {
+                        self.set(*result, Value::Function(*function))?
+                    }
+                    Op::FunctionView { result, source } => {
+                        self.set(*result, self.value(*source)?)?
+                    }
                     Op::Repeat { result, seed } => {
                         let repr = self.repr(*result)?;
                         let id = repr
@@ -1330,6 +1430,16 @@ impl Machine<'_> {
                         return_slot,
                         ..
                     } => {
+                        let function = match function {
+                            Callee::Direct(id) => *id,
+                            Callee::Indirect(value) => {
+                                let Value::Function(id) = self.value(*value)? else {
+                                    return Err(InterpretError::Invalid("indirect callee"));
+                                };
+                                function_entry(self.program, self.repr(*value)?, id)?;
+                                id
+                            }
+                        };
                         let arguments = self.program.functions
                             [self.frames.last().unwrap().function]
                             .call_arguments(*arguments)
@@ -1338,6 +1448,7 @@ impl Machine<'_> {
                         for a in arguments {
                             let value = self.value(a.value)?;
                             inputs.push(match value {
+                                Value::Function(id) => Value::Function(id),
                                 Value::Address(p) => Value::Address(p),
                                 Value::Components(fields) => Value::Components(fields),
                                 Value::Variant { ordinal, payload } => {
@@ -1366,7 +1477,7 @@ impl Machine<'_> {
                         let return_storage = return_slot.map(|slot| {
                             self.frames.last().unwrap().locals[(slot.get() - 1) as usize]
                         });
-                        self.push(*function as usize, inputs, Some((*result, return_storage)))?;
+                        self.push(function as usize, inputs, Some((*result, return_storage)))?;
                     }
                     Op::ParameterAddress { result, ordinal } => {
                         let pointer = *self
@@ -1484,7 +1595,7 @@ impl Machine<'_> {
                         };
                         self.set(destination, value)?;
                     } else {
-                        let decoded = decode(&self.program.layouts, kind, &value, &self.memory)?;
+                        let decoded = decode(self.program, kind, &value, &self.memory)?;
                         self.returned = Some((kind, value));
                         return Ok(Outcome::Return(decoded));
                     }

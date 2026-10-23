@@ -6,7 +6,7 @@ use anvl_type::{CanonicalType, CheckedDeclarationShape};
 use rustc_hash::FxHashMap;
 
 /// One nonzero word, including the address bit, keeps Option<Ty> four bytes.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub(super) struct Repr(std::num::NonZeroU32);
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Shape {
@@ -145,7 +145,9 @@ impl Repr {
                 }
             }
             Shape::Aggregate(id) => {
-                if layouts[id as usize].box_element.is_some() {
+                if layouts[id as usize].box_element.is_some()
+                    || layouts[id as usize].callable.is_some()
+                {
                     result[*next] = Some((ScalarType::Unsigned(64), Extension::None));
                     *next += 1;
                     return;
@@ -199,6 +201,7 @@ pub(super) struct Layout {
     pub enum_schema: Option<EnumLayout>,
     pub box_element: Option<Repr>,
     pub array: Option<ArrayLayout>,
+    pub callable: Option<std::sync::Arc<Signature>>,
     pub is_text: bool,
     pub size: usize,
     pub alignment: usize,
@@ -259,6 +262,13 @@ impl Representations {
                 }
             }
         }
+        if let Some(context) = &context {
+            for (_, _, arguments) in context.function_instantiations() {
+                for argument in arguments {
+                    result.add(argument, Some(context), &mut fuel, 0)?;
+                }
+            }
+        }
         result.work = limits.work - fuel.0;
         Ok(result)
     }
@@ -269,7 +279,7 @@ impl Representations {
             _ => Err(Error::Unsupported("non-value type")),
         }
     }
-    fn language(&self, ty: &CanonicalType) -> Result<Repr, Error> {
+    pub(super) fn language(&self, ty: &CanonicalType) -> Result<Repr, Error> {
         if let CanonicalType::Primitive(p) = ty
             && *p != anvl_type::PrimitiveType::Text
         {
@@ -307,6 +317,7 @@ impl Representations {
                 enum_schema: None,
                 box_element: None,
                 array: None,
+                callable: None,
                 is_text: true,
                 size: 24,
                 alignment: 8,
@@ -334,6 +345,7 @@ impl Representations {
                 enum_schema: None,
                 box_element: Some(Repr::scalar(ScalarType::Never)),
                 array: None,
+                callable: None,
                 is_text: false,
                 size: 8,
                 alignment: 8,
@@ -385,6 +397,7 @@ impl Representations {
                 fields: Vec::new(),
                 enum_schema: None,
                 box_element: None,
+                callable: None,
                 array: Some(ArrayLayout {
                     element,
                     count,
@@ -397,6 +410,65 @@ impl Representations {
                 wire,
             });
             self.ids.insert(ty.clone(), id);
+            return Ok(Repr::aggregate(id));
+        }
+        if let CanonicalType::Function {
+            parameters, result, ..
+        } = ty
+        {
+            let marker = self.layouts.len();
+            let id = u32::try_from(marker).map_err(|_| Error::Limit("layouts"))?;
+            if id >= 1 << 26 {
+                return Err(Error::Limit("layouts"));
+            }
+            let never = Repr::scalar(ScalarType::Never);
+            self.layouts.push(Layout {
+                source: ty.clone(),
+                definition: None,
+                fields: Vec::new(),
+                enum_schema: None,
+                box_element: None,
+                array: None,
+                callable: Some(std::sync::Arc::new(Signature {
+                    parameters: Vec::new(),
+                    result: never,
+                    result_wire: never.wire_value(&self.layouts, ParameterMode::Read),
+                })),
+                is_text: false,
+                size: 8,
+                alignment: 8,
+                lanes: 1,
+                wire: WireClass::Integer,
+            });
+            self.ids.insert(ty.clone(), id);
+            let signature = (|| {
+                let mut inputs = Vec::with_capacity(parameters.len());
+                for p in parameters {
+                    let repr = self.add(&p.ty, context, fuel, depth + 1)?;
+                    let mode = match p.mode {
+                        anvl_type::ParameterMode::Read => ParameterMode::Read,
+                        anvl_type::ParameterMode::Write => ParameterMode::Inout,
+                        anvl_type::ParameterMode::Take => ParameterMode::Take,
+                    };
+                    inputs.push((repr, mode, repr.wire_value(&self.layouts, mode)));
+                }
+                let result = self.add(result, context, fuel, depth + 1)?;
+                Ok(Signature {
+                    parameters: inputs,
+                    result,
+                    result_wire: result.wire_value(&self.layouts, ParameterMode::Read),
+                })
+            })();
+            match signature {
+                Ok(signature) => {
+                    self.layouts[marker].callable = Some(std::sync::Arc::new(signature))
+                }
+                Err(error) => {
+                    self.layouts.truncate(marker);
+                    self.ids.retain(|_, id| (*id as usize) < marker);
+                    return Err(error);
+                }
+            }
             return Ok(Repr::aggregate(id));
         }
         let (definition, types) = match ty {
@@ -472,6 +544,7 @@ impl Representations {
             enum_schema: None,
             box_element: None,
             array: None,
+            callable: None,
             is_text: false,
             size,
             alignment,
@@ -570,6 +643,7 @@ impl Representations {
             fields: Vec::new(),
             box_element: None,
             array: None,
+            callable: None,
             is_text: false,
             enum_schema: Some(EnumLayout {
                 variants,

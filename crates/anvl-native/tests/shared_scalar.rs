@@ -156,17 +156,7 @@ fn float_specials_wide_integers_and_rounding() {
 }
 
 #[test]
-fn other_families_fail_closed_and_limits_are_incomplete() {
-    let program = compile("module main; fn id(x:u8)->u8 {x} fn main()->u8 {let f=id;f(1_u8)}");
-    assert!(matches!(
-        shared::lower(
-            &program,
-            Target::LinuxX64V2,
-            Limits::default(),
-            NonZeroUsize::MIN
-        ),
-        Err(shared::Error::Unsupported(_))
-    ));
+fn execution_limits_are_incomplete() {
     let program =
         compile("module main; fn main()->u8 !{panic} {var x=0_u8;while x<10_u8{x=x+1_u8;};x}");
     let draft = shared::lower(
