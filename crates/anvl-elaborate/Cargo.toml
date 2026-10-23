@@ -7,7 +7,7 @@ publish.workspace = true
 license.workspace = true
 
 [features]
-cli = ["dep:mimalloc", "dep:anvl-alloc-config", "dep:anvl-native"]
+cli = ["dep:mimalloc", "dep:anvl-alloc-config", "dep:anvl-native", "anvl-native/native-dev"]
 
 [[bin]]
 name = "anvl"
