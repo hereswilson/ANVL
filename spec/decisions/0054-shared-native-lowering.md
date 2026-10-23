@@ -317,6 +317,30 @@ host mediation and outcome helpers each have one pinned contract and native
 conformance tests. Incompatible helper, wire ABI, protocol, site-table or
 runtime versions fail admission/linking.
 
+### Ordinary-run recording level — proposed, 2026-10-23
+
+Wilson's 2026-10-23 step-2 go-ahead requires the full recording level above
+first, and requests this proposal and a measurement of both levels. This
+paragraph is **not accepted**. Until separate owner approval, every native
+CLI run and differential test uses full event records and response/replay
+frames; there is no ordinary-run CLI switch.
+
+Propose an ordinary level that reports buffered host output and exactly one
+terminal outcome, without allocation/host event transcripts or replay.
+Preserve the same entry/artifact/SDK admission, capability/action/scope checks,
+resource bounds, primitive contracts and panic flushing. Necessary host
+mediation still receives parent responses; suppressing a transcript never
+grants authority or permits an unchecked local host operation. Ordinary
+allocation uses the admitted real-resource policy, preserving fallible and
+infallible failure contracts. Differential and test runs retain full recording
+and exact replay. Reject incompatible recording/protocol versions explicitly.
+
+Measure both levels on the same laptop, targets and inputs, including
+allocation-heavy and host-call workloads, compile/object/link costs and
+whole-process and kernel runtime. Report which mediation still requires IPC.
+Benchmark-only experiments may exercise the proposal; they do not enable it
+for ordinary `anvl run`. Submit the measured amendment for owner approval.
+
 ## Verification and an independent interpreter
 
 The shared verifier checks bounded sizes/counts; layout arithmetic, alignment,
@@ -481,7 +505,9 @@ verification separately and together, with peak live memory. The initial
 target on Wilson's Windows Intel Core Ultra 9 185H laptop (16 cores, 22 logical
 processors), release compiler, **22 workers**, bench.py's 1,000-function input.
 Also report **one-worker** wall time: 15 ms is not a single-worker gate or a
-measured result. Use seven samples after warm-up; report the same single and
+measured result. Under the 2026-10-23 amendment below it is a reported
+engineering reference, not a component wall-time gate. Use seven samples
+after warm-up; report the same single and
 parallel measurements on a records/enums/generics workload. The shared pass
 adds to Core SSA; it does not replace it.
 
@@ -503,10 +529,19 @@ is still unmeasured. Release earlier storage once the next stage owns its
 inputs. The **under-300-MB figure was a reviewer target**, not an owner goal or
 an established whole-build budget. Report per-stage and whole-build peaks.
 
-Extend the **10.5× 1k-to-10k wall-time scaling gate** beyond `anvl check`: apply
-it to combined shared lowering+verify and the full clean dev compile/object/link
-path, reporting one-worker and all-worker medians. Fix inputs, tool versions
-and worker counts within each comparison. Preserve deterministic budgets.
+**Scaling amendment — accepted 2026-10-23.** Owner sign-off: Wilson's
+coding-agent message headed "Slices 2–6 verified independently at 72bbce56",
+under "Owner decisions, 2026-10-23", item 2. This replaces the earlier
+component wall-time scaling gate. The **10.5× 1k-to-10k wall-time gate applies
+to the whole clean build**: checking, shared lowering, code generation,
+object emission and linking. Report one-worker and all-worker medians.
+Component stages are gated on **instruction-count linearity: ≤10.5× from
+1k to 10k**, measured with Callgrind or an equivalent instruction counter.
+Report their wall times without a component wall-time gate; memory-bound
+wall-time excess is not evidence of superlinear instruction work. Fix inputs,
+tool versions and worker counts within each comparison. Preserve deterministic
+budgets. This does not replace the whole-build target of ≤ go-dev and c-dev.
+
 The ABI performance gate is **≤1.10× geomean of E7 V0** on fib, loop2, optret,
 pairarg and inout. Compare the implemented convention with V0 on the same
 machine, compiler/settings and repetition/placement method. Run it for
