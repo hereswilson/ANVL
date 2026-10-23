@@ -7,7 +7,8 @@ use std::num::NonZeroUsize;
 #[derive(Default)]
 pub(super) struct Scratch {
     owned: Vec<bool>,
-    heads: Vec<[u32; 2]>,
+    heads: Vec<u32>,
+    next: Vec<u32>,
     consumed: Vec<bool>,
     definitions: Vec<Option<(std::num::NonZeroU32, u32)>>,
     places: Vec<Option<(bool, u32)>>,
@@ -384,7 +385,10 @@ fn dominance<'a>(
 
 fn result(op: &Op) -> Option<Reg> {
     match op {
-        Op::TextLiteral { result, .. }
+        Op::Repeat { result, .. }
+        | Op::Index { result, .. }
+        | Op::ArraySet { result, .. }
+        | Op::TextLiteral { result, .. }
         | Op::TextEqual { result, .. }
         | Op::TextLength { result, .. }
         | Op::TextScalar { result, .. }
@@ -420,6 +424,7 @@ fn predicate_arguments(p: &Predicate) -> Ids {
             Ids::two(*left, *right)
         }
         Predicate::ShiftFits { value, count } => Ids::two(*value, *count),
+        Predicate::InBounds { index, .. } => Ids::one(*index),
         Predicate::Nonzero(r) | Predicate::NegationFits(r) | Predicate::True(r) => Ids::one(*r),
         Predicate::ConversionFits { source, .. } => Ids::one(*source),
     }
@@ -459,12 +464,12 @@ fn enum_schema(
         .and_then(|l| l.enum_schema.as_ref())
         .ok_or(Error::Invalid("enum type"))
 }
-fn definition_op<'a>(
+fn definition_instruction<'a>(
     f: &'a Function,
     definitions: &[Option<(std::num::NonZeroU32, u32)>],
     mut value: Reg,
     fuel: &mut Fuel,
-) -> Result<&'a Op, Error> {
+) -> Result<(&'a Op, u32), Error> {
     for _ in 0..f.types.len() {
         fuel.charge(1)?;
         let (block, position) = definitions
@@ -475,16 +480,25 @@ fn definition_op<'a>(
         if position == 0 {
             return Err(Error::Invalid("guard parameter"));
         }
-        let op = &f.operations
-            [f.blocks[(block.get() - 1) as usize].operations.start + position as usize - 1];
+        let index = f.blocks[(block.get() - 1) as usize].operations.start + position as usize - 1;
+        let op = &f.operations[index];
         if let Op::Copy { source, .. } = op {
             value = *source;
         } else {
-            return Ok(op);
+            return Ok((op, f.origins[index]));
         }
     }
     Err(Error::Invalid("cyclic guard value"))
 }
+fn definition_op<'a>(
+    f: &'a Function,
+    definitions: &[Option<(std::num::NonZeroU32, u32)>],
+    value: Reg,
+    fuel: &mut Fuel,
+) -> Result<&'a Op, Error> {
+    definition_instruction(f, definitions, value, fuel).map(|(op, _)| op)
+}
+
 fn tag_predicate(
     f: &Function,
     definitions: &[Option<(std::num::NonZeroU32, u32)>],
@@ -525,6 +539,7 @@ fn verify_function(
     let Scratch {
         owned,
         heads,
+        next,
         consumed,
         definitions,
         places,
@@ -594,16 +609,15 @@ fn verify_function(
     }
     let required = facts.checks;
     heads.clear();
-    heads.resize(facts.origins.len(), [u32::MAX; 2]);
-    for (index, (origin, _, _)) in required.iter().enumerate() {
-        let slots = heads
+    heads.resize(facts.origins.len(), u32::MAX);
+    next.clear();
+    next.resize(required.len(), u32::MAX);
+    for (index, (origin, _, _)) in required.iter().enumerate().rev() {
+        let head = heads
             .get_mut(*origin as usize)
             .ok_or(Error::Invalid("source check origin"))?;
-        let slot = slots
-            .iter_mut()
-            .find(|s| **s == u32::MAX)
-            .ok_or(Error::Invalid("source check bound"))?;
-        *slot = index as u32;
+        next[index] = *head;
+        *head = index as u32;
     }
     consumed.clear();
     consumed.resize(required.len(), false);
@@ -770,18 +784,20 @@ fn verify_function(
             .payload
             .as_ref()
             .ok_or(Error::Invalid("panic payload"))?;
-        let indices = heads
+        let mut index = *heads
             .get(site.origin as usize)
             .ok_or(Error::Invalid("source check coverage"))?;
-        let index = indices
-            .iter()
-            .copied()
-            .filter(|i| *i != u32::MAX)
-            .map(|i| i as usize)
-            .find(|i| {
-                !consumed[*i] && required[*i].1 == *payload && required[*i].2.as_ref() == predicate
-            })
-            .ok_or(Error::Invalid("source check coverage"))?;
+        loop {
+            if index == u32::MAX {
+                return Err(Error::Invalid("source check coverage"));
+            }
+            let i = index as usize;
+            if !consumed[i] && required[i].1 == *payload && required[i].2.as_ref() == predicate {
+                break;
+            }
+            index = next[i];
+        }
+        let index = index as usize;
         consumed[index] = true;
         Ok(())
     };
@@ -806,12 +822,88 @@ fn verify_function(
             let origin = f.origins[b.operations.start + oi];
             let heap = facts.heap.get(&origin);
             match op {
-                Op::TextLiteral { result, literal } => {
-                    if !layout(*result)?.is_text
-                        || !matches!(heap,Some(source::HeapFact::Literal(expected,text)) if expected==result && f.literals.get(*literal as usize)==Some(text))
-                        || !heap_consumed.insert((origin, 0))
+                Op::Repeat { result, seed } => {
+                    read(*seed)?;
+                    let a = layout(*result)?
+                        .array
+                        .ok_or(Error::Invalid("repeat type"))?;
+                    if a.element != value_type(f, *seed)?
+                        || a.element.needs_drop(&representations.layouts)
                     {
-                        return Err(Error::Invalid("literal binding"));
+                        return Err(Error::Invalid("repeat element type"));
+                    }
+                }
+                Op::Index {
+                    result,
+                    base,
+                    index,
+                    guard,
+                }
+                | Op::ArraySet {
+                    result,
+                    base,
+                    index,
+                    guard,
+                    ..
+                } => {
+                    read(*base)?;
+                    read(*index)?;
+                    let a = layout(*base)?.array.ok_or(Error::Invalid("array type"))?;
+                    let check = f
+                        .checks
+                        .get(*guard as usize)
+                        .ok_or(Error::Invalid("bounds guard"))?;
+                    let success = guarded
+                        .get(*guard as usize)
+                        .copied()
+                        .flatten()
+                        .ok_or(Error::Invalid("missing bounds guard"))?
+                        .get()
+                        - 1;
+                    if scalar(f, *index)? != ScalarType::Usize
+                        || check.predicate
+                            != (Predicate::InBounds {
+                                index: *index,
+                                length: a.count as u64,
+                            })
+                        || !dom.dominates(success as usize, bi)
+                    {
+                        return Err(Error::Invalid("bounds guard premises"));
+                    }
+                    if let Op::ArraySet { value, .. } = op {
+                        read(*value)?;
+                        if value_type(f, *result)? != value_type(f, *base)?
+                            || value_type(f, *value)? != a.element
+                        {
+                            return Err(Error::Invalid("array update types"));
+                        }
+                    } else if value_type(f, *result)? != a.element {
+                        return Err(Error::Invalid("array index type"));
+                    }
+                }
+                Op::TextLiteral { result, literal } => {
+                    if !layout(*result)?.is_text {
+                        return Err(Error::Invalid("literal type"));
+                    }
+                    let text = f
+                        .literals
+                        .get(*literal as usize)
+                        .ok_or(Error::Invalid("literal index"))?;
+                    let index = match heap {
+                        Some(source::HeapFact::Literal(expected, t))
+                            if expected == result && text == t =>
+                        {
+                            0
+                        }
+                        Some(source::HeapFact::PatternTexts(texts)) => texts
+                            .iter()
+                            .enumerate()
+                            .position(|(i, t)| text == t && !heap_consumed.contains(&(origin, i)))
+                            .ok_or(Error::Invalid("pattern literal binding"))?,
+                        _ => return Err(Error::Invalid("literal binding")),
+                    };
+                    if !heap_consumed.insert((origin, index)) {
+                        return Err(Error::Invalid("duplicate literal"));
                     }
                 }
                 Op::TextEqual {
@@ -1160,10 +1252,10 @@ fn verify_function(
                     {
                         return Err(Error::Invalid("enum bundle"));
                     }
-                    if fields.len() != layout.fields.len() {
+                    if fields.len() != layout.component_count() {
                         return Err(Error::Invalid("bundle arity"));
                     }
-                    for (r, field) in f.operands(*fields)?.iter().zip(&layout.fields) {
+                    for (r, field) in f.operands(*fields)?.iter().zip(layout.components()) {
                         read(*r)?;
                         if value_type(f, *r)? != field.repr {
                             return Err(Error::Invalid("bundle component type"));
@@ -1180,8 +1272,7 @@ fn verify_function(
                         return Err(Error::Invalid("projection base"));
                     };
                     if representations.layouts[id as usize]
-                        .fields
-                        .get(*field as usize)
+                        .component(*field as usize)
                         .map(|f| f.repr)
                         != Some(value_type(f, *result)?)
                     {
@@ -1344,7 +1435,11 @@ fn verify_function(
                         return Err(Error::Invalid("call source binding"));
                     }
                     let mut borrowed = HashSet::default();
-                    for (a, (kind, mode, _)) in arguments.iter().zip(&callee.signature.parameters) {
+                    for (ordinal, (a, (kind, mode, _))) in arguments
+                        .iter()
+                        .zip(&callee.signature.parameters)
+                        .enumerate()
+                    {
                         read(a.value)?;
                         if *mode == ParameterMode::Inout {
                             if address(f, a.value)? != *kind || a.extension != Extension::None {
@@ -1354,6 +1449,18 @@ fn verify_function(
                                 places[a.value as usize].ok_or(Error::Invalid("inout place"))?;
                             if !borrowed.insert(place) {
                                 return Err(Error::Invalid("overlapping inout arguments"));
+                            }
+                            let expected = facts
+                                .call_access
+                                .get(&site.origin)
+                                .and_then(|tokens| tokens.get(ordinal))
+                                .copied()
+                                .flatten()
+                                .ok_or(Error::Invalid("call access binding"))?;
+                            if definition_instruction(f, definitions, a.value, &mut fuel)?.1
+                                != expected
+                            {
+                                return Err(Error::Invalid("call access source binding"));
                             }
                         } else if kind.wire(&representations.layouts) == WireClass::Address {
                             if address(f, a.value)? != *kind || a.extension != Extension::None {
@@ -1367,6 +1474,11 @@ fn verify_function(
                     }
                 }
                 Op::ParameterAddress { result, ordinal } => {
+                    if let Some((_, expected)) = facts.exclusive_roots.get(&origin)
+                        && *expected != Some(*ordinal)
+                    {
+                        return Err(Error::Invalid("parameter access binding"));
+                    }
                     let ty = f
                         .signature
                         .parameters
@@ -1385,6 +1497,11 @@ fn verify_function(
                     initial,
                 } => {
                     read(*initial)?;
+                    if let Some((root, parameter)) = facts.exclusive_roots.get(&origin)
+                        && (root != initial || parameter.is_some())
+                    {
+                        return Err(Error::Invalid("local access binding"));
+                    }
                     let kind = *f
                         .locals
                         .get(*slot as usize)
@@ -1540,6 +1657,14 @@ fn verify_function(
     }
     for (&origin, fact) in facts.heap {
         fuel.charge(1)?;
+        if let source::HeapFact::PatternTexts(texts) = fact {
+            for i in 0..texts.len() {
+                fuel.charge(1)?;
+                if !heap_consumed.contains(&(origin, i)) {
+                    return Err(Error::Invalid("pattern literal coverage"));
+                }
+            }
+        }
         if !heap_consumed.contains(&(origin, 0))
             || (matches!(fact, source::HeapFact::Allocate(..))
                 && !heap_consumed.contains(&(origin, 1)))

@@ -100,6 +100,9 @@ impl Repr {
         let layout = &layouts[id as usize];
         layout.is_text
             || layout.box_element.is_some()
+            || layout
+                .array
+                .is_some_and(|a| a.count > 0 && a.element.needs_drop(layouts))
             || if let Some(schema) = &layout.enum_schema {
                 schema
                     .variants
@@ -156,7 +159,7 @@ impl Repr {
                     }
                     return;
                 }
-                for field in &layouts[id as usize].fields {
+                for field in layouts[id as usize].components() {
                     field.repr.lanes(layouts, result, next);
                 }
             }
@@ -182,6 +185,12 @@ pub(super) struct EnumLayout {
     // Register unions use a u32 tag and one raw, zero-padded u64 payload lane.
     pub payload_lanes: usize,
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) struct ArrayLayout {
+    pub element: Repr,
+    pub count: usize,
+    pub stride: usize,
+}
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct Layout {
     pub source: CanonicalType,
@@ -189,6 +198,7 @@ pub(super) struct Layout {
     pub fields: Vec<Field>,
     pub enum_schema: Option<EnumLayout>,
     pub box_element: Option<Repr>,
+    pub array: Option<ArrayLayout>,
     pub is_text: bool,
     pub size: usize,
     pub alignment: usize,
@@ -196,6 +206,24 @@ pub(super) struct Layout {
     pub wire: WireClass,
 }
 
+impl Layout {
+    pub fn component_count(&self) -> usize {
+        self.array.map_or(self.fields.len(), |a| a.count)
+    }
+    pub fn component(&self, index: usize) -> Option<Field> {
+        if let Some(a) = self.array {
+            (index < a.count).then(|| Field {
+                repr: a.element,
+                offset: index * a.stride,
+            })
+        } else {
+            self.fields.get(index).cloned()
+        }
+    }
+    pub fn components(&self) -> impl DoubleEndedIterator<Item = Field> + ExactSizeIterator {
+        (0..self.component_count()).map(|i| self.component(i).unwrap())
+    }
+}
 pub(super) struct Representations {
     pub layouts: Vec<Layout>,
     ids: FxHashMap<CanonicalType, u32>,
@@ -278,6 +306,7 @@ impl Representations {
                 fields: Vec::new(),
                 enum_schema: None,
                 box_element: None,
+                array: None,
                 is_text: true,
                 size: 24,
                 alignment: 8,
@@ -304,6 +333,7 @@ impl Representations {
                 fields: Vec::new(),
                 enum_schema: None,
                 box_element: Some(Repr::scalar(ScalarType::Never)),
+                array: None,
                 is_text: false,
                 size: 8,
                 alignment: 8,
@@ -319,6 +349,54 @@ impl Representations {
                     return Err(error);
                 }
             }
+            return Ok(Repr::aggregate(id));
+        }
+        if let CanonicalType::Array { element, length } = ty {
+            let element = self.add(element, context, fuel, depth + 1)?;
+            let count = usize::try_from(*length).map_err(|_| Error::Limit("array count"))?;
+            let alignment = element.alignment(&self.layouts);
+            let stride = aligned(element.size(&self.layouts), alignment)?;
+            let size = stride
+                .checked_mul(count)
+                .ok_or(Error::Limit("array size"))?;
+            let lanes = match element.shape() {
+                Shape::Scalar(k) => {
+                    usize::from(!matches!(k, ScalarType::Unit | ScalarType::Never))
+                        * if k.bits() == 128 { 2 } else { 1 }
+                }
+                Shape::Aggregate(id) => self.layouts[id as usize].lanes,
+            }
+            .checked_mul(count)
+            .ok_or(Error::Limit("array lanes"))?;
+            let wire = if size == 0 {
+                WireClass::Erased
+            } else if size < 24 && lanes <= 2 {
+                WireClass::ScalarPair
+            } else {
+                WireClass::Address
+            };
+            let id = u32::try_from(self.layouts.len()).map_err(|_| Error::Limit("layouts"))?;
+            if id >= 1 << 26 {
+                return Err(Error::Limit("layouts"));
+            }
+            self.layouts.push(Layout {
+                source: ty.clone(),
+                definition: None,
+                fields: Vec::new(),
+                enum_schema: None,
+                box_element: None,
+                array: Some(ArrayLayout {
+                    element,
+                    count,
+                    stride,
+                }),
+                is_text: false,
+                size,
+                alignment,
+                lanes,
+                wire,
+            });
+            self.ids.insert(ty.clone(), id);
             return Ok(Repr::aggregate(id));
         }
         let (definition, types) = match ty {
@@ -393,6 +471,7 @@ impl Representations {
             fields,
             enum_schema: None,
             box_element: None,
+            array: None,
             is_text: false,
             size,
             alignment,
@@ -490,6 +569,7 @@ impl Representations {
             definition: Some(declaration.subject().clone()),
             fields: Vec::new(),
             box_element: None,
+            array: None,
             is_text: false,
             enum_schema: Some(EnumLayout {
                 variants,

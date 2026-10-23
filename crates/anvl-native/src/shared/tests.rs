@@ -464,9 +464,10 @@ fn source_panic_cleanup_rejects_host_and_allocator_effect_mutations() {
 
 #[test]
 fn workers_and_limit_exhaustion_are_deterministic() {
-    for family in 0..3 {
+    for family in 0..4 {
         let records = family == 1;
         let enums = family == 2;
+        let arrays = family == 3;
         let mut code = String::from("module main;\n");
         if records {
             code.push_str("struct R {n:u8,}\n");
@@ -474,19 +475,21 @@ fn workers_and_limit_exhaustion_are_deterministic() {
         if enums {
             code.push_str("enum E {A(u8),B,}\n");
         }
-        for i in 0..40 {
+        for i in 0..if arrays { 20 } else { 40 } {
             code.push_str(&if enums {format!("fn func{i}(x:E)->E !{{panic}} {{match x {{E::A(n)=>E::A(n+1_u8),E::B=>E::B,}}}}\n")} else if records {
                 format!("fn func{i}(x:R)->R !{{panic}} {{R {{n:x.n+1_u8}}}}\n")
-            } else {
+            } else if arrays {format!("fn func{i}(x:[u8;2])->[u8;2] !{{panic}} {{[x[0]+1_u8,x[1]]}}\n")} else {
                 format!("fn func{i}(x:u8)->u8 !{{panic}} {{x+1_u8}}\n")
             });
         }
         code.push_str("fn main()->u8 !{panic} {");
-        for i in 0..40 {
+        for i in 0..if arrays { 20 } else { 40 } {
             code.push_str(&if enums {
                 format!("let x{i}=func{i}(E::A(1_u8));")
             } else if records {
                 format!("let x{i}=func{i}(R {{n:1_u8}});")
+            } else if arrays {
+                format!("let x{i}=func{i}([1_u8,2_u8]);")
             } else {
                 format!("let x{i}=func{i}(1_u8);")
             });
@@ -940,4 +943,310 @@ fn requests_require_the_capacity_check_and_allocation_success_guard() {
         }
     }
     reject(&source, mutant);
+}
+
+fn affine_array_program() -> anvl_ssa::VerifiedProgram {
+    use anvl_runtime::{
+        BinderId, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraphBuilder as G,
+        ExecutableNodeFacts as F, SemanticOp as S,
+    };
+    use anvl_semantic::{AccessTransition, ValueCategory};
+    use anvl_type::{CanonicalType as T, Effect, PrimitiveType as P};
+    let seed = compile("module main; fn main() !{alloc} {}");
+    let owner = seed.entry().clone();
+    let context = seed.nominal_context().unwrap();
+    let mut graph = G::new(EXECUTABLE_GRAPH_SCHEMA).nominal_context(context);
+    let facts = |ty, effects: Vec<Effect>, i| {
+        F::new(ty, effects, ValueCategory::Value, AccessTransition::None, i)
+    };
+    let mut elements = Vec::new();
+    for (i, text) in ["first", "second"].into_iter().enumerate() {
+        let literal = graph
+            .add_typed_node(
+                owner.clone(),
+                facts(T::Primitive(P::Text), vec![], i as u32 * 2),
+                S::Literal(RuntimeValue::Text(text.into())),
+            )
+            .unwrap();
+        let value = graph
+            .add_typed_node(
+                owner.clone(),
+                facts(T::Primitive(P::Text), vec![Effect::Alloc], i as u32 * 2 + 1),
+                S::Allocate {
+                    operation: anvl_runtime::AllocationOperation::TextClone,
+                    arguments: Box::new([literal]),
+                },
+            )
+            .unwrap();
+        elements.push(value);
+    }
+    let array = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(
+                T::Array {
+                    element: Box::new(T::Primitive(P::Text)),
+                    length: 2,
+                },
+                vec![Effect::Alloc],
+                4,
+            ),
+            S::Array(elements.into_boxed_slice()),
+        )
+        .unwrap();
+    let unit = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(T::Primitive(P::Unit), vec![], 5),
+            S::Literal(RuntimeValue::Unit),
+        )
+        .unwrap();
+    let root = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(T::Primitive(P::Unit), vec![Effect::Alloc], 6),
+            S::Let {
+                binder: BinderId::new(owner.clone(), 0, 0),
+                initializer: array,
+                body: unit,
+                affine: true,
+            },
+        )
+        .unwrap();
+    let entry = graph
+        .add_definition(ExecutableDefinition::new(owner, [], root))
+        .unwrap();
+    let graph = graph.finish(entry).unwrap();
+    anvl_ssa::lower_program(
+        &graph,
+        [(
+            entry,
+            anvl_ssa::LoweringSignature::new(
+                [],
+                anvl_ssa::SsaType::Language(T::Primitive(P::Unit)),
+                [Effect::Alloc],
+            ),
+        )],
+        anvl_elaborate::CompilationLimits::default().ssa,
+    )
+    .unwrap()
+}
+#[test]
+fn affine_array_drop_loop_releases_every_initialized_element_once() {
+    let source = affine_array_program();
+    let original = draft(&source);
+    let input =
+        anvl_runtime::MachineInput::new([], [], [], anvl_runtime::MachineLimits::generous())
+            .unwrap()
+            .with_sufficient_resources();
+    let expected = anvl_ssa::SsaInterpreter::new(&source, input.clone()).run();
+    assert_eq!(
+        expected.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unit))
+    );
+    assert_eq!(expected.allocation_events().len(), 2);
+    for workers in [1, 2, 3, 7, 22] {
+        let workers = NonZeroUsize::new(workers).unwrap();
+        let verified = verify(&source, original.clone(), Limits::default(), workers).unwrap();
+        assert_eq!(
+            lower_and_verify(&source, Target::WindowsX64V2, Limits::default(), workers).unwrap(),
+            verified
+        );
+        assert_eq!(
+            interpret_with_input(&verified, &input, ExecutionLimits::default()).unwrap(),
+            expected
+        );
+    }
+    let mut mutant = original;
+    // Retaining one element simulates an omitted iteration in the drop loop.
+    mutant.functions[0].drop_masks[0] = Box::new([Box::new([anvl_ssa::PatternStep::Tuple(0)])]);
+    reject(&source, mutant.clone());
+    assert_eq!(
+        interpret_with_input(
+            &VerifiedLoweredProgram { program: mutant },
+            &input,
+            ExecutionLimits::default()
+        ),
+        Err(InterpretError::Memory(MemoryFault::Leak))
+    );
+}
+#[test]
+fn array_bounds_stride_and_nested_guard_mutations_fail_closed() {
+    let source = compile(
+        "module main; fn main(inout a:[[[u8;2];2];2],i:usize,j:usize,k:usize)->u8 !{panic} {a[i][j][k]=9_u8;a[i][j][k]}",
+    );
+    let original = draft(&source);
+    let mut mutant = original.clone();
+    for op in &mut mutant.functions[0].operations {
+        if let Op::Index { guard, .. } = op {
+            *guard = u32::MAX;
+            break;
+        }
+    }
+    reject(&source, mutant);
+    let mut mutant = original;
+    mutant
+        .layouts
+        .iter_mut()
+        .find_map(|l| l.array.as_mut())
+        .unwrap()
+        .stride = 0;
+    reject(&source, mutant);
+}
+
+#[test]
+fn verified_ssa_text_patterns_preserve_nested_literal_bytes() {
+    use anvl_runtime::{
+        CheckedPattern as P, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition,
+        ExecutableGraphBuilder as G, ExecutableNodeFacts as F, MatchArm, SemanticOp as S,
+    };
+    use anvl_semantic::{AccessTransition, ValueCategory};
+    use anvl_type::{CanonicalType as T, PrimitiveType as K};
+    let seed = compile("module main; fn main()->u8 {7_u8}");
+    let owner = seed.entry().clone();
+    let mut graph =
+        G::new(EXECUTABLE_GRAPH_SCHEMA).nominal_context(seed.nominal_context().unwrap());
+    let facts = |ty, i| F::new(ty, [], ValueCategory::Value, AccessTransition::None, i);
+    let mut nodes = Vec::new();
+    for (i, text) in ["é", "🦀"].into_iter().enumerate() {
+        nodes.push(
+            graph
+                .add_typed_node(
+                    owner.clone(),
+                    facts(T::Primitive(K::Text), i as u32),
+                    S::Literal(RuntimeValue::Text(text.into())),
+                )
+                .unwrap(),
+        );
+    }
+    let tuple = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(
+                T::Tuple(Box::new([T::Primitive(K::Text), T::Primitive(K::Text)])),
+                2,
+            ),
+            S::Tuple(nodes.into()),
+        )
+        .unwrap();
+    let yes = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(T::Primitive(K::U8), 3),
+            S::Literal(RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: 7,
+            }),
+        )
+        .unwrap();
+    let no = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(T::Primitive(K::U8), 4),
+            S::Literal(RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: 0,
+            }),
+        )
+        .unwrap();
+    let body = graph
+        .add_typed_node(
+            owner.clone(),
+            facts(T::Primitive(K::U8), 5),
+            S::Match {
+                scrutinee: tuple,
+                arms: Box::new([
+                    MatchArm::new(
+                        P::Tuple(Box::new([
+                            P::Literal(RuntimeValue::Text("é".into())),
+                            P::Literal(RuntimeValue::Text("🦀".into())),
+                        ])),
+                        None,
+                        yes,
+                    ),
+                    MatchArm::new(P::Wildcard, None, no),
+                ]),
+            },
+        )
+        .unwrap();
+    let entry = graph
+        .add_definition(ExecutableDefinition::new(owner, [], body))
+        .unwrap();
+    let graph = graph.finish(entry).unwrap();
+    let source = anvl_ssa::lower_program(
+        &graph,
+        [(
+            entry,
+            anvl_ssa::LoweringSignature::new(
+                [],
+                anvl_ssa::SsaType::Language(T::Primitive(K::U8)),
+                [],
+            ),
+        )],
+        anvl_elaborate::CompilationLimits::default().ssa,
+    )
+    .unwrap();
+    let verified = lower_and_verify(
+        &source,
+        Target::WindowsX64V2,
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    assert_eq!(
+        interpret(&verified, &[], ExecutionLimits::default())
+            .unwrap()
+            .outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 7
+        }))
+    );
+}
+
+#[test]
+fn forwarded_accesses_cannot_swap_distinct_same_typed_storage() {
+    let source = compile(
+        "module main; fn set(inout a:u8,inout b:u8,n:u8) !{panic} {a=n;b=7_u8;} fn main()->u8 !{panic} {var a=1_u8;var b=2_u8;set(inout a,inout b,[3_u8][0]);a+b}",
+    );
+    let original = draft(&source);
+    let verified = verify(
+        &source,
+        original.clone(),
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    assert_eq!(
+        interpret(&verified, &[], ExecutionLimits::default())
+            .unwrap()
+            .outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 10
+        }))
+    );
+    let mut mutant = original;
+    let f = mutant
+        .functions
+        .iter_mut()
+        .find(|f| &f.subject == source.entry())
+        .unwrap();
+    let args = f
+        .operations
+        .iter()
+        .find_map(|op| {
+            if let Op::Call { arguments, .. } = op {
+                Some(*arguments)
+            } else {
+                None
+            }
+        })
+        .unwrap();
+    f.call_argument_data
+        .swap(args.start as usize, args.start as usize + 1);
+    assert_eq!(
+        verify(&source, mutant, Limits::default(), NonZeroUsize::MIN),
+        Err(Error::Invalid("call access source binding"))
+    );
 }
