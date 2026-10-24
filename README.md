@@ -59,7 +59,7 @@ Clang 23.1.3 with MSVC 14.44.35207/UCRT 10.0.26100.0 on Windows, and GCC 13
 with static glibc 2.39 on Ubuntu. The linker is the pinned Rust toolchain's
 `rust-lld`. Library builds without `native-dev` do not build this runtime.
 
-`anvl run FILE.anvl --native` compiles scalars, records, tuples and enums to a fresh
+`anvl run FILE.anvl --native` compiles the supported subset to a fresh
 COFF/ELF object, links a separate executable, and runs it with the full
 observation/replay protocol. Unsupported representations produce an error.
 `--native-opt none` disables dev optimization; `speed` is the default.

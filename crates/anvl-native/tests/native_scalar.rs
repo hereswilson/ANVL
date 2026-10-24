@@ -74,6 +74,26 @@ fn scalar_calls_and_write_through_inout_run_in_a_child() {
 }
 
 #[test]
+fn interleaved_read_and_inout_parameters_use_dense_access_ordinals() {
+    let result = execute(
+        "module main;fn put(x:u32,inout a:u32,y:u32,inout b:u32) !{panic} {a=a+x;b=b+y;} fn main()->(u32,u32) !{panic} {var a=1_u32;var b=2_u32;put(10_u32,inout a,20_u32,inout b);(a,b)}",
+        &[],
+    );
+    assert_eq!(
+        result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Tuple(
+            vec![11, 22]
+                .into_iter()
+                .map(|value| RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value
+                })
+                .collect()
+        )))
+    );
+}
+
+#[test]
 fn aggregate_padding_address_returns_and_write_through_are_preserved() {
     let source = "module main;
         struct Small { a:i8,b:f32, }
@@ -186,6 +206,72 @@ fn framed_aggregate_results_preserve_nominal_identity_and_scalar_bits() {
             )
         ]
     );
+}
+
+#[test]
+fn record_and_variant_partial_moves_drop_only_discarded_payloads() {
+    for source in [
+        r#"module main;struct R {a:text,b:Box<text>,} fn main()->usize !{alloc} {let r=R {a:text::concat("ab","cd"),b:box(text::concat("x","y"))};match take r {R {a:t,b:_}=>text::byte_len(t),}}"#,
+        r#"module main;enum E {A(text,Box<text>),B,} fn main()->usize !{alloc} {let e=E::A(text::concat("ab","cd"),box(text::concat("x","y")));match take e {E::A(t,_)=>text::byte_len(t),E::B=>0_usize,}}"#,
+    ] {
+        let result = execute(source, &[]);
+        assert_eq!(
+            result.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::Pointer64,
+                value: 4
+            }))
+        );
+        assert_eq!(result.allocation_events().len(), 3);
+    }
+}
+
+#[test]
+fn a_twenty_thousand_element_literal_reaches_the_last_element() {
+    let items = std::iter::repeat_n("1_u8", 20_000)
+        .collect::<Vec<_>>()
+        .join(",");
+    let source = format!(
+        "module main;fn main()->u8 !{{panic}}{{let a=[{items}];a[0_usize]+a[19999_usize]}}"
+    );
+    let result = execute(&source, &[]);
+    assert_eq!(
+        result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value: 2
+        }))
+    );
+}
+
+#[test]
+fn large_array_snapshots_survive_loop_reuse_parallel_phi_swaps_and_branches() {
+    for (source, expected) in [
+        (
+            "module main;fn main()->(u32,u32,u32,u32) !{panic} {var a=[1_u32;8];var b=[2_u32;8];let fixed=a;var saved=[0_u32;8];var i=0_u32;while i<5_u32 {saved=a;a=b;b=[i;8];i=i+1_u32;};(a[7_usize],b[7_usize],saved[7_usize],fixed[7_usize])}",
+            [3, 4, 2, 1],
+        ),
+        (
+            "module main;fn main()->(u32,u32,u32,u32) !{panic} {var a=[1_u32;8];var b=[2_u32;8];let fixed=a;var i=0_u32;while i<7_u32 {let old=a;a=b;b=old;i=i+1_u32;};(a[7_usize],b[7_usize],fixed[7_usize],i)}",
+            [2, 1, 1, 7],
+        ),
+        (
+            "module main;struct S {a:[u32;8],tag:u8,} fn main()->(u32,u32,u32,u32) !{panic} {var a=S {a:[1_u32;8],tag:1_u8};var b=S {a:[2_u32;8],tag:2_u8};let fixed=a;var i=0_u32;while i<6_u32 {if i%2_u32==0_u32 {a=S {a:[i;8],tag:3_u8};}else{b=S {a:[i;8],tag:4_u8};};i=i+1_u32;};(a.a[7_usize],b.a[7_usize],fixed.a[7_usize],u32(a.tag)+u32(b.tag))}",
+            [4, 5, 1, 7],
+        ),
+    ] {
+        let result = execute(source, &[]);
+        let expected = RuntimeValue::Tuple(
+            expected
+                .into_iter()
+                .map(|n| RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value: n,
+                })
+                .collect(),
+        );
+        assert_eq!(result.outcome(), Some(&Outcome::Return(expected)));
+    }
 }
 #[test]
 fn panic_frames_bind_assertion_explicit_and_overflow_subjects() {

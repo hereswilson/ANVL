@@ -75,6 +75,21 @@ struct Compiled {
     unwind: isa::unwind::UnwindInfo,
     locations: Vec<(u32, u32, u32)>,
 }
+/// anvl-native-runtime/1 operation word; remaining words are the primitive's arguments.
+#[repr(u64)]
+enum OwnedPrimitive {
+    Request = 0,
+    NewBox = 1,
+    NewText = 2,
+    Free = 3,
+    Drop = 4,
+    TextEqual = 5,
+    TextScalarCount = 6,
+    TextScalarAt = 7,
+    BoxAddress = 8,
+    CopyBytes = 9,
+    ZeroBytes = 10,
+}
 #[derive(Clone, Copy)]
 enum Helper {
     ArgumentLow,
@@ -84,9 +99,10 @@ enum Helper {
     OutOfMemory,
     Numeric,
     ReturnValue,
+    Owned,
 }
 impl Helper {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 8] = [
         Self::ArgumentLow,
         Self::ArgumentHigh,
         Self::ReturnScalar,
@@ -94,6 +110,7 @@ impl Helper {
         Self::OutOfMemory,
         Self::Numeric,
         Self::ReturnValue,
+        Self::Owned,
     ];
     fn name(self) -> &'static str {
         match self {
@@ -104,6 +121,7 @@ impl Helper {
             Self::OutOfMemory => "anvl_out_of_memory",
             Self::Numeric => "anvl_numeric",
             Self::ReturnValue => "anvl_return_value",
+            Self::Owned => "anvl_owned",
         }
     }
     fn signature(self, cc: isa::CallConv) -> ir::Signature {
@@ -114,6 +132,7 @@ impl Helper {
             Self::OutOfMemory => (0, 0),
             Self::Numeric => (9, 0),
             Self::ReturnValue => (2, 0),
+            Self::Owned => (6, 1),
         };
         let mut s = ir::Signature::new(cc);
         s.params

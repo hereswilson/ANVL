@@ -1,7 +1,7 @@
 #ifndef ANVL_NATIVE_AGGREGATE_RUNTIME_H
 #define ANVL_NATIVE_AGGREGATE_RUNTIME_H
 /* anvl-native-layouts/1: six little-endian u64 words per aggregate descriptor. */
-struct anvl_native_type {uint64_t kind,scalar,size,a,b,c;};
+struct anvl_native_type {uint64_t kind,alignment,size,a,b,c;};
 struct anvl_native_field {uint64_t type,offset;};
 extern const uint64_t anvl_native_type_count,anvl_native_field_count;
 extern const struct anvl_native_type anvl_native_types[];
@@ -39,6 +39,7 @@ static uint64_t value_size(uint64_t id) {
     return anvl_native_types[id].size;
 }
 static void visit_value(uint64_t id,const unsigned char *bytes,uint64_t depth);
+#include "native_owned_runtime.h"
 static void visit_field(uint64_t member,const unsigned char *bytes,uint64_t size,uint64_t depth) {
     if (member>=anvl_native_field_count) infrastructure(22);
     const struct anvl_native_field *field=anvl_native_fields+member;
@@ -62,11 +63,27 @@ static void visit_value(uint64_t id,const unsigned char *bytes,uint64_t depth) {
         if (tag>=type->b||type->a>anvl_native_field_count||type->b>anvl_native_field_count-type->a) infrastructure(22);
         unsigned char encoded[4];put32(encoded,tag);value_write(encoded,4);
         visit_field(type->a+tag,bytes,type->size,depth+1);
+    } else if (type->kind==4) {
+        if (type->b && type->c>type->size/type->b) infrastructure(22);
+        for (uint64_t i=0;i<type->b;++i) visit_value(type->a,bytes+i*type->c,depth+1);
+    } else if (type->kind==5) {
+        uint64_t length=get64(bytes+8);
+        unsigned char encoded[8];put64(encoded,length);value_write(encoded,8);
+        if (get64(bytes+16)) {
+            struct owned_entry *entry=owned_get((const void *)(uintptr_t)get64(bytes),id);
+            if (entry->size!=length) infrastructure(32);
+        }
+        value_write((const unsigned char *)(uintptr_t)get64(bytes),length);
+    } else if (type->kind==6) {
+        const unsigned char *pointer=(const unsigned char *)(uintptr_t)get64(bytes);
+        struct owned_entry *entry=owned_get(pointer,id);
+        unsigned char encoded[8];put64(encoded,entry->ordinal);value_write(encoded,8);
+        visit_value(type->a,pointer,depth+1);
     } else infrastructure(24);
 }
 _Noreturn void anvl_return_value(uint64_t type,const unsigned char *bytes) {
     put64(report,elapsed_ns());put64(report+8,type);header(16,13);write_all(report,16);
     value_used=0;value_bytes=0;value_elements=0;
-    visit_value(type,bytes,1);value_flush();header(0,15);finish(0);
+    visit_value(type,bytes,1);value_flush();owned_drop(type,(unsigned char *)bytes);owned_normal_exit();header(0,15);finish(0);
 }
 #endif

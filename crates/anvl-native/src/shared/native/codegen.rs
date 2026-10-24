@@ -62,6 +62,23 @@ fn lanes(repr: Repr, meta: &Metadata) -> Vec<ir::Type> {
         .map(|c| c.ty)
         .collect()
 }
+fn create_slot(
+    b: &mut FunctionBuilder<'_>,
+    repr: Repr,
+    p: &LoweredProgram,
+    bytes: &mut usize,
+) -> Result<ir::StackSlot, NativeError> {
+    let size = repr.size(&p.layouts).max(1);
+    *bytes = bytes
+        .checked_add(size)
+        .filter(|n| *n <= 16 * 1024 * 1024)
+        .ok_or(NativeError::Unsupported("native stack storage budget"))?;
+    Ok(b.create_sized_stack_slot(StackSlotData::new(
+        StackSlotKind::ExplicitSlot,
+        size as u32,
+        repr.alignment(&p.layouts).trailing_zeros() as u8,
+    )))
+}
 fn wire_types(w: &WireValue) -> Vec<ir::Type> {
     if w.class == WireClass::Address {
         return vec![types::I64];
@@ -144,16 +161,6 @@ pub fn compile<'a>(
 ) -> Result<Artifact<'a>, NativeError> {
     let started = Instant::now();
     let p = &program.program;
-    for f in &p.functions {
-        if f.signature.result.needs_drop(&p.layouts)
-            || f.signature
-                .parameters
-                .iter()
-                .any(|(r, _, _)| r.needs_drop(&p.layouts))
-        {
-            return Err(NativeError::Unsupported("owned signature"));
-        }
-    }
     let isa = isa(p.target, options)?;
     let mut metadata = Metadata {
         layouts: layout::collect(p)?,
@@ -166,6 +173,22 @@ pub fn compile<'a>(
         literal_starts: Vec::with_capacity(p.functions.len()),
         helper_cc: isa.default_call_conv(),
     };
+    for f in &p.functions {
+        let mut count = 0usize;
+        for r in f.types.iter().flatten() {
+            let n = if r.pointee().is_some() {
+                1
+            } else if let Some(id) = r.aggregate_id() {
+                metadata.layouts[id as usize].cells.len()
+            } else {
+                r.scalar_kind().unwrap().bytes().div_ceil(8)
+            };
+            count = count
+                .checked_add(n)
+                .filter(|n| *n <= 2_000_000)
+                .ok_or(NativeError::Unsupported("native flattened function budget"))?;
+        }
+    }
     let (mut sites, mut literals) = (0u32, 0u32);
     let mut hash = Sha256::new();
     hash.update(b"anvl-native-artifact/1\0");
@@ -329,12 +352,40 @@ struct Builder<'a, 'p> {
     values: Vec<Option<Values>>,
     blocks: Vec<ir::Block>,
     locals: Vec<ir::StackSlot>,
-    parameter_addresses: Vec<Option<Value>>,
+    parameter_addresses: Vec<Value>,
     return_address: Option<Value>,
+    phi_slots: FxHashMap<Reg, ir::StackSlot>,
+    stack_bytes: usize,
     refs: FxHashMap<(u32, u32), ir::FuncRef>,
     check_results: Vec<Option<Values>>,
 }
 impl Builder<'_, '_> {
+    fn indirect(&self, repr: Repr) -> bool {
+        repr.aggregate_id().is_some_and(|id| {
+            let cells = &self.meta.layouts[id as usize].cells;
+            cells.len() == 1 && cells[0].indirect == Some(repr)
+        })
+    }
+    fn snapshots(&self, repr: Repr) -> bool {
+        repr.aggregate_id().is_some_and(|id| {
+            self.meta.layouts[id as usize]
+                .cells
+                .iter()
+                .any(|c| c.indirect.is_some())
+        })
+    }
+    fn copy_bytes(&mut self, to: Value, from: Value, size: usize) {
+        if size != 0 {
+            let n = self.int(size as u64);
+            self.owned(OwnedPrimitive::CopyBytes, &[to, from, n]);
+        }
+    }
+    fn zero_bytes(&mut self, address: Value, size: usize) {
+        if size != 0 {
+            let n = self.int(size as u64);
+            self.owned(OwnedPrimitive::ZeroBytes, &[address, n]);
+        }
+    }
     fn repr(&self, r: Reg) -> Result<Repr, NativeError> {
         self.f
             .types
@@ -395,6 +446,93 @@ impl Builder<'_, '_> {
         let f = self.function(1, h as u32);
         let call = self.b.ins().call(f, args);
         self.b.inst_results(call).iter().copied().collect()
+    }
+    fn owned(&mut self, operation: OwnedPrimitive, args: &[Value]) -> Value {
+        let zero = self.int(0);
+        let mut values = [zero; 6];
+        values[0] = self.int(operation as u64);
+        values[1..1 + args.len()].copy_from_slice(args);
+        self.helper(Helper::Owned, &values)[0]
+    }
+    fn drop_owned(
+        &mut self,
+        repr: Repr,
+        values: Values,
+        keep: &[&[anvl_ssa::PatternStep]],
+    ) -> Result<(), NativeError> {
+        if !repr.needs_drop(&self.p.layouts) || keep.iter().any(|p| p.is_empty()) {
+            return Ok(());
+        }
+        if keep.is_empty() {
+            let address = self.materialize(repr, values)?;
+            let code = self.int(layout::type_id(repr));
+            self.owned(OwnedPrimitive::Drop, &[code, address]);
+            return Ok(());
+        }
+        let id = repr
+            .aggregate_id()
+            .ok_or(NativeError::Invalid("drop layout"))?;
+        let layout = &self.p.layouts[id as usize];
+        if let Some(schema) = &layout.enum_schema {
+            let retained = keep
+                .iter()
+                .filter_map(|path| {
+                    matches!(path.first(), Some(anvl_ssa::PatternStep::VariantPayload))
+                        .then_some(&path[1..])
+                })
+                .collect::<Vec<_>>();
+            let address = self.materialize(repr, values.clone())?;
+            let tag = if self.indirect(repr) {
+                self.b
+                    .ins()
+                    .load(types::I32, MemFlagsData::new(), address, 0)
+            } else {
+                values[0]
+            };
+            let end = self.b.create_block();
+            for (ordinal, variant) in schema.variants.iter().enumerate() {
+                let yes = self.b.create_block();
+                let no = self.b.create_block();
+                let condition = self.b.ins().icmp_imm_u(IntCC::Equal, tag, ordinal as i64);
+                self.b.ins().brif(condition, yes, &[], no, &[]);
+                self.b.switch_to_block(yes);
+                if let Some(child) = variant.payload {
+                    let pointer = self
+                        .b
+                        .ins()
+                        .iadd_imm_u(address, schema.payload_offset as i64);
+                    let child_values = self.load(child, pointer)?;
+                    self.drop_owned(child, child_values, &retained)?;
+                }
+                self.b.ins().jump(end, &[]);
+                self.b.switch_to_block(no);
+            }
+            self.b.ins().trap(ir::TrapCode::unwrap_user(1));
+            self.b.switch_to_block(end);
+        } else {
+            let mut retained = FxHashMap::<u32, Vec<&[anvl_ssa::PatternStep]>>::default();
+            for path in keep {
+                if let Some(anvl_ssa::PatternStep::Tuple(n) | anvl_ssa::PatternStep::Field(n)) =
+                    path.first()
+                {
+                    retained.entry(*n).or_default().push(&path[1..]);
+                }
+            }
+            for (i, field) in layout.components().enumerate() {
+                let range = if layout.array.is_some() {
+                    let n = self.meta.layouts[id as usize].element_lanes;
+                    i * n..(i + 1) * n
+                } else {
+                    self.meta.layouts[id as usize].fields[i].clone()
+                };
+                self.drop_owned(
+                    field.repr,
+                    values[range].iter().copied().collect(),
+                    retained.get(&(i as u32)).map_or(&[], Vec::as_slice),
+                )?;
+            }
+        }
+        Ok(())
     }
     fn global(&mut self, literal: u32) -> Value {
         let name = self
@@ -457,11 +595,28 @@ impl Builder<'_, '_> {
             .collect())
     }
     fn load(&mut self, repr: Repr, address: Value) -> Result<Values, NativeError> {
+        self.load_mode(repr, address, true)
+    }
+    fn load_mode(
+        &mut self,
+        repr: Repr,
+        address: Value,
+        snapshot: bool,
+    ) -> Result<Values, NativeError> {
         let mut values = Values::new();
         for c in layout::cells(repr, &self.meta.layouts) {
             let offset =
                 i32::try_from(c.offset).map_err(|_| NativeError::Invalid("load offset"))?;
-            let v = if c.bytes == c.ty.bytes() as usize {
+            let v = if let Some(child) = c.indirect {
+                let pointer = self.b.ins().iadd_imm_s(address, offset as i64);
+                if snapshot {
+                    let copy = self.slot(child)?;
+                    self.copy_bytes(copy, pointer, child.size(&self.p.layouts));
+                    copy
+                } else {
+                    pointer
+                }
+            } else if c.bytes == c.ty.bytes() as usize {
                 self.b
                     .ins()
                     .load(c.ty, MemFlagsData::new(), address, offset)
@@ -492,7 +647,10 @@ impl Builder<'_, '_> {
         for (c, v) in cells.into_iter().zip(values) {
             let offset =
                 i32::try_from(c.offset).map_err(|_| NativeError::Invalid("store offset"))?;
-            if c.bytes == c.ty.bytes() as usize {
+            if let Some(child) = c.indirect {
+                let pointer = self.b.ins().iadd_imm_s(address, offset as i64);
+                self.copy_bytes(pointer, v, child.size(&self.p.layouts));
+            } else if c.bytes == c.ty.bytes() as usize {
                 self.b.ins().store(MemFlagsData::new(), v, address, offset);
             } else {
                 for i in 0..c.bytes {
@@ -507,30 +665,84 @@ impl Builder<'_, '_> {
         Ok(())
     }
     fn slot(&mut self, repr: Repr) -> Result<Value, NativeError> {
-        let size = u32::try_from(repr.size(&self.p.layouts).max(1))
-            .map_err(|_| NativeError::Invalid("stack value size"))?;
-        let slot = self.b.create_sized_stack_slot(StackSlotData::new(
-            StackSlotKind::ExplicitSlot,
-            size,
-            repr.alignment(&self.p.layouts).trailing_zeros() as u8,
-        ));
+        let slot = create_slot(&mut self.b, repr, self.p, &mut self.stack_bytes)?;
         Ok(self.b.ins().stack_addr(types::I64, slot, 0))
     }
     fn materialize(&mut self, repr: Repr, values: Values) -> Result<Value, NativeError> {
         let a = self.slot(repr)?;
+        if self.snapshots(repr) && !self.indirect(repr) {
+            self.zero_bytes(a, repr.size(&self.p.layouts));
+        }
         self.store(repr, a, values)?;
         Ok(a)
     }
-    fn args(&self, e: &Edge) -> Result<Vec<BlockArg>, NativeError> {
-        let mut out = Vec::new();
-        for r in self
+    fn args(&mut self, e: &Edge) -> Result<Vec<BlockArg>, NativeError> {
+        let mut values = Vec::new();
+        let mut copies = Vec::new();
+        let parameters = self
+            .f
+            .operands(self.f.blocks[e.target as usize].parameters)
+            .map_err(|_| NativeError::Invalid("edge parameters"))?;
+        for (i, (r, param)) in self
             .f
             .operands(e.arguments)
             .map_err(|_| NativeError::Invalid("edge operands"))?
+            .iter()
+            .zip(parameters)
+            .enumerate()
         {
-            out.extend(self.values(*r)?.into_iter().map(BlockArg::Value));
+            let repr = self.repr(*r)?;
+            let v = self.values(*r)?;
+            if self.snapshots(repr) {
+                let temp = self.materialize(repr, v)?;
+                copies.push((i, repr, *param, temp));
+                values.push(Values::new());
+            } else {
+                values.push(v);
+            }
         }
-        Ok(out)
+        // Snapshot all inputs before overwriting any phi storage (including swaps).
+        for (i, repr, param, temp) in copies {
+            let slot = *self
+                .phi_slots
+                .get(&param)
+                .ok_or(NativeError::Invalid("phi storage"))?;
+            let pointer = self.b.ins().stack_addr(types::I64, slot, 0);
+            self.copy_bytes(pointer, temp, repr.size(&self.p.layouts));
+            values[i] = self.load_mode(repr, pointer, false)?;
+        }
+        Ok(values.into_iter().flatten().map(BlockArg::Value).collect())
+    }
+    fn branch(&mut self, condition: Value, yes: &Edge, no: &Edge) -> Result<(), NativeError> {
+        let snapshots = [yes, no].iter().any(|edge| {
+            self.f
+                .operands(edge.arguments)
+                .unwrap()
+                .iter()
+                .any(|r| self.snapshots(self.repr(*r).unwrap()))
+        });
+        if !snapshots {
+            let y = self.args(yes)?;
+            let n = self.args(no)?;
+            self.b.ins().brif(
+                condition,
+                self.blocks[yes.target as usize],
+                &y,
+                self.blocks[no.target as usize],
+                &n,
+            );
+        } else {
+            let targets = [self.b.create_block(), self.b.create_block()];
+            self.b
+                .ins()
+                .brif(condition, targets[0], &[], targets[1], &[]);
+            for (edge, block) in [yes, no].into_iter().zip(targets) {
+                self.b.switch_to_block(block);
+                let args = self.args(edge)?;
+                self.b.ins().jump(self.blocks[edge.target as usize], &args);
+            }
+        }
+        Ok(())
     }
     fn bits(&mut self, r: Reg) -> Result<[Value; 2], NativeError> {
         let values = self.values(r)?;
@@ -832,6 +1044,194 @@ impl Builder<'_, '_> {
                 let v = self.values(*source)?;
                 self.put(*result, v);
             }
+            Op::Repeat { result, seed } => {
+                let repr = self.repr(*result)?;
+                let a = self.p.layouts[repr.aggregate_id().unwrap() as usize]
+                    .array
+                    .unwrap();
+                let seed = self.values(*seed)?;
+                if self.indirect(repr) {
+                    let address = self.slot(repr)?;
+                    self.zero_bytes(address, repr.size(&self.p.layouts));
+                    let head = self.b.create_block();
+                    let body = self.b.create_block();
+                    let end = self.b.create_block();
+                    let index = self.b.append_block_param(head, types::I64);
+                    let zero = self.int(0);
+                    self.b.ins().jump(head, &[BlockArg::Value(zero)]);
+                    self.b.switch_to_block(head);
+                    let condition =
+                        self.b
+                            .ins()
+                            .icmp_imm_u(IntCC::UnsignedLessThan, index, a.count as i64);
+                    self.b.ins().brif(condition, body, &[], end, &[]);
+                    self.b.switch_to_block(body);
+                    let offset = self.b.ins().imul_imm_u(index, a.stride as i64);
+                    let pointer = self.b.ins().iadd(address, offset);
+                    self.store(a.element, pointer, seed)?;
+                    let next = self.b.ins().iadd_imm_u(index, 1);
+                    self.b.ins().jump(head, &[BlockArg::Value(next)]);
+                    self.b.switch_to_block(end);
+                    self.put(*result, [address]);
+                    return Ok(());
+                }
+                let mut values = Values::new();
+                if !seed.is_empty() {
+                    for _ in 0..a.count {
+                        values.extend(seed.iter().copied());
+                    }
+                }
+                self.put(*result, values);
+            }
+            Op::Index {
+                result,
+                base,
+                index,
+                ..
+            }
+            | Op::ArraySet {
+                result,
+                base,
+                index,
+                ..
+            } => {
+                let repr = self.repr(*base)?;
+                let a = self.p.layouts[repr.aggregate_id().unwrap() as usize]
+                    .array
+                    .unwrap();
+                let pointer = if self.indirect(repr) && matches!(op, Op::Index { .. }) {
+                    self.one(*base)?
+                } else {
+                    self.materialize(repr, self.values(*base)?)?
+                };
+                let offset = self.one(*index)?;
+                let offset = self.b.ins().imul_imm_u(offset, a.stride as i64);
+                let element = self.b.ins().iadd(pointer, offset);
+                let values = if let Op::ArraySet { value, .. } = op {
+                    self.store(a.element, element, self.values(*value)?)?;
+                    self.load_mode(repr, pointer, false)?
+                } else {
+                    self.load(a.element, element)?
+                };
+                self.put(*result, values);
+            }
+            Op::TextEqual {
+                result,
+                left,
+                right,
+            } => {
+                let a = self.values(*left)?;
+                let b = self.values(*right)?;
+                let answer = self.owned(OwnedPrimitive::TextEqual, &[a[0], a[1], b[0], b[1]]);
+                let answer = self.b.ins().ireduce(types::I8, answer);
+                self.put(*result, [answer]);
+            }
+            Op::TextLength {
+                result,
+                source,
+                scalars,
+            } => {
+                let value = self.values(*source)?;
+                let answer = if *scalars {
+                    self.owned(OwnedPrimitive::TextScalarCount, &[value[0], value[1]])
+                } else {
+                    value[1]
+                };
+                self.put(*result, [answer]);
+            }
+            Op::TextScalar {
+                result,
+                source,
+                index,
+            } => {
+                let value = self.values(*source)?;
+                let index = self.one(*index)?;
+                let answer = self.owned(OwnedPrimitive::TextScalarAt, &[value[0], value[1], index]);
+                let answer = self.b.ins().ireduce(types::I32, answer);
+                self.put(*result, [answer]);
+            }
+            Op::TextExtent {
+                result,
+                left,
+                right,
+            } => {
+                let a = self.values(*left)?[1];
+                let zero = self.int(0);
+                let (low, high) = if let Some(right) = right {
+                    let b = self.values(*right)?[1];
+                    let (sum, carry) = self.b.ins().uadd_overflow(a, b);
+                    (sum, self.extend(carry, Extension::Zero))
+                } else {
+                    (a, zero)
+                };
+                self.put(*result, [low, high]);
+            }
+            Op::Request {
+                result,
+                operation,
+                extent,
+            } => {
+                let code = self.int(match operation {
+                    anvl_runtime::AllocationOperation::Box => 0,
+                    anvl_runtime::AllocationOperation::TryBox => 1,
+                    anvl_runtime::AllocationOperation::TextClone => 2,
+                    anvl_runtime::AllocationOperation::TryTextClone => 3,
+                    anvl_runtime::AllocationOperation::TextConcat => 4,
+                    anvl_runtime::AllocationOperation::TryTextConcat => 5,
+                });
+                let extent = self.bits(*extent)?;
+                self.b.ins().trapnz(extent[1], ir::TrapCode::unwrap_user(1));
+                let receipt = self.owned(OwnedPrimitive::Request, &[code, extent[0]]);
+                let zero = self.int(0);
+                self.put(*result, [receipt, zero]);
+            }
+            Op::Succeeded { result, receipt } => {
+                let receipt = self.values(*receipt)?[0];
+                let success = self.b.ins().band_imm_u(receipt, 1);
+                let success = self.b.ins().ireduce(types::I8, success);
+                self.put(*result, [success]);
+            }
+            Op::NewBox {
+                result,
+                initial,
+                receipt,
+                ..
+            } => {
+                let code = self.int(layout::type_id(self.repr(*result)?));
+                let initial = self.materialize(self.repr(*initial)?, self.values(*initial)?)?;
+                let receipt = self.values(*receipt)?[0];
+                let pointer = self.owned(OwnedPrimitive::NewBox, &[code, initial, receipt]);
+                self.put(*result, [pointer]);
+            }
+            Op::NewText {
+                result,
+                left,
+                right,
+                receipt,
+                ..
+            } => {
+                let a = self.values(*left)?;
+                let zero = self.int(0);
+                let b = if let Some(r) = right {
+                    self.values(*r)?
+                } else {
+                    smallvec::smallvec![zero, zero, zero]
+                };
+                let receipt = self.values(*receipt)?[0];
+                let pointer =
+                    self.owned(OwnedPrimitive::NewText, &[a[0], a[1], b[0], b[1], receipt]);
+                let length = self.b.ins().iadd(a[1], b[1]);
+                let heap = self.int(1);
+                self.put(*result, [pointer, length, heap]);
+            }
+            Op::Unbox { result, boxed } => {
+                let pointer = self.one(*boxed)?;
+                let code = self.int(layout::type_id(self.repr(*boxed)?));
+                let pointer = self.owned(OwnedPrimitive::BoxAddress, &[pointer, code]);
+                let values = self.load(self.repr(*result)?, pointer)?;
+                self.owned(OwnedPrimitive::Free, &[pointer, code]);
+                self.put(*result, values);
+            }
             Op::TextLiteral { result, literal } => {
                 let address = self.global(self.meta.literal_starts[self.id] + literal);
                 let len = self.int(self.f.literals[*literal as usize].len() as u64);
@@ -839,7 +1239,15 @@ impl Builder<'_, '_> {
                 self.put(*result, [address, len, kind]);
             }
             Op::Drop { value, .. } if !self.repr(*value)?.needs_drop(&self.p.layouts) => {}
-            Op::Drop { .. } => return Err(NativeError::Unsupported("owned drop")),
+            Op::Drop { value, keep } => {
+                let mask = self
+                    .f
+                    .drop_masks
+                    .get(*keep as usize)
+                    .ok_or(NativeError::Invalid("drop mask"))?;
+                let retained = mask.iter().map(|p| p.as_ref()).collect::<Vec<_>>();
+                self.drop_owned(self.repr(*value)?, self.values(*value)?, &retained)?;
+            }
             Op::Primitive {
                 result,
                 primitive,
@@ -969,7 +1377,10 @@ impl Builder<'_, '_> {
                 self.put(*result, [a]);
             }
             Op::ParameterAddress { result, ordinal } => {
-                let a = self.parameter_addresses[*ordinal as usize]
+                let a = self
+                    .parameter_addresses
+                    .get(*ordinal as usize)
+                    .copied()
                     .ok_or(NativeError::Invalid("inout address"))?;
                 self.put(*result, [a]);
             }
@@ -1020,6 +1431,22 @@ impl Builder<'_, '_> {
                 self.put(*result, values);
             }
             Op::Compose { result, fields } => {
+                let repr = self.repr(*result)?;
+                if self.indirect(repr) {
+                    let address = self.slot(repr)?;
+                    self.zero_bytes(address, repr.size(&self.p.layouts));
+                    let l = &self.p.layouts[repr.aggregate_id().unwrap() as usize];
+                    for (field, r) in l.components().zip(
+                        self.f
+                            .operands(*fields)
+                            .map_err(|_| NativeError::Invalid("compose fields"))?,
+                    ) {
+                        let pointer = self.b.ins().iadd_imm_u(address, field.offset as i64);
+                        self.store(field.repr, pointer, self.values(*r)?)?;
+                    }
+                    self.put(*result, [address]);
+                    return Ok(());
+                }
                 let mut values = Values::new();
                 for field in self
                     .f
@@ -1039,11 +1466,29 @@ impl Builder<'_, '_> {
                     .repr(*base)?
                     .aggregate_id()
                     .ok_or(NativeError::Invalid("project layout"))?;
-                let range = self.meta.layouts[id as usize]
-                    .fields
-                    .get(*field as usize)
-                    .ok_or(NativeError::Invalid("project field"))?
-                    .clone();
+                if self.indirect(self.repr(*base)?) {
+                    let component = self.p.layouts[id as usize]
+                        .component(*field as usize)
+                        .ok_or(NativeError::Invalid("project field"))?;
+                    let base = self.one(*base)?;
+                    let pointer = self.b.ins().iadd_imm_u(base, component.offset as i64);
+                    let values = self.load(component.repr, pointer)?;
+                    self.put(*result, values);
+                    return Ok(());
+                }
+                let range = if let Some(a) = self.p.layouts[id as usize].array {
+                    if *field as usize >= a.count {
+                        return Err(NativeError::Invalid("project field"));
+                    }
+                    let n = self.meta.layouts[id as usize].element_lanes;
+                    *field as usize * n..(*field as usize + 1) * n
+                } else {
+                    self.meta.layouts[id as usize]
+                        .fields
+                        .get(*field as usize)
+                        .ok_or(NativeError::Invalid("project field"))?
+                        .clone()
+                };
                 let values = self.values[*base as usize]
                     .as_ref()
                     .ok_or(NativeError::Invalid("project value"))?[range]
@@ -1064,10 +1509,14 @@ impl Builder<'_, '_> {
                 let address = self.slot(repr)?;
                 let zero = self.b.ins().iconst(types::I8, 0);
                 // Inactive payload and padding are deterministic, never source values.
-                for i in 0..repr.size(&self.p.layouts) {
-                    self.b
-                        .ins()
-                        .store(MemFlagsData::new(), zero, address, i as i32);
+                if repr.size(&self.p.layouts) > 64 {
+                    self.zero_bytes(address, repr.size(&self.p.layouts));
+                } else {
+                    for i in 0..repr.size(&self.p.layouts) {
+                        self.b
+                            .ins()
+                            .store(MemFlagsData::new(), zero, address, i as i32);
+                    }
                 }
                 let tag = self.b.ins().iconst(types::I32, i64::from(*ordinal));
                 self.b.ins().store(MemFlagsData::new(), tag, address, 0);
@@ -1075,11 +1524,16 @@ impl Builder<'_, '_> {
                     let ptr = self.b.ins().iadd_imm_s(address, offset as i64);
                     self.store(self.repr(*r)?, ptr, self.values(*r)?)?;
                 }
-                let values = self.load(repr, address)?;
+                let values = self.load_mode(repr, address, false)?;
                 self.put(*result, values);
             }
             Op::ReadTag { result, base } => {
-                let tag = self.values(*base)?[0];
+                let value = self.values(*base)?[0];
+                let tag = if self.indirect(self.repr(*base)?) {
+                    self.b.ins().load(types::I32, MemFlagsData::new(), value, 0)
+                } else {
+                    value
+                };
                 self.put(*result, [tag]);
             }
             Op::Payload { result, base, .. } => {
@@ -1089,7 +1543,11 @@ impl Builder<'_, '_> {
                     .as_ref()
                     .unwrap()
                     .payload_offset;
-                let address = self.materialize(repr, self.values(*base)?)?;
+                let address = if self.indirect(repr) {
+                    self.one(*base)?
+                } else {
+                    self.materialize(repr, self.values(*base)?)?
+                };
                 let ptr = self.b.ins().iadd_imm_s(address, offset as i64);
                 let values = self.load(self.repr(*result)?, ptr)?;
                 self.put(*result, values);
@@ -1120,27 +1578,11 @@ impl Builder<'_, '_> {
             }
             End::Branch { condition, yes, no } => {
                 let c = self.one(*condition)?;
-                let y = self.args(yes)?;
-                let n = self.args(no)?;
-                self.b.ins().brif(
-                    c,
-                    self.blocks[yes.target as usize],
-                    &y,
-                    self.blocks[no.target as usize],
-                    &n,
-                );
+                self.branch(c, yes, no)?;
             }
             End::Guard { check, yes, no } => {
                 let c = self.predicate(*check)?;
-                let y = self.args(yes)?;
-                let n = self.args(no)?;
-                self.b.ins().brif(
-                    c,
-                    self.blocks[yes.target as usize],
-                    &y,
-                    self.blocks[no.target as usize],
-                    &n,
-                );
+                self.branch(c, yes, no)?;
             }
             End::Panic { site, text } => {
                 let s = &self.f.sites[*site as usize];
@@ -1191,6 +1633,8 @@ fn build_function(
     let entry = b.create_block();
     b.append_block_params_for_function_params(entry);
     let mut values = vec![None; f.types.len()];
+    let mut stack_bytes = 0usize;
+    let mut phi_slots = FxHashMap::default();
     let mut blocks = Vec::with_capacity(f.blocks.len());
     for block in &f.blocks {
         let clif = b.create_block();
@@ -1203,6 +1647,14 @@ fn build_function(
             .map_err(|_| NativeError::Invalid("block parameters"))?
         {
             let repr = f.types[*r as usize].ok_or(NativeError::Invalid("parameter type"))?;
+            if repr.aggregate_id().is_some_and(|id| {
+                meta.layouts[id as usize]
+                    .cells
+                    .iter()
+                    .any(|c| c.indirect.is_some())
+            }) {
+                phi_slots.insert(*r, create_slot(&mut b, repr, p, &mut stack_bytes)?);
+            }
             values[*r as usize] = Some(
                 lanes(repr, meta)
                     .into_iter()
@@ -1213,13 +1665,7 @@ fn build_function(
     }
     let mut locals = Vec::with_capacity(f.locals.len());
     for repr in &f.locals {
-        let size = u32::try_from(repr.size(&p.layouts).max(1))
-            .map_err(|_| NativeError::Invalid("local size"))?;
-        locals.push(b.create_sized_stack_slot(StackSlotData::new(
-            StackSlotKind::ExplicitSlot,
-            size,
-            repr.alignment(&p.layouts).trailing_zeros() as u8,
-        )));
+        locals.push(create_slot(&mut b, *repr, p, &mut stack_bytes)?);
     }
     let mut build = Builder {
         b,
@@ -1230,8 +1676,10 @@ fn build_function(
         values,
         blocks,
         locals,
-        parameter_addresses: vec![None; f.signature.parameters.len()],
+        parameter_addresses: Vec::new(),
         return_address: None,
+        phi_slots,
+        stack_bytes,
         refs: FxHashMap::default(),
         check_results: vec![None; f.checks.len()],
     };
@@ -1243,12 +1691,12 @@ fn build_function(
         offset = 1;
     }
     let mut inputs = Vec::new();
-    for (i, (repr, mode, wire)) in f.signature.parameters.iter().enumerate() {
+    for (repr, mode, wire) in &f.signature.parameters {
         let count = wire_types(wire).len();
         let incoming = &parameters[offset..offset + count];
         offset += count;
         if *mode == ParameterMode::Inout {
-            build.parameter_addresses[i] = Some(incoming[0]);
+            build.parameter_addresses.push(incoming[0]);
             inputs.extend(build.load(*repr, incoming[0])?);
         } else {
             inputs.extend(build.decode_wire(*repr, incoming)?);
@@ -1351,6 +1799,8 @@ fn build_entry(
         locals: vec![],
         parameter_addresses: vec![],
         return_address: None,
+        phi_slots: FxHashMap::default(),
+        stack_bytes: 0,
         refs: FxHashMap::default(),
         check_results: vec![],
     };

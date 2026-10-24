@@ -56,6 +56,7 @@ fn main() {
     println!("cargo:rerun-if-changed=src/shared/native_runtime.c");
     println!("cargo:rerun-if-changed=src/shared/native_numeric.h");
     println!("cargo:rerun-if-changed=src/shared/native_aggregate_runtime.h");
+    println!("cargo:rerun-if-changed=src/shared/native_owned_runtime.h");
     println!("cargo:rerun-if-changed=src/shared/native-sdk.json");
     println!("cargo:rerun-if-changed=src/shared/native_launcher_windows.c");
     println!("cargo:rerun-if-changed=src/shared/native_sandbox_linux.h");

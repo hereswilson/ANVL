@@ -1,0 +1,168 @@
+#ifndef ANVL_NATIVE_OWNED_RUNTIME_H
+#define ANVL_NATIVE_OWNED_RUNTIME_H
+/* anvl-native-runtime/1 owned primitives; physical failures after replay are infrastructure failures. */
+#define HEAP_MAX 65536u
+#define HEAP_SLOTS (HEAP_MAX*2u)
+enum owned_primitive {OWN_REQUEST=0,OWN_NEW_BOX=1,OWN_NEW_TEXT=2,OWN_FREE=3,OWN_DROP=4,
+                     OWN_TEXT_EQUAL=5,OWN_TEXT_SCALAR_COUNT=6,OWN_TEXT_SCALAR_AT=7,OWN_BOX_ADDRESS=8,
+                     OWN_COPY_BYTES=9,OWN_ZERO_BYTES=10};
+/* Arguments: request(operation,extent); box(type,initial,successful receipt);
+   text(left,length,right,length,successful receipt); free(pointer,type);
+   drop(type,value); equal(left,length,right,length); query(text,length,index);
+   box address(pointer,type). Constructors consume already verified receipts. */
+struct owned_entry {void *pointer;uint64_t type,size,ordinal;unsigned live;};
+static struct owned_entry owned_table[HEAP_SLOTS];
+static uint64_t owned_created,owned_live,owned_bytes,owned_limit,allocation_ordinal;
+static struct owned_entry *owned_find(const void *pointer,int insert) {
+    uint64_t key=(uint64_t)(uintptr_t)pointer;
+    key^=key>>33;key*=UINT64_C(0xff51afd7ed558ccd);key^=key>>33;
+    unsigned slot=(unsigned)key&(HEAP_SLOTS-1);
+    for (unsigned n=0;n<HEAP_SLOTS;++n,slot=(slot+1)&(HEAP_SLOTS-1)) {
+        struct owned_entry *entry=owned_table+slot;
+        if (entry->pointer==pointer) return entry;
+        if (!entry->pointer) {if (insert) return entry;break;}
+    }
+    infrastructure(30);
+}
+static const struct anvl_native_type *owned_type(uint64_t id) {
+    if (!(id&UINT64_C(0x80000000)) || (id&~UINT64_C(0x80000000))>=anvl_native_type_count) infrastructure(31);
+    return anvl_native_types+(id&~UINT64_C(0x80000000));
+}
+static struct owned_entry *owned_get(const void *pointer,uint64_t type) {
+    struct owned_entry *entry=owned_find(pointer,0);
+    if (!entry->live || entry->type!=type) infrastructure(32);
+    return entry;
+}
+static void *owned_allocate(uint64_t type,uint64_t size,uint64_t receipt) {
+    if (!(receipt&1) || owned_created>=owned_limit || owned_created>=HEAP_MAX || size>value_limit_bytes-owned_bytes) infrastructure(33);
+    void *pointer=malloc(size?(size_t)size:1);
+    if (!pointer) infrastructure(34);
+    struct owned_entry *entry=owned_find(pointer,1);
+    if (entry->live) infrastructure(32);
+    *entry=(struct owned_entry){pointer,type,size,receipt>>1,1};
+    ++owned_created;++owned_live;owned_bytes+=size;
+    return pointer;
+}
+static void owned_free(void *pointer,uint64_t type) {
+    struct owned_entry *entry=owned_get(pointer,type);
+    entry->live=0;--owned_live;owned_bytes-=entry->size;free(pointer);
+}
+static uint64_t owned_request(uint64_t operation,uint64_t extent) {
+    if (operation>5 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
+    put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
+    put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
+    header(24,ALLOC_REQUEST);write_all(report,24);
+    uint32_t length=response(ALLOC_RESPONSE);
+    if (length!=16 || get64(report)!=allocation_ordinal || get32(report+8)>1 || get32(report+12)) infrastructure(35);
+    uint64_t receipt=(allocation_ordinal<<1)|get32(report+8);
+    ++allocation_ordinal;return receipt;
+}
+static uint64_t text_type(void) {
+    static uint64_t cached;
+    if (!cached) {
+        for (uint64_t i=0;i<anvl_native_type_count;++i) if (anvl_native_types[i].kind==5) {cached=UINT64_C(0x80000000)|i;break;}
+        if (!cached) infrastructure(31);
+    }
+    return cached;
+}
+static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t index,int count) {
+    uint64_t found=0;
+    for (uint64_t i=0;i<length;) {
+        uint32_t scalar=bytes[i++];unsigned extra;
+        if (scalar<128) extra=0;
+        else if (scalar>=0xc2&&scalar<=0xdf) {extra=1;scalar&=31;}
+        else if (scalar>=0xe0&&scalar<=0xef) {extra=2;scalar&=15;}
+        else if (scalar>=0xf0&&scalar<=0xf4) {extra=3;scalar&=7;}
+        else {infrastructure(36);}
+        if (extra>length-i) infrastructure(36);
+        for (unsigned j=0;j<extra;++j) {unsigned next=bytes[i++];if ((next&0xc0)!=0x80) infrastructure(36);scalar=(scalar<<6)|(next&63);}
+        if ((extra==1&&scalar<0x80)||(extra==2&&scalar<0x800)||(extra==3&&scalar<0x10000)||scalar>0x10ffff||(scalar>=0xd800&&scalar<=0xdfff)) infrastructure(36);
+        if (!count && found==index) return scalar;
+        ++found;
+    }
+    return count?found:UINT32_MAX;
+}
+struct drop_task {uint64_t type,index;unsigned char *bytes;unsigned free_box;};
+static struct drop_task drop_tasks[HEAP_MAX+257];
+static void owned_drop(uint64_t id,unsigned char *bytes) {
+    size_t used=1;drop_tasks[0]=(struct drop_task){id,0,bytes,0};
+    while (used) {
+        struct drop_task *task=drop_tasks+used-1;
+        if (!(task->type&UINT64_C(0x80000000))) {--used;continue;}
+        const struct anvl_native_type *type=owned_type(task->type);
+        if (task->free_box) {owned_free(task->bytes,task->type);--used;continue;}
+        if (type->kind==5) {
+            if (get64(task->bytes+16)) owned_free((void *)(uintptr_t)get64(task->bytes),task->type);
+            --used;continue;
+        }
+        if (type->kind==6) {
+            unsigned char *pointer=(unsigned char *)(uintptr_t)get64(task->bytes);
+            owned_get(pointer,task->type);
+            task->free_box=1;task->bytes=pointer;
+            if (used==HEAP_MAX+257) infrastructure(37);
+            drop_tasks[used++]=(struct drop_task){type->a,0,pointer,0};continue;
+        }
+        if (type->kind==7) {--used;continue;}
+        if (type->kind==3) {
+            uint32_t tag=get32(task->bytes);
+            if (tag>=type->b||type->a+tag>=anvl_native_field_count) infrastructure(22);
+            const struct anvl_native_field *field=anvl_native_fields+type->a+tag;
+            if (field->type==UINT64_MAX) {--used;continue;}
+            task->type=field->type;task->bytes+=field->offset;continue;
+        }
+        uint64_t child;unsigned char *pointer;
+        if (type->kind==4) {
+            if (task->index==type->b) {--used;continue;}
+            child=type->a;pointer=task->bytes+task->index++*type->c;
+        } else if (type->kind==1||type->kind==2) {
+            if (task->index==type->b) {--used;continue;}
+            uint64_t field_index=type->a+task->index++;
+            if (field_index>=anvl_native_field_count) infrastructure(22);
+            const struct anvl_native_field *field=anvl_native_fields+field_index;
+            child=field->type;pointer=task->bytes+field->offset;
+        } else infrastructure(31);
+        if (used==HEAP_MAX+257) infrastructure(37);
+        drop_tasks[used++]=(struct drop_task){child,0,pointer,0};
+    }
+}
+static void owned_normal_exit(void) {if (owned_live) infrastructure(38);}
+static void owned_copy(uint64_t id,unsigned char *to,const unsigned char *from) {
+    if (!(id&UINT64_C(0x80000000))) {memcpy(to,from,scalar_bytes(id));return;}
+    const struct anvl_native_type *type=owned_type(id);
+    if (type->kind>=5&&type->kind<=7) {memcpy(to,from,(size_t)type->size);return;}
+    if (type->kind==3) {
+        uint32_t tag=get32(from);if (tag>=type->b||type->a+tag>=anvl_native_field_count) infrastructure(22);
+        put32(to,tag);const struct anvl_native_field *field=anvl_native_fields+type->a+tag;
+        if (field->type!=UINT64_MAX) owned_copy(field->type,to+field->offset,from+field->offset);
+    } else if (type->kind==4) {
+        for (uint64_t i=0;i<type->b;++i) owned_copy(type->a,to+i*type->c,from+i*type->c);
+    } else if (type->kind==1||type->kind==2) {
+        if (type->a>anvl_native_field_count||type->b>anvl_native_field_count-type->a) infrastructure(22);
+        for (uint64_t i=0;i<type->b;++i) {const struct anvl_native_field *field=anvl_native_fields+type->a+i;owned_copy(field->type,to+field->offset,from+field->offset);}
+    } else infrastructure(31);
+}
+uint64_t anvl_owned(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e) {
+    if (op==OWN_REQUEST) return owned_request(a,b);
+    if (op==OWN_NEW_BOX) {
+        const struct anvl_native_type *type=owned_type(a);
+        if (type->kind!=6) infrastructure(31);
+        uint64_t size=value_size(type->a);void *pointer=owned_allocate(a,size,c);
+        memset(pointer,0,(size_t)size);owned_copy(type->a,pointer,(const void *)(uintptr_t)b);return (uint64_t)(uintptr_t)pointer;
+    }
+    if (op==OWN_NEW_TEXT) {
+        if (d>UINT64_MAX-b) infrastructure(33);
+        unsigned char *pointer=owned_allocate(text_type(),b+d,e);
+        if (b) memcpy(pointer,(const void *)(uintptr_t)a,(size_t)b);
+        if (d) memcpy(pointer+b,(const void *)(uintptr_t)c,(size_t)d);
+        return (uint64_t)(uintptr_t)pointer;
+    }
+    if (op==OWN_FREE) {owned_free((void *)(uintptr_t)a,b);return 0;}
+    if (op==OWN_DROP) {owned_drop(a,(unsigned char *)(uintptr_t)b);return 0;}
+    if (op==OWN_TEXT_EQUAL) return b==d&&(!b||memcmp((const void *)(uintptr_t)a,(const void *)(uintptr_t)c,(size_t)b)==0);
+    if (op==OWN_TEXT_SCALAR_COUNT||op==OWN_TEXT_SCALAR_AT) return text_scalar((const unsigned char *)(uintptr_t)a,b,c,op==OWN_TEXT_SCALAR_COUNT);
+    if (op==OWN_BOX_ADDRESS) {owned_get((const void *)(uintptr_t)a,b);return a;}
+    if (op==OWN_COPY_BYTES) {if (c) memmove((void *)(uintptr_t)a,(const void *)(uintptr_t)b,(size_t)c);return 0;}
+    if (op==OWN_ZERO_BYTES) {if (b) memset((void *)(uintptr_t)a,0,(size_t)b);return 0;}
+    infrastructure(39);
+}
+#endif
