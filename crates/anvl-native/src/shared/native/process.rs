@@ -469,8 +469,13 @@ impl LinkedProgram<'_> {
                         }
                         encoded.extend_from_slice(&chunk);
                     }
-                    let value =
-                        super::value::decode(p, signature.result, &encoded, input.limits())?;
+                    let value = super::value::decode(
+                        p,
+                        signature.result,
+                        &encoded,
+                        input.limits(),
+                        &allocator.events,
+                    )?;
                     break (Outcome::Return(value), elapsed, 0);
                 }
                 7 => {

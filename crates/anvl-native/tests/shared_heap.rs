@@ -57,6 +57,39 @@ fn compare_program(
                     .unwrap(),
                 reference
             );
+            #[cfg(feature = "native-dev")]
+            if count == 1
+                && target
+                    == if cfg!(windows) {
+                        Target::WindowsX64V2
+                    } else {
+                        Target::LinuxX64V2
+                    }
+            {
+                use shared::native::{self, NativeError, Optimization, Options};
+                for optimization in [Optimization::None, Optimization::Speed] {
+                    let artifact = native::compile(
+                        &verified,
+                        &Options {
+                            optimization,
+                            verifier: true,
+                            ..Options::default()
+                        },
+                    )
+                    .unwrap();
+                    let linked = artifact.link(NonZeroUsize::MIN).unwrap();
+                    match linked.execute(&input) {
+                        Ok(result) => assert_eq!(result.observation, reference),
+                        Err(NativeError::InvalidInput(invalid)) => {
+                            assert_eq!(Some(&invalid), reference.invalid())
+                        }
+                        Err(NativeError::Incomplete(limit)) => {
+                            assert_eq!(Some(limit), reference.limit())
+                        }
+                        Err(error) => panic!("native heap contract: {error:?}"),
+                    }
+                }
+            }
         }
     }
     reference
@@ -292,5 +325,216 @@ fn all_six_allocation_contracts_replay_success_failure_and_invalid_inputs() {
             input.extend(entries);
             assert!(!compare_program(&program, &input, false).complete());
         }
+    }
+}
+
+#[test]
+fn verified_box_arrays_preserve_ordinals_and_drop_nested_heap_text() {
+    use anvl_runtime::{
+        EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraphBuilder, ExecutableNodeFacts,
+        SemanticOp,
+    };
+    use anvl_semantic::{AccessTransition, ValueCategory};
+    use anvl_type::{CanonicalType as T, Effect, PrimitiveType as P};
+    // Affine array source elaboration is still closed; exercise verified SSA's contracts.
+    for (boxed, zero, discard) in [
+        (true, false, false),
+        (false, false, false),
+        (true, false, true),
+        (false, false, true),
+        (true, true, false),
+        (false, true, false),
+    ] {
+        let mut budget =
+            AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
+        let seed = compile_source_with_admission(
+            b"module main;fn main()->Box<text> !{alloc}{box(\"seed\")}",
+            TargetPointerWidth::W64,
+            &mut budget,
+        )
+        .unwrap()
+        .program;
+        let signature = seed
+            .functions()
+            .iter()
+            .find(|f| f.function().subject() == seed.entry())
+            .unwrap()
+            .function()
+            .signature();
+        let anvl_ssa::SsaType::Language(box_type) = signature.result() else {
+            unreachable!()
+        };
+        let ty = T::Array {
+            element: Box::new(if boxed {
+                box_type.clone()
+            } else {
+                T::Primitive(P::Text)
+            }),
+            length: if zero { 0 } else { 2 },
+        };
+        let owner = seed.entry().clone();
+        let mut graph = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
+            .nominal_context(seed.nominal_context().unwrap().clone());
+        let facts = |ty, effects, ordinal| {
+            ExecutableNodeFacts::new(
+                ty,
+                effects,
+                ValueCategory::Value,
+                AccessTransition::None,
+                ordinal,
+            )
+        };
+        let mut boxes = Vec::new();
+        for (i, text) in ["aé", "🦀"]
+            .into_iter()
+            .take(if zero { 1 } else { 2 })
+            .enumerate()
+        {
+            let literal = graph
+                .add_typed_node(
+                    owner.clone(),
+                    facts(T::Primitive(P::Text), vec![], i as u32 * 3),
+                    SemanticOp::Literal(RuntimeValue::Text(text.into())),
+                )
+                .unwrap();
+            let owned = graph
+                .add_typed_node(
+                    owner.clone(),
+                    facts(T::Primitive(P::Text), vec![Effect::Alloc], i as u32 * 3 + 1),
+                    SemanticOp::Allocate {
+                        operation: A::TextClone,
+                        arguments: Box::new([literal]),
+                    },
+                )
+                .unwrap();
+            boxes.push(if boxed {
+                graph
+                    .add_typed_node(
+                        owner.clone(),
+                        facts(box_type.clone(), vec![Effect::Alloc], i as u32 * 3 + 2),
+                        SemanticOp::Allocate {
+                            operation: A::Box,
+                            arguments: Box::new([owned]),
+                        },
+                    )
+                    .unwrap()
+            } else {
+                owned
+            });
+        }
+        let initial = zero.then(|| boxes[0]);
+        let body = graph
+            .add_typed_node(
+                owner.clone(),
+                facts(
+                    ty.clone(),
+                    if zero { vec![] } else { vec![Effect::Alloc] },
+                    6,
+                ),
+                SemanticOp::Array(if zero { Box::new([]) } else { boxes.into() }),
+            )
+            .unwrap();
+        let body = if let Some(initial) = initial {
+            graph
+                .add_typed_node(
+                    owner.clone(),
+                    facts(ty.clone(), vec![Effect::Alloc], 7),
+                    SemanticOp::Let {
+                        binder: anvl_runtime::BinderId::new(owner.clone(), 0, 0),
+                        initializer: initial,
+                        body,
+                        affine: true,
+                    },
+                )
+                .unwrap()
+        } else {
+            body
+        };
+        let (body, result_type) = if discard {
+            let tail = graph
+                .add_typed_node(
+                    owner.clone(),
+                    facts(T::Primitive(P::U8), vec![], 7),
+                    SemanticOp::Literal(RuntimeValue::Unsigned {
+                        width: IntegerWidth::W8,
+                        value: 7,
+                    }),
+                )
+                .unwrap();
+            let block = graph
+                .add_typed_node(
+                    owner.clone(),
+                    facts(T::Primitive(P::U8), vec![Effect::Alloc], 8),
+                    SemanticOp::Let {
+                        binder: anvl_runtime::BinderId::new(owner.clone(), 0, 0),
+                        initializer: body,
+                        body: tail,
+                        affine: true,
+                    },
+                )
+                .unwrap();
+            (block, T::Primitive(P::U8))
+        } else {
+            (body, ty)
+        };
+        let entry = graph
+            .add_definition(ExecutableDefinition::new(owner, [], body))
+            .unwrap();
+        let graph = graph.finish(entry).unwrap();
+        let program = anvl_ssa::lower_program(
+            &graph,
+            [(
+                entry,
+                anvl_ssa::LoweringSignature::new(
+                    [],
+                    anvl_ssa::SsaType::Language(result_type),
+                    [Effect::Alloc],
+                ),
+            )],
+            anvl_elaborate::CompilationLimits::default().ssa,
+        )
+        .unwrap();
+        let result = compare_program(&program, &[], true);
+        let expected = if discard {
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: 7,
+            }
+        } else if zero {
+            RuntimeValue::Array(Box::new([]))
+        } else if boxed {
+            RuntimeValue::Array(
+                vec![
+                    RuntimeValue::LogicalBox {
+                        allocation_ordinal: 1,
+                        value: Box::new(RuntimeValue::Text("aé".into())),
+                    },
+                    RuntimeValue::LogicalBox {
+                        allocation_ordinal: 3,
+                        value: Box::new(RuntimeValue::Text("🦀".into())),
+                    },
+                ]
+                .into(),
+            )
+        } else {
+            RuntimeValue::Array(
+                vec![
+                    RuntimeValue::Text("aé".into()),
+                    RuntimeValue::Text("🦀".into()),
+                ]
+                .into(),
+            )
+        };
+        assert_eq!(result.outcome(), Some(&Outcome::Return(expected)));
+        assert_eq!(
+            result.allocation_events().len(),
+            if zero {
+                if boxed { 2 } else { 1 }
+            } else if boxed {
+                4
+            } else {
+                2
+            }
+        );
     }
 }

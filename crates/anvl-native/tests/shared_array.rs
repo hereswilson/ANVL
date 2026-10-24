@@ -41,6 +41,38 @@ fn compare_program(
                     .unwrap(),
                 reference
             );
+            #[cfg(feature = "native-dev")]
+            if n == 1
+                && arguments.is_empty()
+                && target
+                    == if cfg!(windows) {
+                        Target::WindowsX64V2
+                    } else {
+                        Target::LinuxX64V2
+                    }
+            {
+                use shared::native::{self, Optimization, Options};
+                for optimization in [Optimization::None, Optimization::Speed] {
+                    let artifact = native::compile(
+                        &verified,
+                        &Options {
+                            optimization,
+                            verifier: true,
+                            ..Options::default()
+                        },
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        artifact
+                            .link(NonZeroUsize::MIN)
+                            .unwrap()
+                            .execute(&input)
+                            .unwrap()
+                            .observation,
+                        reference
+                    );
+                }
+            }
         }
     }
     reference

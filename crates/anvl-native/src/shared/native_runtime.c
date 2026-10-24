@@ -169,6 +169,7 @@ uint64_t anvl_argument_high(uint64_t ordinal) {
     return arguments[ordinal][1];
 }
 _Noreturn void anvl_return_scalar(uint64_t type, uint64_t low, uint64_t high) {
+    owned_normal_exit();
     if (type > UINT32_MAX) infrastructure(2);
     put64(report, elapsed_ns()); put32(report + 8, (uint32_t)type);
     put64(report + 12, low); put64(report + 20, high);
@@ -282,6 +283,7 @@ int main(int argc, char **argv) {
     value_limit_bytes=get64(report+40);
     value_limit_elements=get64(report+56);
     value_limit_depth=get32(report+64);
+    owned_limit=get64(report+48);
     if (!enter_sandbox()) infrastructure(6);
     put32(report, 1);
 #ifdef _WIN32
