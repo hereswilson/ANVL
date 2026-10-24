@@ -6,6 +6,13 @@ struct anvl_native_field {uint64_t type,offset;};
 extern const uint64_t anvl_native_type_count,anvl_native_field_count;
 extern const struct anvl_native_type anvl_native_types[];
 extern const struct anvl_native_field anvl_native_fields[];
+extern const uint64_t anvl_native_function_count,anvl_native_functions[];
+static uint32_t function_index(uint64_t pointer) {
+    uint64_t low=0,high=anvl_native_function_count;
+    while (low<high) {uint64_t mid=low+(high-low)/2;if (anvl_native_functions[mid]<pointer) low=mid+1;else high=mid;}
+    if (low==anvl_native_function_count||anvl_native_functions[low]!=pointer||low>UINT32_MAX) infrastructure(40);
+    return (uint32_t)low;
+}
 static uint32_t value_used;
 static uint64_t value_bytes,value_elements;
 static uint64_t value_limit_bytes,value_limit_elements,value_limit_depth;
@@ -79,6 +86,8 @@ static void visit_value(uint64_t id,const unsigned char *bytes,uint64_t depth) {
         struct owned_entry *entry=owned_get(pointer,id);
         unsigned char encoded[8];put64(encoded,entry->ordinal);value_write(encoded,8);
         visit_value(type->a,pointer,depth+1);
+    } else if (type->kind==7) {
+        unsigned char encoded[4];put32(encoded,function_index(get64(bytes)));value_write(encoded,4);
     } else infrastructure(24);
 }
 _Noreturn void anvl_return_value(uint64_t type,const unsigned char *bytes) {

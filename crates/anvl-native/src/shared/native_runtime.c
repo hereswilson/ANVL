@@ -284,6 +284,8 @@ int main(int argc, char **argv) {
     value_limit_elements=get64(report+56);
     value_limit_depth=get32(report+64);
     owned_limit=get64(report+48);
+    for (uint64_t i=1;i<anvl_native_function_count;++i)
+        if (anvl_native_functions[i]<=anvl_native_functions[i-1]) infrastructure(40);
     if (!enter_sandbox()) infrastructure(6);
     put32(report, 1);
 #ifdef _WIN32
