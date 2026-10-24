@@ -597,7 +597,7 @@ fn cold_panic_calls_keep_their_own_source_lines() {
             let object::RelocationTarget::Symbol(symbol) = r.target() else {
                 return None;
             };
-            (object.symbol_by_index(symbol).unwrap().name().unwrap() == "anvl_panic")
+            (object.symbol_by_index(symbol).unwrap().name().unwrap() == "anvl_panic_bridge")
                 .then_some(offset)
         })
         .collect::<Vec<_>>();

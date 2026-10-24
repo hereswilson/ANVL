@@ -75,6 +75,23 @@ pub struct Execution {
 }
 impl<'a> Artifact<'a> {
     pub fn link(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
+        self.link_runtime(
+            workers,
+            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-runtime.obj")),
+        )
+    }
+    #[cfg(test)]
+    pub(super) fn link_test_runtime(
+        &self,
+        runtime: &[u8],
+    ) -> Result<LinkedProgram<'a>, NativeError> {
+        self.link_runtime(NonZeroUsize::MIN, runtime)
+    }
+    fn link_runtime(
+        &self,
+        workers: NonZeroUsize,
+        runtime: &[u8],
+    ) -> Result<LinkedProgram<'a>, NativeError> {
         let target = self.program.target();
         if target != host_target()? {
             return Err(NativeError::Unsupported("cross-target execution"));
@@ -87,10 +104,7 @@ impl<'a> Artifact<'a> {
         sdk.check_link_inputs().map_err(NativeError::Sdk)?;
         let directory = Directory::create()?;
         let object = directory.write("module.o", &self.object)?;
-        let runtime = directory.write(
-            "runtime.o",
-            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-runtime.obj")),
-        )?;
+        let runtime = directory.write("runtime.o", runtime)?;
         let executable = directory.0.join("program.exe");
         #[cfg(windows)]
         directory.write(

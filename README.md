@@ -67,6 +67,17 @@ observation/replay protocol. Unsupported representations produce an error.
 `examples/basics/run.py --compare-native` also reports native coverage.
 Plain `anvl run` continues to use the reference and SSA interpreters.
 
+Native primitive, helper and ABI conformance uses separate AOT test processes
+and the same pinned SDK. Run the regular suite with
+`cargo test --release --locked -p anvl-native --features native-dev --lib conformance`.
+The long `exhaustive_word_operand_pairs` and isolated `e7_v0_abi_gate` tests
+also require `-- --ignored --nocapture`, with one test selected at a time.
+The word test covers every pair of 16-bit operands in bounded child batches.
+The E7 control fixes x86-64-v2 and compares four code placements and five
+processes per kernel; keep the laptop otherwise idle for this measurement.
+`ordinary_recording_spike` is an unapproved, allocation-only test fixture;
+the CLI continues to use full recording and replay.
+
 From the repository root:
 
 ```powershell

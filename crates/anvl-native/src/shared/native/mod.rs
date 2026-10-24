@@ -1,5 +1,7 @@
 //! Opt-in Cranelift AOT adapter. Generated code runs only in a child process.
 mod codegen;
+#[cfg(test)]
+mod conformance;
 mod layout;
 mod object;
 mod process;
