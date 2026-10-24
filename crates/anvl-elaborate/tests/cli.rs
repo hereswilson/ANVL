@@ -3,6 +3,46 @@ use std::{path::PathBuf, process::Command};
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
 #[test]
+fn native_cli_is_opt_in_and_comparison_runs_both_modes() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/quickstart.anvl");
+    for mode in ["none", "speed"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .env("ANVL_PROFILE_COMPILE", "1")
+            .arg("run")
+            .arg(&source)
+            .args(BUDGET)
+            .args(["--native", "--native-opt", mode])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"42\n");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains("compile stage: clean native build:"));
+        assert!(stderr.contains("compile stage: native child:"));
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(&source)
+        .args(BUDGET)
+        .args(["--compare-native", "--compare-lowered"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, b"42\n");
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.contains("native: matched"));
+    assert!(stderr.contains("lowered: matched"));
+}
+
+#[test]
 fn compile_stage_profile_preserves_check_output() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../examples/basics/08_nested_struct.anvl");

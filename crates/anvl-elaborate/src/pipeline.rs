@@ -1,5 +1,5 @@
 use crate::{
-    ElaborationLimits, elaborate_checked_module_with_workers, elaborate_log_stream_module,
+    ElaborationLimits, elaborate_checked_module_with_source_locations, elaborate_log_stream_module,
     runtime_parameter_mode,
 };
 use anvl_resolve::{
@@ -41,6 +41,8 @@ impl CompileTimer {
 /// The same checked pipeline feeds both interpreters and backend lowering.
 pub struct Compilation<S = anvl_semantic::BuildGraph> {
     pub semantic: S,
+    /// Reporting only; excluded from semantic identities and execution facts.
+    pub source_locations: crate::SourceLocations,
     pub interface: anvl_semantic::SourceInterface,
     pub graph: anvl_runtime::ExecutableGraph,
     pub program: anvl_ssa::VerifiedProgram,
@@ -134,6 +136,7 @@ pub fn compile_source_with_profile_and_workers(
         diagnostic,
         |graph| graph,
         workers,
+        false,
     )
     .map_err(CheckedCompilationError::Source)?;
     let mut timer = CompileTimer::new();
@@ -179,6 +182,36 @@ pub fn compile_source_for_process_exit_with_workers(
         diagnostic,
         drop,
         workers,
+        false,
+    )
+    .map_err(CheckedCompilationError::Source)?;
+    let mut timer = CompileTimer::new();
+    compiled.program = compiled
+        .program
+        .admit(budget)
+        .map_err(CheckedCompilationError::Link)?;
+    timer.finish("admission");
+    Ok(compiled)
+}
+
+/// One-shot native compilation retains source offsets, not the front-end graph.
+pub fn compile_source_for_native_with_workers(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation<()>, CheckedCompilationError> {
+    *diagnostic = None;
+    let mut compiled = compile_pipeline_inner(
+        bytes,
+        target,
+        CompilationLimits::ordinary_programs(),
+        false,
+        diagnostic,
+        drop,
+        workers,
+        true,
     )
     .map_err(CheckedCompilationError::Source)?;
     let mut timer = CompileTimer::new();
@@ -629,6 +662,7 @@ fn compile_pipeline(
         diagnostic,
         |graph| graph,
         std::num::NonZeroUsize::MIN,
+        false,
     )
 }
 
@@ -641,6 +675,7 @@ fn compile_pipeline_inner<S>(
     diagnostic: &mut Option<CompilationDiagnostic>,
     retain_semantic: impl FnOnce(anvl_semantic::BuildGraph) -> S,
     workers: std::num::NonZeroUsize,
+    capture_sources: bool,
 ) -> Result<Compilation<S>, String> {
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
@@ -964,6 +999,7 @@ fn compile_pipeline_inner<S>(
     let elaboration = semantic.elaboration_metadata();
     let semantic = retain_semantic(semantic);
     timer.finish("source metadata");
+    let mut source_locations = Vec::new();
     let graph = if log_stream {
         elaborate_log_stream_module(
             &inputs,
@@ -975,7 +1011,7 @@ fn compile_pipeline_inner<S>(
             limits.elaboration,
         )
     } else {
-        elaborate_checked_module_with_workers(
+        elaborate_checked_module_with_source_locations(
             input,
             &resolved,
             &checked,
@@ -984,6 +1020,7 @@ fn compile_pipeline_inner<S>(
             target,
             limits.elaboration,
             workers,
+            capture_sources.then_some(&mut source_locations),
         )
     }
     .map_err(|error| {
@@ -1144,6 +1181,7 @@ fn compile_pipeline_inner<S>(
     timer.finish("SSA");
     Ok(Compilation {
         semantic,
+        source_locations,
         interface,
         graph,
         program,

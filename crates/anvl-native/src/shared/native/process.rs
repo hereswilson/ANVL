@@ -1,0 +1,592 @@
+use super::*;
+use anvl_runtime::{
+    MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
+};
+use std::{
+    fs::{self, OpenOptions},
+    hash::{BuildHasher, Hasher},
+    io::{Read, Write},
+    net::{TcpListener, TcpStream},
+    path::{Path, PathBuf},
+    process::{Child, Command, Stdio},
+    sync::atomic::{AtomicU64, Ordering},
+    thread,
+    time::{Duration, Instant},
+};
+
+const FRAME_MAX: usize = 4 * 1024 * 1024;
+const TIMEOUT: Duration = Duration::from_secs(120);
+static SEQUENCE: AtomicU64 = AtomicU64::new(0);
+struct Directory(PathBuf);
+impl Directory {
+    fn create() -> Result<Self, NativeError> {
+        let base = std::env::temp_dir().canonicalize().map_err(io_error)?;
+        let dir = base.join(format!(
+            "anvl-native-{}-{}",
+            std::process::id(),
+            SEQUENCE.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&dir).map_err(io_error)?;
+        Ok(Self(dir))
+    }
+    fn write(&self, name: &str, bytes: &[u8]) -> Result<PathBuf, NativeError> {
+        let path = self.0.join(name);
+        let mut f = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .map_err(io_error)?;
+        f.write_all(bytes).map_err(io_error)?;
+        Ok(path)
+    }
+}
+impl Drop for Directory {
+    fn drop(&mut self) {
+        for name in ["module.o", "runtime.o", "program.exe", "launcher.exe"] {
+            let _ = fs::remove_file(self.0.join(name));
+        }
+        let _ = fs::remove_dir(&self.0);
+    }
+}
+fn io_error(e: std::io::Error) -> NativeError {
+    NativeError::Process(e.to_string())
+}
+fn host_target() -> Result<Target, NativeError> {
+    if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+        Ok(Target::WindowsX64V2)
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        Ok(Target::LinuxX64V2)
+    } else {
+        Err(NativeError::Unsupported("native execution host"))
+    }
+}
+pub struct LinkedProgram<'a> {
+    program: &'a VerifiedLoweredProgram,
+    contract: [u8; 32],
+    site_starts: Vec<u32>,
+    directory: Directory,
+    executable: PathBuf,
+    pub link_time: Duration,
+}
+pub struct Execution {
+    pub observation: SemanticObservation,
+    pub wall_time: Duration,
+    pub kernel_time: Duration,
+}
+impl<'a> Artifact<'a> {
+    pub fn link(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
+        let target = self.program.target();
+        if target != host_target()? {
+            return Err(NativeError::Unsupported("cross-target execution"));
+        }
+        let sdk = crate::dev_sdk::Sdk::admit(
+            target.triple(),
+            Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")),
+        )
+        .map_err(NativeError::Sdk)?;
+        sdk.check_link_inputs().map_err(NativeError::Sdk)?;
+        let directory = Directory::create()?;
+        let object = directory.write("module.o", &self.object)?;
+        let runtime = directory.write(
+            "runtime.o",
+            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-runtime.obj")),
+        )?;
+        let executable = directory.0.join("program.exe");
+        #[cfg(windows)]
+        directory.write(
+            "launcher.exe",
+            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),
+        )?;
+        let mut command = Command::new(sdk.linker.path());
+        command.env_clear().args(&sdk.link_before);
+        if target == Target::WindowsX64V2 {
+            command.env(
+                "SystemRoot",
+                std::env::var_os("SystemRoot").ok_or(NativeError::Invalid("SystemRoot"))?,
+            );
+            command
+                .arg(format!("/threads:{}", workers.get()))
+                .arg(format!("/out:{}", executable.display()));
+        } else {
+            command
+                .arg(format!("--threads={}", workers.get()))
+                .arg("-o")
+                .arg(&executable);
+        }
+        let started = Instant::now();
+        let result = command
+            .arg(object)
+            .arg(runtime)
+            .args(&sdk.link_after)
+            .output()
+            .map_err(io_error)?;
+        let link_time = started.elapsed();
+        if !result.status.success() {
+            return Err(NativeError::Link(
+                String::from_utf8_lossy(&result.stderr)
+                    .chars()
+                    .take(4096)
+                    .collect(),
+            ));
+        }
+        if !executable.is_file() {
+            return Err(NativeError::Protocol("linker produced no executable"));
+        }
+        Ok(LinkedProgram {
+            program: self.program,
+            contract: self.contract,
+            site_starts: self.site_starts.clone(),
+            directory,
+            executable,
+            link_time,
+        })
+    }
+}
+struct Running(Child);
+impl Drop for Running {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+#[cfg(windows)]
+struct ProfileCleanup {
+    launcher: PathBuf,
+    nonce: String,
+}
+#[cfg(windows)]
+impl Drop for ProfileCleanup {
+    fn drop(&mut self) {
+        use std::os::windows::process::CommandExt;
+        let _ = Command::new(&self.launcher)
+            .arg("--cleanup")
+            .arg(&self.nonce)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(0x08000000)
+            .status();
+    }
+}
+fn nonce() -> [u8; 16] {
+    let a = std::collections::hash_map::RandomState::new();
+    let b = std::collections::hash_map::RandomState::new();
+    let mut a = a.build_hasher();
+    let mut b = b.build_hasher();
+    a.write_u64(SEQUENCE.fetch_add(1, Ordering::Relaxed));
+    b.write_u32(std::process::id());
+    let mut out = [0; 16];
+    out[..8].copy_from_slice(&a.finish().to_le_bytes());
+    out[8..].copy_from_slice(&b.finish().to_le_bytes());
+    out
+}
+fn hex(bytes: &[u8]) -> String {
+    const H: &[u8] = b"0123456789abcdef";
+    bytes
+        .iter()
+        .flat_map(|b| [H[(b >> 4) as usize] as char, H[(b & 15) as usize] as char])
+        .collect()
+}
+fn put32(out: &mut Vec<u8>, n: u32) {
+    out.extend_from_slice(&n.to_le_bytes());
+}
+fn put64(out: &mut Vec<u8>, n: u64) {
+    out.extend_from_slice(&n.to_le_bytes());
+}
+fn get32(bytes: &[u8], offset: usize) -> Result<u32, NativeError> {
+    Ok(u32::from_le_bytes(
+        bytes
+            .get(offset..offset + 4)
+            .ok_or(NativeError::Protocol("truncated u32"))?
+            .try_into()
+            .map_err(|_| NativeError::Protocol("u32"))?,
+    ))
+}
+fn get64(bytes: &[u8], offset: usize) -> Result<u64, NativeError> {
+    Ok(u64::from_le_bytes(
+        bytes
+            .get(offset..offset + 8)
+            .ok_or(NativeError::Protocol("truncated u64"))?
+            .try_into()
+            .map_err(|_| NativeError::Protocol("u64"))?,
+    ))
+}
+fn read_frame(
+    socket: &mut TcpStream,
+    ordinal: u64,
+    deadline: Instant,
+) -> Result<(u16, Vec<u8>), NativeError> {
+    let remaining = deadline
+        .checked_duration_since(Instant::now())
+        .ok_or(NativeError::Protocol("native time limit"))?;
+    socket.set_read_timeout(Some(remaining)).map_err(io_error)?;
+    let mut header = [0; 16];
+    socket.read_exact(&mut header).map_err(io_error)?;
+    if header[4..6] != [1, 0] || get64(&header, 8)? != ordinal {
+        return Err(NativeError::Protocol("frame version/order"));
+    }
+    let length = get32(&header, 0)? as usize;
+    if length > FRAME_MAX {
+        return Err(NativeError::Protocol("frame length"));
+    }
+    let mut bytes = vec![0; length];
+    socket.read_exact(&mut bytes).map_err(io_error)?;
+    Ok((u16::from_le_bytes([header[6], header[7]]), bytes))
+}
+fn write_frame(
+    socket: &mut TcpStream,
+    kind: u16,
+    ordinal: u64,
+    bytes: &[u8],
+) -> Result<(), NativeError> {
+    let mut header = Vec::with_capacity(16);
+    put32(
+        &mut header,
+        u32::try_from(bytes.len()).map_err(|_| NativeError::Protocol("response length"))?,
+    );
+    header.extend_from_slice(&1u16.to_le_bytes());
+    header.extend_from_slice(&kind.to_le_bytes());
+    put64(&mut header, ordinal);
+    socket
+        .write_all(&header)
+        .and_then(|_| socket.write_all(bytes))
+        .map_err(io_error)
+}
+impl LinkedProgram<'_> {
+    pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
+        let p = &self.program.program;
+        let signature = &p.functions[p.entry as usize].signature;
+        if input.arguments().len() != signature.parameters.len() {
+            return Err(NativeError::Protocol("entry argument count"));
+        }
+        let mut start = Vec::new();
+        put32(&mut start, 0);
+        put32(&mut start, input.arguments().len() as u32);
+        put32(&mut start, u32::from(input.sufficient_resources()));
+        put32(&mut start, 0);
+        for limit in [
+            input.limits().allocator_requests(),
+            input.limits().trace_events(),
+            input.limits().host_requests(),
+            input.limits().value_bytes(),
+            input.limits().heap_objects(),
+            input.limits().value_elements(),
+        ] {
+            put64(&mut start, limit as u64);
+        }
+        put32(
+            &mut start,
+            u32::try_from(input.limits().value_depth())
+                .map_err(|_| NativeError::Protocol("value depth"))?,
+        );
+        put32(&mut start, 0);
+        for ((repr, mode, _), value) in signature.parameters.iter().zip(input.arguments()) {
+            if *mode != ParameterMode::Read {
+                return Err(NativeError::Unsupported(
+                    "native entry requires read-only scalars",
+                ));
+            }
+            let k = repr
+                .scalar_kind()
+                .ok_or(NativeError::Unsupported("native entry scalar"))?;
+            let bits = k
+                .encode(value)
+                .ok_or(NativeError::Protocol("entry scalar validity"))?;
+            put64(&mut start, bits as u64);
+            put64(&mut start, (bits >> 64) as u64);
+        }
+        let mut allocator = super::super::replay::Allocator::new(input);
+        let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(io_error)?;
+        listener.set_nonblocking(true).map_err(io_error)?;
+        let nonce = nonce();
+        #[cfg(windows)]
+        let _profile_cleanup = ProfileCleanup {
+            launcher: self.directory.0.join("launcher.exe"),
+            nonce: hex(&nonce),
+        };
+        #[cfg(windows)]
+        let mut command = {
+            let mut c = Command::new(self.directory.0.join("launcher.exe"));
+            c.arg(&self.executable);
+            c
+        };
+        #[cfg(not(windows))]
+        let mut command = Command::new(&self.executable);
+        command
+            .env_clear()
+            .current_dir(&self.directory.0)
+            .arg(listener.local_addr().map_err(io_error)?.port().to_string())
+            .arg(hex(&nonce))
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        if cfg!(windows) {
+            for name in ["SystemRoot", "USERPROFILE", "LOCALAPPDATA", "APPDATA"] {
+                command.env(
+                    name,
+                    std::env::var_os(name)
+                        .ok_or(NativeError::Invalid("Windows profile environment"))?,
+                );
+            }
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let started = Instant::now();
+        let deadline = started + TIMEOUT;
+        let mut child = Running(command.spawn().map_err(io_error)?);
+        let stdout = child
+            .0
+            .stdout
+            .take()
+            .ok_or(NativeError::Protocol("stdout capture"))?;
+        let stderr = child
+            .0
+            .stderr
+            .take()
+            .ok_or(NativeError::Protocol("stderr capture"))?;
+        let capture = |stream: Box<dyn Read + Send>| {
+            thread::spawn(move || {
+                let mut bytes = Vec::new();
+                stream
+                    .take((FRAME_MAX + 1) as u64)
+                    .read_to_end(&mut bytes)
+                    .map(|_| bytes)
+            })
+        };
+        let stdout = capture(Box::new(stdout));
+        let stderr = capture(Box::new(stderr));
+        let mut socket = loop {
+            match listener.accept() {
+                Ok((socket, _)) => break socket,
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+                Err(e) => return Err(io_error(e)),
+            }
+            if child.0.try_wait().map_err(io_error)?.is_some() {
+                return Err(NativeError::Protocol("child exited before handshake"));
+            }
+            if Instant::now() >= deadline {
+                return Err(NativeError::Protocol("child handshake timeout"));
+            }
+            thread::sleep(Duration::from_millis(1));
+        };
+        socket.set_nonblocking(false).map_err(io_error)?;
+        socket.set_nodelay(true).map_err(io_error)?;
+        socket.set_write_timeout(Some(TIMEOUT)).map_err(io_error)?;
+        let (kind, hello) = read_frame(&mut socket, 0, deadline)?;
+        if kind == 10 && hello.len() == 8 {
+            return Err(NativeError::Process(format!(
+                "native launcher stage {}: Windows error {}",
+                get32(&hello, 0)?,
+                get32(&hello, 4)?
+            )));
+        }
+        if kind != 1
+            || hello.len() != 52
+            || get32(&hello, 0)? != 1
+            || hello[4..36] != self.contract
+            || hello[36..] != nonce
+        {
+            return Err(NativeError::Protocol("artifact/runtime handshake"));
+        }
+        write_frame(&mut socket, 2, 0, &start)?;
+        let (kind, ready) = read_frame(&mut socket, 1, deadline)?;
+        let expected_boundary = if cfg!(windows) { 1 } else { 2 };
+        if kind != 11
+            || ready.len() != 12
+            || get32(&ready, 0)? != 1
+            || get32(&ready, 4)? != expected_boundary
+            || get32(&ready, 8)? != 31
+        {
+            return Err(NativeError::Protocol("OS boundary admission"));
+        }
+        let mut ordinal = 2;
+        let (outcome, kernel_ns, expected_status) = loop {
+            let (kind, bytes) = read_frame(&mut socket, ordinal, deadline)?;
+            ordinal = ordinal
+                .checked_add(1)
+                .ok_or(NativeError::Protocol("frame ordinal overflow"))?;
+            if kind == 3 {
+                if bytes.len() != 24 {
+                    return Err(NativeError::Protocol("allocator request length"));
+                }
+                let operation = match get32(&bytes, 8)? {
+                    0 => anvl_runtime::AllocationOperation::Box,
+                    1 => anvl_runtime::AllocationOperation::TryBox,
+                    2 => anvl_runtime::AllocationOperation::TextClone,
+                    3 => anvl_runtime::AllocationOperation::TryTextClone,
+                    4 => anvl_runtime::AllocationOperation::TextConcat,
+                    5 => anvl_runtime::AllocationOperation::TryTextConcat,
+                    _ => return Err(NativeError::Protocol("allocation operation")),
+                };
+                if get64(&bytes, 0)? != allocator.events.len() as u64
+                    || get32(&bytes, 12)? != u32::from(operation.is_fallible())
+                {
+                    return Err(NativeError::Protocol("allocator request binding"));
+                }
+                let (index, response) = allocator
+                    .request(operation, get64(&bytes, 16)?, 0)
+                    .map_err(replay_error)?;
+                let mut body = Vec::new();
+                put64(&mut body, index);
+                put32(
+                    &mut body,
+                    u32::from(response == anvl_runtime::AllocationResponse::Success),
+                );
+                put32(&mut body, 0);
+                write_frame(&mut socket, 4, ordinal - 1, &body)?;
+                continue;
+            }
+            if kind == 10 {
+                return Err(NativeError::Protocol("runtime infrastructure failure"));
+            }
+            let elapsed = get64(&bytes, 0)?;
+            if elapsed > TIMEOUT.as_nanos() as u64 {
+                return Err(NativeError::Protocol("runtime timing bound"));
+            }
+            match kind {
+                7 => {
+                    if bytes.len() != 28 {
+                        return Err(NativeError::Protocol("scalar outcome length"));
+                    }
+                    let k = signature
+                        .result
+                        .scalar_kind()
+                        .ok_or(NativeError::Unsupported("native aggregate outcome"))?;
+                    if get32(&bytes, 8)? != scalar_code(k) {
+                        return Err(NativeError::Protocol("outcome type"));
+                    }
+                    let bits =
+                        u128::from(get64(&bytes, 12)?) | (u128::from(get64(&bytes, 20)?) << 64);
+                    let value = k
+                        .decode(bits)
+                        .ok_or(NativeError::Protocol("outcome scalar validity"))?;
+                    break (Outcome::Return(value), elapsed, 0);
+                }
+                8 => {
+                    if bytes.len() < 32 {
+                        return Err(NativeError::Protocol("panic outcome length"));
+                    }
+                    let index = u32::try_from(get64(&bytes, 8)?)
+                        .map_err(|_| NativeError::Protocol("panic site"))?;
+                    let owner = self
+                        .site_starts
+                        .partition_point(|start| *start <= index)
+                        .checked_sub(1)
+                        .ok_or(NativeError::Protocol("panic site"))?;
+                    let f = &p.functions[owner];
+                    let site = f
+                        .sites
+                        .get((index - self.site_starts[owner]) as usize)
+                        .ok_or(NativeError::Protocol("panic site"))?;
+                    let payload = site
+                        .payload
+                        .as_ref()
+                        .ok_or(NativeError::Protocol("call site cannot report a panic"))?;
+                    let (tag, data) = panic_code(payload);
+                    if u64::from(get32(&bytes, 16)?) != tag || get64(&bytes, 20)? != data {
+                        return Err(NativeError::Protocol("panic payload binding"));
+                    }
+                    let length = get32(&bytes, 28)? as usize;
+                    if bytes.len() != 32
+                        || (tag != 0 && length != 0)
+                        || length > input.limits().value_bytes()
+                    {
+                        return Err(NativeError::Protocol("panic text length"));
+                    }
+                    let mut text = Vec::with_capacity(length);
+                    while text.len() < length {
+                        let (kind, chunk) = read_frame(&mut socket, ordinal, deadline)?;
+                        ordinal = ordinal
+                            .checked_add(1)
+                            .ok_or(NativeError::Protocol("frame ordinal overflow"))?;
+                        if kind != 12 || chunk.is_empty() || chunk.len() > length - text.len() {
+                            return Err(NativeError::Protocol("panic text chunk"));
+                        }
+                        text.extend_from_slice(&chunk);
+                    }
+                    let payload = if tag == 0 {
+                        PanicPayload::Explicit(
+                            String::from_utf8(text)
+                                .map_err(|_| NativeError::Protocol("panic UTF-8"))?
+                                .into(),
+                        )
+                    } else {
+                        payload.clone()
+                    };
+                    let info = PanicInfo::new(
+                        f.subject.clone(),
+                        NodeSubject::new(f.subject.clone(), site.node),
+                        payload,
+                    );
+                    break (Outcome::Panic(info), elapsed, 101);
+                }
+                9 => {
+                    if bytes.len() != 12 || get32(&bytes, 8)? != 1 {
+                        return Err(NativeError::Protocol("resource outcome"));
+                    }
+                    break (
+                        Outcome::ResourceAbort(ResourceAbort::OutOfMemory),
+                        elapsed,
+                        102,
+                    );
+                }
+                _ => return Err(NativeError::Protocol("unexpected frame kind")),
+            }
+        };
+        allocator.finish().map_err(replay_error)?;
+        if !input.host().is_empty() {
+            return Err(NativeError::InvalidInput(
+                anvl_runtime::InvalidInput::ExtraHostResponse,
+            ));
+        }
+        socket
+            .set_read_timeout(Some(
+                deadline
+                    .checked_duration_since(Instant::now())
+                    .ok_or(NativeError::Protocol("native time limit"))?,
+            ))
+            .map_err(io_error)?;
+        let mut tail = [0];
+        if socket.read(&mut tail).map_err(io_error)? != 0 {
+            return Err(NativeError::Protocol("extra terminal frame"));
+        }
+        let status = loop {
+            if let Some(status) = child.0.try_wait().map_err(io_error)? {
+                break status;
+            }
+            if Instant::now() >= deadline {
+                return Err(NativeError::Protocol("child exit timeout"));
+            }
+            thread::sleep(Duration::from_millis(1));
+        };
+        let out = stdout
+            .join()
+            .map_err(|_| NativeError::Protocol("stdout capture panic"))?
+            .map_err(io_error)?;
+        let err = stderr
+            .join()
+            .map_err(|_| NativeError::Protocol("stderr capture panic"))?
+            .map_err(io_error)?;
+        if status.code() != Some(expected_status) || !out.is_empty() || !err.is_empty() {
+            return Err(NativeError::Process(format!(
+                "inconsistent child exit/output: {status}"
+            )));
+        }
+        let observation =
+            SemanticObservation::new(true, Some(outcome), None, None, [], allocator.events, []);
+        Ok(Execution {
+            observation,
+            wall_time: started.elapsed(),
+            kernel_time: Duration::from_nanos(kernel_ns),
+        })
+    }
+}
+fn replay_error(e: super::super::replay::ReplayError) -> NativeError {
+    match e {
+        super::super::replay::ReplayError::Invalid(e) => NativeError::InvalidInput(e),
+        super::super::replay::ReplayError::Limit(e) => NativeError::Incomplete(e),
+    }
+}

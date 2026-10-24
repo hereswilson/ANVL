@@ -31,6 +31,7 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Result<(), String> {
+    let compilation_started = std::time::Instant::now();
     let mut arguments = env::args_os().skip(1);
     let command = arguments
         .next()
@@ -45,9 +46,22 @@ fn run() -> Result<(), String> {
     let mut workers = std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN);
     let mut values = Vec::new();
     let mut compare_lowered = false;
+    let mut native = false;
+    let mut compare_native = false;
+    let mut native_optimization = shared::native::Optimization::Speed;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
-        if text == "--compare-lowered" {
+        if text == "--native" {
+            native = true;
+        } else if text == "--compare-native" {
+            compare_native = true;
+        } else if text == "--native-opt" {
+            native_optimization = match arguments.next().as_deref().and_then(|s| s.to_str()) {
+                Some("none") => shared::native::Optimization::None,
+                Some("speed") => shared::native::Optimization::Speed,
+                _ => return Err(usage()),
+            };
+        } else if text == "--compare-lowered" {
             compare_lowered = true;
         } else if text == "--workers" {
             let count = arguments.next().ok_or_else(usage)?;
@@ -103,6 +117,8 @@ fn run() -> Result<(), String> {
     if values.len() > 128
         || (command == "check" && !values.is_empty())
         || !matches!(command.as_str(), "check" | "run")
+        || (command == "check" && (native || compare_native))
+        || (native && compare_native)
     {
         return Err(usage());
     }
@@ -114,14 +130,24 @@ fn run() -> Result<(), String> {
         })
         .map_err(|error| format!("cannot read source: {error}"))?;
     let mut diagnostic = None;
-    let compiled = compile_source_for_process_exit_with_workers(
-        &bytes,
-        TargetPointerWidth::W64,
-        &mut budget,
-        &mut diagnostic,
-        workers,
-    )
-    .map_err(|error| {
+    let compile = if native || compare_native {
+        anvl_elaborate::compile_source_for_native_with_workers(
+            &bytes,
+            TargetPointerWidth::W64,
+            &mut budget,
+            &mut diagnostic,
+            workers,
+        )
+    } else {
+        compile_source_for_process_exit_with_workers(
+            &bytes,
+            TargetPointerWidth::W64,
+            &mut budget,
+            &mut diagnostic,
+            workers,
+        )
+    };
+    let compiled = compile.map_err(|error| {
         let hint = match &error {
             anvl_elaborate::CheckedCompilationError::Link(anvl_ssa::LoweringError::Admission(
                 reason,
@@ -133,7 +159,7 @@ fn run() -> Result<(), String> {
                 .get(issue.offset..)
                 .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
                 .map_or(issue.offset, |next| issue.offset + next);
-            let source = anvl_syntax::SourceText::new(bytes);
+            let source = anvl_syntax::SourceText::new(bytes.clone());
             let position = source
                 .position(offset)
                 .map(|position| position.human())
@@ -169,6 +195,7 @@ fn run() -> Result<(), String> {
                 compiled.display_names,
                 compiled.generic_copies,
                 compiled.instance_names,
+                compiled.source_locations,
             ));
             if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
                 eprintln!(
@@ -184,7 +211,7 @@ fn run() -> Result<(), String> {
         println!("checked: main");
         return Ok(());
     }
-    let shared = if compare_lowered {
+    let shared = if compare_lowered || native || compare_native {
         compare_lowering(&compiled.program, workers)?
     } else {
         None
@@ -265,6 +292,38 @@ fn run() -> Result<(), String> {
         format!("invalid execution input: {error:?}{hint}")
     })?
     .with_sufficient_resources();
+    let debug = if native || compare_native {
+        native_debug_lines(&path, &bytes, &compiled.source_locations, &program)
+    } else {
+        shared::native::DebugLines::default()
+    };
+    if native {
+        let shared = shared.as_ref().ok_or("native lowering is unsupported")?;
+        drop((
+            graph,
+            program,
+            compiled.interface,
+            compiled.generic_copies,
+            compiled.semantic,
+            compiled.source_locations,
+            bytes,
+        ));
+        let observation = execute_native(
+            shared,
+            &input,
+            workers,
+            native_optimization,
+            false,
+            debug,
+            compilation_started,
+        )?;
+        return display_outcome(
+            &observation,
+            &compiled.display_names,
+            &compiled.instance_names,
+        );
+    }
+    let native_input = compare_native.then(|| input.clone());
     let direct = Interpreter::new_with_admitted_input(&graph, input.clone())
         .map_err(|error| {
             format!(
@@ -327,9 +386,9 @@ fn run() -> Result<(), String> {
     if !agree {
         return Err("reference and checked SSA execution disagree".into());
     }
-    if let Some(shared) = shared {
+    if compare_lowered && let Some(shared) = shared.as_ref() {
         let observation = shared::interpret_with_input(
-            &shared,
+            shared,
             &shared_input.ok_or("missing lowered input")?,
             shared::ExecutionLimits::default(),
         )
@@ -341,13 +400,45 @@ fn run() -> Result<(), String> {
         }
         eprintln!("lowered: matched");
     }
-    match direct.outcome() {
-        Some(Outcome::Return(value)) => println!(
-            "{}",
-            display::display_value(value, &compiled.display_names)?
-        ),
+    if compare_native {
+        if let Some(shared) = shared.as_ref() {
+            let input = native_input.as_ref().ok_or("missing native input")?;
+            let mut supported = true;
+            for optimization in [
+                shared::native::Optimization::None,
+                shared::native::Optimization::Speed,
+            ] {
+                match native_comparison(shared, input, workers, optimization, debug.clone())? {
+                    Some(observation) if observation == lowered && observation.complete() => {}
+                    Some(_) => return Err("native comparison failed: observations differ".into()),
+                    None => {
+                        supported = false;
+                        break;
+                    }
+                }
+            }
+            if supported {
+                eprintln!("native: matched");
+            }
+        } else {
+            eprintln!("native: unsupported: shared lowering");
+        }
+    }
+    display_outcome(&direct, &compiled.display_names, &compiled.instance_names)
+}
+
+fn display_outcome(
+    observation: &anvl_runtime::SemanticObservation,
+    names: &std::collections::BTreeMap<
+        anvl_semantic::DigestDescriptor,
+        anvl_elaborate::NominalDisplay,
+    >,
+    instances: &std::collections::BTreeMap<anvl_semantic::DigestDescriptor, Box<str>>,
+) -> Result<(), String> {
+    match observation.outcome() {
+        Some(Outcome::Return(value)) => println!("{}", display::display_value(value, names)?),
         Some(Outcome::Panic(info)) => {
-            if let Some(name) = compiled.instance_names.get(info.definition()) {
+            if let Some(name) = instances.get(info.definition()) {
                 return Err(format!("program panicked: {:?} in {name}", info.payload()));
             }
             return Err(format!("program panicked: {:?}", info.payload()));
@@ -358,6 +449,129 @@ fn run() -> Result<(), String> {
         None => return Err("execution did not produce a complete outcome".into()),
     }
     Ok(())
+}
+
+fn native_debug_lines(
+    path: &std::ffi::OsStr,
+    bytes: &[u8],
+    reports: &anvl_elaborate::SourceLocations,
+    program: &anvl_ssa::VerifiedProgram,
+) -> shared::native::DebugLines {
+    let mut line = 1 + bytes.iter().filter(|b| **b == b'\n').count() as u32;
+    let mut next = line;
+    let mut lines = vec![line; bytes.len() + 1];
+    for (i, byte) in bytes.iter().enumerate().rev() {
+        if *byte == b'\n' {
+            line -= 1;
+        }
+        if !byte.is_ascii_whitespace() {
+            next = line;
+        }
+        lines[i] = next;
+    }
+    let reports = reports
+        .iter()
+        .map(|(owner, offsets)| (owner, offsets))
+        .collect::<std::collections::HashMap<_, _>>();
+    shared::native::DebugLines {
+        file: Path::new(path).to_string_lossy().into_owned(),
+        by_function: program
+            .functions()
+            .iter()
+            .map(|f| {
+                reports
+                    .get(f.function().subject())
+                    .map_or_else(Vec::new, |offsets| {
+                        offsets
+                            .iter()
+                            .map(|offset| offset.map_or(0, |n| lines[n]))
+                            .collect()
+                    })
+            })
+            .collect(),
+    }
+}
+fn execute_native(
+    program: &shared::VerifiedLoweredProgram,
+    input: &MachineInput,
+    workers: std::num::NonZeroUsize,
+    optimization: shared::native::Optimization,
+    verifier: bool,
+    debug: shared::native::DebugLines,
+    compilation_started: std::time::Instant,
+) -> Result<anvl_runtime::SemanticObservation, String> {
+    let artifact = shared::native::compile(
+        program,
+        &shared::native::Options {
+            workers,
+            optimization,
+            verifier,
+            debug,
+        },
+    )
+    .map_err(|e| format!("native execution failed: {e:?}"))?;
+    let linked = artifact
+        .link(workers)
+        .map_err(|e| format!("native execution failed: {e:?}"))?;
+    if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+        for (stage, time) in [
+            ("Cranelift", artifact.times.cranelift),
+            ("native object", artifact.times.object),
+            ("native link", linked.link_time),
+            ("clean native build", compilation_started.elapsed()),
+        ] {
+            eprintln!(
+                "compile stage: {stage}: {:.3} ms",
+                time.as_secs_f64() * 1000.
+            );
+        }
+    }
+    let execution = linked
+        .execute(input)
+        .map_err(|e| format!("native execution failed: {e:?}"))?;
+    if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+        for (stage, time) in [
+            ("native child", execution.wall_time),
+            ("native kernel", execution.kernel_time),
+        ] {
+            eprintln!(
+                "compile stage: {stage}: {:.3} ms",
+                time.as_secs_f64() * 1000.
+            );
+        }
+    }
+    Ok(execution.observation)
+}
+fn native_comparison(
+    program: &shared::VerifiedLoweredProgram,
+    input: &MachineInput,
+    workers: std::num::NonZeroUsize,
+    optimization: shared::native::Optimization,
+    debug: shared::native::DebugLines,
+) -> Result<Option<anvl_runtime::SemanticObservation>, String> {
+    let artifact = match shared::native::compile(
+        program,
+        &shared::native::Options {
+            workers,
+            optimization,
+            verifier: true,
+            debug,
+        },
+    ) {
+        Ok(artifact) => artifact,
+        Err(shared::native::NativeError::Unsupported(reason)) => {
+            eprintln!("native: unsupported: {reason}");
+            return Ok(None);
+        }
+        Err(e) => return Err(format!("native comparison failed: adapter: {e:?}")),
+    };
+    let linked = artifact
+        .link(workers)
+        .map_err(|e| format!("native comparison failed: link: {e:?}"))?;
+    let execution = linked
+        .execute(input)
+        .map_err(|e| format!("native comparison failed: execution: {e:?}"))?;
+    Ok(Some(execution.observation))
 }
 
 fn compare_lowering(
@@ -485,7 +699,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nCOMPARISON: --compare-lowered (check coverage or compare supported runs);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

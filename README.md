@@ -51,6 +51,22 @@ or its bundled C code. The single `ALLOCATOR` declaration
 in `crates/anvl-elaborate/src/bin/anvl.rs` can be replaced when an ANVL allocator
 is available (owner approval, 2026-10-18).
 
+The CLI also enables the opt-in Cranelift adapter. Its runtime C build and
+native link use the explicit compiler, header, linker and C-runtime pins in
+[`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json); a missing
+file or SHA-256 mismatch fails SDK admission. The initial laptop SDKs are
+Clang 23.1.3 with MSVC 14.44.35207/UCRT 10.0.26100.0 on Windows, and GCC 13
+with static glibc 2.39 on Ubuntu. The linker is the pinned Rust toolchain's
+`rust-lld`. Library builds without `native-dev` do not build this runtime.
+
+`anvl run FILE.anvl --native` compiles the supported scalar subset to a fresh
+COFF/ELF object, links a separate executable, and runs it with the full
+observation/replay protocol. Unsupported representations produce an error.
+`--native-opt none` disables dev optimization; `speed` is the default.
+`--compare-native` compares both optimization levels with the interpreters;
+`examples/basics/run.py --compare-native` also reports native coverage.
+Plain `anvl run` continues to use the reference and SSA interpreters.
+
 From the repository root:
 
 ```powershell

@@ -1,0 +1,154 @@
+//! Opt-in Cranelift AOT adapter. Generated code runs only in a child process.
+mod codegen;
+mod object;
+mod process;
+
+use super::*;
+use cranelift_codegen::{FinalizedRelocTarget, binemit::Reloc, ir, isa};
+use std::{num::NonZeroUsize, time::Duration};
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Optimization {
+    None,
+    #[default]
+    Speed,
+}
+#[derive(Clone, Debug)]
+pub struct Options {
+    pub optimization: Optimization,
+    pub workers: NonZeroUsize,
+    pub verifier: bool,
+    pub debug: DebugLines,
+}
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            optimization: Optimization::Speed,
+            workers: NonZeroUsize::MIN,
+            verifier: cfg!(debug_assertions) || std::env::var_os("CI").is_some(),
+            debug: DebugLines::default(),
+        }
+    }
+}
+/// Reporting metadata only; it never supplies an instruction, type or check.
+#[derive(Clone, Debug, Default)]
+pub struct DebugLines {
+    pub file: String,
+    pub by_function: Vec<Vec<u32>>,
+}
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum NativeError {
+    Unsupported(&'static str),
+    Invalid(&'static str),
+    Codegen(String),
+    Object(String),
+    Sdk(String),
+    Link(String),
+    Process(String),
+    Protocol(&'static str),
+    InvalidInput(anvl_runtime::InvalidInput),
+    Incomplete(anvl_runtime::EvaluationLimit),
+}
+#[derive(Clone, Debug, Default)]
+pub struct CompileTimes {
+    pub cranelift: Duration,
+    pub object: Duration,
+}
+/// Private constructor binds code, subjects, sites, descriptor and runtime.
+pub struct Artifact<'a> {
+    program: &'a VerifiedLoweredProgram,
+    object: Vec<u8>,
+    contract: [u8; 32],
+    site_starts: Vec<u32>,
+    pub times: CompileTimes,
+}
+impl Artifact<'_> {
+    pub fn object_bytes(&self) -> &[u8] {
+        &self.object
+    }
+}
+struct Compiled {
+    code: Vec<u8>,
+    relocations: Vec<(u32, Reloc, u32, u32, i64)>,
+    unwind: isa::unwind::UnwindInfo,
+    locations: Vec<(u32, u32, u32)>,
+}
+#[derive(Clone, Copy)]
+enum Helper {
+    ArgumentLow,
+    ArgumentHigh,
+    ReturnScalar,
+    Panic,
+    OutOfMemory,
+    Numeric,
+}
+impl Helper {
+    const ALL: [Self; 6] = [
+        Self::ArgumentLow,
+        Self::ArgumentHigh,
+        Self::ReturnScalar,
+        Self::Panic,
+        Self::OutOfMemory,
+        Self::Numeric,
+    ];
+    fn name(self) -> &'static str {
+        match self {
+            Self::ArgumentLow => "anvl_argument_low",
+            Self::ArgumentHigh => "anvl_argument_high",
+            Self::ReturnScalar => "anvl_return_scalar",
+            Self::Panic => "anvl_panic",
+            Self::OutOfMemory => "anvl_out_of_memory",
+            Self::Numeric => "anvl_numeric",
+        }
+    }
+    fn signature(self, cc: isa::CallConv) -> ir::Signature {
+        let (parameters, results) = match self {
+            Self::ArgumentLow | Self::ArgumentHigh => (1, 1),
+            Self::ReturnScalar => (3, 0),
+            Self::Panic => (5, 0),
+            Self::OutOfMemory => (0, 0),
+            Self::Numeric => (9, 0),
+        };
+        let mut s = ir::Signature::new(cc);
+        s.params
+            .extend((0..parameters).map(|_| ir::AbiParam::new(ir::types::I64)));
+        s.returns
+            .extend((0..results).map(|_| ir::AbiParam::new(ir::types::I64)));
+        s
+    }
+}
+fn scalar_code(k: ScalarType) -> u32 {
+    match k {
+        ScalarType::Unit | ScalarType::Never => 0,
+        ScalarType::Unsigned(n) => u32::from(n),
+        ScalarType::Signed(n) => 0x100 | u32::from(n),
+        ScalarType::Usize => 0x240,
+        ScalarType::Bool => 0x308,
+        ScalarType::Char => 0x420,
+        ScalarType::F32 => 0x520,
+        ScalarType::F64 => 0x540,
+    }
+}
+fn panic_code(payload: &anvl_runtime::PanicPayload) -> (u64, u64) {
+    use anvl_runtime::{ContractPhase, PanicPayload::*};
+    match payload {
+        Explicit(_) => (0, 0),
+        Overflow => (1, 0),
+        DivideByZero => (2, 0),
+        InvalidShift => (3, 0),
+        Bounds => (4, 0),
+        AssertionFailed => (5, 0),
+        ContractViolation { phase, ordinal } => (
+            6,
+            u64::from(*ordinal)
+                | if *phase == ContractPhase::Ensures {
+                    1 << 32
+                } else {
+                    0
+                },
+        ),
+    }
+}
+
+pub use codegen::compile;
+pub use process::{Execution, LinkedProgram};
