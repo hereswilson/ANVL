@@ -1,7 +1,9 @@
 //! Opt-in Cranelift AOT adapter. Generated code runs only in a child process.
 mod codegen;
+mod layout;
 mod object;
 mod process;
+mod value;
 
 use super::*;
 use cranelift_codegen::{FinalizedRelocTarget, binemit::Reloc, ir, isa};
@@ -81,15 +83,17 @@ enum Helper {
     Panic,
     OutOfMemory,
     Numeric,
+    ReturnValue,
 }
 impl Helper {
-    const ALL: [Self; 6] = [
+    const ALL: [Self; 7] = [
         Self::ArgumentLow,
         Self::ArgumentHigh,
         Self::ReturnScalar,
         Self::Panic,
         Self::OutOfMemory,
         Self::Numeric,
+        Self::ReturnValue,
     ];
     fn name(self) -> &'static str {
         match self {
@@ -99,6 +103,7 @@ impl Helper {
             Self::Panic => "anvl_panic",
             Self::OutOfMemory => "anvl_out_of_memory",
             Self::Numeric => "anvl_numeric",
+            Self::ReturnValue => "anvl_return_value",
         }
     }
     fn signature(self, cc: isa::CallConv) -> ir::Signature {
@@ -108,6 +113,7 @@ impl Helper {
             Self::Panic => (5, 0),
             Self::OutOfMemory => (0, 0),
             Self::Numeric => (9, 0),
+            Self::ReturnValue => (2, 0),
         };
         let mut s = ir::Signature::new(cc);
         s.params

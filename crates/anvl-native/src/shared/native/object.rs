@@ -100,6 +100,27 @@ pub(super) fn emit(
         SymbolScope::Linkage,
     );
     object.add_symbol_data(contract_symbol, data, contract, 8);
+    let (type_data, field_data) = layout::descriptors(p);
+    for (name, bytes) in [
+        (
+            "anvl_native_type_count",
+            (p.layouts.len() as u64).to_le_bytes().to_vec(),
+        ),
+        (
+            "anvl_native_field_count",
+            (field_data.len() as u64 / 16).to_le_bytes().to_vec(),
+        ),
+        ("anvl_native_types", type_data),
+        ("anvl_native_fields", field_data),
+    ] {
+        let id = symbol(
+            &mut object,
+            name.as_bytes().to_vec(),
+            SymbolKind::Data,
+            SymbolScope::Linkage,
+        );
+        object.add_symbol_data(id, data, if bytes.is_empty() { &[0] } else { &bytes }, 8);
+    }
     let mut literals = Vec::new();
     for (index, f) in p.functions.iter().enumerate() {
         if literals.len() != literal_starts[index] as usize {
