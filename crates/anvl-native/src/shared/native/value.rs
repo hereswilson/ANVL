@@ -93,7 +93,9 @@ pub(super) fn decode(
                 });
             }
             if l.callable.is_some() {
-                return Err(NativeError::Unsupported("owned outcome"));
+                let id = u32::from_le_bytes(self.take(4)?.try_into().unwrap());
+                return super::super::interpret::function_value(p, repr, id)
+                    .map_err(|_| NativeError::Protocol("function value signature"));
             }
             let fields = l
                 .components()

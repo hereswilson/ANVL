@@ -100,6 +100,30 @@ pub(super) fn emit(
         SymbolScope::Linkage,
     );
     object.add_symbol_data(contract_symbol, data, contract, 8);
+    let count = symbol(
+        &mut object,
+        b"anvl_native_function_count".to_vec(),
+        SymbolKind::Data,
+        SymbolScope::Linkage,
+    );
+    object.add_symbol_data(count, data, &(p.functions.len() as u64).to_le_bytes(), 8);
+    let table = symbol(
+        &mut object,
+        b"anvl_native_functions".to_vec(),
+        SymbolKind::Data,
+        SymbolScope::Linkage,
+    );
+    let start = object.add_symbol_data(table, data, &vec![0; p.functions.len() * 8], 8);
+    for (i, function) in functions.iter().take(p.functions.len()).enumerate() {
+        reloc(
+            &mut object,
+            data,
+            start + (i * 8) as u64,
+            *function,
+            0,
+            (RelocationKind::Absolute, RelocationEncoding::Generic, 64),
+        )?;
+    }
     let (type_data, field_data) = layout::descriptors(p);
     for (name, bytes) in [
         (

@@ -60,9 +60,6 @@ pub(super) fn collect(program: &LoweredProgram) -> Result<Vec<ValueLayout>, Nati
         }
         done[id] = true;
         let l = &p.layouts[id];
-        if l.callable.is_some() {
-            return Err(NativeError::Unsupported("callable layout"));
-        }
         let mut result = ValueLayout::default();
         if l.wire == WireClass::Address && (l.array.is_some() || l.enum_schema.is_some()) {
             result.cells.push(Cell {
@@ -71,7 +68,7 @@ pub(super) fn collect(program: &LoweredProgram) -> Result<Vec<ValueLayout>, Nati
                 bytes: l.size,
                 indirect: Some(Repr::aggregate(id as u32)),
             });
-        } else if l.box_element.is_some() {
+        } else if l.box_element.is_some() || l.callable.is_some() {
             result.cells.push(Cell {
                 ty: types::I64,
                 offset: 0,
@@ -181,6 +178,8 @@ pub(super) fn descriptors(p: &LoweredProgram) -> (Vec<u8>, Vec<u8>) {
                 fields.extend([v.payload.map_or(u64::MAX, type_id), e.payload_offset as u64]);
             }
             3
+        } else if l.callable.is_some() {
+            7
         } else if l.is_text {
             5
         } else {

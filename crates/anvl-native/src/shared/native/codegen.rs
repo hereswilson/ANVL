@@ -357,6 +357,7 @@ struct Builder<'a, 'p> {
     phi_slots: FxHashMap<Reg, ir::StackSlot>,
     stack_bytes: usize,
     refs: FxHashMap<(u32, u32), ir::FuncRef>,
+    signature_refs: FxHashMap<u32, ir::SigRef>,
     check_results: Vec<Option<Values>>,
 }
 impl Builder<'_, '_> {
@@ -1018,6 +1019,14 @@ impl Builder<'_, '_> {
     }
     fn operation(&mut self, op: &Op) -> Result<(), NativeError> {
         match op {
+            Op::Function { result, function } => {
+                let function = self.function(0, *function);
+                let value = self.b.ins().func_addr(types::I64, function);
+                self.put(*result, [value]);
+            }
+            Op::FunctionView { result, source } => {
+                self.put(*result, self.values(*source)?);
+            }
             Op::Constant { result, bits } => {
                 let k = self.kind(*result)?;
                 let bits = constant_bits(bits);
@@ -1260,6 +1269,16 @@ impl Builder<'_, '_> {
                     self.put(*result, values);
                     return Ok(());
                 }
+                if k == ScalarType::Unit {
+                    let value = match primitive {
+                        Primitive::Binary(B::Equal) => 1,
+                        Primitive::Binary(B::NotEqual) => 0,
+                        _ => return Err(NativeError::Invalid("unit primitive")),
+                    };
+                    let value = self.b.ins().iconst(types::I8, value);
+                    self.put(*result, [value]);
+                    return Ok(());
+                }
                 if k.bits() == 128 {
                     let cached = guards
                         .iter()
@@ -1326,12 +1345,22 @@ impl Builder<'_, '_> {
             }
             Op::Call {
                 result,
-                function: Callee::Direct(id),
+                function,
                 arguments,
                 return_slot,
                 ..
             } => {
-                let signature = &self.p.functions[*id as usize].signature;
+                let signature = match function {
+                    Callee::Direct(id) => self.p.functions[*id as usize].signature.clone(),
+                    Callee::Indirect(r) => self.p.layouts[self
+                        .repr(*r)?
+                        .aggregate_id()
+                        .ok_or(NativeError::Invalid("callee layout"))?
+                        as usize]
+                        .callable
+                        .clone()
+                        .ok_or(NativeError::Invalid("callee signature"))?,
+                };
                 let args = self
                     .f
                     .call_arguments(*arguments)
@@ -1353,8 +1382,26 @@ impl Builder<'_, '_> {
                         },
                     );
                 }
-                let callee = self.function(0, *id);
-                let call = self.b.ins().call(callee, &values);
+                let call = match function {
+                    Callee::Direct(id) => {
+                        let callee = self.function(0, *id);
+                        self.b.ins().call(callee, &values)
+                    }
+                    Callee::Indirect(r) => {
+                        let id = self.repr(*r)?.aggregate_id().unwrap();
+                        let sig = if let Some(sig) = self.signature_refs.get(&id) {
+                            *sig
+                        } else {
+                            let sig = self
+                                .b
+                                .import_signature(self::signature(&signature, self.p.target));
+                            self.signature_refs.insert(id, sig);
+                            sig
+                        };
+                        let pointer = self.one(*r)?;
+                        self.b.ins().call_indirect(sig, pointer, &values)
+                    }
+                };
                 let result_values = self.b.inst_results(call).to_vec();
                 let v = if let Some(out) = out {
                     self.load(signature.result, out)?
@@ -1552,7 +1599,6 @@ impl Builder<'_, '_> {
                 let values = self.load(self.repr(*result)?, ptr)?;
                 self.put(*result, values);
             }
-            _ => return Err(NativeError::Unsupported("representation family")),
         }
         Ok(())
     }
@@ -1681,6 +1727,7 @@ fn build_function(
         phi_slots,
         stack_bytes,
         refs: FxHashMap::default(),
+        signature_refs: FxHashMap::default(),
         check_results: vec![None; f.checks.len()],
     };
     build.b.switch_to_block(entry);
@@ -1802,6 +1849,7 @@ fn build_entry(
         phi_slots: FxHashMap::default(),
         stack_bytes: 0,
         refs: FxHashMap::default(),
+        signature_refs: FxHashMap::default(),
         check_results: vec![],
     };
     let mut args = Vec::new();

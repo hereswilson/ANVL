@@ -94,6 +94,33 @@ fn interleaved_read_and_inout_parameters_use_dense_access_ordinals() {
 }
 
 #[test]
+fn indirect_calls_keep_mixed_access_ordinals_and_d1_panic_subjects() {
+    let result = execute(
+        "module main;fn put(x:u32,inout a:u32,y:u32,inout b:u32) !{panic} {a=a+x;b=b+y;} fn main()->(u32,u32) !{panic} {let f=put;var a=1_u32;var b=2_u32;f(10_u32,inout a,20_u32,inout b);(a,b)}",
+        &[],
+    );
+    assert_eq!(
+        result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Tuple(
+            vec![11, 22]
+                .into_iter()
+                .map(|value| RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value
+                })
+                .collect()
+        )))
+    );
+    let result = execute(
+        "module main;fn stop(x:u8,inout n:u8) !{panic} {n=x;panic(\"stop\");} fn invoke(f:fn(u8,inout u8)->unit !{panic},inout n:u8) !{panic} {f([7_u8][0],inout n);} fn main()->u8 !{panic} {var n=1_u8;invoke(stop,inout n);n}",
+        &[],
+    );
+    assert!(
+        matches!(result.outcome(),Some(Outcome::Panic(info)) if info.payload()==&PanicPayload::Explicit("stop".into()))
+    );
+}
+
+#[test]
 fn aggregate_padding_address_returns_and_write_through_are_preserved() {
     let source = "module main;
         struct Small { a:i8,b:f32, }

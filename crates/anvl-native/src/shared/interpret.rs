@@ -730,7 +730,7 @@ fn function_entry(
     }
     Ok(function)
 }
-fn function_value(
+pub(super) fn function_value(
     program: &LoweredProgram,
     repr: Repr,
     id: FunctionId,
