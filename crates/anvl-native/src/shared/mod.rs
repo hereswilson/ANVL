@@ -1,10 +1,12 @@
-//! Decision 0054's compiler-private shared native form. No native execution.
+//! Decision 0054's compiler-private shared native form and opt-in AOT adapter.
 //! Constructors stay private; consumers can only execute verified programs.
 
 mod interpret;
 mod keys;
 mod lower;
 mod memory;
+#[cfg(feature = "native-dev")]
+pub mod native;
 mod replay;
 mod representation;
 mod scalar;
@@ -49,6 +51,12 @@ pub enum Target {
     LinuxX64V2,
 }
 
+/// Physical register convention selected by private shared-call ABI version 1.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RegisterConvention {
+    SysV64,
+}
+
 impl Target {
     pub const fn triple(self) -> &'static str {
         match self {
@@ -64,6 +72,9 @@ impl Target {
     }
     pub const fn runtime_abi_version(self) -> &'static str {
         "anvl-native-runtime/1"
+    }
+    pub const fn register_convention(self) -> RegisterConvention {
+        RegisterConvention::SysV64
     }
 }
 

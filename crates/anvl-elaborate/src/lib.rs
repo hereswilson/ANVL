@@ -13,9 +13,9 @@ pub use log_stream::{
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
     DisplayShape, NominalDisplay, SourceExecutionError, SourceReferenceOutput, VariantDisplay,
-    compile_log_stream_source, compile_source, compile_source_for_process_exit,
-    compile_source_for_process_exit_with_workers, compile_source_with_admission,
-    compile_source_with_admission_and_compilation_limits,
+    compile_log_stream_source, compile_source, compile_source_for_native_with_workers,
+    compile_source_for_process_exit, compile_source_for_process_exit_with_workers,
+    compile_source_with_admission, compile_source_with_admission_and_compilation_limits,
     compile_source_with_admission_and_diagnostics, compile_source_with_admission_and_limits,
     compile_source_with_compilation_limits, compile_source_with_limits,
     compile_source_with_profile, compile_source_with_profile_and_workers, execute_source_reference,
@@ -121,6 +121,34 @@ pub fn elaborate_checked_module_with_workers(
     limits: ElaborationLimits,
     workers: std::num::NonZeroUsize,
 ) -> Result<ExecutableGraph, ElaborationError> {
+    elaborate_checked_module_with_source_locations(
+        input,
+        resolved,
+        checked,
+        semantic,
+        entry_symbol,
+        target,
+        limits,
+        workers,
+        None,
+    )
+}
+
+/// Reporting offsets indexed by definition and executable structural ordinal.
+pub type SourceLocations = Vec<(DigestDescriptor, Vec<Option<usize>>)>;
+
+#[allow(clippy::too_many_arguments)]
+pub fn elaborate_checked_module_with_source_locations(
+    input: ModuleInput<'_>,
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &(impl AsRef<BuildMetadata> + ?Sized),
+    entry_symbol: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+    workers: std::num::NonZeroUsize,
+    reports: Option<&mut SourceLocations>,
+) -> Result<ExecutableGraph, ElaborationError> {
     let semantic = semantic.as_ref();
     if resolved.modules().len() != 1 || checked.trusted_log_stream().is_some() {
         return Err(ElaborationError::InvalidInput);
@@ -134,6 +162,7 @@ pub fn elaborate_checked_module_with_workers(
         target,
         limits,
         workers,
+        reports,
     )
 }
 
@@ -178,6 +207,7 @@ pub fn elaborate_log_stream_module(
         target,
         limits,
         std::num::NonZeroUsize::MIN,
+        None,
     )
 }
 
@@ -191,6 +221,7 @@ fn elaborate_module(
     target: TargetPointerWidth,
     limits: ElaborationLimits,
     workers: std::num::NonZeroUsize,
+    mut reports: Option<&mut SourceLocations>,
 ) -> Result<ExecutableGraph, ElaborationError> {
     if limits.max_definitions == 0
         || limits.max_nodes == 0
@@ -291,6 +322,8 @@ fn elaborate_module(
                 builder: None,
                 owner: subject.clone(),
                 ordinal: 0,
+                source_offset: None,
+                source_offsets: None,
                 max_nodes,
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
@@ -324,6 +357,7 @@ fn elaborate_module(
     builder.reserve_nodes(preflight_nodes);
     let mut definitions = Vec::with_capacity(functions.len());
     let mut total_nodes = preflight_nodes;
+    let capture_sources = reports.is_some();
     anvl_type::parallel::for_each_ordered(
         &functions,
         workers,
@@ -346,6 +380,8 @@ fn elaborate_module(
                 type_arguments,
                 context: &context,
                 ordinal: 0,
+                source_offset: None,
+                source_offsets: capture_sources.then(|| Vec::with_capacity(counts[index])),
                 max_nodes: limits.max_nodes,
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
@@ -394,10 +430,14 @@ fn elaborate_module(
             if emitted != counts[index] {
                 return Err(ElaborationError::InvalidInput);
             }
-            Ok::<_, ElaborationError>((fragment, definition))
+            let source_offsets = lowerer.source_offsets.take();
+            Ok::<_, ElaborationError>((fragment, definition, source_offsets))
         },
         |_, result| {
-            let (fragment, definition) = result?;
+            let (fragment, definition, source_offsets) = result?;
+            if let (Some(reports), Some(offsets)) = (reports.as_deref_mut(), source_offsets) {
+                reports.push((definition.subject().clone(), offsets));
+            }
             builder.append_fragment(fragment)?;
             definitions.push(definition);
             Ok::<_, ElaborationError>(())
@@ -428,6 +468,8 @@ fn elaborate_module(
             type_arguments: &[],
             context: &context,
             ordinal: 0,
+            source_offset: None,
+            source_offsets: None,
             max_nodes: limits.max_nodes - total_nodes,
             max_depth: limits.max_depth,
             constants: BTreeMap::new(),
@@ -576,6 +618,8 @@ struct Lowerer<'a> {
     builder: Option<&'a mut ExecutableGraphBuilder>,
     owner: DigestDescriptor,
     ordinal: u32,
+    source_offset: Option<usize>,
+    source_offsets: Option<Vec<Option<usize>>>,
     max_nodes: usize,
     max_depth: usize,
     constants: BTreeMap<Box<str>, (BinderId, Lowered)>,
@@ -614,6 +658,9 @@ impl Lowerer<'_> {
         self.cache_constants = false;
         let mut contracts = Vec::new();
         for clause in children(function, SyntaxKind::ContractClause) {
+            if self.source_offsets.is_some() {
+                self.source_offset = Some(clause.text_range().start);
+            }
             let fact = self
                 .checked
                 .lowering_facts()
@@ -674,6 +721,9 @@ impl Lowerer<'_> {
                     .children()
                     .next()
                     .ok_or(ElaborationError::InvalidInput)?;
+                if self.source_offsets.is_some() {
+                    self.source_offset = Some(binding_node.text_range().start);
+                }
                 if matches!(
                     syntax_kind(&binding_node),
                     Some(
@@ -1199,7 +1249,13 @@ impl Lowerer<'_> {
             current = next;
             depth += 1;
         }
-        self.lower_expression_inner(&current, depth)
+        if self.source_offsets.is_none() {
+            return self.lower_expression_inner(&current, depth);
+        }
+        let previous = self.source_offset.replace(current.text_range().start);
+        let result = self.lower_expression_inner(&current, depth);
+        self.source_offset = previous;
+        result
     }
 
     fn lower_expression_inner(
@@ -2972,6 +3028,9 @@ impl Lowerer<'_> {
         }
         let ty = self.close_type(&ty)?;
         let provenance = self.ordinal;
+        if let Some(offsets) = &mut self.source_offsets {
+            offsets.push(self.source_offset);
+        }
         let index = match self.builder.as_deref_mut() {
             Some(builder) => builder.add_typed_node(
                 self.owner.clone(),

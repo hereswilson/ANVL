@@ -52,6 +52,8 @@ def main() -> int:
                         help="require byte-identical exit status, stdout and stderr with 1 and N workers")
     parser.add_argument("--compare-lowered", action="store_true",
                         help="compare the supported shared-lowering subset with SSA and report executable coverage")
+    parser.add_argument("--compare-native", action="store_true",
+                        help="compare opt-in native speed/none runs with SSA and report executable coverage")
     options = parser.parse_args()
     if not options.binary.exists():
         print(f"anvl binary not found: {options.binary}")
@@ -63,12 +65,14 @@ def main() -> int:
     cases = json.loads((corpus / "expected.json").read_text(encoding="utf-8"))
     passed_by_kind: Counter = Counter()
     failures = timeouts = provisional = 0
-    lowered_matches = executable = 0
+    lowered_matches = native_matches = executable = 0
     for case in cases:
         command = [str(options.binary), "run", str(corpus / case["file"]),
                    "--admission-budget", BUDGET, *case["args"]]
         if options.compare_lowered:
             command.append("--compare-lowered")
+        if options.compare_native:
+            command.append("--compare-native")
         if case["expect"]["kind"] in ("value", "panic"):
             executable += 1
         try:
@@ -91,9 +95,15 @@ def main() -> int:
             if options.compare_lowered and "lowered comparison failed:" in result.stderr:
                 print(f"LOWERED-MISMATCH {case['file']}: {result.stderr.strip()}")
                 return 2
+            if options.compare_native and "native comparison failed:" in result.stderr:
+                print(f"NATIVE-MISMATCH {case['file']}: {result.stderr.strip()}")
+                return 2
             if (options.compare_lowered and case["expect"]["kind"] in ("value", "panic")
                     and "lowered: matched" in result.stderr.splitlines()):
                 lowered_matches += 1
+            if (options.compare_native and case["expect"]["kind"] in ("value", "panic")
+                    and "native: matched" in result.stderr.splitlines()):
+                native_matches += 1
             ok = check(case, result.stdout, combined, result.returncode)
             outcome = "PASS" if ok else "FAIL"
             detail = "" if ok else (combined.splitlines()[0][:110] if combined else "(no output)") + f" [exit {result.returncode}]"
@@ -115,6 +125,9 @@ def main() -> int:
           f"{failures} fail, {timeouts} timed out; {provisional} provisional reported separately")
     if options.compare_lowered:
         print(f"{lowered_matches} of {executable} executable probes lowered and matching "
+              "(settled and provisional; rejection probes excluded)")
+    if options.compare_native:
+        print(f"{native_matches} of {executable} executable probes native and matching "
               "(settled and provisional; rejection probes excluded)")
     return 0 if passed == settled else 1
 

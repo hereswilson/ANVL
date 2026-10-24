@@ -8,6 +8,10 @@ pub mod scalar;
 pub mod shared;
 pub mod toolchain;
 
+#[cfg(feature = "native-dev")]
+#[allow(dead_code)] // Shared with build.rs, which uses the compiler-side SDK routines.
+mod dev_sdk;
+
 use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::AdmissionBudget;
 use anvl_ssa::{LoweringError, VerifiedProgram};

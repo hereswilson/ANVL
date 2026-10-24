@@ -76,7 +76,11 @@ whole-process measurements include them.
 The CLI's ordinary resource profile admits 16,384 declarations. The original
 4,096-declaration profile remains available as `CompilationLimits::restricted_programs()`.
 Use `python bench.py --anvl <binary> compile --scaling-check` for the 1k/10k
-frontend wall-time and peak-memory check (median of five; ratio at most 10.5).
+frontend wall-time and peak-memory report (median of five). Per Decision 0054's
+2026-10-23 amendment, component stages gate instruction-count growth at 10.5;
+component wall time is reported without a gate. The 10.5 wall-time gate applies
+to the whole clean native build, including checking, lowering, code generation,
+object writing and linking.
 
 ## Toolchains (bench.json)
 
