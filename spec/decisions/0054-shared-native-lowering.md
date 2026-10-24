@@ -341,6 +341,37 @@ whole-process and kernel runtime. Report which mediation still requires IPC.
 Benchmark-only experiments may exercise the proposal; they do not enable it
 for ordinary `anvl run`. Submit the measured amendment for owner approval.
 
+### Allocation-only recording measurement — proposal evidence, 2026-10-23
+
+The step-2 test-only `ordinary_recording_spike` compares the same verified
+Box/unbox loop and generated object with the full runtime and a local-request
+fixture. These are medians of seven warm samples on the Ultra 9 185H laptop,
+Windows and Ubuntu/WSL, with x86-64-v2 and sufficient resources. Each loop
+allocates and unboxes one Box per iteration, then returns the checked sum.
+Times are milliseconds; child wall time includes admission and containment.
+
+| OS | Allocations | Full kernel | Local kernel | Full child wall | Local child wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows | 1,000 | 53.113 | 0.083 | 123.720 | 69.254 |
+| Windows | 10,000 | 483.579 | 0.415 | 554.275 | 69.356 |
+| Ubuntu/WSL | 1,000 | 36.635 | 0.029 | 39.349 | 2.725 |
+| Ubuntu/WSL | 10,000 | 374.190 | 0.258 | 376.952 | 3.002 |
+
+Both fixtures retain the same entry/SDK admission, OS boundary, allocation
+bounds and normal-exit live-object check. The local fixture replaces only the
+request round trip with successful local receipts; it exercises neither
+resource failure nor replay. The generated object is unchanged, so a recording
+level requires no new code-generation or object-writing work. These timings
+isolate execution; the separate step-2 whole-build measurements include link.
+
+This is **not approval or a complete ordinary-level implementation**. There is
+no admitted native host-call surface in the current CLI subset, so no positive
+host-call workload was measured. Capability denial stays unchanged; required
+host mediation must still cross the parent boundary. Host workloads and real
+allocation-failure behavior remain to be measured before accepting this
+amendment. No CLI flag selects the fixture; every production native run keeps
+full records and response/replay frames.
+
 ## Verification and an independent interpreter
 
 The shared verifier checks bounded sizes/counts; layout arithmetic, alignment,

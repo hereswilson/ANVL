@@ -18,6 +18,27 @@ use std::time::Instant;
 
 type Values = SmallVec<[Value; 4]>;
 
+#[cfg(test)]
+#[derive(Clone, Copy)]
+pub(super) enum TestFault {
+    None,
+    OmitNaN,
+    ZeroExtend,
+}
+#[cfg(test)]
+std::thread_local! { static TEST_FAULT: std::cell::Cell<TestFault> = const { std::cell::Cell::new(TestFault::None) }; }
+#[cfg(test)]
+pub(super) fn with_fault<T>(fault: TestFault, run: impl FnOnce() -> T) -> T {
+    struct Restore(TestFault);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TEST_FAULT.set(self.0);
+        }
+    }
+    let _restore = Restore(TEST_FAULT.replace(fault));
+    run()
+}
+
 fn binary_code(op: B) -> u64 {
     match op {
         B::Add => 0,
@@ -112,7 +133,7 @@ fn signature(s: &Signature, target: Target) -> ir::Signature {
     }
     out
 }
-fn isa(target: Target, options: &Options) -> Result<isa::OwnedTargetIsa, NativeError> {
+pub(super) fn isa(target: Target, options: &Options) -> Result<isa::OwnedTargetIsa, NativeError> {
     let mut flags = settings::builder();
     for (key, value) in [
         (
@@ -236,7 +257,7 @@ pub fn compile<'a>(
         context: Context,
         frontend: FunctionBuilderContext,
     }
-    let jobs = (0..=p.functions.len()).collect::<Vec<_>>();
+    let jobs = (0..p.functions.len() + 2).collect::<Vec<_>>();
     let mut compiled = Vec::with_capacity(jobs.len());
     anvl_type::parallel::for_each_ordered_with_state(
         &jobs,
@@ -247,7 +268,14 @@ pub fn compile<'a>(
         },
         |_, id, w| {
             let result = (|| {
-                if *id == p.functions.len() {
+                if *id > p.functions.len() {
+                    build_panic_bridge(
+                        &metadata,
+                        &mut w.context.func,
+                        &mut w.frontend,
+                        isa.frontend_config(),
+                    );
+                } else if *id == p.functions.len() {
                     build_entry(
                         p,
                         &metadata,
@@ -359,6 +387,30 @@ struct Builder<'a, 'p> {
     refs: FxHashMap<(u32, u32), ir::FuncRef>,
     signature_refs: FxHashMap<u32, ir::SigRef>,
     check_results: Vec<Option<Values>>,
+    tail_returns: Vec<Option<Reg>>,
+}
+fn tail_returns(f: &Function, p: &LoweredProgram) -> Vec<Option<Reg>> {
+    f.blocks
+        .iter()
+        .map(|block| {
+            let End::Return(mut result) = block.end else {
+                return None;
+            };
+            for op in f.operations[block.operations.clone()].iter().rev() {
+                match *op {
+                    Op::Copy { result: to, source } => {
+                        if result == to {
+                            result = source;
+                        }
+                    }
+                    Op::Release { .. } => {}
+                    Op::Drop { value, .. } if !f.types[value as usize]?.needs_drop(&p.layouts) => {}
+                    _ => return None,
+                }
+            }
+            Some(result)
+        })
+        .collect()
 }
 impl Builder<'_, '_> {
     fn indirect(&self, repr: Repr) -> bool {
@@ -386,6 +438,81 @@ impl Builder<'_, '_> {
             let n = self.int(size as u64);
             self.owned(OwnedPrimitive::ZeroBytes, &[address, n]);
         }
+    }
+    fn pack_word(&mut self, repr: Repr, values: &[Value]) -> Option<Value> {
+        let cells = layout::cells(repr, &self.meta.layouts);
+        if cells.len() != values.len()
+            || cells
+                .iter()
+                .any(|c| c.indirect.is_some() || c.offset + c.bytes > 8)
+        {
+            return None;
+        }
+        let mut word = self.int(0);
+        for (cell, value) in cells.iter().zip(values) {
+            let mut bits = *value;
+            if cell.ty.is_float() {
+                bits = self.b.ins().bitcast(
+                    if cell.ty == types::F32 {
+                        types::I32
+                    } else {
+                        types::I64
+                    },
+                    MemFlagsData::new(),
+                    bits,
+                );
+            }
+            bits = self.extend(bits, Extension::Zero);
+            if cell.bytes < 8 {
+                bits = self
+                    .b
+                    .ins()
+                    .band_imm_u(bits, ((1_u64 << (cell.bytes * 8)) - 1) as i64);
+            }
+            if cell.offset != 0 {
+                bits = self.b.ins().ishl_imm_u(bits, (cell.offset * 8) as i64);
+            }
+            word = self.b.ins().bor(word, bits);
+        }
+        Some(word)
+    }
+    fn unpack_word(&mut self, repr: Repr, word: Value) -> Option<Values> {
+        let cells = layout::cells(repr, &self.meta.layouts);
+        if cells
+            .iter()
+            .any(|c| c.indirect.is_some() || c.offset + c.bytes > 8)
+        {
+            return None;
+        }
+        let mut values = Values::new();
+        for cell in cells {
+            let mut bits = word;
+            if cell.offset != 0 {
+                bits = self.b.ins().ushr_imm_u(bits, (cell.offset * 8) as i64);
+            }
+            if cell.ty == types::I64 {
+                if cell.bytes < 8 {
+                    bits = self
+                        .b
+                        .ins()
+                        .band_imm_u(bits, ((1_u64 << (cell.bytes * 8)) - 1) as i64);
+                }
+            } else {
+                let ty = if cell.ty == types::F32 {
+                    types::I32
+                } else {
+                    cell.ty
+                };
+                if ty != types::F64 {
+                    bits = self.b.ins().ireduce(ty, bits);
+                }
+                if cell.ty.is_float() {
+                    bits = self.b.ins().bitcast(cell.ty, MemFlagsData::new(), bits);
+                }
+            }
+            values.push(bits);
+        }
+        Some(values)
     }
     fn repr(&self, r: Reg) -> Result<Repr, NativeError> {
         self.f
@@ -424,7 +551,9 @@ impl Builder<'_, '_> {
         if let Some(r) = self.refs.get(&(ns, index)) {
             return *r;
         }
-        let signature = if ns == 0 {
+        let signature = if ns == 3 {
+            Helper::Panic.signature(isa::CallConv::SystemV)
+        } else if ns == 0 {
             self.meta.signatures[index as usize].clone()
         } else {
             Helper::ALL[index as usize].signature(self.meta.helper_cc)
@@ -437,14 +566,18 @@ impl Builder<'_, '_> {
         let r = self.b.import_function(ExtFuncData {
             name: ExternalName::user(name),
             signature,
-            colocated: ns == 0,
+            colocated: ns == 0 || ns == 3,
             patchable: false,
         });
         self.refs.insert((ns, index), r);
         r
     }
     fn helper(&mut self, h: Helper, args: &[Value]) -> Values {
-        let f = self.function(1, h as u32);
+        let f = if matches!(h, Helper::Panic) {
+            self.function(3, 0)
+        } else {
+            self.function(1, h as u32)
+        };
         let call = self.b.ins().call(f, args);
         self.b.inst_results(call).iter().copied().collect()
     }
@@ -551,6 +684,10 @@ impl Builder<'_, '_> {
     fn extend(&mut self, v: Value, e: Extension) -> Value {
         if self.b.func.dfg.value_type(v) == types::I64 {
             return v;
+        }
+        #[cfg(test)]
+        if TEST_FAULT.with(|f| matches!(f.get(), TestFault::ZeroExtend)) {
+            return self.b.ins().uextend(types::I64, v);
         }
         match e {
             Extension::Sign => self.b.ins().sextend(types::I64, v),
@@ -778,6 +915,39 @@ impl Builder<'_, '_> {
         target: ScalarType,
         policy: ConversionPolicy,
     ) -> Result<(Values, Value), NativeError> {
+        let source_kind = self.kind(source)?;
+        let integer = |k: ScalarType| {
+            matches!(
+                k,
+                ScalarType::Signed(8 | 16 | 32 | 64)
+                    | ScalarType::Unsigned(8 | 16 | 32 | 64)
+                    | ScalarType::Usize
+            )
+        };
+        let lossless = source_kind.signed() == target.signed()
+            && source_kind.bits() <= target.bits()
+            || !source_kind.signed() && target.signed() && source_kind.bits() < target.bits();
+        if operation == 64
+            && integer(source_kind)
+            && integer(target)
+            && (policy == ConversionPolicy::Wrapping
+                || policy == ConversionPolicy::Exact && lossless)
+        {
+            let value = self.one(source)?;
+            let from = ty(source_kind)?;
+            let to = ty(target)?;
+            let value = if from == to {
+                value
+            } else if from.bits() > to.bits() {
+                self.b.ins().ireduce(to, value)
+            } else if source_kind.signed() {
+                self.b.ins().sextend(to, value)
+            } else {
+                self.b.ins().uextend(to, value)
+            };
+            let valid = self.int(1);
+            return Ok((smallvec::smallvec![value], valid));
+        }
         let a = self.bits(source)?;
         let b = if let Some(r) = right {
             self.bits(r)?
@@ -1328,6 +1498,11 @@ impl Builder<'_, '_> {
                 self.put(*result, [v]);
             }
             Op::CanonicalNaN { result, source } => {
+                #[cfg(test)]
+                if TEST_FAULT.with(|f| matches!(f.get(), TestFault::OmitNaN)) {
+                    self.put(*result, self.values(*source)?);
+                    return Ok(());
+                }
                 let k = self.kind(*source)?;
                 let v = self.one(*source)?;
                 let nan = self.b.ins().fcmp(FloatCC::Unordered, v, v);
@@ -1553,6 +1728,30 @@ impl Builder<'_, '_> {
                     .as_ref()
                     .unwrap();
                 let offset = schema.payload_offset;
+                if !self.indirect(repr)
+                    && self.meta.layouts[repr.aggregate_id().unwrap() as usize]
+                        .cells
+                        .len()
+                        <= 2
+                {
+                    let tag = self.b.ins().iconst(types::I32, i64::from(*ordinal));
+                    let mut values: Values = smallvec::smallvec![tag];
+                    if self.meta.layouts[repr.aggregate_id().unwrap() as usize]
+                        .cells
+                        .len()
+                        == 2
+                    {
+                        let word = if let Some(r) = payload {
+                            self.pack_word(self.repr(*r)?, &self.values(*r)?)
+                                .ok_or(NativeError::Invalid("small enum payload"))?
+                        } else {
+                            self.int(0)
+                        };
+                        values.push(word);
+                    }
+                    self.put(*result, values);
+                    return Ok(());
+                }
                 let address = self.slot(repr)?;
                 let zero = self.b.ins().iconst(types::I8, 0);
                 // Inactive payload and padding are deterministic, never source values.
@@ -1585,6 +1784,20 @@ impl Builder<'_, '_> {
             }
             Op::Payload { result, base, .. } => {
                 let repr = self.repr(*base)?;
+                if !self.indirect(repr)
+                    && self.meta.layouts[repr.aggregate_id().unwrap() as usize]
+                        .cells
+                        .len()
+                        <= 2
+                {
+                    let raw = self.values(*base)?;
+                    let word = if raw.len() == 2 { raw[1] } else { self.int(0) };
+                    let values = self
+                        .unpack_word(self.repr(*result)?, word)
+                        .ok_or(NativeError::Invalid("small enum payload"))?;
+                    self.put(*result, values);
+                    return Ok(());
+                }
                 let offset = self.p.layouts[repr.aggregate_id().unwrap() as usize]
                     .enum_schema
                     .as_ref()
@@ -1619,6 +1832,20 @@ impl Builder<'_, '_> {
                 self.b.ins().return_(&out);
             }
             End::Jump(e) => {
+                if let Some(result) = self.tail_returns[e.target as usize] {
+                    let params = self
+                        .f
+                        .operands(self.f.blocks[e.target as usize].parameters)
+                        .map_err(|_| NativeError::Invalid("return parameters"))?;
+                    let result = if let Some(i) = params.iter().position(|r| *r == result) {
+                        self.f
+                            .operands(e.arguments)
+                            .map_err(|_| NativeError::Invalid("return arguments"))?[i]
+                    } else {
+                        result
+                    };
+                    return self.terminator(&End::Return(result));
+                }
                 let args = self.args(e)?;
                 self.b.ins().jump(self.blocks[e.target as usize], &args);
             }
@@ -1729,6 +1956,7 @@ fn build_function(
         refs: FxHashMap::default(),
         signature_refs: FxHashMap::default(),
         check_results: vec![None; f.checks.len()],
+        tail_returns: tail_returns(f, p),
     };
     build.b.switch_to_block(entry);
     let parameters = build.b.block_params(entry).to_vec();
@@ -1821,6 +2049,35 @@ fn build_function(
     build.b.finalize(frontend);
     Ok(())
 }
+// Keep the platform C ABI's shadow space off hot private-ABI frames.
+fn build_panic_bridge(
+    meta: &Metadata,
+    func: &mut ir::Function,
+    context: &mut FunctionBuilderContext,
+    frontend: isa::TargetFrontendConfig,
+) {
+    func.name = UserFuncName::user(3, 0);
+    func.signature = Helper::Panic.signature(isa::CallConv::SystemV);
+    let mut b = FunctionBuilder::new(func, context);
+    let entry = b.create_block();
+    b.append_block_params_for_function_params(entry);
+    b.switch_to_block(entry);
+    let args = b.block_params(entry).to_vec();
+    let signature = b.import_signature(Helper::Panic.signature(meta.helper_cc));
+    let name = b
+        .func
+        .declare_imported_user_function(UserExternalName::new(1, Helper::Panic as u32));
+    let target = b.import_function(ExtFuncData {
+        name: ExternalName::user(name),
+        signature,
+        colocated: false,
+        patchable: false,
+    });
+    b.ins().call(target, &args);
+    b.ins().trap(ir::TrapCode::unwrap_user(1));
+    b.seal_all_blocks();
+    b.finalize(frontend);
+}
 fn build_entry(
     p: &LoweredProgram,
     meta: &Metadata,
@@ -1851,6 +2108,7 @@ fn build_entry(
         refs: FxHashMap::default(),
         signature_refs: FxHashMap::default(),
         check_results: vec![],
+        tail_returns: vec![],
     };
     let mut args = Vec::new();
     let return_address = if f.signature.result_wire.class == WireClass::Address {
@@ -1939,6 +2197,220 @@ fn build_entry(
     bridge.b.ins().trap(ir::TrapCode::unwrap_user(1));
     bridge.b.finalize(frontend);
     Ok(())
+}
+
+// Test-only leaf probe: return result bits and the adapter's validity predicate.
+// It is never an ANVL entry and never catches or resumes a source panic.
+#[cfg(test)]
+pub(super) fn primitive_probe(
+    program: &VerifiedLoweredProgram,
+    optimization: Optimization,
+) -> Vec<u8> {
+    use ::object::{
+        Architecture, BinaryFormat, Endianness, SymbolFlags, SymbolKind, SymbolScope,
+        write::{Object, StandardSection, Symbol, SymbolSection},
+    };
+    let p = &program.program;
+    let f = &p.functions[p.entry as usize];
+    let op = f
+        .operations
+        .iter()
+        .find(|o| matches!(o, Op::Primitive { .. }))
+        .unwrap();
+    let Op::Primitive {
+        result,
+        arguments,
+        guards,
+        ..
+    } = op
+    else {
+        unreachable!()
+    };
+    let meta = Metadata {
+        layouts: layout::collect(p).unwrap(),
+        signatures: vec![],
+        site_starts: vec![0; p.functions.len()],
+        literal_starts: vec![0; p.functions.len()],
+        helper_cc: if cfg!(windows) {
+            isa::CallConv::WindowsFastcall
+        } else {
+            isa::CallConv::SystemV
+        },
+    };
+    let isa = isa(
+        p.target,
+        &Options {
+            optimization,
+            verifier: true,
+            ..Options::default()
+        },
+    )
+    .unwrap();
+    let mut ctx = Context::new();
+    ctx.func.signature = ir::Signature::new(isa::CallConv::SystemV);
+    ctx.func
+        .signature
+        .params
+        .extend((0..5).map(|_| AbiParam::new(types::I64)));
+    let mut front = FunctionBuilderContext::new();
+    {
+        let mut b = FunctionBuilder::new(&mut ctx.func, &mut front);
+        let entry = b.create_block();
+        b.append_block_params_for_function_params(entry);
+        b.switch_to_block(entry);
+        let args = b.block_params(entry).to_vec();
+        let mut builder = Builder {
+            b,
+            p,
+            f,
+            id: p.entry as usize,
+            meta: &meta,
+            values: vec![None; f.types.len()],
+            blocks: vec![],
+            locals: vec![],
+            parameter_addresses: vec![],
+            return_address: None,
+            phi_slots: FxHashMap::default(),
+            stack_bytes: 0,
+            refs: FxHashMap::default(),
+            signature_refs: FxHashMap::default(),
+            check_results: vec![None; f.checks.len()],
+            tail_returns: vec![],
+        };
+        for (i, &r) in arguments.iter().enumerate() {
+            let k = builder.kind(r).unwrap();
+            let v = args[i * 2];
+            if k.bits() == 128 {
+                builder.put(r, [v, args[i * 2 + 1]]);
+                continue;
+            }
+            let t = ty(k).unwrap();
+            let value = if t == types::I64 {
+                v
+            } else {
+                builder.b.ins().ireduce(t, v)
+            };
+            builder.put(r, [value]);
+        }
+        let mut valid = builder.b.ins().iconst(types::I8, 1);
+        for id in guards {
+            let yes = builder.predicate(*id).unwrap();
+            let yes = if builder.b.func.dfg.value_type(yes) == types::I8 {
+                yes
+            } else {
+                builder.b.ins().ireduce(types::I8, yes)
+            };
+            valid = builder.b.ins().band(valid, yes);
+        }
+        let yes = builder.b.create_block();
+        let no = builder.b.create_block();
+        builder.b.ins().brif(valid, yes, &[], no, &[]);
+        builder.b.switch_to_block(no);
+        let zero = builder.int(0);
+        for offset in [0, 8, 16] {
+            builder
+                .b
+                .ins()
+                .store(MemFlagsData::new(), zero, args[4], offset);
+        }
+        builder.b.ins().return_(&[]);
+        builder.b.switch_to_block(yes);
+        builder.operation(op).unwrap();
+        let bits = builder.bits(*result).unwrap();
+        let one = builder.int(1);
+        for (offset, value) in [(0, bits[0]), (8, bits[1]), (16, one)] {
+            builder
+                .b
+                .ins()
+                .store(MemFlagsData::new(), value, args[4], offset);
+        }
+        builder.b.ins().return_(&[]);
+        builder.b.seal_all_blocks();
+        builder.b.finalize(isa.frontend_config());
+    }
+    let names = ctx
+        .func
+        .params
+        .user_named_funcs()
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    let code = ctx.compile(&*isa, &mut ControlPlane::default()).unwrap();
+    let mut obj = Object::new(
+        if cfg!(windows) {
+            BinaryFormat::Coff
+        } else {
+            BinaryFormat::Elf
+        },
+        Architecture::X86_64,
+        Endianness::Little,
+    );
+    let section = obj.section_id(StandardSection::Text);
+    let symbol = obj.add_symbol(Symbol {
+        name: b"primitive_probe".to_vec(),
+        value: 0,
+        size: 0,
+        kind: SymbolKind::Text,
+        scope: SymbolScope::Linkage,
+        weak: false,
+        section: SymbolSection::Undefined,
+        flags: SymbolFlags::None,
+    });
+    let offset = obj.add_symbol_data(symbol, section, code.code_buffer(), 16);
+    let helpers = Helper::ALL
+        .iter()
+        .map(|helper| {
+            obj.add_symbol(Symbol {
+                name: helper.name().as_bytes().to_vec(),
+                value: 0,
+                size: 0,
+                kind: SymbolKind::Text,
+                scope: SymbolScope::Unknown,
+                weak: false,
+                section: SymbolSection::Undefined,
+                flags: SymbolFlags::None,
+            })
+        })
+        .collect::<Vec<_>>();
+    for r in code.buffer.relocs() {
+        let FinalizedRelocTarget::ExternalName(ExternalName::User(n)) = &r.target else {
+            panic!("probe relocation")
+        };
+        let name = &names[n.as_u32() as usize];
+        assert_eq!(name.namespace, 1);
+        let (kind, encoding, size) = match r.kind {
+            Reloc::Abs8 => (
+                ::object::RelocationKind::Absolute,
+                ::object::RelocationEncoding::Generic,
+                64,
+            ),
+            Reloc::X86CallPCRel4 => (
+                if cfg!(windows) {
+                    ::object::RelocationKind::Relative
+                } else {
+                    ::object::RelocationKind::PltRelative
+                },
+                ::object::RelocationEncoding::X86Branch,
+                32,
+            ),
+            other => panic!("probe relocation: {other:?}"),
+        };
+        obj.add_relocation(
+            section,
+            ::object::write::Relocation {
+                offset: offset + u64::from(r.offset),
+                symbol: helpers[name.index as usize],
+                addend: r.addend,
+                flags: ::object::RelocationFlags::Generic {
+                    kind,
+                    encoding,
+                    size,
+                },
+            },
+        )
+        .unwrap();
+    }
+    obj.write().unwrap()
 }
 
 #[cfg(test)]

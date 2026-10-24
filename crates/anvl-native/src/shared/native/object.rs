@@ -77,6 +77,8 @@ pub(super) fn emit(
         let entry = index == p.functions.len();
         let name = if entry {
             b"anvl_entry".to_vec()
+        } else if index > p.functions.len() {
+            b"anvl_panic_bridge".to_vec()
         } else {
             format!("anvl_f{index:08x}").into_bytes()
         };
@@ -187,6 +189,7 @@ pub(super) fn emit(
                 0 => functions.get(index as usize),
                 1 => helpers.get(index as usize),
                 2 => literals.get(index as usize),
+                3 => functions.get(p.functions.len() + 1 + index as usize),
                 _ => None,
             }
             .copied()
