@@ -72,6 +72,121 @@ fn scalar_calls_and_write_through_inout_run_in_a_child() {
         }))
     );
 }
+
+#[test]
+fn aggregate_padding_address_returns_and_write_through_are_preserved() {
+    let source = "module main;
+        struct Small { a:i8,b:f32, }
+        struct Large { a:u8,b:u128,c:Small, }
+        fn small(x:Small)->Small {x}
+        fn large(x:Large)->Large {x}
+        fn bump(inout x:Large)->unit {x=Large {a:9_u8,b:27_u128,c:Small {a:-7_i8,b:1.5_f32}};}
+        fn main()->u128 !{panic} {
+          let s=small(Small {a:-7_i8,b:1.5_f32});
+          var x=large(Large {a:3_u8,b:99_u128,c:s});
+          bump(inout x);
+          if x.a==9_u8 && x.c.a==(-7_i8) && x.c.b==1.5_f32 {x.b} else {0_u128}
+        }";
+    let result = execute(source, &[]);
+    assert_eq!(
+        result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W128,
+            value: 27
+        }))
+    );
+}
+
+#[test]
+fn enum_payloads_keep_partial_words_nested_tags_and_loop_values() {
+    for count in [3, 5, 7, 9] {
+        let tuple_types = std::iter::repeat_n("u8", count)
+            .collect::<Vec<_>>()
+            .join(",");
+        let tuple_values = std::iter::repeat_n("5_u8", count)
+            .collect::<Vec<_>>()
+            .join(",");
+        let names = (0..count).map(|n| format!("v{n}")).collect::<Vec<_>>();
+        let sum = names
+            .iter()
+            .map(|n| format!("u128({n})"))
+            .collect::<Vec<_>>()
+            .join("+");
+        let source = format!(
+            "module main;enum E {{A(({tuple_types})),B,}} fn id(x:E)->E {{x}} fn main()->u128 !{{panic}}{{let x=id(E::A(({tuple_values})));match x {{E::A(({}))=>{sum},E::B=>0_u128,}}}}",
+            names.join(",")
+        );
+        let result = execute(&source, &[]);
+        assert_eq!(
+            result.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W128,
+                value: 5 * count as u128
+            }))
+        );
+    }
+    for (source, expected) in [
+        (
+            "module main;enum E {A((u8,u8,u8)),B(u128),C,} fn id(e:E)->E {e} fn main()->u128 !{panic}{let a=id(E::A((1_u8,2_u8,3_u8)));let b=id(E::B(18446744073709551619_u128));let n=match a {E::A((x,y,z))=>u128(x)+u128(y)+u128(z),E::B(v)=>v,E::C=>0_u128,};let m=match b {E::B(v)=>v,E::A(_)=>0_u128,E::C=>0_u128,};n+m}",
+            18446744073709551625_u128,
+        ),
+        (
+            "module main;fn id(x:Option<Result<(u8,u16),u128>>)->Option<Result<(u8,u16),u128>>{x} fn main()->u128 !{panic}{let x=id(Option::Some(Result::Ok((7_u8,1000_u16))));match x {Option::Some(Result::Ok((a,b)))=>u128(a)+u128(b),Option::Some(Result::Err(e))=>e,Option::None=>0_u128,}}",
+            1007,
+        ),
+        (
+            "module main;fn id(x:Option<u64>)->Option<u64>{x} fn main()->u128 !{panic}{var x=Option::Some(3_u64);var i=0_u64;var n=0_u128;while i<9_u64 {let saved=x;x=id(Option::Some(i));let add=match saved {Option::Some(v)=>u128(v),Option::None=>0_u128,};n=n+add;i=i+1_u64;};n}",
+            31,
+        ),
+    ] {
+        let result = execute(source, &[]);
+        assert_eq!(
+            result.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W128,
+                value: expected
+            }))
+        );
+    }
+}
+
+#[test]
+fn framed_aggregate_results_preserve_nominal_identity_and_scalar_bits() {
+    let result = execute(
+        "module main;struct R {a:u8,b:(u16,f64),} enum E {A(R),B,} fn main()->E {E::A(R {a:255_u8,b:(513_u16,-0.0_f64)})}",
+        &[],
+    );
+    let Some(Outcome::Return(RuntimeValue::Variant {
+        variant_ordinal: 0,
+        payload: Some(payload),
+        ..
+    })) = result.outcome()
+    else {
+        panic!("enum result")
+    };
+    let RuntimeValue::Record { fields, .. } = payload.as_ref() else {
+        panic!("record result")
+    };
+    assert_eq!(
+        fields.as_ref(),
+        &[
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: 255
+            },
+            RuntimeValue::Tuple(
+                vec![
+                    RuntimeValue::Unsigned {
+                        width: IntegerWidth::W16,
+                        value: 513
+                    },
+                    RuntimeValue::Float64(1 << 63)
+                ]
+                .into()
+            )
+        ]
+    );
+}
 #[test]
 fn panic_frames_bind_assertion_explicit_and_overflow_subjects() {
     for (source, payload) in [

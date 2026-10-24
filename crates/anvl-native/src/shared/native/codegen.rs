@@ -39,12 +39,13 @@ fn binary_code(op: B) -> u64 {
     }
 }
 struct Metadata {
+    layouts: Vec<layout::ValueLayout>,
     signatures: Vec<ir::Signature>,
     site_starts: Vec<u32>,
     literal_starts: Vec<u32>,
     helper_cc: isa::CallConv,
 }
-fn ty(k: ScalarType) -> Result<ir::Type, NativeError> {
+pub(super) fn ty(k: ScalarType) -> Result<ir::Type, NativeError> {
     Ok(match k {
         ScalarType::F32 => types::F32,
         ScalarType::F64 => types::F64,
@@ -55,19 +56,11 @@ fn ty(k: ScalarType) -> Result<ir::Type, NativeError> {
         _ => return Err(NativeError::Unsupported("scalar instruction width")),
     })
 }
-fn lanes(repr: Repr, p: &LoweredProgram) -> Result<Vec<ir::Type>, NativeError> {
-    if repr.pointee().is_some() {
-        return Ok(vec![types::I64]);
-    }
-    match repr.shape() {
-        Shape::Scalar(ScalarType::Unit | ScalarType::Never) => Ok(vec![]),
-        Shape::Scalar(ScalarType::Signed(128) | ScalarType::Unsigned(128)) => {
-            Ok(vec![types::I64; 2])
-        }
-        Shape::Scalar(k) => Ok(vec![ty(k)?]),
-        Shape::Aggregate(id) if p.layouts[id as usize].is_text => Ok(vec![types::I64; 3]),
-        _ => Err(NativeError::Unsupported("aggregate representation")),
-    }
+fn lanes(repr: Repr, meta: &Metadata) -> Vec<ir::Type> {
+    layout::cells(repr, &meta.layouts)
+        .iter()
+        .map(|c| c.ty)
+        .collect()
 }
 fn wire_types(w: &WireValue) -> Vec<ir::Type> {
     if w.class == WireClass::Address {
@@ -152,20 +145,18 @@ pub fn compile<'a>(
     let started = Instant::now();
     let p = &program.program;
     for f in &p.functions {
-        if f.signature.result.scalar_kind().is_none()
+        if f.signature.result.needs_drop(&p.layouts)
             || f.signature
                 .parameters
                 .iter()
-                .any(|(r, _, _)| r.scalar_kind().is_none())
+                .any(|(r, _, _)| r.needs_drop(&p.layouts))
         {
-            return Err(NativeError::Unsupported("aggregate signature"));
-        }
-        for r in f.types.iter().flatten() {
-            lanes(*r, p)?;
+            return Err(NativeError::Unsupported("owned signature"));
         }
     }
     let isa = isa(p.target, options)?;
     let mut metadata = Metadata {
+        layouts: layout::collect(p)?,
         signatures: p
             .functions
             .iter()
@@ -263,7 +254,7 @@ pub fn compile<'a>(
                 let code = w
                     .context
                     .compile(&*isa, &mut ControlPlane::default())
-                    .map_err(|e| NativeError::Codegen(format!("function {id}: {}", e.inner)))?;
+                    .map_err(|e| NativeError::Codegen(format!("function {id}: {:?}", e.inner)))?;
                 let relocs = code
                     .buffer
                     .relocs()
@@ -339,6 +330,7 @@ struct Builder<'a, 'p> {
     blocks: Vec<ir::Block>,
     locals: Vec<ir::StackSlot>,
     parameter_addresses: Vec<Option<Value>>,
+    return_address: Option<Value>,
     refs: FxHashMap<(u32, u32), ir::FuncRef>,
     check_results: Vec<Option<Values>>,
 }
@@ -427,8 +419,11 @@ impl Builder<'_, '_> {
         }
     }
     fn wire(&mut self, repr: Repr, w: &WireValue, v: Values) -> Result<Values, NativeError> {
-        if repr.pointee().is_some() || w.class == WireClass::Address {
+        if repr.pointee().is_some() {
             return Ok(v);
+        }
+        if w.class == WireClass::Address {
+            return Ok(smallvec::smallvec![self.materialize(repr, v)?]);
         }
         Ok(v.into_iter()
             .zip(w.lanes.iter().flatten())
@@ -442,7 +437,10 @@ impl Builder<'_, '_> {
             .collect())
     }
     fn decode_wire(&mut self, repr: Repr, wire: &[Value]) -> Result<Values, NativeError> {
-        let types = lanes(repr, self.p)?;
+        if repr.wire(&self.p.layouts) == WireClass::Address {
+            return self.load(repr, wire[0]);
+        }
+        let types = lanes(repr, self.meta);
         if types.len() != wire.len() {
             return Err(NativeError::Invalid("wire lane count"));
         }
@@ -459,22 +457,69 @@ impl Builder<'_, '_> {
             .collect())
     }
     fn load(&mut self, repr: Repr, address: Value) -> Result<Values, NativeError> {
-        let mut offset = 0i32;
         let mut values = Values::new();
-        for t in lanes(repr, self.p)? {
-            values.push(self.b.ins().load(t, MemFlagsData::new(), address, offset));
-            offset += i32::try_from(t.bytes()).map_err(|_| NativeError::Invalid("load width"))?;
+        for c in layout::cells(repr, &self.meta.layouts) {
+            let offset =
+                i32::try_from(c.offset).map_err(|_| NativeError::Invalid("load offset"))?;
+            let v = if c.bytes == c.ty.bytes() as usize {
+                self.b
+                    .ins()
+                    .load(c.ty, MemFlagsData::new(), address, offset)
+            } else {
+                let mut v = self.int(0);
+                for i in 0..c.bytes {
+                    let byte = self.b.ins().load(
+                        types::I8,
+                        MemFlagsData::new(),
+                        address,
+                        offset + i as i32,
+                    );
+                    let byte = self.extend(byte, Extension::Zero);
+                    let byte = self.b.ins().ishl_imm_s(byte, (i * 8) as i64);
+                    v = self.b.ins().bor(v, byte);
+                }
+                v
+            };
+            values.push(v);
         }
         Ok(values)
     }
-    fn store(&mut self, address: Value, values: Values) -> Result<(), NativeError> {
-        let mut offset = 0i32;
-        for v in values {
-            self.b.ins().store(MemFlagsData::new(), v, address, offset);
-            offset += i32::try_from(self.b.func.dfg.value_type(v).bytes())
-                .map_err(|_| NativeError::Invalid("store width"))?;
+    fn store(&mut self, repr: Repr, address: Value, values: Values) -> Result<(), NativeError> {
+        let cells = layout::cells(repr, &self.meta.layouts);
+        if cells.len() != values.len() {
+            return Err(NativeError::Invalid("store lane count"));
+        }
+        for (c, v) in cells.into_iter().zip(values) {
+            let offset =
+                i32::try_from(c.offset).map_err(|_| NativeError::Invalid("store offset"))?;
+            if c.bytes == c.ty.bytes() as usize {
+                self.b.ins().store(MemFlagsData::new(), v, address, offset);
+            } else {
+                for i in 0..c.bytes {
+                    let byte = self.b.ins().ushr_imm_s(v, (i * 8) as i64);
+                    let byte = self.b.ins().ireduce(types::I8, byte);
+                    self.b
+                        .ins()
+                        .store(MemFlagsData::new(), byte, address, offset + i as i32);
+                }
+            }
         }
         Ok(())
+    }
+    fn slot(&mut self, repr: Repr) -> Result<Value, NativeError> {
+        let size = u32::try_from(repr.size(&self.p.layouts).max(1))
+            .map_err(|_| NativeError::Invalid("stack value size"))?;
+        let slot = self.b.create_sized_stack_slot(StackSlotData::new(
+            StackSlotKind::ExplicitSlot,
+            size,
+            repr.alignment(&self.p.layouts).trailing_zeros() as u8,
+        ));
+        Ok(self.b.ins().stack_addr(types::I64, slot, 0))
+    }
+    fn materialize(&mut self, repr: Repr, values: Values) -> Result<Value, NativeError> {
+        let a = self.slot(repr)?;
+        self.store(repr, a, values)?;
+        Ok(a)
     }
     fn args(&self, e: &Edge) -> Result<Vec<BlockArg>, NativeError> {
         let mut out = Vec::new();
@@ -793,7 +838,7 @@ impl Builder<'_, '_> {
                 let kind = self.int(0);
                 self.put(*result, [address, len, kind]);
             }
-            Op::Drop { value, .. } if self.repr(*value)?.scalar_kind().is_some() => {}
+            Op::Drop { value, .. } if !self.repr(*value)?.needs_drop(&self.p.layouts) => {}
             Op::Drop { .. } => return Err(NativeError::Unsupported("owned drop")),
             Op::Primitive {
                 result,
@@ -875,6 +920,7 @@ impl Builder<'_, '_> {
                 result,
                 function: Callee::Direct(id),
                 arguments,
+                return_slot,
                 ..
             } => {
                 let signature = &self.p.functions[*id as usize].signature;
@@ -883,18 +929,30 @@ impl Builder<'_, '_> {
                     .call_arguments(*arguments)
                     .map_err(|_| NativeError::Invalid("call arguments"))?;
                 let mut values = Vec::new();
+                let out = return_slot.map(|s| {
+                    self.b
+                        .ins()
+                        .stack_addr(types::I64, self.locals[s.get() as usize - 1], 0)
+                });
+                values.extend(out);
                 for (argument, (repr, mode, wire)) in args.iter().zip(&signature.parameters) {
                     let v = self.values(argument.value)?;
-                    values.extend(if *mode == ParameterMode::Inout {
-                        v
-                    } else {
-                        self.wire(*repr, wire, v)?
-                    });
+                    values.extend(
+                        if *mode == ParameterMode::Inout || wire.class == WireClass::Address {
+                            v
+                        } else {
+                            self.wire(*repr, wire, v)?
+                        },
+                    );
                 }
                 let callee = self.function(0, *id);
                 let call = self.b.ins().call(callee, &values);
                 let result_values = self.b.inst_results(call).to_vec();
-                let v = self.decode_wire(signature.result, &result_values)?;
+                let v = if let Some(out) = out {
+                    self.load(signature.result, out)?
+                } else {
+                    self.decode_wire(signature.result, &result_values)?
+                };
                 self.put(*result, v);
             }
             Op::LocalAddress {
@@ -907,7 +965,7 @@ impl Builder<'_, '_> {
                     .ins()
                     .stack_addr(types::I64, self.locals[*slot as usize], 0);
                 let v = self.values(*initial)?;
-                self.store(a, v)?;
+                self.store(self.repr(*initial)?, a, v)?;
                 self.put(*result, [a]);
             }
             Op::ParameterAddress { result, ordinal } => {
@@ -924,7 +982,7 @@ impl Builder<'_, '_> {
             Op::Store { address, value } => {
                 let a = self.one(*address)?;
                 let v = self.values(*value)?;
-                self.store(a, v)?;
+                self.store(self.repr(*value)?, a, v)?;
             }
             Op::Release { .. } => {}
             Op::FitsConversion {
@@ -947,7 +1005,94 @@ impl Builder<'_, '_> {
                 self.put(*result, v);
             }
             Op::Impossible { result } => {
-                self.put(*result, []);
+                let zero = self.int(0);
+                self.b.ins().trapz(zero, ir::TrapCode::unwrap_user(1));
+                let mut values = Values::new();
+                for ty in lanes(self.repr(*result)?, self.meta) {
+                    values.push(if ty == types::F32 {
+                        self.b.ins().f32const(0.0)
+                    } else if ty == types::F64 {
+                        self.b.ins().f64const(0.0)
+                    } else {
+                        self.b.ins().iconst(ty, 0)
+                    });
+                }
+                self.put(*result, values);
+            }
+            Op::Compose { result, fields } => {
+                let mut values = Values::new();
+                for field in self
+                    .f
+                    .operands(*fields)
+                    .map_err(|_| NativeError::Invalid("compose fields"))?
+                {
+                    values.extend(self.values(*field)?);
+                }
+                self.put(*result, values);
+            }
+            Op::Project {
+                result,
+                base,
+                field,
+            } => {
+                let id = self
+                    .repr(*base)?
+                    .aggregate_id()
+                    .ok_or(NativeError::Invalid("project layout"))?;
+                let range = self.meta.layouts[id as usize]
+                    .fields
+                    .get(*field as usize)
+                    .ok_or(NativeError::Invalid("project field"))?
+                    .clone();
+                let values = self.values[*base as usize]
+                    .as_ref()
+                    .ok_or(NativeError::Invalid("project value"))?[range]
+                    .to_vec();
+                self.put(*result, values);
+            }
+            Op::Variant {
+                result,
+                ordinal,
+                payload,
+            } => {
+                let repr = self.repr(*result)?;
+                let schema = self.p.layouts[repr.aggregate_id().unwrap() as usize]
+                    .enum_schema
+                    .as_ref()
+                    .unwrap();
+                let offset = schema.payload_offset;
+                let address = self.slot(repr)?;
+                let zero = self.b.ins().iconst(types::I8, 0);
+                // Inactive payload and padding are deterministic, never source values.
+                for i in 0..repr.size(&self.p.layouts) {
+                    self.b
+                        .ins()
+                        .store(MemFlagsData::new(), zero, address, i as i32);
+                }
+                let tag = self.b.ins().iconst(types::I32, i64::from(*ordinal));
+                self.b.ins().store(MemFlagsData::new(), tag, address, 0);
+                if let Some(r) = payload {
+                    let ptr = self.b.ins().iadd_imm_s(address, offset as i64);
+                    self.store(self.repr(*r)?, ptr, self.values(*r)?)?;
+                }
+                let values = self.load(repr, address)?;
+                self.put(*result, values);
+            }
+            Op::ReadTag { result, base } => {
+                let tag = self.values(*base)?[0];
+                self.put(*result, [tag]);
+            }
+            Op::Payload { result, base, .. } => {
+                let repr = self.repr(*base)?;
+                let offset = self.p.layouts[repr.aggregate_id().unwrap() as usize]
+                    .enum_schema
+                    .as_ref()
+                    .unwrap()
+                    .payload_offset;
+                let address = self.materialize(repr, self.values(*base)?)?;
+                let ptr = self.b.ins().iadd_imm_s(address, offset as i64);
+                let values = self.load(self.repr(*result)?, ptr)?;
+                self.put(*result, values);
             }
             _ => return Err(NativeError::Unsupported("representation family")),
         }
@@ -957,6 +1102,11 @@ impl Builder<'_, '_> {
         match end {
             End::Return(r) => {
                 let values = self.values(*r)?;
+                if let Some(address) = self.return_address {
+                    self.store(self.f.signature.result, address, values)?;
+                    self.b.ins().return_(&[]);
+                    return Ok(());
+                }
                 let out = self.wire(
                     self.f.signature.result,
                     &self.f.signature.result_wire,
@@ -1054,7 +1204,7 @@ fn build_function(
         {
             let repr = f.types[*r as usize].ok_or(NativeError::Invalid("parameter type"))?;
             values[*r as usize] = Some(
-                lanes(repr, p)?
+                lanes(repr, meta)
                     .into_iter()
                     .map(|t| b.append_block_param(clif, t))
                     .collect(),
@@ -1081,12 +1231,17 @@ fn build_function(
         blocks,
         locals,
         parameter_addresses: vec![None; f.signature.parameters.len()],
+        return_address: None,
         refs: FxHashMap::default(),
         check_results: vec![None; f.checks.len()],
     };
     build.b.switch_to_block(entry);
     let parameters = build.b.block_params(entry).to_vec();
     let mut offset = 0;
+    if f.signature.result_wire.class == WireClass::Address {
+        build.return_address = Some(parameters[0]);
+        offset = 1;
+    }
     let mut inputs = Vec::new();
     for (i, (repr, mode, wire)) in f.signature.parameters.iter().enumerate() {
         let count = wire_types(wire).len();
@@ -1195,10 +1350,17 @@ fn build_entry(
         blocks: vec![],
         locals: vec![],
         parameter_addresses: vec![],
+        return_address: None,
         refs: FxHashMap::default(),
         check_results: vec![],
     };
     let mut args = Vec::new();
+    let return_address = if f.signature.result_wire.class == WireClass::Address {
+        Some(bridge.slot(f.signature.result)?)
+    } else {
+        None
+    };
+    args.extend(return_address);
     for (i, (repr, mode, wire)) in f.signature.parameters.iter().enumerate() {
         if *mode != ParameterMode::Read {
             return Err(NativeError::Unsupported(
@@ -1241,7 +1403,19 @@ fn build_entry(
     let callee = bridge.function(0, p.entry);
     let call = bridge.b.ins().call(callee, &args);
     let wire_result = bridge.b.inst_results(call).to_vec();
-    let result = bridge.decode_wire(f.signature.result, &wire_result)?;
+    let result = if let Some(a) = return_address {
+        bridge.load(f.signature.result, a)?
+    } else {
+        bridge.decode_wire(f.signature.result, &wire_result)?
+    };
+    if f.signature.result.aggregate_id().is_some() {
+        let address = bridge.materialize(f.signature.result, result)?;
+        let code = bridge.int(layout::type_id(f.signature.result));
+        bridge.helper(Helper::ReturnValue, &[code, address]);
+        bridge.b.ins().trap(ir::TrapCode::unwrap_user(1));
+        bridge.b.finalize(frontend);
+        return Ok(());
+    }
     let k = f
         .signature
         .result

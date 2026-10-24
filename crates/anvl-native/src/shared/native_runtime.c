@@ -163,6 +163,7 @@ uint64_t anvl_argument_low(uint64_t ordinal) {
     if (ordinal >= argument_count) infrastructure(1);
     return arguments[ordinal][0];
 }
+#include "native_aggregate_runtime.h"
 uint64_t anvl_argument_high(uint64_t ordinal) {
     if (ordinal >= argument_count) infrastructure(1);
     return arguments[ordinal][1];
@@ -278,6 +279,9 @@ int main(int argc, char **argv) {
         arguments[i][0] = get64(report + 72 + 16 * i);
         arguments[i][1] = get64(report + 80 + 16 * i);
     }
+    value_limit_bytes=get64(report+40);
+    value_limit_elements=get64(report+56);
+    value_limit_depth=get32(report+64);
     if (!enter_sandbox()) infrastructure(6);
     put32(report, 1);
 #ifdef _WIN32

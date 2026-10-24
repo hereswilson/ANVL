@@ -447,6 +447,32 @@ impl LinkedProgram<'_> {
                 return Err(NativeError::Protocol("runtime timing bound"));
             }
             match kind {
+                13 => {
+                    if bytes.len() != 16 || get64(&bytes, 8)? != layout::type_id(signature.result) {
+                        return Err(NativeError::Protocol("aggregate outcome type"));
+                    }
+                    let mut encoded = Vec::new();
+                    loop {
+                        let (kind, chunk) = read_frame(&mut socket, ordinal, deadline)?;
+                        ordinal = ordinal
+                            .checked_add(1)
+                            .ok_or(NativeError::Protocol("frame ordinal overflow"))?;
+                        if kind == 15 && chunk.is_empty() {
+                            break;
+                        }
+                        if kind != 14
+                            || chunk.is_empty()
+                            || chunk.len()
+                                > input.limits().value_bytes().saturating_sub(encoded.len())
+                        {
+                            return Err(NativeError::Protocol("aggregate value chunk"));
+                        }
+                        encoded.extend_from_slice(&chunk);
+                    }
+                    let value =
+                        super::value::decode(p, signature.result, &encoded, input.limits())?;
+                    break (Outcome::Return(value), elapsed, 0);
+                }
                 7 => {
                     if bytes.len() != 28 {
                         return Err(NativeError::Protocol("scalar outcome length"));
