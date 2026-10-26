@@ -257,98 +257,138 @@ pub fn compile<'a>(
         context: Context,
         frontend: FunctionBuilderContext,
     }
-    let jobs = (0..p.functions.len() + 2).collect::<Vec<_>>();
-    let mut compiled = Vec::with_capacity(jobs.len());
-    anvl_type::parallel::for_each_ordered_with_state(
-        &jobs,
-        options.workers,
-        || Worker {
-            context: Context::new(),
-            frontend: FunctionBuilderContext::new(),
-        },
-        |_, id, w| {
-            let result = (|| {
-                if *id > p.functions.len() {
-                    build_panic_bridge(
-                        &metadata,
-                        &mut w.context.func,
-                        &mut w.frontend,
-                        isa.frontend_config(),
-                    );
-                } else if *id == p.functions.len() {
-                    build_entry(
-                        p,
-                        &metadata,
-                        &mut w.context.func,
-                        &mut w.frontend,
-                        isa.frontend_config(),
-                    )?;
-                } else {
-                    build_function(
-                        p,
-                        *id,
-                        &metadata,
-                        options,
-                        &mut w.context.func,
-                        &mut w.frontend,
-                        isa.frontend_config(),
-                    )?;
-                }
-                let names = w
-                    .context
-                    .func
-                    .params
-                    .user_named_funcs()
-                    .values()
-                    .cloned()
-                    .collect::<Vec<_>>();
-                let code = w
-                    .context
-                    .compile(&*isa, &mut ControlPlane::default())
-                    .map_err(|e| NativeError::Codegen(format!("function {id}: {:?}", e.inner)))?;
-                let relocs = code
-                    .buffer
-                    .relocs()
-                    .iter()
-                    .map(|r| {
-                        let FinalizedRelocTarget::ExternalName(ExternalName::User(n)) = &r.target
-                        else {
-                            return Err(NativeError::Object(
-                                "unsupported relocation target".into(),
-                            ));
-                        };
-                        let name = &names[n.as_u32() as usize];
-                        Ok((r.offset, r.kind, name.namespace, name.index, r.addend))
-                    })
-                    .collect::<Result<Vec<_>, NativeError>>()?;
-                let out = Compiled {
-                    code: code.code_buffer().to_vec(),
-                    relocations: relocs,
-                    unwind: code
-                        .create_unwind_info(&*isa)
-                        .map_err(|e| NativeError::Codegen(e.to_string()))?
-                        .ok_or(NativeError::Invalid("missing unwind information"))?,
-                    locations: code
-                        .buffer
-                        .get_srclocs_sorted()
-                        .iter()
-                        .filter(|l| !l.loc.is_default())
-                        .map(|l| (l.start, l.end, l.loc.bits()))
-                        .collect(),
-                };
-                Ok(out)
-            })();
-            w.context.clear();
-            if result.is_err() {
-                w.frontend = FunctionBuilderContext::new();
+    let init = || Worker {
+        context: Context::new(),
+        frontend: FunctionBuilderContext::new(),
+    };
+    let build = |id: usize, w: &mut Worker| {
+        let result = (|| {
+            if id > p.functions.len() {
+                build_panic_bridge(
+                    &metadata,
+                    &mut w.context.func,
+                    &mut w.frontend,
+                    isa.frontend_config(),
+                );
+            } else if id == p.functions.len() {
+                build_entry(
+                    p,
+                    &metadata,
+                    &mut w.context.func,
+                    &mut w.frontend,
+                    isa.frontend_config(),
+                )?;
+            } else {
+                build_function(
+                    p,
+                    id,
+                    &metadata,
+                    options,
+                    &mut w.context.func,
+                    &mut w.frontend,
+                    isa.frontend_config(),
+                )?;
             }
-            result
-        },
-        |_, out| {
-            compiled.push(out?);
-            Ok::<_, NativeError>(())
-        },
-    )?;
+            let names = w
+                .context
+                .func
+                .params
+                .user_named_funcs()
+                .values()
+                .cloned()
+                .collect::<Vec<_>>();
+            let code = w
+                .context
+                .compile(&*isa, &mut ControlPlane::default())
+                .map_err(|e| NativeError::Codegen(format!("function {id}: {:?}", e.inner)))?;
+            let relocs = code
+                .buffer
+                .relocs()
+                .iter()
+                .map(|r| {
+                    let FinalizedRelocTarget::ExternalName(ExternalName::User(n)) = &r.target
+                    else {
+                        return Err(NativeError::Object("unsupported relocation target".into()));
+                    };
+                    let name = &names[n.as_u32() as usize];
+                    Ok((r.offset, r.kind, name.namespace, name.index, r.addend))
+                })
+                .collect::<Result<Vec<_>, NativeError>>()?;
+            let out = Compiled {
+                code: code.code_buffer().to_vec(),
+                relocations: relocs,
+                unwind: code
+                    .create_unwind_info(&*isa)
+                    .map_err(|e| NativeError::Codegen(e.to_string()))?
+                    .ok_or(NativeError::Invalid("missing unwind information"))?,
+                locations: code
+                    .buffer
+                    .get_srclocs_sorted()
+                    .iter()
+                    .filter(|l| !l.loc.is_default())
+                    .map(|l| (l.start, l.end, l.loc.bits()))
+                    .collect(),
+            };
+            Ok(out)
+        })();
+        w.context.clear();
+        if result.is_err() {
+            w.frontend = FunctionBuilderContext::new();
+        }
+        result
+    };
+    let mut jobs = (0..p.functions.len() + 2).collect::<Vec<_>>();
+    let width = if jobs.len() < 32 {
+        1
+    } else {
+        options.workers.get().min(jobs.len())
+    };
+    let compiled = if width == 1 {
+        let mut worker = init();
+        jobs.iter()
+            .map(|id| build(*id, &mut worker))
+            .collect::<Result<Vec<_>, _>>()?
+    } else {
+        if let Some((largest, _)) = p
+            .functions
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, f)| f.operations.len())
+        {
+            jobs.swap(0, largest);
+        }
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let mut ordered = std::iter::repeat_with(|| None)
+            .take(jobs.len())
+            .collect::<Vec<_>>();
+        // Buffer emitted code so ordered collection cannot stall independent bodies.
+        std::thread::scope(|scope| {
+            let handles = (0..width)
+                .map(|_| {
+                    let (build, init, jobs, next) = (&build, &init, &jobs, &next);
+                    scope.spawn(move || {
+                        let mut worker = init();
+                        let mut results = Vec::new();
+                        loop {
+                            let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            let Some(&id) = jobs.get(index) else { break };
+                            results.push((id, build(id, &mut worker)));
+                        }
+                        results
+                    })
+                })
+                .collect::<Vec<_>>();
+            for handle in handles {
+                for (id, result) in handle.join().expect("codegen worker panicked") {
+                    ordered[id] = Some(result);
+                }
+            }
+        });
+        ordered
+            .into_iter()
+            .map(|r| r.expect("missing codegen result"))
+            .collect::<Result<Vec<_>, _>>()?
+    };
     let cranelift = started.elapsed();
     let started = Instant::now();
     let object = object::emit(
@@ -2454,7 +2494,26 @@ mod tests {
         .unwrap();
         // Fault injection tests recovery; this malformed private value is never executed.
         assert!(program.program.functions.len() >= 32);
-        program.program.functions[1].operations[0] = Op::Copy {
+        let largest = program
+            .program
+            .functions
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, f)| f.operations.len())
+            .unwrap()
+            .0;
+        assert!(largest > 0, "fixture must have an earlier definition");
+        program.program.functions[largest]
+            .sites
+            .iter_mut()
+            .find(|site| site.payload.is_some())
+            .unwrap()
+            .payload = None;
+        assert!(matches!(
+            compile(&program, &Options::default()),
+            Err(NativeError::Invalid("panic payload"))
+        ));
+        program.program.functions[0].operations[0] = Op::Copy {
             result: 0,
             source: u32::MAX,
         };
