@@ -66,6 +66,8 @@ pub struct LinkedProgram<'a> {
     site_starts: Vec<u32>,
     directory: Directory,
     executable: PathBuf,
+    pub sdk_time: Duration,
+    pub staging_time: Duration,
     pub link_time: Duration,
 }
 pub struct Execution {
@@ -96,12 +98,16 @@ impl<'a> Artifact<'a> {
         if target != host_target()? {
             return Err(NativeError::Unsupported("cross-target execution"));
         }
+        let sdk_started = Instant::now();
         let sdk = crate::dev_sdk::Sdk::admit(
             target.triple(),
             Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")),
         )
         .map_err(NativeError::Sdk)?;
-        sdk.check_link_inputs().map_err(NativeError::Sdk)?;
+        sdk.check_link_inputs_with_workers(workers.get())
+            .map_err(NativeError::Sdk)?;
+        let sdk_time = sdk_started.elapsed();
+        let staging_started = Instant::now();
         let directory = Directory::create()?;
         let object = directory.write("module.o", &self.object)?;
         let runtime = directory.write("runtime.o", runtime)?;
@@ -111,6 +117,7 @@ impl<'a> Artifact<'a> {
             "launcher.exe",
             include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),
         )?;
+        let staging_time = staging_started.elapsed();
         let mut command = Command::new(sdk.linker.path());
         command.env_clear().args(&sdk.link_before);
         if target == Target::WindowsX64V2 {
@@ -152,6 +159,8 @@ impl<'a> Artifact<'a> {
             site_starts: self.site_starts.clone(),
             directory,
             executable,
+            sdk_time,
+            staging_time,
             link_time,
         })
     }

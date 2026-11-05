@@ -80,6 +80,41 @@ impl Sdk {
         }
         Ok(())
     }
+    pub fn check_link_inputs_with_workers(&self, workers: usize) -> Result<(), String> {
+        if workers <= 1 {
+            return self.check_link_inputs();
+        }
+        let inputs = std::iter::once((Path::new(&self.linker.path), self.linker.sha256.as_str()))
+            .chain(self.pins.iter().map(|(p, h)| (Path::new(p), h.as_str())))
+            .collect::<Vec<_>>();
+        let width = workers.min(inputs.len());
+        let mut ordered = std::iter::repeat_with(|| None)
+            .take(inputs.len())
+            .collect::<Vec<_>>();
+        std::thread::scope(|scope| {
+            let handles = (0..width)
+                .map(|worker| {
+                    let inputs = &inputs;
+                    scope.spawn(move || {
+                        (worker..inputs.len())
+                            .step_by(width)
+                            .map(|i| (i, check(inputs[i].0, inputs[i].1)))
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect::<Vec<_>>();
+            for handle in handles {
+                for (index, result) in handle.join().expect("SDK verification worker panicked") {
+                    ordered[index] = Some(result);
+                }
+            }
+        });
+        // Authenticate every byte; select failures in the original linker/library order.
+        for result in ordered {
+            result.expect("missing SDK verification result")?;
+        }
+        Ok(())
+    }
     pub fn compile_runtime(&self, source: &Path, output: &Path) -> Result<(), String> {
         self.check_compiler()?;
         let mut command = Command::new(&self.compiler.path);
@@ -139,4 +174,74 @@ fn check(path: &Path, expected: &str) -> Result<(), String> {
         return Err(format!("native SDK SHA-256 mismatch: {}", path.display()));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn parallel_checks_rehash_bytes_and_preserve_pin_error_order() {
+        const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        let directory = std::env::temp_dir().join(format!("anvl-sdk-order-{}", std::process::id()));
+        fs::create_dir(&directory).unwrap();
+        let paths = ["linker", "a", "z"].map(|name| directory.join(name));
+        for path in &paths {
+            fs::write(path, b"abc").unwrap();
+        }
+        let target = if cfg!(windows) {
+            "x86_64-pc-windows-msvc"
+        } else {
+            "x86_64-unknown-linux-gnu"
+        };
+        let mut sdk = Sdk::admit(target, Path::new(env!("ANVL_NATIVE_RUST_SYSROOT"))).unwrap();
+        sdk.linker = Pin {
+            path: paths[0].to_str().unwrap().into(),
+            sha256: ABC.into(),
+        };
+        sdk.pins = paths[1..]
+            .iter()
+            .map(|p| (p.to_str().unwrap().into(), ABC.into()))
+            .collect();
+        for workers in [1, 2, 3, 7, 22] {
+            sdk.check_link_inputs_with_workers(workers).unwrap();
+        }
+        // A same-size rewrite with restored mtime must still be authenticated.
+        let modified = fs::metadata(&paths[1]).unwrap().modified().unwrap();
+        fs::write(&paths[1], b"abd").unwrap();
+        fs::OpenOptions::new()
+            .write(true)
+            .open(&paths[1])
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(modified))
+            .unwrap();
+        assert_eq!(
+            fs::metadata(&paths[1]).unwrap().modified().unwrap(),
+            modified
+        );
+        for first in [1, 0, 2] {
+            if first == 0 {
+                fs::write(&paths[0], b"abd").unwrap();
+            } else if first == 2 {
+                for path in &paths[..2] {
+                    fs::write(path, b"abc").unwrap();
+                }
+                fs::write(&paths[2], b"abd").unwrap();
+            }
+            for workers in [1, 2, 3, 7, 22] {
+                assert_eq!(
+                    sdk.check_link_inputs_with_workers(workers),
+                    Err(format!(
+                        "native SDK SHA-256 mismatch: {}",
+                        paths[first].display()
+                    ))
+                );
+            }
+        }
+        for path in paths {
+            fs::remove_file(path).unwrap();
+        }
+        fs::remove_dir(directory).unwrap();
+    }
 }

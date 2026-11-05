@@ -218,6 +218,7 @@ fn run() -> Result<(), String> {
     };
     let graph = compiled.graph;
     let program = compiled.program;
+    let input_started = std::time::Instant::now();
 
     let signature = program
         .functions()
@@ -292,13 +293,27 @@ fn run() -> Result<(), String> {
         format!("invalid execution input: {error:?}{hint}")
     })?
     .with_sufficient_resources();
+    if native && env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+        eprintln!(
+            "compile stage: native input admission: {:.3} ms",
+            input_started.elapsed().as_secs_f64() * 1000.
+        );
+    }
+    let debug_started = std::time::Instant::now();
     let debug = if native || compare_native {
         native_debug_lines(&path, &bytes, &compiled.source_locations, &program)
     } else {
         shared::native::DebugLines::default()
     };
     if native {
+        if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+            eprintln!(
+                "compile stage: native line tables: {:.3} ms",
+                debug_started.elapsed().as_secs_f64() * 1000.
+            );
+        }
         let shared = shared.as_ref().ok_or("native lowering is unsupported")?;
+        let release_started = std::time::Instant::now();
         drop((
             graph,
             program,
@@ -308,6 +323,12 @@ fn run() -> Result<(), String> {
             compiled.source_locations,
             bytes,
         ));
+        if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
+            eprintln!(
+                "compile stage: native release inputs: {:.3} ms",
+                release_started.elapsed().as_secs_f64() * 1000.
+            );
+        }
         let observation = execute_native(
             shared,
             &input,
@@ -517,6 +538,8 @@ fn execute_native(
         for (stage, time) in [
             ("Cranelift", artifact.times.cranelift),
             ("native object", artifact.times.object),
+            ("native SDK verification", linked.sdk_time),
+            ("native staging", linked.staging_time),
             ("native link", linked.link_time),
             ("clean native build", compilation_started.elapsed()),
         ] {
