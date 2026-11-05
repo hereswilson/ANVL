@@ -372,6 +372,21 @@ allocation-failure behavior remain to be measured before accepting this
 amendment. No CLI flag selects the fixture; every production native run keeps
 full records and response/replay frames.
 
+### Allocation recording amendment - accepted, 2026-10-25
+
+Owner sign-off: Wilson's coding-agent message headed "Owner decisions,
+2026-10-25" approves the allocation part of the ordinary-run proposal above.
+Ordinary `anvl run --native` uses local allocation receipts under the admitted
+real-resource policy, with the same admission, containment, bounds and
+fallible/infallible failure contracts. Differential and test runs retain full
+recording and exact replay.
+
+This acceptance supersedes the proposal-only status above **for allocation
+recording only**. Host-call mediation remains as specified until native host
+calls exist and are measured. It does not approve the sufficient-resource
+fixture as an implementation of real allocation failure, nor does it admit
+new host authority. Interpreters remain the default under Decision 0053.
+
 ## Verification and an independent interpreter
 
 The shared verifier checks bounded sizes/counts; layout arithmetic, alignment,
