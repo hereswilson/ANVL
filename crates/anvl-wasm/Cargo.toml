@@ -13,7 +13,7 @@ anvl-semantic = { path = "../anvl-semantic" }
 anvl-spec = { path = "../anvl-spec" }
 anvl-ssa = { path = "../anvl-ssa" }
 anvl-type = { path = "../anvl-type" }
-serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
-sha2 = { version = "=0.11.0", default-features = false }
+serde_json = { version = "=1.0.154", features = ["arbitrary_precision"] }
+sha2 = { version = "=0.11.3", default-features = false }
 wasm-encoder = { version = "=0.258.0", default-features = false, features = ["std", "component-model"] }
 wasmparser = { version = "=0.258.0", default-features = false, features = ["std", "validate", "features", "prefer-btree-collections", "component-model"] }
