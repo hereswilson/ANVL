@@ -11,7 +11,7 @@ anvl-diagnostic = { path = "../anvl-diagnostic" }
 anvl-runtime = { path = "../anvl-runtime" }
 anvl-semantic = { path = "../anvl-semantic" }
 anvl-type = { path = "../anvl-type" }
-smallvec = { version = "=1.16.0", default-features = false, features = ["union"] }
+smallvec = { version = "=1.16.6", default-features = false, features = ["union"] }
 
 [dev-dependencies]
-serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
+serde_json = { version = "=1.0.157", features = ["arbitrary_precision"] }
