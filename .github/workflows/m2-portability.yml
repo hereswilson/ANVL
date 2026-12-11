@@ -48,7 +48,7 @@ jobs:
           New-AnvlBuildRecord -BuilderHost '${{ matrix.host }}' -Commit '${{ github.sha }}' -Architecture $architecture -CoreDirectory "$out/core" -ComponentDirectory "$out/component" |
             ConvertTo-Json -Depth 30 | Set-Content "$out/build-record.json" -Encoding utf8NoBOM
       - name: Upload digest-bound build
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m2-build-${{ matrix.host }}-${{ github.sha }}
           path: target/m2-portability/${{ matrix.host }}
@@ -89,12 +89,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Download builder subject
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: m2-build-${{ matrix.builder }}-${{ github.sha }}
           path: target/m2-cross/subject
       - name: Download runtime-host tools
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: m2-build-${{ matrix.host }}-${{ github.sha }}
           path: target/m2-cross/host
@@ -105,7 +105,7 @@ jobs:
           New-Item -ItemType Directory -Force target/m2-cross/result | Out-Null
           ./experiments/portable-hardware-001/run-cross.ps1 -BuilderHost '${{ matrix.builder }}' -RuntimeHost '${{ matrix.host }}' -Commit '${{ github.sha }}' -SubjectDirectory target/m2-cross/subject -HostDirectory target/m2-cross/host -Output "target/m2-cross/result/${{ matrix.builder }}-${{ matrix.host }}.json"
       - name: Upload crossing result
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m2-cross-${{ matrix.builder }}-${{ matrix.host }}-${{ github.sha }}
           path: target/m2-cross/result
@@ -141,7 +141,7 @@ jobs:
           ./experiments/portable-hardware-001/run-arm-containment.ps1 -Output target/m2-containment/arm-containment.json
       - name: Upload containment result even when failed closed
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m2-containment-${{ github.sha }}
           path: target/m2-containment
@@ -161,7 +161,7 @@ jobs:
           # Recorded-evidence verification reads the original experiment revisions.
           fetch-depth: 0
       - name: Download all transported evidence
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: m2-*-${{ github.sha }}
           path: target/m2-verify
@@ -184,7 +184,7 @@ jobs:
           ./experiments/portable-hardware-001/implementation-check.ps1 -RecordedEvidenceOnly
       - name: Upload normalized verification bundle
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m2-verified-${{ github.sha }}
           path: target/m2-verify
