@@ -51,13 +51,25 @@ or its bundled C code. The single `ALLOCATOR` declaration
 in `crates/anvl-elaborate/src/bin/anvl.rs` can be replaced when an ANVL allocator
 is available (owner approval, 2026-10-18).
 
-The CLI also enables the opt-in Cranelift adapter. Its runtime C build and
-native link use the explicit compiler, header, linker and C-runtime pins in
-[`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json); a missing
-file or SHA-256 mismatch fails SDK admission. The initial laptop SDKs are
-Clang 23.1.3 with MSVC 14.44.35207/UCRT 10.0.26100.0 on Windows, and GCC 13
-with static glibc 2.39 on Ubuntu. The linker is the pinned Rust toolchain's
-`rust-lld`. Library builds without `native-dev` do not build this runtime.
+The CLI also enables the opt-in Cranelift adapter. Cargo checks the compiler,
+linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
+Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
+Ubuntu uses GCC 13 with static glibc 2.39-0ubuntu8.13. Both use the pinned
+Rust toolchain's `rust-lld`. Missing files or SHA-256 mismatches at this
+check produce a warning. The CLI still supports `check` and interpreted
+`run`, and native requests report the SDK failure. Once the checks pass,
+building the native runtime requires the listed C headers. Library builds
+without `native-dev` skip the runtime.
+
+For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
+in WSL2 for native execution. From the same checkout in Ubuntu, keep the
+Linux build artifacts separate and compare both native modes with the interpreters.
+
+```sh
+export CARGO_TARGET_DIR="$HOME/.cache/anvl-ailang-target"
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+"$CARGO_TARGET_DIR/release/anvl" run examples/quickstart.anvl --compare-native
+```
 
 `anvl run FILE.anvl --native` compiles the supported subset to a fresh
 COFF/ELF object, links a separate executable, and runs it with the full
