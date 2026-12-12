@@ -29,11 +29,12 @@ This is a decision component, not a sensor driver, spacecraft system or certifie
 safety component. No timing, noise filtering, calibration, units or streaming
 behavior is implied. The current types deliberately limit readings to one byte.
 
-To package the exact source using the existing experimental typed Component path,
-choose a new output directory (the command will not overwrite an existing one):
+To package the exact source using the experimental typed Component path, choose
+a new output directory. The artifact embeds its producer, so use the
+`wasm-package` profile to keep the compiler executable within the 8 MiB limit.
 
 ```powershell
-cargo run --release --locked --offline -p anvl-wasm -- component examples/telemetry-validation/validator.anvl target/my-telemetry-component --admission-budget 100000,10000,128
+cargo run --profile wasm-package --locked --offline -p anvl-wasm -- component examples/telemetry-validation/validator.anvl target/my-telemetry-component --admission-budget 100000,10000,128
 ```
 
 Packaging and admission do not authorize execution. The separate
