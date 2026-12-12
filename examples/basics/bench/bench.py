@@ -216,6 +216,14 @@ def save(kind, payload):
     print(f"\nresults saved to {path}")
 
 
+def save_results(kind, results, **settings):
+    if not results:
+        raise SystemExit("no benchmarks ran: check the selected kernels and toolchains")
+    save(kind, {**settings, "results": results})
+    if any(not row["ok"] for row in results):
+        raise SystemExit("at least one benchmark failed")
+
+
 # ---------------------------------------------------------------- run
 
 def command_run(options, config, anvl):
@@ -250,7 +258,7 @@ def command_run(options, config, anvl):
             if ratios:
                 mean = math.exp(sum(math.log(x) for x in ratios) / len(ratios))
                 print(f"  {name:<21} {mean:6.2f}x  over {len(ratios)} kernel(s), worst {max(ratios):.2f}x")
-    save("run", {"size": options.size, "repeat": options.repeat, "results": results})
+    save_results("run", results, size=options.size, repeat=options.repeat)
 
 
 # ---------------------------------------------------------------- compile
@@ -259,10 +267,8 @@ MODULUS = 1000003
 
 
 def function_value(i, multiplier):
-    acc = i
-    for _ in range(3):
-        acc = (acc * multiplier + i) % MODULUS
-    return acc
+    # Expand the three iterations algebraically, independently of the generated loop.
+    return i * (1 + multiplier + multiplier**2 + multiplier**3) % MODULUS
 
 
 def generate(language, count, edited):
@@ -327,8 +333,6 @@ def generate(language, count, edited):
 
 def command_scaling(options, anvl):
     """Report frontend wall time; Decision 0054 gates component instruction counts."""
-    if options.repeat < 1:
-        raise SystemExit("scaling-check --repeat must be positive")
     if anvl is None:
         raise SystemExit("scaling check requires --anvl pointing to the release CLI")
     results, commands = [], []
@@ -371,9 +375,14 @@ def command_compile(options, config, anvl):
     toolchains = config["toolchains"]
     names = available(options.toolchains.split(","), toolchains, anvl)
     count = options.functions
+    if count < 2:
+        raise SystemExit("compile --functions must be at least 2")
     edited = count // 2
-    before = str(sum(function_value(i, 31) for i in range(count)))
-    after = str(sum(function_value(i, 37 if i == edited else 31) for i in range(count)))
+    delta = function_value(edited, 37) - function_value(edited, 31)
+    if delta == 0:
+        raise SystemExit("choose another --functions count: the edit would not change the answer")
+    total = sum(function_value(i, 31) for i in range(count))
+    before, after = str(total), str(total + delta)
     stamp = time.time_ns()
     results = []
     header = f"{'toolchain':<21} {'lines':>7} {'clean build s':>14} {'lines/s':>9} {'rebuild s':>10}  result"
@@ -401,7 +410,7 @@ def command_compile(options, config, anvl):
         rate = row["lines"] / row["clean_build_s"] if row["clean_build_s"] else None
         print(f"{name:<21} {row['lines']:>7} {fmt(row['clean_build_s'], 2):>14} {fmt(rate, 0):>9} "
               f"{fmt(row['rebuild_s'], 2):>10}  {'ok' if row['ok'] else row['detail']}")
-    save("compile", {"functions": count, "results": results})
+    save_results("compile", results, functions=count)
 
 
 # ---------------------------------------------------------------- main
@@ -428,6 +437,8 @@ def main():
     compile_.add_argument("--toolchains", default="c-dev,c-release,rust-dev,rust-release,zig-debug,zig-release-fast,"
                                                  "go-dev,go-release,anvl-dev,anvl-release")
     options = parser.parse_args()
+    if options.repeat < 1:
+        raise SystemExit("--repeat must be positive")
     config = json.loads((HERE / "bench.json").read_text(encoding="utf-8"))
     anvl = find_anvl(options.anvl)
     if options.command == "run":

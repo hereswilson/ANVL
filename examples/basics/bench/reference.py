@@ -68,23 +68,18 @@ def heapsort(N):
 
 
 def particles(P, S):
-    def nxt(s):
-        return (s * 1103515245 + 12345) % 2147483648
-    seed, ps = 5, []
+    def reflected(position, velocity):
+        # Unfold the bounces into straight motion, then fold each two-box period.
+        return 10000 - abs((position + S * velocity) % 20000 - 10000)
+
+    seed, checksum = 5, 0
     for _ in range(P):
-        seed = nxt(seed); x = seed % 10000
-        seed = nxt(seed); y = seed % 10000
-        seed = nxt(seed); vx = seed % 41 - 20
-        seed = nxt(seed); vy = seed % 41 - 20
-        ps.append([x, y, vx, vy])
-    for _ in range(S):
-        for p in ps:
-            p[0] += p[2]; p[1] += p[3]
-            if p[0] < 0: p[0] = -p[0]; p[2] = -p[2]
-            if p[0] > 10000: p[0] = 20000 - p[0]; p[2] = -p[2]
-            if p[1] < 0: p[1] = -p[1]; p[3] = -p[3]
-            if p[1] > 10000: p[1] = 20000 - p[1]; p[3] = -p[3]
-    return sum(p[0] * 3 + p[1] for p in ps)
+        seed = lcg(seed); x = seed % 10000
+        seed = lcg(seed); y = seed % 10000
+        seed = lcg(seed); vx = seed % 41 - 20
+        seed = lcg(seed); vy = seed % 41 - 20
+        checksum += 3 * reflected(x, vx) + reflected(y, vy)
+    return checksum
 
 
 KERNELS = {"fib": fib, "sieve": sieve, "collatz": collatz, "matmul": matmul,

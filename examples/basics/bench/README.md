@@ -61,9 +61,14 @@ python bench.py compile --functions 10 --toolchains anvl-interp
 binary size for each kernel and toolchain, checks every answer, and prints each
 toolchain's geometric-mean speed relative to `--baseline` (default `rust-release`).
 
-`compile` generates N small functions (about 10 lines each) in each language,
+`compile` generates N small functions (at least two) in each language,
 times a clean build, changes one constant in the middle function, times the
-rebuild, and checks both answers.
+rebuild, and checks both answers. Choose a different `--functions` count if
+the edit would leave the answer unchanged.
+
+Both commands exit unsuccessfully when no benchmarks run or any measured
+case fails. Missing toolchains are listed as skipped. Check the toolchain
+names in the output before comparing results.
 
 Results are saved as JSON in `results/`. Generated sources and binaries go in
 `work/`, or wherever `--work` points.
