@@ -10,14 +10,15 @@ Usage (from anywhere):
 
 Rules:
 - value:  exit code 0 and stdout equals the expected value
-- panic:  nonzero exit code and output contains "panicked: <value>"
-- reject: nonzero exit code, output contains "admission failed" and the expected code
+- panic:  exit 1, no stdout and an ANVL panic with the expected payload or variant
+- reject: exit 1, no stdout and the expected admission diagnostic and location if specified
 Provisional cases (unsettled syntax or display format) are reported separately
 and never count as passes or failures of the language.
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -32,14 +33,32 @@ def default_binary() -> Path:
     return HERE.parent.parent / "target" / "debug" / exe
 
 
-def check(case: dict, stdout: str, combined: str, code: int) -> bool:
+def check(case: dict, stdout: str, stderr: str, code: int) -> bool:
     kind, value = case["expect"]["kind"], case["expect"]["value"]
     if kind == "value":
         return code == 0 and stdout.strip() == value
+    if code != 1 or stdout or not stderr:
+        return False
+    # Profiling and engine comparison messages can precede the CLI's final error.
+    error = stderr.splitlines()[-1]
     if kind == "panic":
-        return code != 0 and f"panicked: {value}" in combined
+        return re.fullmatch(r"anvl: program panicked: " + re.escape(value)
+                            + r"(?: \{.*\})?(?: in .+)?", error) is not None
     if kind == "reject":
-        return code != 0 and "admission failed" in combined and value in combined
+        if value == "argument admission failed":
+            return error.startswith("anvl: argument admission failed: ")
+        match = re.fullmatch(r"anvl: source admission failed: .+?:(\d+:\d+): ([A-Z]+\d+): (.*)", error)
+        if not match:
+            return False
+        position, diagnostic, message = match.groups()
+        if value in (diagnostic, f"{position}: {diagnostic}"):
+            return True
+        # Some provisional probes specify a diagnostic family or a phrase.
+        if not case.get("provisional"):
+            return False
+        if re.fullmatch(r"[A-Z]+\d{1,3}", value):
+            return diagnostic.startswith(value)
+        return value.islower() and value in message
     raise ValueError(f"unknown expectation kind: {kind}")
 
 
@@ -63,6 +82,9 @@ def main() -> int:
     if not (corpus / "expected.json").exists():
         corpus = HERE / options.dir
     cases = json.loads((corpus / "expected.json").read_text(encoding="utf-8"))
+    if not cases:
+        print(f"empty corpus: {corpus}")
+        return 2
     passed_by_kind: Counter = Counter()
     failures = timeouts = provisional = 0
     lowered_matches = native_matches = executable = 0
@@ -104,7 +126,7 @@ def main() -> int:
             if (options.compare_native and case["expect"]["kind"] in ("value", "panic")
                     and "native: matched" in result.stderr.splitlines()):
                 native_matches += 1
-            ok = check(case, result.stdout, combined, result.returncode)
+            ok = check(case, result.stdout, result.stderr, result.returncode)
             outcome = "PASS" if ok else "FAIL"
             detail = "" if ok else (combined.splitlines()[0][:110] if combined else "(no output)") + f" [exit {result.returncode}]"
         if case.get("provisional"):

@@ -14,6 +14,45 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
+class ExpectationTests(unittest.TestCase):
+    def test_rejection_must_match_the_diagnostic_code_and_requested_location(self):
+        case = {"expect": {"kind": "reject", "value": "7:20: T3003"}}
+        error = r"anvl: source admission failed: C:\work\T3003.anvl:7:20: T3003: conversion"
+        self.assertTrue(runner.check(case, "", error, 1))
+        self.assertFalse(runner.check(case, "", error.replace(":7:", ":17:"), 1))
+        case["expect"]["value"] = "T3003"
+        self.assertTrue(runner.check(case, "", error, 1))
+        self.assertFalse(runner.check(case, "", error.replace(" T3003:", " P1102:"), 1))
+        self.assertFalse(runner.check(case, "", error.replace(" T3003:", " T30030:"), 1))
+        self.assertFalse(runner.check(case, "", error.replace(" T3003:", " P1102: see x:1:2: T3003:"), 1))
+        self.assertFalse(runner.check(case, "", error, 101))
+        self.assertFalse(runner.check(case, "42\n", error, 1))
+
+    def test_provisional_rejection_text_comes_from_the_message(self):
+        case = {"expect": {"kind": "reject", "value": "cycle"}, "provisional": True}
+        error = "anvl: source admission failed: cycle.anvl:3:6: T3001: type mismatch"
+        self.assertFalse(runner.check(case, "", error, 1))
+        self.assertTrue(runner.check(case, "", error.replace("type mismatch", "alias cycle"), 1))
+        case["expect"]["value"] = "O400"
+        self.assertTrue(runner.check(case, "", error.replace("T3001", "O4005"), 1))
+        self.assertFalse(runner.check(case, "", error + " (O4005)", 1))
+
+    def test_panic_must_be_an_anvl_outcome(self):
+        case = {"expect": {"kind": "panic", "value": "Overflow"}}
+        error = "lowered: matched\nanvl: program panicked: Overflow in foo\n"
+        self.assertTrue(runner.check(case, "", error, 1))
+        self.assertFalse(runner.check(case, "", error.replace("Overflow", "OverflowOther"), 1))
+        self.assertFalse(runner.check(case, "", "thread 'main' panicked: Overflow", 101))
+        self.assertFalse(runner.check(case, "42\n", error, 1))
+
+    def test_empty_corpus_is_a_setup_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "expected.json").write_text("[]", encoding="utf-8")
+            with patch.object(sys, "argv", ["run.py", __file__, "--dir", directory]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.main(), 2)
+
+
 class WorkerComparisonTests(unittest.TestCase):
     def run_comparison(self, second_stderr):
         with tempfile.TemporaryDirectory() as directory:
