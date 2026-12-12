@@ -10,6 +10,67 @@ fn budget(nodes: usize) -> AdmissionBudget {
 }
 
 #[test]
+fn prepared_reference_rechecks_each_input_and_budget_after_failures() {
+    use anvl_elaborate::{CheckedCompilationError, CompilationLimits, PreparedSourceReference};
+    use anvl_runtime::{OutputValidationError, TypedInputError};
+    use anvl_semantic::{AdmissionError, AdmissionLimit};
+
+    let source = b"module main; fn main(inout x: u8) -> u8 !{panic} { x = x + 1_u8; x }";
+    let byte = |value| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    };
+    let exhausted = AdmissionError::Limit(AdmissionLimit::Nodes);
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let prepared =
+            PreparedSourceReference::compile(source, target, CompilationLimits::default()).unwrap();
+        let limits = MachineLimits::generous();
+        let check = |arg, expected| {
+            let result = prepared
+                .execute(
+                    vec![byte(arg)],
+                    limits,
+                    &mut budget(100_000),
+                    &mut budget(100_000),
+                )
+                .unwrap();
+            assert_eq!(result.target(), target);
+            let StructurallyValidatedOutput::Complete(typed) = result.into_output() else {
+                panic!("expected a complete increment")
+            };
+            let observation = typed.into_observation();
+            assert_eq!(
+                observation.outcome(),
+                Some(&Outcome::Return(byte(expected)))
+            );
+            assert_eq!(observation.inout_outputs(), [byte(expected)]);
+        };
+        check(3, 4);
+        let reject = |arg, input, output| {
+            prepared
+                .execute(vec![arg], limits, &mut budget(input), &mut budget(output))
+                .unwrap_err()
+        };
+        assert!(matches!(
+            reject(byte(5), 1, 100_000),
+            SourceExecutionError::Compilation(CheckedCompilationError::Link(
+                anvl_ssa::LoweringError::Admission(reason)
+            )) if reason == exhausted
+        ));
+        assert!(matches!(
+            reject(RuntimeValue::Bool(true), 100_000, 100_000),
+            SourceExecutionError::Input(TypedInputError::Admission(AdmissionError::TypeMismatch))
+        ));
+        let SourceExecutionError::Output(failure) = reject(byte(7), 100_000, 1) else {
+            panic!("expected late output failure")
+        };
+        assert_eq!(failure.reason, OutputValidationError::Admission(exhausted));
+        assert_eq!(failure.observation.inout_outputs(), [byte(8)]);
+        check(40, 41);
+    }
+}
+
+#[test]
 fn typed_source_entry_parameters_cannot_bypass_the_local_limit() {
     let source = b"module main; fn main(unused: bool, inout value: bool) -> bool !{} { value }";
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {

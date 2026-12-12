@@ -48,13 +48,11 @@ fn compiler_capacity_boundary() {
                 .sum(),
             candidate.semantic.provenance().len(),
         ];
-        println!("processing compiler {target:?}: nodes/child-edges/provenance={required:?}");
         assert_eq!(
             required,
             [4160, 4104, 4160],
             "October10 current composed source capacity"
         );
-        assert!(required[2] > 4096 && required.iter().all(|&n| n > 0 && n <= 8192));
         assert!(compile(required).is_ok(), "exact measured capacity");
         for (index, name) in ["Nodes", "ChildEdges", "ProvenanceRecords"]
             .into_iter()

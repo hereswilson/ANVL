@@ -9,6 +9,8 @@ license.workspace = true
 
 [features]
 cli = ["dep:mimalloc", "dep:anvl-alloc-config", "dep:anvl-native", "anvl-native/native-dev"]
+# Only for isolated, ignored allocation measurements in log003_kernel.
+log003-costs = []
 
 [[bin]]
 name = "anvl"

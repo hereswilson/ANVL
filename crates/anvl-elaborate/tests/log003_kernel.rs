@@ -1,7 +1,7 @@
 //! Raw bytes and hand-calculated expectations only; application logic is ANVL.
 use anvl_elaborate::{
     CheckedCompilationError, Compilation, CompilationLimits, ElaborationLimits,
-    compile_source_with_admission_and_compilation_limits,
+    PreparedSourceReference, compile_source_with_admission_and_compilation_limits,
     execute_source_reference_with_compilation_limits,
 };
 use anvl_runtime::{
@@ -2778,6 +2778,19 @@ fn observe_with_engine_limits(
     )
 }
 
+// Retain only the latest source on each test thread. Mutations, pointer widths
+// and compiler-limit changes must all force a fresh, independent compilation.
+struct ReferenceFixture {
+    source: Box<[u8]>,
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+    reference: PreparedSourceReference,
+}
+
+thread_local! {
+    static REFERENCE: std::cell::RefCell<Option<ReferenceFixture>> = const { std::cell::RefCell::new(None) };
+}
+
 #[allow(clippy::too_many_arguments)]
 fn observe_with_engine_and_compilation_limits(
     source: &[u8],
@@ -2797,20 +2810,36 @@ fn observe_with_engine_and_compilation_limits(
         panic!("function")
     };
     assert_eq!(arguments.len(), parameters.len());
-    eprintln!("source reference {target:?}");
-    let direct = complete(
-        execute_source_reference_with_compilation_limits(
-            source,
-            target,
-            arguments.clone(),
-            reference_limits,
-            &mut execution_budget(),
-            &mut execution_budget(),
-            compiler_limits,
+    let direct = REFERENCE.with_borrow_mut(|slot| {
+        let fixture = match slot {
+            Some(f)
+                if f.source.as_ref() == source
+                    && f.target == target
+                    && f.limits == compiler_limits =>
+            {
+                f
+            }
+            _ => slot.insert(ReferenceFixture {
+                source: source.into(),
+                target,
+                limits: compiler_limits,
+                reference: PreparedSourceReference::compile(source, target, compiler_limits)
+                    .unwrap(),
+            }),
+        };
+        complete(
+            fixture
+                .reference
+                .execute(
+                    arguments.clone(),
+                    reference_limits,
+                    &mut execution_budget(),
+                    &mut execution_budget(),
+                )
+                .unwrap()
+                .into_output(),
         )
-        .unwrap()
-        .into_output(),
-    );
+    });
     let mut admission = execution_budget();
     let typed = arguments
         .into_iter()
@@ -2837,7 +2866,6 @@ fn observe_with_engine_and_compilation_limits(
         &mut admission,
     )
     .unwrap();
-    eprintln!("checked SSA {target:?}");
     let ssa = complete(
         SsaInterpreter::new_with_admitted_input(&compiled.program, input)
             .unwrap()

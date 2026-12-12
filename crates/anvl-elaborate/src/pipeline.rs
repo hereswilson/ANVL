@@ -377,6 +377,54 @@ pub enum SourceExecutionError {
     Output(anvl_runtime::OutputValidationFailure),
 }
 
+/// An immutable source-owned graph and program for running multiple inputs.
+/// Keep both private so callers cannot substitute a different graph or signature.
+pub struct PreparedSourceReference {
+    graph: anvl_runtime::ExecutableGraph,
+    program: anvl_ssa::VerifiedProgram,
+}
+
+impl PreparedSourceReference {
+    pub fn compile(
+        bytes: &[u8],
+        target: TargetPointerWidth,
+        limits: CompilationLimits,
+    ) -> Result<Self, CheckedCompilationError> {
+        let compiled = compile_source_with_compilation_limits(bytes, target, limits)
+            .map_err(CheckedCompilationError::Source)?;
+        Ok(Self {
+            graph: compiled.graph,
+            program: compiled.program,
+        })
+    }
+
+    /// Each execution re-admits the program and inputs on one budget. No
+    /// machine state, typed inputs or output validation carry between calls.
+    #[allow(clippy::result_large_err)]
+    pub fn execute(
+        &self,
+        arguments: Vec<anvl_runtime::RuntimeValue>,
+        limits: anvl_runtime::MachineLimits,
+        admission: &mut anvl_semantic::AdmissionBudget,
+        output_budget: &mut anvl_semantic::AdmissionBudget,
+    ) -> Result<SourceReferenceOutput, SourceExecutionError> {
+        let program = self
+            .program
+            .clone()
+            .admit(admission)
+            .map_err(CheckedCompilationError::Link)
+            .map_err(SourceExecutionError::Compilation)?;
+        execute_admitted_reference(
+            &self.graph,
+            &program,
+            arguments,
+            limits,
+            admission,
+            output_budget,
+        )
+    }
+}
+
 /// Fresh source compilation owns the graph/program pair until execution ends.
 /// Inputs are untyped host data, validated against this compilation's signature;
 /// this is not typed-value reuse. No host or allocation transcripts are supplied.
@@ -440,8 +488,6 @@ pub fn execute_source_reference_with_compilation_limits(
     output_budget: &mut anvl_semantic::AdmissionBudget,
     compilation_limits: CompilationLimits,
 ) -> Result<SourceReferenceOutput, SourceExecutionError> {
-    use anvl_runtime::{Interpreter, MachineInput, TypedInputError, ValidatedValue};
-    use anvl_semantic::AdmissionError;
     let compiled = compile_source_with_admission_and_compilation_limits(
         bytes,
         target,
@@ -449,13 +495,34 @@ pub fn execute_source_reference_with_compilation_limits(
         compilation_limits,
     )
     .map_err(SourceExecutionError::Compilation)?;
-    let context = compiled
-        .program
+    execute_admitted_reference(
+        &compiled.graph,
+        &compiled.program,
+        arguments,
+        limits,
+        admission,
+        output_budget,
+    )
+}
+
+#[allow(clippy::result_large_err)]
+fn execute_admitted_reference(
+    graph: &anvl_runtime::ExecutableGraph,
+    program: &anvl_ssa::VerifiedProgram,
+    arguments: Vec<anvl_runtime::RuntimeValue>,
+    limits: anvl_runtime::MachineLimits,
+    admission: &mut anvl_semantic::AdmissionBudget,
+    output_budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<SourceReferenceOutput, SourceExecutionError> {
+    use anvl_runtime::{Interpreter, MachineInput, TypedInputError, ValidatedValue};
+    use anvl_semantic::AdmissionError;
+    let target = program.target_pointer_width();
+    let context = program
         .nominal_context()
         .ok_or(SourceExecutionError::Binding(
             AdmissionError::ContextMismatch,
         ))?;
-    let entry = compiled.program.entry().clone();
+    let entry = program.entry().clone();
     let Some(CanonicalType::Function { parameters, .. }) = context.function_type(&entry) else {
         return Err(SourceExecutionError::Binding(
             AdmissionError::ContextMismatch,
@@ -493,7 +560,7 @@ pub fn execute_source_reference_with_compilation_limits(
         admission,
     )
     .map_err(SourceExecutionError::Input)?;
-    let observation = Interpreter::new_with_admitted_input(&compiled.graph, input)
+    let observation = Interpreter::new_with_admitted_input(graph, input)
         .map_err(SourceExecutionError::Binding)?
         .run()
         .into_semantic_observation();

@@ -5,6 +5,8 @@ use std::{hint::black_box, time::Instant};
 #[path = "../../examples/support/admission_alloc.rs"]
 #[allow(dead_code)]
 mod allocation;
+// A global allocator also instruments every ordinary, parallel test in this binary.
+#[cfg(feature = "log003-costs")]
 #[global_allocator]
 static ALLOCATOR: allocation::CountedSystem = allocation::CountedSystem;
 
@@ -124,8 +126,8 @@ fn check_linear(output: &SemanticObservation, target: TargetPointerWidth, fixtur
 }
 
 fn measure(target: TargetPointerWidth, size: usize, long: bool, scenario: &str) {
-    if cfg!(debug_assertions) {
-        panic!("release-only measurement");
+    if cfg!(debug_assertions) || !cfg!(feature = "log003-costs") {
+        panic!("run one measurement at a time with --release --features log003-costs");
     }
     allocation::self_check();
     let fixtures = [

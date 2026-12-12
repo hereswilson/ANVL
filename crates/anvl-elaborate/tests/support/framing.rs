@@ -684,13 +684,15 @@ fn composition_compiler_capacity_boundary() {
             .unwrap();
         assert!(matches!(old, CheckedCompilationError::Source(ref message)
             if message == "LimitExceeded(ProvenanceRecords)"));
-        let candidate = compile_source_with_admission_and_compilation_limits(
-            source.as_bytes(),
-            target,
-            &mut budget(),
-            composed_limits(8192, 8192, 8192),
-        )
-        .unwrap();
+        let compile = |[nodes, edges, provenance]: [usize; 3]| {
+            compile_source_with_admission_and_compilation_limits(
+                source.as_bytes(),
+                target,
+                &mut budget(),
+                composed_limits(nodes, edges, provenance),
+            )
+        };
+        let candidate = compile([8192; 3]).unwrap();
         let required = [
             candidate.semantic.nodes().len(),
             candidate
@@ -701,40 +703,24 @@ fn composition_compiler_capacity_boundary() {
                 .sum(),
             candidate.semantic.provenance().len(),
         ];
-        println!("framing compiler {target:?}: nodes/child-edges/provenance={required:?}");
         assert_eq!(
             required,
             [4170, 4114, 4170],
             "October10 current composed source capacity"
         );
-        assert!(required[2] > 4096 && required.iter().all(|&n| n > 0 && n <= 8192));
+        compile(required).expect("exact measured capacity");
         for (index, name) in ["Nodes", "ChildEdges", "ProvenanceRecords"]
             .into_iter()
             .enumerate()
         {
-            for accepted in [true, false] {
-                let mut capacity = required;
-                if !accepted {
-                    capacity[index] -= 1;
-                }
-                let result = compile_source_with_admission_and_compilation_limits(
-                    source.as_bytes(),
-                    target,
-                    &mut budget(),
-                    composed_limits(capacity[0], capacity[1], capacity[2]),
-                );
-                assert_eq!(
-                    result.is_ok(),
-                    accepted,
-                    "compiler exact boundary {target:?} {name} {capacity:?}"
-                );
-                if !accepted {
-                    assert!(
-                        matches!(result.err().unwrap(), CheckedCompilationError::Source(ref message)
-                    if message == &format!("LimitExceeded({name})"))
-                    );
-                }
-            }
+            let mut below = required;
+            below[index] -= 1;
+            assert!(
+                matches!(compile(below),
+                Err(CheckedCompilationError::Source(ref message))
+                if message == &format!("LimitExceeded({name})")),
+                "one below {name} on {target:?}"
+            );
         }
     }
 }
