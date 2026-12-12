@@ -23,7 +23,7 @@ pub(crate) struct Sdk {
     pub linker: Pin,
     includes: Vec<String>,
     compile_args: Vec<String>,
-    pins: BTreeMap<String, String>,
+    pub pins: BTreeMap<String, String>,
     pub link_before: Vec<String>,
     pub link_after: Vec<String>,
 }

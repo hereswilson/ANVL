@@ -2,8 +2,7 @@
 
 // Build helper for the optional native adapter. The pinned native SDK exists
 // only for the admitted host targets. A host without the pinned SDK must
-// still build the default interpreter, so the missing SDK emits placeholder
-// artifacts and reports the reason instead of failing the build.
+// still build the default interpreter. Retain the reason for native callers.
 //
 // `cargo:available` lets a dependent crate learn whether the pinned SDK is
 // usable on this host, so SDK-dependent tests can be skipped rather than
@@ -35,29 +34,29 @@ fn main() {
     let output = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output"));
     println!("cargo:rustc-env=ANVL_NATIVE_RUST_SYSROOT={sysroot}");
 
-    let sdk = match dev_sdk::Sdk::admit(&target, Path::new(&sysroot)) {
-        Ok(sdk) => match sdk.check_compiler().and_then(|()| sdk.check_link_inputs()) {
-            Ok(()) => Some(sdk),
-            Err(reason) => {
-                println!("cargo:warning=native SDK is not usable on this host: {reason}");
-                None
-            }
-        },
-        Err(reason) => {
-            println!("cargo:warning=native SDK unavailable for {target}: {reason}");
-            None
+    let sdk = dev_sdk::Sdk::admit(&target, Path::new(&sysroot)).and_then(|sdk| {
+        for path in [&sdk.compiler.path, &sdk.linker.path]
+            .into_iter()
+            .chain(sdk.pins.keys())
+        {
+            println!("cargo:rerun-if-changed={path}");
         }
-    };
+        sdk.check_compiler()?;
+        sdk.check_link_inputs()?;
+        Ok(sdk)
+    });
 
     match sdk {
-        Some(sdk) => {
+        Ok(sdk) => {
             println!("cargo:available=1");
             println!("cargo:rustc-cfg=anvl_native_sdk");
             build_runtime(&sdk, &output, &target);
         }
-        None => {
+        Err(reason) => {
+            let message = format!("native SDK unavailable for {target}: {reason}");
+            println!("cargo:warning={message}");
+            println!("cargo:rustc-env=ANVL_NATIVE_SDK_ERROR={message}");
             println!("cargo:available=0");
-            emit_placeholders(&output, &target);
         }
     }
     rerun();
@@ -92,13 +91,6 @@ fn build_runtime(sdk: &dev_sdk::Sdk, output: &Path, target: &str) {
             "native launcher link failed: {}",
             String::from_utf8_lossy(&result.stderr)
         );
-    }
-}
-
-fn emit_placeholders(output: &Path, target: &str) {
-    let _ = std::fs::write(output.join("anvl-native-runtime.obj"), b"");
-    if target.contains("windows") {
-        let _ = std::fs::write(output.join("anvl-native-launcher.exe"), b"");
     }
 }
 

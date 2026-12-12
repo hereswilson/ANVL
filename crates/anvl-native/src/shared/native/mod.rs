@@ -11,6 +11,14 @@ use super::*;
 use cranelift_codegen::{FinalizedRelocTarget, binemit::Reloc, ir, isa};
 use std::{num::NonZeroUsize, time::Duration};
 
+#[cfg(anvl_native_sdk)]
+const RUNTIME: Result<&[u8], &str> = Ok(include_bytes!(concat!(
+    env!("OUT_DIR"),
+    "/anvl-native-runtime.obj"
+)));
+#[cfg(not(anvl_native_sdk))]
+const RUNTIME: Result<&[u8], &str> = Err(env!("ANVL_NATIVE_SDK_ERROR"));
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Optimization {
     None,

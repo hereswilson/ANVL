@@ -217,10 +217,7 @@ pub fn compile<'a>(
     hash.update(p.target.cpu());
     hash.update(p.target.abi_version());
     hash.update(p.target.runtime_abi_version());
-    hash.update(include_bytes!(concat!(
-        env!("OUT_DIR"),
-        "/anvl-native-runtime.obj"
-    )));
+    hash.update(RUNTIME.unwrap_or_default());
     for f in &p.functions {
         metadata.site_starts.push(sites);
         metadata.literal_starts.push(literals);

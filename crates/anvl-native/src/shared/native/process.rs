@@ -77,10 +77,8 @@ pub struct Execution {
 }
 impl<'a> Artifact<'a> {
     pub fn link(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
-        self.link_runtime(
-            workers,
-            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-runtime.obj")),
-        )
+        let runtime = RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
+        self.link_runtime(workers, runtime)
     }
     #[cfg(all(test, anvl_native_sdk))]
     pub(super) fn link_test_runtime(
@@ -112,7 +110,7 @@ impl<'a> Artifact<'a> {
         let object = directory.write("module.o", &self.object)?;
         let runtime = directory.write("runtime.o", runtime)?;
         let executable = directory.0.join("program.exe");
-        #[cfg(windows)]
+        #[cfg(all(windows, anvl_native_sdk))]
         directory.write(
             "launcher.exe",
             include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),

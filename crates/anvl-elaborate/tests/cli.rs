@@ -2,6 +2,30 @@ use std::{path::PathBuf, process::Command};
 
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
+#[cfg(not(anvl_native_sdk))]
+#[test]
+fn native_requests_report_the_unavailable_build_sdk_without_falling_back() {
+    for (flag, failure) in [
+        ("--native", "native execution failed: Sdk"),
+        ("--compare-native", "native comparison failed: link: Sdk"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(example())
+            .args(BUDGET)
+            .arg(flag)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(output.status.code(), Some(1), "{stderr}");
+        assert!(output.stdout.is_empty());
+        assert!(stderr.contains(failure), "{stderr}");
+        assert!(stderr.contains("native SDK unavailable for "), "{stderr}");
+        #[cfg(all(windows, target_env = "gnu"))]
+        assert!(stderr.contains("windows-gnu"), "{stderr}");
+    }
+}
+
 #[test]
 #[cfg_attr(
     not(anvl_native_sdk),
