@@ -1,4 +1,4 @@
-param([switch]$Assure)
+param([switch]$Assure, [switch]$ReuseSlowTests)
 
 if (-not $Assure) {
     $ErrorActionPreference = "Stop"
@@ -12,14 +12,68 @@ if (-not $Assure) {
         & cargo clippy --workspace --all-targets --locked --features anvl-elaborate/cli -- -D warnings
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-        & cargo test --workspace --all-targets --locked --features anvl-elaborate/cli
+        $testOptions = @('test', '--workspace', '--locked', '--features', 'anvl-elaborate/cli')
+        $targets = @('--all-targets')
+        $pending = @{}
+        if ($ReuseSlowTests -and -not $env:CI) {
+            # Only deterministic suites with embedded inputs. Keep tests of
+            # scheduling, subprocesses and external files on the fresh path.
+            $eligible = @('array_access', 'decoder_costs', 'log003_kernel',
+                          'log_application', 'log_output_capacity', 'source_functions')
+            function Get-TestExecutables([string[]]$Selection) {
+                & cargo @testOptions @Selection --no-run --message-format=json-render-diagnostics |
+                    ConvertFrom-Json | Where-Object { $_.profile.test -and $_.executable }
+                if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            $all = @(Get-TestExecutables $targets)
+            $tests = @($all | Where-Object { $_.target.kind -contains 'test' })
+            $reuse = @{}
+            foreach ($name in $eligible) {
+                $matching = @($tests | Where-Object { $_.target.name -ceq $name })
+                if ($matching.Count -ne 1) { continue }
+                $path = $matching[0].executable
+                $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+                $stamp = "$path.passed.sha256"
+                if ((Test-Path -LiteralPath $stamp -PathType Leaf) -and
+                    (Get-Content -LiteralPath $stamp -Raw) -ceq $hash) {
+                    $reuse[$name] = $path
+                } else {
+                    $pending[$path] = $hash
+                }
+            }
+            if ($reuse.Count) {
+                # --skip filters individual test names, not integration targets.
+                $others = $tests.target.name | Where-Object { $_ -cnotin $reuse.Keys } | Sort-Object -Unique
+                $candidate = @('--lib', '--bins', '--examples', '--benches')
+                $candidate += @(foreach ($name in $others) { '--test'; $name })
+                $selected = @(Get-TestExecutables $candidate)
+                $expected = @($all.executable | Where-Object { $_ -cnotin $reuse.Values })
+                if ($selected.Count -eq $expected.Count -and
+                    -not (Compare-Object $expected $selected.executable -CaseSensitive)) {
+                    $targets = $candidate
+                    Write-Host "Skipping previously passed tests with identical SHA-256: $(($reuse.Keys | Sort-Object) -join ', ')"
+                } else {
+                    Write-Warning "Unexpected Cargo selection. Running all targets."
+                }
+            }
+        }
+        & cargo @testOptions @targets
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        foreach ($path in $pending.Keys) {
+            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ceq $pending[$path]) {
+                Set-Content -LiteralPath "$path.passed.sha256" -Value $pending[$path] -NoNewline -Encoding ascii
+            }
+        }
 
-        & cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+        # Cargo may place the binary in a separate WSL cache or target-triple directory.
+        $built = @(& cargo build --release --locked -p anvl-elaborate --features cli --bin anvl --message-format=json-render-diagnostics |
+            ConvertFrom-Json | Where-Object {
+                $_.reason -eq 'compiler-artifact' -and $_.target.name -ceq 'anvl' -and
+                $_.target.kind -contains 'bin' -and $_.executable
+            })
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-        $exe = if ($IsWindows) { "anvl.exe" } else { "anvl" }
-        $binary = Join-Path $repoRoot "target/release/$exe"
+        if ($built.Count -ne 1) { throw "Expected exactly one anvl executable from cargo build." }
+        $binary = $built[0].executable
         $runner = Join-Path $repoRoot "examples/basics/run.py"
         $python = if ($IsWindows) { "python" } else { "python3" }
         foreach ($corpus in @("examples/basics", "examples/basics/programs")) {

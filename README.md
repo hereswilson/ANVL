@@ -419,7 +419,19 @@ are not part of the first emitter slice.
 ./scripts/check.ps1
 ```
 
-`scripts/check.ps1` verifies byte-for-byte specification and Rust-binding
+For repeat local checks, `./scripts/check.ps1 -ReuseSlowTests` records SHA-256
+hashes beside six slow test executables after a successful test run. It reports
+which suites it skips on later runs. Each skip requires an identical executable
+(including embedded fixtures) and a verified list of remaining Cargo targets.
+Run without the switch to force a fresh run. CI and `-Assure` always run the suite.
+
+To measure allocations, select one ignored case in an instrumented release build.
+
+```sh
+cargo test --release --locked -p anvl-elaborate --features log003-costs --test log003_kernel group_indexed::costs::w64_32_short_hit -- --ignored --exact --nocapture
+```
+
+`scripts/check.ps1 -Assure` verifies byte-for-byte specification and Rust-binding
 regeneration, fail-closed authority schemas, deterministic runner and
 independent-model behavior, per-implementation conformance claims, derived
 status freshness, formatting, tests, Clippy, and the task/evidence chain.
