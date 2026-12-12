@@ -867,6 +867,7 @@ fn byte_storage(prefix: &[u8], poison: u8) -> RuntimeValue {
 
 fn assert_key_comparison(
     source: &str,
+    compiled: &Compilation,
     target: TargetPointerWidth,
     left: (&[u8], usize, u8),
     right: (&[u8], usize, u8),
@@ -877,10 +878,9 @@ fn assert_key_comparison(
     } else {
         IntegerWidth::Pointer64
     };
-    let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
     let output = observe(
         source.as_bytes(),
-        &compiled,
+        compiled,
         target,
         vec![
             byte_storage(left.0, 165),
@@ -905,6 +905,8 @@ fn assert_key_comparison(
 fn owned_service_key_order_ignores_tail_and_preserves_prefixes() {
     let source = key_comparison_source();
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled =
+            compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
         for (left, right, expected) in [
             (&b"a"[..], &b"a"[..], 1),
             (b"a", b"a\0", 0),
@@ -917,6 +919,7 @@ fn owned_service_key_order_ignores_tail_and_preserves_prefixes() {
         ] {
             assert_key_comparison(
                 &source,
+                &compiled,
                 target,
                 (left, left.len(), 0),
                 (right, right.len(), 0),
@@ -924,8 +927,8 @@ fn owned_service_key_order_ignores_tail_and_preserves_prefixes() {
             );
         }
         for invalid in [(b"".as_slice(), 0, 0), (b"a", 257, 0), (b"a", 1, 2)] {
-            assert_key_comparison(&source, target, invalid, (b"a", 1, 0), 3);
-            assert_key_comparison(&source, target, (b"a", 1, 0), invalid, 3);
+            assert_key_comparison(&source, &compiled, target, invalid, (b"a", 1, 0), 3);
+            assert_key_comparison(&source, &compiled, target, (b"a", 1, 0), invalid, 3);
         }
     }
 }
@@ -1406,7 +1409,16 @@ fn owned_key_wrong_result_controls(target: TargetPointerWidth) {
         1,
     );
     for (source, expected) in [(&original, 0), (&faulty, 1), (&original, 0)] {
-        assert_key_comparison(source, target, (b"a", 1, 0), (b"aa", 2, 0), expected);
+        let compiled =
+            compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+        assert_key_comparison(
+            source,
+            &compiled,
+            target,
+            (b"a", 1, 0),
+            (b"aa", 2, 0),
+            expected,
+        );
     }
 
     let original = source_entry(

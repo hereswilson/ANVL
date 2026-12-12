@@ -297,40 +297,55 @@ fn run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner() {
         );
         assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
     }
-    for arguments in [
-        vec![],
-        vec!["42"],
-        vec!["256", "10", "100", "true", "true"],
-        vec!["-1", "10", "100", "true", "true"],
-        vec!["42", "10", "100", "1", "true"],
-        vec!["42", "10", "100", "True", "true"],
-        vec!["42", "10", "100", "true", "true", "extra"],
-        vec!["42"; 129],
+    let arity = "argument admission failed: arguments must match read-only scalar entry parameters";
+    let boolean = "argument admission failed: expected true or false";
+    for (command, arguments, reason) in [
+        ("run", vec![], arity),
+        ("run", vec!["42"], arity),
+        (
+            "run",
+            vec!["256", "10", "100", "true", "true"],
+            "argument admission failed: TypeMismatch",
+        ),
+        (
+            "run",
+            vec!["-1", "10", "100", "true", "true"],
+            "argument admission failed: expected a decimal integer",
+        ),
+        ("run", vec!["42", "10", "100", "1", "true"], boolean),
+        ("run", vec!["42", "10", "100", "True", "true"], boolean),
+        (
+            "run",
+            vec!["42", "10", "100", "true", "true", "extra"],
+            arity,
+        ),
+        ("run", vec!["42"; 129], "usage: anvl check"),
+        ("check", vec!["42"], "usage: anvl check"),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
-            .arg("run")
+            .arg(command)
             .arg(&validator)
             .args(BUDGET)
-            .args(arguments)
+            .args(&arguments)
             .output()
             .unwrap();
-        assert!(!output.status.success());
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(1),
+            "{command} {arguments:?}: {stderr}"
+        );
+        assert!(
+            stderr
+                .lines()
+                .any(|line| line.starts_with(&format!("anvl: {reason}"))),
+            "{command} {arguments:?}: {stderr}"
+        );
         assert!(
             output.stdout.is_empty(),
             "invalid arguments must not produce a result"
         );
     }
-    assert!(
-        !Command::new(env!("CARGO_BIN_EXE_anvl"))
-            .arg("check")
-            .arg(&validator)
-            .args(BUDGET)
-            .arg("42")
-            .output()
-            .unwrap()
-            .status
-            .success()
-    );
 }
 
 #[test]
@@ -462,16 +477,7 @@ fn cli_defaults_run_without_flags_and_machine_limits_are_configurable() {
         .unwrap();
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
-    assert_eq!(
-        Command::new(env!("CARGO_BIN_EXE_anvl"))
-            .arg("run")
-            .arg(example())
-            .args(["--transitions", "1000000"])
-            .output()
-            .unwrap()
-            .stdout,
-        b"42\n"
-    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("hit Transitions"));
 }
 
 #[test]

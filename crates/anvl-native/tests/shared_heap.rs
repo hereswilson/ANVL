@@ -2,8 +2,8 @@ use anvl_elaborate::compile_source_with_admission;
 use anvl_native::shared::{self, ExecutionLimits, Limits, Target};
 use anvl_runtime::{
     AllocationOperation as A, AllocationResponse as R, AllocationTranscriptEntry as E,
-    IntegerWidth, MachineInput, MachineLimits, Outcome, RuntimeValue, SemanticObservation,
-    TargetPointerWidth,
+    IntegerWidth, InvalidInput, MachineInput, MachineLimits, Outcome, RuntimeValue,
+    SemanticObservation, TargetPointerWidth,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use std::num::NonZeroUsize;
@@ -14,13 +14,10 @@ fn compare(source: &str, entries: &[(A, u64, R)], sufficient: bool) -> SemanticO
         compile_source_with_admission(source.as_bytes(), TargetPointerWidth::W64, &mut budget)
             .unwrap()
             .program;
-    compare_program(&program, entries, sufficient)
+    let [result] = compare_program(&program, [machine_input(entries, sufficient)]);
+    result
 }
-fn compare_program(
-    program: &anvl_ssa::VerifiedProgram,
-    entries: &[(A, u64, R)],
-    sufficient: bool,
-) -> SemanticObservation {
+fn machine_input(entries: &[(A, u64, R)], sufficient: bool) -> MachineInput {
     let input = MachineInput::new(
         [],
         entries
@@ -31,12 +28,19 @@ fn compare_program(
         MachineLimits::generous(),
     )
     .unwrap();
-    let input = if sufficient {
+    if sufficient {
         input.with_sufficient_resources()
     } else {
         input
-    };
-    let reference = anvl_ssa::SsaInterpreter::new(program, input.clone()).run();
+    }
+}
+fn compare_program<const N: usize>(
+    program: &anvl_ssa::VerifiedProgram,
+    inputs: [MachineInput; N],
+) -> [SemanticObservation; N] {
+    let references = inputs
+        .each_ref()
+        .map(|input| anvl_ssa::SsaInterpreter::new(program, input.clone()).run());
     for target in [Target::WindowsX64V2, Target::LinuxX64V2] {
         let mut first = None;
         for count in [1, 2, 3, 7, 22] {
@@ -52,11 +56,13 @@ fn compare_program(
             } else {
                 first = Some(verified.clone());
             }
-            assert_eq!(
-                shared::interpret_with_input(&verified, &input, ExecutionLimits::default())
-                    .unwrap(),
-                reference
-            );
+            for (input, reference) in inputs.iter().zip(&references) {
+                assert_eq!(
+                    shared::interpret_with_input(&verified, input, ExecutionLimits::default())
+                        .unwrap(),
+                    *reference
+                );
+            }
             #[cfg(all(feature = "native-dev", anvl_native_sdk))]
             if count == 1
                 && target
@@ -78,21 +84,23 @@ fn compare_program(
                     )
                     .unwrap();
                     let linked = artifact.link(NonZeroUsize::MIN).unwrap();
-                    match linked.execute(&input) {
-                        Ok(result) => assert_eq!(result.observation, reference),
-                        Err(NativeError::InvalidInput(invalid)) => {
-                            assert_eq!(Some(&invalid), reference.invalid())
+                    for (input, reference) in inputs.iter().zip(&references) {
+                        match linked.execute(input) {
+                            Ok(result) => assert_eq!(result.observation, *reference),
+                            Err(NativeError::InvalidInput(invalid)) => {
+                                assert_eq!(Some(&invalid), reference.invalid())
+                            }
+                            Err(NativeError::Incomplete(limit)) => {
+                                assert_eq!(Some(limit), reference.limit())
+                            }
+                            Err(error) => panic!("native heap contract: {error:?}"),
                         }
-                        Err(NativeError::Incomplete(limit)) => {
-                            assert_eq!(Some(limit), reference.limit())
-                        }
-                        Err(error) => panic!("native heap contract: {error:?}"),
                     }
                 }
             }
         }
     }
-    reference
+    references
 }
 #[test]
 fn utf8_static_heap_queries_equality_and_by_address_take_calls() {
@@ -281,20 +289,42 @@ fn all_six_allocation_contracts_replay_success_failure_and_invalid_inputs() {
         A::TryTextConcat,
     ] {
         let program = allocation_program(operation);
-        let extent = match operation {
-            A::Box | A::TryBox => 1,
-            A::TextClone | A::TryTextClone => 5,
-            _ => 11,
+        let (extent, expected) = match operation {
+            A::Box | A::TryBox => (
+                1,
+                RuntimeValue::LogicalBox {
+                    allocation_ordinal: u64::from(operation == A::TryBox),
+                    value: Box::new(RuntimeValue::Text("owned".into())),
+                },
+            ),
+            A::TextClone | A::TryTextClone => (5, RuntimeValue::Text("owned".into())),
+            A::TextConcat | A::TryTextConcat => (11, RuntimeValue::Text("ownedé🦀".into())),
         };
         let prefix = if operation == A::TryBox {
             vec![(A::TextClone, 5, R::Success)]
         } else {
             vec![]
         };
-        for response in [R::Success, R::Failure] {
+        let success = (operation, extent, R::Success);
+        let failure = (operation, extent, R::Failure);
+        let transcript = |suffix: &[(A, u64, R)]| {
+            let mut entries = prefix.clone();
+            entries.extend_from_slice(suffix);
+            machine_input(&entries, false)
+        };
+        let [succeeded, failed, missing, mismatch, extra] = compare_program(
+            &program,
+            [
+                transcript(&[success]),
+                transcript(&[failure]),
+                transcript(&[]),
+                transcript(&[(operation, extent + 1, R::Success)]),
+                transcript(&[success, success]),
+            ],
+        );
+        for (response, observation) in [(R::Success, &succeeded), (R::Failure, &failed)] {
             let mut entries = prefix.clone();
             entries.push((operation, extent, response));
-            let observation = compare_program(&program, &entries, false);
             assert!(observation.complete());
             assert_eq!(
                 observation.allocation_events(),
@@ -304,26 +334,39 @@ fn all_six_allocation_contracts_replay_success_failure_and_invalid_inputs() {
                     .map(|(i, (a, n, r))| E::new(i as u64, *a, *n, *r))
                     .collect::<Vec<_>>()
             );
-            if !operation.is_fallible() && response == R::Failure {
-                assert_eq!(
-                    observation.outcome(),
-                    Some(&Outcome::ResourceAbort(
-                        anvl_runtime::ResourceAbort::OutOfMemory
-                    ))
-                );
-            }
         }
-        for entries in [
-            vec![],
-            vec![(operation, extent + 1, R::Success)],
-            vec![
-                (operation, extent, R::Success),
-                (operation, extent, R::Success),
-            ],
+        if matches!(operation, A::TryBox | A::TryTextClone | A::TryTextConcat) {
+            let subjects = program.runtime_nominals().unwrap();
+            let result = |variant_ordinal, payload| {
+                Outcome::Return(RuntimeValue::Variant {
+                    definition: subjects.result().clone(),
+                    variant_ordinal,
+                    payload: Some(Box::new(payload)),
+                })
+            };
+            let out_of_memory = RuntimeValue::Variant {
+                definition: subjects.alloc_error().clone(),
+                variant_ordinal: 0,
+                payload: None,
+            };
+            assert_eq!(succeeded.outcome(), Some(&result(0, expected)));
+            assert_eq!(failed.outcome(), Some(&result(1, out_of_memory)));
+        } else {
+            assert_eq!(succeeded.outcome(), Some(&Outcome::Return(expected)));
+            assert_eq!(
+                failed.outcome(),
+                Some(&Outcome::ResourceAbort(
+                    anvl_runtime::ResourceAbort::OutOfMemory
+                ))
+            );
+        }
+        for (observation, reason) in [
+            (missing, InvalidInput::MissingAllocatorResponse),
+            (mismatch, InvalidInput::AllocatorRequestMismatch),
+            (extra, InvalidInput::ExtraAllocatorResponse),
         ] {
-            let mut input = prefix.clone();
-            input.extend(entries);
-            assert!(!compare_program(&program, &input, false).complete());
+            assert!(!observation.complete());
+            assert_eq!(observation.invalid(), Some(&reason), "{operation:?}");
         }
     }
 }
@@ -494,7 +537,7 @@ fn verified_box_arrays_preserve_ordinals_and_drop_nested_heap_text() {
             anvl_elaborate::CompilationLimits::default().ssa,
         )
         .unwrap();
-        let result = compare_program(&program, &[], true);
+        let [result] = compare_program(&program, [machine_input(&[], true)]);
         let expected = if discard {
             RuntimeValue::Unsigned {
                 width: IntegerWidth::W8,

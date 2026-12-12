@@ -32,14 +32,14 @@ fn execute(source: &str, args: &[RuntimeValue]) -> anvl_runtime::SemanticObserva
         .unwrap()
         .with_sufficient_resources();
     let reference = anvl_ssa::SsaInterpreter::new(&compiled.program, input.clone()).run();
+    let lowered = shared::lower_and_verify(
+        &compiled.program,
+        target,
+        shared::Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
     for optimization in [native::Optimization::None, native::Optimization::Speed] {
-        let lowered = shared::lower_and_verify(
-            &compiled.program,
-            target,
-            shared::Limits::default(),
-            NonZeroUsize::MIN,
-        )
-        .unwrap();
         let artifact = native::compile(
             &lowered,
             &native::Options {
@@ -287,19 +287,23 @@ fn record_and_variant_partial_moves_drop_only_discarded_payloads() {
     ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
 )]
 fn a_twenty_thousand_element_literal_reaches_the_last_element() {
-    let items = std::iter::repeat_n("1_u8", 20_000)
+    let middle = std::iter::repeat_n("0_u8", 19_998)
         .collect::<Vec<_>>()
         .join(",");
     let source = format!(
-        "module main;fn main()->u8 !{{panic}}{{let a=[{items}];a[0_usize]+a[19999_usize]}}"
+        "module main;fn main()->(u8,u8) !{{panic}}{{let a=[1_u8,{middle},2_u8];(a[0_usize],a[19999_usize])}}"
     );
     let result = execute(&source, &[]);
     assert_eq!(
         result.outcome(),
-        Some(&Outcome::Return(RuntimeValue::Unsigned {
-            width: IntegerWidth::W8,
-            value: 2
-        }))
+        Some(&Outcome::Return(RuntimeValue::Tuple(
+            [1, 2]
+                .map(|value| RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value
+                })
+                .into()
+        )))
     );
 }
 
