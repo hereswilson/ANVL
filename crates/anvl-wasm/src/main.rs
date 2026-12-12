@@ -177,7 +177,7 @@ fn run() -> Result<(), String> {
         "profile",
         include_bytes!("../../../examples/m2-core.profile.json").to_vec(),
     );
-    blobs.insert("compiler_configuration", encode(json!({"schema":"anvl-private-wasm-config/1", "pointer_width":32, "admission_budget":{"nodes":requested[0],"instantiations":requested[1],"depth":requested[2]}, "observation_encoding":OBSERVATION_ENCODING, "encoder":"wasm-encoder=0.258.0", "validator":"wasmparser=0.258.0", "wasm_features":"WASM1", "configuration":SEMANTIC_CONFIGURATION_HASH, "specification_graph":SPECIFICATION_GRAPH_HASH})));
+    blobs.insert("compiler_configuration", encode(json!({"schema":"anvl-private-wasm-config/1", "pointer_width":32, "admission_budget":{"nodes":requested[0],"instantiations":requested[1],"depth":requested[2]}, "observation_encoding":OBSERVATION_ENCODING, "encoder":"wasm-encoder=0.259.0", "validator":"wasmparser=0.259.0", "wasm_features":"WASM1", "configuration":SEMANTIC_CONFIGURATION_HASH, "specification_graph":SPECIFICATION_GRAPH_HASH})));
     blobs.insert("environment", encode(json!({"schema":"anvl-private-build-environment/1", "source_semantic_environment_inputs":[], "codegen_environment_inputs":[], "hermetic_producer_build_claim":false})));
     blobs.insert("debug", encode(json!({"schema":"anvl-private-wasm-debug/1", "encoding":OBSERVATION_ENCODING, "panic_sites":artifact.panic_sites().iter().map(|p| format!("{p:?}")).collect::<Vec<_>>(), "source_positions":"semantic_graph.provenance"})));
     blobs.insert("provenance", encode(json!({"schema":"anvl-private-wasm-provenance/1", "producer":digest(&producer), "source":digest(&blobs["source"]), "payload":digest(artifact.bytes()), "dependency_lock":digest(&blobs["dependency_lock"]), "stages":["parse", "resolve", "type-check", "materialize", "elaborate", "verify-ssa", "emit-core-wasm", "independent-validate"], "authenticated":false, "execution_authorized":false})));
@@ -298,7 +298,7 @@ fn build_component_directory(
         encode(json!({
             "schema":"anvl-private-component-config/1", "pointer_width":32,
             "admission_budget":{"nodes":requested[0],"instantiations":requested[1],"depth":requested[2]},
-            "encoder":"wasm-encoder=0.258.0", "validator":"wasmparser=0.258.0",
+            "encoder":"wasm-encoder=0.259.0", "validator":"wasmparser=0.259.0",
             "wasm_features":"WASM1|COMPONENT_MODEL", "configuration":SEMANTIC_CONFIGURATION_HASH,
             "specification_graph":SPECIFICATION_GRAPH_HASH
         })),
