@@ -22,5 +22,5 @@ anvl-runtime = { path = "../anvl-runtime" }
 anvl-semantic = { path = "../anvl-semantic" }
 anvl-ssa = { path = "../anvl-ssa" }
 anvl-type = { path = "../anvl-type" }
-wasm-encoder = { version = "0.258.0", default-features = false, features = ["std"] }
-wasmparser = { version = "=0.258.0", default-features = false, features = ["std", "validate", "features", "prefer-btree-collections"] }
+wasm-encoder = { version = "0.259.0", default-features = false, features = ["std"] }
+wasmparser = { version = "=0.259.0", default-features = false, features = ["std", "validate", "features", "prefer-btree-collections"] }
