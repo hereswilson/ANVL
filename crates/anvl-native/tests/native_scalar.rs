@@ -56,6 +56,10 @@ fn execute(source: &str, args: &[RuntimeValue]) -> anvl_runtime::SemanticObserva
     reference
 }
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn scalar_calls_and_write_through_inout_run_in_a_child() {
     let result = execute(
         "module main; fn bump(inout x:u64,v:u64)->unit !{panic} {x=x+v;} fn main(x:u64)->u64 !{panic} {var y=x;bump(inout y,1_u64);y}",
@@ -74,6 +78,10 @@ fn scalar_calls_and_write_through_inout_run_in_a_child() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn interleaved_read_and_inout_parameters_use_dense_access_ordinals() {
     let result = execute(
         "module main;fn put(x:u32,inout a:u32,y:u32,inout b:u32) !{panic} {a=a+x;b=b+y;} fn main()->(u32,u32) !{panic} {var a=1_u32;var b=2_u32;put(10_u32,inout a,20_u32,inout b);(a,b)}",
@@ -94,6 +102,10 @@ fn interleaved_read_and_inout_parameters_use_dense_access_ordinals() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn indirect_calls_keep_mixed_access_ordinals_and_d1_panic_subjects() {
     let result = execute(
         "module main;fn put(x:u32,inout a:u32,y:u32,inout b:u32) !{panic} {a=a+x;b=b+y;} fn main()->(u32,u32) !{panic} {let f=put;var a=1_u32;var b=2_u32;f(10_u32,inout a,20_u32,inout b);(a,b)}",
@@ -121,6 +133,10 @@ fn indirect_calls_keep_mixed_access_ordinals_and_d1_panic_subjects() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn aggregate_padding_address_returns_and_write_through_are_preserved() {
     let source = "module main;
         struct Small { a:i8,b:f32, }
@@ -145,6 +161,10 @@ fn aggregate_padding_address_returns_and_write_through_are_preserved() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn enum_payloads_keep_partial_words_nested_tags_and_loop_values() {
     for count in [3, 5, 7, 9] {
         let tuple_types = std::iter::repeat_n("u8", count)
@@ -198,6 +218,10 @@ fn enum_payloads_keep_partial_words_nested_tags_and_loop_values() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn framed_aggregate_results_preserve_nominal_identity_and_scalar_bits() {
     let result = execute(
         "module main;struct R {a:u8,b:(u16,f64),} enum E {A(R),B,} fn main()->E {E::A(R {a:255_u8,b:(513_u16,-0.0_f64)})}",
@@ -236,6 +260,10 @@ fn framed_aggregate_results_preserve_nominal_identity_and_scalar_bits() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn record_and_variant_partial_moves_drop_only_discarded_payloads() {
     for source in [
         r#"module main;struct R {a:text,b:Box<text>,} fn main()->usize !{alloc} {let r=R {a:text::concat("ab","cd"),b:box(text::concat("x","y"))};match take r {R {a:t,b:_}=>text::byte_len(t),}}"#,
@@ -254,6 +282,10 @@ fn record_and_variant_partial_moves_drop_only_discarded_payloads() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn a_twenty_thousand_element_literal_reaches_the_last_element() {
     let items = std::iter::repeat_n("1_u8", 20_000)
         .collect::<Vec<_>>()
@@ -272,6 +304,10 @@ fn a_twenty_thousand_element_literal_reaches_the_last_element() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn large_array_snapshots_survive_loop_reuse_parallel_phi_swaps_and_branches() {
     for (source, expected) in [
         (
@@ -301,6 +337,10 @@ fn large_array_snapshots_survive_loop_reuse_parallel_phi_swaps_and_branches() {
     }
 }
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn panic_frames_bind_assertion_explicit_and_overflow_subjects() {
     for (source, payload) in [
         (
@@ -341,6 +381,10 @@ fn panic_frames_bind_assertion_explicit_and_overflow_subjects() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn arithmetic_nan_canonicalization_is_explicit() {
     let result = execute(
         "module main;fn main(x:f64)->f64{x+0.0_f64}",
@@ -353,6 +397,10 @@ fn arithmetic_nan_canonicalization_is_explicit() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn an_unused_host_transcript_is_invalid_input() {
     let mut budget =
         AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
@@ -405,6 +453,10 @@ fn an_unused_host_transcript_is_invalid_input() {
 }
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn panic_text_crosses_frame_and_utf8_boundaries_without_post_panic_effects() {
     let text = "a".repeat(4 * 1024 * 1024 - 1) + "🦀";
     let source = format!("module main;fn main()->never !{{panic}}{{panic(\"{text}\")}}");
@@ -633,6 +685,10 @@ fn cold_panic_calls_keep_their_own_source_lines() {
     assert_eq!(actual, [3, 4, 5]);
 }
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn wide_integer_helpers_and_rounding_use_independent_boundary_answers() {
     let source = r#"module main;
 fn main(x:u128,y:i128,f:f64)->bool !{panic} {

@@ -18,16 +18,16 @@ use std::time::Instant;
 
 type Values = SmallVec<[Value; 4]>;
 
-#[cfg(test)]
+#[cfg(all(test, anvl_native_sdk))]
 #[derive(Clone, Copy)]
 pub(super) enum TestFault {
     None,
     OmitNaN,
     ZeroExtend,
 }
-#[cfg(test)]
+#[cfg(all(test, anvl_native_sdk))]
 std::thread_local! { static TEST_FAULT: std::cell::Cell<TestFault> = const { std::cell::Cell::new(TestFault::None) }; }
-#[cfg(test)]
+#[cfg(all(test, anvl_native_sdk))]
 pub(super) fn with_fault<T>(fault: TestFault, run: impl FnOnce() -> T) -> T {
     struct Restore(TestFault);
     impl Drop for Restore {
@@ -725,7 +725,7 @@ impl Builder<'_, '_> {
         if self.b.func.dfg.value_type(v) == types::I64 {
             return v;
         }
-        #[cfg(test)]
+        #[cfg(all(test, anvl_native_sdk))]
         if TEST_FAULT.with(|f| matches!(f.get(), TestFault::ZeroExtend)) {
             return self.b.ins().uextend(types::I64, v);
         }
@@ -1538,7 +1538,7 @@ impl Builder<'_, '_> {
                 self.put(*result, [v]);
             }
             Op::CanonicalNaN { result, source } => {
-                #[cfg(test)]
+                #[cfg(all(test, anvl_native_sdk))]
                 if TEST_FAULT.with(|f| matches!(f.get(), TestFault::OmitNaN)) {
                     self.put(*result, self.values(*source)?);
                     return Ok(());
@@ -2241,7 +2241,7 @@ fn build_entry(
 
 // Test-only leaf probe: return result bits and the adapter's validity predicate.
 // It is never an ANVL entry and never catches or resumes a source panic.
-#[cfg(test)]
+#[cfg(all(test, anvl_native_sdk))]
 pub(super) fn primitive_probe(
     program: &VerifiedLoweredProgram,
     optimization: Optimization,

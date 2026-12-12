@@ -3,6 +3,10 @@ use std::{path::PathBuf, process::Command};
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
 #[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so the native CLI path cannot run"
+)]
 fn native_cli_is_opt_in_and_comparison_runs_both_modes() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/quickstart.anvl");
     for mode in ["none", "speed"] {

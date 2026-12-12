@@ -82,7 +82,7 @@ impl<'a> Artifact<'a> {
             include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-runtime.obj")),
         )
     }
-    #[cfg(test)]
+    #[cfg(all(test, anvl_native_sdk))]
     pub(super) fn link_test_runtime(
         &self,
         runtime: &[u8],

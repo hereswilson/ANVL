@@ -3,6 +3,8 @@ name = "anvl-native"
 version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
+# Lets dependent crates learn whether the pinned native SDK is usable on this host.
+links = "anvl_native_sdk"
 publish.workspace = true
 license.workspace = true
 

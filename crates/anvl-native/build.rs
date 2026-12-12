@@ -1,16 +1,28 @@
 #![forbid(unsafe_code)]
 
-#[allow(dead_code)] // Build uses the compiler half; the library uses the linker half.
+// Build helper for the optional native adapter. The pinned native SDK exists
+// only for the admitted host targets. A host without the pinned SDK must
+// still build the default interpreter, so the missing SDK emits placeholder
+// artifacts and reports the reason instead of failing the build.
+//
+// `cargo:available` lets a dependent crate learn whether the pinned SDK is
+// usable on this host, so SDK-dependent tests can be skipped rather than
+// failed when the toolchain they need is absent.
+#[allow(dead_code)]
 #[path = "src/dev_sdk.rs"]
 mod dev_sdk;
 
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(anvl_native_sdk)");
     if std::env::var_os("CARGO_FEATURE_NATIVE_DEV").is_none() {
         return;
     }
     let target = std::env::var("TARGET").expect("Cargo target");
     let rustc = std::env::var_os("RUSTC").expect("Cargo rustc");
-    let result = std::process::Command::new(rustc)
+    let result = Command::new(rustc)
         .args(["--print", "sysroot"])
         .output()
         .expect("Rust sysroot");
@@ -19,23 +31,52 @@ fn main() {
         "cannot resolve the pinned Rust sysroot"
     );
     let sysroot = String::from_utf8(result.stdout).expect("UTF-8 sysroot");
-    let sysroot = sysroot.trim();
-    let sdk = dev_sdk::Sdk::admit(&target, std::path::Path::new(sysroot))
-        .expect("pinned native SDK admission");
-    let output = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output"));
+    let sysroot = sysroot.trim().to_owned();
+    let output = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output"));
+    println!("cargo:rustc-env=ANVL_NATIVE_RUST_SYSROOT={sysroot}");
+
+    let sdk = match dev_sdk::Sdk::admit(&target, Path::new(&sysroot)) {
+        Ok(sdk) => match sdk.check_compiler().and_then(|()| sdk.check_link_inputs()) {
+            Ok(()) => Some(sdk),
+            Err(reason) => {
+                println!("cargo:warning=native SDK is not usable on this host: {reason}");
+                None
+            }
+        },
+        Err(reason) => {
+            println!("cargo:warning=native SDK unavailable for {target}: {reason}");
+            None
+        }
+    };
+
+    match sdk {
+        Some(sdk) => {
+            println!("cargo:available=1");
+            println!("cargo:rustc-cfg=anvl_native_sdk");
+            build_runtime(&sdk, &output, &target);
+        }
+        None => {
+            println!("cargo:available=0");
+            emit_placeholders(&output, &target);
+        }
+    }
+    rerun();
+}
+
+fn build_runtime(sdk: &dev_sdk::Sdk, output: &Path, target: &str) {
     sdk.compile_runtime(
-        std::path::Path::new("src/shared/native_runtime.c"),
+        Path::new("src/shared/native_runtime.c"),
         &output.join("anvl-native-runtime.obj"),
     )
     .expect("pinned native runtime build");
     if target == "x86_64-pc-windows-msvc" {
         sdk.compile_runtime(
-            std::path::Path::new("src/shared/native_launcher_windows.c"),
+            Path::new("src/shared/native_launcher_windows.c"),
             &output.join("anvl-native-launcher.obj"),
         )
         .expect("pinned native launcher build");
         sdk.check_link_inputs().expect("native launcher SDK pins");
-        let result = std::process::Command::new(sdk.linker.path())
+        let result = Command::new(sdk.linker.path())
             .args(&sdk.link_before)
             .arg("/entry:wmainCRTStartup")
             .arg(format!(
@@ -52,7 +93,16 @@ fn main() {
             String::from_utf8_lossy(&result.stderr)
         );
     }
-    println!("cargo:rustc-env=ANVL_NATIVE_RUST_SYSROOT={sysroot}");
+}
+
+fn emit_placeholders(output: &Path, target: &str) {
+    let _ = std::fs::write(output.join("anvl-native-runtime.obj"), b"");
+    if target.contains("windows") {
+        let _ = std::fs::write(output.join("anvl-native-launcher.exe"), b"");
+    }
+}
+
+fn rerun() {
     println!("cargo:rerun-if-changed=src/shared/native_runtime.c");
     println!("cargo:rerun-if-changed=src/shared/native_numeric.h");
     println!("cargo:rerun-if-changed=src/shared/native_aggregate_runtime.h");

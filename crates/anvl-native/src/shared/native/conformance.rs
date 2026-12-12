@@ -1,4 +1,9 @@
 //! Trusted AOT conformance drivers; generated instructions never load into Rust.
+//!
+//! These drivers link and run real native objects, so they need the pinned
+//! native SDK. Without it the host has no admitted toolchain, and the
+//! conformance evidence cannot be produced at all.
+#![cfg(anvl_native_sdk)]
 use super::*;
 use std::{
     fs,

@@ -42,7 +42,7 @@ fn compare_with_arguments(
                     .unwrap(),
                 reference
             );
-            #[cfg(feature = "native-dev")]
+            #[cfg(all(feature = "native-dev", anvl_native_sdk))]
             if n == 1
                 && arguments.is_empty()
                 && target
