@@ -654,6 +654,46 @@ pub fn compile_source_with_compilation_limits(
     compile_pipeline(bytes, target, limits, false, &mut None)
 }
 
+/// Reuse first-pass type and ownership facts across ordinary single-file edits.
+/// Each compilation still resolves, finalizes effects, lowers and verifies anew.
+/// As with `compile_source_with_compilation_limits`, admit before execution.
+pub struct ResidentCompiler {
+    bodies: anvl_type::BodyCache,
+    stats: anvl_type::BodyStats,
+}
+
+impl ResidentCompiler {
+    /// With verification enabled every hit is compared with a fresh body check.
+    pub fn new(verify: bool) -> Self {
+        Self {
+            bodies: anvl_type::BodyCache::new(verify),
+            stats: Default::default(),
+        }
+    }
+
+    pub fn stats(&self) -> anvl_type::BodyStats {
+        self.stats
+    }
+
+    pub fn compile(
+        &mut self,
+        bytes: &[u8],
+        target: TargetPointerWidth,
+        limits: CompilationLimits,
+        diagnostic: &mut Option<CompilationDiagnostic>,
+    ) -> Result<Compilation, String> {
+        *diagnostic = None;
+        self.stats = Default::default();
+        compile_pipeline(
+            bytes,
+            target,
+            limits,
+            SourceMode::Resident(self),
+            diagnostic,
+        )
+    }
+}
+
 fn parse_source(
     bytes: &[u8],
     max_source_bytes: usize,
@@ -714,11 +754,29 @@ fn parse_source(
     Ok(parsed)
 }
 
-fn compile_pipeline(
+// Reuse is confined to ordinary single-module inputs. A trusted multi-module
+// log stream cannot carry a cache, even accidentally.
+enum SourceMode<'a> {
+    Standalone,
+    LogStream,
+    Resident(&'a mut ResidentCompiler),
+}
+
+impl From<bool> for SourceMode<'_> {
+    fn from(log_stream: bool) -> Self {
+        if log_stream {
+            Self::LogStream
+        } else {
+            Self::Standalone
+        }
+    }
+}
+
+fn compile_pipeline<'a>(
     bytes: &[u8],
     target: TargetPointerWidth,
     limits: CompilationLimits,
-    log_stream: bool,
+    log_stream: impl Into<SourceMode<'a>>,
     diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, String> {
     compile_pipeline_inner(
@@ -734,16 +792,18 @@ fn compile_pipeline(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn compile_pipeline_inner<S>(
+fn compile_pipeline_inner<'a, S>(
     bytes: &[u8],
     target: TargetPointerWidth,
     limits: CompilationLimits,
-    log_stream: bool,
+    mode: impl Into<SourceMode<'a>>,
     diagnostic: &mut Option<CompilationDiagnostic>,
     retain_semantic: impl FnOnce(anvl_semantic::BuildGraph) -> S,
     workers: std::num::NonZeroUsize,
     capture_sources: bool,
 ) -> Result<Compilation<S>, String> {
+    let mode = mode.into();
+    let log_stream = matches!(mode, SourceMode::LogStream);
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
     timer.finish("parse");
@@ -833,15 +893,24 @@ fn compile_pipeline_inner<S>(
     }
 
     let const_config = ConstConfig::core0(u16::from(target.bits())).map_err(debug)?;
-    let checked = check_modules_with_workers(
-        &inputs,
-        &resolved,
-        limits.type_check,
-        CheckMode::Build,
-        const_config,
-        PatternConfig::core0(),
-        workers,
-    )
+    let checked = if let SourceMode::Resident(compiler) = mode {
+        let result =
+            compiler
+                .bodies
+                .check(input, &resolved, limits.type_check, const_config, workers);
+        compiler.stats = compiler.bodies.stats();
+        result
+    } else {
+        check_modules_with_workers(
+            &inputs,
+            &resolved,
+            limits.type_check,
+            CheckMode::Build,
+            const_config,
+            PatternConfig::core0(),
+            workers,
+        )
+    }
     .map_err(debug)?;
     timer.finish("type check");
     if !checked.is_build_accepted() {

@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 953,
+    "code_files": 955,
     "exact_change_mentions": 207,
-    "declared_scope_only": 746,
+    "declared_scope_only": 748,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
@@ -1073,6 +1073,18 @@
       "exact_evidence": [
         "PROCESS-016"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/examples/recheck.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -9904,6 +9916,14 @@
     },
     {
       "path": "examples/basics/run.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/test_change.py",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

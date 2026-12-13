@@ -52,7 +52,7 @@ impl EffectSet {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 struct Origin {
     expression: Box<str>,
     callee: Option<Box<str>>,
@@ -70,7 +70,7 @@ enum ContractStatus {
     Checked,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 struct ContractFact {
     source_id: SourceExpressionId,
     phase: ContractPhase,
@@ -78,14 +78,14 @@ struct ContractFact {
     expression: Box<str>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 struct AllocationFact {
     source_id: SourceExpressionId,
     expression: Box<str>,
     fallibility: &'static str,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 struct FunctionFact {
     declared: Option<EffectSet>,
     direct: EffectSet,
@@ -96,14 +96,14 @@ struct FunctionFact {
     allocations: Vec<AllocationFact>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 struct InclusionConstraint {
     actual_symbol: Box<str>,
     allowed: EffectSet,
     expression: Box<str>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct State {
     current: Option<Box<str>>,
     functions: BTreeMap<Box<str>, FunctionFact>,

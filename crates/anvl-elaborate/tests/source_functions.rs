@@ -6,6 +6,115 @@ use anvl_runtime::{
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
 
+#[test]
+fn resident_compilation_rechecks_edits_and_keeps_the_caller_current() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    use std::num::NonZeroUsize;
+    let mut compiler = ResidentCompiler::new(true);
+    let original = "module main; fn f()->u8 { 3_u8 } fn main()->u8 !{panic} { f()+2_u8 }";
+    let limits = CompilationLimits::ordinary_programs();
+    let workers = NonZeroUsize::MIN;
+    let target = TargetPointerWidth::W64;
+    for (digit, expected, hits) in [("3", 5, 0), ("6", 8, 1), ("6", 8, 2), ("3", 5, 1)] {
+        let source = original.replace("3_u8", &format!("{digit}_u8"));
+        let mut compiled = compiler
+            .compile(source.as_bytes(), target, limits, &mut None)
+            .unwrap();
+        assert_eq!(compiler.stats().reused, hits);
+        assert_eq!(compiler.stats().compared, hits);
+        assert_eq!(compiler.stats().checked, 2 - hits);
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+        compiled.program = compiled.program.admit(&mut budget).unwrap();
+        let input = MachineInput::from_typed(
+            vec![],
+            [],
+            [],
+            MachineLimits::generous(),
+            compiled.program.nominal_context().unwrap(),
+            compiled.program.entry(),
+            target,
+            &mut budget,
+        )
+        .unwrap();
+        let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+            .unwrap()
+            .run()
+            .semantic_observation();
+        assert_eq!(
+            reference,
+            SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+                .unwrap()
+                .run()
+        );
+        assert_eq!(
+            reference.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: expected,
+            }))
+        );
+    }
+    let changed = original
+        .replace("f()->u8", "f()->bool")
+        .replace("3_u8", "true");
+    let mut diagnostic = None;
+    assert!(
+        compiler
+            .compile(changed.as_bytes(), target, limits, &mut diagnostic)
+            .is_err()
+    );
+    let mut fresh = None;
+    assert!(
+        anvl_elaborate::compile_source_with_profile_and_workers(
+            changed.as_bytes(),
+            target,
+            &mut AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap()),
+            limits,
+            &mut fresh,
+            workers
+        )
+        .is_err()
+    );
+    let (a, b) = (diagnostic.unwrap(), fresh.unwrap());
+    assert_eq!((a.code, a.offset, a.message), (b.code, b.offset, b.message));
+    assert_eq!(compiler.stats().reused, 0);
+}
+
+#[test]
+fn resident_compilation_rechecks_effects_offsets_and_pointer_width() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    let mut compiler = ResidentCompiler::new(false);
+    let mut diagnostic = None;
+    let limits = CompilationLimits::ordinary_programs();
+    let original = "module main; fn f()->u8 { 3_u8        } fn main()->u8 !{} { f() }";
+    let shifted = original.replace("3_u8", "33_u8");
+    // Keep main at the identical offset while making f infer panic.
+    let risky = original.replace("3_u8        ", "panic(\"e\")  ");
+    assert_eq!(risky.len(), original.len());
+    let w64 = TargetPointerWidth::W64;
+    let w32 = TargetPointerWidth::W32;
+    for (source, target, hits, invalidated, expected) in [
+        (original, w64, 0, 0, None),
+        (&shifted, w64, 0, 1, None),
+        (&shifted, w32, 0, 2, None),
+        (original, w32, 0, 1, None),
+        (&risky, w32, 1, 0, Some("E5001")),
+        (original, w32, 0, 0, None),
+        (original, w32, 2, 0, None),
+    ] {
+        let result = compiler.compile(source.as_bytes(), target, limits, &mut diagnostic);
+        assert_eq!(
+            result.is_ok(),
+            expected.is_none(),
+            "{source}: {diagnostic:?}"
+        );
+        assert_eq!(diagnostic.as_ref().map(|d| d.code), expected);
+        assert_eq!(compiler.stats().reused, hits);
+        assert_eq!(compiler.stats().invalidated_unchanged, invalidated);
+        assert_eq!(compiler.stats().compared, 0);
+    }
+}
+
 fn check(source: &str, expected: u8) {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());

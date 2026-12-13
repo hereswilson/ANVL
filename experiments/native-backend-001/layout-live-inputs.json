@@ -7,7 +7,7 @@
     "crates/anvl-ssa/src/lib.rs": "0cde9657da4eebc7a2b6a6566be6fc6ebb7364b12c29970a8c9744aafb92f3d2",
     "crates/anvl-runtime/src/lib.rs": "8f6eae5cb3acccc9949db105dc2db37259d50eea5fb358e14e5de76a94ae4e69",
     "crates/anvl-semantic/src/lib.rs": "d3aba3d67e6094db62acc3c3edcd77b8e3de7c12e82516b3136a56cbe5da97ed",
-    "crates/anvl-type/src/lib.rs": "13bc210b40cb7eeb253a703a1e26633fe14fc672a866d10840ea9f516810e754",
+    "crates/anvl-type/src/lib.rs": "2b361ccbfe3f11459bcd1414a8122d5b3216a21fd159add5dd79c2aaf8592f80",
     "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f",
     "experiments/independent-semantics-001/production-corpus.json": "3dbaa25b0fd358cc9d0dac5a8d42ae82a5a5e5bda1507f6f0a316f05b06de64d",
     "experiments/native-backend-001/native.py": "c4590257c83a906fed11d8dc7569d9906d3e47c81eb93a736f0e19770f6a74d5",

@@ -1,5 +1,6 @@
 #ifndef ANVL_NATIVE_NUMERIC_H
 #define ANVL_NATIVE_NUMERIC_H
+#include <limits.h>
 #include <math.h>
 /* anvl-native-runtime/1 numeric ABI: little-endian limbs plus a validity lane. */
 typedef struct { uint64_t lo, hi; } wide;
@@ -40,13 +41,34 @@ static wide w_mul(wide a,wide b,int *overflow) {
     *overflow=(product[4]|product[5]|product[6]|product[7])!=0;
     return w_make((uint64_t)product[0]|((uint64_t)product[1]<<32),(uint64_t)product[2]|((uint64_t)product[3]<<32));
 }
+/* Index of the highest set bit. Both pinned compilers require a nonzero
+   argument to clzll. Treat the all-zero input separately. */
+static unsigned w_top(wide n) {
+    _Static_assert(ULLONG_MAX==UINT64_MAX,"expected 64-bit unsigned long long");
+    if (n.hi) return 127u-(unsigned)__builtin_clzll(n.hi);
+    return n.lo?63u-(unsigned)__builtin_clzll(n.lo):0;
+}
 static wide w_div(wide a,wide b,wide *remainder) {
-    wide q={0,0},r={0,0};
-    for (unsigned i=128;i--;) {
-        int carry=(r.hi>>63)!=0;r=w_shl(r,1);r.lo|=w_shr(a,i).lo&1;
-        if (carry||w_cmp(r,b)>=0) {r=w_sub(r,b);q=w_add(q,w_bit(i));}
+    /* The caller has checked for zero and taken unsigned magnitudes. */
+    if (!a.hi&&!b.hi) {
+        *remainder=w_make(a.lo%b.lo,0);
+        return w_make(a.lo/b.lo,0);
     }
-    *remainder=r;return q;
+    wide q={0,0};
+    if (w_cmp(a,b)>=0) {
+        /* Align the leading bits, then visit only possible quotient bits.
+           The aligned divisor fits in 128 bits because its top bit is a's. */
+        unsigned shift=w_top(a)-w_top(b);
+        wide divisor=w_shl(b,shift);
+        for (;;) {
+            q=w_shl(q,1);
+            if (w_cmp(a,divisor)>=0) {a=w_sub(a,divisor);q.lo|=1;}
+            if (!shift) break;
+            --shift;
+            divisor=w_shr(divisor,1);
+        }
+    }
+    *remainder=a;return q;
 }
 static int w_fits(wide magnitude,int negative,uint64_t target) {
     unsigned bits=(unsigned)(target&255);int sign=(target&0x700)==0x100;
@@ -55,7 +77,7 @@ static int w_fits(wide magnitude,int negative,uint64_t target) {
 }
 static uint64_t w_float_bits(wide a,int negative,unsigned precision) {
     if (w_zero(a)) return 0;
-    unsigned top=127;while (w_zero(w_and(a,w_bit(top)))) --top;
+    unsigned top=w_top(a);
     unsigned shift=top>=precision?top-(precision-1):0;
     uint64_t significand=w_shr(a,shift).lo;
     if (shift) {

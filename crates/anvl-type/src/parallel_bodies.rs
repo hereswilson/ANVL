@@ -1,6 +1,140 @@
 use super::*;
 use std::num::NonZeroUsize;
 
+/// First-pass definition counts, excluding mandatory effect fixed-point passes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BodyStats {
+    pub checked: usize,
+    pub reused: usize,
+    pub compared: usize,
+    /// Textually unchanged bodies rechecked after an interface, location or profile change.
+    pub invalidated_unchanged: usize,
+}
+
+#[derive(PartialEq)]
+struct Interface {
+    package: Box<str>,
+    module: Box<str>,
+    limits: TypeLimits,
+    constants: ConstConfig,
+    // Keep separate pieces so moving a body boundary cannot create a false match.
+    outside_bodies: Vec<Box<str>>,
+}
+
+struct Entry {
+    start: usize,
+    body: Box<str>,
+    facts: Option<TypeChecker>,
+}
+
+/// Caller-owned, single-revision body results for an ordinary single-module build.
+/// The resolver, declaration and constant checks always run before lookup.
+pub struct BodyCache {
+    verify: bool,
+    interface: Option<Interface>,
+    entries: BTreeMap<Box<str>, Entry>,
+    stats: BodyStats,
+}
+
+impl BodyCache {
+    pub fn new(verify: bool) -> Self {
+        Self {
+            verify,
+            interface: None,
+            entries: BTreeMap::new(),
+            stats: BodyStats::default(),
+        }
+    }
+
+    pub fn stats(&self) -> BodyStats {
+        self.stats
+    }
+
+    pub fn check(
+        &mut self,
+        input: ModuleInput<'_>,
+        resolved: &ResolvedGraph,
+        limits: TypeLimits,
+        constants: ConstConfig,
+        workers: NonZeroUsize,
+    ) -> Result<CheckedGraph, TypeError> {
+        self.stats = BodyStats::default();
+        if resolved.trusted_log_stream().is_some() {
+            self.entries.clear();
+            self.interface = None;
+            return Err(TypeError::RejectedInput);
+        }
+        let result = check_modules_inner(
+            &[input],
+            resolved,
+            limits,
+            CheckMode::Build,
+            constants,
+            PatternConfig::core0(),
+            workers,
+            Some(self),
+        );
+        if !matches!(&result, Ok(graph) if graph.is_build_accepted()) {
+            self.entries.clear();
+            self.interface = None;
+        }
+        result
+    }
+
+    pub(super) fn prepare(
+        &mut self,
+        input: ModuleInput<'_>,
+        limits: TypeLimits,
+        constants: ConstConfig,
+        functions: &BTreeMap<Box<str>, SourceFunction>,
+    ) {
+        let source = input.parsed.root().view().text();
+        let mut blocks = functions
+            .iter()
+            .filter_map(|(id, function)| {
+                let node = function.node.as_ref()?;
+                let body = child(node, SyntaxKind::Block)?;
+                Some((id, node.text_range().start, body.text_range()))
+            })
+            .collect::<Vec<_>>();
+        blocks.sort_unstable_by_key(|(_, _, span)| span.start);
+        let mut outside_bodies = Vec::with_capacity(blocks.len() + 1);
+        let mut cursor = 0;
+        for (_, _, span) in &blocks {
+            outside_bodies.push(source[cursor..span.start].into());
+            cursor = span.end;
+        }
+        outside_bodies.push(source[cursor..].into());
+        let interface = Interface {
+            package: input.package_id.into(),
+            module: input.module_path.into(),
+            limits,
+            constants,
+            outside_bodies,
+        };
+        let compatible = self.interface.as_ref() == Some(&interface);
+        self.interface = Some(interface);
+        let mut previous = std::mem::take(&mut self.entries);
+        for (id, start, span) in blocks {
+            let body = &source[span.start..span.end];
+            let reusable = previous.remove(id).filter(|old| old.body.as_ref() == body);
+            let entry = match reusable {
+                // Expression and binder IDs depend on absolute source offsets.
+                Some(old) if compatible && old.start == start => old,
+                other => {
+                    self.stats.invalidated_unchanged += usize::from(other.is_some());
+                    Entry {
+                        start,
+                        body: body.into(),
+                        facts: None,
+                    }
+                }
+            };
+            self.entries.insert(id.clone(), entry);
+        }
+    }
+}
+
 pub(super) fn check(
     module: &ResolvedModule,
     environment: &SourceEnvironment,
@@ -8,9 +142,10 @@ pub(super) fn check(
     functions: &BTreeMap<Box<str>, SourceFunction>,
     resolved: &ResolvedGraph,
     workers: NonZeroUsize,
-) {
+    cache: Option<&mut BodyCache>,
+) -> Result<(), TypeError> {
     if checker.exhausted {
-        return;
+        return Ok(());
     }
     let jobs = module
         .symbols()
@@ -76,7 +211,27 @@ pub(super) fn check(
             }
             local
         };
-    let _ = parallel::for_each_ordered(&jobs, workers, build, |index, local| {
+    let verify = cache.as_ref().is_some_and(|c| c.verify);
+    let lookup = |function: &SourceFunction| {
+        cache
+            .as_ref()
+            .and_then(|c| c.entries.get(function.generic.symbol()))
+            .and_then(|entry| entry.facts.as_ref())
+    };
+    let evaluate = |index, job: &(&SourceFunction, effects::State, bool)| {
+        if let Some(saved) = lookup(job.0) {
+            if verify && build(index, job) != *saved {
+                return Err(TypeError::BodyCacheMismatch);
+            }
+            return Ok((saved.clone(), true));
+        }
+        Ok((build(index, job), false))
+    };
+    let mut added = Vec::new();
+    let mut reused = 0;
+    let mut checked = 0;
+    let result = parallel::for_each_ordered(&jobs, workers, evaluate, |index, result| {
+        let (local, hit) = result.map_err(Some)?;
         let (function, _, external) = &jobs[index];
         if local.exhausted
             || !local.diagnostics.is_empty()
@@ -84,16 +239,51 @@ pub(super) fn check(
             || !fits(checker, &local)
         {
             // Preserve diagnostic tokens and exact stops with the remaining global fuel.
+            checked += 1;
             if *external {
                 ownership::check_function(function, module, environment, checker);
             } else {
                 check_source_function_body(function, module, environment, checker);
             }
         } else {
+            if hit {
+                reused += 1;
+            } else {
+                checked += 1;
+            }
+            if cache.is_some() && !hit {
+                added.push((function.generic.symbol(), local.clone()));
+            }
             merge(checker, local);
         }
-        if checker.exhausted { Err(()) } else { Ok(()) }
+        if checker.exhausted { Err(None) } else { Ok(()) }
     });
+    if let Err(Some(error)) = result {
+        return Err(error);
+    }
+    if let Some(cache) = cache {
+        for (id, facts) in added {
+            if let Some(entry) = cache.entries.get_mut(id) {
+                entry.facts = Some(facts);
+            }
+        }
+        cache.stats.checked = checked;
+        cache.stats.reused = reused;
+        cache.stats.compared = if verify { reused } else { 0 };
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+impl BodyCache {
+    pub(super) fn corrupt_first_body(&mut self) {
+        let facts = self
+            .entries
+            .values_mut()
+            .find_map(|e| e.facts.as_mut())
+            .unwrap();
+        facts.metrics.operations += 1;
+    }
 }
 
 fn fits(parent: &TypeChecker, local: &TypeChecker) -> bool {

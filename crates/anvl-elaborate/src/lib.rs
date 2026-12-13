@@ -12,7 +12,7 @@ pub use log_stream::{
 };
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
-    DisplayShape, NominalDisplay, PreparedSourceReference, SourceExecutionError,
+    DisplayShape, NominalDisplay, PreparedSourceReference, ResidentCompiler, SourceExecutionError,
     SourceReferenceOutput, VariantDisplay, compile_log_stream_source, compile_source,
     compile_source_for_native_with_workers, compile_source_for_process_exit,
     compile_source_for_process_exit_with_workers, compile_source_with_admission,

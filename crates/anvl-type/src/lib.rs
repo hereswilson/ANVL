@@ -31,6 +31,7 @@ use sha2::{Digest, Sha256};
 mod expression_id;
 pub mod parallel;
 mod parallel_bodies;
+pub use parallel_bodies::{BodyCache, BodyStats};
 #[cfg(test)]
 mod parallel_bodies_tests;
 use expression_id::{ExpressionLabel, ExpressionModules};
@@ -256,6 +257,7 @@ impl TypeLimit {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TypeError {
+    BodyCacheMismatch,
     InvalidLimits,
     InvalidConstConfiguration,
     InvalidPatternConfiguration,
@@ -268,6 +270,9 @@ pub enum TypeError {
 impl fmt::Display for TypeError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::BodyCacheMismatch => {
+                formatter.write_str("cached body disagrees with fresh check")
+            }
             Self::LimitExceeded(limit) => write!(formatter, "limit_exceeded:{}", limit.as_str()),
             Self::InvalidLimits => formatter.write_str("invalid_limits"),
             Self::InvalidConstConfiguration => formatter.write_str("invalid_const_configuration"),
@@ -1225,7 +1230,7 @@ impl CallArgument {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct TypeChecker {
     limits: TypeLimits,
     mode: CheckMode,
@@ -6641,6 +6646,29 @@ pub fn check_modules_with_workers(
     pattern_config: PatternConfig,
     workers: std::num::NonZeroUsize,
 ) -> Result<CheckedGraph, TypeError> {
+    check_modules_inner(
+        inputs,
+        resolved,
+        limits,
+        mode,
+        const_config,
+        pattern_config,
+        workers,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_modules_inner(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    limits: TypeLimits,
+    mode: CheckMode,
+    const_config: ConstConfig,
+    pattern_config: PatternConfig,
+    workers: std::num::NonZeroUsize,
+    mut cache: Option<&mut BodyCache>,
+) -> Result<CheckedGraph, TypeError> {
     let source_rejected = inputs.iter().any(|input| {
         if mode == CheckMode::Build {
             !input.parsed.is_build_accepted()
@@ -6911,8 +6939,12 @@ pub fn check_modules_with_workers(
         .iter()
         .map(|(symbol, function)| (symbol.clone(), function.generic.effects.clone()))
         .collect::<BTreeMap<_, _>>();
-    let check_bodies = |functions_by_id: &BTreeMap<Box<str>, SourceFunction>,
-                        checker: &mut TypeChecker| {
+    if let Some(cache) = cache.as_deref_mut() {
+        cache.prepare(inputs[0], limits, const_config, &functions_by_id);
+    }
+    let mut check_bodies = |functions_by_id: &BTreeMap<Box<str>, SourceFunction>,
+                            checker: &mut TypeChecker|
+     -> Result<(), TypeError> {
         for module in resolved.modules() {
             let mut environment = SourceEnvironment {
                 equality_definitions: equality_definitions.clone().into(),
@@ -7008,10 +7040,14 @@ pub fn check_modules_with_workers(
                 functions_by_id,
                 resolved,
                 workers,
-            );
+                // Only the initial pass starts with source-declared effects.
+                // All fixed-point passes must see the latest inferred summaries.
+                cache.take(),
+            )?;
         }
+        Ok(())
     };
-    check_bodies(&functions_by_id, &mut checker);
+    check_bodies(&functions_by_id, &mut checker)?;
     debug_assert!(checker.expression_ranges.is_empty());
     effects::finalize(&mut functions_by_id, &mut declarations, &mut checker);
     // Private summaries also flow through inferred function-value types. Recheck
@@ -7039,7 +7075,7 @@ pub fn check_modules_with_workers(
                 checker = next;
                 break;
             }
-            check_bodies(&functions_by_id, &mut next);
+            check_bodies(&functions_by_id, &mut next)?;
             declarations = declaration_seed.clone();
             effects::finalize(&mut functions_by_id, &mut declarations, &mut next);
             checker = next;

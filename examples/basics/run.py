@@ -2,6 +2,14 @@
 
 Usage (from anywhere):
     python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-lowered]
+    python run.py path-to-anvl-binary --verify-change BEFORE AFTER [--dir CORPUS] [--std]
+
+For a change, BEFORE's filename selects settled cases in expected.json beside
+BEFORE or in CORPUS. Each "expect" applies to both versions unless the case
+supplies a separate "expect_after" for the intended change. Both use literal
+"args". Requested backends must confirm agreement on every executable case.
+The JSON report covers only these checks. Exit 0 means all pairs
+passed, 1 means an expectation failed, and 2 means verification was incomplete.
 
 --dir picks a corpus folder (default: this folder, the feature probes;
 "programs" holds the small real programs). The default binary is
@@ -16,11 +24,15 @@ Provisional cases (unsettled syntax or display format) are reported separately
 and never count as passes or failures of the language.
 """
 import argparse
+import hashlib
 import json
+import math
 import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -62,10 +74,127 @@ def check(case: dict, stdout: str, stderr: str, code: int) -> bool:
     raise ValueError(f"unknown expectation kind: {kind}")
 
 
+def run_workers(command, timeout, args=()):
+    workers = max(2, getattr(os, "process_cpu_count", os.cpu_count)() or 1)
+    serial = subprocess.run([*command, "--workers", "1", *args], capture_output=True, timeout=timeout)
+    parallel = subprocess.run([*command, "--workers", str(workers), *args], capture_output=True, timeout=timeout)
+    if (serial.returncode, serial.stdout, serial.stderr) != (parallel.returncode, parallel.stdout, parallel.stderr):
+        return None
+    return serial
+
+
+def change_cases(manifest, filename):
+    cases = json.loads(manifest)
+    if not isinstance(cases, list):
+        raise ValueError("expected.json must contain a list of cases")
+    selected, skipped = [], 0
+    for index, case in enumerate(cases, start=1):
+        if not isinstance(case, dict) or not isinstance(case.get("file"), str):
+            raise ValueError(f"case {index} needs a filename")
+        if case["file"] != filename:
+            continue
+        if not isinstance(case.get("provisional", False), bool):
+            raise ValueError(f"case {index} needs a boolean provisional flag")
+        if case.get("provisional"):
+            skipped += 1
+            continue
+        if not isinstance(case.get("args"), list) or not all(isinstance(a, str) for a in case["args"]):
+            raise ValueError(f"case {index} needs a list of literal arguments")
+        before = case.get("expect")
+        after = case.get("expect_after", before)
+        for expected in (before, after):
+            if (not isinstance(expected, dict) or expected.get("kind") not in ("value", "reject", "panic")
+                    or not isinstance(expected.get("value"), str)):
+                raise ValueError(f"case {index} needs an explicit expected kind and value")
+        selected.append((index, case["args"], before, after))
+    if not selected:
+        raise ValueError(f"no settled cases for {filename}")
+    return selected, skipped
+
+
+def run_change_case(options, engines, source, args, expected):
+    command = [str(options.binary.resolve()), "run", str(source), "--admission-budget", BUDGET]
+    command.extend(f"--compare-{name}" for name in engines)
+    if options.std:
+        command.append("--std")
+    # A program argument resembling an ANVL flag must remain data.
+    literal = ["--", *args]
+    if options.compare_workers:
+        result = run_workers(command, options.timeout, literal)
+        if result is None:
+            raise ValueError("worker exit status, stdout or stderr differs")
+    else:
+        result = subprocess.run([*command, *literal], capture_output=True, timeout=options.timeout)
+    stdout, stderr = result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
+    for engine in engines:
+        if (f"{engine} comparison failed:" in stderr
+                or (expected["kind"] != "reject" and f"{engine}: matched" not in stderr.splitlines())):
+            raise ValueError(f"{engine} comparison unavailable or failed. {stderr[-240:]}")
+    if expected["kind"] == "value":
+        # Preserve meaningful spaces and newlines in returned text.
+        passed = result.returncode == 0 and stdout == expected["value"] + "\n"
+    else:
+        passed = check({"expect": expected}, stdout, stderr, result.returncode)
+    if passed:
+        return {"status": "passed", "kind": expected["kind"]}
+    return {"status": "failed", "expected": expected, "exit": result.returncode,
+            "stdout": stdout[:240], "stderr": stderr[-240:]}
+
+
+def verify_change(options):
+    started = time.perf_counter()
+    before, after = options.verify_change
+    engines = [name for name in ("lowered", "native") if getattr(options, f"compare_{name}")]
+    report = {"status": "incomplete", "file": before.name, "verified_cases": 0, "cases": [],
+              "compare_workers": options.compare_workers, "compare_engines": engines, "std": options.std}
+    try:
+        if options.binary is None:
+            raise ValueError("pass the freshly built ANVL binary for change verification")
+        if not math.isfinite(options.timeout) or options.timeout <= 0:
+            raise ValueError("timeout must be finite and positive")
+        paths = {"before": before, "after": after, "binary": options.binary,
+                 "manifest": (options.dir or before.parent) / "expected.json"}
+        inputs = {name: path.read_bytes() for name, path in paths.items()}
+        if inputs["before"] == inputs["after"]:
+            raise ValueError("identical sources, no change to verify")
+        report["sha256"] = {name: hashlib.sha256(data).hexdigest() for name, data in inputs.items()}
+        cases, report["provisional_skipped"] = change_cases(inputs["manifest"], before.name)
+        if engines and all(exp["kind"] == "reject" for _, _, a, b in cases for exp in (a, b)):
+            raise ValueError("no executable cases for requested engine comparison")
+        with tempfile.TemporaryDirectory() as folder:
+            sources = {side: Path(folder) / f"{side}.anvl" for side in ("before", "after")}
+            for side, path in sources.items():
+                path.write_bytes(inputs[side])
+            for index, args, original, candidate in cases:
+                row = {"case": index}
+                report["cases"].append(row)
+                for side, expected in (("before", original), ("after", candidate)):
+                    try:
+                        row[side] = run_change_case(options, engines, sources[side], args, expected)
+                    except subprocess.TimeoutExpired as error:
+                        raise ValueError(f"case {index} {side} timed out after {options.timeout:g}s") from error
+                    except ValueError as error:
+                        raise ValueError(f"case {index} {side} failed to complete. {error}") from error
+        for name, path in paths.items():
+            if path.read_bytes() != inputs[name]:
+                raise ValueError(f"{name} changed during verification")
+        report["verified_cases"] = sum(row["before"]["status"] == row["after"]["status"] == "passed"
+                                       for row in report["cases"])
+        report["status"] = "passed" if report["verified_cases"] == len(cases) else "failed"
+    except (ValueError, OSError, OverflowError) as error:
+        report["error"] = str(error)
+    report["verification_seconds"] = time.perf_counter() - started
+    print(json.dumps(report))
+    return {"passed": 0, "failed": 1, "incomplete": 2}[report["status"]]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("binary", nargs="?", type=Path, default=default_binary())
-    parser.add_argument("--dir", type=Path, default=HERE, help="corpus folder containing expected.json")
+    parser.add_argument("binary", nargs="?", type=Path)
+    parser.add_argument("--dir", type=Path, help="corpus folder containing expected.json")
+    parser.add_argument("--verify-change", nargs=2, metavar=("BEFORE", "AFTER"), type=Path,
+                        help="check both sources against settled cases for BEFORE, using expect_after for intentional changes")
+    parser.add_argument("--std", action="store_true", help="include ANVL collection helpers for both versions")
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
     parser.add_argument("--compare-workers", action="store_true",
                         help="require byte-identical exit status, stdout and stderr with 1 and N workers")
@@ -74,6 +203,12 @@ def main() -> int:
     parser.add_argument("--compare-native", action="store_true",
                         help="compare opt-in native speed/none runs with SSA and report executable coverage")
     options = parser.parse_args()
+    if options.verify_change:
+        return verify_change(options)
+    if options.std:
+        parser.error("--std requires --verify-change")
+    options.binary = options.binary or default_binary()
+    options.dir = options.dir or HERE
     if not options.binary.exists():
         print(f"anvl binary not found: {options.binary}")
         return 2
@@ -99,10 +234,8 @@ def main() -> int:
             executable += 1
         try:
             if options.compare_workers:
-                workers = max(2, getattr(os, "process_cpu_count", os.cpu_count)() or 1)
-                serial = subprocess.run([*command, "--workers", "1"], capture_output=True, timeout=options.timeout)
-                parallel = subprocess.run([*command, "--workers", str(workers)], capture_output=True, timeout=options.timeout)
-                if (serial.returncode, serial.stdout, serial.stderr) != (parallel.returncode, parallel.stdout, parallel.stderr):
+                serial = run_workers(command, options.timeout)
+                if serial is None:
                     print(f"WORKER-MISMATCH {case['file']}: exit status, stdout or stderr differs")
                     return 2
                 result = subprocess.CompletedProcess(command, serial.returncode,
