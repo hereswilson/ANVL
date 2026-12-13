@@ -60,21 +60,22 @@ fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
     let parameters = &p.functions[p.entry as usize].signature.parameters;
     if p.target != Target::LinuxX64V2
         || parameters.len() > 128
-        || parameters.iter().any(|(repr, mode, _)| {
-            *mode != ParameterMode::Read
-                || !matches!(
-                    repr.scalar_kind(),
-                    Some(
-                        ScalarType::Bool
-                            | ScalarType::Signed(_)
-                            | ScalarType::Unsigned(_)
-                            | ScalarType::Usize
+        || !text_entry(p)
+            && parameters.iter().any(|(repr, mode, _)| {
+                *mode != ParameterMode::Read
+                    || !matches!(
+                        repr.scalar_kind(),
+                        Some(
+                            ScalarType::Bool
+                                | ScalarType::Signed(_)
+                                | ScalarType::Unsigned(_)
+                                | ScalarType::Usize
+                        )
                     )
-                )
-        })
+            })
     {
         return Err(NativeError::Unsupported(
-            "standalone requires Linux x64 and read-only integer or bool arguments",
+            "standalone requires Linux x64 with read-only integers or bools, or one read-only text argument",
         ));
     }
     Ok(())

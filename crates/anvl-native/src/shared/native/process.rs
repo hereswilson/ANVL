@@ -297,7 +297,8 @@ impl LinkedProgram<'_> {
         put32(&mut start, 0);
         put32(&mut start, input.arguments().len() as u32);
         put32(&mut start, u32::from(input.sufficient_resources()));
-        put32(&mut start, 0);
+        let text = text_entry(p);
+        put32(&mut start, u32::from(text));
         for limit in [
             input.limits().allocator_requests(),
             input.limits().trace_events(),
@@ -315,6 +316,18 @@ impl LinkedProgram<'_> {
         );
         put32(&mut start, 0);
         for ((repr, mode, _), value) in signature.parameters.iter().zip(input.arguments()) {
+            if text {
+                let anvl_runtime::RuntimeValue::Text(bytes) = value else {
+                    return Err(NativeError::Protocol("entry text validity"));
+                };
+                if bytes.len() > 65_536 {
+                    return Err(NativeError::Unsupported(
+                        "native text input exceeds 65536 bytes",
+                    ));
+                }
+                start.extend_from_slice(bytes.as_bytes());
+                continue;
+            }
             if *mode != ParameterMode::Read {
                 return Err(NativeError::Unsupported(
                     "native entry requires read-only scalars",

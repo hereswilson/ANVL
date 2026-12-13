@@ -49,6 +49,7 @@ fn run() -> Result<(), String> {
     };
     let mut output = None;
     let mut input_path = None;
+    let mut explicit_value_bytes = false;
     let mut listen = None;
     let mut unwrap = false;
     let serving = command == "serve";
@@ -70,7 +71,7 @@ fn run() -> Result<(), String> {
     let mut native = embedded.is_some();
     let mut compare_native = false;
     let mut native_optimization = shared::native::Optimization::Speed;
-    let mut positional = embedded.is_some();
+    let mut positional = false;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
         if command == "build" && !matches!(text, "-o" | "--native" | "--workers" | "--native-opt") {
@@ -83,6 +84,10 @@ fn run() -> Result<(), String> {
             values.push(argument.into_string().map_err(|_| usage())?);
         } else if text == "--" {
             positional = true;
+        } else if embedded.is_some() && !matches!(text, "--input" | "--unwrap") {
+            return Err(
+                "standalone options are --input, --unwrap and -- before literal arguments".into(),
+            );
         } else if command == "build" && text == "-o" && output.is_none() {
             output = Some(arguments.next().ok_or_else(usage)?);
         } else if command == "run" && text == "--input" && input_path.is_none() {
@@ -142,7 +147,10 @@ fn run() -> Result<(), String> {
                 "--continuations" => machine_limits.with_continuations(value),
                 "--locals" => machine_limits.with_locals(value),
                 "--heap-objects" => machine_limits.with_heap_objects(value),
-                "--value-bytes" => machine_limits.with_value_bytes(value),
+                "--value-bytes" => {
+                    explicit_value_bytes = true;
+                    machine_limits.with_value_bytes(value)
+                }
                 "--value-elements" => machine_limits.with_value_elements(value),
                 "--value-depth" => machine_limits.with_value_depth(value),
                 "--trace-events" => machine_limits.with_trace_events(value),
@@ -163,7 +171,7 @@ fn run() -> Result<(), String> {
                 || compare_native
                 || compare_lowered
                 || workers.get() > 16))
-        || (input_path.is_some() && (native || compare_native || !values.is_empty()))
+        || (input_path.is_some() && !values.is_empty())
         || (command == "build" && (!native || output.is_none() || compare_lowered))
         || (command == "check" && (native || compare_native))
         || (native && compare_native)
@@ -298,15 +306,19 @@ fn run() -> Result<(), String> {
         .ok_or("missing entry signature")?
         .function()
         .signature();
-    if (input_path.is_some() || serving)
-        && (!matches!(
-            signature.parameters(),
-            [SsaType::Language(CanonicalType::Primitive(
-                PrimitiveType::Text
-            ))]
-        ) || signature.parameter_modes() != [ParameterMode::Read])
-    {
+    let text_entry = matches!(
+        signature.parameters(),
+        [SsaType::Language(CanonicalType::Primitive(
+            PrimitiveType::Text
+        ))]
+    ) && signature.parameter_modes() == [ParameterMode::Read];
+    if (input_path.is_some() || serving) && !text_entry {
         return Err("file and HTTP input require a single read-only text parameter".into());
+    }
+    // Native limits bound storage and serialized output, while interpreter
+    // limits count evaluated bytes cumulatively.
+    if text_entry && explicit_value_bytes && (native || compare_native) {
+        return Err("--value-bytes requires interpreted execution for text input".into());
     }
     if let Some(address) = listen {
         // Compile once. No budget, interpreter state or data is shared between requests.
@@ -338,7 +350,7 @@ fn run() -> Result<(), String> {
         signature,
         &args,
         machine_limits,
-        native,
+        native || compare_native,
         &mut budget,
     )?;
     if native && env::var_os("ANVL_PROFILE_COMPILE").is_some() {
@@ -497,8 +509,10 @@ fn admit_input(
             let SsaType::Language(CanonicalType::Primitive(primitive)) = ty else {
                 return Err("argument admission failed: expected a primitive scalar argument");
             };
-            if *primitive == PrimitiveType::Text && native {
-                return Err("argument admission failed: native text entry is unsupported");
+            if *primitive == PrimitiveType::Text && native
+                && (values.len() != 1 || value.len() > 65_536)
+            {
+                return Err("argument admission failed: native text entry requires one text argument of at most 65536 bytes");
             }
             parse_argument(value, *primitive)
         })

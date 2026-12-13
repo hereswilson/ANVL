@@ -42,6 +42,10 @@ static int pipe_channel;
 static uint64_t next_ordinal;
 static uint32_t argument_count;
 static uint64_t arguments[ARGUMENT_MAX][2];
+/* START may carry one UTF-8 string instead of scalar slots. It must survive
+   report reuse for allocations, panics and aggregate returns. */
+static unsigned char input_text[65536];
+static uint64_t input_descriptor[3];
 static unsigned char report[FRAME_MAX];
 static uint64_t started;
 #ifdef _WIN32
@@ -160,12 +164,16 @@ static _Noreturn void infrastructure(uint32_t reason) {
 }
 
 uint64_t anvl_argument_low(uint64_t ordinal) {
-    if (ordinal >= argument_count) infrastructure(1);
+    if (input_descriptor[0] || ordinal >= argument_count) infrastructure(1);
     return arguments[ordinal][0];
+}
+uint64_t anvl_argument_text(void) {
+    if (!input_descriptor[0]) infrastructure(1);
+    return (uint64_t)(uintptr_t)input_descriptor;
 }
 #include "native_aggregate_runtime.h"
 uint64_t anvl_argument_high(uint64_t ordinal) {
-    if (ordinal >= argument_count) infrastructure(1);
+    if (input_descriptor[0] || ordinal >= argument_count) infrastructure(1);
     return arguments[ordinal][1];
 }
 _Noreturn void anvl_return_scalar(uint64_t type, uint64_t low, uint64_t high) {
@@ -272,13 +280,24 @@ int main(int argc, char **argv) {
     header(52, HELLO); write_all(report, 52);
     uint32_t length = response(START);
     if (length < 72 || get32(report) != 0 || (get32(report + 8) & ~1u) ||
-        get32(report + 12) != 0 || get32(report + 68) != 0) infrastructure(4);
+        get32(report + 68) != 0) infrastructure(4);
     argument_count = get32(report + 4);
-    if (argument_count > ARGUMENT_MAX || length != 72 + 16 * argument_count)
-        infrastructure(4);
-    for (uint32_t i = 0; i < argument_count; ++i) {
-        arguments[i][0] = get64(report + 72 + 16 * i);
-        arguments[i][1] = get64(report + 80 + 16 * i);
+    uint32_t format = get32(report + 12);
+    if (format == 1) {
+        uint32_t n = length - 72;
+        if (argument_count != 1 || n > sizeof input_text) infrastructure(4);
+        (void)text_scalar(report + 72, n, 0, 1); /* Validate the entire UTF-8 payload. */
+        memcpy(input_text, report + 72, n);
+        input_descriptor[0] = (uint64_t)(uintptr_t)input_text;
+        input_descriptor[1] = n;
+        input_descriptor[2] = 0; /* Borrowed static storage. */
+    } else {
+        if (format || argument_count > ARGUMENT_MAX || length != 72 + 16 * argument_count)
+            infrastructure(4);
+        for (uint32_t i = 0; i < argument_count; ++i) {
+            arguments[i][0] = get64(report + 72 + 16 * i);
+            arguments[i][1] = get64(report + 80 + 16 * i);
+        }
     }
     value_limit_bytes=get64(report+40);
     value_limit_elements=get64(report+56);

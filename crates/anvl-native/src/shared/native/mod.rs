@@ -110,9 +110,10 @@ enum Helper {
     Numeric,
     ReturnValue,
     Owned,
+    ArgumentText,
 }
 impl Helper {
-    const ALL: [Self; 8] = [
+    const ALL: [Self; 9] = [
         Self::ArgumentLow,
         Self::ArgumentHigh,
         Self::ReturnScalar,
@@ -121,6 +122,7 @@ impl Helper {
         Self::Numeric,
         Self::ReturnValue,
         Self::Owned,
+        Self::ArgumentText,
     ];
     fn name(self) -> &'static str {
         match self {
@@ -132,6 +134,7 @@ impl Helper {
             Self::Numeric => "anvl_numeric",
             Self::ReturnValue => "anvl_return_value",
             Self::Owned => "anvl_owned",
+            Self::ArgumentText => "anvl_argument_text",
         }
     }
     fn signature(self, cc: isa::CallConv) -> ir::Signature {
@@ -143,6 +146,7 @@ impl Helper {
             Self::Numeric => (9, 0),
             Self::ReturnValue => (2, 0),
             Self::Owned => (6, 1),
+            Self::ArgumentText => (0, 1),
         };
         let mut s = ir::Signature::new(cc);
         s.params
@@ -151,6 +155,15 @@ impl Helper {
             .extend((0..results).map(|_| ir::AbiParam::new(ir::types::I64)));
         s
     }
+}
+// START carries either the existing scalar slots or one UTF-8 byte string.
+// Only the worker constructs the address of the borrowed text descriptor.
+fn text_entry(p: &LoweredProgram) -> bool {
+    matches!(
+        p.functions[p.entry as usize].signature.parameters.as_slice(),
+        [(repr, ParameterMode::Read, wire)]
+            if wire.class == WireClass::Address && repr.aggregate_id().is_some_and(|id| p.layouts[id as usize].is_text)
+    )
 }
 fn scalar_code(k: ScalarType) -> u32 {
     match k {

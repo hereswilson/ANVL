@@ -154,6 +154,7 @@ const PRELUDE: &str = r#"
 extern const uint64_t anvl_native_function_count,anvl_native_functions[];
 uint64_t anvl_argument_low(uint64_t n){(void)n;return 0;}
 uint64_t anvl_argument_high(uint64_t n){(void)n;return 0;}
+uint64_t anvl_argument_text(void){exit(94);}
 void anvl_return_scalar(uint64_t t,uint64_t a,uint64_t b){(void)t;(void)a;(void)b;exit(91);}
 void anvl_return_value(uint64_t t,uint64_t a){(void)t;(void)a;exit(92);}
 void anvl_panic(uint64_t s,uint64_t t,uint64_t d,uint64_t p,uint64_t n){(void)s;(void)t;(void)d;(void)p;(void)n;exit(101);}
@@ -554,6 +555,33 @@ fn input(
     anvl_runtime::MachineInput::new(arguments, [], [], anvl_runtime::MachineLimits::generous())
         .unwrap()
         .with_sufficient_resources()
+}
+#[test]
+fn native_text_entry_preserves_bytes_across_allocation_and_repeated_calls() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(r#"module main;fn main(src:text)->text !{alloc,panic}{text::concat(src,"!")}"#);
+    let linked = compile(&p, &Options::default())
+        .unwrap()
+        .link(NonZeroUsize::MIN)
+        .unwrap();
+    let run = |s: &str| linked.execute(&input([RuntimeValue::Text(s.into())]));
+    for s in ["", "a\0é🦀", &"🦀".repeat(16_384)] {
+        let result = run(s).unwrap();
+        assert_eq!(
+            result.observation.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Text(format!("{s}!").into())))
+        );
+    }
+    assert!(matches!(
+        run(&"a".repeat(65_537)),
+        Err(NativeError::Unsupported(
+            "native text input exceeds 65536 bytes"
+        ))
+    ));
+    assert!(matches!(
+        linked.execute(&input([RuntimeValue::Bool(false)])),
+        Err(NativeError::Protocol("entry text validity"))
+    ));
 }
 #[test]
 fn runtime_mutations_detect_missing_duplicate_drops_rounding_and_panic_effects() {

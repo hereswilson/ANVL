@@ -121,6 +121,22 @@ fn stats_parses_both_formats_and_distinguishes_bad_input_from_io_errors() {
 
 #[test]
 fn reject_flags_that_would_be_ignored() {
+    for flags in [
+        ["--native", "--value-bytes", "12"],
+        ["--value-bytes", "12", "--compare-native"],
+    ] {
+        expect(
+            &[
+                "run",
+                "calculator.anvl",
+                flags[0],
+                flags[1],
+                flags[2],
+                "1+2",
+            ],
+            Err("--value-bytes requires interpreted execution for text input"),
+        );
+    }
     for args in [
         &["check", "stats/main.anvl", "--input", "stats/sample.json"][..],
         &[

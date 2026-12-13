@@ -2164,6 +2164,10 @@ fn build_entry(
     };
     args.extend(return_address);
     for (i, (repr, mode, wire)) in f.signature.parameters.iter().enumerate() {
+        if text_entry(p) {
+            args.push(bridge.helper(Helper::ArgumentText, &[])[0]);
+            continue;
+        }
         if *mode != ParameterMode::Read {
             return Err(NativeError::Unsupported(
                 "native entry requires read-only scalars",
