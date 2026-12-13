@@ -6,6 +6,7 @@ import importlib.util
 import json
 import pathlib
 import sys
+import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -38,12 +39,19 @@ def validate_historical(record):
 def live_inputs():
     paths = {HERE / "test-p03-current.py", HERE / "check-bridge.ps1", HERE / "p03-results.json", PRIOR_RECORD, ROOT / "Cargo.toml",
              ROOT / "Cargo.lock", ROOT / "spec/spec-graph.json"}
-    for crate in (ROOT / "crates").iterdir():
-        if crate.is_dir():
-            paths.update(crate.glob("Cargo.toml"))
-            paths.update(crate.glob("build.rs"))
-            paths.update((crate / "src").rglob("*.rs"))
-    paths.update((HERE / "bridge/src").rglob("*.rs"))
+    # The bridge is its own locked workspace. Keep each local library's
+    # complete module tree, excluding separate Cargo binary targets.
+    lock = tomllib.loads((HERE / "bridge/Cargo.lock").read_text(encoding="utf-8"))
+    for package in lock["package"]:
+        if "source" in package or package["name"] == "anvl-native-probe-bridge":
+            continue
+        crate = ROOT / "crates" / package["name"]
+        src = crate / "src"
+        paths.add(crate / "Cargo.toml")
+        paths.update(crate.glob("build.rs"))
+        paths.update(path for path in src.rglob("*.rs")
+                     if path != src / "main.rs" and not path.is_relative_to(src / "bin"))
+    # Includes the probe's own src/bin/p03.rs and its out-of-tree module.
     paths.update(HERE / path for path in old.PINS)
     return {path.resolve().relative_to(ROOT).as_posix(): old.sha256(path.read_bytes())
             for path in sorted(paths)}
@@ -92,6 +100,15 @@ def main():
     parser.add_argument("--test-validator", action="store_true")
     args = parser.parse_args()
     if args.test_validator:
+        inputs = live_inputs()
+        # The isolated bridge needs the elaborate library, its build script
+        # and transitive syntax dependency, but never enables the CLI feature.
+        for path in ("crates/anvl-elaborate/Cargo.toml", "crates/anvl-elaborate/build.rs",
+                     "crates/anvl-elaborate/src/lib.rs", "crates/anvl-syntax/src/parser.rs",
+                     "experiments/native-backend-001/bridge/src/bin/p03.rs"):
+            assert path in inputs, "missing P03 build input: " + path
+        for path in inputs:
+            assert not path.startswith(("crates/anvl-elaborate/src/bin/", "crates/anvl-native/")), path
         try:
             validate_current({}, {})
         except ValueError:
@@ -127,14 +144,16 @@ def main():
         current = json.loads(RECORD.read_bytes())
         validate_current(current, report)
         report["record_controls"] = old.record_controls(current, report)
-        changed = copy.deepcopy(current)
-        changed["live_input_hashes"]["spec/spec-graph.json"] = "0" * 64
-        try:
-            validate_current(changed, report)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("changed current input accepted")
+        for path in ("spec/spec-graph.json", "crates/anvl-elaborate/src/lib.rs", "crates/anvl-syntax/src/parser.rs"):
+            changed = copy.deepcopy(current)
+            assert path in changed["live_input_hashes"]
+            changed["live_input_hashes"][path] = "0" * 64
+            try:
+                validate_current(changed, report)
+            except ValueError as error:
+                assert str(error) == "missing or changed current input inventory"
+            else:
+                raise AssertionError("changed current input accepted: " + path)
     print(json.dumps(report, sort_keys=True))
 
 

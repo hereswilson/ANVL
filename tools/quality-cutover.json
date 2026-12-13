@@ -2,6 +2,7 @@
   "schema": "anvl-quality-cutover/1",
   "date": "2026-09-06",
   "scope": "Fixed historical completed-task metadata, not fresh code qualification. Do not auto-refresh this list to exempt new completions. New/active tasks require quality checkpoints; changed or reopened historical tasks lose this exemption.",
+  "upgrade_002_revision": "8cfac76f996db842bb5a84300074e37d2bf7dc94",
   "historical_completed_tasks": {
     "CONF-001": "b19061772d20d8619f484887db619431ed9a6e62cd00a2eccf0164ceb50d1541",
     "DELIVERY-001": "d450d1498408607ef60a64f715522d5094e801f6f35406cf378f82f4c93d8d0e",

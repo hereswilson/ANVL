@@ -6,7 +6,9 @@ Push-Location $repoRoot
 try {
     & $python experiments/source-elaboration-001/test_oracle.py
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    & cargo test --locked --offline -p anvl-elaborate
+    # This experiment owns the elaboration seam. The aggregate runs all targets
+    # with the CLI enabled, including the expensive log and array suites.
+    & cargo test --locked --offline -p anvl-elaborate --test source_elaboration
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $python experiments/source-elaboration-001/test_oracle.py --summary
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

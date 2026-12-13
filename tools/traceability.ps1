@@ -166,7 +166,11 @@ function Get-TraceabilityReport([string]$Root) {
                         $hashes[$name] = if (Test-Path -LiteralPath $path -PathType Leaf) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() } else { $null }
                     }
                     $expected = $expected -creplace '^sha256:', ''
-                    if ($expected -cne $hashes[$name]) { [ordered]@{ path=$name; expected=$expected; current=$hashes[$name] } }
+                    # Check the live bytes every time. Once stale, a second edit
+                    # does not change the obligation to rerun this experiment.
+                    if ($expected -cne $hashes[$name]) {
+                        [ordered]@{ path=$name; expected=$expected; missing=($null -eq $hashes[$name]) }
+                    }
                 }
             )
             [ordered]@{ record=$record[0]; selector=$cells[1]; owners=$owners; required_before=$cells[3]; inputs=$map.Count; stale=$stale; unverified=$unverified.ToArray(); status=$(if ($stale.Count) { 'stale_before_reuse' } elseif ($unverified.Count) { 'source_inputs_match_host_artifacts_unverified' } else { 'inputs_match_not_requalified' }) }

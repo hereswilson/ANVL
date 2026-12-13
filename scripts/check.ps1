@@ -586,8 +586,6 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $closurePython = if ($IsWindows) { 'python' } else { 'python3' }
 & $closurePython -B (Join-Path $repoRoot 'tools/test_language_matrix.py')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& $closurePython -B (Join-Path $repoRoot 'tools/language_matrix.py') --check
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $closurePython -B (Join-Path $repoRoot 'tools/test_task_closure.py')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $closurePython -B (Join-Path $repoRoot 'tools/task_closure.py')

@@ -1,6 +1,8 @@
 import copy
 import hashlib
+import json
 import pathlib
+import subprocess
 import tempfile
 import unittest
 
@@ -83,6 +85,54 @@ class ReceiptTests(unittest.TestCase):
         (self.root / "new.rs").write_text("new", encoding="utf8")
         with self.assertRaises(ValueError):
             verify(self.root, self.receipt, "A")
+
+    def test_upgrade_cutover_preserves_the_receipt_and_only_its_original_inputs(self):
+        name = "UPGRADE-002"
+        task = {"id": name, "status": "complete"}
+        source = self.root / "crates/demo/src/main.rs"
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"original")
+        receipt = dict(self.receipt, task_id=name, strategy="validation_first", red=None,
+                       input_patterns=["crates/**/*.rs"],
+                       inputs={"crates/demo/src/main.rs": hashlib.sha256(b"original").hexdigest()})
+        checkpoint = {"task_id": name, "status": "qualified", "current": receipt}
+        evidence = {"changes": {"files": ["crates/demo/src/main.rs"]}}
+        records = {"tasks": task, "evidence/agent": evidence, "evidence/quality": checkpoint}
+        for folder, data in records.items():
+            path = self.root / folder / f"{name}.json"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(json.dumps(data).encode())
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(self.root), "-c", "user.name=Fixture",
+                                            "-c", "user.email=test@example.invalid", *args]).decode().strip()
+
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-q", "--no-gpg-sign", "-m", "frozen")
+        revision = git("rev-parse", "HEAD")
+        (source.parent / "extra.rs").write_bytes(b"extra")
+        git("add", ".")
+        git("commit", "-q", "--no-gpg-sign", "-m", "add an unrecorded source")
+        source.write_bytes(b"later CLI")
+        args = (self.root, [task], {}, {name: checkpoint}, {name: evidence})
+        with self.assertRaisesRegex(ValueError, "stale or incomplete"):
+            verify_tasks(*args)
+        verify_tasks(*args, upgrade_revision=revision)
+        with self.assertRaisesRegex(ValueError, "stale or incomplete"):
+            verify_tasks(*args, upgrade_revision=git("rev-parse", "HEAD"))
+        for path in [f"{folder}/{name}.json" for folder in records] + ["green.log", "control.log"]:
+            artifact = self.root / path
+            original = artifact.read_bytes()
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "changed archived"):
+                artifact.write_bytes(original + b" ")
+                verify_tasks(*args, upgrade_revision=revision)
+            artifact.write_bytes(original)
+        with self.assertRaisesRegex(ValueError, "revision"):
+            verify_tasks(*args, upgrade_revision="HEAD")
+        task["status"] = "in_progress"
+        with self.assertRaisesRegex(ValueError, "stale or incomplete"):
+            verify_tasks(*args, upgrade_revision=revision)
 
     def test_missing_and_tampered_outputs(self):
         (self.root / "green.log").write_text("different", encoding="utf8")

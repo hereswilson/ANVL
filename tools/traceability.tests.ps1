@@ -112,6 +112,12 @@ Put 'experiments/demo/results.json' '{"inputs":{"crates/demo/src/lib.rs":"ba7816
 Put 'crates/demo/src/lib.rs' 'abcd'
 $changed = Get-TraceabilityReport $testRoot
 Check ($changed.evidence[0].stale.Count -eq 1 -and $changed.evidence[0].stale[0].path -ceq 'crates/demo/src/lib.rs') 'Changed code must be flagged stale.'
+Put 'crates/demo/src/lib.rs' 'another edit'
+$again = (Get-TraceabilityReport $testRoot).evidence[0]
+Check (($again | ConvertTo-Json -Depth 8) -ceq ($changed.evidence[0] | ConvertTo-Json -Depth 8)) 'Further edits to stale inputs should not churn the report.'
+Put 'crates/demo/src/lib.rs' 'abc'
+Check ((Get-TraceabilityReport $testRoot).evidence[0].stale.Count -eq 0) 'Restoring the actual bytes must clear the mismatch.'
+Put 'crates/demo/src/lib.rs' 'abcd'
 $strictOutput = & pwsh -NoProfile -File $traceScript -Root $testRoot -RequireFresh 2>&1
 Check ($LASTEXITCODE -ne 0 -and ($strictOutput -join "`n").Contains('trace evidence requires requalification')) 'Strict mode must reject stale inputs.'
 $staleOutput = & pwsh -NoProfile -File $traceScript -Root $testRoot -Verify 2>&1
