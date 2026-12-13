@@ -525,8 +525,7 @@
       "kind": "value",
       "value": "7"
     },
-    "provisional": true,
-    "note": "Provisional: the `as` syntax is invented (no conversion API exists yet). Rewrite with the designed API; the expected value 7 stays.",
+    "note": "Decision 0051 C1/C4. Convert a local usize to u32 with the explicit constructor. The original provisional `as` spelling produced the historical parser errors below.",
     "observed_2026_10_10": "fail: P1102",
     "observed_at_7056dd8": "fail: 5:7 P1102: Token cannot occur at this grammar position."
   },

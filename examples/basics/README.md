@@ -3,7 +3,7 @@
 Three tiers live here:
 
 - this folder: one small probe per feature (the scoreboard)
-- `programs/`: small real programs that combine features (`python run.py --dir programs`)
+- `programs/`: small real programs that combine features (`python run.py <path-to-anvl> --dir programs`)
 - `bench/`: benchmarks in ANVL, C, Rust, Zig, Go and Python, plus a compile-time benchmark
 
 Targets and build modes are in [PERFORMANCE-GOALS.md](PERFORMANCE-GOALS.md).
@@ -104,8 +104,9 @@ Notes:
 - 46 and 47 are type-checker bugs found while writing the benchmarks: assignment
   after a `loop` (fixed by 7056dd8), and a `break` arm listed first in a `match`
   (still T3001 at 7056dd8).
-- 44 is provisional: there is no conversion API yet, so its syntax should be
-  replaced once one is designed. The expected answer stays the same.
+- 44 now uses `u32(n)` under [Decision 0051](../../spec/decisions/0051-numeric-conversions.md).
+  The old `as` spelling was a placeholder. The expected answer remains 7.
+  The [conversion probes](conversions/README.md) cover overflow and effect checks.
 - 17 remains provisional: its `3.0` expectation uses the owner-approved
   provisional display format described above.
 - These are probes, not a specification. If a program is wrong by the spec,
