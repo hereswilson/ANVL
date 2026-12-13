@@ -755,25 +755,33 @@ pub fn compile_source_with_compilation_limits(
     compile_pipeline(bytes, target, limits, false, &mut None)
 }
 
-/// Reuse first-pass type and ownership facts across ordinary single-file edits.
-/// Each compilation still resolves, finalizes effects, lowers and verifies anew.
+/// Reuse first-pass type and ownership facts and context-independent SSA proofs.
+/// Each compilation still resolves, finalizes effects, lowers and links anew.
 /// As with `compile_source_with_compilation_limits`, admit before execution.
 pub struct ResidentCompiler {
     bodies: anvl_type::BodyCache,
     stats: anvl_type::BodyStats,
+    ssa: anvl_ssa::VerificationCache,
+    ssa_stats: anvl_ssa::VerificationStats,
 }
 
 impl ResidentCompiler {
-    /// With verification enabled every hit is compared with a fresh body check.
+    /// With verification enabled every hit is compared with a fresh check.
     pub fn new(verify: bool) -> Self {
         Self {
             bodies: anvl_type::BodyCache::new(verify),
             stats: Default::default(),
+            ssa: anvl_ssa::VerificationCache::new(verify),
+            ssa_stats: Default::default(),
         }
     }
 
     pub fn stats(&self) -> anvl_type::BodyStats {
         self.stats
+    }
+
+    pub fn ssa_stats(&self) -> anvl_ssa::VerificationStats {
+        self.ssa_stats
     }
 
     pub fn compile(
@@ -785,6 +793,7 @@ impl ResidentCompiler {
     ) -> Result<Compilation, String> {
         *diagnostic = None;
         self.stats = Default::default();
+        self.ssa_stats = Default::default();
         compile_pipeline(
             bytes,
             target,
@@ -908,7 +917,7 @@ fn compile_pipeline_inner<'a, S>(
     workers: std::num::NonZeroUsize,
     capture_sources: bool,
 ) -> Result<Compilation<S>, String> {
-    let mode = mode.into();
+    let mut mode = mode.into();
     let log_stream = matches!(mode, SourceMode::LogStream);
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
@@ -999,7 +1008,7 @@ fn compile_pipeline_inner<'a, S>(
     }
 
     let const_config = ConstConfig::core0(u16::from(target.bits())).map_err(debug)?;
-    let checked = if let SourceMode::Resident(compiler) = mode {
+    let checked = if let SourceMode::Resident(compiler) = &mut mode {
         let result =
             compiler
                 .bodies
@@ -1418,8 +1427,16 @@ fn compile_pipeline_inner<'a, S>(
             ))
         })
         .collect::<Result<Vec<_>, &str>>()?;
-    let program =
-        lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?;
+    let program = if let SourceMode::Resident(compiler) = mode {
+        let (program, stats) = compiler
+            .ssa
+            .lower_program(&graph, signatures, limits.ssa, workers)
+            .map_err(debug)?;
+        compiler.ssa_stats = stats;
+        program
+    } else {
+        lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?
+    };
     timer.finish("SSA");
     Ok(Compilation {
         semantic,

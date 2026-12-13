@@ -78,6 +78,7 @@ fn resident_compilation_rechecks_edits_and_keeps_the_caller_current() {
     let (a, b) = (diagnostic.unwrap(), fresh.unwrap());
     assert_eq!((a.code, a.offset, a.message), (b.code, b.offset, b.message));
     assert_eq!(compiler.stats().reused, 0);
+    assert_eq!(compiler.ssa_stats(), Default::default());
 }
 
 #[test]
@@ -112,6 +113,148 @@ fn resident_compilation_rechecks_effects_offsets_and_pointer_width() {
         assert_eq!(compiler.stats().reused, hits);
         assert_eq!(compiler.stats().invalidated_unchanged, invalidated);
         assert_eq!(compiler.stats().compared, 0);
+    }
+}
+
+#[test]
+fn resident_ssa_reuses_only_unchanged_lowerings_and_always_readmits() {
+    use TargetPointerWidth::{W32, W64};
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    use anvl_semantic::{AdmissionError, AdmissionLimit};
+    use anvl_ssa::LoweringError;
+
+    let limits = CompilationLimits::ordinary_programs();
+    let original = "module main; fn leaf()->u8 { 3_u8 } fn sibling()->u8 { 2_u8 } \
+                    fn main()->u8 !{panic} { leaf()+sibling() }";
+    let edited = original.replace("3_u8", "6_u8");
+    for verify in [false, true] {
+        let mut compiler = ResidentCompiler::new(verify);
+        // The call to leaf changes in SSA even though main's source is unchanged.
+        for (source, target, value, hits) in [
+            (original, W64, 5, 0),
+            (original, W64, 5, 3),
+            (&edited, W64, 8, 1),
+            (&edited, W64, 8, 3),
+            (&edited, W32, 8, 0),
+            (&edited, W32, 8, 3),
+        ] {
+            let c = compiler
+                .compile(source.as_bytes(), target, limits, &mut None)
+                .unwrap();
+            let stats = compiler.ssa_stats();
+            assert_eq!(stats.verified, 3 - hits);
+            assert_eq!(stats.reused, hits);
+            assert_eq!(stats.compared, if verify { hits } else { 0 });
+            assert_eq!(stats.context_dependent, 0);
+            let mut tiny = AdmissionBudget::new(AdmissionLimits::new(1, 10_000, 128).unwrap());
+            assert!(matches!(
+                c.program.clone().admit(&mut tiny),
+                Err(LoweringError::Admission(AdmissionError::Limit(
+                    AdmissionLimit::Nodes
+                )))
+            ));
+            let mut budget =
+                AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+            let program = c.program.admit(&mut budget).unwrap();
+            let input = MachineInput::from_typed(
+                vec![],
+                [],
+                [],
+                MachineLimits::generous(),
+                c.graph.nominal_context().unwrap(),
+                program.entry(),
+                target,
+                &mut budget,
+            )
+            .unwrap();
+            let reference = Interpreter::new_with_admitted_input(&c.graph, input.clone())
+                .unwrap()
+                .run()
+                .semantic_observation();
+            assert_eq!(
+                reference,
+                SsaInterpreter::new_with_admitted_input(&program, input)
+                    .unwrap()
+                    .run()
+            );
+            assert_eq!(
+                reference.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value,
+                }))
+            );
+        }
+    }
+}
+
+#[test]
+fn resident_ssa_respects_changed_limits_and_recovers_from_rejection() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    use anvl_ssa::SsaLimits;
+    let mut compiler = ResidentCompiler::new(false);
+    let source = b"module main; fn f()->u8 { 5_u8 } fn main()->u8 !{panic} { f() + 7_u8 }";
+    let target = TargetPointerWidth::W64;
+    let limits = CompilationLimits::default();
+    for hits in [0, 2] {
+        compiler.compile(source, target, limits, &mut None).unwrap();
+        assert_eq!(compiler.ssa_stats().reused, hits);
+    }
+    let mut strict = limits;
+    strict.ssa = SsaLimits::new(512, 512, 1, 4096, 4096, 4096, 8192, 65_536, 4096, 128).unwrap();
+    let failed = compiler.compile(source, target, strict, &mut None);
+    assert_eq!(
+        failed.err().as_deref(),
+        Some("Verification(Incomplete(Instructions))")
+    );
+    assert_eq!(compiler.ssa_stats(), Default::default());
+    // A failed edit must not publish even a partial replacement snapshot.
+    compiler.compile(source, target, limits, &mut None).unwrap();
+    assert_eq!(compiler.ssa_stats().reused, 2);
+    strict.ssa = SsaLimits::new(512, 512, 64, 4096, 4096, 4096, 8192, 65_536, 4096, 128).unwrap();
+    compiler.compile(source, target, strict, &mut None).unwrap();
+    assert_eq!(compiler.ssa_stats().invalidated_unchanged, 2);
+    assert_eq!(compiler.ssa_stats().verified, 2);
+    compiler.compile(source, target, strict, &mut None).unwrap();
+    assert_eq!(compiler.ssa_stats().reused, 2);
+}
+
+#[test]
+fn resident_ssa_reverifies_nominal_place_updates() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    use anvl_ssa::{CheckedOperation, Operation};
+    let mut compiler = ResidentCompiler::new(true);
+    let source = b"module main; struct Data { values: [u32; 2], } fn main() -> u32 !{panic} {
+        var d = Data { values: [1_u32, 2_u32], }; d.values[1_usize] = 9_u32; d.values[1_usize] }";
+    let limits = CompilationLimits::ordinary_programs();
+    for _ in 0..2 {
+        let c = compiler
+            .compile(source, TargetPointerWidth::W64, limits, &mut None)
+            .unwrap();
+        assert!(
+            c.program.functions()[0]
+                .function()
+                .blocks_ref()
+                .iter()
+                .flat_map(anvl_ssa::Block::instructions)
+                .any(|i| matches!(
+                    i.operation(),
+                    Operation::Checked {
+                        operation: CheckedOperation::PlaceUpdate { .. },
+                        ..
+                    }
+                ))
+        );
+        let stats = compiler.ssa_stats();
+        assert_eq!(
+            (
+                stats.verified,
+                stats.reused,
+                stats.compared,
+                stats.context_dependent
+            ),
+            (1, 0, 0, 1)
+        );
     }
 }
 

@@ -126,13 +126,22 @@ at a time. Add `--jobs 2` to check both versions concurrently or `--jobs 4`
 to check two pairs at once. Results stay in manifest order. Each job can
 still use multiple compiler workers with `--compare-workers`.
 
-For a separate check of cached compiler results, compare every reused body
-with a fresh check in one process.
+For a separate check of cached compiler results, use `--verify` to repeat
+every reused body check and SSA verification in one process. The command
+fails if a fresh result differs.
 
 ```sh
 cargo run --release --locked -p anvl-elaborate --features cli --example recheck -- \
     --verify "$base" "$candidate"
 ```
+
+Omit `--verify` to measure reuse, or pass `--fresh` to disable it.
+The resident compiler lowers each function again. It can reuse a proof
+from the previous successful link when the complete lowered function,
+target width and verification limits match. Functions whose verification
+consults the graph's nominal context are always checked again. The
+`ssa_reused` and `ssa_compared` counts are separate from the first-pass
+body counts. Each snapshot still goes through linking and admission.
 
 ### Run the same programs on all three targets
 

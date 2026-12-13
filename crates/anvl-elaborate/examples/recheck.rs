@@ -39,6 +39,15 @@ fn recheck(path: &Path, compiler: &mut Option<ResidentCompiler>) -> Result<(), S
             " checked={} reused={} compared={} invalidated_unchanged={}",
             stats.checked, stats.reused, stats.compared, stats.invalidated_unchanged
         );
+        let ssa = c.ssa_stats();
+        print!(
+            " ssa_verified={} ssa_reused={} ssa_compared={} ssa_context_dependent={} ssa_invalidated_unchanged={}",
+            ssa.verified,
+            ssa.reused,
+            ssa.compared,
+            ssa.context_dependent,
+            ssa.invalidated_unchanged
+        );
     }
     println!();
     Ok(())

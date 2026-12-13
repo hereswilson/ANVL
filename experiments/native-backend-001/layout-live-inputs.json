@@ -4,7 +4,7 @@
   "frozen_contract_sha256": "45a6dbc75e672cb620306be03239fadef6777f9baab510a41d69e2488ff7bcb6",
   "origin": {
     "crates/anvl-ssa/tests/m1f_adapter.rs": "720867657bb397ae3eafe34efa9a2fd8bf652f495e3941cb23dee422abcf4437",
-    "crates/anvl-ssa/src/lib.rs": "0cde9657da4eebc7a2b6a6566be6fc6ebb7364b12c29970a8c9744aafb92f3d2",
+    "crates/anvl-ssa/src/lib.rs": "f1363f35341930d3fd08aed2a8b3b2098e323f53a967cb8fbd9d568be2b678a7",
     "crates/anvl-runtime/src/lib.rs": "949d742f6f6559682fc26945a2fe8b02033b723c2dd11bfac153ca404c67b384",
     "crates/anvl-semantic/src/lib.rs": "d3aba3d67e6094db62acc3c3edcd77b8e3de7c12e82516b3136a56cbe5da97ed",
     "crates/anvl-type/src/lib.rs": "2b361ccbfe3f11459bcd1414a8122d5b3216a21fd159add5dd79c2aaf8592f80",
