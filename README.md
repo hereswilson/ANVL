@@ -269,8 +269,8 @@ completion is not a claim that source semantics have never changed.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:645fe1aebbf67fcea8a0353fb0319c7e89c1882972ec32af9920b5c7e797073a` |
-| Rule set | `sha256:535df988174ff8d0a0b5cf2d29b8a0f415879c266e03558309cf12006d747b04` |
+| Specification graph | `sha256:8dba8966ac4f3058be156621153dbd22844248396213ea58036810a2845d4347` |
+| Rule set | `sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0` |
 | Semantic configuration | `sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e` |
 
 Authority root: `spec/spec-graph.json`. The generated

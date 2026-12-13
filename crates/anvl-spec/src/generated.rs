@@ -2,9 +2,9 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:645fe1aebbf67fcea8a0353fb0319c7e89c1882972ec32af9920b5c7e797073a";
+    "sha256:8dba8966ac4f3058be156621153dbd22844248396213ea58036810a2845d4347";
 pub const RULE_SET_HASH: &str =
-    "sha256:535df988174ff8d0a0b5cf2d29b8a0f415879c266e03558309cf12006d747b04";
+    "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
     "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e";
 pub const CORE_SOURCE_SEMANTICS: &str = "0.3.4";
@@ -2929,7 +2929,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "GEN-001",
         domain: "static_semantics",
         section: "6.3 Generic typing",
-        requirement_markdown: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with T3008 at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with T3009; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
+        requirement_markdown: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with T3008 at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with T3009; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the declaration limits of the active resource profile. Decision 0050. Amendment 2026-10-18, approved by owner Wilson in this optimization round: 4,096 described the implementation profile at the time; generic copies remain excluded from the declaration limits of every active resource profile.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1049,
     },
@@ -5297,7 +5297,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "GEN-001",
         kind: "acceptance_rejection",
         milestone: "M1B",
-        expectation: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with T3008 at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with T3009; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the 4,096-declaration limits. Decision 0050.",
+        expectation: "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. Per-type meaning is instantiated during elaboration outward from main, keyed by the definition and concrete type arguments. The checker rejects every instantiation cycle in which a parameter flows into a strictly larger type containing itself, including in uncalled functions, with T3008 at the call closing the cycle. Distinct copies are counted before sharing or lazy generation: at most 8,192 per definition, with T3009; a program-wide backstop of 250,000 is raisable in the package manifest. Copies never count toward the declaration limits of the active resource profile. Decision 0050. Amendment 2026-10-18, approved by owner Wilson in this optimization round: 4,096 described the implementation profile at the time; generic copies remain excluded from the declaration limits of every active resource profile.",
     },
     ObligationBinding {
         id: "OBL-GEN-002",
