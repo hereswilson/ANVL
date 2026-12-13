@@ -32,7 +32,8 @@ def historical_hash(path):
     relative = pathlib.Path(path).resolve().relative_to(ROOT).as_posix()
     if relative == FIXTURE:
         return sha256(original_fixture((ROOT / relative).read_bytes()))
-    if relative in (BUILD, MODEL):
+    if relative in (BUILD, MODEL, "experiments/native-backend-001/host-bridge/Cargo.toml",
+                    "experiments/native-backend-001/host-bridge/Cargo.lock"):
         result = subprocess.run(["git", "-C", str(ROOT), "show", REVISION + ":" + relative],
                                 capture_output=True, timeout=10, check=True)
         return sha256(result.stdout)

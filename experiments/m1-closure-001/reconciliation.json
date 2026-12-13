@@ -1,10 +1,22 @@
 {
   "schema": "anvl-m1-closure-reconciliation/0.2.0",
   "authority": {
-    "specification_graph_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9",
-    "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314"
+    "specification_graph_hash": "sha256:8dba8966ac4f3058be156621153dbd22844248396213ea58036810a2845d4347",
+    "rule_set_hash": "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0"
   },
   "current_authority_requalification": {
+    "decision": "0049",
+    "previous_graph": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9",
+    "scope": "ARR-002 adds one M1C claim. The runtime.array-repeat suite covers source, constants, admission, reference and SSA execution, and Wasm rejection. The summary counts obligation mappings only. It leaves the dated assessment unchanged and makes no claim of native array support or release-check reporting.",
+    "supplemental_tests": [
+      {"rules": ["INT-003"], "paths": ["crates/anvl-type/tests/shift_policy.rs", "crates/anvl-ssa/tests/shift_semantics.rs"]},
+      {"rules": ["GEN-001", "GEN-002"], "paths": ["crates/anvl-type/tests/type_checking.rs", "crates/anvl-elaborate/tests/source_functions.rs"]},
+      {"rules": ["CST-002", "INT-001", "NAM-005"], "paths": ["crates/anvl-elaborate/tests/source_conversions.rs"]},
+      {"rules": ["TSG-003", "TSG-006"], "paths": ["crates/anvl-runtime/tests/core0_machine.rs"]},
+      {"rules": ["PRO-001"], "paths": ["crates/anvl-service/tests/protocol_service.rs"]}
+    ]
+  },
+  "historical_authority_requalification_0047": {
     "decision": "0047",
     "previous_graph": "sha256:3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c",
     "scope": "Current unchanged M1 obligation/claim inventory is rechecked after approved nominal identity and generated-schema migration. No historical post_closure_assessment, counts, arithmetic expectations or scored campaign is relabeled. Current executable qualification belongs to PROCESS-016, not the dated M1 assessment."
@@ -16,8 +28,8 @@
   },
   "scope": ["M1A", "M1B", "M1C", "M1D", "M1E"],
   "summary": {
-    "m1_obligations": 150,
-    "claimed": 150,
+    "m1_obligations": 151,
+    "claimed": 151,
     "initial_unclaimed": 39,
     "current_unclaimed": 0,
     "implemented_missing_claim": 31,

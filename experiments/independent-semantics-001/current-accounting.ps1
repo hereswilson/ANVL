@@ -1,4 +1,12 @@
 # Dated successor validation; historical campaigns are never rewritten here.
+function Test-M1fPinnedProfile([string[]]$Lines) {
+    # Only these literal settings are already forced by the replay on both hosts.
+    # Keep any other Cargo configuration in the input inventory.
+    $content = @($Lines | ForEach-Object { $_.Trim() } | Where-Object { $_ -and !$_.StartsWith('#') })
+    return $content.Count -eq 3 -and $content[0] -ceq '[profile.dev]' -and
+        $content[1] -cmatch '^debug\s*=\s*0$' -and $content[2] -cmatch '^incremental\s*=\s*false$'
+}
+
 function Get-M1fAccountingInputs([string]$RepoRoot) {
     $roots = @('anvl-ssa', 'anvl-runtime', 'anvl-semantic', 'anvl-type',
         'anvl-diagnostic', 'anvl-spec', 'anvl-resolve', 'anvl-syntax') |
@@ -16,6 +24,9 @@ function Get-M1fAccountingInputs([string]$RepoRoot) {
         foreach ($path in ($paths | Sort-Object -Unique)) {
             $path = $path.Replace('\', '/')
             if ($path -eq 'experiments/independent-semantics-001/current-accounting.json') { continue }
+            # Replay redirects Python's bytecode lookup to a fresh, unwritten cache.
+            if ($path -cmatch '/__pycache__/[^/]+\.pyc$') { continue }
+            if ($path -ceq '.cargo/config.toml' -and (Test-M1fPinnedProfile (Get-Content -LiteralPath $path))) { continue }
             $inputs[$path] = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
         }
         return $inputs

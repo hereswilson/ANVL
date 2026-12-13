@@ -260,6 +260,30 @@ class CloseoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.check_live_layout_codegen([])
 
+    def test_only_the_fixed_array_snapshot_can_be_removed_for_historical_comparison(self):
+        copy_op = {"operation": {"kind": "copy", "value": 4}, "subject": "index",
+                   "results": [{"id": 5, "ownership": "copy", "type": {"array": {"element": "usize", "length": 3}}}]}
+        bounds = {"operation": {"arguments": [5, 3]}, "subject": "index", "results": [{"id": 6}]}
+        first = {"instructions": [{"results": [{"id": 4}]}, copy_op, bounds],
+                 "terminator": {"outcome": 6, "success": {"arguments": [{"id": 6}]},
+                                "panic": {"arguments": [{"id": 6}]}}}
+        exits = [{"parameters": [{"id": n}], "terminator": {"value": n}} for n in (7, 8)]
+        ssa = {"functions": [{"blocks": [first, *exits]}]}
+        prior, success, panic = check.before_array_snapshot(ssa)["functions"][0]["blocks"]
+        self.assertEqual(prior["instructions"][1]["operation"]["arguments"], [4, 3])
+        self.assertEqual(prior["terminator"]["outcome"], 5)
+        self.assertEqual([success["terminator"]["value"], panic["terminator"]["value"]], [6, 7])
+        self.assertEqual(len(first["instructions"]), 3)
+        for mutate, reason in (
+            (lambda ops: ops[1]["operation"].update(value=3), "array snapshot before index"),
+            (lambda ops: ops[1].update(subject="array"), "array snapshot before index"),
+            (lambda ops: ops[2]["operation"].update(arguments=[4, 3]), "array snapshot use"),
+        ):
+            bad = copy.deepcopy(ssa)
+            mutate(bad["functions"][0]["blocks"][0]["instructions"])
+            with self.assertRaisesRegex(ValueError, reason):
+                check.before_array_snapshot(bad)
+
     def test_layout_receipt_uses_archived_sdk_and_controller(self):
         records = check.importlib.import_module("test-layout-native-record")
         record = check.read(check.EXP / "layout-native-results.json")
@@ -323,11 +347,20 @@ class CloseoutTests(unittest.TestCase):
             mutate(bad)
             with self.subTest(record=bad), self.assertRaises(ValueError):
                 records.check_live_inputs(bad)
-        original = check.read(check.EXP / "p03-layout-contract.json")["origin"]["crates/anvl-ssa/src/lib.rs"]
+        frozen = check.read(check.EXP / "p03-layout-contract.json")["origin"]
+        original = frozen["crates/anvl-ssa/src/lib.rs"]
         self.assertEqual(records.historical_file_hash("crates/anvl-ssa/src/lib.rs"), original)
         self.assertNotEqual(good["origin"]["crates/anvl-ssa/src/lib.rs"], original)
         corpus = "experiments/independent-semantics-001/production-corpus.json"
-        self.assertEqual(records.historical_file_hash(corpus), good["origin"][corpus])
+        self.assertEqual(records.historical_file_hash(corpus), frozen[corpus])
+        # Git stores LF. Only the captured checkout had CRLF.
+        live = (check.ROOT / corpus).read_bytes()
+        self.assertNotIn(b"\r", live)
+        self.assertEqual(check.sha256(live.replace(b"\n", b"\r\n")), frozen[corpus])
+        bad = copy.deepcopy(good)
+        bad["origin"][corpus] = frozen[corpus]
+        with self.assertRaisesRegex(ValueError, "changed live layout input: " + corpus):
+            records.check_live_inputs(bad)
         with self.assertRaises(ValueError):
             records.historical_file_hash("../not-a-repository-path")
 

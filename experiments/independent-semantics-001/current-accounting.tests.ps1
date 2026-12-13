@@ -1,8 +1,19 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'current-accounting.ps1')
+$pinned = @('[profile.dev]', 'debug = 0', 'incremental = false')
+if (!(Test-M1fPinnedProfile $pinned) -or
+    (Test-M1fPinnedProfile ($pinned + 'overflow-checks = false')) -or
+    (Test-M1fPinnedProfile ($pinned + '[build]' + 'rustflags = ["-Copt-level=3"]'))) {
+    throw 'Only the two explicitly pinned dev settings can be omitted from replay inputs.'
+}
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$testRoot = Join-Path $repo ('experiments/process-016/m1f-accounting-20260930/test-fixture-' + [guid]::NewGuid().ToString('N'))
+# Exercise the reader's real path restriction, then keep synthetic outputs in target.
+$fixture = 'test-fixture-' + [guid]::NewGuid().ToString('N')
+$testRoot = Join-Path $repo "experiments/process-016/$fixture"
+$scratch = Join-Path $repo 'target/m1f-accounting'
+New-Item -ItemType Directory -Path $scratch -Force | Out-Null
 New-Item -ItemType Directory -Path $testRoot | Out-Null
+try {
 $relative = [IO.Path]::GetRelativePath($repo, $testRoot).Replace('\', '/')
 $canonical = (Get-Content -Raw (Join-Path $PSScriptRoot 'platform-conformance.json') | ConvertFrom-Json).canonical_summary
 $platform = [ordered]@{ schema = 'anvl-m1f-platform-check/1'; windows = $canonical; ubuntu_wsl = $canonical; byte_identical = $true }
@@ -121,7 +132,10 @@ foreach ($control in @('canonical disagreement', 'missing adapter test', 'missin
         $r.replay.command_record_sha256 = (Get-FileHash -LiteralPath (Join-Path $testRoot 'bad-command.json') -Algorithm SHA256).Hash.ToLowerInvariant()
     } 'canonical replay'
 }
-Write-Host "M1F current accounting tests passed: $passed; fixtures retained at $relative (synthetic controls, not actual replay)."
+} finally {
+    Move-Item -LiteralPath $testRoot -Destination (Join-Path $scratch $fixture)
+}
+Write-Host "M1F current accounting tests passed: $passed. Synthetic controls retained in target/m1f-accounting/$fixture."
 
 # Load only the measurement reader, not the research/probe campaign.
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'check.ps1'), [ref]$null, [ref]$null)

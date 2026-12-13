@@ -1315,7 +1315,7 @@ Limits: Concrete provider conversion for hot-reload data, not automatic arbitrar
 
 [Go errors package (2026-10-12 view)](https://pkg.go.dev/errors)
 
-Inspected: Displayed go1.27.2: As/Is/Unwrap (go1.13), Join (go1.20), AsType[E error](err error) (E, bool) added in go1.26.0, ErrUnsupported.
+Inspected: Displayed go1.27.2: As/Is/Unwrap (go1.13), Join (go1.20), AsType[E error]\(err error) (E, bool) added in go1.26.0, ErrUnsupported.
 
 Limits: API index and doc openings; no execution.
 

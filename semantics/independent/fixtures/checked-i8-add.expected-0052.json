@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-oracle-result/0.4.1",
+  "model": "checked-i8-add/1",
+  "authority": {
+    "specification_graph_hash": "sha256:8dba8966ac4f3058be156621153dbd22844248396213ea58036810a2845d4347",
+    "rule_set_hash": "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0",
+    "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
+  },
+  "results": [
+    {"id": "add-positive", "outcome": "value", "value": 3, "panic_code": null},
+    {"id": "add-bounds", "outcome": "value", "value": -1, "panic_code": null},
+    {"id": "overflow-positive", "outcome": "panic", "value": null, "panic_code": "Overflow"},
+    {"id": "overflow-negative", "outcome": "panic", "value": null, "panic_code": "Overflow"}
+  ]
+}

@@ -82,17 +82,23 @@ $artifactPaths = [ordered]@{
     parser = "crates/anvl-syntax/src/parser.rs"
 }
 foreach ($name in $artifactPaths.Keys) {
-    if ($validation.artifact_hashes.$name -cne "sha256:$(Get-TextSha256 (Get-GitText $results.evidence_revision $artifactPaths[$name]))") {
+    $artifact = Get-GitText $results.evidence_revision $artifactPaths[$name]
+    if ($validation.artifact_hashes.$name -cne "sha256:$(Get-TextSha256 $artifact)") {
         throw "The recorded historical pattern implementation artifact hash is stale: $name."
     }
+    if ($name -ceq "conformance_index") { $index = $artifact | ConvertFrom-Json }
+    if ($name -ceq "implementation_claims") { $implementation = $artifact | ConvertFrom-Json }
 }
 
-$index = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "conformance/cases/index.json") | ConvertFrom-Json
-$implementation = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "conformance/implementations/stage0.json") | ConvertFrom-Json
+$recordedPatterns = @($index.cases.id -clike "type.pattern-*")
 if (@($index.cases).Count -ne $validation.authority.conformance_cases -or
     @($implementation.claims).Count -ne $validation.authority.stage0_obligation_claims -or
-    @($index.cases | Where-Object { $_.id.StartsWith("type.pattern-", [StringComparison]::Ordinal) }).Count -ne $validation.tdd.portable_type_cases_added) {
+    $recordedPatterns.Count -ne $validation.tdd.portable_type_cases_added) {
     throw "The recorded pattern conformance counts are stale."
+}
+$liveIndex = Get-Content -Raw -LiteralPath (Join-Path $repoRoot $artifactPaths.conformance_index) | ConvertFrom-Json
+if (Compare-Object $recordedPatterns @($liveIndex.cases.id -clike "type.pattern-*") -CaseSensitive) {
+    throw "The live pattern case IDs differ from the recorded suite."
 }
 
 & (Join-Path $repoRoot "semantics/independent/pattern-model.ps1")

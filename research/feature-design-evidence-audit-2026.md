@@ -462,7 +462,7 @@ The quality/closure checkers still govern claimed qualification/completion.
 | [Metadata Ubuntu inputs](../experiments/log-cli-001/metadata-reuse-evidence/receipt-ubuntu.json) | inputs | [LOG-003](../tasks/LOG-003.json) | Same measurement qualification on Ubuntu |
 | [SSA Windows inputs](../experiments/process-016/ssa-requalification-20260930/receipt-windows.json) | inputs | [PROCESS-016](../tasks/PROCESS-016.json) | Current SSA/A1 qualification; not a replay of the entire historical campaign |
 | [SSA Ubuntu inputs](../experiments/process-016/ssa-requalification-20260930/receipt-ubuntu.json) | inputs | [PROCESS-016](../tasks/PROCESS-016.json) | Same SSA/A1 qualification on Ubuntu |
-| [P03 live inputs](../experiments/native-backend-001/p03-current-results.json) | live_input_hashes | [PROCESS-017](../tasks/PROCESS-017.json) | Current native comparison/promotion; preserve original result |
+| [P03 live inputs](../experiments/native-backend-001/p03-live-results.json) | live_input_hashes | [PROCESS-017](../tasks/PROCESS-017.json) | Current native comparison and promotion. The previous replay remains archived. |
 | [Native layout origin](../experiments/native-backend-001/layout-live-inputs.json) | origin | [PROCESS-017](../tasks/PROCESS-017.json) | Live-layout requalification and dependent native claims |
 
 ## Campaign reconciliation and interaction map — 2026-09-29

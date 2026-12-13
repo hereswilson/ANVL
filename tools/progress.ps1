@@ -11,9 +11,11 @@ function Get-ProgressPath([string]$Root, [string]$Name) {
     }
     $part = $base
     foreach ($component in @('') + @($relative.Split('/'))) {
-        if ($component) { $part = Join-Path $part $component }
-        if ((Test-Path -LiteralPath $part) -and
-            ((Get-Item -Force -LiteralPath $part).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        if ($component) { $part = [IO.Path]::Combine($part, $component) }
+        # Check each component afresh in one lookup. Output paths may not exist yet.
+        try { $attributes = [IO.File]::GetAttributes($part) }
+        catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] { continue }
+        if ($attributes -band [IO.FileAttributes]::ReparsePoint) {
             throw "reparse progress path: $Name"
         }
     }

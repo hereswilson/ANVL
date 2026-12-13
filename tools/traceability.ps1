@@ -110,6 +110,8 @@ function Get-TraceabilityReport([string]$Root) {
             if (-not (Test-Path -LiteralPath $base)) { continue }
             foreach ($file in Get-ChildItem -LiteralPath $base -Recurse -File -Force | Sort-Object FullName) {
                 $name = [IO.Path]::GetRelativePath($Root, $file.FullName).Replace('\', '/')
+                # bench.py writes generated source copies here for each local run.
+                if ($name -clike 'examples/basics/bench/work/*') { continue }
                 if ($name -match '/(target|vendor|__pycache__|\.lake)/' -or $file.Extension -cnotin @('.rs','.py','.ps1','.anvl','.lean','.c','.h')) { continue }
                 $null = Get-ProgressPath $Root $name
                 $exact = @($tasks.Keys | Where-Object { $name -cin $agents[$_].changes.files })

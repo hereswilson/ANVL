@@ -35,7 +35,7 @@ function Check-SourceControls([string]$Windows, [string]$Linux, [string]$Worker)
     $linuxTokens = @(
         'if not shutil.which(args.bwrap) or not shutil.which("systemd-run"):',
         'MemoryMax=268435456', 'MemorySwapMax=0', 'CPUQuota=100%',
-        'TasksMax={2 if args.probe else 3}', 'RuntimeMaxSec=5s', 'NoNewPrivileges=yes',
+        "TasksMax={2 if probe or mode in {'--preflight', '--preflight-measured'} else 3}", 'RuntimeMaxSec=5s', 'NoNewPrivileges=yes',
         '--die-with-parent', '--unshare-all', '--unshare-user', '--disable-userns',
         '--assert-userns-disabled', '--clearenv', '--ro-bind'
     )
@@ -55,7 +55,7 @@ function Check-Record($Record) {
     Require ($Record.schema -ceq 'anvl-restricted-host-implementation-results/1') 'Wrong restricted-host implementation schema.'
     Require ($Record.task_id -ceq 'M2-005' -and $Record.status -ceq 'validated-bounded-M2-005') 'M2-005 is not recorded complete at its bounded scope.'
     Require ($Record.authority.decision -ceq '0042' -and $Record.authority.owner_approved) 'Decision 0042 approval is absent.'
-    Require ($Record.authority.decision_sha256 -ceq (Hash 'spec/decisions/0042-capability-sealed-restricted-host.md')) 'Decision 0042 binding is stale.'
+    Require ($Record.authority.decision_sha256 -ceq (Hash-AtRevision $Record.evidence_revision 'spec/decisions/0042-capability-sealed-restricted-host.md')) 'Decision 0042 binding is stale.'
     Require ($Record.authority.proposal_sha256 -ceq (Hash 'experiments/restricted-host-001/proposal.md')) 'Approved proposal binding is stale.'
 
     $required = @(
@@ -102,6 +102,7 @@ function Check-Record($Record) {
 
 $recordText = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'implementation-results.json')
 $record = $recordText | ConvertFrom-Json
+& (Join-Path $repoRoot 'tools/immutable-revision-check.ps1') -Revision $record.evidence_revision
 Check-Record $record
 
 $windows = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'WindowsSealedLauncher.cs')
@@ -135,6 +136,7 @@ foreach ($target in @(
     @{ part='linux'; token='MemoryMax=268435456' },
     @{ part='linux'; token='MemorySwapMax=0' },
     @{ part='linux'; token='CPUQuota=100%' },
+    @{ part='linux'; token="TasksMax={2 if probe or mode in {'--preflight', '--preflight-measured'} else 3}" },
     @{ part='linux'; token='--unshare-all' },
     @{ part='linux'; token='--disable-userns' },
     @{ part='linux'; token='--ro-bind' },
@@ -153,6 +155,9 @@ foreach ($target in @(
     $controlMutations++
 }
 
-$sbom = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'supply-chain/sbom.spdx.json') | ConvertFrom-Json
+# The campaign counts describe its hash-checked inventory. The aggregate checks
+# the live inventory separately with tools/supply-chain-check.ps1.
+$sbom = (& git -C $repoRoot show "$($record.evidence_revision):supply-chain/sbom.spdx.json") | ConvertFrom-Json
+Require ($LASTEXITCODE -eq 0) 'Campaign SPDX inventory is unavailable.'
 Require ($sbom.packages.Count -eq 131 -and $sbom.relationships.Count -eq 131) 'SPDX SBOM closure is incomplete.'
 Write-Output "M2-005 historical evidence verified at its immutable revision; current containment controls and $($controlMutations + 7 + 6) mutation controls also pass."

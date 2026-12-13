@@ -88,8 +88,13 @@ def validate_record(record, expected_id):
                 "unknown review source")
 
 
+def prose(value):
+    """Keep signatures like Point[3](...) in plain text from becoming Markdown links."""
+    return value.replace("](", r"]\(")
+
+
 def cell(value):
-    return re.sub(r"(?<!\\)\|", r"\\|", value.replace("\r", "").replace("\n", " / "))
+    return re.sub(r"(?<!\\)\|", r"\\|", prose(value).replace("\r", "").replace("\n", " / "))
 
 
 def owner_links(value, levels=1):
@@ -157,8 +162,8 @@ def build_outputs(roster, records, features, intents):
                 profile.append(f"| [{fid}](../features/{fid.lower()}.md) | {feature['support']} | {cell(feature['note'])} | {refs} |")
             for source in rec["sources"]:
                 profile += ["", f"## Source {source['id']}", "",
-                            f"[{source['title']}]({source['url']})", "", f"Inspected: {source['inspected']}", "",
-                            f"Limits: {source['limits']}"]
+                            f"[{source['title']}]({source['url']})", "", f"Inspected: {prose(source['inspected'])}", "",
+                            f"Limits: {prose(source['limits'])}"]
         else:
             profile += ["Review pending. Every cell is unknown, not absent. This page is a navigation placeholder, "
                         "not a deep dive or a completed screening."]
@@ -334,7 +339,7 @@ def build_detail_outputs(taxonomy, roster, records, details, features, intents, 
                                    f"{c['support']} | {cell(c['note'])} | {references(identity, c['sources'], True)} |")
         for source in rec["sources"]:
             profile += ["", f"## Source {source['id']}", "", f"[{source['title']}]({source['url']})", "",
-                        f"Inspected: {source['inspected']}", "", f"Limits: {source['limits']}"]
+                        f"Inspected: {prose(source['inspected'])}", "", f"Limits: {prose(source['limits'])}"]
         outputs[f"detail-profiles/{identity}.md"] = "\n".join(profile).rstrip() + "\n"
     anvl_profile = ["# ANVL detailed feature status", "", "[Detailed inventory](../SUBFEATURES.md) · "
                     "[Granular evidence owner](../anvl-details.json) · [Family status owner](../../language-feature-inventory-2026.md)", "",

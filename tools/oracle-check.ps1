@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $model = Join-Path $repoRoot "semantics/independent/model.ps1"
-$corpus = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add-0049.json"
-$expected = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add.expected-0049.json"
+$corpus = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add-0052.json"
+$expected = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add.expected-0052.json"
 $dossier = Join-Path $repoRoot "semantics/independent/dossier.json"
 $graph = Join-Path $repoRoot "spec/spec-graph.json"
 $corpusSchema = Join-Path $repoRoot "spec/schemas/oracle-corpus.schema.json"
@@ -32,7 +32,15 @@ function Invoke-Model([string]$InputPath) {
 }
 
 $checks = 0
-# Decisions 0048/0049 do not change this four-case i8-add subset.
+# Decisions 0048–0052 leave the four literal i8 sums and overflow outcomes unchanged.
+foreach ($pair in @(@($corpus, 'checked-i8-add-0049.json', 'cases'), @($expected, 'checked-i8-add.expected-0049.json', 'results'))) {
+    $current = Get-Content -Raw $pair[0] | ConvertFrom-Json
+    $prior = Get-Content -Raw (Join-Path $PSScriptRoot "../semantics/independent/fixtures/$($pair[1])") | ConvertFrom-Json
+    $field = $pair[2]
+    if (($current.$field | ConvertTo-Json -Depth 20 -Compress) -cne ($prior.$field | ConvertTo-Json -Depth 20 -Compress)) {
+        throw 'Decision 0052 seed migration changed frozen inputs or outcomes.'
+    }
+}
 $previousAuthority = (Get-Content -Raw (Join-Path $repoRoot 'semantics/independent/fixtures/checked-i8-add-0047.json') | ConvertFrom-Json).authority
 foreach ($pair in @(@($corpus, 'checked-i8-add.json', 'cases'), @($expected, 'checked-i8-add.expected.json', 'results'), @($corpus, 'checked-i8-add-0046.json', 'cases'), @($expected, 'checked-i8-add.expected-0046.json', 'results'), @($corpus, 'checked-i8-add-0047.json', 'cases'), @($expected, 'checked-i8-add.expected-0047.json', 'results'))) {
     $current = Get-Content -Raw $pair[0] | ConvertFrom-Json
@@ -57,7 +65,17 @@ $currentConfig = Get-Content -Raw (Join-Path $repoRoot 'spec/semantic-config.jso
 foreach ($id in @('DYN-002', 'INT-001')) {
     $old = @($oldRules.rules | Where-Object id -CEQ $id)
     $now = @($currentRules.rules | Where-Object id -CEQ $id)
-    if ($old.Count -ne 1 -or $now.Count -ne 1 -or $old[0].requirement_markdown -cne $now[0].requirement_markdown) {
+    if ($old.Count -ne 1 -or $now.Count -ne 1) { throw "Missing or duplicate seed rule: $id" }
+    if ($id -ceq 'INT-001') {
+        # Decisions 0051/0052 append release and conversion requirements. None of
+        # the i8_add inputs uses a conversion. Pin the entire reviewed text as well.
+        $text = $now[0].requirement_markdown
+        $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text))).ToLowerInvariant()
+        if (-not $text.StartsWith($old[0].requirement_markdown, [StringComparison]::Ordinal) -or
+            $hash -cne '2c86d6bfa5e5ba67f593925e5ca67a8e49c5d00f7434b0405f2ec65ab4401594') {
+            throw "Seed rule changed and requires a new case-aware review: $id"
+        }
+    } elseif ($old[0].requirement_markdown -cne $now[0].requirement_markdown) {
         throw "Seed rule changed and requires a new case-aware review: $id"
     }
 }

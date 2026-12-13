@@ -276,17 +276,17 @@ completion is not a claim that source semantics have never changed.
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 312/312 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 158/312
-obligations. The conformance runners cover 111 executable source, lexer, tree,
+`conformance/implementations/stage0.json`. Stage-0 currently claims 159/312
+obligations. The conformance runners cover 112 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
 Decision 0048 migrates shifts to checked integer counts and fixed-width bits.
 [The implementation checkpoint](experiments/process-018/shift-implementation.md)
-records tested source/type/runtime paths and unsupported backends. The above
-Stage-0 counts describe retained manifests, whose prior authority pins are not yet
-a qualified claim against current semantics 0.3.4. Fresh type-corpus replay is separate
-from full corpus/experiment reconciliation; do not blindly update pins.
+records tested source/type/runtime paths and unsupported backends. The
+Stage-0 inventory includes the compact array repetition suite from Decision 0049.
+Each claim covers the cases listed for that rule. Historical campaigns retain
+their original inputs and scope.
 
 <details>
 <summary>Recorded M2/M3 architecture and backend campaigns</summary>

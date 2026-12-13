@@ -12,21 +12,31 @@ ROOT = HERE.parents[1]
 spec = importlib.util.spec_from_file_location("frozen_p03_test", HERE / "test-p03.py")
 old = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(old)
-RECORD = HERE / "p03-current-results.json"
+RECORD = HERE / "p03-live-results.json"
+PRIOR_RECORD = HERE / "p03-current-results.json"
+ARCHIVED_INPUTS = ("bridge/Cargo.toml", "bridge/Cargo.lock", "test-p03.py",
+                   "../../semantics/independent/m1f_model.py")
 
 
 def validate_historical(record):
     def input_hash(path):
         # These repaired inputs have exact immutable bytes; other pins must still match the retained files.
-        if path in ("test-p03.py", "../../semantics/independent/m1f_model.py"):
+        if path in ARCHIVED_INPUTS:
             relative = (HERE / path).resolve().relative_to(ROOT).as_posix()
             return importlib.import_module("test-layout-record").historical_file_hash(relative)
         return old.sha256((HERE / path).read_bytes())
     old.check_record(record, record["baseline"], input_hash=input_hash)
+    # The earlier two-host replay retained the original P03 input pins.
+    # Check both sets against the archived bytes, keeping the later report intact.
+    prior = PRIOR_RECORD.read_bytes()
+    if old.sha256(prior) != "7eeca586eb84fceb4af0236fa066056f3c0a2ee9f91e292169e3cb25356c1cd0":
+        raise ValueError("changed Decision 0047 requalification")
+    snapshot = json.loads(prior)
+    old.check_record(snapshot, snapshot["baseline"], input_hash=input_hash)
 
 
 def live_inputs():
-    paths = {HERE / "test-p03-current.py", HERE / "check-bridge.ps1", HERE / "p03-results.json", ROOT / "Cargo.toml",
+    paths = {HERE / "test-p03-current.py", HERE / "check-bridge.ps1", HERE / "p03-results.json", PRIOR_RECORD, ROOT / "Cargo.toml",
              ROOT / "Cargo.lock", ROOT / "spec/spec-graph.json"}
     for crate in (ROOT / "crates").iterdir():
         if crate.is_dir():
@@ -93,20 +103,20 @@ def main():
         try:
             old.check_record(historical, historical["baseline"])
         except ValueError as error:
-            assert "changed input ../../semantics/independent/m1f_model.py" in str(error)
+            assert str(error) == "P03 recorded/fresh mismatch: changed input bridge/Cargo.toml"
         else:
             raise AssertionError("historical pins accepted as current inputs")
-        for path in ("test-p03.py", "../../semantics/independent/m1f_model.py"):
+        for path in ARCHIVED_INPUTS:
             changed = copy.deepcopy(historical)
             changed["input_hashes"][path] = old.sha256((HERE / path).read_bytes())
             assert changed["input_hashes"][path] != historical["input_hashes"][path]
             try:
                 validate_historical(changed)
-            except ValueError:
-                pass
+            except ValueError as error:
+                assert str(error) == "P03 recorded/fresh mismatch: changed input " + path
             else:
                 raise AssertionError("current input substituted for historical bytes: " + path)
-        print("historical inputs verified; current-mode stale pins, two substitutions and incomplete current record rejected")
+        print("Verified historical inputs and rejected stale pins, four substitutions and an incomplete record")
         return
     if not args.producer:
         parser.error("producer required")

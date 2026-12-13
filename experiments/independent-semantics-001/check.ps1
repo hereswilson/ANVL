@@ -228,7 +228,14 @@ Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifi
 $productionTask = Join-Path $repoRoot "tasks/M1F-001.json"
 if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
     $productionTaskRecord = Get-Content -Raw -LiteralPath $productionTask | ConvertFrom-Json
-    $corpusHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'production-corpus.json')).Hash.ToLowerInvariant())"
+    # The frozen TDD run hashed a CRLF checkout. Require the exact repository
+    # bytes first, then reconstruct only that historical newline convention.
+    $corpusPath = Join-Path $root 'production-corpus.json'
+    $bytes = [IO.File]::ReadAllBytes($corpusPath)
+    Assert ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -eq '3dbaa25b0fd358cc9d0dac5a8d42ae82a5a5e5bda1507f6f0a316f05b06de64d') "M1F tracked production corpus changed."
+    $historical = [Text.Encoding]::UTF8.GetString($bytes).Replace("`n", "`r`n")
+    $digest = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($historical))
+    $corpusHash = "sha256:$([Convert]::ToHexString($digest).ToLowerInvariant())"
     Assert ($productionCorpus.schema -ceq "anvl-m1f-production-corpus/1" -and $productionCorpus.seed -eq 36001001) "M1F production corpus identity drifted."
     Assert (@($productionCorpus.fixed).Count -eq 48 -and @($productionCorpus.holdouts).Count -eq 8 -and @($productionCorpus.generated).Count -ge 256 -and @($productionCorpus.metamorphics).Count -eq 8) "M1F production corpus counts regressed."
     Assert ((@($productionCorpus.fixed.program.id) -join "|") -ceq (@($cases.fixed_cases.id) -join "|")) "M1F fixed production identifiers drifted."

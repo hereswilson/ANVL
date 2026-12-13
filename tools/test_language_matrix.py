@@ -213,6 +213,20 @@ class MatrixTests(unittest.TestCase):
         self.assertIn("[F04.linked_list]", outputs["detail-profiles/demo.md"])
         self.assertNotIn("| Linked list | standard_library", page)
 
+    def test_generic_calls_render_as_text_beside_real_evidence_links(self):
+        args = detail_fixture()
+        detail = args[3]["demo"]
+        detail["sources"] = [{"id": "D1", "title": "Manual", "url": "https://example.org/detail",
+                              "inspected": "AsType[E error](err error)", "limits": "No execution"}]
+        detail["claims"][0].update(note="Point[3](fun(i) { ... })", sources=["D1"])
+        outputs = matrix.build_detail_outputs(*args)
+        profile = outputs["detail-profiles/demo.md"]
+        page = outputs["detail-features/f04.md"]
+        for view in (profile, page):
+            self.assertIn(r"Point[3]\(fun(i) { ... })", view)
+        self.assertIn(r"AsType[E error]\(err error)", profile)
+        self.assertIn("[D1](../detail-profiles/demo.md#source-d1)", page)
+
     def test_subfeature_duplicate_orphan_and_unsourced_claims_are_rejected(self):
         for fault in ("duplicate", "unknown_id", "source", "absent", "orphan", "missing", "date", "parent"):
             args = detail_fixture()

@@ -410,7 +410,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain checked scalar execution; qualify wider accepted operator/type combinations.
 
-**Current:** B for the delivered scalar subset; at a7f55af (feat/enums, unmerged) also signed i8-i128 and u16 scalars, bitwise operators, early return and recursion witnesses. L for the larger operator/type surface, including else-if chains, floats and contract-bearing functions (G, E, V).
+**Current:** B for the delivered scalar subset; at a7f55af (feat/enums, merged) also signed i8-i128 and u16 scalars, bitwise operators, early return and recursion witnesses. L for the larger operator/type surface, including else-if chains, floats and contract-bearing functions (G, E, V).
 
 **Remaining implementation or evidence:** E: scalar/operator source cases; at cc2e1dfe wider operators still needed claimed-path boundary cases. At a7f55af (feat/enums, unmerged) signed i8–i128 have source boundary, overflow, MIN-negation, truncating division/remainder and divide-by-zero oracles ([signed](../../crates/anvl-elaborate/tests/source_signed.rs)), u16 has maximum/overflow cases ([unsigned](../../crates/anvl-elaborate/tests/source_unsigned.rs)) and bitwise operators run ([bitwise](../../crates/anvl-elaborate/tests/source_fields.rs)). Float literals are still rejected by source execution ([CLI](../../crates/anvl-elaborate/tests/cli.rs)) and numeric conversion has no API yet.
 
@@ -424,7 +424,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain while; compare iterator, early-exit and for forms before selecting broader iteration.
 
-**Current:** B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, unmerged) also loop, break, continue and loop break values. D for labelled exits; U for general iterator/for forms (G, E).
+**Current:** B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, merged) also loop, break, continue and loop break values. D for labelled exits; U for general iterator/for forms (G, E).
 
 **Remaining implementation or evidence:** E: bounded source while/nesting/mutation; at cc2e1dfe for/iterator/lazy and every early-exit form were not established by that evidence. At a7f55af (feat/enums, unmerged) `loop`, unit and valued `break`, `continue` and early `return` also run on reference/SSA, including nested exits and completed `inout` updates before return ([control](../../crates/anvl-elaborate/tests/source_control.rs)). `for` loops and loop labels have no [grammar](../../spec/grammar/core0.ebnf) production; iterator/lazy forms remain open.
 
@@ -438,7 +438,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Complete accepted records/variants/matching combinations; evaluate richer generic data only at its gate.
 
-**Current:** B for non-generic Copy-record source paths (field assignment at a7f55af) and authenticated stream-enum matching; at a7f55af (feat/enums, unmerged) also Copy tuples, Copy enum/Option/Result construction including generic enum instantiations, and checked exhaustive matching with tuple/variant/literal/char patterns on reference/SSA. L for guards, let destructuring, record patterns, affine or public enums and recursive data; layered admission is not complete source coverage (G, T, E; [scoped audit](../../experiments/process-018/anvl-basics-audit-002.json)).
+**Current:** B for non-generic Copy-record source paths (field assignment at a7f55af) and authenticated stream-enum matching; at a7f55af (feat/enums, merged) also Copy tuples, Copy enum/Option/Result construction including generic enum instantiations, and checked exhaustive matching with tuple/variant/literal/char patterns on reference/SSA. L for guards, let destructuring, record patterns, affine or public enums and recursive data; layered admission is not complete source coverage (G, T, E; [scoped audit](../../experiments/process-018/anvl-basics-audit-002.json)).
 
 **Remaining implementation or evidence:** E: non-generic record source cases and bounded variant/admission layers; at cc2e1dfe full generic/match/affine combinations remained open. At a7f55af (feat/enums, unmerged) Copy tuples, Copy enum/Option/Result constructors (including generic enum instantiations) and checked `match` over tuple/variant/literal/char patterns run on reference/SSA ([tuples](../../crates/anvl-elaborate/tests/source_tuples.rs), [variants](../../crates/anvl-elaborate/tests/source_variants.rs)). Match guards, let-pattern destructuring, affine tuples/enums, public enum interfaces and recursive boxed data remain outside source execution ([elaborator](../../crates/anvl-elaborate/src/lib.rs)).
 
@@ -466,7 +466,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** candidate: Seek useful text/byte processing with explicit UTF-8 and binary contracts; regex and normalization remain separate choices.
 
-**Current:** B for decoded text literals, moves/equality and LOG-local unsigned decimal conversion; at a7f55af (feat/enums, unmerged) also Unicode char literals/patterns and prelude text::byte_len/scalar_count/scalar_at. U for a general processing library. The [granular audit](../../experiments/process-018/anvl-text-numeric-audit-004.json) separates application helpers from public APIs and fresh execution (G, E, H).
+**Current:** B for decoded text literals, moves/equality and LOG-local unsigned decimal conversion; at a7f55af (feat/enums, merged) also Unicode char literals/patterns and prelude text::byte_len/scalar_count/scalar_at. U for a general processing library. The [granular audit](../../experiments/process-018/anvl-text-numeric-audit-004.json) separates application helpers from public APIs and fresh execution (G, E, H).
 
 **Remaining implementation or evidence:** E: text literal/move/equality and byte-kernel cases; at a7f55af (feat/enums, unmerged) also Unicode `char` literals/patterns ([chars](../../crates/anvl-elaborate/tests/source_tuples.rs)) and the prelude queries `text::byte_len`, `scalar_count` and `scalar_at` with byte-versus-scalar oracles ([text queries](../../crates/anvl-elaborate/tests/source_text_queries.rs)). P: practical Unicode/text/regex/binary library; `take text` parameters and allocating `text::concat` still fail their probes ([39](../../examples/basics/39_text_param.anvl), [41](../../examples/basics/41_text_concat.anvl)).
 
@@ -480,7 +480,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** candidate: Retain checked integers; compare decimal, big-integer and vector libraries on actual numeric workloads.
 
-**Current:** B for tested unsigned widths (u16 added at a7f55af), checked operations and bounded shifts; at a7f55af (feat/enums, unmerged) also signed i8-i128 with checked overflow and truncating division. L for binary floats (runtime IR only; float literals are not lowered), U for broad numeric-library coverage. See the [granular audit](../../experiments/process-018/anvl-text-numeric-audit-004.json) for exact limits (G, E, H).
+**Current:** B for tested unsigned widths (u16 added at a7f55af), checked operations and bounded shifts; at a7f55af (feat/enums, merged) also signed i8-i128 with checked overflow and truncating division. L for binary floats (runtime IR only; float literals are not lowered), U for broad numeric-library coverage. See the [granular audit](../../experiments/process-018/anvl-text-numeric-audit-004.json) for exact limits (G, E, H).
 
 **Remaining implementation or evidence:** E/M: scalar target widths/operators; at a7f55af (feat/enums, unmerged) also source-executed signed i8–i128 with checked overflow and truncating division ([signed](../../crates/anvl-elaborate/tests/source_signed.rs)). P: decimal/big integer/vector capabilities and rounding API; float literals are still rejected by source execution and numeric conversion has no API (provisional [probe 44](../../examples/basics/44_numeric_conversion.anvl)).
 
@@ -536,7 +536,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** candidate: Seek encapsulated state and reusable components; compare modules/opaque records with object-style construction.
 
-**Current:** B for bounded record initialization, Copy-value independence, field assignment (a7f55af, feat/enums, unmerged) and record/array composition; L for field-visibility syntax, with public record source export still rejected; U for a usable opaque public API or complete object model (G, E, T).
+**Current:** B for bounded record initialization, Copy-value independence, field assignment (a7f55af, feat/enums, merged) and record/array composition; L for field-visibility syntax, with public record source export still rejected; U for a usable opaque public API or complete object model (G, E, T).
 
 **Remaining implementation or evidence:** E/M: records/visibility foundation; at a7f55af (feat/enums, unmerged) checked record field assignment also runs ([fields](../../crates/anvl-elaborate/tests/source_fields.rs)), while public record and enum interfaces are still rejected by source execution ([elaborator](../../crates/anvl-elaborate/src/lib.rs)). P: construction/invariant and object-style API comparison.
 
@@ -606,7 +606,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain bounded inference/generics; qualify useful source-level reuse and specialization costs.
 
-**Current:** B for the monomorphic local inference witness and, at a7f55af (feat/enums, unmerged), Copy generic enum instantiations (including Option/Result) executing; L for checker-only generic functions (now inferring from later arguments) and generic records, not source generic-function execution/specialization; implicit generalization and trait constraints excluded in Core-0 (G, T, E).
+**Current:** B for the monomorphic local inference witness and, at a7f55af (feat/enums, merged), Copy generic enum instantiations (including Option/Result) executing; L for checker-only generic functions (now inferring from later arguments) and generic records, not source generic-function execution/specialization; implicit generalization and trait constraints excluded in Core-0 (G, T, E).
 
 **Remaining implementation or evidence:** M/E: bounded inference/checker; general source specialization and code-size cost remain open. At a7f55af (feat/enums, unmerged) the checker also infers generic arguments from later call arguments ([typing](../../crates/anvl-type/tests/type_checking.rs)) and Copy generic enum instantiations run ([variants](../../crates/anvl-elaborate/tests/source_variants.rs)); generic functions are still rejected by source execution ([probe 27](../../examples/basics/27_generic_fn.anvl)) pending the owner's generics-compilation decision ([AGENTS](../../AGENTS.md)).
 
@@ -620,7 +620,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** candidate: Retain nominal variants/Option; compare checked adapters, structural typing and narrowing for actual external data.
 
-**Current:** B at a7f55af (feat/enums, unmerged) for Option absence executing with Copy payloads; L for nominal identity and structural tuple/array/function contracts; U for broader structural-record/subtyping/narrowing mechanisms (G, T, E).
+**Current:** B at a7f55af (feat/enums, merged) for Option absence executing with Copy payloads; L for nominal identity and structural tuple/array/function contracts; U for broader structural-record/subtyping/narrowing mechanisms (G, T, E).
 
 **Remaining implementation or evidence:** M/E: nominal/Option foundations; at a7f55af (feat/enums, unmerged) `Option` with Copy payloads also runs on reference/SSA, including `?` ([propagation](../../crates/anvl-elaborate/tests/source_propagation.rs)). P: external-data validation and broader structural/subtyping alternatives.
 
@@ -718,7 +718,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain typed absence/failure and abort distinctions; compare wider propagation/recovery, not automatic exception adoption.
 
-**Current:** B at a7f55af (feat/enums, unmerged) for Copy Option/Result construction, matching and ? propagation on reference/SSA; L for affine payloads and the distinct panic/ResourceAbort contracts; exceptions D (G, R, E).
+**Current:** B at a7f55af (feat/enums, merged) for Copy Option/Result construction, matching and ? propagation on reference/SSA; L for affine payloads and the distinct panic/ResourceAbort contracts; exceptions D (G, R, E).
 
 **Remaining implementation or evidence:** M/E: failure/effect machinery; wider source propagation/recovery must preserve abort distinctions. At a7f55af (feat/enums, unmerged) Copy `Option`/`Result` construction, matching and `?` propagation run on reference/SSA; an early return keeps completed `inout` updates and the exact `Result` error value ([propagation](../../crates/anvl-elaborate/tests/source_propagation.rs)). Affine payloads and recovery beyond early return remain open; panic and ResourceAbort stay separate contracts.
 

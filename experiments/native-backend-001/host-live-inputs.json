@@ -12,15 +12,15 @@
     "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f"
   },
   "producer_inputs": {
-    "host-bridge/Cargo.toml": "2ae8d004169db61d74a98fb0671df226ed9ad0d20c8efb8957e64a56673eceb0",
-    "host-bridge/Cargo.lock": "1589c8809f7356d56e9e302df1617760f03599ecefb48627ef1fd61e33ee76eb",
+    "host-bridge/Cargo.toml": "632316b2fb6b6c7e62627201eac325f55520c3bc6f1a263b155466212bc030ad",
+    "host-bridge/Cargo.lock": "13132921e516dcbf96686410563d3ebf253440401ea4883d3a261e638b0bc210",
     "host-bridge/build.rs": "8e12ec7b890e517e864e8a97f6f9f0952017ac4ab73b2b42a78b2882175f851d",
     "host-bridge/src/main.rs": "ff07dd12df25a896ca4dd8de2d88dba280814ce7b28f6457b9b4dd6c2d84f287",
     "host.py": "d4eb4756a56115b8c293d8298913335ed827d2b2eccb020fb4c18a53b722292b",
     "test-host.py": "b45074d81809cd52afc2c69f13884e7f774cee5ca2b3f75c70a1fe6f3de56b38",
     "p03-host-contract.json": "114157819e7babea43bebf336505c82bc6cc87ec7171e16e9e93e389a81bf304",
     "p03-host-amendments.md": "f821b1345e3df6b7c00551d05d6389313bb4dbe3e2dbd5cab0919029a313bcc5",
-    "test-host-current.py": "ea8db59e50d4f6af1e627accba9ebe0f61781ab5a4ca9482f17ed5057e9d1c6a",
+    "test-host-current.py": "be678decbc0a74bb164142270256d4f6a118078f1033939a8a1e7e31dfb3e3af",
     "check-host-bridge.ps1": "247a46508f6a965961da91e3788934b22c3c4a1eb4379bcca30facae08acbd3b"
   }
 }

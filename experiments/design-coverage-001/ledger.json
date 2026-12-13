@@ -7,9 +7,87 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-09-04",
+  "reviewed_on": "2026-12-12",
   "decision_root": "spec/decisions",
   "sources": [
+    {
+      "id": "S116",
+      "kind": "local_evidence",
+      "title": "Shared native verifier mutations and layout key controls",
+      "url": "crates/anvl-native/src/shared/tests.rs",
+      "pin": "sha256:c4344ffcd52e579b3656de839dbf6eeb89a1c517c252af35808a82f6a7b0722a",
+      "accessed_on": "2026-12-12",
+      "supports": [
+        "0050",
+        "0054",
+        "F-M3-NATIVE"
+      ],
+      "caution": "These tests challenge guard, ownership, call, layout and instance-key handling. They do not exercise future body sharing or the LLVM migration."
+    },
+    {
+      "id": "S115",
+      "kind": "local_evidence",
+      "title": "October native scaling measurements and differential coverage",
+      "url": "examples/basics/bench/README.md",
+      "pin": "sha256:341dd262751e6b3b2a602bcba6ef3274852d6196b34d7fd87a7f620711114042",
+      "accessed_on": "2026-12-12",
+      "supports": [
+        "0053",
+        "0054",
+        "F-M3-NATIVE"
+      ],
+      "caution": "The October report records 404 of 406 lowered and native comparisons matching on each host. It predates the December Cranelift update, and its remaining gaps and provisional cases still count separately."
+    },
+    {
+      "id": "S114",
+      "kind": "local_evidence",
+      "title": "Native candidate comparison and unresolved Cranelift constraints",
+      "url": "experiments/native-backend-001/closeout/comparison.json",
+      "pin": "sha256:a5e030bf28c07c1cdbe266c8e9acde7141f9a5fde486dae831318ebf949714fa",
+      "accessed_on": "2026-12-12",
+      "supports": [
+        "0053",
+        "F-M3-NATIVE"
+      ],
+      "caution": "The frozen N04 comparison leaves seven constraints unknown. The earlier N02 selection cannot qualify the opt-in Cranelift backend."
+    },
+    {
+      "id": "S113",
+      "kind": "local_evidence",
+      "title": "Build modes, checked arithmetic and performance targets",
+      "url": "examples/basics/PERFORMANCE-GOALS.md",
+      "pin": "sha256:70d98ce5d6d81d1f6ff4980b8951c1295a9aa22524af246e822711b0d84ec5f2",
+      "accessed_on": "2026-12-12",
+      "supports": [
+        "0052",
+        "0053"
+      ],
+      "caution": "These are design goals and historical comparisons. Decisions 0050, 0052 and 0053 govern the accepted policies. Measurements here cannot establish cache correctness or benefits to AI users."
+    },
+    {
+      "id": "S112",
+      "kind": "local_evidence",
+      "title": "Numeric conversion probe models in Python and Rust",
+      "url": "examples/basics/conversions/check/check.py",
+      "pin": "sha256:58b6d24c9d0170a0026769af1d55d76b6e0ff46503460819c1477d6db94dc498",
+      "accessed_on": "2026-12-12",
+      "supports": [
+        "0051"
+      ],
+      "caution": "The models check expected answers. The original shims substitute conversions, so actual source execution and effect diagnostics need separate tests."
+    },
+    {
+      "id": "S111",
+      "kind": "local_evidence",
+      "title": "Generic probes and hand-specialized counterparts",
+      "url": "examples/basics/generics/README.md",
+      "pin": "sha256:04e69db9409278b09ee65c6808dc98bf67bb6014c109288b9b6321436a95ff67",
+      "accessed_on": "2026-12-12",
+      "supports": [
+        "0050"
+      ],
+      "caution": "The README describes the pre-implementation baseline. Use the paired corpora to catch incorrect specialization even when both interpreters agree. Decision 0050 governs cycles and limits."
+    },
     {
       "id": "S110",
       "kind": "local_evidence",
@@ -1120,6 +1198,169 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0054",
+      "path": "spec/decisions/0054-shared-native-lowering.md",
+      "content_hash": "sha256:4bbfd52c7f7888b4b9d844077b3ac201cc4fb78139dbaabe71cac9b7fe120b35",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "local_evidence",
+      "source_ids": [
+        "S115",
+        "S116"
+      ],
+      "alternatives_reviewed": [
+        "Lower Core SSA separately in each backend or verify a single target-specific native form before either adapter",
+        "Propagate a memory outcome area, return a register status or terminate through a non-returning panic helper",
+        "Copy inout values back on return or write through at each verified assignment",
+        "Record all allocations through the parent or use local receipts for ordinary native runs"
+      ],
+      "executable_evidence": [
+        "crates/anvl-native/src/shared/tests.rs",
+        "crates/anvl-native/src/shared/memory.rs",
+        "crates/anvl-native/src/shared/native/conformance.rs",
+        "crates/anvl-native/tests/shared_heap.rs",
+        "crates/anvl-native/tests/shared_function.rs",
+        "examples/basics/run.py",
+        "examples/basics/bench/bench.py"
+      ],
+      "migration_and_rollback": "Decision 0054 amends 0044. Derive layout, checks and the private ABI in the shared form. Keep the legacy LLVM emitter experimental and compare overlapping cases during migration. Retain independent Wasm lowering. Reopen D1 for a versioned status return with panic cleanup if termination ceases to preserve observations.",
+      "revisit_triggers": [
+        "Reopen D1 before admitting catchable panics, user destructors, in-process isolation, observable frees or native entry inout.",
+        "A guard, drop, layout, rounding, context or effect mutation survives, or replay and complete observations diverge.",
+        "Recheck both targets before adoption or LLVM migration. Compare whole clean build time and component instruction ratios separately against 10.5x from 1k to 10k, and the ABI geometric mean against 1.10x E7 V0.",
+        "Revisit Wasm lowering beyond the scalar frontier and measure host mediation before changing host-call recording."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "The 2026-10-21 approval covers D1 termination at the Core-0 child boundary, D2 private calls and write-through inout, and D3 layout keys with sharing deferred. The 2026-10-23 amendment separates scaling metrics. The 2026-10-25 amendment permits local allocation receipts only for ordinary native runs. Differential and test runs retain full recording and exact replay. Host authority and later implementation approvals remain separate."
+    },
+    {
+      "id": "0053",
+      "path": "spec/decisions/0053-cranelift-dev-backend.md",
+      "content_hash": "sha256:e6803f36a44fad880e91539dc9a03eeff478df9044852554bb4813c50347c6ca",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": [
+        "S113",
+        "S114",
+        "S115"
+      ],
+      "alternatives_reviewed": [
+        "Keep interpreter execution as the default",
+        "Use the earlier direct LLVM route or a C toolchain for native compilation",
+        "Compile with Cranelift speed or none and link a separate executable with the pinned SDK"
+      ],
+      "executable_evidence": [
+        "experiments/native-backend-001/closeout/comparison.json",
+        "crates/anvl-native/tests/native_scalar.rs",
+        "crates/anvl-native/src/shared/native/conformance.rs",
+        "crates/anvl-elaborate/tests/cli.rs",
+        "examples/basics/run.py"
+      ],
+      "migration_and_rollback": "Keep native execution opt-in and report SDK or tool failures explicitly. Disable a faulty adapter while retaining the reference and SSA paths and mismatch cases. Keep object code outside the compiler process. Any backend pin change needs review and renewed comparisons.",
+      "revisit_triggers": [
+        "Before default adoption, discharge all seven N04 constraints on the original differential corpora, implement G5 sharing and measure clean build, link and runtime costs.",
+        "A change to Cranelift, the SDK, the runtime or a target changes any observation, unwind data, source attribution, containment or replay."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "Wilson approved the provisional dev route on 2026-10-18 and the exact 0.135.11 security update on 2026-12-12. The N04 comparison retains seven unknowns. The default optimization for the opt-in backend is speed. Interpreter execution remains the default. Later stages and Windows PDB work retain their own gates."
+    },
+    {
+      "id": "0052",
+      "path": "spec/decisions/0052-build-modes-and-cache-correctness.md",
+      "content_hash": "sha256:c7c49c2af001ebfb48cea224d27f85a16d0e86aceca3e192384f26daee89bdee",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "local_evidence",
+      "source_ids": [
+        "S113"
+      ],
+      "alternatives_reviewed": [
+        "Disable overflow checks in release builds, or remove only checks proven unable to fail",
+        "Require minimal invalidation, or allow a sound superset with measured over-invalidation",
+        "Generate everything eagerly, or check eagerly and generate only reachable code"
+      ],
+      "executable_evidence": [
+        "crates/anvl-elaborate/tests/source_unsigned.rs",
+        "crates/anvl-elaborate/src/bin/anvl/display.rs",
+        "crates/anvl-native/tests/shared_scalar.rs",
+        "crates/anvl-elaborate/tests/cli.rs"
+      ],
+      "migration_and_rollback": "Keep an uncached path that recomputes and compares results from the first cache implementation. Invalidate suspect entries and restore eager generation on disagreement. Only CI may write the shared cache. Preserve checked overflow and source locations across modes.",
+      "revisit_triggers": [
+        "Before using any new cache, exercise changed dependencies, compare against recomputation and measure excess invalidation.",
+        "Before release, compare G4 observations and diagnostics and report retained checks by source line.",
+        "Before claiming an AI benefit, measure tokens per verified change and review time against the recorded baseline."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "The 2026-10-14 decision preserves checked overflow and fixes NaN, inf and -inf display. It specifies the staged pipeline and AI claim criteria. Existing arithmetic, display and mode checks leave cache correctness, release reporting and measured AI benefit open."
+    },
+    {
+      "id": "0051",
+      "path": "spec/decisions/0051-numeric-conversions.md",
+      "content_hash": "sha256:2e2b5687634d76c524d7a7c1766bee3b03c5cd058e41453e0ac98ac056e49876",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "local_evidence",
+      "source_ids": [
+        "S112"
+      ],
+      "alternatives_reviewed": [
+        "Implicit casts or a single conversion operator",
+        "Exact integer construction with explicit checked, wrapping and saturating policies",
+        "Implicit float rounding or explicit rounding before the integer range check"
+      ],
+      "executable_evidence": [
+        "examples/basics/conversions/check/check.py",
+        "examples/basics/conversions/expected.json",
+        "crates/anvl-elaborate/tests/source_conversions.rs",
+        "crates/anvl-native/src/shared/tests.rs"
+      ],
+      "migration_and_rollback": "Keep conversion spelling, resolver diagnostics, constant evaluation, effects and execution aligned. Rename conflicting value bindings through N2002. If an adapter disagrees on rounding or overflow, withhold that path and retain the checked source and interpreter cases.",
+      "revisit_triggers": [
+        "The checker and SSA verifier disagree on panic effects at either pointer width, or a failing constant moves between runtime Overflow and initializer K6103.",
+        "A target changes ties-away rounding, non-finite handling, saturation or the exact checked result.",
+        "A proposed name reservation extends beyond the 15 names or affects field names or path segments."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The 2026-10-14 approval and 2026-10-17 C6 clarification cover the explicit conversion policies and the 15 reserved value names. The source tests check effects, exact failures and both pointer widths. C3 requires rejecting an unnamed float-to-integer conversion and leaves the diagnostic number unassigned."
+    },
+    {
+      "id": "0050",
+      "path": "spec/decisions/0050-generic-compilation.md",
+      "content_hash": "sha256:3b7ada8bbc773e4e26f9422d4655622999558f7e09bd7e6e96948fc53024f648",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "local_evidence",
+      "source_ids": [
+        "S111",
+        "S116"
+      ],
+      "alternatives_reviewed": [
+        "Reject growing instantiation cycles even in unused functions, or postpone rejection until elaboration reaches a call",
+        "Emit one body per concrete instance in v1, or coalesce bodies immediately by layout key"
+      ],
+      "executable_evidence": [
+        "crates/anvl-type/tests/type_checking.rs",
+        "crates/anvl-elaborate/tests/source_functions.rs",
+        "examples/basics/generics/expected.json",
+        "examples/basics/generics/twins/expected.json",
+        "crates/anvl-native/src/shared/tests.rs"
+      ],
+      "migration_and_rollback": "Preserve per-type elaboration, diagnostics and counts before any sharing or lazy generation. On a key or shape conflict, emit separate bodies and fail CI with the internal diagnostic. Preserve instance-specific panic subjects when introducing shared entries.",
+      "revisit_triggers": [
+        "A growing cycle escapes checking, copies consume declaration limits or a build mode changes counts or diagnostics.",
+        "Before sharing bodies, compare full key fields and verify the instance contexts for panic sites and dependent callees."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "Wilson approved G1–G5 on 2026-10-14 and clarified declaration limits on 2026-10-18. The 2026-10-21 G5 amendment defers sharing. V1 records keys and retains separate bodies. G3 reporting, the program backstop and future sharing require separate checks before default native adoption."
+    },
     {
       "id": "0049",
       "path": "spec/decisions/0049-copy-array-repetition.md",
@@ -2322,7 +2563,7 @@
     },
     {
       "id": "F-M3-NATIVE",
-      "scope": "Native MLIR and LLVM lowering, target descriptors, ABI boundaries, optimization contracts, validation, and tier policy",
+      "scope": "Verified shared native lowering, Cranelift and LLVM adapters, target descriptors, ABI boundaries, optimization contracts, validation and tier policy",
       "risk": "critical",
       "review_state": "satisfied",
       "earliest_review_point": "During Core SSA design and after M2 differential infrastructure exists",
@@ -2332,7 +2573,7 @@
       ],
       "evidence_trigger": "Core SSA verifier and interpreter cover the operations to lower on two architectures.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "Architecture selection satisfied by Decision 0044; unsafe LLVM assumptions, unversioned target facts or premature ABI/tier stability still block native implementation/release claims.",
+      "blocking_effect": "Decision 0054 amends the route selected in 0044. Default Cranelift adoption requires the 0053 safety gate, G5 sharing and the native qualification checks. LLVM migration, ABI stability and target promotion require separate review.",
       "owner_gate": "repository_owner",
       "source_ids": [
         "S016",
@@ -2350,7 +2591,10 @@
         "S102",
         "S103",
         "S104",
-        "S105"
+        "S105",
+        "S114",
+        "S115",
+        "S116"
       ],
       "alternatives_to_compare": [
         "direct LLVM IR lowering",
@@ -2364,7 +2608,7 @@
       ],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core SSA and source semantics backend-neutral; compiler-version internal ABI and conservative attributes allow backend replacement.",
-      "notes": "Owner hereswilson approved Decision 0044 on 2026-09-05, binding the unchanged N02 proposal and preapproval package. Architecture selection is satisfied; production native contracts, debug/runtime, SDK/targets and assurance remain M3-001 through M3-007. P01-P08 evidence and all original weights remain fixed; runtime central ratings unknown, intervals overlap. N01/N03/M2 retained, P07 not mandatory. Approval-promotion validation passed and M3-GATE is complete; next is M3-001. No production ABI, target or release claim."
+      "notes": "Owner hereswilson approved the N02 proposal in Decision 0044 on 2026-09-05. M3-GATE covers that historical selection. P01-P08 evidence and weights remain fixed, with unknown runtime ratings and overlapping intervals. N01/N03/M2 remain available and P07 remains optional. Decisions 0053 and 0054 now place the private calling convention, panic behavior and layout in the verified shared form. M3-001 through M3-007 retain their production obligations."
     },
     {
       "id": "F-M4-BUILD-STAGE1",

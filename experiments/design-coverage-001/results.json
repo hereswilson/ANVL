@@ -1,10 +1,15 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "decision_0049_frontend_qualified_execution_pending",
+  "status": "decisions_through_0054_recorded_native_qualification_pending",
   "owner_outcome": {
     "reviewer": "hereswilson",
     "accepted": [
+      "Decision 0054 verified shared native lowering, including D1–D3, the scaling amendment and local allocation receipts for ordinary native runs only",
+      "Decision 0053 provisional opt-in Cranelift dev backend, updated to 0.135.11 with the safety gate unchanged",
+      "Decision 0052 checked overflow, non-finite display, cache correctness and evidence requirements for AI claims",
+      "Decision 0051 explicit numeric conversions and the C6 clarification on reserved value names",
+      "Decision 0050 per-type generic compilation, copy limits, mode agreement and the G5 amendment deferring body sharing",
       "Decision0049 records existing October1 compact Copy-array approval; frontend/constants/identity qualified, executable construction/startup and current whole-workload qualification pending",
       "Decision 0048 checked integer counts and fixed-width shifts; bounded implementation tested, aggregate/current-input qualification pending",
       "Decision 0017 risk-tiered review policy",
@@ -41,6 +46,7 @@
     ],
     "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, M1E-001 through M1E-004, M1F-001 through M1F-004, and M2-001 through M2-006 are complete at their bounded internal or engineering evidence levels; RELEASE-001 preserves genuine independent review before public release",
     "not_promoted": [
+      "default native execution, G5 implementation, LLVM migration or a change to host-call recording",
       "qualified import syntax",
       "stable obligation envelope format",
       "binary ABI",
@@ -55,7 +61,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:04320979a63fb432ab9355b22725b0a5bb17b07f5d001e02345395db5d647586"
+    "ledger": "sha256:1569bddae6a6b605902dc538551f41a2c1b12385ceb777f70df0cc7e6f1304b3"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -112,15 +118,45 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions0001 through accepted0049; approval is separate from implementation and qualification. Decision0049 adds a scoped frontend checkpoint and pending execution/startup gates, without rerunning or reinterpreting original design-policy candidates or holdouts. Older rows retain their dated evidence scopes.",
-    "count": 49,
+    "scope": "Decisions 0001 through 0054. The 2026-12-12 update links the accepted 0050–0054 contracts and amendments to local evidence and outstanding gates. Earlier rows retain their dated scopes, including the 0049 frontend checkpoint and pending execution and startup gates. The original policy comparison and holdout results remain unchanged.",
+    "count": 54,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 41,
-      "bounded_repair_required": 3,
+      "sufficient_with_trigger": 42,
+      "bounded_repair_required": 7,
       "owner_review_required": 0
     },
     "rows": [
+      {
+        "id": "0054",
+        "risk": "critical",
+        "disposition": "bounded_repair_required",
+        "basis": "The shared verifier, memory oracle and directed mutations cover distinct failure modes. The October report records 404 of 406 comparisons matching per host. Remaining cases, current adapter qualification, G5 sharing and LLVM migration stay open. The allocation amendment preserves full differential replay and host mediation."
+      },
+      {
+        "id": "0053",
+        "risk": "critical",
+        "disposition": "bounded_repair_required",
+        "basis": "The earlier comparison leaves seven Cranelift constraints unknown. Object, child-process and comparison tests support the opt-in route. The 0.135.11 update leaves the safety, sharing and performance gates in force."
+      },
+      {
+        "id": "0052",
+        "risk": "critical",
+        "disposition": "bounded_repair_required",
+        "basis": "Overflow and non-finite display have executable checks. The staged pipeline still requires cache recomputation, measured invalidation, CI-only shared writes and release check reports. An AI benefit requires both review time and tokens per verified change."
+      },
+      {
+        "id": "0051",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Independent probe models and source tests cover explicit conversion policies, both pointer widths and the distinction between runtime panic and constant-initializer failure. The C6 clarification confines N2002 to the approved value bindings. Recheck each backend against the same answers."
+      },
+      {
+        "id": "0050",
+        "risk": "high",
+        "disposition": "bounded_repair_required",
+        "basis": "Cycle rejection, the 8,192-copy cap and structural keys have direct tests. Hand-specialized twins can detect shared elaboration errors. The G5 amendment requires a separate sharing step before Cranelift becomes the default."
+      },
       {
         "id": "0049",
         "risk": "high",
@@ -460,7 +496,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1/M2 and UPGRADE-001 evidence remain intact. Decision 0044 is accepted for reversible N02-first native architecture, with unchanged comparison uncertainty and N01/N03/M2 retained. Acceptance-promotion validation passed and M3-GATE is complete; M3-001 is next. Production M3-001 through M3-007 and RELEASE-001 remain separate gates."
+    "finding": "The satisfied native frontier records the historical M3-GATE selection under Decision 0044. Its evidence, uncertainty and N01/N03/M2 alternatives remain intact. Decisions 0053 and 0054 amend the route to use verified shared lowering, with opt-in Cranelift and a future LLVM migration. M3-001 is in progress. Native qualification, default adoption and RELEASE-001 remain separate gates."
   },
   "holdout_results": [
     {
@@ -508,7 +544,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0044 at their recorded scopes. M1, M2 and M3-GATE are complete at their bounded evidence levels; M3-GATE selects a reversible direct-LLVM route, not a production native backend. DELIVERY-001 through DELIVERY-005 form an implementation-closure checkpoint for current audit gaps, useful source execution, secure change, recovery and measured costs before broader M3 work. These tasks are not completed merely by being recorded. RELEASE-001 review, production native correctness, broader ABI/capabilities/targets, optimizer, packages, caches, durable applications, ecosystem, certification, population and superiority retain their separate gates."
+    "promotion": "The recorded owner approvals extend through Decision 0054 at their stated scopes. M1, M2 and M3-GATE retain their bounded evidence levels. The original direct LLVM selection is subject to the 0054 amendment. DELIVERY-001 through DELIVERY-005 retain their own implementation and measurement evidence. RELEASE-001 review, production native correctness, broader ABI, capabilities and targets, optimization, packages, caches, durable applications, ecosystem, certification and claims of superiority require separate evidence."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

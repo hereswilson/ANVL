@@ -2,9 +2,9 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9",
-    "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
-    "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
+    "specification_graph_hash": "sha256:8dba8966ac4f3058be156621153dbd22844248396213ea58036810a2845d4347",
+    "rule_set_hash": "sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0",
+    "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
   },
   "claims": [
     {
@@ -583,6 +583,10 @@
     {
       "obligation_id": "OBL-ARR-001",
       "case_ids": ["type.access-positive-64", "runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-ARR-002",
+      "case_ids": ["runtime.array-repeat"]
     },
     {
       "obligation_id": "OBL-CON-001",

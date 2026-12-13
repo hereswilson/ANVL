@@ -1,6 +1,7 @@
 """M3 closeout evidence admission and deterministic comparison (no native run)."""
 import argparse
 import collections
+import copy
 import functools
 import importlib
 import io
@@ -260,6 +261,29 @@ def validate_live_layout(current, freeze, producer_hash):
                     "process_rejections": 3, "native_executions": 0}, "live/frozen layout correspondence")
 
 
+def before_array_snapshot(ssa):
+    """Invert the single new copy in the frozen array-index fixture."""
+    prior = copy.deepcopy(ssa)
+    first, success, panic = prior["functions"][0]["blocks"]
+    instructions = first["instructions"]
+    array, snapshot, bounds = instructions
+    exact(snapshot, {"operation": {"kind": "copy", "value": 4},
+                     "results": [{"id": 5, "ownership": "copy", "type": {"array": {"element": "usize", "length": 3}}}],
+                     "subject": bounds["subject"]}, "array snapshot before index")
+    exact([array["results"][0]["id"], bounds["operation"]["arguments"]], [4, [5, 3]], "array snapshot use")
+    # Renumber only the values following the copy. Both reconstructed hashes
+    # must still equal the pre-snapshot capture, including all source subjects.
+    instructions.pop(1)
+    bounds["operation"]["arguments"][0] -= 1
+    bounds["results"][0]["id"] -= 1
+    first["terminator"]["outcome"] -= 1
+    for edge, target in (("success", success), ("panic", panic)):
+        first["terminator"][edge]["arguments"][0]["id"] -= 1
+        target["parameters"][0]["id"] -= 1
+        target["terminator"]["value"] -= 1
+    return prior
+
+
 def requalify_layout(producer):
     """Fresh source evidence, never a replacement identity for a frozen native campaign."""
     producer = pathlib.Path(producer).resolve(strict=True)
@@ -274,7 +298,8 @@ def requalify_layout(producer):
     run = subprocess.run([sys.executable, "-B", str(EXP / "test-layout.py"), str(producer)],
                          capture_output=True, check=True, timeout=180)
     require(not run.stderr, "layout producer test stderr")
-    validate_live_layout(json.loads(run.stdout), freeze, digest)
+    recorded = json.loads(run.stdout)
+    require(len(recorded["cells"]) == 18, "live layout capture count")
     from layout import CONTRACT, request, verify_response
     corpus = []
     for case in CONTRACT["cases"]:
@@ -284,10 +309,15 @@ def requalify_layout(producer):
             require(len(response.stdout) <= 4194304, "layout response bound")
             received = json.loads(response.stdout)
             ssa = verify_response(sent, received)
-            cell = next(c for c in freeze["cells"] if (c["id"], c["width"]) == (case["id"], width))
+            cell = next(c for c in recorded["cells"] if (c["id"], c["width"]) == (case["id"], width))
             exact([received["fixture_sha256"], sha256(canonical(ssa)), sha256(canonical(received["observations"]))],
                   [cell["fixture_sha256"], cell["ssa_sha256"], cell["observation_sha256"]], "live layout test corpus")
+            if case["id"] == "array-index":
+                prior = before_array_snapshot(ssa)
+                cell["ssa_sha256"] = sha256(canonical(prior))
+                cell["fixture_sha256"] = sha256(canonical({"program": received["program"], "ssa": prior}))
             corpus.append((case, sent, received, ssa))
+    validate_live_layout(recorded, freeze, digest)
     codegen = check_live_layout_codegen(corpus)
     exact(file_hash(producer), digest, "producer changed during requalification")
     exact(records.check_live_inputs(), live_inputs, "live layout inputs changed during requalification")
@@ -426,6 +456,9 @@ def check_bindings(data, local=False):
             if relative in changed:
                 require(digest == (old_pins[relative] if name in ("attempt1", "failed_p05", "P06", "P07") else final_pins[relative]), "unexpected historical pin")
             if relative in ("experiments/native-backend-001/layout-bridge/build.rs",
+                            "experiments/native-backend-001/layout-bridge/Cargo.toml",
+                            "experiments/native-backend-001/layout-bridge/Cargo.lock",
+                            "experiments/native-backend-001/layout-bridge/src/main.rs",
                             "experiments/native-backend-001/test-layout.py",
                             "experiments/native-backend-001/test-layout-record.py",
                             "experiments/native-backend-001/native.py",

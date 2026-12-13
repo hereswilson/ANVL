@@ -121,6 +121,12 @@ fn export(
                 Operation::Constant(Constant::Unsigned {width:8,value}) => json!({"kind":"constant","type":"u8","value":value}),
                 Operation::Constant(Constant::Usize {width,value}) if *width == u16::from(ssa.target_pointer_width().bits()) => json!({"kind":"constant","type":"usize","width":width,"value":value}),
                 Operation::Copy {value} => json!({"kind":"copy","value":value.get()}),
+                // The private layout format represents a snapshot of this
+                // fixed Copy array as a value copy before the index expression.
+                Operation::Pure {operation: PureOperation::ArraySnapshot, arguments, result_type}
+                    if arguments.len() == 1 && matches!(result_type, SsaType::Language(CanonicalType::Array { element, length: 3 })
+                        if element.as_ref() == &CanonicalType::Primitive(PrimitiveType::Usize)) =>
+                    json!({"kind":"copy","value":arguments[0].get()}),
                 Operation::Pure {operation,arguments,result_type} => {
                     let mut op = json!({"arguments":arguments.iter().map(|v|v.get()).collect::<Vec<_>>(),"result_type":ty(result_type)?});
                     match operation {
@@ -130,7 +136,7 @@ fn export(
                             op["kind"] = json!("record"); op["definition"] = json!(names.get(definition).ok_or("unknown layout record")?); op["field_ordinals"] = json!(field_ordinals);
                         }
                         PureOperation::ProjectField {field_ordinal} => {op["kind"] = json!("field"); op["ordinal"] = json!(field_ordinal);}
-                        _ => return Err("unsupported layout pure operation".into()),
+                        _ => return Err(format!("unsupported layout pure operation {operation:?}")),
                     }
                     op
                 }

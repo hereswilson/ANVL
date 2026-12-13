@@ -16,8 +16,8 @@ HISTORICAL_REVISION = "ec9216086f957bfa0d928dbeb66aa6242f1b96db"
 
 
 @functools.cache
-def historical_file_hash(path):
-    """Hash Git content in its captured checkout form, not a substituted digest."""
+def historical_bytes(path):
+    """Read Git content in its captured checkout form."""
     require(isinstance(path, str) and re.fullmatch(r"[A-Za-z0-9_./-]+", path)
             and not path.startswith("/") and all(p not in ("", ".", "..") for p in path.split("/")),
             "invalid historical layout path")
@@ -30,7 +30,11 @@ def historical_file_hash(path):
     if path == "experiments/independent-semantics-001/production-corpus.json":
         require(b"\r" not in content, "historical corpus Git line endings changed")
         content = content.replace(b"\n", b"\r\n")
-    return sha256(content)
+    return content
+
+
+def historical_file_hash(path):
+    return sha256(historical_bytes(path))
 
 
 def check_live_inputs(record=None):
@@ -109,11 +113,13 @@ def check(record):
         equal(dependencies["external_packages"],23,"external package count")
         equal(dependencies["status"],"all_layout_external_name_version_source_checksum_entries_matched_root_lock_at_capture","dependency scope")
         require(digest(dependencies["root_lock_sha256"]),"root lock receipt")
-        external = [p for p in tomllib.loads((HERE/"layout-bridge/Cargo.lock").read_text())["package"] if "source" in p]
+        lock = historical_bytes("experiments/native-backend-001/layout-bridge/Cargo.lock")
+        external = [p for p in tomllib.loads(lock.decode())["package"] if "source" in p]
         equal(len(external),23,"actual external package count")
-        if file_hash(ROOT/"Cargo.lock") == dependencies["root_lock_sha256"]:
-            root = tomllib.loads((ROOT/"Cargo.lock").read_text())["package"]
-            require(all(any(all(p.get(k) == q.get(k) for k in ("name","version","source","checksum")) for q in root) for p in external),"external lock correspondence")
+        root_lock = historical_bytes("Cargo.lock")
+        equal(sha256(root_lock),dependencies["root_lock_sha256"],"historical root lock")
+        root = tomllib.loads(root_lock.decode())["package"]
+        require(all(any(all(p.get(k) == q.get(k) for k in ("name","version","source","checksum")) for q in root) for p in external),"external lock correspondence")
         require(isinstance(record["limitations"],list) and len(record["limitations"]) >= 4 and all(isinstance(v,str) and v for v in record["limitations"]),"layout limitations")
     except (KeyError,TypeError,IndexError,OSError) as error:
         raise ValueError("malformed or missing layout evidence") from error
