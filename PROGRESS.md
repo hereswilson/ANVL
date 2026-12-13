@@ -153,7 +153,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](crates/anvl-wasm/tests/emitter.rs), [Component packaging](crates/anvl-wasm/tests/component.rs) and [source cases](crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](crates/anvl-elaborate/tests/cli.rs) and [native](crates/anvl-native/tests/native_scalar.rs) tests exercise both modes on Windows MSVC and Ubuntu x86-64. | [Standalone builds](crates/anvl-elaborate/tests/standalone.rs) require Linux x86-64. Verify the Windows Arm64 interpreter on hardware. Windows standalone packaging, a second native ISA, release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](crates/anvl-elaborate/tests/cli.rs), [native execution](crates/anvl-native/tests/native_scalar.rs) and [standalone builds](crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. | Verify the Windows Arm64 interpreter on hardware. A second native ISA, release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -182,8 +182,13 @@ settled cases passed. Both native modes matched all 313 values and 57
 panics. The other 126 cases checked rejection. With provisional probes
 included, 405 of 406 expected executions reached native comparison and
 matched. Function-value case 17 stopped at `O4002` as on Ubuntu.
-The Windows [standalone command](crates/anvl-elaborate/src/bin/anvl/build.rs)
-rejected the build with the Linux x86-64 requirement.
+At `cc69372` the [standalone command](crates/anvl-elaborate/src/bin/anvl/build.rs)
+rejected Windows builds. It now packages a Windows x64 PE executable with
+its source and linked worker. Launch still goes through AppContainer.
+With no compiler on `PATH`, the packaged telemetry validator returned 0,
+1 and 4 for in-range, invalid and above-range readings at each optimization
+level. The [standalone tests](crates/anvl-elaborate/tests/standalone.rs)
+cover corruption, overwrite refusal, checked panics and the 65,536-byte UTF-8 limit.
 
 The Windows x64 host also cross-compiled the CLI for x86 and Arm64.
 The x86 interpreter returned 42 on the quickstart and passed all 46
@@ -264,6 +269,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
 <!-- test crates/anvl-elaborate/tests/cli.rs D62652970279D2415D29214A8E68B32AE7E085CB9FBBEC8AC3224C61E632029C -->
 <!-- test crates/anvl-native/tests/native_scalar.rs 28BF405DF2A2E8AC6AF4F299CDC02226235A7AD44CE5FEA1D9D4BC3AD7A22DAF -->
+<!-- test crates/anvl-elaborate/tests/standalone.rs 718C2F196E94B19841C5EA3E43342507A3015746B09E96EA6CF3ACEFE5FBC7FA -->
 <!-- test crates/anvl-elaborate/tests/programs.rs 41D662E5C7F48A79D695A95E31182B5055F42297D9D18BE145AE41D5909324B3 -->
 
 <details>

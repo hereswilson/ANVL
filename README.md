@@ -61,10 +61,11 @@ deadline. The interpreter has separate execution limits. Use 1–16 workers
 Both I/O modes give the program only text. It gets no filesystem or socket handle.
 
 4. Build a [telemetry validator](examples/telemetry-validation/validator.anvl)
-   in Ubuntu x86-64 with the pinned native SDK. It prints `0` for this reading.
+   on Ubuntu or Windows x86-64 with the pinned native SDK. It prints `0` for this reading.
    Use a fresh output path. This development executable embeds the source,
    a launcher and a compiled worker. It revalidates the program at startup
-   and needs Linux procfs, executable temporary storage and local loopback.
+   and needs executable temporary storage and local loopback. Linux uses
+   procfs and seccomp. Windows uses the same AppContainer launcher as native runs.
    It accepts scalar arguments or one read-only UTF-8 text argument up to
    64 KiB. The program receives only the bytes supplied by the caller.
 
@@ -281,10 +282,13 @@ for headers and libraries. A mismatched library hash stops native execution.
 $env:CARGO_TARGET_DIR = Join-Path $PWD 'target\msvc'
 cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
 & "$env:CARGO_TARGET_DIR\release\anvl.exe" run examples/quickstart.anvl --compare-native --compare-lowered
+& "$env:CARGO_TARGET_DIR\release\anvl.exe" build examples/telemetry-validation/validator.anvl --native -o .\telemetry.exe
+.\telemetry.exe 42 10 100 true true
 ```
 
-Windows supports `run --native` on x86-64. Standalone `build --native`
-requires Linux x86-64. To test Ubuntu in WSL2 from the same checkout, keep
+Use a fresh output name. The built executable runs without the compiler or
+SDK. Its digest detects accidental corruption and provides no publisher
+authentication. To test Ubuntu in WSL2 from the same checkout, keep
 the Linux build artifacts separate and compare both native modes with the interpreters.
 
 ```sh

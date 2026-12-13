@@ -1,9 +1,10 @@
-//! Linux dev executables retain the trusted parent and its exact linked worker.
+//! Dev executables retain the trusted parent and its exact linked worker.
 //! The digest detects corruption. It is not a signature or a trust decision
 //! about an executable obtained from somebody else.
 use super::*;
 use ::object::{Object, ObjectSection};
 use sha2::{Digest, Sha256};
+#[cfg(unix)]
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
@@ -11,7 +12,7 @@ const MAX_SOURCE: usize = 4 * 1024 * 1024;
 const MAX_IMAGE: usize = 256 * 1024 * 1024;
 const CORRUPT: NativeError = NativeError::Invalid("corrupt standalone executable");
 
-// The packager fills this slot in the output ELF's writable data segment.
+// The packager fills this slot in the output ELF or PE writable data section.
 // Appending bytes to an ordinary CLI never enables standalone execution.
 #[repr(C)]
 struct Slot {
@@ -28,7 +29,11 @@ static SLOT: Slot = Slot {
 
 fn image() -> Result<(Vec<u8>, usize), NativeError> {
     let mut bytes = Vec::new();
-    fs::File::open("/proc/self/exe")
+    #[cfg(windows)]
+    let path = std::env::current_exe().map_err(io_error)?;
+    #[cfg(unix)]
+    let path = "/proc/self/exe";
+    fs::File::open(path)
         .and_then(|file| file.take(MAX_IMAGE as u64 + 1).read_to_end(&mut bytes))
         .map_err(io_error)?;
     if bytes.len() > MAX_IMAGE {
@@ -58,7 +63,7 @@ fn image() -> Result<(Vec<u8>, usize), NativeError> {
 fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
     let p = &program.program;
     let parameters = &p.functions[p.entry as usize].signature.parameters;
-    if p.target != Target::LinuxX64V2
+    if p.target != host_target()?
         || parameters.len() > 128
         || !text_entry(p)
             && parameters.iter().any(|(repr, mode, _)| {
@@ -75,7 +80,7 @@ fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
             })
     {
         return Err(NativeError::Unsupported(
-            "standalone requires Linux x64 with read-only integers or bools, or one read-only text argument",
+            "standalone requires read-only integers or bools, or one read-only text argument",
         ));
     }
     Ok(())
@@ -104,19 +109,21 @@ impl LinkedProgram<'_> {
         bytes[slot - 1] = 1;
         let digest = Sha256::digest(&bytes);
         bytes[slot..slot + 32].copy_from_slice(&digest);
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(output)
-            .map_err(|error| match error.kind() {
-                std::io::ErrorKind::AlreadyExists => NativeError::Invalid("output already exists"),
-                _ => io_error(error),
-            })?;
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        options.mode(0o600);
+        let mut file = options.open(output).map_err(|error| match error.kind() {
+            std::io::ErrorKind::AlreadyExists => NativeError::Invalid("output already exists"),
+            _ => io_error(error),
+        })?;
         file.write_all(&bytes)
             .and_then(|()| file.sync_all())
-            .and_then(|()| file.set_permissions(fs::Permissions::from_mode(0o700)))
-            .map_err(io_error)
+            .map_err(io_error)?;
+        #[cfg(unix)]
+        file.set_permissions(fs::Permissions::from_mode(0o700))
+            .map_err(io_error)?;
+        Ok(())
     }
 }
 
@@ -154,9 +161,19 @@ impl Standalone {
         let worker_len = get32(&bytes, footer + 36)? as usize;
         let worker = footer.checked_sub(worker_len).ok_or(CORRUPT)?;
         let source = worker.checked_sub(source_len).ok_or(CORRUPT)?;
-        if source_len > MAX_SOURCE
-            || source < slot + 32
-            || !bytes[worker..footer].starts_with(b"\x7fELF")
+        if source_len > MAX_SOURCE || source < slot + 32 {
+            return Err(CORRUPT);
+        }
+        let image = ::object::File::parse(&bytes[worker..footer]).map_err(|_| CORRUPT)?;
+        let expected = if cfg!(windows) {
+            ::object::BinaryFormat::Pe
+        } else {
+            ::object::BinaryFormat::Elf
+        };
+        if image.format() != expected
+            || !image.is_64()
+            || image.architecture() != ::object::Architecture::X86_64
+            || image.kind() != ::object::ObjectKind::Executable
         {
             return Err(CORRUPT);
         }
@@ -183,6 +200,7 @@ impl Standalone {
         }
         let directory = Directory::create()?;
         let executable = directory.write("program.exe", &self.worker)?;
+        #[cfg(unix)]
         fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
         LinkedProgram {
             program,
@@ -202,20 +220,63 @@ impl Standalone {
 mod tests {
     use super::*;
 
-    #[test]
-    fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
-        // A synthetic image exercises admission only. No worker is executed.
+    #[cfg(windows)]
+    fn header(arm: bool, executable: bool) -> Vec<u8> {
+        let mut header = [0; 4096];
+        fs::File::open(std::env::current_exe().unwrap())
+            .unwrap()
+            .read_exact(&mut header)
+            .unwrap();
+        let coff = get32(&header, 0x3c).unwrap() as usize + 4;
+        if arm {
+            header[coff..coff + 2]
+                .copy_from_slice(&::object::pe::IMAGE_FILE_MACHINE_ARM64.to_le_bytes());
+        }
+        if !executable {
+            header[coff + 19] |= 0x20; // IMAGE_FILE_DLL
+        }
+        header.to_vec()
+    }
+
+    #[cfg(unix)]
+    fn header(arm: bool, executable: bool) -> Vec<u8> {
+        use ::object::{Architecture, BinaryFormat, Endianness};
+        let arch = if arm {
+            Architecture::Aarch64
+        } else {
+            Architecture::X86_64
+        };
+        let mut bytes = ::object::write::Object::new(BinaryFormat::Elf, arch, Endianness::Little)
+            .write()
+            .unwrap();
+        if executable {
+            bytes[16..18].copy_from_slice(&::object::elf::ET_EXEC.to_le_bytes());
+        }
+        bytes
+    }
+
+    fn fixture(header: &[u8]) -> (Vec<u8>, [u8; 32]) {
         let mut bytes = vec![0; 64];
-        bytes.extend_from_slice(b"src\x7fELF");
+        bytes.extend_from_slice(b"src");
+        bytes.extend_from_slice(header);
         bytes.extend_from_slice(&[0x42; 32]);
-        bytes.extend_from_slice(&[3, 0, 0, 0, 4, 0, 0, 0]);
+        put32(&mut bytes, 3);
+        put32(&mut bytes, header.len() as u32);
         let digest: [u8; 32] = Sha256::digest(&bytes).into();
         bytes[8..40].copy_from_slice(&digest);
+        (bytes, digest)
+    }
+
+    #[test]
+    fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
+        let header = header(false, true);
+        let (mut bytes, digest) = fixture(&header);
         let admitted = Standalone::decode(bytes.clone(), 8, digest).unwrap();
         assert_eq!(admitted.source, b"src");
-        assert_eq!(admitted.worker, b"\x7fELF");
+        assert_eq!(admitted.worker, header);
         assert_eq!(admitted.contract, [0x42; 32]);
-        for index in [3, 12, 64, 69, 73, 103, 107] {
+        let n = bytes.len();
+        for index in [3, 12, 64, 69, n - 40, n - 8, n - 4] {
             let mut changed = bytes.clone();
             changed[index] ^= 1;
             assert!(matches!(
@@ -225,5 +286,13 @@ mod tests {
         }
         bytes.pop();
         assert!(matches!(Standalone::decode(bytes, 8, digest), Err(CORRUPT)));
+    }
+
+    #[test]
+    fn a_matching_digest_cannot_admit_a_foreign_or_non_executable_worker() {
+        for worker in [vec![0; 64], header(true, true), header(false, false)] {
+            let (bytes, digest) = fixture(&worker);
+            assert!(matches!(Standalone::decode(bytes, 8, digest), Err(CORRUPT)));
+        }
     }
 }

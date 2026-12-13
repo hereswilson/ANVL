@@ -200,6 +200,6 @@ fn panic_code(payload: &anvl_runtime::PanicPayload) -> (u64, u64) {
 }
 
 pub use codegen::compile;
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 pub use process::Standalone;
 pub use process::{Execution, LinkedProgram};
