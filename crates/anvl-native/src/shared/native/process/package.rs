@@ -1,12 +1,15 @@
-//! Linux executables retain a trusted parent and its exact linked worker.
+//! Standalone executables retain a trusted parent and its exact linked worker.
 //! The digest detects corruption. It is not a signature or a trust decision
 //! about an executable obtained from somebody else.
+#[cfg(target_os = "linux")]
 mod release;
 use super::*;
 use ::object::{Object, ObjectSection};
+#[cfg(target_os = "linux")]
 pub use release::Release;
 use sha2::{Digest, Sha256};
 use std::ops::Range;
+#[cfg(unix)]
 use std::os::unix::fs::{FileExt, OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
@@ -14,7 +17,7 @@ const MAX_PAYLOAD: usize = 4 * 1024 * 1024;
 const MAX_IMAGE: usize = 256 * 1024 * 1024;
 const CORRUPT: NativeError = NativeError::Invalid("corrupt standalone executable");
 
-// The packager fills this slot in the output ELF's writable data segment.
+// The packager fills this slot in the output ELF or PE writable data section.
 // Appending bytes to an ordinary CLI never enables standalone execution.
 #[repr(C)]
 struct Slot {
@@ -54,7 +57,11 @@ fn root(len: usize, slot: usize, parts: [Hash; 3]) -> Hash {
 }
 
 fn image() -> Result<(fs::File, usize), NativeError> {
-    let image = fs::File::open("/proc/self/exe").map_err(io_error)?;
+    #[cfg(windows)]
+    let path = std::env::current_exe().map_err(io_error)?;
+    #[cfg(unix)]
+    let path = "/proc/self/exe";
+    let image = fs::File::open(path).map_err(io_error)?;
     let len = image.metadata().map_err(io_error)?.len();
     if len > MAX_IMAGE as u64 {
         return Err(NativeError::Unsupported("standalone executable size"));
@@ -63,7 +70,7 @@ fn image() -> Result<(fs::File, usize), NativeError> {
 }
 
 fn digest_offset(data: &[u8], tag: &[u8; 16]) -> Result<usize, NativeError> {
-    let file = ::object::File::parse(data).map_err(|_| CORRUPT)?;
+    let file = ::object::NativeFile::parse(data).map_err(|_| CORRUPT)?;
     let section = file.section_by_name(".data").ok_or(CORRUPT)?;
     let (start, _) = section.file_range().ok_or(CORRUPT)?;
     let data = section.data().map_err(|_| CORRUPT)?;
@@ -81,7 +88,7 @@ fn digest_offset(data: &[u8], tag: &[u8; 16]) -> Result<usize, NativeError> {
 fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
     let p = &program.program;
     let parameters = &p.functions[p.entry as usize].signature.parameters;
-    if p.target != Target::LinuxX64V2
+    if p.target != host_target()?
         || parameters.len() > 128
         || !text_entry(p)
             && parameters.iter().any(|(repr, mode, _)| {
@@ -98,7 +105,7 @@ fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
             })
     {
         return Err(NativeError::Unsupported(
-            "standalone requires Linux x64 with read-only integers or bools, or one read-only text argument",
+            "standalone requires read-only integers or bools, or one read-only text argument",
         ));
     }
     Ok(())
@@ -145,19 +152,21 @@ impl LinkedProgram<'_> {
         let (first, last) = tail.split_at(tail.len() / 2);
         let digest = root(bytes.len(), slot, [prefix, first, last].map(Sha256::digest));
         bytes[slot..slot + 32].copy_from_slice(&digest);
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(output)
-            .map_err(|error| match error.kind() {
-                std::io::ErrorKind::AlreadyExists => NativeError::Invalid("output already exists"),
-                _ => io_error(error),
-            })?;
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        options.mode(0o600);
+        let mut file = options.open(output).map_err(|error| match error.kind() {
+            std::io::ErrorKind::AlreadyExists => NativeError::Invalid("output already exists"),
+            _ => io_error(error),
+        })?;
         file.write_all(&bytes)
             .and_then(|()| file.sync_all())
-            .and_then(|()| file.set_permissions(fs::Permissions::from_mode(0o700)))
-            .map_err(io_error)
+            .map_err(io_error)?;
+        #[cfg(unix)]
+        file.set_permissions(fs::Permissions::from_mode(0o700))
+            .map_err(io_error)?;
+        Ok(())
     }
 }
 
@@ -190,13 +199,28 @@ impl Standalone {
             _ => return Err(CORRUPT),
         }
         let (image, len) = image()?;
-        Self::decode(
-            |out, pos| image.read_exact_at(out, pos as u64),
-            len,
-            slot,
-            digest,
-        )
-        .map(Some)
+        #[cfg(unix)]
+        let read = |out: &mut [u8], pos: usize| image.read_exact_at(out, pos as u64);
+        #[cfg(windows)]
+        let read = |mut out: &mut [u8], mut pos: usize| {
+            use std::io::ErrorKind;
+            use std::os::windows::fs::FileExt;
+            // Each call supplies its own offset, even on short reads. Never
+            // depend on the file cursor shared with the other hash threads.
+            while !out.is_empty() {
+                match image.seek_read(out, pos as u64) {
+                    Ok(0) => return Err(ErrorKind::UnexpectedEof.into()),
+                    Ok(n) => {
+                        out = &mut out[n..];
+                        pos += n;
+                    }
+                    Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                    Err(e) => return Err(e),
+                }
+            }
+            Ok(())
+        };
+        Self::decode(read, len, slot, digest).map(Some)
     }
 
     fn decode(
@@ -260,9 +284,15 @@ impl Standalone {
         let worker_len = get32(&bytes, footer + 36)? as usize;
         let worker = footer.checked_sub(worker_len).ok_or(CORRUPT)?;
         let payload = worker.checked_sub(payload_len).ok_or(CORRUPT)?;
-        if payload_len > MAX_PAYLOAD
-            || payload < DIGEST_AND_OFFSET
-            || !bytes[worker..footer].starts_with(b"\x7fELF")
+        if payload_len > MAX_PAYLOAD || payload < DIGEST_AND_OFFSET {
+            return Err(CORRUPT);
+        }
+        // NativeFile parses only the host's format and pointer width
+        // (ELF64 on Linux, PE32+ on Windows).
+        let image = ::object::NativeFile::parse(&bytes[worker..footer]).map_err(|_| CORRUPT)?;
+        if !image.is_64()
+            || image.architecture() != ::object::Architecture::X86_64
+            || image.kind() != ::object::ObjectKind::Executable
         {
             return Err(CORRUPT);
         }
@@ -276,6 +306,7 @@ impl Standalone {
         })
     }
 
+    #[cfg(any(test, target_os = "linux"))]
     fn payload(&self) -> &[u8] {
         &self.bytes[self.payload.clone()]
     }
@@ -291,6 +322,7 @@ impl Standalone {
     fn stage(&self) -> Result<(Directory, PathBuf), NativeError> {
         let directory = Directory::create()?;
         let executable = directory.write("program.exe", self.worker())?;
+        #[cfg(unix)]
         fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
         Ok((directory, executable))
     }
@@ -328,14 +360,50 @@ mod tests {
         move |out, offset| (&bytes[offset..]).read_exact(out)
     }
 
-    fn fixture(slot: usize, source_len: u32) -> (Vec<u8>, [u8; 32]) {
+    #[cfg(windows)]
+    fn header(arm: bool, executable: bool) -> Vec<u8> {
+        let mut header = [0; 4096];
+        fs::File::open(std::env::current_exe().unwrap())
+            .unwrap()
+            .read_exact(&mut header)
+            .unwrap();
+        let coff = get32(&header, 0x3c).unwrap() as usize + 4;
+        if arm {
+            header[coff..coff + 2]
+                .copy_from_slice(&::object::pe::IMAGE_FILE_MACHINE_ARM64.to_le_bytes());
+        }
+        if !executable {
+            header[coff + 19] |= 0x20; // IMAGE_FILE_DLL
+        }
+        header.to_vec()
+    }
+
+    #[cfg(unix)]
+    fn header(arm: bool, executable: bool) -> Vec<u8> {
+        use ::object::{Architecture, BinaryFormat, Endianness};
+        let arch = if arm {
+            Architecture::Aarch64
+        } else {
+            Architecture::X86_64
+        };
+        let mut bytes = ::object::write::Object::new(BinaryFormat::Elf, arch, Endianness::Little)
+            .write()
+            .unwrap();
+        if executable {
+            bytes[16..18].copy_from_slice(&::object::elf::ET_EXEC.to_le_bytes());
+        }
+        bytes
+    }
+
+    fn fixture(slot: usize, source_len: u32, worker: &[u8]) -> (Vec<u8>, [u8; 32]) {
         // A synthetic image exercises admission only. No worker is executed.
         let mut bytes = vec![0; slot + 56];
         bytes[slot + 32..slot + 36].copy_from_slice(&(slot as u32).to_le_bytes());
-        bytes.extend_from_slice(b"src\x7fELF");
+        bytes.extend_from_slice(b"src");
+        bytes.extend_from_slice(worker);
         bytes.extend_from_slice(&[0x42; 32]);
         bytes.extend_from_slice(&source_len.to_le_bytes());
-        bytes.extend_from_slice(&4u32.to_le_bytes());
+        bytes.extend_from_slice(&(worker.len() as u32).to_le_bytes());
         // Independent v3 transcript. Cover an odd tail and the split itself.
         let mid = slot + (bytes.len() - slot) / 2;
         let mut transcript = b"ANVL.image.v3\0".to_vec();
@@ -351,11 +419,12 @@ mod tests {
 
     #[test]
     fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
-        let (mut bytes, digest) = fixture(8, 3);
+        let worker = header(false, true);
+        let (mut bytes, digest) = fixture(8, 3, &worker);
         let decode = |bytes: &[u8]| Standalone::decode(reader(bytes), bytes.len(), 8, digest);
         let admitted = decode(&bytes).unwrap();
         assert_eq!(admitted.payload(), b"src");
-        assert_eq!(admitted.worker(), b"\x7fELF");
+        assert_eq!(admitted.worker(), worker);
         assert_eq!(admitted.contract, [0x42; 32]);
         for index in 0..bytes.len() {
             let mut changed = bytes.clone();
@@ -369,8 +438,9 @@ mod tests {
     #[test]
     fn valid_digest_does_not_allow_source_to_overlap_the_digest_or_offset() {
         // 20 bytes of padding and three source bytes follow the offset.
+        let worker = header(false, true);
         let decode = |source_len| {
-            let (bytes, digest) = fixture(8, source_len);
+            let (bytes, digest) = fixture(8, source_len, &worker);
             Standalone::decode(reader(&bytes), bytes.len(), 8, digest)
         };
         assert_eq!(decode(23).unwrap().payload().len(), 23);
@@ -392,19 +462,21 @@ mod tests {
 
     #[test]
     fn taking_source_once_leaves_only_the_exact_worker_for_staging() {
-        let (bytes, digest) = fixture(8, 3);
+        let worker = header(false, true);
+        let (bytes, digest) = fixture(8, 3, &worker);
         let mut admitted = Standalone::decode(reader(&bytes), bytes.len(), 8, digest).unwrap();
         assert_eq!(admitted.take_source(), b"src");
         assert!(admitted.take_source().is_empty());
         let (_directory, executable) = admitted.stage().unwrap();
-        assert_eq!(fs::read(executable).unwrap(), b"\x7fELF");
+        assert_eq!(fs::read(executable).unwrap(), worker);
         assert_eq!(admitted.contract, [0x42; 32]);
     }
 
     #[test]
     fn launcher_prefix_is_verified_in_bounded_reads_including_the_partial_last_block() {
         let slot = 2 * 64 * 1024 + 7;
-        let (mut bytes, digest) = fixture(slot, 3);
+        let worker = header(false, true);
+        let (mut bytes, digest) = fixture(slot, 3, &worker);
         let decode = |bytes: &[u8]| {
             Standalone::decode(
                 |out, pos| {
@@ -417,12 +489,23 @@ mod tests {
             )
         };
         let admitted = decode(&bytes).unwrap();
-        assert_eq!(admitted.worker(), b"\x7fELF");
+        assert_eq!(admitted.worker(), worker);
         assert_eq!(admitted.payload(), b"src");
         for i in [0, 65535, 65536, slot - 1, slot, slot + 32, bytes.len() - 1] {
             bytes[i] ^= 1;
             assert!(matches!(decode(&bytes), Err(CORRUPT)));
             bytes[i] ^= 1;
+        }
+    }
+
+    #[test]
+    fn a_matching_digest_cannot_admit_a_foreign_or_non_executable_worker() {
+        for worker in [vec![0; 64], header(true, true), header(false, false)] {
+            let (bytes, digest) = fixture(8, 3, &worker);
+            assert!(matches!(
+                Standalone::decode(reader(&bytes), bytes.len(), 8, digest),
+                Err(CORRUPT)
+            ));
         }
     }
 }

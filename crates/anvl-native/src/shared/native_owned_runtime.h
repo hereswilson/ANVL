@@ -154,8 +154,9 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
         if (index>cursor->index) {found=cursor->index+1;i=cursor->after;}
     }
     while (i<length) {
-        /* SSE2 is baseline on both native targets. Only advance across a
-           complete ASCII block. Mixed blocks still use strict UTF-8 below. */
+#if defined(__SSE2__) || defined(_M_X64)
+        /* Skip complete ASCII blocks on x64. Other targets and mixed
+           blocks use the same strict UTF-8 decoder below. */
         if (count && length-i>=16 && bytes[i]<128) {
             __m128i block;
             memcpy(&block,bytes+i,sizeof block);
@@ -164,6 +165,7 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
                 continue;
             }
         }
+#endif
         uint32_t scalar=bytes[i++];unsigned extra;
         if (scalar<128) extra=0;
         else if (scalar>=0xc2&&scalar<=0xdf) {extra=1;scalar&=31;}

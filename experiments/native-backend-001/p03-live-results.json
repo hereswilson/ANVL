@@ -276,15 +276,15 @@
   "hosts": {
     "ubuntu_wsl": {
       "exit_code": 0,
-      "log": "target/native-backend-001/p03-replay-integrate-native-ubuntu.log",
+      "log": "target/native-backend-001/p03-replay-arm64-merge-ubuntu.log",
       "log_sha256": "2617b8eb8e6db747e7bd168d2d171a02ebbae40e80a9f8ad9c189514f937d93a",
       "producer_sha256": "df663b69ecee43b212382c4ee503c2dbee5e72d369fe38c1f674bff872a1092f"
     },
     "windows": {
       "exit_code": 0,
-      "log": "target/native-backend-001/p03-replay-integrate-native-windows.log",
-      "log_sha256": "60a9de2b9199da43db426bb239c449c84584d345022607d86976ea59f0b28059",
-      "producer_sha256": "3ea2766565221fcfe75d2f41225328f924e3ffbc1fab473bca459b831c52cca9"
+      "log": "target/native-backend-001/p03-replay-arm64-merge-windows.log",
+      "log_sha256": "79a3773eb3b9e8be43eb24072a76dae9107b2ada177fb0c17fb45d1701280439",
+      "producer_sha256": "444bf6978e0e2004e2c2100350924296c9d5fe2a6418ea64b242b2956d180520"
     }
   },
   "input_hashes": {
@@ -304,7 +304,7 @@
     "Cargo.toml": "c0f3d88c3d8f76e721ba5bc2b41b5c050349aaf7e75fcd91c81cba706c85dd44",
     "crates/anvl-diagnostic/Cargo.toml": "e2bc368e9251718f291004c2072dea26fe05c78af2adc7aea112dd774b88c183",
     "crates/anvl-diagnostic/src/lib.rs": "ccde26769cd71a76e2c1bbea831bbb5fcab0e7d81d892b5ff73ff00f8696e787",
-    "crates/anvl-elaborate/Cargo.toml": "6fff82d65322f63547c040bce155e109ea644e4f737db83a7f537917a4d3c2fd",
+    "crates/anvl-elaborate/Cargo.toml": "1cd471a6bbdd003b2c6cbfb936e6096686d1f6725923feaee7e5f25704179487",
     "crates/anvl-elaborate/build.rs": "89c267a10dec0c659dac1d03ee82b902f2de656557a7fdb3e3a29d5d53d40754",
     "crates/anvl-elaborate/src/body_parallel_bench.rs": "166c6849dd77c4936f57e94b97fb78bf8fcfe38c6549e23467dfddc7787950e1",
     "crates/anvl-elaborate/src/instantiation.rs": "8e6af43531a152744f57ae4edcdcb678d825a6f3f77dc380117e0fd195f1e3f0",

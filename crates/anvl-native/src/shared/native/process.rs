@@ -1,11 +1,13 @@
 use super::*;
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 mod package;
 use anvl_runtime::{
     MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
 };
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub use package::{Release, Standalone};
+pub use package::Release;
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+pub use package::Standalone;
 #[cfg(not(target_os = "linux"))]
 use std::net::{TcpListener, TcpStream as WorkerStream};
 #[cfg(target_os = "linux")]
@@ -45,7 +47,14 @@ impl Directory {
         }
         #[cfg(not(unix))]
         fs::create_dir(&dir).map_err(io_error)?;
-        Ok(Self(dir))
+        let directory = Self(dir);
+        // Freshly linked and packaged workers use the same AppContainer launcher.
+        #[cfg(all(windows, anvl_native_sdk))]
+        directory.write(
+            "launcher.exe",
+            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),
+        )?;
+        Ok(directory)
     }
     fn write(&self, name: &str, bytes: &[u8]) -> Result<PathBuf, NativeError> {
         let path = self.0.join(name);
@@ -136,11 +145,6 @@ impl<'a> Artifact<'a> {
         let object = directory.write("module.o", &self.object)?;
         let runtime = directory.write("runtime.o", runtime)?;
         let executable = directory.0.join("program.exe");
-        #[cfg(all(windows, anvl_native_sdk))]
-        directory.write(
-            "launcher.exe",
-            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),
-        )?;
         let staging_time = staging_started.elapsed();
         let mut command = Command::new(sdk.linker.path());
         command.env_clear().args(&sdk.link_before);

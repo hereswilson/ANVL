@@ -61,10 +61,11 @@ deadline. The interpreter has separate execution limits. Use 1–16 workers
 Both I/O modes give the program only text. It gets no filesystem or socket handle.
 
 4. Build a [telemetry validator](examples/telemetry-validation/validator.anvl)
-   in Ubuntu x86-64 with the pinned native SDK. It prints `0` for this reading.
+   on Ubuntu or Windows x86-64 with the pinned native SDK. It prints `0` for this reading.
    Use a fresh output path. This development executable embeds the source,
    a launcher and a compiled worker. It revalidates the program at startup
-   and needs Linux procfs, executable temporary storage and Unix sockets.
+   and needs executable temporary storage. Linux uses procfs, Unix sockets
+   and seccomp. Windows uses the same AppContainer launcher as native runs.
    It accepts scalar arguments or one read-only UTF-8 text argument up to
    64 KiB. The program receives only the bytes supplied by the caller.
 
@@ -324,9 +325,25 @@ after updating the pins. The `--compare-native` command below requires native
 execution at both optimization levels. It prints `native: matched` and returns
 `42` on success. A regular test run can skip SDK-dependent tests.
 
-For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
-in WSL2 for native execution. From the same checkout in Ubuntu, keep the
-Linux build artifacts separate and compare both native modes with the interpreters.
+On Windows x64, use an MSVC developer shell to build the CLI. ANVL looks
+for the pinned headers in Visual Studio 2022 Community, then Build Tools
+(both with the system Windows Kits), then a per-user installation under
+`%LOCALAPPDATA%\Programs\ANVL\BuildTools`. The last layout contains both
+`VC\Tools\MSVC\14.44.35207` and `Windows Kits\10`. ANVL uses one layout
+for headers and libraries. A mismatched library hash stops native execution.
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $PWD 'target\msvc'
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+& "$env:CARGO_TARGET_DIR\release\anvl.exe" run examples/quickstart.anvl --compare-native --compare-lowered
+& "$env:CARGO_TARGET_DIR\release\anvl.exe" build examples/telemetry-validation/validator.anvl --native -o .\telemetry.exe
+.\telemetry.exe 42 10 100 true true
+```
+
+Use a fresh output name. The built executable runs without the compiler or
+SDK. Its digest detects accidental corruption and provides no publisher
+authentication. To test Ubuntu in WSL2 from the same checkout, keep
+the Linux build artifacts separate and compare both native modes with the interpreters.
 
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/anvl-ailang-target"
@@ -341,6 +358,34 @@ observation/replay protocol. Unsupported representations produce an error.
 `--compare-native` compares both optimization levels with the interpreters;
 `examples/basics/run.py --compare-native` also reports native coverage.
 Plain `anvl run` continues to use the reference and SSA interpreters.
+
+**Experimental Linux Arm64 objects.** Build the CLI with `native-arm64`
+to cross-compile without an Arm64 machine. The output is a relocatable
+Armv8-A ELF object for ANVL's private worker ABI. Linking requires an
+AArch64 runtime and Linux toolchain. The host linker and `run --native`
+continue to accept only their own x86-64 target.
+
+```sh
+cargo build --locked -p anvl-elaborate --features native-arm64 --bin anvl
+target/debug/anvl build examples/quickstart.anvl --native \
+  --emit-object aarch64-unknown-linux-gnu -o quickstart.o
+```
+
+On Linux or WSL, test both native optimization levels with an AArch64 Linux
+cross compiler, static libc and QEMU. The first command checks two programs
+over every pair of unsigned bytes using a C test driver. The second boots a
+Linux kernel with initramfs and seccomp support to run the actual sandboxed
+workers. Set `ARM64_KERNEL` to a bootable Arm64 Linux kernel image.
+
+```sh
+cargo test --locked -p anvl-elaborate --features native-arm64 --test arm64 -- --include-ignored
+python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL"
+```
+
+The tests default to `aarch64-linux-gnu-gcc`, `qemu-aarch64` and
+`qemu-system-aarch64`. Override executable paths with `AARCH64_CC`,
+`QEMU_AARCH64` and `QEMU_SYSTEM_AARCH64`. If you set `CARGO_TARGET_DIR`,
+substitute its `debug/anvl` path in both examples.
 
 Native primitive, helper and ABI conformance uses separate AOT test processes
 and the same pinned SDK. Run the regular suite with

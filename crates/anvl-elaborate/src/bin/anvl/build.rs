@@ -1,27 +1,52 @@
-//! Linux standalone builds. The ordinary CLI never accepts a worker or launcher path.
+//! Standalone builds and object emission. The ordinary CLI never accepts a worker or launcher path.
 use super::{MachineInput, Path, shared};
 use anvl_runtime::SemanticObservation;
 use shared::native;
 
+pub(super) fn object_target(triple: &std::ffi::OsStr) -> Result<shared::Target, String> {
+    if triple != "aarch64-unknown-linux-gnu" {
+        return Err("unsupported object target (expected aarch64-unknown-linux-gnu)".into());
+    }
+    #[cfg(feature = "native-arm64")]
+    return Ok(shared::Target::LinuxArm64);
+    #[cfg(not(feature = "native-arm64"))]
+    Err("Arm64 object emission requires rebuilding anvl with --features native-arm64".into())
+}
+
+/// Cross-compilation stops at a relocatable object. No host SDK, linker or
+/// execution authority is selected by the requested target.
+pub(super) fn emit_object(
+    program: &shared::VerifiedLoweredProgram,
+    output: &Path,
+    options: native::Options,
+) -> Result<(), String> {
+    use std::io::Write;
+    let artifact = native::compile(program, &options)
+        .map_err(|e| format!("native object build failed: {e:?}"))?;
+    std::fs::File::create_new(output)
+        .and_then(|mut file| file.write_all(artifact.object_bytes()))
+        .map_err(|e| format!("cannot write native object {}: {e}", output.display()))
+}
+
 pub(super) struct Embedded {
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     bundle: native::Standalone,
 }
 
 pub(super) fn embedded() -> Result<Option<Embedded>, String> {
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     return native::Standalone::current()
         .map(|result| result.map(|bundle| Embedded { bundle }))
         .map_err(|e| format!("standalone admission failed: {e:?}"));
-    #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+    #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     Ok(None)
 }
 
 impl Embedded {
     pub(super) fn take_source(&mut self) -> Vec<u8> {
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
         return self.bundle.take_source();
-        #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+        #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
         unreachable!("embedded() always returns None on this platform")
     }
 
@@ -30,16 +55,16 @@ impl Embedded {
         program: &shared::VerifiedLoweredProgram,
         input: &MachineInput,
     ) -> Result<SemanticObservation, String> {
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
         return self
             .bundle
             .execute(program, input)
             .map(|execution| execution.observation)
             .map_err(|e| format!("native execution failed: {e:?}"));
-        #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+        #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
         {
             let _ = (program, input);
-            Err("standalone execution requires Linux x86-64".into())
+            Err("standalone execution requires Linux or Windows x86-64".into())
         }
     }
 }
@@ -51,9 +76,13 @@ pub(super) fn emit(
     output: &Path,
     options: native::Options,
 ) -> Result<(), String> {
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     {
-        #[cfg(not(anvl_release_launcher))]
+        #[cfg(windows)]
+        if release.is_some() {
+            return Err("standalone --release requires Linux x86-64".into());
+        }
+        #[cfg(all(target_os = "linux", not(anvl_release_launcher)))]
         if release.is_some() {
             return Err(
                 "release launcher unavailable. Build the CLI with examples/native-tools/build.sh"
@@ -62,11 +91,11 @@ pub(super) fn emit(
         }
         let linked = native::compile(program, &options)
             .and_then(|artifact| {
+                #[cfg(anvl_release_launcher)]
                 if release.is_some() {
-                    artifact.link_release(options.workers)
-                } else {
-                    artifact.link(options.workers)
+                    return artifact.link_release(options.workers);
                 }
+                artifact.link(options.workers)
             })
             .map_err(|e| format!("native build failed: {e:?}"))?;
         #[cfg(anvl_release_launcher)]
@@ -99,9 +128,9 @@ pub(super) fn emit(
             .save(source, output)
             .map_err(|e| format!("native build failed: {e:?}"))
     }
-    #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+    #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     {
         let _ = (program, source, release, output, options);
-        Err("standalone native build requires Linux x86-64".into())
+        Err("standalone native build requires Linux or Windows x86-64".into())
     }
 }

@@ -84,7 +84,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](../crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](../experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](../crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](../tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](../crates/anvl-wasm/tests/emitter.rs), [Component packaging](../crates/anvl-wasm/tests/component.rs) and [source cases](../crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](../tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. Both native modes now run directly on the updated Ubuntu host. | Repeat the separate [native](../crates/anvl-native/tests/native_scalar.rs) and [standalone](../crates/anvl-elaborate/tests/standalone.rs) checks on the pinned Windows MSVC target. Release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](../crates/anvl-elaborate/tests/cli.rs), [native execution](../crates/anvl-native/tests/native_scalar.rs) and [standalone builds](../crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. [Linux Arm64 objects](../crates/anvl-elaborate/tests/arm64.rs) run under emulation. | Qualify a pinned Arm64 SDK, host execution and packaging. Check Linux and Windows on physical Arm64 hardware. Release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](../crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](../examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](../experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -100,6 +100,50 @@ choices outside the milestone and selected-feature counts.
 | ADOPT0 Developer preview | Planned | The [agent workflow pilot](../experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
 
 ### Reading the native and application plans
+
+**Windows native execution, December 13, 2026.** A per-user installation
+of MSVC `14.44.35207` and Windows SDK `10.0.26100.0` matched all ten
+Windows [SDK hashes](../crates/anvl-native/src/shared/native-sdk.json)
+including Clang and the linker. The [SDK lookup](../crates/anvl-native/src/dev_sdk.rs)
+selects one layout with matching header versions before checking the pins.
+The x64 release CLI returned 42 with `--native-opt none` and `speed`.
+Both modes matched the interpreters on the ten [telemetry cases](../examples/telemetry-validation/browser/build.mjs).
+Across all 19 [example suites](../examples/basics/run.py), 496 of 496
+settled cases passed. Both native modes matched all 313 values and 57
+panics. The other 126 cases checked rejection. With provisional probes
+included, 405 of 406 expected executions reached native comparison and
+matched. Function-value case 17 stopped at `O4002` as on Ubuntu.
+At `cc69372` the [standalone command](../crates/anvl-elaborate/src/bin/anvl/build.rs)
+rejected Windows builds. It now packages a Windows x64 PE executable with
+its source and linked worker. Launch still goes through AppContainer.
+With no compiler on `PATH`, the packaged telemetry validator returned 0,
+1 and 4 for in-range, invalid and above-range readings at each optimization
+level. The [standalone tests](../crates/anvl-elaborate/tests/standalone.rs)
+cover corruption, overwrite refusal, checked panics and the 65,536-byte UTF-8 limit.
+
+The Windows x64 host also cross-compiled the CLI for x86 and Arm64.
+The x86 interpreter returned 42 on the quickstart and passed all 46
+settled basic probes and all 11 programs (600-second per-program timeout
+for the debug build). It rejected `--native` as expected. The Arm64 PE
+header was checked, with execution still unverified.
+
+**Linux Arm64 object emission, December 13, 2026.** The opt-in
+`native-arm64` feature emits Armv8-A ELF objects. The [C test driver](../crates/anvl-elaborate/tests/arm64/checked_pair.c)
+ran two programs with QEMU's Cortex-A53 model at `none` and `speed`.
+Each mode checked all 65,536 pairs of `u8` operands per program. Addition
+produced 32,896 sums and 32,640 overflow panics. Guarded subtraction
+produced 32,896 differences and 32,640 panics carrying the expected UTF-8
+literal. This covers the complete input domain of these two programs.
+
+The [full-system test](../crates/anvl-elaborate/tests/arm64/guest.py)
+boots a Linux kernel without network adapters or shared drives. A
+[test parent](../crates/anvl-elaborate/tests/arm64/guest.c) checks the real
+worker's startup protocol, sandbox readiness, output and exit. Both modes
+passed the quickstart and all ten telemetry cases. Run the [explicit emulator
+commands](../README.md#five-minute-quickstart) to repeat these results.
+Ordinary CLI tests do not boot a guest. Hardware execution, performance,
+Arm64 standalone packaging and the general correctness of generated code
+remain unverified.
 
 **Ubuntu native linking restored, December 13, 2026.** The
 [SDK manifest](../crates/anvl-native/src/shared/native-sdk.json) now pins

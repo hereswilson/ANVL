@@ -28,7 +28,13 @@ static int enter_sandbox(void) {
         setrlimit(RLIMIT_STACK, &stack) || setrlimit(RLIMIT_NOFILE, &files)) return 0;
     struct sock_filter rules[] = {
         BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch)),
+#if defined(__aarch64__)
+        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_AARCH64, 1, 0),
+#elif defined(__x86_64__)
         BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_X86_64, 1, 0),
+#else
+#error "unsupported native sandbox architecture"
+#endif
         BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
         BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
         ANVL_CHANNEL(__NR_read), ANVL_CHANNEL(__NR_recvfrom),
