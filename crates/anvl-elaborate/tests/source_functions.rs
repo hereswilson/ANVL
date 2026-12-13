@@ -308,6 +308,22 @@ fn generic_copies_close_calls_binders_and_function_values() {
 }
 
 #[test]
+fn generic_function_values_keep_both_origin_and_closed_arguments() {
+    check(
+        r#"module main;
+        fn first<T>(x:T)->u8 { 5_u8 }
+        fn second<T>(x:T)->u8 { 13_u8 }
+        fn use_both<T>(take x:T)->u8 !{panic} {
+            let a:fn(T)->u8 = first;
+            let b:fn(T)->u8 = second;
+            a(x) * 2_u8 + b(x)
+        }
+        fn main()->u8 !{panic} { use_both(true) + use_both(7_u32) }"#,
+        46,
+    );
+}
+
+#[test]
 fn generic_copy_names_use_readable_prelude_types() {
     let compiled = compile_source(b"module main; fn stop<T>(take x:T)->u8 !{panic} { assert(false); 0_u8 } fn main()->u8 !{panic} { stop(Option::Some(7_u8)) }", TargetPointerWidth::W64).unwrap();
     assert!(
