@@ -6802,6 +6802,11 @@ pub fn check_modules_with_workers(
             .ok_or(TypeError::RejectedInput)?;
         for symbol in module.symbols() {
             if !checker.charge_operations(1) {
+                // The symbol is resolved even when its type cannot be checked.
+                declarations.push(CheckedDeclaration {
+                    symbol: symbol.id().into(),
+                    ty: None,
+                });
                 break;
             }
             if let Some(operation) = resolved.external_function(symbol.id()) {
