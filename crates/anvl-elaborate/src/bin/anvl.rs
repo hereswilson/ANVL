@@ -7,6 +7,8 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 mod build;
 #[path = "anvl/display.rs"]
 mod display;
+#[path = "anvl/impact.rs"]
+mod impact;
 #[path = "anvl/serve.rs"]
 mod serve;
 
@@ -47,6 +49,12 @@ fn run() -> Result<(), String> {
             .ok_or_else(usage)?;
         (command, arguments.next().ok_or_else(usage)?)
     };
+    let candidate = if command == "impact" {
+        Some(arguments.next().ok_or_else(usage)?)
+    } else {
+        None
+    };
+    let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
@@ -75,6 +83,37 @@ fn run() -> Result<(), String> {
     let mut positional = false;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
+        if candidate.is_some() {
+            if !positional && text == "--case" {
+                if cases.len() == 16 {
+                    return Err("impact accepts at most 16 cases".into());
+                }
+                cases.push(Vec::new());
+                continue;
+            }
+            if let Some(case) = cases.last_mut() {
+                if !positional && text == "--" {
+                    positional = true;
+                } else if case.len() == 128 || (!positional && text.starts_with("--")) {
+                    return Err(usage());
+                } else {
+                    case.push(argument.into_string().map_err(|_| usage())?);
+                }
+                continue;
+            }
+            if !text.starts_with("--")
+                || matches!(
+                    text,
+                    "--" | "--std"
+                        | "--native"
+                        | "--native-opt"
+                        | "--compare-native"
+                        | "--compare-lowered"
+                )
+            {
+                return Err(usage());
+            }
+        }
         if command == "build"
             && !matches!(
                 text,
@@ -170,6 +209,16 @@ fn run() -> Result<(), String> {
         }
     }
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
+    if let Some(candidate) = candidate {
+        return impact::report(
+            Path::new(&path),
+            Path::new(&candidate),
+            &cases,
+            limits,
+            machine_limits,
+            workers,
+        );
+    }
     let mut budget = AdmissionBudget::new(limits);
     if (command != "run" && !values.is_empty())
         || !matches!(command.as_str(), "check" | "run" | "build" | "serve")
@@ -189,13 +238,7 @@ fn run() -> Result<(), String> {
     let bytes = if let Some(bundle) = &mut embedded {
         bundle.take_source()
     } else {
-        let mut bytes = Vec::new();
-        fs::File::open(Path::new(&path))
-            .and_then(|file| {
-                file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
-                    .read_to_end(&mut bytes)
-            })
-            .map_err(|error| format!("cannot read source: {error}"))?;
+        let mut bytes = read_source(Path::new(&path))?;
         if with_std {
             // Append declarations so application spans and the module header stay intact.
             // Standalone builds already carry the complete source in their bundle.
@@ -228,35 +271,8 @@ fn run() -> Result<(), String> {
             workers,
         )
     };
-    let compiled = compile.map_err(|error| {
-        let hint = match &error {
-            anvl_elaborate::CheckedCompilationError::Link(anvl_ssa::LoweringError::Admission(
-                reason,
-            )) => admission_hint(reason),
-            _ => String::new(),
-        };
-        if let Some(issue) = diagnostic {
-            let offset = bytes
-                .get(issue.offset..)
-                .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
-                .map_or(issue.offset, |next| issue.offset + next);
-            let source = anvl_syntax::SourceText::new(bytes.clone());
-            let position = source
-                .position(offset)
-                .map(|position| position.human())
-                .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
-            format!(
-                "source admission failed: {}:{}:{}: {}: {}",
-                Path::new(&path).display(),
-                position.line,
-                position.column,
-                issue.code,
-                issue.message
-            )
-        } else {
-            format!("source admission failed: {error:?}{hint}")
-        }
-    })?;
+    let compiled =
+        compile.map_err(|error| source_error(error, diagnostic, &bytes, Path::new(&path)))?;
     for (name, count) in &compiled.generic_copies {
         eprintln!("generic copies: {name}: {count}");
     }
@@ -319,13 +335,7 @@ fn run() -> Result<(), String> {
     let program = compiled.program;
     let input_started = std::time::Instant::now();
 
-    let signature = program
-        .functions()
-        .iter()
-        .find(|function| function.function().subject() == program.entry())
-        .ok_or("missing entry signature")?
-        .function()
-        .signature();
+    let signature = entry_signature(&program)?;
     let text_entry = matches!(
         signature.parameters(),
         [SsaType::Language(CanonicalType::Primitive(
@@ -501,6 +511,64 @@ fn read_input(path: &Path) -> Result<String, String> {
         return Err(invalid.into());
     }
     String::from_utf8(bytes).map_err(|_| "input file must be valid UTF-8".into())
+}
+
+fn read_source(path: &Path) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .and_then(|file| {
+            file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
+                .read_to_end(&mut bytes)
+        })
+        .map_err(|error| format!("cannot read source: {error}"))?;
+    Ok(bytes)
+}
+
+fn source_error(
+    error: anvl_elaborate::CheckedCompilationError,
+    diagnostic: Option<anvl_elaborate::CompilationDiagnostic>,
+    bytes: &[u8],
+    path: &Path,
+) -> String {
+    let hint = match &error {
+        anvl_elaborate::CheckedCompilationError::Link(anvl_ssa::LoweringError::Admission(
+            reason,
+        )) => admission_hint(reason),
+        _ => String::new(),
+    };
+    if let Some(issue) = diagnostic {
+        let offset = bytes
+            .get(issue.offset..)
+            .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
+            .map_or(issue.offset, |next| issue.offset + next);
+        let source = anvl_syntax::SourceText::new(bytes.to_vec());
+        let position = source
+            .position(offset)
+            .map(|position| position.human())
+            .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
+        format!(
+            "source admission failed: {}:{}:{}: {}: {}",
+            path.display(),
+            position.line,
+            position.column,
+            issue.code,
+            issue.message
+        )
+    } else {
+        format!("source admission failed: {error:?}{hint}")
+    }
+}
+
+fn entry_signature(
+    program: &anvl_ssa::VerifiedProgram,
+) -> Result<&anvl_ssa::FunctionSignature, String> {
+    Ok(program
+        .functions()
+        .iter()
+        .find(|function| function.function().subject() == program.entry())
+        .ok_or("missing entry signature")?
+        .function()
+        .signature())
 }
 
 fn admit_input(
@@ -922,7 +990,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

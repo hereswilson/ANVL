@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 949,
+    "code_files": 950,
     "exact_change_mentions": 207,
-    "declared_scope_only": 742,
+    "declared_scope_only": 743,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
-    "stale_watchpoints": 6,
+    "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 423,
-  "linked_files": 1295,
+  "linked_files": 1297,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/feature-comparison-and-prospects-2026.md",
@@ -1124,6 +1124,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/display.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/impact.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -13928,9 +13940,25 @@
       ],
       "required_before": "Current native comparison and promotion. The previous replay remains archived.",
       "inputs": 75,
-      "stale": [],
+      "stale": [
+        {
+          "path": "crates/anvl-elaborate/src/lib.rs",
+          "expected": "8ab509038cd2482080441070b66b57175b83f075fd04cf0cd333709045076d2f",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/src/pipeline.rs",
+          "expected": "2541aa397907d7571a17e56723ca47cbd02dbd1dfe84c4e0bfe9b97efb4b9556",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-runtime/src/lib.rs",
+          "expected": "8f6eae5cb3acccc9949db105dc2db37259d50eea5fb358e14e5de76a94ae4e69",
+          "missing": false
+        }
+      ],
       "unverified": [],
-      "status": "inputs_match_not_requalified"
+      "status": "stale_before_reuse"
     },
     {
       "record": "experiments/native-backend-001/layout-live-inputs.json",
@@ -13940,9 +13968,15 @@
       ],
       "required_before": "Live-layout requalification and dependent native claims",
       "inputs": 9,
-      "stale": [],
+      "stale": [
+        {
+          "path": "crates/anvl-runtime/src/lib.rs",
+          "expected": "8f6eae5cb3acccc9949db105dc2db37259d50eea5fb358e14e5de76a94ae4e69",
+          "missing": false
+        }
+      ],
       "unverified": [],
-      "status": "inputs_match_not_requalified"
+      "status": "stale_before_reuse"
     }
   ]
 }

@@ -42,6 +42,236 @@ fn expect(args: &[&str], expected: Result<&str, &str>) {
     }
 }
 
+fn compare(before: &str, after: &str, args: &[&str], success: bool) -> String {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("anvl-impact-{}-{stamp}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let base = dir.join("before.anvl");
+    let candidate = dir.join("after.anvl");
+    fs::write(&base, before).unwrap();
+    fs::write(&candidate, after).unwrap();
+    let output = cli()
+        .arg("impact")
+        .arg(&base)
+        .arg(&candidate)
+        .args(args)
+        .output()
+        .unwrap();
+    fs::remove_file(base).unwrap();
+    fs::remove_file(candidate).unwrap();
+    fs::remove_dir(dir).unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(if success { 0 } else { 1 }),
+        "{output:?}"
+    );
+    if success {
+        assert!(output.stderr.is_empty(), "{output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    } else {
+        assert!(output.stdout.is_empty(), "{output:?}");
+        String::from_utf8(output.stderr).unwrap()
+    }
+}
+
+#[test]
+fn impact_reports_checked_callers_and_only_the_observed_changes() {
+    let source = include_str!("../../../examples/telemetry-validation/validator.anvl");
+    let strict = source.replace("reading >= low", "reading > low");
+    let cases = [
+        "--case", "10", "10", "20", "true", "true", "--case", "10", "10", "20", "false", "true",
+        "--case", "11", "10", "20", "true", "true",
+    ];
+    let report = compare(source, &strict, &cases, true);
+    for line in [
+        "changed: in_range",
+        "main -> in_range [both]",
+        "main(10, 10, 20, true, true): 0 -> 4 [changed]",
+        "main(10, 10, 20, false, true): 1 -> 1 [unchanged]",
+        "main(11, 10, 20, true, true): 0 -> 0 [unchanged]",
+    ] {
+        assert!(report.contains(line), "{report}");
+    }
+    assert!(!report.contains("changed: main"), "{report}");
+    assert!(report.contains("public interface: unchanged"), "{report}");
+    let rejected = compare(source, &source.replace("0_u8", "false"), &cases, false);
+    assert!(
+        rejected.contains("candidate") && rejected.contains("T3001"),
+        "{rejected}"
+    );
+    assert!(!rejected.contains("removed"), "{rejected}");
+    let stopped = compare(
+        source,
+        &strict,
+        &[
+            "--transitions",
+            "1",
+            "--case",
+            "10",
+            "10",
+            "20",
+            "true",
+            "true",
+        ],
+        false,
+    );
+    assert!(
+        stopped.contains("reference engine hit Transitions")
+            && stopped.contains("checked SSA engine hit Transitions"),
+        "{stopped}"
+    );
+    let mut invalid_case = cases;
+    invalid_case[7] = "300";
+    let invalid = compare(source, &strict, &invalid_case, false);
+    assert!(
+        invalid.contains("case 2 (base): argument admission failed"),
+        "{invalid}"
+    );
+}
+
+#[test]
+fn impact_follows_direct_calls_across_versions_and_cycles() {
+    let chain = "module main; fn leaf() -> u8 !{} { 1_u8 } fn caller() -> u8 !{} { leaf() }
+                 fn other() -> u8 !{} { 9_u8 } fn main() -> u8 !{} { caller() }";
+    let changed = chain.replace("1_u8", "2_u8");
+    let report = compare(chain, &changed, &["--case"], true);
+    assert!(report.contains("caller -> leaf [both]"), "{report}");
+    assert!(report.contains("main -> caller [both]"), "{report}");
+    assert!(report.contains("main(): 1 -> 2 [changed]"), "{report}");
+    assert!(
+        !report.contains("other") && !report.contains("changed: caller"),
+        "{report}"
+    );
+    let formatted = chain.replace("1_u8", " // leaf()\n 1_u8");
+    let unchanged = compare(chain, &formatted, &[], true);
+    assert!(
+        unchanged.contains("No function edits") && !unchanged.contains(" -> "),
+        "{unchanged}"
+    );
+    let renamed = chain.replace("leaf", "new_leaf");
+    let report = compare(chain, &renamed, &[], true);
+    assert!(report.contains("caller -> leaf [base]"), "{report}");
+    assert!(
+        report.contains("caller -> new_leaf [candidate]"),
+        "{report}"
+    );
+    let different = compare(
+        chain,
+        "module main; fn main() -> u16 !{} { 2_u16 }",
+        &["--case"],
+        false,
+    );
+    assert!(different.contains("signature"), "{different}");
+
+    let indirect = include_str!("../../../examples/basics/fn_values/01_apply_two_functions.anvl");
+    let report = compare(
+        indirect,
+        &indirect.replace("2_u32", "3_u32"),
+        &["--case"],
+        true,
+    );
+    assert!(
+        report.contains("Indirect targets unresolved in apply [candidate]"),
+        "{report}"
+    );
+    assert!(
+        !report.contains("apply -> double") && !report.contains("main -> double"),
+        "{report}"
+    );
+    assert!(
+        report.contains("main(): 140007 -> 175008 [changed]"),
+        "{report}"
+    );
+
+    let recursive = "module main; fn count(n: u8) -> u8 !{panic} {
+        if n == 0_u8 { 4_u8 } else { count(n - 1_u8) }
+    } fn main() -> u8 !{panic} { count(1_u8) }";
+    let report = compare(recursive, &recursive.replace("4_u8", "5_u8"), &[], true);
+    assert_eq!(
+        report.matches("count -> count [both]").count(),
+        1,
+        "{report}"
+    );
+    assert!(
+        report.contains("main -> count [both]") && report.contains("Behavior untested"),
+        "{report}"
+    );
+}
+
+#[test]
+fn impact_distinguishes_source_edits_from_inferred_changes() {
+    let base_fn = "module main; fn main(n: u8) -> u8 !{} { n }";
+    let guarded = base_fn.replace("!{}", "!{panic} requires n > 0_u8;");
+    let report = compare(base_fn, &guarded, &["--case", "0", "--case", "1"], true);
+    assert!(
+        report.contains("checked effects: !{} -> !{panic}"),
+        "{report}"
+    );
+    assert!(report.contains("contracts changed"), "{report}");
+    assert!(
+        report.contains("main(0): 0 -> panic") && report.contains("main(1): 1 -> 1 [unchanged]"),
+        "{report}"
+    );
+    let inferred = "module main; fn leaf(x:u8) -> u8 { x } fn main(x:u8) -> u8 { leaf(x) }";
+    let report = compare(
+        inferred,
+        &inferred.replace("{ x }", "{ x + 1_u8 }"),
+        &["--case", "5"],
+        true,
+    );
+    assert!(
+        report.contains("changed: leaf") && report.contains("checked facts only: main"),
+        "{report}"
+    );
+    assert!(!report.contains("changed: main"), "{report}");
+    assert_eq!(
+        report.matches("checked effects: !{} -> !{panic}").count(),
+        2,
+        "{report}"
+    );
+    let report = compare(
+        include_str!("../../../examples/basics/generics/01_identity_u32.anvl"),
+        include_str!("../../../examples/basics/generics/02_two_instantiations.anvl"),
+        &[],
+        true,
+    );
+    assert!(report.contains("generic copies: id: 1 -> 2"), "{report}");
+
+    let constant = include_str!("../../../examples/basics/29_const_decl.anvl");
+    let report = compare(
+        constant,
+        &constant.replace("10_u32", "11_u32"),
+        &["--case"],
+        true,
+    );
+    assert!(
+        report.contains("excludes dependencies through constants")
+            && report.contains("No function edits"),
+        "{report}"
+    );
+    assert!(report.contains("main(): 20 -> 22 [changed]"), "{report}");
+}
+
+#[test]
+fn impact_compares_values_independently_of_allocations_and_escapes_returned_text() {
+    let boxed = "module main; fn main() -> Box<u32> { box(5_u32) }";
+    let extra = boxed.replace(
+        "box(5_u32)",
+        "let b = box(0_u32); let x = unbox(take b); box(5_u32)",
+    );
+    let report = compare(boxed, &extra, &["--case"], true);
+    assert!(report.contains("main(): 5 -> 5 [unchanged]"), "{report}");
+    let text = r#"module main; fn main() -> text { "a\nb" }"#;
+    let report = compare(text, text, &["--case"], true);
+    assert!(
+        report.contains(r#"main(): "a\nb" -> "a\nb" [unchanged]"#),
+        "{report}"
+    );
+}
+
 #[test]
 fn library_programs_preserve_ownership_order_and_utf8() {
     let frequency = "word_frequency.anvl";

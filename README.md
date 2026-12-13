@@ -80,6 +80,34 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
    the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
    embeds the same validator compiled to Core WebAssembly. It needs no server.
 
+### See which callers might change
+
+Try a stricter lower bound on a temporary copy of the telemetry validator.
+This example uses the interpreters and works without the native SDK.
+
+```sh
+base=examples/telemetry-validation/validator.anvl
+candidate=$(mktemp)
+sed 's/reading >= low/reading > low/' "$base" > "$candidate"
+"${CARGO_TARGET_DIR:-target}/release/anvl" impact "$base" "$candidate" \
+    --case 10 10 20 true true --case 10 10 20 false true --case 11 10 20 true true
+```
+
+The report identifies `in_range` as the edit and `main` as its caller.
+The public interface stays the same. Only the first reading changes.
+
+```text
+main(10, 10, 20, true, true): 0 -> 4 [changed]
+main(10, 10, 20, false, true): 1 -> 1 [unchanged]
+main(11, 10, 20, true, true): 0 -> 0 [unchanged]
+```
+
+Omit `--case` for a static report. Each `--case` runs the same arguments
+on both versions, up to 16 cases. Use an empty `--case` for a zero-argument
+entry point. Put limits before the cases. The CLI prints the supplied inputs
+and results, so use non-sensitive examples. The [scope and limitations](DESIGN.md#caller-impact)
+matter when interpreting an unchanged result.
+
 ### Same calculator and file processor on all three targets
 
 The first two examples above run the interpreters. To compile those same files
@@ -229,10 +257,17 @@ linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/n
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
 Ubuntu uses GCC 13 with static glibc 2.39-0ubuntu8.13. Both use the pinned
 Rust toolchain's `rust-lld`. Missing files or SHA-256 mismatches at this
-check produce a warning. The CLI still supports `check` and interpreted
-`run`, and native requests report the SDK failure. Once the checks pass,
+check produce a warning. The CLI still supports `check`, `impact` and
+interpreted `run`, and native requests report the SDK failure. Once the checks pass,
 building the native runtime requires the listed C headers. Library builds
 without `native-dev` skip the runtime.
+
+Even a package update within GCC 13 can change the driver or startup objects.
+For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)
+for both build and execution, with a separate Cargo target directory. Check
+that `--compare-native` below prints `native: matched` and returns `42`.
+That comparison runs both optimization levels. SDK-dependent tests may be
+skipped on an ordinary host.
 
 For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
 in WSL2 for native execution. From the same checkout in Ubuntu, keep the

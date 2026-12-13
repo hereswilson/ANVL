@@ -63,7 +63,7 @@ The evidence below is scoped to the linked workloads.
 | --- | --- | --- |
 | Faster verified changes | Less time from assignment through independent acceptance, including setup, retries and review. Report completion, failures and safe abstentions alongside median and tail time. | **Inconclusive.** The [original trial](experiments/agent-usability-001/results.json) recorded 63 and 65 secure successes per 100. Repeat matched edits with identical checker inputs and hidden caller tests. |
 | Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
-| Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with a targeted caller report. Include tool context and actual model usage. Pair with review time under [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
+| Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
 | Competitive builds and execution | [Targets](examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows clean builds](examples/basics/bench/README.md) beat the remeasured C and Go medians at 1k functions and trail both at 10k. Check cached answers against fresh ones. Measure native modes only after they actually run and agree. |
 | Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
@@ -153,7 +153,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](crates/anvl-wasm/tests/emitter.rs), [Component packaging](crates/anvl-wasm/tests/component.rs) and [source cases](crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. Opt-in Cranelift needs the pinned SDK. | Run the separate [native](crates/anvl-native/tests/native_scalar.rs) and [standalone](crates/anvl-elaborate/tests/standalone.rs) checks on supported hosts. Release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. The isolated Ubuntu run below also exercised native execution. | Repeat the separate [native](crates/anvl-native/tests/native_scalar.rs) and [standalone](crates/anvl-elaborate/tests/standalone.rs) checks on the pinned Windows MSVC target. Release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -170,14 +170,31 @@ choices outside the milestone and selected-feature counts.
 
 ### Reading the native and application plans
 
-**Native linking blocked on the reviewed Ubuntu host, December 13, 2026.**
+**Ubuntu native linking depends on the installed GCC revision, December 13, 2026.**
 At compiler revision `166936e` the GCC 13 file `crtbeginT.o` hashed to
 `fe40abc9…` while the [SDK manifest](crates/anvl-native/src/shared/native-sdk.json)
 requires `42171a80…`. The linker rejected it. A rerun with the previously built
 tests failed three shared-function cases, two standalone cases, fourteen
-native scalar cases and seven heap cases. Recheck on a matching SDK and
-confirm that the native paths actually ran before closing this gap.
-A build that omits SDK-dependent checks can still pass the lowering tests.
+native scalar cases and seven heap cases.
+
+Ubuntu automatically updated GCC 13 from `13.3.0-6ubuntu2~24.04.1` to
+`13.3.0-6ubuntu2~24.04.2`. Nine of twelve pinned files still matched.
+The driver, `crtbeginT.o` and `crtend.o` changed. A fresh
+[build](crates/anvl-native/build.rs) on this host keeps the interpreters
+available and disables native linking. A passing lowering suite can therefore
+leave native execution untested.
+
+In an isolated Ubuntu environment, a read-only copy of the original GCC
+package files restored all twelve matches without changing the installed
+packages or the manifest. With a separate build directory the targeted rerun
+passed 30 tests, with zero failures and zero ignored. The [CLI comparison](crates/anvl-elaborate/tests/cli.rs)
+ran both native modes and returned 42 for the quickstart. The other 29 were
+16 [native scalar](crates/anvl-native/tests/native_scalar.rs),
+4 [function](crates/anvl-native/tests/shared_function.rs),
+7 [heap](crates/anvl-native/tests/shared_heap.rs) and
+2 [standalone](crates/anvl-elaborate/tests/standalone.rs) tests.
+These results cover the isolated Linux environment. The updated host GCC
+still fails admission.
 
 The [native proposal](experiments/native-backend-001/proposal.md) predates
 the shared lowering. M3-001 has [admission checks](crates/anvl-native/tests/admission.rs).
@@ -211,7 +228,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
 <!-- test crates/anvl-native/tests/shared_function.rs 26A65766C5616C49C521C37C6723F1AB83B0B16C85E9A9358D4B05EC021819CA -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/programs.rs 5CB539EB81506384FC8BBB21B77D198A62E64E92B72FDC4B067D07F1B3D7E139 -->
+<!-- test crates/anvl-elaborate/tests/programs.rs 41D662E5C7F48A79D695A95E31182B5055F42297D9D18BE145AE41D5909324B3 -->
 
 <details>
 <summary>Original milestone exit gates and parallel workstreams from guide §§65 and 83</summary>
@@ -250,11 +267,22 @@ ADOPT0 Developer-preview bundle with authority-derived machine-readable docs and
 
 **4 demonstrated, 6 partial, 1 planned, 2 trials, 3 deferred, 3 declined.** [Update the comparison register](research/feature-comparison-and-prospects-2026.md#ai-native-delivery).
 
-**Next for agent tooling** — turn the [telemetry](examples/telemetry-validation/validator.anvl)
-caller test into a review example. Show the changed input, the original
-and new results and an unaffected path. Keep unknowns visible.
-Use the [stats regressions](crates/anvl-elaborate/tests/programs.rs) as a
-second check on the difference between successful compilation and correct results.
+The [telemetry comparison](README.md#see-which-callers-might-change)
+now runs locally. Changing `>=` to `>` in `in_range` changes `main` from
+0 to 4 at the lower bound. An invalid reading still returns 1 and an
+interior reading still returns 0. The report labels possible direct callers
+separately from observed results.
+
+In a temporary [stats parser](examples/stats/main.anvl) copy, raising
+only the positive limit by one changed `[2147483648]` from an out-of-range
+error to a successful result. The CLI identified `main` as a caller of
+`integer`. The results for `[2147483647]` and `[-2147483649]` stayed the
+same. One and four workers produced byte-identical reports.
+
+**Next for agent tooling** — compare a diff and search with the same tools
+plus `anvl impact` on fresh edits. Give reviewers the same time and hold back
+inputs to score missed behavior changes and false alarms. Record review time
+and token use.
 Ordinary programs and fast feedback remain the development priorities.
 Compare authoring views after the report works. Try an external model checker
 on worker histories before designing simulation for concurrent applications.
@@ -267,7 +295,7 @@ the current direction. A closed task alone cannot promote a row.
 
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
-| Review changed behavior · P03/B8 | Partial | The [service](crates/anvl-service/src/lib.rs) marks comparisons unavailable on build failure. [Tests](crates/anvl-service/tests/protocol_service.rs) distinguish real removals and undeclared I/O. Changing `in_range` changes `main(10,10,20,true,true)` from 0 to 4 with unchanged interfaces and effects. Both return 1 with `valid=false`. | Generate a caller report from checked evidence. Show per-function effects, contracts, permissions and unknowns. Resolve the [schema](spec/schemas/protocol-payloads-v2.schema.json) mismatch between effect names and hashes before claiming wire compatibility. Include new generic copies and remaining panic checks per [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
+| Review changed behavior · P03/B8 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover direct callers, inferred effects, contract edits, generic copy counts and observed results. A later failed case withholds the whole report. [Service tests](crates/anvl-service/tests/protocol_service.rs) distinguish failed builds, real removals and undeclared I/O. | Measure review quality. Indirect targets, constant and type dependencies, permissions and remaining panic checks are open. Resolve the [schema](spec/schemas/protocol-payloads-v2.schema.json) mismatch between effect names and hashes before claiming wire compatibility. |
 | Checked source edits · P02/B8 | Demonstrated | The [service tests](crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
 | Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
 | Agent and reviewer benefit · F34/B8 | Trial | The [original study](experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |
