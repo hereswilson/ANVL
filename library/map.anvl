@@ -168,22 +168,35 @@ fn map_get<K, V>(
     take m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
     copy_value: fn(V) -> V !{alloc, panic}
 ) -> (Map<K, V>, Option<V>) !{alloc, panic} {
-    match map_root(take m) {
-        MapNode::Empty => (map_new(), Option::None),
-        MapNode::Branch(k, v, l, r) => {
-            let order = cmp(key, k);
-            if order < 0_i64 {
-                match map_get(unbox(take l), key, cmp, copy_value) {
-                    (left, item) => (map_branch(take k, take v, take left, unbox(take r)), take item),
+    // Lookup preserves shape. Keep the cached metadata and only rebox a
+    // child if we actually descended into it. A hit keeps both boxes.
+    match take m {
+        Map { len, height, root } => match take root {
+            MapNode::Empty => (map_new(), Option::None),
+            MapNode::Branch(k, v, l, r) => {
+                let order = cmp(key, k);
+                if order < 0_i64 {
+                    match map_get(unbox(take l), key, cmp, copy_value) {
+                        (left, item) => (
+                            Map { len: len, height: height, root: MapNode::Branch(take k, take v, box(take left), take r) },
+                            take item
+                        ),
+                    }
+                } else if order > 0_i64 {
+                    match map_get(unbox(take r), key, cmp, copy_value) {
+                        (right, item) => (
+                            Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, box(take right)) },
+                            take item
+                        ),
+                    }
+                } else {
+                    let copy = copy_value(v);
+                    (
+                        Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, take r) },
+                        Option::Some(take copy)
+                    )
                 }
-            } else if order > 0_i64 {
-                match map_get(unbox(take r), key, cmp, copy_value) {
-                    (right, item) => (map_branch(take k, take v, unbox(take l), take right), take item),
-                }
-            } else {
-                let copy = copy_value(v);
-                (map_branch(take k, take v, unbox(take l), unbox(take r)), Option::Some(take copy))
-            }
+            },
         },
     }
 }

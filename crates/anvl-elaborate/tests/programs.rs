@@ -56,6 +56,13 @@ fn library_programs_preserve_ownership_order_and_utf8() {
     for (source, args, expected) in [
         ("../library/tests/vec.anvl", &[][..], "é水cat"),
         ("../library/tests/map.anvl", &[], "256"),
+        // Three ascending inserts use 14 boxes including the AVL rotation.
+        // Looking up both leaves costs one box each, and the root costs none.
+        (
+            "basics/bench/collections/map.anvl",
+            &["--allocator-requests", "16", "--", "xxx"],
+            "14", // 3² + 2² + 1²
+        ),
         (
             "../library/tests/builder.anvl",
             &[],
