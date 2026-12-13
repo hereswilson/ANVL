@@ -52,8 +52,8 @@ Both I/O modes give the program only text. It gets no filesystem or socket handl
    Use a fresh output path. This development executable embeds the source,
    a launcher and a compiled worker. It revalidates the program at startup
    and needs Linux procfs, executable temporary storage and local loopback.
-   This path supports the native scalar subset. The text examples above run
-   through the interpreters.
+   It accepts scalar arguments or one read-only UTF-8 text argument up to
+   64 KiB. The program receives only the bytes supplied by the caller.
 
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/anvl-ailang-target"
@@ -66,6 +66,42 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
    Cargo dependencies cached. Open `target/telemetry.html` directly and adjust
    the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
    embeds the same validator compiled to Core WebAssembly. It needs no server.
+
+### Same calculator and file processor on all three targets
+
+The first two examples above run the interpreters. To compile those same files
+on Linux x86-64, use the WSL build directory from step 4 and fresh output paths.
+
+```sh
+bin="$CARGO_TARGET_DIR/release/anvl"
+"$bin" build examples/calculator.anvl --native -o "$CARGO_TARGET_DIR/calculator"
+"$bin" build examples/stats/main.anvl --native -o "$CARGO_TARGET_DIR/stats"
+"$CARGO_TARGET_DIR/calculator" --unwrap -- '12+3*(4-1)'
+"$CARGO_TARGET_DIR/stats" --unwrap --input examples/stats/sample.json
+```
+
+For a single run, add `--native` to the original `anvl run` commands before
+`--`. Use `--compare-native` to check both native optimization levels against
+the interpreters. Custom `--value-bytes` budgets for text are interpreter-only
+because native execution measures storage and serialized output differently.
+
+For the browser, run `node examples/text-browser/build.mjs` and open
+`target/text-programs.html` locally. You can paste input or choose a UTF-8 file.
+The page embeds two import-free modules. The [JavaScript adapter](examples/text-browser/run.mjs)
+passes bytes to Wasm and formats the typed result. To compile another supported
+text program into a fresh output file, run
+
+```sh
+cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- examples/word_count.anvl target/words.wasm
+```
+
+This [experimental Core Wasm compiler](crates/anvl-wasm/examples/anvl-text/main.rs)
+handles one read-only text input, checked integer operations, text queries,
+records, single-payload variants, loops and recursive calls. It uses a private
+interface with fixed memory, a 64 KiB input limit, 64 active ANVL calls and
+two million basic block visits per invocation. Unsupported types, allocation
+and host calls fail at compilation. The restricted Core and Component commands
+retain their own admission rules.
 
 ## Documentation and current work
 
