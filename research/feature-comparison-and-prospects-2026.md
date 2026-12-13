@@ -39,6 +39,11 @@ puts dependable feedback and a real application first. Preserve the
 16-record log limit and establish which native paths actually run. Use the
 [edit and run targets](../examples/basics/PERFORMANCE-GOALS.md) to guide optimization.
 
+**Beyond the plan** — the [idea gap review](feature-comparison-and-prospects-2026.md#idea-gap-review)
+compares nine new proposals with existing work. Start with interactions between
+independent edits, weak contracts and mixed text units. These are research
+choices outside the milestone and selected-feature counts.
+
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
 | M0 Spec authority · W0/W0I | Demonstrated | The [bootstrap](../spec/decisions/0001-authority-bootstrap.md) and generated [bindings](../crates/anvl-spec/src/lib.rs) exist. [Authority cases](../crates/anvl-elaborate/tests/authority_clarifications.rs) exercise selected language rules. | Reproduce the graph, bindings and obligation coverage at qualification. Check trace gaps separately. |
@@ -138,6 +143,15 @@ then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -R
 Record regressions as well as advances. Tests cannot establish usability,
 performance, production isolation or equivalence for all inputs.
 
+### Additional ideas for agent tools
+
+The [idea gap review](feature-comparison-and-prospects-2026.md#idea-gap-review)
+adds three questions to ask of an agent's change. Can it conflict with another
+passing edit? Can a wrong result satisfy the contract? Which input actually
+supplied a reported value? The review gives examples and cheaper alternatives.
+If a trial earns a place here, update its existing outcome or feature owner
+and link back to the trial. The counts above cover the delivery table only.
+
 ## Roadmap audit
 
 December 13, 2026 · [Original plan](#original-roadmap) · [19 agent outcomes](#ai-native-delivery) · [Live evidence](../PROGRESS.md)
@@ -209,6 +223,141 @@ from the working tree. The recommendations remain open unless marked fixed.
 | Trial trace conformance outside Core | [Spock](https://github.com/leostera/spock) documents checking logged steps. Compare it with an independent state machine and TLC on the same bounded worker histories. Keep the smallest tool that accepts legal races, rejects planted violations and gives an actionable first difference. No tool speed comparison was run. Full simulation needs a concurrent consumer. Keep temporal and probabilistic logic out of everyday syntax. |
 | Decline a second agent language and a bootstrap rewrite | Two syntaxes multiply round-trip and review obligations. A rewrite spends the budget for ordinary programs. The editor analogy is unreliable. [VS Code's text model](https://github.com/microsoft/vscode/blob/main/src/vs/editor/common/model/textModel.ts) is TypeScript. Use ANVL's own checked workloads to compare rebuild time, shipped bytes, memory and tail latency. |
 | Defer broad new abstractions and ecosystem expansion | Require a repeated invariant before refinements and a concrete composition failure before general handlers. Keep M6 experiments bounded. Use one real foreign component before MIG0–3 expansion, one constrained deployment before LEAN0–1 budgets and two distinct successful workloads before DOM0 or a broad M7 preview. Preserve independent release review. |
+
+## Idea gap review
+
+December 13, 2026 · [Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Existing roadmap audit](#roadmap-audit)
+
+**The most useful new question is what happens when two agents are both right
+in isolation.** Try four versions of one program on the same input. Two more
+low-cost opportunities are to show a wrong answer that a contract allows and
+to keep byte positions separate from character positions.
+
+These are proposals. The first five have small observations from disposable
+Ubuntu copies of `9458437` using a freshly built release CLI. The last four are
+untested hypotheses. The experiments used synthetic data. No proposed tool,
+library, grammar change or new permission was installed.
+
+### 1. Catch behavior that appears only after a merge
+
+**First trial · P02/P03, F34, B8/B10.** [Checked transactions](../spec/decisions/0034-bounded-semantic-transactions.md)
+compare a candidate with a base. A clean text merge can hide an interaction
+between a producer and a consumer. [Research on semantic merge conflicts](https://arxiv.org/abs/1802.06551)
+motivates checking the combination. The trial below used concrete examples,
+so it establishes only the observed cases.
+
+In the [stats parser](../examples/stats/main.anvl), edit A gave carriage return
+its own nondigit value, `-2`, leaving other nondigits at `-1`. Edit B independently
+changed the caller's stop rule from `d < 0` to `d == -1`. Git merged the files
+without a conflict. The [existing stats test](../crates/anvl-elaborate/tests/programs.rs)
+passed on all five versions.
+
+For each digit from 0 through 9, a one-row input must have count one and
+minimum, maximum and sum equal to that digit. Each cell counts correct answers.
+
+| Version | Unix newline | Windows newline | JSON array |
+| --- | ---: | ---: | ---: |
+| Base | 10/10 | 10/10 | 10/10 |
+| A alone | 10/10 | 10/10 | 10/10 |
+| B alone | 10/10 | 10/10 | 10/10 |
+| A and B together | 10/10 | **0/10** | 10/10 |
+| A with compatible stop rule `d <= -1` | 10/10 | 10/10 | 10/10 |
+
+For `1\r\n`, the merge consumed `-2` as a digit, computing `1 × 10 − 2 = 8`.
+The lowered comparison matched on all 150 runs, including the wrong ones.
+This defect was deliberately introduced in the copies. The original program
+returned 1.
+
+**Cheapest next step.** Keep a Windows-newline regression. For parallel
+changes to a producer and its caller, try a read-only report with one input and
+the four results. Compare it with testing the merged version alone. Include
+an intentional joint change, a compatible pair and a defect already present
+in one branch. Keep the extra runs only if they expose missed interactions
+or reduce diagnosis time. A new outcome alone cannot decide intent.
+
+### 2. Ask what wrong answer a contract still permits
+
+**Try in review · F24, B6/B10.** The [contract probe](../examples/basics/contracts/05_ensures_result_true.anvl)
+checks that `max` returns at least each argument. Replacing its body with
+`70002_u32` still satisfied both conditions on the two calls. Their sum became
+140004 instead of 140001. The independent expected answer catches the defect.
+Adding `ensures result == a || result == b;` in a copy kept the original result
+and rejected the substitute at the third postcondition.
+
+Borrow [IronSpec's idea of testing specifications](https://www.usenix.org/conference/osdi24/presentation/goldweber).
+For small finite cases, let a reviewer ask for a second permitted answer
+before accepting an agent-written contract. Show the witness, then let the
+author decide whether the freedom is intentional. Include a function that
+may legitimately return any value in a range. Stop at examples if the tool
+mostly flags valid choices. Finding no witness within a budget proves nothing
+about the remaining inputs.
+
+### 3. Make mixed text units hard to pass by accident
+
+**Try as a library · F05/F16, B2.** The [text tests](../crates/anvl-elaborate/tests/source_text_queries.rs)
+already distinguish byte length and Unicode scalar count. Both use `usize`.
+Using either length of `xy` as a scalar index into `xybc` found `b`. Using the
+byte length of `aé` in `aébc` found `c`, still in bounds. The scalar count found
+`b`. A wrapper expecting a `Scalars` record accepted the scalar case and
+rejected a `Bytes` record with `T3001`.
+
+Compare clearly named conversions, as in [Ropey's byte and character APIs](https://docs.rs/ropey/latest/ropey/struct.Rope.html),
+with distinct records in a parser and an editor adapter. Records prevent
+accidental interchange but cannot validate an incorrectly constructed value.
+Keep them only where they reduce mistakes without scattering conversions.
+There is no need to start with a general units system.
+
+### 4. Follow one result back to the input that supplied it
+
+**Prototype on demand · F32/F34, B8.** A diff can be empty while a different
+row supplies an answer. In stats, changing the minimum comparison from `<`
+to `<=` left every displayed field unchanged for `[-4,9,-4]`. A temporary
+field recording the row at each minimum write showed the origin move from
+index 0 to 2. For `[3,1,2]` both selected index 1.
+
+Try selecting `min` and revealing its last write, the contributing input span
+and the comparison that kept or replaced it. [Whyline](https://www.cs.cmu.edu/~NatProg/whyline.html)
+offers a precedent for asking about an observed output. Start with one
+interpreter run, bounded history and an explicit incomplete answer. Prefer
+temporary logging if it answers as accurately and quickly. Do not retain raw
+inputs by default.
+
+### 5. Explain which layer stopped an input
+
+**Document first · F30/F33, B7/B10.** Which limit matters for this program
+on this route? The CLI and [loopback server](../crates/anvl-elaborate/src/bin/anvl/serve.rs)
+both returned a sum of 1 for `[1]` padded with spaces to 4,095 and 4,096 bytes.
+At 4,097 bytes the CLI reached stats and returned `DataError::TooLarge`.
+HTTP returned 413 before the program ran.
+
+Try a short explanation showing the active transport limit, whether the
+program started, and the failing layer. Keep unknown application limits
+explicit. Expand beyond examples only if users can locate the responsible
+layer more reliably than with ordinary diagnostics.
+
+### Four ideas to hold for a real consumer
+
+| Opportunity and existing home | Specific gap and first comparison | When to stop |
+| --- | --- | --- |
+| Checked joins for reports · F04/F30, B2 | The [map](../library/map.anvl) replaces duplicate keys. A report may require exactly one product per order line. Borrow [join validation](https://pandas.pydata.org/docs/reference/api/pandas.merge.html) and check missing keys too. Orders A,A,B should retain three rows against catalog A,B. Reject missing B and duplicate A before publishing a total. | Keep a local helper if the extra indexing or diagnostics serve just one report. |
+| Output writers that know the destination · F05/F30, B2/B7 | A [string builder](../library/string_builder.anvl) accepts text without knowing whether it becomes JSON or an HTML label. Compare a plain escape helper with separate writers using [contextual escaping](https://pkg.go.dev/html/template) as precedent. Round-trip quotes, Unicode and literal `&amp;` through independent readers. | Wait for two actual destinations. Drop the abstraction if it fails to prevent wrong-context reuse or double encoding. |
+| Check what an allowed output reveals · F24, B7 | The [log contract](../experiments/log-cli-001/plan.md#application-contract-log-001-acceptance-baseline-2026-09-06) ignores unknown fields. Vary only a valid synthetic tag. Compare public output, errors, exit and permitted write order. Plant an order change based on the tag while keeping the same effects. Also vary a real grouping key, which should change the report. | Keep this a paired regression. It cannot establish general [information-flow guarantees](https://www.cs.cornell.edu/courses/cs513/2004fa/MCinfo01.iflow_lecture_1.html) or cover timing. |
+| Reproduce a private failure with invented data · F32/F34, B8/B10 | [Redacting diagnostics](../spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md) and shrinking an input can leave sensitive fragments. Try [generating a different input](https://www.microsoft.com/en-us/research/publication/better-bug-reporting-with-better-privacy/) locally from public examples. Require the same failure site and distinguishing behavior. Include a different cause with the same error code. | Abstain on ambiguity or leaked synthetic markers. Keep manual fixtures if cheaper. No automatic sharing or privacy guarantee. |
+
+### How these gaps were selected
+
+I looked for a missing user decision or experiment in the [guide](../anvl_unified_development_guide_v0_4.md),
+accepted decisions, [365 questions](language-matrix/SUBFEATURES.md), [agent research](ai-native-positioning-2025-2026.json),
+[historical concepts](historical-concepts-2026.json), [recovered ideas](recovered-ideas-portfolio-2026.json),
+experiments and implementation. These are gaps in the reviewed plan, with
+precedents elsewhere. Evidence of an existing equivalent should fold the
+proposal into that work.
+
+For example, asking an agent for an example that distinguishes two possible
+intentions is already in RI-VERSION-SPACES and RX-HUMAN-AGENT-AUGMENT.
+Ordinary mutation testing, time-zone handling and reusable modules also have
+existing owners. The proposals above reuse the [feature and experiment routes](feature-design-evidence-audit-2026.md#executable-trace-routes).
+Revisit each when its example recurs or a cheaper control settles it.
 
 ## Current comparative campaign — 2026-10-03
 

@@ -57,8 +57,9 @@ TDD and integration evidence. CONTRIBUTING owns the single refresh workflow.
 For the original roadmap and AI-native delivery, start with
 [progress](PROGRESS.md). The [comparison register](research/feature-comparison-and-prospects-2026.md)
 owns the reviewed scope, disposition and next test for each outcome. Its roadmap
-audit explains which investments to prioritize and which comparisons were
-misleading in the December 13 trials. The guide
+audit reviews existing commitments. Its idea gap review compares additional
+capabilities with their closest prior work and records five small probes.
+These proposals carry no new language or host authority. The guide
 owns the milestone gates, first backlog and parallel workstreams. The
 [ANVL profile](research/language-matrix/detail-profiles/anvl.md) separates
 selected features from the broader research inventory. The ordinary check detects

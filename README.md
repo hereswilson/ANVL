@@ -11,6 +11,9 @@ It is a checked navigation layer, not a competing specification.
 
 The [roadmap audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
 recommends what to do next and records where the tests missed real differences.
+The [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+explores nine additional capabilities, including how two passing edits can
+combine to produce a wrong result.
 [Original roadmap](PROGRESS.md#original-roadmap) compares the guide's milestones,
 parallel work and first backlog with current evidence. [Language features](PROGRESS.md#language-features)
 lists the selected features still missing execution evidence. [AI-native delivery](PROGRESS.md#ai-native-delivery)

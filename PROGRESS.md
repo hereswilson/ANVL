@@ -108,6 +108,11 @@ puts dependable feedback and a real application first. Preserve the
 16-record log limit and establish which native paths actually run. Use the
 [edit and run targets](examples/basics/PERFORMANCE-GOALS.md) to guide optimization.
 
+**Beyond the plan** — the [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+compares nine new proposals with existing work. Start with interactions between
+independent edits, weak contracts and mixed text units. These are research
+choices outside the milestone and selected-feature counts.
+
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
 | M0 Spec authority · W0/W0I | Demonstrated | The [bootstrap](spec/decisions/0001-authority-bootstrap.md) and generated [bindings](crates/anvl-spec/src/lib.rs) exist. [Authority cases](crates/anvl-elaborate/tests/authority_clarifications.rs) exercise selected language rules. | Reproduce the graph, bindings and obligation coverage at qualification. Check trace gaps separately. |
@@ -261,6 +266,15 @@ behavior changes, revise the affected row, its limits and next check here,
 then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview`.
 Record regressions as well as advances. Tests cannot establish usability,
 performance, production isolation or equivalence for all inputs.
+
+### Additional ideas for agent tools
+
+The [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+adds three questions to ask of an agent's change. Can it conflict with another
+passing edit? Can a wrong result satisfy the contract? Which input actually
+supplied a reported value? The review gives examples and cheaper alternatives.
+If a trial earns a place here, update its existing outcome or feature owner
+and link back to the trial. The counts above cover the delivery table only.
 
 <!-- test crates/anvl-elaborate/tests/parallel.rs 36B62D887C126987A370487C516F0BF7A53B86E5D5035F5B92CFC6317054931D -->
 <!-- test crates/anvl-elaborate/tests/source_contracts.rs 0599D33054899AA1896E841A349290E346D8D27BACC94A2E9EA5FB350D68FCBD -->
