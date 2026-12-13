@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telemetry validator · ANVL</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f5f2; color: #192e30;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  main { max-width: 954px; margin: 0 auto; padding: clamp(24px, 7vh, 88px) 24px; }
+  header, .row, label.flag { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .mono, svg text, input[type=number] { font: 600 14px/1.5 ui-monospace, Consolas, monospace; }
+  .mono { text-transform: uppercase; letter-spacing: .11em; font-size: 12px; }
+  header { color: #486360; }
+  header strong { display: flex; align-items: center; gap: 9px; letter-spacing: .14em; }
+  h1 { font-size: clamp(32px, 5vw, 53px); line-height: 1.1; letter-spacing: -.05em; margin: 32px 0 10px; }
+  p { margin: 0; }
+  .intro { color: #506360; max-width: 62ch; }
+  article {
+    display: grid; grid-template-columns: 1fr 1fr; margin-top: 30px;
+    background: white; border-radius: 22px; box-shadow: 0 10px 32px #1b443110, 0 0 0 1px #183c2b12;
+  }
+  .meter, form { padding: clamp(24px, 4vw, 42px); min-width: 0; }
+  .meter {
+    --tone: #a4f2bf; background: #112e30; color: #f6fffb;
+    display: grid; grid-template-rows: auto 1fr auto; border-radius: 22px;
+  }
+  .meter .mono { color: #b6cfca; }
+  .dial { width: 100%; max-width: 370px; margin: 12px auto; align-self: center; }
+  .dial text { text-anchor: middle; fill: #b6cfca; }
+  #value { font-size: 60px; letter-spacing: -.06em; fill: white; }
+  output { display: block; padding-top: 20px; border-top: 1px solid #375553; }
+  output strong { font-size: 25px; line-height: 1.25; color: var(--tone); letter-spacing: -.025em; }
+  #code { font-size: 14px; color: var(--tone); white-space: nowrap; }
+  #detail { display: block; margin-top: 8px; font-size: 15px; color: #c6dbd7; min-height: 3em; }
+  form { display: grid; gap: 22px; }
+  h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+  button { font: inherit; font-weight: 600; color: #176351; cursor: pointer; background: none; border: 0; padding: 8px; }
+  button:hover { text-decoration: underline; }
+  label { font-weight: 600; }
+  input { accent-color: #147459; margin: 0; }
+  input[type=number] {
+    display: block; width: 100%; padding: 8px 12px; border: 1px solid #b7c9c4;
+    background: #f8faf9; color: inherit; border-radius: 9px; font-size: 18px;
+  }
+  input[type=number]:invalid { border-color: #c5462e; }
+  #reading { max-width: 96px; }
+  #slider { width: 100%; margin-top: 8px; min-height: 28px; cursor: pointer; }
+  .bounds label { flex: 1; }
+  .bounds input { margin-top: 7px; }
+  .flags { padding-top: 12px; border-top: 1px solid #dfe7e4; }
+  label.flag { min-height: 45px; cursor: pointer; }
+  input[type=checkbox] {
+    cursor: pointer; appearance: none; width: 44px; padding: 3px;
+    border-radius: 16px; background: #627774; border: 1px solid transparent;
+  }
+  input[type=checkbox]::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; }
+  input:checked { background: #147459; }
+  input:checked::before { transform: translateX(18px); }
+  :focus-visible { outline: 3px solid #1974c4; outline-offset: 3px; }
+  footer { margin-top: 20px; color: #506360; font-size: 14px; }
+  @media (forced-colors: active) { input[type=checkbox] { appearance: auto; } }
+  @media (max-width: 690px) {
+    main { padding: 24px 16px; }
+    article { grid-template-columns: 1fr; margin-top: 20px; }
+    .dial { max-width: 255px; margin: 4px auto; }
+    form { gap: 14px; }
+    h1 { margin-top: 22px; }
+  }
+</style>
+
+<main>
+  <header>
+    <strong><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+      <path d="M0 25 13 1h5L6 25zm10 0 4-7h6l-3-6 3-6 10 19Z" fill="#147459"/>
+    </svg>ANVL</strong>
+    <span class="mono">Core WebAssembly</span>
+  </header>
+  <h1>Telemetry validator</h1>
+  <p class="intro">Adjust a sensor reading or its limits. The ANVL program evaluates each change locally in your browser.</p>
+  <article>
+    <section class="meter" aria-label="Validation result">
+      <div class="row mono"><span>Sensor reading</span><span>u8</span></div>
+      <svg class="dial" viewBox="0 0 320 182" aria-hidden="true">
+        <path d="M16 150a144 144 0 0 1 288 0" fill="none" stroke="#86a8a4" stroke-width="8"
+              pathLength="251" stroke-dasharray="1 9"/>
+        <path d="M32 150a128 128 0 0 1 256 0" fill="none" stroke="#385758" stroke-width="12" stroke-linecap="round"/>
+        <path id="band" d="M32 150a128 128 0 0 1 256 0" fill="none" stroke="#80e0b4" stroke-width="12"
+              stroke-linecap="round" pathLength="255" visibility="hidden"/>
+        <circle id="marker" cx="32" cy="150" r="9" fill="white" stroke="#112e30" stroke-width="4" visibility="hidden"/>
+        <text x="32" y="178">0</text><text x="288" y="178">255</text>
+        <text x="160" y="138" id="value">–</text>
+      </svg>
+      <output aria-live="polite" aria-atomic="true">
+        <span class="row"><strong id="status">Loading validator</strong><span id="code" class="mono"></span></span>
+        <span id="detail">This page needs JavaScript and WebAssembly.</span>
+      </output>
+    </section>
+    <form aria-label="Sensor inputs">
+      <div class="row"><h2>Inputs</h2><button type="button" id="restore">Reset</button></div>
+      <div>
+        <div class="row">
+          <label for="reading">Reading</label>
+          <input id="reading" type="number" min="0" max="255" required value="42">
+        </div>
+        <input type="range" id="slider" min="0" max="255" value="42" aria-label="Adjust reading">
+      </div>
+      <div class="bounds row">
+        <label>Lower limit<input id="low" type="number" min="0" max="255" required value="10"></label>
+        <label>Upper limit<input id="high" type="number" min="0" max="255" required value="100"></label>
+      </div>
+      <div class="flags">
+        <label class="flag">Reading valid<input id="valid" type="checkbox" role="switch" checked></label>
+        <label class="flag">Channel enabled<input id="enabled" type="checkbox" role="switch" checked></label>
+      </div>
+    </form>
+  </article>
+  <footer><code>validator.anvl</code> · The green arc marks the inclusive limits. All values use whole numbers from 0 to 255.</footer>
+</main>
+
+<script type="application/octet-stream" id="wasm">__ANVL_WASM__</script>
+<script type="module">
+  const byId = id => document.getElementById(id);
+  const form = document.querySelector("form");
+  const reading = byId("reading"), slider = byId("slider"), band = byId("band"), marker = byId("marker");
+  const outcomes = [
+    ["In range", "The reading falls within the configured limits.", "#a4f2bf"],
+    ["Unavailable", "The reading is invalid or the channel is disabled.", "#d0dcff"],
+    ["Invalid limits", "The lower limit exceeds the upper limit.", "#ffab99"],
+    ["Below range", "The reading is below the lower limit.", "#ffda8d"],
+    ["Above range", "The reading is above the upper limit.", "#ffda8d"],
+  ];
+
+  function display(title, detail, tone = "#ffab99", code = null) {
+    document.querySelector(".meter").style.setProperty("--tone", tone);
+    byId("status").textContent = title;
+    byId("detail").textContent = detail;
+    byId("code").textContent = code === null ? "" : "Code " + code;
+  }
+
+  try {
+    const bytes = Uint8Array.from(atob(byId("wasm").textContent), c => c.charCodeAt(0));
+    const { instance } = await WebAssembly.instantiate(bytes);
+    const run = instance.exports.anvl_component_core_v1;
+    function render() {
+      const complete = form.checkValidity();
+      marker.setAttribute("visibility", complete ? "visible" : "hidden");
+      band.setAttribute("visibility", "hidden");
+      byId("value").textContent = complete ? reading.valueAsNumber : "–";
+      if (!complete) return display("Check inputs", "Enter a whole number from 0 to 255 in each field.");
+
+      const value = reading.valueAsNumber, low = byId("low").valueAsNumber, high = byId("high").valueAsNumber;
+      const args = [value, low, high, byId("valid").checked, byId("enabled").checked];
+      const code = Number(run(...args.map(BigInt)));
+      marker.setAttribute("transform", "rotate(" + (value * 180 / 255) + " 160 150)");
+      if (code !== 2) {
+        band.setAttribute("stroke-dasharray", (high - low) + " 256");
+        band.setAttribute("stroke-dashoffset", -low);
+        band.setAttribute("visibility", "visible");
+      }
+      display(...outcomes[code], code);
+    }
+    form.oninput = event => {
+      if (event.target === slider) reading.value = slider.value;
+      if (reading.validity.valid) slider.value = reading.value;
+      render();
+    };
+    byId("restore").onclick = () => { form.reset(); render(); };
+    render();
+  } catch {
+    display("Validator unavailable", "Build this page with node examples/telemetry-validation/browser/build.mjs and open target/telemetry.html.");
+  }
+</script>
+</html>

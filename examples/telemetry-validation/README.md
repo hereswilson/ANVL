@@ -8,7 +8,7 @@ authorized initial dependency download, omit `--offline` but retain `--locked`.
 See the [repository quickstart](../../README.md) for the starting workflow.
 
 ```powershell
-cargo run --locked --offline -p anvl-elaborate --bin anvl -- run examples/telemetry-validation/validator.anvl --admission-budget 100000,10000,128 42 10 100 true true
+cargo run --locked --offline -p anvl-elaborate --features cli --bin anvl -- run examples/telemetry-validation/validator.anvl --admission-budget 100000,10000,128 42 10 100 true true
 ```
 
 Arguments are `reading low high valid enabled`. This example prints `0`.

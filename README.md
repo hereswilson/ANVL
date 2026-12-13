@@ -1,5 +1,74 @@
 # ANVL
 
+ANVL (pronounced "anvil") is the AI-Native Versatile Language. “AI-Native”
+is the project identity and a governed design target, not a present claim of
+competitive parity, productivity, or superiority; implemented and measured
+status is reported below.
+
+Start with the [design handbook](DESIGN.md) for current choices, implementation
+boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
+It is a checked navigation layer, not a competing specification.
+
+## Five programs to try
+
+From the repository root, build the CLI once. See the [quickstart](#five-minute-quickstart)
+for the Rust and C toolchains.
+
+```sh
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+./target/release/anvl run examples/calculator.anvl --unwrap -- '12+3*(4-1)'
+./target/release/anvl run examples/stats/main.anvl --unwrap --input examples/stats/sample.csv
+./target/release/anvl run examples/stats/main.anvl --unwrap --input examples/stats/sample.json
+```
+
+1. The [calculator](examples/calculator.anvl) prints `21`. It handles parentheses,
+   signs, precedence and checked 64-bit integer arithmetic. Division truncates
+   toward zero. Use `--` before literal arguments that might look like flags.
+   With `--unwrap`, a returned `Ok` prints its value and an `Err` goes to
+   standard error with a failing exit status. Omit it to see the full result.
+2. The [stats program](examples/stats/main.anvl) prints
+   `Stats { count: 5, min: -7, max: 42, sum: 76 }` for either file.
+   It accepts a nonempty JSON array of signed 32-bit integers or one such integer
+   per CSV line without a header, up to 4 KiB. The CLI reads one regular UTF-8
+   file up to 64 KiB and supplies its content as the sole text argument.
+3. The [word counter](examples/word_count.anvl) counts UTF-8 bytes, Unicode
+   scalars and words separated by spaces, tabs, CR or LF. Start the server
+   and send the request from a second terminal.
+
+```sh
+./target/release/anvl serve examples/word_count.anvl --listen 127.0.0.1:8080 --workers 2
+curl --data-binary 'hello world' http://127.0.0.1:8080/
+```
+
+The local development server accepts one HTTP/1.1 `POST /` per connection,
+with a matching Host, Content-Length, up to 8 KiB of headers and 4 KiB of UTF-8
+body. Responses are limited to 64 KiB. Reads and writes each have a five-second
+deadline. The interpreter has separate execution limits. Use 1–16 workers
+(default up to four) and port 0 for an assigned port. Stop with Ctrl+C.
+Both I/O modes give the program only text. It gets no filesystem or socket handle.
+
+4. Build a [telemetry validator](examples/telemetry-validation/validator.anvl)
+   in Ubuntu x86-64 with the pinned native SDK. It prints `0` for this reading.
+   Use a fresh output path. This development executable embeds the source,
+   a launcher and a compiled worker. It revalidates the program at startup
+   and needs Linux procfs, executable temporary storage and local loopback.
+   This path supports the native scalar subset. The text examples above run
+   through the interpreters.
+
+```sh
+export CARGO_TARGET_DIR="$HOME/.cache/anvl-ailang-target"
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+"$CARGO_TARGET_DIR/release/anvl" build examples/telemetry-validation/validator.anvl --native -o ./telemetry
+./telemetry 42 10 100 true true
+```
+
+5. Run `node examples/telemetry-validation/browser/build.mjs` with the locked
+   Cargo dependencies cached. Open `target/telemetry.html` directly and adjust
+   the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
+   embeds the same validator compiled to Core WebAssembly. It needs no server.
+
+## Documentation and current work
+
 Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in
 [CONTRIBUTING.md](CONTRIBUTING.md) applies in **assure mode**
 (`pwsh -NoProfile -File scripts/check.ps1 -Assure`); the default check runs
@@ -9,6 +78,24 @@ For a quick local rerun, `./scripts/check.ps1 -ReuseSlowTests` reuses the six
 eligible deterministic suites only when their test binaries are byte-identical.
 CI and assurance runs execute fresh tests. The source-elaboration experiment
 runs its focused suite. The aggregate runs every workspace target with the CLI.
+
+- **See overall progress:** [PROGRESS.md](PROGRESS.md), the generated compiler/task,
+  feature, application and future-program dashboard. Owning records cascade into
+  it during documentation refresh; assure checks reject a stale view.
+- **Understand the design:** [DESIGN.md](DESIGN.md), starting with its document map.
+- **Make a change or pressure-test an idea:** [CONTRIBUTING.md](CONTRIBUTING.md).
+- **See feature coverage and remaining comparisons:** [feature inventory](research/language-feature-inventory-2026.md)
+  and [feature/design audit](research/feature-design-evidence-audit-2026.md).
+- **Follow current implementation:** [application delivery plan](experiments/log-cli-001/plan.md).
+  The current goal is systematic repository assessment and in-scope repairs;
+  application delivery and M3 remain incomplete. This is not a claim that a
+  production native compiler is delivered.
+- **Try it:** the Five-minute quickstart below. Public release remains gated by
+  [RELEASE-001](tasks/RELEASE-001.json).
+
+Current support and input-bound qualification live in the linked records.
+The expandable notes below preserve milestone history; an old passing run is
+not fresh qualification after its inputs change.
 
 ### Research and historical measurements
 
@@ -28,35 +115,6 @@ the resulting archive separately.
 ```sh
 git archive --format=zip -o anvl-measurements-8cfac76.zip 8cfac76f996db842bb5a84300074e37d2bf7dc94 experiments/log-cli-001 experiments/process-016/m1f-accounting-20260930
 ```
-
-ANVL (pronounced "anvil") is the AI-Native Versatile Language. “AI-Native”
-is the project identity and a governed design target, not a present claim of
-competitive parity, productivity, or superiority; implemented and measured
-status is reported below.
-
-Start with the [design handbook](DESIGN.md) for current choices, implementation
-boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
-It is a checked navigation layer, not a competing specification.
-
-## Documentation and current work
-
-- **See overall progress:** [PROGRESS.md](PROGRESS.md), the generated compiler/task,
-  feature, application and future-program dashboard. Owning records cascade into
-  it during documentation refresh; assure checks reject a stale view.
-- **Understand the design:** [DESIGN.md](DESIGN.md), starting with its document map.
-- **Make a change or pressure-test an idea:** [CONTRIBUTING.md](CONTRIBUTING.md).
-- **See feature coverage and remaining comparisons:** [feature inventory](research/language-feature-inventory-2026.md)
-  and [feature/design audit](research/feature-design-evidence-audit-2026.md).
-- **Follow current implementation:** [application delivery plan](experiments/log-cli-001/plan.md).
-  The current goal is systematic repository assessment and in-scope repairs;
-  application delivery and M3 remain incomplete. This is not a claim that a
-  production native compiler is delivered.
-- **Try it:** the Five-minute quickstart below. Public release remains gated by
-  [RELEASE-001](tasks/RELEASE-001.json).
-
-Current support and input-bound qualification live in the linked records.
-The expandable notes below preserve milestone history; an old passing run is
-not fresh qualification after its inputs change.
 
 ## Five-minute quickstart
 
