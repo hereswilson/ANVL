@@ -52,6 +52,7 @@ fn run() -> Result<(), String> {
     let mut explicit_value_bytes = false;
     let mut listen = None;
     let mut unwrap = false;
+    let mut with_std = false;
     let serving = command == "serve";
     let mut limits = [100_000_000, 10_000_000, 256];
     let mut machine_limits = if serving {
@@ -74,7 +75,12 @@ fn run() -> Result<(), String> {
     let mut positional = false;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
-        if command == "build" && !matches!(text, "-o" | "--native" | "--workers" | "--native-opt") {
+        if command == "build"
+            && !matches!(
+                text,
+                "-o" | "--native" | "--workers" | "--native-opt" | "--std"
+            )
+        {
             return Err(usage());
         }
         if positional || (!text.starts_with("--") && !(command == "build" && text == "-o")) {
@@ -88,6 +94,8 @@ fn run() -> Result<(), String> {
             return Err(
                 "standalone options are --input, --unwrap and -- before literal arguments".into(),
             );
+        } else if text == "--std" && !with_std {
+            with_std = true;
         } else if command == "build" && text == "-o" && output.is_none() {
             output = Some(arguments.next().ok_or_else(usage)?);
         } else if command == "run" && text == "--input" && input_path.is_none() {
@@ -188,6 +196,18 @@ fn run() -> Result<(), String> {
                     .read_to_end(&mut bytes)
             })
             .map_err(|error| format!("cannot read source: {error}"))?;
+        if with_std {
+            // Append declarations so application spans and the module header stay intact.
+            // Standalone builds already carry the complete source in their bundle.
+            for library in [
+                include_bytes!("../../../../library/vec.anvl").as_slice(),
+                include_bytes!("../../../../library/map.anvl"),
+                include_bytes!("../../../../library/string_builder.anvl"),
+            ] {
+                bytes.push(b'\n');
+                bytes.extend_from_slice(library);
+            }
+        }
         bytes
     };
     let mut diagnostic = None;
@@ -902,7 +922,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native -o OUT\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

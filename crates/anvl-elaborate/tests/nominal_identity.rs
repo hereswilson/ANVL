@@ -2161,7 +2161,7 @@ fn runtime_allocation_subjects_require_exact_checked_builtins_before_linking() {
 }
 
 #[test]
-fn allocation_admission_checks_all_six_operation_type_relationships() {
+fn allocation_admission_checks_operation_type_relationships() {
     use anvl_runtime::AllocationOperation;
     use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimit, AdmissionLimits};
     use anvl_ssa::{
@@ -2188,6 +2188,7 @@ fn allocation_admission_checks_all_six_operation_type_relationships() {
             AllocationOperation::TryTextClone,
             AllocationOperation::TextConcat,
             AllocationOperation::TryTextConcat,
+            AllocationOperation::TextFromChar,
         ] {
             let is_box = matches!(
                 operation,
@@ -2204,13 +2205,15 @@ fn allocation_admission_checks_all_six_operation_type_relationships() {
             for fault in [1, 2, 3, 4, 0] {
                 let input = CanonicalType::Primitive(if is_box {
                     PrimitiveType::U8
+                } else if operation == AllocationOperation::TextFromChar {
+                    PrimitiveType::Char
                 } else {
                     PrimitiveType::Text
                 });
                 let success = if is_box {
                     nominal("Box", vec![input.clone()])
                 } else {
-                    input.clone()
+                    CanonicalType::Primitive(PrimitiveType::Text)
                 };
                 let mut output = if operation.is_fallible() {
                     nominal(
@@ -2271,8 +2274,16 @@ fn allocation_admission_checks_all_six_operation_type_relationships() {
                 let verified = verify(
                     raw,
                     SsaLimits::new(100, 100, 100, 100, 100, 100, 100, 1000, 100, 100).unwrap(),
-                )
-                .unwrap();
+                );
+                if operation == AllocationOperation::TextFromChar && fault != 0 {
+                    // Both types are primitive, so the verifier can reject these before admission.
+                    assert_eq!(
+                        verified.unwrap_err(),
+                        anvl_ssa::VerificationError::Invalid(anvl_ssa::VerificationCode::Operation)
+                    );
+                    continue;
+                }
+                let verified = verified.unwrap();
                 let result = verified.admit_operations(
                     &context,
                     target,
@@ -2293,7 +2304,9 @@ fn allocation_admission_checks_all_six_operation_type_relationships() {
                     let (nodes, depth) = match operation {
                         AllocationOperation::Box => (10, 2),
                         AllocationOperation::TryBox => (12, 3),
-                        AllocationOperation::TextClone => (9, 1),
+                        AllocationOperation::TextClone | AllocationOperation::TextFromChar => {
+                            (9, 1)
+                        }
                         AllocationOperation::TryTextClone => (11, 2),
                         AllocationOperation::TextConcat => (11, 1),
                         AllocationOperation::TryTextConcat => (13, 2),

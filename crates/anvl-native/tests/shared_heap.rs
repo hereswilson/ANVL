@@ -103,6 +103,69 @@ fn compare_program<const N: usize>(
     references
 }
 #[test]
+fn read_parameters_leave_temporary_and_forwarded_heap_storage_with_the_caller() {
+    let result = compare(
+        r#"module main;
+        enum Bag { Some(Box<usize>), None, }
+        fn present(v: Bag) -> bool {
+            match v { Bag::Some(_) => true, Bag::None => false, }
+        }
+        fn size(s: text) -> usize { text::byte_len(s) }
+        fn main() -> bool !{alloc} {
+            let v = Bag::Some(box(9_usize));
+            let n = size(text::concat("a", "é"));
+            let ok = present(v) && present(v);
+            match take v {
+                Bag::Some(b) => unbox(take b) == 9_usize && ok && n == 3_usize,
+                Bag::None => false,
+            }
+        }"#,
+        &[],
+        true,
+    );
+    assert_eq!(
+        result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+    assert_eq!(result.allocation_events().len(), 2);
+}
+#[test]
+fn field_and_pattern_reads_preserve_the_owners_text_across_branches() {
+    let result = compare(
+        r#"module main;
+        struct Entry { value: text, }
+        enum Item { Named(text), Empty, }
+        fn size(entry: Entry) -> usize { text::byte_len(entry.value) }
+        fn matches_name(item: Item) -> bool {
+            match item {
+                Item::Named(name) => text::byte_len(name) == 3_usize && name == "水",
+                Item::Empty => false,
+            }
+        }
+        fn main() -> text !{alloc} {
+            let entry = Entry { value: text::concat("é", "x") };
+            let copy = text::clone(entry.value);
+            let item = Item::Named(text::clone("水"));
+            if size(entry) != 3_usize || !matches_name(item) { return "bad"; };
+            let ok = match entry { Entry { value } => value == copy, };
+            if !ok { return "bad"; };
+            match take item {
+                Item::Named(name) => match take entry {
+                    Entry { value } => text::concat(value, name),
+                },
+                Item::Empty => "bad",
+            }
+        }"#,
+        &[],
+        true,
+    );
+    assert_eq!(
+        result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Text("éx水".into())))
+    );
+    assert_eq!(result.allocation_events().len(), 4);
+}
+#[test]
 fn utf8_static_heap_queries_equality_and_by_address_take_calls() {
     let result = compare(
         r#"module main; fn pass(take t:text)->text {take t} fn main()->bool !{alloc,panic} {let s=text::concat("aé🦀","");let t=pass(text::concat(s,""));text::byte_len(t)==7_usize && text::scalar_count(t)==3_usize && text::scalar_at(t,1_usize)==Option::Some('é') && text::scalar_at(t,3_usize)==Option::None && text::scalar_at(t,18446744073709551615_usize)==Option::None && t=="aé🦀" && t!="aé"}"#,
@@ -222,11 +285,16 @@ fn allocation_program(operation: A) -> anvl_ssa::VerifiedProgram {
             ordinal,
         )
     };
+    let (input_type, input_value) = if operation == A::TextFromChar {
+        (P::Char, RuntimeValue::Character('🦀'))
+    } else {
+        (P::Text, RuntimeValue::Text("owned".into()))
+    };
     let first = graph
         .add_typed_node(
             owner.clone(),
-            facts(T::Primitive(P::Text), vec![], 0),
-            SemanticOp::Literal(RuntimeValue::Text("owned".into())),
+            facts(T::Primitive(input_type), vec![], 0),
+            SemanticOp::Literal(input_value),
         )
         .unwrap();
     let first = if operation == A::TryBox {
@@ -279,7 +347,7 @@ fn allocation_program(operation: A) -> anvl_ssa::VerifiedProgram {
     .unwrap()
 }
 #[test]
-fn all_six_allocation_contracts_replay_success_failure_and_invalid_inputs() {
+fn allocation_contracts_replay_success_failure_and_invalid_inputs() {
     for operation in [
         A::Box,
         A::TryBox,
@@ -287,6 +355,7 @@ fn all_six_allocation_contracts_replay_success_failure_and_invalid_inputs() {
         A::TryTextClone,
         A::TextConcat,
         A::TryTextConcat,
+        A::TextFromChar,
     ] {
         let program = allocation_program(operation);
         let (extent, expected) = match operation {
@@ -299,6 +368,7 @@ fn all_six_allocation_contracts_replay_success_failure_and_invalid_inputs() {
             ),
             A::TextClone | A::TryTextClone => (5, RuntimeValue::Text("owned".into())),
             A::TextConcat | A::TryTextConcat => (11, RuntimeValue::Text("ownedé🦀".into())),
+            A::TextFromChar => (4, RuntimeValue::Text("🦀".into())),
         };
         let prefix = if operation == A::TryBox {
             vec![(A::TextClone, 5, R::Success)]

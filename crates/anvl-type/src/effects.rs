@@ -537,6 +537,7 @@ fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
             if text.contains("box(")
                 || text.contains("try_box(")
                 || text.contains("text::clone(")
+                || text.contains("text::from_char(")
                 || text.contains("text::try_clone(")
                 || text.contains("text::concat(")
                 || text.contains("text::try_concat(")
@@ -1289,7 +1290,7 @@ pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, 
             "text::scalar_at",
             "fn(read text, usize) -> Option<char> !{}",
             vec![
-                text,
+                text.clone(),
                 TypeTemplate::Canonical(CanonicalType::Primitive(PrimitiveType::Usize)),
             ],
             TypeTemplate::Nominal {
@@ -1315,6 +1316,21 @@ pub(super) fn prelude_functions() -> Result<BTreeMap<Box<str>, SourceFunction>, 
             operation,
         )?;
     }
+    // Provisional library intrinsic, separate from the generated Core-0 prelude.
+    let name = "text::from_char";
+    let from_char = GenericFunction::new(
+        prelude_symbol("fn", name, 0),
+        std::iter::empty::<&str>(),
+        [TypeTemplate::Canonical(CanonicalType::Primitive(
+            PrimitiveType::Char,
+        ))],
+        text,
+        [Effect::Alloc],
+    )?;
+    output.insert(
+        name.into(),
+        builtin_function(from_char, PreludeOperation::InfallibleAllocation)?,
+    );
     Ok(output)
 }
 
@@ -1350,19 +1366,22 @@ fn add_prelude(
         effects.iter().copied(),
     )?
     .with_parameter_modes(modes.into_boxed_slice())?;
-    let canonical = generic.canonical_type()?;
-    output.insert(
-        name.into(),
-        SourceFunction {
-            binders: Arc::default(),
-            node: None,
-            generic,
-            parameter_names: Box::new([]),
-            canonical,
-            prelude: Some(operation),
-        },
-    );
+    output.insert(name.into(), builtin_function(generic, operation)?);
     Ok(())
+}
+
+fn builtin_function(
+    generic: GenericFunction,
+    operation: PreludeOperation,
+) -> Result<SourceFunction, TypeError> {
+    Ok(SourceFunction {
+        binders: Arc::default(),
+        node: None,
+        canonical: generic.canonical_type()?,
+        generic,
+        parameter_names: Box::new([]),
+        prelude: Some(operation),
+    })
 }
 
 fn prelude_nominal(name: &str) -> Result<&'static str, TypeError> {

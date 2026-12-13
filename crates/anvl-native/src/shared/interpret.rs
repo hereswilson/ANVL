@@ -746,6 +746,21 @@ pub(super) fn function_value(
         target: anvl_runtime::TargetPointerWidth::W64,
     })
 }
+fn text_source<'a>(
+    memory: &'a Memory,
+    value: &Value,
+    buffer: &'a mut [u8; 4],
+) -> Result<&'a [u8], InterpretError> {
+    if let Value::Bits(bits) = value {
+        let c = u32::try_from(*bits)
+            .ok()
+            .and_then(char::from_u32)
+            .ok_or(InterpretError::Invalid("Unicode scalar"))?;
+        Ok(c.encode_utf8(buffer).as_bytes())
+    } else {
+        text_bytes(memory, value)
+    }
+}
 fn text_bytes<'a>(memory: &'a Memory, value: &Value) -> Result<&'a [u8], InterpretError> {
     let Value::Text { pointer, len, .. } = value else {
         return Err(InterpretError::Invalid("text operand"));
@@ -1189,7 +1204,7 @@ impl Machine<'_> {
                         right,
                     } => {
                         let a = self.value(*left)?;
-                        let n = text_bytes(&self.memory, &a)?.len() as u128;
+                        let n = text_source(&self.memory, &a, &mut [0; 4])?.len() as u128;
                         let n = if let Some(right) = right {
                             let b = self.value(*right)?;
                             n + text_bytes(&self.memory, &b)?.len() as u128
@@ -1266,7 +1281,7 @@ impl Machine<'_> {
                             return Err(InterpretError::Invalid("failed allocation receipt"));
                         }
                         let a = self.value(*left)?;
-                        let mut bytes = text_bytes(&self.memory, &a)?.to_vec();
+                        let mut bytes = text_source(&self.memory, &a, &mut [0; 4])?.to_vec();
                         if let Some(right) = right {
                             let b = self.value(*right)?;
                             bytes.extend_from_slice(text_bytes(&self.memory, &b)?);

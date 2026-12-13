@@ -99,6 +99,7 @@ enum OwnedPrimitive {
     BoxAddress = 8,
     CopyBytes = 9,
     ZeroBytes = 10,
+    EncodeChar = 11,
 }
 #[derive(Clone, Copy)]
 enum Helper {

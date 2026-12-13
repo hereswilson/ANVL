@@ -829,6 +829,16 @@ fn verify_function(
             .and_then(|id| representations.layouts.get(id as usize))
             .ok_or(Error::Invalid("heap value type"))
     };
+    let text_source = |op, r| {
+        use anvl_runtime::AllocationOperation as A;
+        match op {
+            A::TextFromChar => Ok(scalar(f, r)? == ScalarType::Char),
+            A::TextClone | A::TryTextClone | A::TextConcat | A::TryTextConcat => {
+                Ok(layout(r)?.is_text)
+            }
+            A::Box | A::TryBox => Ok(false),
+        }
+    };
     for (bi, b) in f.blocks.iter().enumerate() {
         for (oi, op) in f.operations[b.operations.clone()].iter().enumerate() {
             let pos = oi + 1;
@@ -1010,24 +1020,20 @@ fn verify_function(
                             return Err(Error::Invalid("extent type"));
                         }
                     }
-                    if !layout(*left)?.is_text || scalar(f, *result)? != ScalarType::Unsigned(128) {
-                        return Err(Error::Invalid("extent types"));
-                    }
                     let Some(source::HeapFact::Allocate(operation, args, _)) = heap else {
                         return Err(Error::Invalid("extent binding"));
                     };
+                    if !text_source(*operation, *left)?
+                        || scalar(f, *result)? != ScalarType::Unsigned(128)
+                    {
+                        return Err(Error::Invalid("extent types"));
+                    }
                     let concat = matches!(
                         operation,
                         anvl_runtime::AllocationOperation::TextConcat
                             | anvl_runtime::AllocationOperation::TryTextConcat
                     );
-                    if matches!(
-                        operation,
-                        anvl_runtime::AllocationOperation::Box
-                            | anvl_runtime::AllocationOperation::TryBox
-                    ) || args[0] != *left
-                        || *right != concat.then(|| args[1])
-                    {
+                    if args[0] != *left || *right != concat.then(|| args[1]) {
                         return Err(Error::Invalid("extent source"));
                     }
                 }
@@ -1154,7 +1160,7 @@ fn verify_function(
                         }
                         if !layout(*result)?.is_text
                             || *right != concat.then(|| args[1])
-                            || !layout(*initial)?.is_text
+                            || !text_source(*operation, *initial)?
                         {
                             return Err(Error::Invalid("text construction type"));
                         }

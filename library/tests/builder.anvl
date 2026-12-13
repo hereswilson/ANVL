@@ -1,0 +1,23 @@
+module main;
+
+fn main() -> text !{alloc, panic} {
+    assert(builder_finish(builder_new()) == "");
+    var out = builder_new();
+    out = builder_append_char(take out, 'λ');
+    out = builder_append_char(take out, '🦀');
+    out = builder_append(take out, "");
+    out = builder_append_owned(take out, text::concat("", ""));
+    if builder_byte_len(out) != 6_usize { return "wrong UTF-8 length"; };
+    out = builder_append_i64(take out, -9223372036854775807_i64 - 1_i64);
+    out = builder_append(take out, "/");
+    out = builder_append_i64(take out, 9223372036854775807_i64);
+    out = builder_append(take out, ":");
+    out = builder_append_usize(take out, 4050709_usize);
+    out = builder_append(take out, "=");
+    out = builder_append_bool(take out, true);
+    out = builder_append_bool(take out, false);
+    out = builder_append_i64(take out, 0_i64);
+    out = builder_append_owned(take out, "/");
+    out = builder_append_usize(take out, 18446744073709551615_usize);
+    builder_finish(take out)
+}

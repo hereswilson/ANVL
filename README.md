@@ -103,6 +103,48 @@ two million basic block visits per invocation. Unsupported types, allocation
 and host calls fail at compilation. The restricted Core and Component commands
 retain their own admission rules.
 
+## Try the collections library
+
+The [word frequency program](examples/word_frequency.anvl) counts exact
+spellings and prints them in first-seen order. It splits on ASCII whitespace
+and preserves case, punctuation and Unicode characters.
+
+```sh
+./target/release/anvl run examples/word_frequency.anvl --std -- 'tea 水 tea 🦀 水'
+```
+
+```text
+tea 2
+水 2
+🦀 1
+```
+
+To read a file, replace `-- 'tea 水 tea 🦀 水'` with `--input file.txt`.
+The CLI sends generic copy counts to stderr. The report goes to stdout.
+`--std` includes three provisional ANVL source files in the application's
+module for `check`, `run`, `serve` or `build --native`. The names share the
+module's scope. Compiled executables already include the library.
+
+- [Vec<T>](library/vec.anvl) uses an indexed tree. Start with
+  `var v: Vec<usize> = vec_new();` and append with
+  `v = vec_push(take v, 42_usize);`. `vec_get`, `vec_set` and `vec_pop`
+  return the vector and an `Option<T>`. Setting a valid index returns the old
+  element. A miss leaves the vector intact.
+- [Map<K, V>](library/map.anvl) uses an AVL tree. Use the same total order
+  for `map_put`, `map_get` and `map_remove`. Equal keys replace the value.
+  `map_first` removes the smallest entry. Both collections take an explicit
+  copy function for lookups so the original value stays in the collection.
+- [StringBuilder](library/string_builder.anvl) merges chunks of text.
+  Use `builder_new`, append borrowed or owned text, characters, booleans,
+  `i64` or `usize`, then call `builder_finish(take out)`. The provisional
+  `text::from_char` operation allocates one to four UTF-8 bytes.
+
+These implementations prioritize correct ownership. Lookups rebuild a tree
+path and can allocate. The [vector](library/tests/vec.anvl),
+[map](library/tests/map.anvl) and [builder](library/tests/builder.anvl)
+tests show the return patterns and edge cases. The browser compiler cannot
+yet allocate this storage.
+
 ## Documentation and current work
 
 Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in

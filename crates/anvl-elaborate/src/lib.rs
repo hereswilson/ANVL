@@ -2219,6 +2219,12 @@ impl Lowerer<'_> {
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
         let operation = match call {
+            anvl_type::CheckedBuiltinCall::TextClone => {
+                anvl_runtime::AllocationOperation::TextClone
+            }
+            anvl_type::CheckedBuiltinCall::TextFromChar => {
+                anvl_runtime::AllocationOperation::TextFromChar
+            }
             anvl_type::CheckedBuiltinCall::TextConcat => {
                 anvl_runtime::AllocationOperation::TextConcat
             }

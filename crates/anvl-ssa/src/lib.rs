@@ -2063,7 +2063,8 @@ impl VerifiedFunction {
                                 depth + 1,
                             )?;
                         }
-                        AllocationOperation::TextClone
+                        AllocationOperation::TextFromChar
+                        | AllocationOperation::TextClone
                         | AllocationOperation::TryTextClone
                         | AllocationOperation::TextConcat
                         | AllocationOperation::TryTextConcat => {
@@ -2081,10 +2082,15 @@ impl VerifiedFunction {
                             {
                                 return Err(AdmissionError::TypeMismatch);
                             }
+                            let operand = if *operation == AllocationOperation::TextFromChar {
+                                &CanonicalType::Primitive(PrimitiveType::Char)
+                            } else {
+                                success
+                            };
                             for argument in arguments {
                                 context.compare_closed_types_at_depth(
                                     value_type(argument)?,
-                                    success,
+                                    operand,
                                     u16::from(target.bits()),
                                     budget,
                                     depth,
@@ -8157,9 +8163,9 @@ fn verify_instruction(
             }
         }
         Operation::Allocate {
+            operation,
             arguments,
             result_type,
-            ..
         } => {
             if arguments
                 .iter()
@@ -8168,6 +8174,18 @@ fn verify_instruction(
                 || !result_type.is_language()
             {
                 return Err(invalid(VerificationCode::Operation));
+            }
+            if *operation == AllocationOperation::TextFromChar {
+                let [argument] = arguments.as_ref() else {
+                    return Err(invalid(VerificationCode::Operation));
+                };
+                if definitions[argument].0.ty()
+                    != &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Char))
+                    || result_type
+                        != &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text))
+                {
+                    return Err(invalid(VerificationCode::Operation));
+                }
             }
         }
         Operation::Call {

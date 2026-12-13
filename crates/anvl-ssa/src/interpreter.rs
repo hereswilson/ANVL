@@ -1590,13 +1590,9 @@ impl<'program> SsaInterpreter<'program> {
                                     }
                                     AllocationOperation::TextClone
                                     | AllocationOperation::TryTextClone => arguments[0].clone(),
-                                    AllocationOperation::TextConcat
+                                    AllocationOperation::TextFromChar
+                                    | AllocationOperation::TextConcat
                                     | AllocationOperation::TryTextConcat => {
-                                        let (RuntimeValue::Text(left), RuntimeValue::Text(right)) =
-                                            (&arguments[0], &arguments[1])
-                                        else {
-                                            unreachable!("validated allocation arguments")
-                                        };
                                         let mut text = String::new();
                                         if text.try_reserve(extent as usize).is_err() {
                                             return finish_complete(
@@ -1609,8 +1605,17 @@ impl<'program> SsaInterpreter<'program> {
                                                 allocation_events,
                                             );
                                         }
-                                        text.push_str(left);
-                                        text.push_str(right);
+                                        match arguments.as_ref() {
+                                            [RuntimeValue::Character(value)] => text.push(*value),
+                                            [
+                                                RuntimeValue::Text(left),
+                                                RuntimeValue::Text(right),
+                                            ] => {
+                                                text.push_str(left);
+                                                text.push_str(right);
+                                            }
+                                            _ => unreachable!("validated allocation arguments"),
+                                        }
                                         RuntimeValue::Text(text.into_boxed_str())
                                     }
                                 };
@@ -2425,6 +2430,12 @@ fn allocation_extent(
 ) -> Result<u64, AllocationExtentError> {
     let extent = match operation {
         AllocationOperation::Box | AllocationOperation::TryBox if arguments.len() == 1 => 1,
+        AllocationOperation::TextFromChar => {
+            let [RuntimeValue::Character(value)] = arguments else {
+                return Err(AllocationExtentError::Arguments);
+            };
+            value.len_utf8() as u64
+        }
         AllocationOperation::TextClone | AllocationOperation::TryTextClone
             if matches!(arguments, [RuntimeValue::Text(_)]) =>
         {

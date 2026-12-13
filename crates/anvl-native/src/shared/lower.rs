@@ -437,7 +437,7 @@ fn lower_function<'a>(
             b.parameter_addresses.push(address);
         }
     }
-    b.parameter_places = source::parameter_places(source, reachable, max, &mut b.fuel)?;
+    b.parameter_places = source::parameter_places(source, reachable, &mut b.owned, &mut b.fuel)?;
     if !projection_calls.is_empty() {
         let aliases = source::exclusive_accesses(source, reachable, max, &mut b.fuel)?;
         let mut addresses = HashMap::default();
@@ -932,7 +932,9 @@ impl Builder<'_> {
                     source: value.get(),
                 });
             }
-            S::Drop { value } if !self.discarded_drops => self.drop_value(value.get(), &[], ops)?,
+            S::Drop { value } if !self.discarded_drops && self.owned[value.get() as usize] => {
+                self.drop_value(value.get(), &[], ops)?
+            }
             S::Drop { .. } => {}
             S::EndAccess { .. } => {}
             S::BeginAccess { root, mode } => {

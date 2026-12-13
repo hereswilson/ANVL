@@ -466,6 +466,7 @@ impl LinkedProgram<'_> {
                     3 => anvl_runtime::AllocationOperation::TryTextClone,
                     4 => anvl_runtime::AllocationOperation::TextConcat,
                     5 => anvl_runtime::AllocationOperation::TryTextConcat,
+                    6 => anvl_runtime::AllocationOperation::TextFromChar,
                     _ => return Err(NativeError::Protocol("allocation operation")),
                 };
                 if get64(&bytes, 0)? != allocator.events.len() as u64

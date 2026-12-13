@@ -1,0 +1,96 @@
+// A branch caches its size. Its left child is a perfect tree, and its
+// right child holds the remaining elements. Only the visited path is rebuilt.
+struct Vec<T> { size: usize, root: VecNode<T>, }
+
+enum VecNode<T> {
+    Empty,
+    Leaf(T),
+    Branch(Box<Vec<T>>, Box<Vec<T>>),
+}
+
+fn vec_new<T>() -> Vec<T> { Vec { size: 0_usize, root: VecNode::Empty } }
+
+fn vec_len<T>(v: Vec<T>) -> usize { v.size }
+
+fn vec_push<T>(take v: Vec<T>, take item: T) -> Vec<T> !{alloc, panic} {
+    let n = v.size;
+    if n == 0_usize || (n & (n - 1_usize)) == 0_usize {
+        let leaf: Vec<T> = Vec { size: 1_usize, root: VecNode::Leaf(take item) };
+        if n == 0_usize { return take leaf; };
+        // A power of two fills the tree. Keep it intact as the new left child.
+        return Vec { size: n + 1_usize, root: VecNode::Branch(box(take v), box(take leaf)) };
+    };
+    match take v {
+        Vec { size, root } => match take root {
+            VecNode::Branch(left, right) => Vec {
+                size: n + 1_usize,
+                root: VecNode::Branch(take left, box(vec_push(unbox(take right), take item))),
+            },
+            _ => panic("invalid vector"),
+        },
+    }
+}
+
+// Internal operation for the common indexed traversal. Only the last
+// element can be popped, so a shrinking subtree is always the right one.
+enum VecEdit<T> {
+    Pop,
+    Set(T),
+    Get(fn(T) -> T !{alloc, panic}),
+}
+
+// Every operation returns the vector so even affine elements remain owned.
+// An invalid index returns the original vector and None.
+fn vec_edit<T>(take v: Vec<T>, index: usize, take edit: VecEdit<T>) -> (Vec<T>, Option<T>) !{alloc, panic} {
+    if index >= v.size { return (take v, Option::None); };
+    match take v {
+        Vec { size, root } => match take root {
+            VecNode::Empty => panic("invalid vector"),
+            VecNode::Leaf(item) => match take edit {
+                VecEdit::Pop => (vec_new(), Option::Some(take item)),
+                VecEdit::Set(value) => (
+                    Vec { size: 1_usize, root: VecNode::Leaf(take value) },
+                    Option::Some(take item)
+                ),
+                VecEdit::Get(copy) => {
+                    let found = copy(item);
+                    (Vec { size: 1_usize, root: VecNode::Leaf(take item) }, Option::Some(take found))
+                },
+            },
+            VecNode::Branch(left, right) => {
+                let first = unbox(take left);
+                if index < first.size {
+                    match vec_edit(take first, index, take edit) {
+                        (a, found) => (
+                            Vec { size: size, root: VecNode::Branch(box(take a), take right) },
+                            take found
+                        ),
+                    }
+                } else {
+                    match vec_edit(unbox(take right), index - first.size, take edit) {
+                        (b, found) => {
+                            if b.size == 0_usize { return (take first, take found); };
+                            let total = first.size + b.size;
+                            (Vec { size: total, root: VecNode::Branch(box(take first), box(take b)) }, take found)
+                        },
+                    }
+                }
+            },
+        },
+    }
+}
+
+fn vec_pop<T>(take v: Vec<T>) -> (Vec<T>, Option<T>) !{alloc, panic} {
+    let index = if v.size == 0_usize { 0_usize } else { v.size - 1_usize };
+    vec_edit(take v, index, VecEdit::Pop)
+}
+
+// The caller supplies an explicit copy operation, including for affine T.
+fn vec_get<T>(take v: Vec<T>, index: usize, take copy: fn(T) -> T !{alloc, panic}) -> (Vec<T>, Option<T>) !{alloc, panic} {
+    vec_edit(take v, index, VecEdit::Get(take copy))
+}
+
+// On success the caller regains ownership of the previous element.
+fn vec_set<T>(take v: Vec<T>, index: usize, take value: T) -> (Vec<T>, Option<T>) !{alloc, panic} {
+    vec_edit(take v, index, VecEdit::Set(take value))
+}

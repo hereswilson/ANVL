@@ -114,36 +114,39 @@ pub(super) fn exclusive_accesses(
 enum PlaceOrigin {
     Unknown,
     Value,
+    Borrowed,
     Parameter(u32),
 }
 
 /// Assignment commits identify current inout values; copies are snapshots,
-/// not aliases. Phi origins use a bounded monotone conflict fixpoint.
+/// not aliases. An affine read is live in SSA until its logical drop, but
+/// the caller or enclosing aggregate retains its storage across block arguments.
 pub(super) fn parameter_places(
     f: &anvl_ssa::Function,
     active: &[bool],
-    count: usize,
+    owned: &mut [bool],
     fuel: &mut Fuel,
 ) -> Result<Vec<Option<u32>>, Error> {
-    if !f
-        .signature()
-        .parameter_modes()
-        .contains(&ParameterMode::Inout)
-    {
+    let params = f.blocks_ref()[0].parameters();
+    let modes = f.signature().parameter_modes();
+    if !modes.contains(&ParameterMode::Inout) && !owned.contains(&true) {
         return Ok(Vec::new());
     }
+    let count = owned.len();
     let mut state = vec![PlaceOrigin::Value; count];
     let mut pinned = vec![false; count];
     let mut ordinal = 0;
-    for (i, p) in f.blocks_ref()[0].parameters().iter().enumerate() {
-        if f.signature().parameter_modes().get(i) == Some(&ParameterMode::Inout) {
-            state[p.id().get() as usize] = PlaceOrigin::Parameter(ordinal);
-            pinned[p.id().get() as usize] = true;
-            ordinal += 1;
-        }
-    }
-    if ordinal == 0 {
-        return Ok(Vec::new());
+    for (p, mode) in params.iter().zip(modes) {
+        let i = p.id().get() as usize;
+        state[i] = match mode {
+            ParameterMode::Inout => {
+                ordinal += 1;
+                PlaceOrigin::Parameter(ordinal - 1)
+            }
+            ParameterMode::Read if owned[i] => PlaceOrigin::Borrowed,
+            _ => continue,
+        };
+        pinned[i] = true;
     }
     for block in f
         .blocks_ref()
@@ -157,15 +160,29 @@ pub(super) fn parameter_places(
         }
         for ins in block.instructions() {
             fuel.charge(1)?;
-            if let S::CommitEntryInout { ordinal, value } = ins.operation() {
-                let i = value.get() as usize;
-                if pinned[i] && state[i] != PlaceOrigin::Parameter(*ordinal) {
-                    return Err(Error::Unsupported("ambiguous inout snapshot"));
+            let (i, origin) = match ins.operation() {
+                S::CommitEntryInout { ordinal, value } => {
+                    (value.get() as usize, PlaceOrigin::Parameter(*ordinal))
                 }
-                state[i] = PlaceOrigin::Parameter(*ordinal);
-                pinned[i] = true;
+                // Reading a field or matching by reference creates a view.
+                // A consuming match uses UnpackPattern and owns its results.
+                S::Pure {
+                    operation: P::ProjectField { .. } | P::PatternBorrow { .. },
+                    ..
+                } if owned[ins.results()[0].id().get() as usize] => {
+                    (ins.results()[0].id().get() as usize, PlaceOrigin::Borrowed)
+                }
+                _ => continue,
+            };
+            if pinned[i] && state[i] != origin {
+                return Err(Error::Unsupported("ambiguous inout snapshot"));
             }
+            state[i] = origin;
+            pinned[i] = true;
         }
+    }
+    if !pinned.contains(&true) {
+        return Ok(Vec::new());
     }
     loop {
         fuel.charge(count)?;
@@ -191,6 +208,9 @@ pub(super) fn parameter_places(
                         (PlaceOrigin::Unknown, x) => x,
                         (x, PlaceOrigin::Unknown) => x,
                         (a, b) if a == b => a,
+                        (PlaceOrigin::Borrowed, _) | (_, PlaceOrigin::Borrowed) => {
+                            return Err(Error::Unsupported("merged owned and borrowed values"));
+                        }
                         _ => PlaceOrigin::Value,
                     };
                 }
@@ -213,6 +233,14 @@ pub(super) fn parameter_places(
         if !changed {
             break;
         }
+    }
+    for (is_owned, origin) in owned.iter_mut().zip(&state) {
+        if *origin == PlaceOrigin::Borrowed {
+            *is_owned = false;
+        }
+    }
+    if ordinal == 0 {
+        return Ok(Vec::new());
     }
     Ok(state
         .into_iter()
@@ -522,7 +550,7 @@ pub(super) fn facts<'a>(
         }
     }
     let max = kinds.len();
-    let places = parameter_places(f, &active, max, fuel)?;
+    let places = parameter_places(f, &active, &mut owned, fuel)?;
     let aliases = if needs_access {
         exclusive_accesses(f, &active, max, fuel)?
     } else {
@@ -689,7 +717,11 @@ pub(super) fn facts<'a>(
                 } => {
                     heap.insert(source_origin, HeapFact::Unbox(first()?, arguments[0].get()));
                 }
-                S::Drop { value } if !panic_cleanup && drop_needed(value.get()) => {
+                S::Drop { value }
+                    if !panic_cleanup
+                        && owned[value.get() as usize]
+                        && drop_needed(value.get()) =>
+                {
                     drops.push((source_origin, value.get(), Box::new([])))
                 }
                 S::UnpackPattern { value, paths }

@@ -217,6 +217,122 @@ fn fallible_allocation_success_failure_and_nominal_result_agree() {
 }
 
 #[test]
+fn text_from_char_requests_utf8_bytes_and_aborts_on_allocation_failure() {
+    use anvl_runtime::Outcome;
+    let operation = AllocationOperation::TextFromChar;
+    for (scalar, text, bytes) in [
+        ('\0', "\0", 1),
+        ('é', "é", 2),
+        ('水', "水", 3),
+        ('🦀', "🦀", 4),
+    ] {
+        let owner = subject('5');
+        let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+        let value = builder
+            .add_typed_node(
+                owner.clone(),
+                facts(PrimitiveType::Char, [], 0),
+                SemanticOp::Literal(RuntimeValue::Character(scalar)),
+            )
+            .unwrap();
+        let body = builder
+            .add_typed_node(
+                owner.clone(),
+                facts(PrimitiveType::Text, [Effect::Alloc], 1),
+                SemanticOp::Allocate {
+                    operation,
+                    arguments: Box::new([value]),
+                },
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, [], body))
+            .unwrap();
+        let graph = builder.finish(entry).unwrap();
+        let signature = LoweringSignature::new([], ty(PrimitiveType::Text), [Effect::Alloc]);
+        let program = lower_program(&graph, [(entry, signature)], limits()).unwrap();
+        for (response, expected) in [
+            (
+                AllocationResponse::Success,
+                Outcome::Return(RuntimeValue::Text(text.into())),
+            ),
+            (
+                AllocationResponse::Failure,
+                Outcome::ResourceAbort(ResourceAbort::OutOfMemory),
+            ),
+        ] {
+            let input = MachineInput::new(
+                [],
+                [AllocationTranscriptEntry::new(
+                    0, operation, bytes, response,
+                )],
+                [],
+                MachineLimits::generous(),
+            )
+            .unwrap();
+            let source = Interpreter::new(&graph, input.clone()).run();
+            let ssa = SsaInterpreter::new(&program, input).run();
+            assert_eq!(source.outcome(), Some(&expected));
+            assert_eq!(ssa, source.semantic_observation());
+        }
+    }
+}
+
+#[test]
+fn text_from_char_verifies_arity_operand_result_and_effect() {
+    use PrimitiveType::{Char, Text, U32};
+    use anvl_ssa::{VerificationCode, VerificationError};
+    let check = |input, arity, output, effects: &[Effect]| {
+        let owner = subject('5');
+        let input = ty(input);
+        let result = ty(output);
+        let function = Function::new(
+            owner.clone(),
+            FunctionSignature::new([input.clone()], result.clone()),
+            effects.iter().copied(),
+        )
+        .blocks([Block::new(
+            BlockId::new(0),
+            [ResultDef::new(ValueId::new(0), input, Ownership::Copy)],
+            [Instruction::new(
+                [ResultDef::new(
+                    ValueId::new(1),
+                    result.clone(),
+                    Ownership::Copy,
+                )],
+                Operation::Allocate {
+                    operation: AllocationOperation::TextFromChar,
+                    arguments: vec![ValueId::new(0); arity].into_boxed_slice(),
+                    result_type: result,
+                },
+                Some(anvl_runtime::NodeSubject::new(owner, 0)),
+                None,
+            )],
+            Terminator::Return(ValueId::new(1)),
+        )]);
+        verify(function, limits())
+    };
+    let alloc = &[Effect::Alloc];
+    check(Char, 1, Text, alloc).unwrap();
+    for (input, count, result) in [
+        (Char, 0, Text),
+        (Char, 2, Text),
+        (Text, 1, Text),
+        (U32, 1, Text),
+        (Char, 1, Char),
+    ] {
+        assert_eq!(
+            check(input, count, result, alloc).unwrap_err(),
+            VerificationError::Invalid(VerificationCode::Operation)
+        );
+    }
+    assert_eq!(
+        check(Char, 1, Text, &[]).unwrap_err(),
+        VerificationError::Invalid(VerificationCode::Effect)
+    );
+}
+
+#[test]
 fn while_loop_zero_one_and_many_iterations_agree() {
     for iterations in [0_u128, 1, 4] {
         let owner = subject('6');

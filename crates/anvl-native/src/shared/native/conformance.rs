@@ -865,7 +865,7 @@ fn float_specials_signed_zero_subnormals_payloads_and_comparisons() {
 #[ignore = "unapproved ordinary-recording experiment; test runtime only, production remains full"]
 fn ordinary_recording_spike() {
     let original = r#"static uint64_t owned_request(uint64_t operation,uint64_t extent) {
-    if (operation>5 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
+    if (operation>6 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
     put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
     put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
     header(24,ALLOC_REQUEST);write_all(report,24);
@@ -876,7 +876,7 @@ fn ordinary_recording_spike() {
 }"#;
     // Sufficient-resource, no-host benchmark only. Other authority/admission and
     // physical allocation bounds are the same; replay/failure remains full-only.
-    let replacement = "static uint64_t owned_request(uint64_t operation,uint64_t extent) {if(operation>5||allocation_ordinal>UINT64_MAX/2)infrastructure(35);(void)extent;return (allocation_ordinal++<<1)|1;}";
+    let replacement = "static uint64_t owned_request(uint64_t operation,uint64_t extent) {if(operation>6||allocation_ordinal>UINT64_MAX/2)infrastructure(35);(void)extent;return (allocation_ordinal++<<1)|1;}";
     let runtime = runtime_fixture("native_owned_runtime.h", original, replacement);
     let p = lowered(
         "module main;fn main(n:u64)->u64 !{alloc,panic}{var i=0_u64;var total=0_u64;while i<n {let value=box(i);total=total+unbox(take value);i=i+1_u64;};total}",

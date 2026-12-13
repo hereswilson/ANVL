@@ -3250,6 +3250,8 @@ pub enum CheckedTextQuery {
 pub enum CheckedBuiltinCall {
     Box,
     Unbox,
+    TextClone,
+    TextFromChar,
     TextConcat,
 }
 
@@ -6034,6 +6036,8 @@ fn check_source_call_inner(
         for (name, arity, call) in [
             ("box", 1, CheckedBuiltinCall::Box),
             ("unbox", 1, CheckedBuiltinCall::Unbox),
+            ("text::clone", 0, CheckedBuiltinCall::TextClone),
+            ("text::from_char", 0, CheckedBuiltinCall::TextFromChar),
             ("text::concat", 0, CheckedBuiltinCall::TextConcat),
         ] {
             if function.generic.symbol() == effects::prelude_symbol("fn", name, arity) {

@@ -82,6 +82,24 @@ fn effects(outcome: &Outcome, name: &str) -> Vec<Effect> {
 }
 
 #[test]
+fn scalar_text_construction_requires_a_character_and_allocation() {
+    for width in [32, 64] {
+        let check = |body: &str| check_at_width(body, 100_000, width);
+        let good = check("module test; fn f(c: char) -> text { text::clone(text::from_char(c)) }");
+        assert!(good.graph.is_build_accepted());
+        assert_eq!(effects(&good, "f"), [Effect::Alloc]);
+        let pure = check("module test; fn f(c: char) -> text !{} { text::from_char(c) }");
+        assert_eq!(pure.graph.diagnostic_codes(), ["E5001"]);
+        assert_eq!(
+            pure.graph.diagnostics()[0].effect_excess(),
+            Some(&[Effect::Alloc][..])
+        );
+        let integer = check("module test; fn f() -> text !{alloc} { text::from_char(65_u32) }");
+        assert_eq!(integer.graph.diagnostic_codes(), ["T3001"]);
+    }
+}
+
+#[test]
 fn omitted_private_effects_reach_a_recursive_least_fixed_point() {
     let outcome = check(
         "module test; fn first() -> unit { second(); } fn second() -> unit { third(); } fn third() -> unit { first(); panic(\"stop\"); }",

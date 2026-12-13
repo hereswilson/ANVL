@@ -382,6 +382,7 @@ pub enum AllocationOperation {
     TryTextClone,
     TextConcat,
     TryTextConcat,
+    TextFromChar,
 }
 
 impl AllocationOperation {
@@ -1619,6 +1620,7 @@ fn validate_operation(
             let expected = match operation {
                 AllocationOperation::Box
                 | AllocationOperation::TryBox
+                | AllocationOperation::TextFromChar
                 | AllocationOperation::TextClone
                 | AllocationOperation::TryTextClone => 1,
                 AllocationOperation::TextConcat | AllocationOperation::TryTextConcat => 2,
@@ -4507,20 +4509,25 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     AllocationOperation::TextClone | AllocationOperation::TryTextClone => {
                         arguments[0].clone()
                     }
-                    AllocationOperation::TextConcat | AllocationOperation::TryTextConcat => {
-                        let (RuntimeValue::Text(left), RuntimeValue::Text(right)) =
-                            (&arguments[0], &arguments[1])
-                        else {
-                            return Step::Signal(Signal::Invalid(
-                                InvalidInput::InvalidAllocationArguments,
-                            ));
-                        };
+                    AllocationOperation::TextFromChar
+                    | AllocationOperation::TextConcat
+                    | AllocationOperation::TryTextConcat => {
                         let mut text = String::new();
                         if text.try_reserve(extent as usize).is_err() {
                             return Step::Signal(Signal::ResourceAbort(ResourceAbort::OutOfMemory));
                         }
-                        text.push_str(left);
-                        text.push_str(right);
+                        match arguments.as_ref() {
+                            [RuntimeValue::Character(value)] => text.push(*value),
+                            [RuntimeValue::Text(left), RuntimeValue::Text(right)] => {
+                                text.push_str(left);
+                                text.push_str(right);
+                            }
+                            _ => {
+                                return Step::Signal(Signal::Invalid(
+                                    InvalidInput::InvalidAllocationArguments,
+                                ));
+                            }
+                        }
                         RuntimeValue::Text(text.into_boxed_str())
                     }
                 };
@@ -5240,6 +5247,12 @@ fn allocation_extent(
 ) -> Result<u64, AllocationExtentError> {
     match operation {
         AllocationOperation::Box | AllocationOperation::TryBox if arguments.len() == 1 => Ok(1),
+        AllocationOperation::TextFromChar => {
+            let [RuntimeValue::Character(value)] = arguments else {
+                return Err(AllocationExtentError::Arguments);
+            };
+            checked_text_extent(value.len_utf8() as u64, 0, target_pointer_width)
+        }
         AllocationOperation::TextClone | AllocationOperation::TryTextClone
             if matches!(arguments, [RuntimeValue::Text(_)]) =>
         {

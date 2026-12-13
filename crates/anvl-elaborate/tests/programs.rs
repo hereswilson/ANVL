@@ -43,6 +43,50 @@ fn expect(args: &[&str], expected: Result<&str, &str>) {
 }
 
 #[test]
+fn library_programs_preserve_ownership_order_and_utf8() {
+    let frequency = "word_frequency.anvl";
+    let missing = cli().args(["check", frequency]).output().unwrap();
+    assert_eq!(missing.status.code(), Some(1));
+    assert!(
+        String::from_utf8(missing.stderr)
+            .unwrap()
+            .contains("N2001:")
+    );
+
+    for (source, args, expected) in [
+        ("../library/tests/vec.anvl", &[][..], "é水cat"),
+        ("../library/tests/map.anvl", &[], "256"),
+        (
+            "../library/tests/builder.anvl",
+            &[],
+            "λ🦀-9223372036854775808/9223372036854775807:4050709=truefalse0/18446744073709551615",
+        ),
+        (frequency, &["\t \r\n"], ""),
+        (
+            frequency,
+            &["  ba\ta\nA ba a ba éé 🐈 水 a! a! ba"],
+            "ba 4\na 2\nA 1\néé 1\n🐈 1\n水 1\na! 2",
+        ),
+        (frequency, &["--", "--std --std"], "--std 2"),
+        (frequency, &["--", "--std"], "--std 1"),
+    ] {
+        let out = cli()
+            .args(["run", source, "--std", "--compare-lowered"])
+            .args(args)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8(out.stderr).unwrap();
+        assert!(out.status.success(), "{source} {args:?}: {stderr}");
+        assert_eq!(
+            String::from_utf8(out.stdout).unwrap(),
+            format!("{expected}\n"),
+            "{source} {args:?}"
+        );
+        assert_eq!(stderr.lines().last(), Some("lowered: matched"));
+    }
+}
+
+#[test]
 fn calculator_checks_precedence_signs_errors_and_exit_status() {
     expect(
         &["run", "calculator.anvl", "12+3*(4-1)"],

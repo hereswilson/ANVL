@@ -634,6 +634,25 @@ impl Builder<'_, '_> {
         values[1..1 + args.len()].copy_from_slice(args);
         self.helper(Helper::Owned, &values)[0]
     }
+    // Text operands already carry a pointer and length. For a scalar, ask
+    // for the width first, then encode into four stack bytes on success.
+    fn text_source(&mut self, r: Reg, encode: bool) -> Result<(Value, Value), NativeError> {
+        let repr = self.repr(r)?;
+        if repr.scalar_kind() == Some(ScalarType::Char) {
+            let c = self.one(r)?;
+            let c = self.extend(c, Extension::Zero);
+            let buffer = if encode {
+                self.slot(repr)?
+            } else {
+                self.int(0)
+            };
+            let len = self.owned(OwnedPrimitive::EncodeChar, &[c, buffer]);
+            Ok((buffer, len))
+        } else {
+            let text = self.values(r)?;
+            Ok((text[0], text[1]))
+        }
+    }
     fn drop_owned(
         &mut self,
         repr: Repr,
@@ -1380,7 +1399,7 @@ impl Builder<'_, '_> {
                 left,
                 right,
             } => {
-                let a = self.values(*left)?[1];
+                let (_, a) = self.text_source(*left, false)?;
                 let zero = self.int(0);
                 let (low, high) = if let Some(right) = right {
                     let b = self.values(*right)?[1];
@@ -1403,6 +1422,7 @@ impl Builder<'_, '_> {
                     anvl_runtime::AllocationOperation::TryTextClone => 3,
                     anvl_runtime::AllocationOperation::TextConcat => 4,
                     anvl_runtime::AllocationOperation::TryTextConcat => 5,
+                    anvl_runtime::AllocationOperation::TextFromChar => 6,
                 });
                 let extent = self.bits(*extent)?;
                 self.b.ins().trapnz(extent[1], ir::TrapCode::unwrap_user(1));
@@ -1435,17 +1455,16 @@ impl Builder<'_, '_> {
                 receipt,
                 ..
             } => {
-                let a = self.values(*left)?;
-                let zero = self.int(0);
-                let b = if let Some(r) = right {
-                    self.values(*r)?
+                let (a, len) = self.text_source(*left, true)?;
+                let (b, extra) = if let Some(r) = right {
+                    let text = self.values(*r)?;
+                    (text[0], text[1])
                 } else {
-                    smallvec::smallvec![zero, zero, zero]
+                    (self.int(0), self.int(0))
                 };
                 let receipt = self.values(*receipt)?[0];
-                let pointer =
-                    self.owned(OwnedPrimitive::NewText, &[a[0], a[1], b[0], b[1], receipt]);
-                let length = self.b.ins().iadd(a[1], b[1]);
+                let pointer = self.owned(OwnedPrimitive::NewText, &[a, len, b, extra, receipt]);
+                let length = self.b.ins().iadd(len, extra);
                 let heap = self.int(1);
                 self.put(*result, [pointer, length, heap]);
             }

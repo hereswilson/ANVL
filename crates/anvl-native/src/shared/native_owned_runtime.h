@@ -5,7 +5,7 @@
 #define HEAP_SLOTS (HEAP_MAX*2u)
 enum owned_primitive {OWN_REQUEST=0,OWN_NEW_BOX=1,OWN_NEW_TEXT=2,OWN_FREE=3,OWN_DROP=4,
                      OWN_TEXT_EQUAL=5,OWN_TEXT_SCALAR_COUNT=6,OWN_TEXT_SCALAR_AT=7,OWN_BOX_ADDRESS=8,
-                     OWN_COPY_BYTES=9,OWN_ZERO_BYTES=10};
+                     OWN_COPY_BYTES=9,OWN_ZERO_BYTES=10,OWN_ENCODE_CHAR=11};
 /* Arguments: request(operation,extent); box(type,initial,successful receipt);
    text(left,length,right,length,successful receipt); free(pointer,type);
    drop(type,value); equal(left,length,right,length); query(text,length,index);
@@ -48,7 +48,7 @@ static void owned_free(void *pointer,uint64_t type) {
     entry->live=0;--owned_live;owned_bytes-=entry->size;free(pointer);
 }
 static uint64_t owned_request(uint64_t operation,uint64_t extent) {
-    if (operation>5 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
+    if (operation>6 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
     put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
     put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
     header(24,ALLOC_REQUEST);write_all(report,24);
@@ -64,6 +64,20 @@ static uint64_t text_type(void) {
         if (!cached) infrastructure(31);
     }
     return cached;
+}
+/* A null buffer queries the allocation extent before the allocator request. */
+static uint64_t encode_char(uint64_t scalar,unsigned char *bytes) {
+    if (scalar>0x10ffff||(scalar>=0xd800&&scalar<=0xdfff)) infrastructure(36);
+    unsigned width=scalar<0x80?1:scalar<0x800?2:scalar<0x10000?3:4;
+    if (bytes) {
+        for (unsigned i=width-1;i>0;--i) {
+            bytes[i]=(unsigned char)(0x80|(scalar&63));
+            scalar>>=6;
+        }
+        unsigned prefix=width==1?0:width==2?0xc0:width==3?0xe0:0xf0;
+        bytes[0]=(unsigned char)(prefix|scalar);
+    }
+    return width;
 }
 static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t index,int count) {
     uint64_t found=0;
@@ -143,6 +157,7 @@ static void owned_copy(uint64_t id,unsigned char *to,const unsigned char *from) 
 }
 uint64_t anvl_owned(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e) {
     if (op==OWN_REQUEST) return owned_request(a,b);
+    if (op==OWN_ENCODE_CHAR) return encode_char(a,(unsigned char *)(uintptr_t)b);
     if (op==OWN_NEW_BOX) {
         const struct anvl_native_type *type=owned_type(a);
         if (type->kind!=6) infrastructure(31);
