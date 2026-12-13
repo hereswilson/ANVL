@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -38,7 +39,9 @@ struct StoredValue {
     shape: Option<(usize, usize, usize)>,
     valid32: bool,
     valid64: bool,
-    facts: Option<ValueFacts>,
+    // Only a projected write needs the per-depth counts. Share them with
+    // snapshots until a write detaches the corresponding value.
+    facts: Option<Rc<ValueFacts>>,
 }
 
 #[derive(Clone, Debug)]
@@ -194,17 +197,29 @@ impl StoredValue {
         if !self.value.has_path(path) {
             return Err(PanicPayload::Bounds);
         }
-        if matches!(self.value.as_ref(), StoredData::Bytes(_)) {
-            let [ValueProjection::Index(index)] = path else {
-                unreachable!()
-            };
-            return self.array_update(Some(*index), replacement);
-        }
-        let StoredData::Value(value) = Rc::make_mut(&mut self.value) else {
-            unreachable!()
+        let value = match Rc::make_mut(&mut self.value) {
+            StoredData::Bytes(bytes) => {
+                let [ValueProjection::Index(index)] = path else {
+                    unreachable!()
+                };
+                let RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value,
+                } = replacement
+                else {
+                    unreachable!("verified byte replacement");
+                };
+                bytes[*index] = u8::try_from(value).expect("verified byte range");
+                return Ok(self);
+            }
+            StoredData::Value(value) => value,
+            StoredData::View { .. } => unreachable!("copied above"),
         };
+        let facts = self
+            .facts
+            .get_or_insert_with(|| Rc::new(ValueFacts::new(value)));
+        let facts = Rc::make_mut(facts);
         let slot = value.project_mut(path).expect("verified place");
-        let facts = self.facts.as_mut().expect("place facts");
         facts.replace(slot, &replacement, path.len() + 1);
         *slot = replacement;
         self.shape = facts.shape();
@@ -213,18 +228,25 @@ impl StoredValue {
         Ok(self)
     }
     fn new(value: RuntimeValue) -> Self {
-        if let RuntimeValue::Array(values) = &value
+        Self::from_runtime(Cow::Owned(value))
+    }
+
+    fn from_runtime(value: Cow<'_, RuntimeValue>) -> Self {
+        // Compact byte inputs directly from the argument slice before taking
+        // ownership, avoiding a temporary clone of every expanded element.
+        if let RuntimeValue::Array(values) = value.as_ref()
             && values.iter().all(|value| matches!(value, RuntimeValue::Unsigned { width: IntegerWidth::W8, value } if *value <= u128::from(u8::MAX))) {
-                return Self::bytes(values.iter().map(|value| match value {
-                    RuntimeValue::Unsigned { value, .. } => *value as u8,
-                    _ => unreachable!(),
-                }).collect());
+            return Self::bytes(values.iter().map(|value| match value {
+                RuntimeValue::Unsigned { value, .. } => *value as u8,
+                _ => unreachable!(),
+            }).collect());
         }
+        let value = value.into_owned();
         let shape = value_shape(&value);
         let valid32 = value_matches_target(&value, TargetPointerWidth::W32);
         let valid64 = value_matches_target(&value, TargetPointerWidth::W64);
         Self {
-            facts: Some(ValueFacts::new(&value)),
+            facts: None,
             value: Rc::new(StoredData::Value(value)),
             shape,
             valid32,
@@ -246,49 +268,12 @@ impl StoredValue {
     }
 
     fn array_update(
-        mut self,
+        self,
         index: Option<usize>,
         replacement: RuntimeValue,
     ) -> Result<Self, PanicPayload> {
-        self = self.copied();
         let index = index.ok_or(PanicPayload::Bounds)?;
-        let length = match self.value.as_ref() {
-            StoredData::Bytes(bytes) => bytes.len(),
-            StoredData::Value(RuntimeValue::Array(values)) => values.len(),
-            _ => unreachable!("verified array update type"),
-        };
-        if index >= length {
-            return Err(PanicPayload::Bounds);
-        }
-        match Rc::make_mut(&mut self.value) {
-            StoredData::Bytes(bytes) => {
-                if index >= bytes.len() {
-                    return Err(PanicPayload::Bounds);
-                }
-                let RuntimeValue::Unsigned {
-                    width: IntegerWidth::W8,
-                    value,
-                } = replacement
-                else {
-                    unreachable!("verified byte replacement");
-                };
-                bytes[index] = u8::try_from(value).expect("verified byte range");
-                Ok(self)
-            }
-            StoredData::Value(RuntimeValue::Array(values)) => {
-                if index >= values.len() {
-                    return Err(PanicPayload::Bounds);
-                }
-                let facts = self.facts.as_mut().expect("array facts");
-                facts.replace(&values[index], &replacement, 2);
-                values[index] = replacement;
-                self.shape = facts.shape();
-                self.valid32 = facts.valid(TargetPointerWidth::W32);
-                self.valid64 = facts.valid(TargetPointerWidth::W64);
-                Ok(self)
-            }
-            _ => unreachable!("verified array update type"),
-        }
+        self.place_update(&[ValueProjection::Index(index)], replacement)
     }
 }
 
@@ -835,15 +820,17 @@ impl<'program> SsaInterpreter<'program> {
             .program
             .function(self.program.entry())
             .expect("verified program entry must exist");
-        let initial_inout = entry
-            .function()
-            .signature()
-            .parameter_modes()
-            .iter()
-            .zip(self.input.arguments())
-            .filter(|(mode, _)| **mode == anvl_runtime::ParameterMode::Inout)
-            .map(|(_, value)| value.clone())
-            .collect::<Box<[_]>>();
+        let initial_inout = || {
+            entry
+                .function()
+                .signature()
+                .parameter_modes()
+                .iter()
+                .zip(self.input.arguments())
+                .filter(|(mode, _)| **mode == anvl_runtime::ParameterMode::Inout)
+                .map(|(_, value)| value.clone())
+                .collect::<Box<[_]>>()
+        };
         if entry.function().signature().parameters().len() != self.input.arguments().len()
             || entry
                 .function()
@@ -865,7 +852,7 @@ impl<'program> SsaInterpreter<'program> {
                 Some(InvalidInput::TypeMismatch),
                 Vec::new(),
                 Vec::new(),
-                initial_inout,
+                initial_inout(),
             );
         }
         if self.input.limits().frames() == 0 {
@@ -874,7 +861,7 @@ impl<'program> SsaInterpreter<'program> {
                 None,
                 Vec::new(),
                 Vec::new(),
-                initial_inout,
+                initial_inout(),
             );
         }
         if self.input.limits().continuations() == 0 {
@@ -883,7 +870,7 @@ impl<'program> SsaInterpreter<'program> {
                 None,
                 Vec::new(),
                 Vec::new(),
-                initial_inout,
+                initial_inout(),
             );
         }
         let plans = self
@@ -912,7 +899,10 @@ impl<'program> SsaInterpreter<'program> {
             .sum();
         let mut frame = Frame::new(
             entry,
-            self.input.arguments().iter().cloned().map(StoredValue::new),
+            self.input
+                .arguments()
+                .iter()
+                .map(|value| StoredValue::from_runtime(Cow::Borrowed(value))),
             plans[entry.function().subject()].clone(),
             self.policy,
             Rc::new(RefCell::new(LiveTotals::default())),

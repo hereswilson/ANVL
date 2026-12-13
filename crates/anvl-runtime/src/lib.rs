@@ -1676,31 +1676,52 @@ fn valid_runtime_value(root: &RuntimeValue) -> bool {
     true
 }
 
-fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool {
-    let mut pending = vec![root];
-    while let Some(value) = pending.pop() {
-        match value {
-            RuntimeValue::Function { target: actual, .. } if *actual != target => return false,
-            RuntimeValue::Unsigned {
-                width: IntegerWidth::Pointer32,
-                ..
-            } if target != TargetPointerWidth::W32 => return false,
-            RuntimeValue::Unsigned {
-                width: IntegerWidth::Pointer64,
-                ..
-            } if target != TargetPointerWidth::W64 => return false,
-            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
-                pending.extend(values.iter());
-            }
-            RuntimeValue::Record { fields, .. } => pending.extend(fields.iter()),
-            RuntimeValue::Variant { payload, .. } => {
-                pending.extend(payload.iter().map(Box::as_ref));
-            }
-            RuntimeValue::LogicalBox { value, .. } => pending.push(value),
-            _ => {}
+/// Visit the root at depth zero and children last-to-first, keeping only
+/// the remaining siblings at each level. Scalars need no traversal allocation.
+fn value_nodes(root: &RuntimeValue) -> impl Iterator<Item = (&RuntimeValue, usize)> {
+    let mut siblings = std::slice::from_ref(root);
+    let mut parents = Vec::new();
+    std::iter::from_fn(move || {
+        while siblings.is_empty() {
+            siblings = parents.pop()?;
         }
+        let (value, rest) = siblings.split_last()?;
+        let depth = parents.len();
+        let children: &[RuntimeValue] = match value {
+            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => values,
+            RuntimeValue::Record { fields, .. } => fields,
+            RuntimeValue::Variant { payload, .. } => {
+                payload.as_deref().map_or(&[], std::slice::from_ref)
+            }
+            RuntimeValue::LogicalBox { value, .. } => std::slice::from_ref(value),
+            _ => &[],
+        };
+        siblings = rest;
+        if !children.is_empty() {
+            parents.push(rest);
+            siblings = children;
+        }
+        Some((value, depth))
+    })
+}
+
+fn required_target(value: &RuntimeValue) -> Option<TargetPointerWidth> {
+    match value {
+        RuntimeValue::Function { target, .. } => Some(*target),
+        RuntimeValue::Unsigned {
+            width: IntegerWidth::Pointer32,
+            ..
+        } => Some(TargetPointerWidth::W32),
+        RuntimeValue::Unsigned {
+            width: IntegerWidth::Pointer64,
+            ..
+        } => Some(TargetPointerWidth::W64),
+        _ => None,
     }
-    true
+}
+
+fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool {
+    value_nodes(root).all(|(value, _)| required_target(value).is_none_or(|width| width == target))
 }
 
 /// The only contextual function conversion in EFF-003: identical signature,

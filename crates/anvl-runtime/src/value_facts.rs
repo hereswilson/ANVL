@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crate::{RuntimeValue, TargetPointerWidth, runtime_value_matches_target};
+use crate::{RuntimeValue, TargetPointerWidth, required_target, value_nodes};
 
 /// Version-local shape facts; physical sharing never contributes to charges.
 #[derive(Clone, Debug, Default)]
@@ -24,56 +24,37 @@ impl ValueFacts {
             elements: Some(0),
             ..Self::default()
         };
-        let mut pending = vec![(root, start)];
-        while let Some((value, depth)) = pending.pop() {
+        for (value, depth) in value_nodes(root) {
             facts.elements = facts.elements.and_then(|count| count.checked_add(1));
-            *facts.depths.entry(depth).or_default() += 1;
+            *facts.depths.entry(start + depth).or_default() += 1;
+            match required_target(value) {
+                Some(TargetPointerWidth::W32) => facts.invalid64 += 1,
+                Some(TargetPointerWidth::W64) => facts.invalid32 += 1,
+                None => {}
+            }
             let bytes = match value {
-                RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
-                    pending.extend(values.iter().map(|value| (value, depth + 1)));
-                    0
+                RuntimeValue::Tuple(_)
+                | RuntimeValue::Array(_)
+                | RuntimeValue::Record { .. }
+                | RuntimeValue::Variant { .. }
+                | RuntimeValue::Unit => 0,
+                RuntimeValue::Bool(_) => 1,
+                RuntimeValue::Character(_) | RuntimeValue::Float32(_) => 4,
+                RuntimeValue::Float64(_) => 8,
+                RuntimeValue::Signed { width, .. } | RuntimeValue::Unsigned { width, .. } => {
+                    usize::from(width.bits() / 8)
                 }
-                RuntimeValue::Record { fields, .. } => {
-                    pending.extend(fields.iter().map(|value| (value, depth + 1)));
-                    0
-                }
-                RuntimeValue::Variant { payload, .. } => {
-                    if let Some(value) = payload {
-                        pending.push((value, depth + 1));
-                    }
-                    0
-                }
-                RuntimeValue::LogicalBox { value, .. } => {
+                RuntimeValue::Text(text) => {
                     facts.affine += 1;
-                    pending.push((value, depth + 1));
-                    0
+                    text.len()
                 }
-                value => {
-                    facts.invalid32 += usize::from(!runtime_value_matches_target(
-                        value,
-                        TargetPointerWidth::W32,
-                    ));
-                    facts.invalid64 += usize::from(!runtime_value_matches_target(
-                        value,
-                        TargetPointerWidth::W64,
-                    ));
-                    match value {
-                        RuntimeValue::Unit => 0,
-                        RuntimeValue::Bool(_) => 1,
-                        RuntimeValue::Character(_) | RuntimeValue::Float32(_) => 4,
-                        RuntimeValue::Float64(_) => 8,
-                        RuntimeValue::Signed { width, .. }
-                        | RuntimeValue::Unsigned { width, .. } => usize::from(width.bits() / 8),
-                        RuntimeValue::Text(text) => {
-                            facts.affine += 1;
-                            text.len()
-                        }
-                        RuntimeValue::Function { target, .. } => {
-                            facts.affine += 1;
-                            usize::from(target.bits() / 8)
-                        }
-                        _ => unreachable!(),
-                    }
+                RuntimeValue::Function { target, .. } => {
+                    facts.affine += 1;
+                    usize::from(target.bits() / 8)
+                }
+                RuntimeValue::LogicalBox { .. } => {
+                    facts.affine += 1;
+                    0
                 }
             };
             facts.bytes = facts.bytes.and_then(|count| count.checked_add(bytes));
