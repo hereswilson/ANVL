@@ -9,6 +9,8 @@ Start with the [design handbook](DESIGN.md) for current choices, implementation
 boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
 It is a checked navigation layer, not a competing specification.
 
+The [roadmap audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
+recommends what to do next and records where the tests missed real differences.
 [Original roadmap](PROGRESS.md#original-roadmap) compares the guide's milestones,
 parallel work and first backlog with current evidence. [Language features](PROGRESS.md#language-features)
 lists the selected features still missing execution evidence. [AI-native delivery](PROGRESS.md#ai-native-delivery)
@@ -264,13 +266,14 @@ cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- check 
 cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- run examples/quickstart.anvl --admission-budget 100000,10000,128
 ```
 
-The required admission budget is `nodes,instantiations,depth`, all positive.
-These explicit example allowances are tested, not production defaults. One budget
+The optional `--admission-budget` takes `nodes,instantiations,depth`, all positive.
+The [CLI](crates/anvl-elaborate/src/bin/anvl.rs) defaults to `100000000,10000000,256`.
+The examples above exercise smaller explicit allowances. One budget
 is shared by program admission, runtime input validation and post-execution output
 validation. Exhaustion during admission prevents execution; exhaustion during
 output validation is reported as a post-execution failure, with no displayed
 result and no automatic retry. It does not mean execution never happened.
-Interpreter execution limits remain separate. Omitting the budget is rejected.
+Interpreter execution limits remain separate.
 
 The first command prints `checked: main`; the second prints `42`. `check`
 accepts source bytes, lexes and parses them, resolves the module, checks types,

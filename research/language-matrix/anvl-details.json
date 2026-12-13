@@ -875,6 +875,12 @@
       "path": "examples/basics/programs/11_generic_helpers.anvl",
       "kind": "test",
       "inspected": "166936e. Generic functions and Pair<A,B> used together in a program with a literal expected result in A115."
+    },
+    {
+      "id": "A147",
+      "path": "spec/decisions/0052-build-modes-and-cache-correctness.md",
+      "kind": "specification",
+      "inspected": "O1 keeps overflow checks in release unless proven unnecessary and requires reporting retained checks by source line. Release implementation and qualification remain separate."
     }
   ],
   "claims": [
@@ -2273,14 +2279,15 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Unsigned counter overflow panics in the original witnesses; at a7f55af (feat/enums, unmerged) signed i8-i128 add/subtract/negate overflow, MIN/-1 and MIN%-1 panic as Overflow and division by zero as DivideByZero, matching INT-001/INT-002.",
+      "note": "Unsigned counter overflow panics in the original witnesses. At a7f55af signed i8-i128 add/subtract/negate overflow, MIN/-1 and MIN%-1 panic as Overflow and division by zero as DivideByZero, matching INT-001/INT-002. Decision 0052 retains overflow checks in release unless proven unnecessary.",
       "sources": [
         "A2",
         "A6",
         "A103",
-        "A11"
+        "A11",
+        "A147"
       ],
-      "remaining": "Qualify multiplication edge cases per signed width, release-mode policy (an open owner question) and other backends."
+      "remaining": "Qualify multiplication at each signed width, compare release outcomes with the interpreters and verify the source locations reported for retained checks."
     },
     {
       "ids": [

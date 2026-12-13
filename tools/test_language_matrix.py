@@ -182,8 +182,16 @@ class MatrixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             matrix.build_outputs(roster, {"orphan": record()}, features, intents)
 
+    def test_profile_fingerprint_uses_the_bytes_that_were_parsed(self):
+        markers = []
+        with patch.object(Path, "read_bytes", side_effect=[b"{}", b"[]"]):
+            self.assertEqual(matrix.read_json(Path("anvl-details.json"), markers), {})
+        self.assertEqual(markers, [
+            "<!-- anvl-details.json 44136FA355B3678A1146AD16F7E8649E94FB4FC21FE77E8310C060F61CAAFF8A -->"
+        ])
+
     def test_duplicate_json_and_stale_views_are_rejected(self):
-        with patch.object(Path, "read_text", return_value='{"F04": "partial", "F04": "language"}'):
+        with patch.object(Path, "read_bytes", return_value=b'{"F04": "partial", "F04": "language"}'):
             with self.assertRaisesRegex(ValueError, "duplicate JSON"):
                 matrix.read_json(Path("fixture.json"))
         expected = {"MATRIX.md": "bounded\n", "profiles/demo.md": "unknown\n"}

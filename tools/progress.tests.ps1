@@ -46,6 +46,8 @@ Put 'research/language-matrix/detail-profiles/anvl.md' @'
 One selected gap [Calls](../detail-features/f01.md#calls).
 ## F01
 Outside the summary.
+<!-- anvl-details.json 44136FA355B3678A1146AD16F7E8649E94FB4FC21FE77E8310C060F61CAAFF8A -->
+<!-- subfeatures.json 44136FA355B3678A1146AD16F7E8649E94FB4FC21FE77E8310C060F61CAAFF8A -->
 '@
 Put 'research/language-matrix/detail-features/f01.md' '## Calls'
 Put 'research/language-matrix/subfeatures.json' '{}'
@@ -146,9 +148,13 @@ if ($first.Contains('Old completed statement')) { throw 'Historical execution le
 if ($first -cne (Get-ProgressDashboard $testRoot)) { throw 'Nondeterministic view.' }
 Write-ProgressDashboard $testRoot
 Assert-ProgressDashboard $testRoot
-Put 'research/language-matrix/anvl-details.json' '{"claims":[]}'
-Reject { Assert-ProgressDashboard $testRoot } 'stale progress dashboard'
-Put 'research/language-matrix/anvl-details.json' '{}'
+foreach ($name in 'anvl-details.json', 'subfeatures.json') {
+    Put "research/language-matrix/$name" '{"changed":true}'
+    Reject { Write-ProgressDashboard $testRoot } "stale feature profile for $name"
+    Reject { Assert-ProgressDashboard $testRoot } "stale feature profile for $name"
+    if ((Read-ProgressSource $testRoot 'PROGRESS.md') -cne $first) { throw 'A stale profile overwrote the dashboard.' }
+    Put "research/language-matrix/$name" '{}'
+}
 $delivery = Get-ProgressOutcomes $testRoot
 if (($delivery.TestArgs -join ' ') -cne '-p anvl-demo --test parse -p anvl-demo --test edit') { throw 'Wrong or repeated test selection.' }
 Put $register ($outcomes.Replace('M1A Syntax', 'M1B Types'))

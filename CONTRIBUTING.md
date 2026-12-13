@@ -69,9 +69,10 @@ selected features still lacking bounded evidence.
    each Rust integration suite linked in either evidence column once with the CLI
    enabled. Review failures, ignored cases and unsupported targets. Test outcomes
    do not edit the record or establish performance or usability.
-2. Preview with `pwsh -NoProfile -File tools/progress.ps1`. This reads the
-   last generated feature profile. Use the single `-RecordReview` command
-   above to refresh the matrix and dashboard together, then check the diff.
+2. Preview with `pwsh -NoProfile -File tools/progress.ps1`. If the ANVL claims
+   or question catalog changed, even a direct dashboard write will reject
+   the old feature profile. Use the single `-RecordReview` command above to
+   refresh the matrix and dashboard together, then check the diff.
 3. The ordinary local and CI check runs `tools/progress.ps1 -Verify`. It rejects
    drift in the generated view, including changes to the evidence columns'
    test files, the question catalog and the ANVL claims. Implementation edits still need tests

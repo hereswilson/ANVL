@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from datetime import date
+from hashlib import sha256
 import json
 from pathlib import Path
 import posixpath
@@ -218,14 +219,18 @@ def build_outputs(roster, records, features, intents):
     return outputs
 
 
-def read_json(path):
+def read_json(path, fingerprints=None):
     def pairs(items):
         result = {}
         for key, value in items:
             require(key not in result, f"duplicate JSON key in {path.name}: {key}")
             result[key] = value
         return result
-    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=pairs)
+    raw = path.read_bytes()
+    value = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=pairs)
+    if fingerprints is not None:
+        fingerprints.append(f"<!-- {path.name} {sha256(raw).hexdigest().upper()} -->")
+    return value
 
 
 def expand_claims(claims, taxonomy, source_ids, anvl=False):
@@ -473,15 +478,18 @@ def main():
     features = parse_features((root / "research/language-feature-inventory-2026.md").read_text(encoding="utf-8"),
                               (root / "research/feature-design-evidence-audit-2026.md").read_text(encoding="utf-8"))
     outputs = build_outputs(roster, records, features, read_json(base / "anvl-intent.json"))
-    anvl = read_json(base / "anvl-details.json")
+    # Bind the summary to the exact inputs parsed here, before a separate dashboard refresh.
+    fingerprints = []
+    anvl = read_json(base / "anvl-details.json", fingerprints)
     for source in anvl["sources"]:
         path = (root / source["path"]).resolve()
         require(path.is_relative_to(root) and path.is_file(), "missing or escaped ANVL evidence")
-    taxonomy = read_json(base / "subfeatures.json")
+    taxonomy = read_json(base / "subfeatures.json", fingerprints)
     details = {p.stem: read_json(p) for p in sorted((base / "details").glob("*.json"))}
     detail_outputs = build_detail_outputs(taxonomy, roster, records, details,
                     features, read_json(base / "anvl-intent.json"), anvl)
     outputs.update(detail_outputs)
+    outputs["detail-profiles/anvl.md"] += "\n" + "\n".join(fingerprints) + "\n"
     for name, content in outputs.items():
         path = base / name
         require(path.resolve().is_relative_to(base.resolve()) and not path.is_symlink(), "escaped output path")

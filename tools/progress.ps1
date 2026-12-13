@@ -295,11 +295,16 @@ unqualified until their owning checks are reconciled.
     $features = 'research/language-feature-inventory-2026.md'
     $featureText = Read-ProgressSource $Root $features
     $profile = 'research/language-matrix/detail-profiles/anvl.md'
-    $out.Add((Convert-ProgressLinks $Root $profile (Get-ProgressSection (Read-ProgressSource $Root $profile) 'Evidence by intent')))
+    $profileText = Read-ProgressSource $Root $profile
+    $out.Add((Convert-ProgressLinks $Root $profile (Get-ProgressSection $profileText 'Evidence by intent')))
     # The ordinary check reads the profile without rebuilding the full research matrix.
     foreach ($name in 'anvl-details.json', 'subfeatures.json') {
         $path = Get-ProgressPath $Root "research/language-matrix/$name"
-        $out.Add("<!-- $name $((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash) -->")
+        $marker = "<!-- $name $((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash) -->"
+        if (-not $profileText.Contains($marker, [StringComparison]::Ordinal)) {
+            throw "stale feature profile for $name. Review the change and run tools/design-check.ps1 -RecordReview."
+        }
+        $out.Add($marker)
     }
     $out.Add("`n[All individual claims, their scope and sources]($profile)")
     $out.Add("`n### Feature families`n")

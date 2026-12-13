@@ -102,10 +102,11 @@ Count it once here. **Demonstrated** covers a bounded result with a linked test.
 means the intended result still needs evidence here. It may have design work
 or prototypes elsewhere. These judgments do not renew old qualifications.
 
-**Where to continue** — keep the [small programs](examples/basics/programs/expected.json)
-working as native support grows. Compare real results and failures with the
-interpreters, then measure the [edit and run targets](examples/basics/PERFORMANCE-GOALS.md).
-Collections already help ordinary programs while Stage 1 remains open.
+**Where to continue** — the [roadmap audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
+puts dependable feedback and a real application first. Preserve the
+[small programs](examples/basics/programs/expected.json), reproduce the
+16-record log limit and establish which native paths actually run. Use the
+[edit and run targets](examples/basics/PERFORMANCE-GOALS.md) to guide optimization.
 
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
@@ -214,10 +215,11 @@ ADOPT0 Developer-preview bundle with authority-derived machine-readable docs and
 
 **4 demonstrated, 6 partial, 1 planned, 2 trials, 3 deferred, 3 declined.** [Update the comparison register](research/feature-comparison-and-prospects-2026.md#ai-native-delivery).
 
-**Next for agent tooling** — show a reviewer one concrete behavior change in
-[the telemetry validator](examples/telemetry-validation/validator.anvl) even
-when its signature and effects stay fixed. Then try the same workflow on
-[stats](examples/stats/main.anvl) with a changed positive integer limit.
+**Next for agent tooling** — distinguish rejected candidates from valid changes
+before displaying any removals. Show the impact of changing `in_range` on its
+caller in [telemetry](examples/telemetry-validation/validator.anvl).
+Repeat the [missed boundary case](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
+in [stats](examples/stats/main.anvl).
 Ordinary programs and fast feedback remain the development priorities.
 Compare authoring views after the report works. Try an external model checker
 on worker histories before designing simulation for concurrent applications.
@@ -230,7 +232,7 @@ the current direction. A closed task alone cannot promote a row.
 
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
-| Review changed behavior · P03/B8 | Partial | The [telemetry test](crates/anvl-service/tests/protocol_service.rs) changes the below-range code from 3 to 5 with no new effects. The test supplies the comparison. | Generate a report with a concrete input, old and new results, affected callers, per-function effects, contracts, permissions and unknowns. Catch a missed caller and avoid flagging an unaffected one. |
+| Review changed behavior · P03/B8 | Partial | The [telemetry test](crates/anvl-service/tests/protocol_service.rs) supplies a 3 to 5 comparison inside `main`. A rejected build can list apparent removals in the [receipt](crates/anvl-service/src/lib.rs). | Show an input, old and new results, callers, per-function effects, interfaces, contracts, permissions and unknowns. Check a changed caller and an unaffected path. Track new generic copies and remaining panic checks for [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Checked source edits · P02/B8 | Demonstrated | The [service tests](crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
 | Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
 | Agent and reviewer benefit · F34/B8 | Trial | The [original study](experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |
@@ -242,7 +244,7 @@ the current direction. A closed task alone cannot promote a row.
 | Trace conformance · P08/B10 | Trial | [Worker histories](crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
 | Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
 | Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
-| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover both signed endpoints. A manual Ubuntu run at `166936e` rejected `[2147483648]` with `OutOfRange(1)`. | Automate that rejection and catch a one-digit limit change. Add property, fuzz or mutation checks where examples miss faults. Keep [quality experiments](experiments/process-018/quality-metrics.md) separate. |
+| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover both signed endpoints. A one-digit change survived the stats test and admitted `[2147483648]` in the [audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit). | Assert both just-outside rejections and confirm the changed program fails the test. Add property, fuzz or mutation checks where examples miss faults. Keep [quality experiments](experiments/process-018/quality-metrics.md) separate. |
 | Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
 | Bounded refinements · F24/B6 | Deferred | [Executable contracts](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
 | General effect handlers · F24/B6 | Deferred | [Closed effects](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
@@ -601,7 +603,7 @@ Each question counts once. Questions without an individual claim count as `unsel
 | [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
 
 </details>
-<!-- anvl-details.json 3DF76C59ADFBC6931A83EBE0E3E9A304E6EC210B80E2570EEFDD5DD8DAD1C540 -->
+<!-- anvl-details.json F492B6182C718DD77867F4424AB748326CC6B8743DA9B67B2308339B969DC877 -->
 <!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
 
 [All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)

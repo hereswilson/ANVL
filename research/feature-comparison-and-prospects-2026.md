@@ -33,10 +33,11 @@ Count it once here. **Demonstrated** covers a bounded result with a linked test.
 means the intended result still needs evidence here. It may have design work
 or prototypes elsewhere. These judgments do not renew old qualifications.
 
-**Where to continue** — keep the [small programs](../examples/basics/programs/expected.json)
-working as native support grows. Compare real results and failures with the
-interpreters, then measure the [edit and run targets](../examples/basics/PERFORMANCE-GOALS.md).
-Collections already help ordinary programs while Stage 1 remains open.
+**Where to continue** — the [roadmap audit](feature-comparison-and-prospects-2026.md#roadmap-audit)
+puts dependable feedback and a real application first. Preserve the
+[small programs](../examples/basics/programs/expected.json), reproduce the
+16-record log limit and establish which native paths actually run. Use the
+[edit and run targets](../examples/basics/PERFORMANCE-GOALS.md) to guide optimization.
 
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
@@ -90,10 +91,11 @@ programs still need evidence for their full workloads.
 
 ## AI-native delivery
 
-**Next for agent tooling** — show a reviewer one concrete behavior change in
-[the telemetry validator](../examples/telemetry-validation/validator.anvl) even
-when its signature and effects stay fixed. Then try the same workflow on
-[stats](../examples/stats/main.anvl) with a changed positive integer limit.
+**Next for agent tooling** — distinguish rejected candidates from valid changes
+before displaying any removals. Show the impact of changing `in_range` on its
+caller in [telemetry](../examples/telemetry-validation/validator.anvl).
+Repeat the [missed boundary case](feature-comparison-and-prospects-2026.md#roadmap-audit)
+in [stats](../examples/stats/main.anvl).
 Ordinary programs and fast feedback remain the development priorities.
 Compare authoring views after the report works. Try an external model checker
 on worker histories before designing simulation for concurrent applications.
@@ -106,7 +108,7 @@ the current direction. A closed task alone cannot promote a row.
 
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
-| Review changed behavior · P03/B8 | Partial | The [telemetry test](../crates/anvl-service/tests/protocol_service.rs) changes the below-range code from 3 to 5 with no new effects. The test supplies the comparison. | Generate a report with a concrete input, old and new results, affected callers, per-function effects, contracts, permissions and unknowns. Catch a missed caller and avoid flagging an unaffected one. |
+| Review changed behavior · P03/B8 | Partial | The [telemetry test](../crates/anvl-service/tests/protocol_service.rs) supplies a 3 to 5 comparison inside `main`. A rejected build can list apparent removals in the [receipt](../crates/anvl-service/src/lib.rs). | Show an input, old and new results, callers, per-function effects, interfaces, contracts, permissions and unknowns. Check a changed caller and an unaffected path. Track new generic copies and remaining panic checks for [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Checked source edits · P02/B8 | Demonstrated | The [service tests](../crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
 | Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](../crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
 | Agent and reviewer benefit · F34/B8 | Trial | The [original study](../experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](../experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |
@@ -118,7 +120,7 @@ the current direction. A closed task alone cannot promote a row.
 | Trace conformance · P08/B10 | Trial | [Worker histories](../crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
 | Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](../crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](../experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
 | Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](../crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
-| Application regressions · F32/B10 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover both signed endpoints. A manual Ubuntu run at `166936e` rejected `[2147483648]` with `OutOfRange(1)`. | Automate that rejection and catch a one-digit limit change. Add property, fuzz or mutation checks where examples miss faults. Keep [quality experiments](../experiments/process-018/quality-metrics.md) separate. |
+| Application regressions · F32/B10 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover both signed endpoints. A one-digit change survived the stats test and admitted `[2147483648]` in the [audit](feature-comparison-and-prospects-2026.md#roadmap-audit). | Assert both just-outside rejections and confirm the changed program fails the test. Add property, fuzz or mutation checks where examples miss faults. Keep [quality experiments](../experiments/process-018/quality-metrics.md) separate. |
 | Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](../crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](../spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
 | Bounded refinements · F24/B6 | Deferred | [Executable contracts](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
 | General effect handlers · F24/B6 | Deferred | [Closed effects](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
@@ -135,6 +137,78 @@ behavior changes, revise the affected row, its limits and next check here,
 then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview`.
 Record regressions as well as advances. Tests cannot establish usability,
 performance, production isolation or equivalence for all inputs.
+
+## Roadmap audit
+
+December 13, 2026 · [Original plan](#original-roadmap) · [19 agent outcomes](#ai-native-delivery) · [Live evidence](../PROGRESS.md)
+
+**Build the smallest useful review loop around an ordinary program.** A reviewer
+should be able to see what changed, run an example that distinguishes the two
+versions and tell which targets ran. That gives the compiler, agent tools and
+application work a common test. The remaining research questions have different
+value. An unassessed feature earns time when a program needs it.
+
+### What the audit caught
+
+These are observations from disposable Ubuntu copies of `8261eb8`, with compiler
+sources at `166936e`. The release CLI passed 45 settled probes, 11 programs and
+all six small interpreter kernels. The temporary changes below were isolated
+from the working tree. The recommendations remain open unless marked fixed.
+
+| Priority | What happened | What would settle it |
+| --- | --- | --- |
+| First · Protect settled results | Changing `sum_to(100)` to `sum_to(99)` produced 4950 instead of 5050. The [local scoreboard block](../scripts/check.ps1) returned success at 44/45. The [worker comparison used in CI](../.github/workflows/ci.yml) returned 1. Only the scoreboard block was exercised locally. | Propagate the [runner's](../examples/basics/run.py) failure for settled misses and timeouts. Keep provisional misses separate. Exercise all three cases. |
+| First · Make failures legible | In the [service](../crates/anvl-service/src/lib.rs), replacing `1` in `x + 1` with `false` produced a rejected, complete validation receipt. Its removed list included `program:effect:panic` and the interface count fell from one to zero. Replacing `1` with `2` kept both. Validation blocked the invalid edit. | When compilation fails, show the reason and mark the comparison unavailable. Test an actual removal separately. A rejected edit must never look like a reduction in authority. |
+| First · Test behavior at the boundary | Raising only the positive [stats limit](../examples/stats/main.anvl) by one let `[2147483648]` succeed. The [existing stats test](../crates/anvl-elaborate/tests/programs.rs) passed both versions. Lowered execution agreed with each version. | Keep the valid signed endpoints. Require `OutOfRange(1)` for `[2147483648]` and `OutOfRange(2)` for `[-2147483649]`. The positive change must fail the first assertion. |
+| Before another agent comparison · Equal inputs | The [old benchmark checker](../crates/anvl-service/src/bin/anvl-benchmark-mcp.rs) accepted `module task` and rejected `module main` for a function returning 42. The CLI did the reverse. Three nested pairs of parentheses exceeded the old checker's limits. The [later pilot](../experiments/agent-workflow-closure-001/README.md) already switched the ordinary check for both arms. | Freeze the assigned module path and limits for both arms. Test valid, invalid and budget-limited variants before scoring. Keep the original results historical. |
+| Before a speed claim · Name what ran | Selecting only `anvl-dev,anvl-release` in the [benchmark](../examples/basics/bench/bench.json) skipped both and exited 1. Both build commands are empty. The [SDK mismatch](../PROGRESS.md#reading-the-native-and-application-plans) is a second, independent obstacle. | On a matching SDK, require actual native matches for calculator and stats, including a panic or rejection. Verify a standalone output independently. Separate skipped, unsupported, failed and matched counts. Time build, startup and execution separately. |
+| Fixed here · Refresh order | After a temporary claim downgrade, `-Verify` detected drift. A direct `-Write` then paired the new input hash with the old 72/85 count. Full matrix validation caught it. | The [matrix](../tools/language_matrix.py) now records the exact inputs it parsed. [Dashboard tests](../tools/progress.tests.ps1) require stale reads and writes to fail and preserve the prior file. |
+
+### Where to spend the next effort
+
+1. **Keep M0–M2 working while removing an application limit.** The
+   [LOG plan](../experiments/log-cli-001/plan.md) records a 16-record failure
+   on cumulative `ValueElements`. This is historical evidence, separate from
+   the six kernels above. Replay the small and 16-record cases under the same
+   limits with independent expected output and malformed input. Identify
+   the work that grows before considering more budget. Keep M3 work focused
+   on a reproducible native route for the same programs.
+2. **Test reuse before expanding M4.** The provisional `--std` brings source
+   into one application module. Follow the existing R03/R07 plan with two
+   separately authored applications importing the same number parser.
+   Exercise privacy, a changed signature and an unaffected client. This gives
+   dependency checks, diagnostics and incremental checking real consumers.
+   Defer registry work until local reuse works. Stage 1 needs a reproducible
+   compiler subset before M5 convergence is meaningful.
+3. **Keep readable source and make extra detail optional.** In the
+   [original agent study](../experiments/agent-workflow-closure-001/README.md),
+   90 of 100 richer-workflow sessions used no tools. The
+   [twelve-task comparison](../experiments/verified-change-001/review-packet.md)
+   recorded 42 versus 2,137 median context bytes. These studies cannot
+   establish productivity. Try one expandable explanation against a plain
+   diff. In [telemetry](../examples/telemetry-validation/validator.anvl),
+   switching `>=` to `>` in `in_range` changed `main(10,10,20,true,true)` from
+   0 to 4. With `valid=false` both returned 1. This exercised a caller that
+   the original edit inside `main` could never test. Measure missed changes,
+   false alarms, actual use, review time and tokens per verified change.
+   Drop default annotations if they add work without improving detection.
+4. **Borrow the first five minutes from ADOPT0 now.** Have a new user run,
+   break, diagnose, fix and rerun one sample. The current CLI prints 42 for
+   quickstart without budget flags and gives `L1012` with a location for
+   `300_u8`. The README now reflects the optional budget. Measure body,
+   signature and invalid edits against cold answers before investing in
+   caches. Follow [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md)
+   for recomputation and retained checks. COMP0 needs matched tasks before
+   public claims.
+
+### What to narrow, defer or decline
+
+| Decision | Tradeoff and point to revisit |
+| --- | --- |
+| Keep closed effects, contracts, checked edits and explicit grants | They catch specific mistakes. A document-wide effect set can hide a new effect in one function. Compare changed functions and enforce import direction in tooling. Test delegation, revocation and budgets at real host actions. Decline a permission check on every pure call. [Microsoft's CAS history](https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/code-access-security-apis-obsolete) also illustrates why callable APIs alone cannot establish enforcement. |
+| Trial trace conformance outside Core | [Spock](https://github.com/leostera/spock) documents checking logged steps. Compare it with an independent state machine and TLC on the same bounded worker histories. Keep the smallest tool that accepts legal races, rejects planted violations and gives an actionable first difference. No tool speed comparison was run. Full simulation needs a concurrent consumer. Keep temporal and probabilistic logic out of everyday syntax. |
+| Decline a second agent language and a bootstrap rewrite | Two syntaxes multiply round-trip and review obligations. A rewrite spends the budget for ordinary programs. The editor analogy is unreliable. [VS Code's text model](https://github.com/microsoft/vscode/blob/main/src/vs/editor/common/model/textModel.ts) is TypeScript. Use ANVL's own checked workloads to compare rebuild time, shipped bytes, memory and tail latency. |
+| Defer broad new abstractions and ecosystem expansion | Require a repeated invariant before refinements and a concrete composition failure before general handlers. Keep M6 experiments bounded. Use one real foreign component before MIG0–3 expansion, one constrained deployment before LEAN0–1 budgets and two distinct successful workloads before DOM0 or a broad M7 preview. Preserve independent release review. |
 
 ## Current comparative campaign — 2026-10-03
 
