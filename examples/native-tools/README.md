@@ -190,6 +190,10 @@ python3 profile_launch.py --baseline ../previous/anvl-wc --bawk /path/to/bawk \
   matching descriptors, including ANVL's temporary `program.exe`. Socket
   bytes count sends once. These counters exclude memory-mapped loads and
   say nothing about physical disk traffic. Raw traces are discarded.
+* `seccomp_install_us` lists elapsed microseconds for successful filter
+  installations in each traced launch. Tracing and scheduling can inflate
+  those times. Use them to investigate stalls, and use only untraced runs
+  to compare performance. The ordinary worker always installs its filter.
 
 Use `compare.py` for the performance target. The profiler diagnoses which
 work changes with input and which work recurs on every launch.
@@ -259,4 +263,6 @@ packaging modes.
 ```sh
 ANVL_RELEASE_LAUNCHER="$out/build/launcher" cargo test --locked \
   -p anvl-elaborate --features cli --test standalone
+ANVL_NATIVE_TOOLS="$out/anvl-tools-linux-x86_64" \
+  python3 -B -m unittest discover -s examples/native-tools -p 'test_*.py'
 ```

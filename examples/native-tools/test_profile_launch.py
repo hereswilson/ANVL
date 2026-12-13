@@ -8,6 +8,18 @@ import profile_launch as profile
 
 
 class ProfileTests(unittest.TestCase):
+    def test_traced_boundary_time_excludes_failed_and_unrelated_calls(self):
+        counts = profile.summarize_trace([
+            'execve("/wc", [], []) = 0 <0.000200>',
+            'prctl(PR_SET_NO_NEW_PRIVS, 1) = 0 <0.003000>',
+            'prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, {}) = -1 EINVAL <0.900000>',
+            'prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, {}) = 0 <0.018500>',
+            'seccomp(SECCOMP_SET_MODE_FILTER, 0, {}) = 0 <0.000125>',
+            'pread64(3</memfd:anvl-wc>(deleted), "", 96, 100) = 96 <0.000033>',
+        ], "/memfd:anvl-wc", "/input")
+        self.assertEqual(counts["seccomp_install_us"], [18500, 125])
+        self.assertEqual(counts["image_read_bytes"], 96)
+
     @patch("profile_launch.checked_run", return_value=1_000_000)
     def test_three_way_comparison_uses_all_orders(self, run):
         commands = {x: [x] for x in "abc"}

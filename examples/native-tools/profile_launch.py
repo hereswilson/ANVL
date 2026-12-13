@@ -89,7 +89,8 @@ def measure(cases, samples, counters=usage):
 
 def summarize_trace(lines, binary, source):
     counts = dict(execs=0, threads=0, input_reads=0, input_read_bytes=0,
-                  image_read_bytes=0, worker_write_bytes=0, socket_send_bytes=0)
+                  image_read_bytes=0, worker_write_bytes=0, socket_send_bytes=0,
+                  seccomp_install_us=[])
     for line in lines:
         # -ff gives each task a separate stream. Count successful transfers,
         # not the requested sizes, failed calls, or both sides of a socket.
@@ -100,6 +101,14 @@ def summarize_trace(lines, binary, source):
         n = int(ret.split()[0])
         if call in ("execve", "execveat") and n == 0:
             counts["execs"] += 1
+        elif n == 0 and (
+            (call == "prctl" and args.startswith("PR_SET_SECCOMP, SECCOMP_MODE_FILTER,"))
+            or (call == "seccomp" and args.startswith("SECCOMP_SET_MODE_FILTER,"))
+        ):
+            # Keep these per-call elapsed times separate from untraced
+            # latency. Scheduling and tracer overhead can dominate them.
+            if duration := re.search(r"<(\d+\.\d+)>$", ret):
+                counts["seccomp_install_us"].append(round(float(duration[1]) * 1e6))
         elif call in ("clone", "clone3") and n and "CLONE_THREAD" in args:
             counts["threads"] += 1
         elif call in ("sendto", "sendmsg"):
@@ -123,7 +132,7 @@ def summarize_trace(lines, binary, source):
 def trace(tracer, command, expected):
     with tempfile.TemporaryDirectory() as folder:
         prefix = Path(folder) / "syscalls"
-        checked_run([tracer, "-ff", "-qq", "-yy", "-s", "0", "-o", prefix, "--", *command],
+        checked_run([tracer, "-ff", "-qq", "-yy", "-T", "-s", "0", "-o", prefix, "--", *command],
                     expected)
         lines = (line for log in prefix.parent.glob("syscalls.*")
                  for line in log.read_text(errors="replace").splitlines())
