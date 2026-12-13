@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -114,6 +115,72 @@ class ChangeTests(unittest.TestCase):
         self.assertIn("case 1 after timed out", timeout["error"])
         self.case["expect"] = {"kind": "reject", "value": "T3003"}
         self.verify([], "--compare-native", status=2)
+
+    def test_jobs_overlap_and_keep_case_order_and_independent_answers(self):
+        for jobs in (2, 4):
+            with self.subTest(jobs=jobs):
+                barrier = threading.Barrier(jobs, timeout=5)
+                after_started = threading.Event()
+
+                def answer(command, **kwargs):
+                    side = Path(command[2]).stem
+                    barrier.wait()
+                    if side == "after":
+                        after_started.set()
+                    elif not after_started.wait(5):
+                        self.fail("the other side never started")
+                    return result(command[-1] + "-" + side + "\n", "lowered: matched\n")
+
+                cases = [dict(self.case, args=[s], expect={"kind": "value", "value": s + "-before"},
+                              expect_after={"kind": "value", "value": s + "-after"})
+                         for s in ("--input", "second")]
+                cases.insert(1, dict(self.case, provisional=True))
+                report = self.verify(answer, "--jobs", str(jobs), "--compare-lowered", cases=cases)
+                self.assertEqual([row["case"] for row in report["cases"]], [1, 3])
+                self.assertEqual(report["verified_cases"], 2)
+                self.assertEqual(len(self.calls), 4)
+
+    def test_jobs_stop_on_incomplete_pair_and_report_the_failing_side(self):
+        def timeout(command, **kwargs):
+            if Path(command[2]).stem == "after":
+                raise subprocess.TimeoutExpired("run", 1)
+            return result()
+
+        report = self.verify(timeout, "--jobs", "2", cases=[self.case] * 3, status=2)
+        self.assertIn("case 1 after timed out", report["error"])
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(report["verified_cases"], 0)
+
+    def test_jobs_still_require_worker_agreement_and_stable_inputs(self):
+        def mismatch(command, **kwargs):
+            return result(err="different\n" if "--workers" in command and
+                          command[command.index("--workers") + 1] == "1" else "")
+
+        report = self.verify(mismatch, "--jobs", "2", "--compare-workers", status=2)
+        self.assertIn("case 1 before failed to complete. worker", report["error"])
+
+        def edit(command, **kwargs):
+            if Path(command[2]).stem == "after":
+                self.manifest.write_bytes(b"[]")
+            return result()
+
+        report = self.verify(edit, "--jobs", "2", status=2)
+        self.assertIn("manifest changed", report["error"])
+
+    def test_worker_start_failure_is_an_incomplete_check(self):
+        with patch("concurrent.futures.ThreadPoolExecutor.map", side_effect=RuntimeError("can't start new thread")):
+            report = self.verify([], "--jobs", "2", status=2)
+        self.assertEqual(report["status"], "incomplete")
+        self.assertIn("can't start new thread", report["error"])
+        self.assertFalse(self.calls)
+
+    def test_jobs_are_bounded_and_only_apply_to_change_verification(self):
+        for args in (["--jobs", "1"], ["--verify-change", "a", "b", "--jobs", "8"]):
+            with self.subTest(args=args), patch.object(sys, "argv", ["run.py", *args]), \
+                 contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as error:
+                runner.main()
+            self.assertEqual(error.exception.code, 2)
+            self.assertIn("--jobs", err.getvalue())
 
 
 if __name__ == "__main__":

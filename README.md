@@ -121,8 +121,13 @@ python3 examples/basics/run.py "${CARGO_TARGET_DIR:-target}/release/anvl" \
 
 The JSON report should show three verified cases. An unexpected result,
 a worker disagreement or a missing comparison makes the command fail.
-The reported time covers verification only. For a separate check of cached
-compiler results, compare every reused body with a fresh check in one process.
+The reported time covers verification only. By default the checks run one
+at a time. Add `--jobs 2` to check both versions concurrently or `--jobs 4`
+to check two pairs at once. Results stay in manifest order. Each job can
+still use multiple compiler workers with `--compare-workers`.
+
+For a separate check of cached compiler results, compare every reused body
+with a fresh check in one process.
 
 ```sh
 cargo run --release --locked -p anvl-elaborate --features cli --example recheck -- \

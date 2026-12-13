@@ -2,7 +2,7 @@
 
 Usage (from anywhere):
     python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-lowered]
-    python run.py path-to-anvl-binary --verify-change BEFORE AFTER [--dir CORPUS] [--std]
+    python run.py path-to-anvl-binary --verify-change BEFORE AFTER [--dir CORPUS] [--std] [--jobs N]
 
 For a change, BEFORE's filename selects settled cases in expected.json beside
 BEFORE or in CORPUS. Each "expect" applies to both versions unless the case
@@ -34,6 +34,8 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from contextlib import nullcontext
+from itertools import islice
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -141,6 +143,39 @@ def run_change_case(options, engines, source, args, expected):
             "stdout": stdout[:240], "stderr": stderr[-240:]}
 
 
+def run_change_cases(options, engines, sources, cases, rows):
+    jobs = options.jobs or 1
+    tasks = ((index, side, args, expected)
+             for index, args, original, candidate in cases
+             for side, expected in (("before", original), ("after", candidate)))
+
+    def run(task):
+        _, side, args, expected = task
+        return run_change_case(options, engines, sources[side], args, expected)
+
+    # Bound outstanding work too. Consume each batch in manifest order so
+    # a faster failure cannot hide an earlier error or reorder the report.
+    executor = nullcontext()
+    if jobs > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        executor = ThreadPoolExecutor(max_workers=jobs)
+    with executor as pool:
+        while batch := list(islice(tasks, jobs)):
+            try:
+                results = pool.map(run, batch) if pool else map(run, batch)
+            except RuntimeError as error:
+                raise ValueError(f"could not start verification jobs. {error}") from error
+            for index, side, _, _ in batch:
+                if side == "before":
+                    rows.append({"case": index})
+                try:
+                    rows[-1][side] = next(results)
+                except subprocess.TimeoutExpired as error:
+                    raise ValueError(f"case {index} {side} timed out after {options.timeout:g}s") from error
+                except ValueError as error:
+                    raise ValueError(f"case {index} {side} failed to complete. {error}") from error
+
+
 def verify_change(options):
     started = time.perf_counter()
     before, after = options.verify_change
@@ -165,16 +200,7 @@ def verify_change(options):
             sources = {side: Path(folder) / f"{side}.anvl" for side in ("before", "after")}
             for side, path in sources.items():
                 path.write_bytes(inputs[side])
-            for index, args, original, candidate in cases:
-                row = {"case": index}
-                report["cases"].append(row)
-                for side, expected in (("before", original), ("after", candidate)):
-                    try:
-                        row[side] = run_change_case(options, engines, sources[side], args, expected)
-                    except subprocess.TimeoutExpired as error:
-                        raise ValueError(f"case {index} {side} timed out after {options.timeout:g}s") from error
-                    except ValueError as error:
-                        raise ValueError(f"case {index} {side} failed to complete. {error}") from error
+            run_change_cases(options, engines, sources, cases, report["cases"])
         for name, path in paths.items():
             if path.read_bytes() != inputs[name]:
                 raise ValueError(f"{name} changed during verification")
@@ -195,6 +221,8 @@ def main() -> int:
     parser.add_argument("--verify-change", nargs=2, metavar=("BEFORE", "AFTER"), type=Path,
                         help="check both sources against settled cases for BEFORE, using expect_after for intentional changes")
     parser.add_argument("--std", action="store_true", help="include ANVL collection helpers for both versions")
+    parser.add_argument("--jobs", type=int, choices=(1, 2, 4),
+                        help="maximum concurrent before/after runs for --verify-change (default: 1)")
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
     parser.add_argument("--compare-workers", action="store_true",
                         help="require byte-identical exit status, stdout and stderr with 1 and N workers")
@@ -207,6 +235,8 @@ def main() -> int:
         return verify_change(options)
     if options.std:
         parser.error("--std requires --verify-change")
+    if options.jobs is not None:
+        parser.error("--jobs requires --verify-change")
     options.binary = options.binary or default_binary()
     options.dir = options.dir or HERE
     if not options.binary.exists():
