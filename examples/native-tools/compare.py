@@ -43,6 +43,10 @@ def cases(folder):
 
 
 def checked_run(command, expected):
+    return checked_outcome(command, 0, expected, b"")
+
+
+def checked_outcome(command, status, stdout, stderr):
     start = time.perf_counter_ns()
     try:
         result = subprocess.run(command, capture_output=True, timeout=15,
@@ -50,23 +54,28 @@ def checked_run(command, expected):
     except (OSError, subprocess.TimeoutExpired) as error:
         raise SystemExit(f"Cannot run {command[0]}: {error}") from error
     elapsed = time.perf_counter_ns() - start
-    if result.returncode or result.stdout != expected or result.stderr:
-        raise SystemExit(f"{command} expected {expected!r}, got exit {result.returncode}, "
+    if (result.returncode, result.stdout, result.stderr) != (status, stdout, stderr):
+        raise SystemExit(f"{command} expected exit {status}, stdout={stdout!r}, "
+                         f"stderr={stderr!r}, got exit {result.returncode}, "
                          f"stdout={result.stdout!r}, stderr={result.stderr!r}")
     return elapsed
+
+
+def launch_order(commands, i):
+    keys = list(commands)
+    offset = i % len(keys)
+    order = keys[offset:] + keys[:offset]
+    if len(keys) == 3 and (i // 3) % 2:
+        order.reverse()
+    return order
 
 
 def measure(commands, expected, samples):
     for command in commands.values():
         checked_run(command, expected)
     timings = {key: [] for key in commands}
-    keys = list(commands)
     for i in range(samples):
-        offset = i % len(keys)
-        order = keys[offset:] + keys[:offset]
-        if len(keys) == 3 and (i // 3) % 2:
-            order.reverse()
-        for key in order:
+        for key in launch_order(commands, i):
             timings[key].append(checked_run(commands[key], expected))
     return timings
 

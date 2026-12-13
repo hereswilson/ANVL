@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 969,
+    "code_files": 971,
     "exact_change_mentions": 207,
-    "declared_scope_only": 762,
+    "declared_scope_only": 764,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
@@ -10426,7 +10426,23 @@
       ]
     },
     {
+      "path": "examples/native-tools/profile_launch.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/native-tools/test_compare.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/test_profile_launch.py",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

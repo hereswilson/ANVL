@@ -76,6 +76,55 @@ target. It compares unrounded nanosecond measurements. The statistics and
 calculator cases have no matching Blood command here and earn no wins.
 Repeat the comparison on a quiet machine to check for scheduling noise.
 
+## Investigate launch costs
+
+Use trusted local executables. From the extracted directory, run
+
+```sh
+python3 profile_launch.py --bawk /path/to/bawk --samples 60 --strace /usr/bin/strace > profile.json
+```
+
+From the checkout, also pass `--anvl /path/to/anvl-wc`. Omit `--strace` for
+timings and Linux child resource counters alone. The script uses a temporary
+directory, never downloads binaries and checks every command's output.
+It records each executable's hash. Use a quiet host, check both Windows and
+Linux load under WSL, and repeat the run to assess variation.
+
+To compare a candidate against an earlier release and Blood in one run,
+pass the previous executable to the profiler. Choose a multiple of six
+samples to give every order of the three commands equal weight.
+
+```sh
+python3 profile_launch.py --baseline ../previous/anvl-wc --bawk /path/to/bawk \
+  --before-worker --samples 60 --strace /usr/bin/strace > comparison.json
+```
+
+* `before_worker` is an optional ANVL release diagnostic. The launcher checks
+  its image and metadata before rejecting an unknown option. Only the exact
+  usage error with exit status 1 and empty stdout counts. This includes
+  process startup, error reporting and exit. A trace should show one exec,
+  zero worker bytes written and no socket sends. Compare this row across
+  versions to investigate admission costs. Subtracting it from a successful
+  launch cannot isolate worker time because the two exit paths differ.
+* `empty` includes process launch, opening an empty file and printing the
+  answer. It approximates fixed costs. It is not pure startup time.
+* `short` and `long` each contain 65,536 ASCII bytes and 16,384 words.
+  Changing only spaces and line feeds gives 8,192 records versus one.
+  Compare these cases to test sensitivity to record count.
+* `untraced` rotates case and command order after one warmup per command
+  per case. Wall time includes the whole command. Mean user and system CPU
+  times include waited-for children and can overlap across threads. Minor
+  faults are per-launch medians and major faults are totals across samples.
+* `traced` comes from additional launches after timing. Each successful
+  exec counts once, including the original tool. Threads count successful
+  thread clones. File byte totals count completed reads and writes on
+  matching descriptors, including ANVL's temporary `program.exe`. Socket
+  bytes count sends once. These counters exclude memory-mapped loads and
+  say nothing about physical disk traffic. Raw traces are discarded.
+
+Use `compare.py` for the performance target. The profiler diagnoses which
+work changes with input and which work recurs on every launch.
+
 ## Rebuild from the ANVL checkout
 
 With the project's pinned native SDK installed, run from the repository root.
