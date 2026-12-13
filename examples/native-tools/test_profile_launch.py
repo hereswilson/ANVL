@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -7,6 +8,33 @@ import profile_launch as profile
 
 
 class ProfileTests(unittest.TestCase):
+    @patch("profile_launch.checked_run", return_value=1_000_000)
+    def test_three_way_comparison_uses_all_orders(self, run):
+        commands = {x: [x] for x in "abc"}
+        profile.measure({"empty": (commands, b"ok")}, 6, lambda: (0, 0, 0, 0))
+        order = "".join(call.args[0][0] for call in run.call_args_list)
+        self.assertEqual(order[:3], "abc")
+        self.assertCountEqual([order[i:i + 3] for i in range(3, len(order), 3)],
+                              ["abc", "acb", "bac", "bca", "cab", "cba"])
+
+    @patch("compare.subprocess.run")
+    def test_before_worker_requires_the_specific_usage_error(self, run):
+        usage = b"anvl: standalone options are --input, --unwrap and -- before literal arguments\n"
+        with tempfile.TemporaryDirectory() as folder:
+            cases = profile.commands({"anvl": Path("new"), "baseline": Path("old"),
+                                      "bawk": Path("bawk")}, Path(folder), True)
+            commands, expected = cases["before_worker"]
+            self.assertEqual(commands, {"anvl": [Path("new"), "--unknown"],
+                                        "baseline": [Path("old"), "--unknown"]})
+            run.return_value = subprocess.CompletedProcess([], 1, b"", usage)
+            profile.checked_run(commands["anvl"], expected)
+            for outcome in [(0, b"", usage), (1, b"42", usage), (1, b"", b"corrupt\n"),
+                            (1, b"", usage + b"warning"), (0, b"", b"")]:
+                run.return_value = subprocess.CompletedProcess([], *outcome)
+                with self.assertRaises(SystemExit):
+                    profile.checked_run(commands["anvl"], expected)
+            self.assertNotIn("before_worker", profile.commands({"anvl": Path("new")}, Path(folder), False))
+
     def test_shapes_hold_bytes_and_words_constant(self):
         with tempfile.TemporaryDirectory() as directory:
             cases = list(profile.fixtures(Path(directory)))

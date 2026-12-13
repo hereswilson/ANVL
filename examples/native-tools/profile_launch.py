@@ -9,7 +9,13 @@ import re
 import statistics
 import tempfile
 
-from compare import AWK, checked_run
+from compare import AWK, checked_outcome, launch_order
+
+
+def checked_run(command, expected):
+    if isinstance(expected, bytes):
+        return checked_outcome(command, 0, expected, b"")
+    return checked_outcome(command, *expected)
 
 
 def fixtures(directory):
@@ -23,6 +29,21 @@ def fixtures(directory):
             path.write_bytes(b"")
             expected = b"Counts { bytes: 0, scalars: 0, words: 0 }\n"
         yield label, path, expected
+
+
+def commands(binaries, directory, before_worker):
+    cases = {}
+    for label, path, expected in fixtures(directory):
+        tools = {key: [exe, AWK if key == "bawk" else "--input", path]
+                 for key, exe in binaries.items()}
+        cases[label] = tools, expected
+    if before_worker:
+        # Release launchers admit the executable before parsing options.
+        # An unrelated failure, including a corrupt image, must never score.
+        usage = b"anvl: standalone options are --input, --unwrap and -- before literal arguments\n"
+        tools = {key: [exe, "--unknown"] for key, exe in binaries.items() if key != "bawk"}
+        cases["before_worker"] = tools, (1, b"", usage)
+    return cases
 
 
 def usage():
@@ -43,7 +64,7 @@ def measure(cases, samples, counters=usage):
         offset = i % len(labels)
         for case in labels[offset:] + labels[:offset]:
             commands, expected = cases[case]
-            for key in reversed(commands) if i % 2 else commands:
+            for key in launch_order(commands, i):
                 start = counters()
                 ns = checked_run(commands[key], expected)
                 delta = [b - a for a, b in zip(start, counters())]
@@ -109,6 +130,9 @@ def trace(tracer, command, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anvl", type=Path, default=Path(__file__).with_name("anvl-wc"))
+    parser.add_argument("--baseline", type=Path, help="previous release anvl-wc executable")
+    parser.add_argument("--before-worker", action="store_true",
+                        help="also time ANVL release startup through option rejection")
     parser.add_argument("--bawk", type=Path, required=True)
     parser.add_argument("--strace", type=Path, help="optional path to Linux strace")
     parser.add_argument("--samples", type=int, default=42)
@@ -117,16 +141,15 @@ def main():
         parser.error("use Linux and a positive sample count")
 
     with tempfile.TemporaryDirectory() as folder:
-        anvl, bawk = args.anvl.resolve(), args.bawk.resolve()
-        cases = {
-            label: ({"anvl": [anvl, "--input", path], "bawk": [bawk, AWK, path]}, expected)
-            for label, path, expected in fixtures(Path(folder).resolve())
-        }
+        binaries = {"anvl": args.anvl.resolve(), "bawk": args.bawk.resolve()}
+        if args.baseline:
+            binaries["baseline"] = args.baseline.resolve()
+        cases = commands(binaries, Path(folder).resolve(), args.before_worker)
         report = {
             "host": platform.uname().release + " " + platform.machine(),
             "samples": args.samples,
             "sha256": {key: hashlib.sha256(path.read_bytes()).hexdigest()
-                       for key, path in [("anvl", anvl), ("bawk", bawk)]},
+                       for key, path in binaries.items()},
             "untraced": measure(cases, args.samples),
         }
         if args.strace:
