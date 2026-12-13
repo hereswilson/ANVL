@@ -3,8 +3,12 @@
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+#[path = "anvl/build.rs"]
+mod build;
 #[path = "anvl/display.rs"]
 mod display;
+#[path = "anvl/serve.rs"]
+mod serve;
 
 use std::{env, fs, path::Path, process::ExitCode};
 
@@ -33,25 +37,68 @@ fn main() -> ExitCode {
 fn run() -> Result<(), String> {
     let compilation_started = std::time::Instant::now();
     let mut arguments = env::args_os().skip(1);
-    let command = arguments
-        .next()
-        .and_then(|value| value.into_string().ok())
-        .ok_or_else(usage)?;
-    let path = arguments.next().ok_or_else(usage)?;
+    let mut embedded = build::embedded()?;
+    let (command, path) = if embedded.is_some() {
+        (String::from("run"), std::ffi::OsString::from("<embedded>"))
+    } else {
+        let command = arguments
+            .next()
+            .and_then(|value| value.into_string().ok())
+            .ok_or_else(usage)?;
+        (command, arguments.next().ok_or_else(usage)?)
+    };
+    let mut output = None;
+    let mut input_path = None;
+    let mut listen = None;
+    let mut unwrap = false;
+    let serving = command == "serve";
     let mut limits = [100_000_000, 10_000_000, 256];
-    let mut machine_limits = MachineLimits::generous()
-        .with_transitions(1_000_000_000)
-        .with_value_elements(1_000_000_000)
-        .with_value_bytes(2_000_000_000);
+    let mut machine_limits = if serving {
+        MachineLimits::generous()
+    } else {
+        MachineLimits::generous()
+            .with_transitions(1_000_000_000)
+            .with_value_elements(1_000_000_000)
+            .with_value_bytes(2_000_000_000)
+    };
     let mut workers = std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN);
+    if serving {
+        workers = workers.min(std::num::NonZeroUsize::new(4).unwrap());
+    }
     let mut values = Vec::new();
     let mut compare_lowered = false;
-    let mut native = false;
+    let mut native = embedded.is_some();
     let mut compare_native = false;
     let mut native_optimization = shared::native::Optimization::Speed;
+    let mut positional = embedded.is_some();
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
-        if text == "--native" {
+        if command == "build" && !matches!(text, "-o" | "--native" | "--workers" | "--native-opt") {
+            return Err(usage());
+        }
+        if positional || (!text.starts_with("--") && !(command == "build" && text == "-o")) {
+            if values.len() == 128 {
+                return Err(usage());
+            }
+            values.push(argument.into_string().map_err(|_| usage())?);
+        } else if text == "--" {
+            positional = true;
+        } else if command == "build" && text == "-o" && output.is_none() {
+            output = Some(arguments.next().ok_or_else(usage)?);
+        } else if command == "run" && text == "--input" && input_path.is_none() {
+            input_path = Some(arguments.next().ok_or_else(usage)?);
+        } else if serving && text == "--listen" && listen.is_none() {
+            listen = Some(
+                arguments
+                    .next()
+                    .and_then(|s| s.into_string().ok())
+                    .ok_or_else(usage)?,
+            );
+        } else if text == "--unwrap" && (serving || command == "run") {
+            unwrap = true;
+        } else if matches!(text, "--input" | "--listen" | "--unwrap") {
+            return Err(usage());
+        } else if text == "--native" {
             native = true;
         } else if text == "--compare-native" {
             compare_native = true;
@@ -81,7 +128,7 @@ fn run() -> Result<(), String> {
             for (limit, part) in limits.iter_mut().zip(parts) {
                 *limit = usize::try_from(positive_limit(part, text)?).map_err(|_| usage())?;
             }
-        } else if text.starts_with("--") {
+        } else {
             let limit_text = arguments.next().ok_or_else(usage)?;
             let value = positive_limit(limit_text.to_str().ok_or_else(usage)?, text)?;
             if text == "--transitions" {
@@ -104,31 +151,37 @@ fn run() -> Result<(), String> {
                 "--report-frames" => machine_limits.with_report_frames(value),
                 _ => return Err(usage()),
             };
-        } else {
-            if values.len() == 128 {
-                return Err(usage());
-            }
-            values.push(argument);
         }
     }
-    let mut budget = AdmissionBudget::new(
-        AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?,
-    );
-    if values.len() > 128
-        || (command == "check" && !values.is_empty())
-        || !matches!(command.as_str(), "check" | "run")
+    let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
+    let mut budget = AdmissionBudget::new(limits);
+    if (command != "run" && !values.is_empty())
+        || !matches!(command.as_str(), "check" | "run" | "build" | "serve")
+        || (serving
+            && (listen.is_none()
+                || native
+                || compare_native
+                || compare_lowered
+                || workers.get() > 16))
+        || (input_path.is_some() && (native || compare_native || !values.is_empty()))
+        || (command == "build" && (!native || output.is_none() || compare_lowered))
         || (command == "check" && (native || compare_native))
         || (native && compare_native)
     {
         return Err(usage());
     }
-    let mut bytes = Vec::new();
-    fs::File::open(Path::new(&path))
-        .and_then(|file| {
-            file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
-                .read_to_end(&mut bytes)
-        })
-        .map_err(|error| format!("cannot read source: {error}"))?;
+    let bytes = if let Some(bundle) = &mut embedded {
+        bundle.take_source()
+    } else {
+        let mut bytes = Vec::new();
+        fs::File::open(Path::new(&path))
+            .and_then(|file| {
+                file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
+                    .read_to_end(&mut bytes)
+            })
+            .map_err(|error| format!("cannot read source: {error}"))?;
+        bytes
+    };
     let mut diagnostic = None;
     let compile = if native || compare_native {
         anvl_elaborate::compile_source_for_native_with_workers(
@@ -216,6 +269,24 @@ fn run() -> Result<(), String> {
     } else {
         None
     };
+    if let Some(output) = output {
+        return build::emit(
+            shared.as_ref().ok_or("native lowering is unsupported")?,
+            &bytes,
+            Path::new(&output),
+            shared::native::Options {
+                workers,
+                optimization: native_optimization,
+                verifier: true,
+                debug: native_debug_lines(
+                    &path,
+                    &bytes,
+                    &compiled.source_locations,
+                    &compiled.program,
+                ),
+            },
+        );
+    }
     let graph = compiled.graph;
     let program = compiled.program;
     let input_started = std::time::Instant::now();
@@ -227,72 +298,49 @@ fn run() -> Result<(), String> {
         .ok_or("missing entry signature")?
         .function()
         .signature();
-    if values.len() != signature.parameters().len()
-        || signature
-            .parameter_modes()
-            .iter()
-            .any(|mode| *mode != ParameterMode::Read)
+    if (input_path.is_some() || serving)
+        && (!matches!(
+            signature.parameters(),
+            [SsaType::Language(CanonicalType::Primitive(
+                PrimitiveType::Text
+            ))]
+        ) || signature.parameter_modes() != [ParameterMode::Read])
     {
-        return Err(
-            "argument admission failed: arguments must match read-only scalar entry parameters"
-                .into(),
-        );
+        return Err("file and HTTP input require a single read-only text parameter".into());
     }
-    let values = values
-        .iter()
-        .zip(signature.parameters())
-        .map(|(value, ty)| {
-            let value = value
-                .to_str()
-                .ok_or("argument admission failed: invalid argument encoding")?;
-            let SsaType::Language(CanonicalType::Primitive(primitive)) = ty else {
-                return Err("argument admission failed: expected a primitive scalar argument");
-            };
-            parse_scalar_argument(value, *primitive)
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let context = program.nominal_context().ok_or("missing checked context")?;
-    let values = values
-        .into_iter()
-        .zip(signature.parameters())
-        .map(|(value, ty)| {
-            let SsaType::Language(ty) = ty else {
-                return Err("run supports only language scalar arguments".to_owned());
-            };
-            // Parsing above accepts only primitive scalars; no recursive type clone.
-            ValidatedValue::from_untyped(
-                value,
-                ty.clone(),
-                context.clone(),
-                TargetPointerWidth::W64,
-                &mut budget,
+    if let Some(address) = listen {
+        // Compile once. No budget, interpreter state or data is shared between requests.
+        return serve::serve(&address, workers.get(), |body| {
+            let mut request = AdmissionBudget::new(limits);
+            let input = admit_input(
+                &program,
+                signature,
+                &[body],
+                machine_limits,
+                false,
+                &mut request,
+            )?;
+            let observation = interpret(&graph, &program, input, &mut request)?;
+            render_outcome(
+                &observation,
+                &compiled.display_names,
+                &compiled.instance_names,
+                unwrap,
             )
-            .map_err(|error| {
-                format!(
-                    "argument admission failed: {error:?}{}",
-                    admission_hint(&error)
-                )
-            })
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let input = MachineInput::from_typed(
-        values,
-        [],
-        [],
+        });
+    }
+    if let Some(path) = input_path {
+        values.push(read_input(Path::new(&path))?);
+    }
+    let args: Vec<_> = values.iter().map(String::as_str).collect();
+    let input = admit_input(
+        &program,
+        signature,
+        &args,
         machine_limits,
-        context.clone(),
-        program.entry(),
-        TargetPointerWidth::W64,
+        native,
         &mut budget,
-    )
-    .map_err(|error| {
-        let hint = match &error {
-            anvl_runtime::TypedInputError::Admission(reason) => admission_hint(reason),
-            _ => String::new(),
-        };
-        format!("invalid execution input: {error:?}{hint}")
-    })?
-    .with_sufficient_resources();
+    )?;
     if native && env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         eprintln!(
             "compile stage: native input admission: {:.3} ms",
@@ -300,7 +348,7 @@ fn run() -> Result<(), String> {
         );
     }
     let debug_started = std::time::Instant::now();
-    let debug = if native || compare_native {
+    let debug = if embedded.is_none() && (native || compare_native) {
         native_debug_lines(&path, &bytes, &compiled.source_locations, &program)
     } else {
         shared::native::DebugLines::default()
@@ -329,23 +377,184 @@ fn run() -> Result<(), String> {
                 release_started.elapsed().as_secs_f64() * 1000.
             );
         }
-        let observation = execute_native(
-            shared,
-            &input,
-            workers,
-            native_optimization,
-            false,
-            debug,
-            compilation_started,
-        )?;
-        return display_outcome(
+        let observation = if let Some(bundle) = embedded {
+            bundle.execute(shared, &input)?
+        } else {
+            execute_native(
+                shared,
+                &input,
+                workers,
+                native_optimization,
+                false,
+                debug,
+                compilation_started,
+            )?
+        };
+        let output = render_outcome(
             &observation,
             &compiled.display_names,
             &compiled.instance_names,
-        );
+            unwrap,
+        )?;
+        println!("{output}");
+        return Ok(());
     }
     let native_input = compare_native.then(|| input.clone());
-    let direct = Interpreter::new_with_admitted_input(&graph, input.clone())
+    let shared_input = (compare_lowered && shared.is_some()).then(|| input.clone());
+    let direct = interpret(&graph, &program, input, &mut budget)?;
+    if compare_lowered && let Some(shared) = shared.as_ref() {
+        let observation = shared::interpret_with_input(
+            shared,
+            &shared_input.ok_or("missing lowered input")?,
+            shared::ExecutionLimits::default(),
+        )
+        .map_err(|error| format!("lowered comparison failed: interpreter: {error:?}"))?;
+        if !observation.complete() || observation != direct {
+            return Err(format!(
+                "lowered comparison failed: observations differ: {observation:?} versus {direct:?}"
+            ));
+        }
+        eprintln!("lowered: matched");
+    }
+    if compare_native {
+        if let Some(shared) = shared.as_ref() {
+            let input = native_input.as_ref().ok_or("missing native input")?;
+            let mut supported = true;
+            for optimization in [
+                shared::native::Optimization::None,
+                shared::native::Optimization::Speed,
+            ] {
+                match native_comparison(shared, input, workers, optimization, debug.clone())? {
+                    Some(observation) if observation == direct && observation.complete() => {}
+                    Some(_) => return Err("native comparison failed: observations differ".into()),
+                    None => {
+                        supported = false;
+                        break;
+                    }
+                }
+            }
+            if supported {
+                eprintln!("native: matched");
+            }
+        } else {
+            eprintln!("native: unsupported: shared lowering");
+        }
+    }
+    let output = render_outcome(
+        &direct,
+        &compiled.display_names,
+        &compiled.instance_names,
+        unwrap,
+    )?;
+    println!("{output}");
+    Ok(())
+}
+
+fn read_input(path: &Path) -> Result<String, String> {
+    const MAX: u64 = 64 * 1024;
+    let invalid = "input must be a regular file of at most 65536 bytes";
+    let metadata = fs::metadata(path).map_err(|e| format!("cannot read input: {e}"))?;
+    if !metadata.is_file() || metadata.len() > MAX {
+        return Err(invalid.into());
+    }
+    let file = fs::File::open(path).map_err(|e| format!("cannot open input: {e}"))?;
+    if !file.metadata().is_ok_and(|m| m.is_file()) {
+        return Err(invalid.into());
+    }
+    let mut bytes = Vec::new();
+    file.take(MAX + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("cannot read input: {e}"))?;
+    if bytes.len() as u64 > MAX {
+        return Err(invalid.into());
+    }
+    String::from_utf8(bytes).map_err(|_| "input file must be valid UTF-8".into())
+}
+
+fn admit_input(
+    program: &anvl_ssa::VerifiedProgram,
+    signature: &anvl_ssa::FunctionSignature,
+    values: &[&str],
+    machine_limits: MachineLimits,
+    native: bool,
+    budget: &mut AdmissionBudget,
+) -> Result<MachineInput, String> {
+    if values.len() != signature.parameters().len()
+        || signature
+            .parameter_modes()
+            .iter()
+            .any(|mode| *mode != ParameterMode::Read)
+    {
+        return Err(
+            "argument admission failed: arguments must match read-only scalar entry parameters"
+                .into(),
+        );
+    }
+    let values = values
+        .iter()
+        .zip(signature.parameters())
+        .map(|(value, ty)| {
+            let SsaType::Language(CanonicalType::Primitive(primitive)) = ty else {
+                return Err("argument admission failed: expected a primitive scalar argument");
+            };
+            if *primitive == PrimitiveType::Text && native {
+                return Err("argument admission failed: native text entry is unsupported");
+            }
+            parse_argument(value, *primitive)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let context = program.nominal_context().ok_or("missing checked context")?;
+    let values = values
+        .into_iter()
+        .zip(signature.parameters())
+        .map(|(value, ty)| {
+            let SsaType::Language(ty) = ty else {
+                return Err("run supports only language scalar arguments".to_owned());
+            };
+            // Parsing above accepts only primitive arguments; no recursive type clone.
+            ValidatedValue::from_untyped(
+                value,
+                ty.clone(),
+                context.clone(),
+                TargetPointerWidth::W64,
+                budget,
+            )
+            .map_err(|error| {
+                format!(
+                    "argument admission failed: {error:?}{}",
+                    admission_hint(&error)
+                )
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(MachineInput::from_typed(
+        values,
+        [],
+        [],
+        machine_limits,
+        context.clone(),
+        program.entry(),
+        TargetPointerWidth::W64,
+        budget,
+    )
+    .map_err(|error| {
+        let hint = match &error {
+            anvl_runtime::TypedInputError::Admission(reason) => admission_hint(reason),
+            _ => String::new(),
+        };
+        format!("invalid execution input: {error:?}{hint}")
+    })?
+    .with_sufficient_resources())
+}
+
+fn interpret(
+    graph: &anvl_runtime::ExecutableGraph,
+    program: &anvl_ssa::VerifiedProgram,
+    input: MachineInput,
+    budget: &mut AdmissionBudget,
+) -> Result<anvl_runtime::SemanticObservation, String> {
+    let context = program.nominal_context().ok_or("missing checked context")?;
+    let direct = Interpreter::new_with_admitted_input(graph, input.clone())
         .map_err(|error| {
             format!(
                 "reference input admission failed: {error:?}{}",
@@ -355,8 +564,7 @@ fn run() -> Result<(), String> {
         .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
         .run()
         .into_semantic_observation();
-    let shared_input = shared.as_ref().map(|_| input.clone());
-    let lowered = SsaInterpreter::new_with_admitted_input(&program, input)
+    let lowered = SsaInterpreter::new_with_admitted_input(program, input)
         .map_err(|error| {
             format!(
                 "SSA input admission failed: {error:?}{}",
@@ -364,7 +572,7 @@ fn run() -> Result<(), String> {
             )
         })?
         .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
-        .run_with_typed_output(&mut budget)
+        .run_with_typed_output(budget)
         .map_err(|error| match error {
             anvl_ssa::TypedExecutionError::BeforeExecution(reason) => {
                 format!(
@@ -380,12 +588,7 @@ fn run() -> Result<(), String> {
     // This source-owned reference graph supports structural checking, not a
     // claim of independently authenticated reference execution provenance.
     let direct = direct
-        .validate_structure(
-            context,
-            program.entry(),
-            TargetPointerWidth::W64,
-            &mut budget,
-        )
+        .validate_structure(context, program.entry(), TargetPointerWidth::W64, budget)
         .map_err(|failure| output_failure("reference", &failure.reason))?;
     let recover = |output| match output {
         anvl_runtime::StructurallyValidatedOutput::Complete(output) => output.into_observation(),
@@ -407,69 +610,32 @@ fn run() -> Result<(), String> {
     if !agree {
         return Err("reference and checked SSA execution disagree".into());
     }
-    if compare_lowered && let Some(shared) = shared.as_ref() {
-        let observation = shared::interpret_with_input(
-            shared,
-            &shared_input.ok_or("missing lowered input")?,
-            shared::ExecutionLimits::default(),
-        )
-        .map_err(|error| format!("lowered comparison failed: interpreter: {error:?}"))?;
-        if !observation.complete() || observation != lowered {
-            return Err(format!(
-                "lowered comparison failed: observations differ: {observation:?} versus {lowered:?}"
-            ));
-        }
-        eprintln!("lowered: matched");
-    }
-    if compare_native {
-        if let Some(shared) = shared.as_ref() {
-            let input = native_input.as_ref().ok_or("missing native input")?;
-            let mut supported = true;
-            for optimization in [
-                shared::native::Optimization::None,
-                shared::native::Optimization::Speed,
-            ] {
-                match native_comparison(shared, input, workers, optimization, debug.clone())? {
-                    Some(observation) if observation == lowered && observation.complete() => {}
-                    Some(_) => return Err("native comparison failed: observations differ".into()),
-                    None => {
-                        supported = false;
-                        break;
-                    }
-                }
-            }
-            if supported {
-                eprintln!("native: matched");
-            }
-        } else {
-            eprintln!("native: unsupported: shared lowering");
-        }
-    }
-    display_outcome(&direct, &compiled.display_names, &compiled.instance_names)
+    Ok(direct)
 }
 
-fn display_outcome(
+fn render_outcome(
     observation: &anvl_runtime::SemanticObservation,
     names: &std::collections::BTreeMap<
         anvl_semantic::DigestDescriptor,
         anvl_elaborate::NominalDisplay,
     >,
     instances: &std::collections::BTreeMap<anvl_semantic::DigestDescriptor, Box<str>>,
-) -> Result<(), String> {
+    unwrap: bool,
+) -> Result<String, String> {
     match observation.outcome() {
-        Some(Outcome::Return(value)) => println!("{}", display::display_value(value, names)?),
+        Some(Outcome::Return(value)) if unwrap => display::unwrap_result(value, names),
+        Some(Outcome::Return(value)) => display::display_value(value, names),
         Some(Outcome::Panic(info)) => {
             if let Some(name) = instances.get(info.definition()) {
                 return Err(format!("program panicked: {:?} in {name}", info.payload()));
             }
-            return Err(format!("program panicked: {:?}", info.payload()));
+            Err(format!("program panicked: {:?}", info.payload()))
         }
         Some(Outcome::ResourceAbort(reason)) => {
-            return Err(format!("program exhausted a resource: {reason:?}"));
+            Err(format!("program exhausted a resource: {reason:?}"))
         }
-        None => return Err("execution did not produce a complete outcome".into()),
+        None => Err("execution did not produce a complete outcome".into()),
     }
-    Ok(())
 }
 
 fn native_debug_lines(
@@ -629,10 +795,10 @@ fn compare_lowering(
     Ok(Some(verified))
 }
 
-fn parse_scalar_argument(
-    value: &str,
-    primitive: PrimitiveType,
-) -> Result<RuntimeValue, &'static str> {
+fn parse_argument(value: &str, primitive: PrimitiveType) -> Result<RuntimeValue, &'static str> {
+    if primitive == PrimitiveType::Text {
+        return Ok(RuntimeValue::Text(value.into()));
+    }
     if primitive == PrimitiveType::Bool {
         return value
             .parse::<bool>()
@@ -651,7 +817,7 @@ fn parse_scalar_argument(
         PrimitiveType::I32 => (true, IntegerWidth::W32),
         PrimitiveType::I64 => (true, IntegerWidth::W64),
         PrimitiveType::I128 => (true, IntegerWidth::W128),
-        _ => return Err("argument admission failed: run supports decimal integers and true/false"),
+        _ => return Err("argument admission failed: expected a decimal integer, bool or text"),
     };
     let digits = if signed {
         value.strip_prefix('-').unwrap_or(value)
@@ -722,7 +888,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native -o OUT\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {
@@ -743,7 +909,7 @@ mod argument_tests {
     #[test]
     fn decimal_arguments_preserve_all_128_bits_and_signed_minimum() {
         assert_eq!(
-            parse_scalar_argument(
+            parse_argument(
                 "340282366920938463463374607431768211455",
                 PrimitiveType::U128
             ),
@@ -753,7 +919,7 @@ mod argument_tests {
             })
         );
         assert_eq!(
-            parse_scalar_argument(
+            parse_argument(
                 "-170141183460469231731687303715884105728",
                 PrimitiveType::I128
             ),
@@ -778,7 +944,7 @@ mod argument_tests {
                 PrimitiveType::I128,
             ),
         ] {
-            assert!(parse_scalar_argument(text, ty).is_err(), "{text} {ty:?}");
+            assert!(parse_argument(text, ty).is_err(), "{text} {ty:?}");
         }
     }
 }

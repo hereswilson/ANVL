@@ -176,6 +176,44 @@ pub(super) fn isa(target: Target, options: &Options) -> Result<isa::OwnedTargetI
         .finish(settings::Flags::new(flags))
         .map_err(|e| NativeError::Codegen(e.to_string()))
 }
+/// Reconstruct the same artifact identity and panic map on source re-admission.
+pub(super) fn artifact_identity(p: &LoweredProgram) -> Result<([u8; 32], Vec<u32>), NativeError> {
+    let mut starts = Vec::with_capacity(p.functions.len());
+    let mut sites = 0u32;
+    let mut hash = Sha256::new();
+    hash.update(b"anvl-native-artifact/1\0");
+    hash.update(p.target.triple());
+    hash.update(p.target.cpu());
+    hash.update(p.target.abi_version());
+    hash.update(p.target.runtime_abi_version());
+    hash.update(RUNTIME.unwrap_or_default());
+    for f in &p.functions {
+        starts.push(sites);
+        sites = sites
+            .checked_add(
+                u32::try_from(f.sites.len()).map_err(|_| NativeError::Invalid("site count"))?,
+            )
+            .ok_or(NativeError::Invalid("site count"))?;
+        hash.update(f.subject.domain());
+        hash.update(f.subject.digest());
+        for site in &f.sites {
+            hash.update(site.origin.to_le_bytes());
+            hash.update(site.node.to_le_bytes());
+            hash.update([u8::from(site.provenance.is_some())]);
+            hash.update(site.provenance.unwrap_or(u32::MAX).to_le_bytes());
+            if let Some(payload) = &site.payload {
+                let (tag, data) = panic_code(payload);
+                hash.update(tag.to_le_bytes());
+                hash.update(data.to_le_bytes());
+                if let anvl_runtime::PanicPayload::Explicit(s) = payload {
+                    hash.update(s.as_bytes());
+                }
+            }
+        }
+    }
+    Ok((hash.finalize().into(), starts))
+}
+
 pub fn compile<'a>(
     program: &'a VerifiedLoweredProgram,
     options: &Options,
@@ -183,6 +221,7 @@ pub fn compile<'a>(
     let started = Instant::now();
     let p = &program.program;
     let isa = isa(p.target, options)?;
+    let (contract, site_starts) = artifact_identity(p)?;
     let mut metadata = Metadata {
         layouts: layout::collect(p)?,
         signatures: p
@@ -190,7 +229,7 @@ pub fn compile<'a>(
             .iter()
             .map(|f| signature(&f.signature, p.target))
             .collect(),
-        site_starts: Vec::with_capacity(p.functions.len()),
+        site_starts,
         literal_starts: Vec::with_capacity(p.functions.len()),
         helper_cc: isa.default_call_conv(),
     };
@@ -210,46 +249,16 @@ pub fn compile<'a>(
                 .ok_or(NativeError::Unsupported("native flattened function budget"))?;
         }
     }
-    let (mut sites, mut literals) = (0u32, 0u32);
-    let mut hash = Sha256::new();
-    hash.update(b"anvl-native-artifact/1\0");
-    hash.update(p.target.triple());
-    hash.update(p.target.cpu());
-    hash.update(p.target.abi_version());
-    hash.update(p.target.runtime_abi_version());
-    hash.update(RUNTIME.unwrap_or_default());
+    let mut literals = 0u32;
     for f in &p.functions {
-        metadata.site_starts.push(sites);
         metadata.literal_starts.push(literals);
-        sites = sites
-            .checked_add(
-                u32::try_from(f.sites.len()).map_err(|_| NativeError::Invalid("site count"))?,
-            )
-            .ok_or(NativeError::Invalid("site count"))?;
         literals = literals
             .checked_add(
                 u32::try_from(f.literals.len())
                     .map_err(|_| NativeError::Invalid("literal count"))?,
             )
             .ok_or(NativeError::Invalid("literal count"))?;
-        hash.update(f.subject.domain());
-        hash.update(f.subject.digest());
-        for site in &f.sites {
-            hash.update(site.origin.to_le_bytes());
-            hash.update(site.node.to_le_bytes());
-            hash.update([u8::from(site.provenance.is_some())]);
-            hash.update(site.provenance.unwrap_or(u32::MAX).to_le_bytes());
-            if let Some(payload) = &site.payload {
-                let (tag, data) = panic_code(payload);
-                hash.update(tag.to_le_bytes());
-                hash.update(data.to_le_bytes());
-                if let anvl_runtime::PanicPayload::Explicit(s) = payload {
-                    hash.update(s.as_bytes());
-                }
-            }
-        }
     }
-    let contract: [u8; 32] = hash.finalize().into();
     struct Worker {
         context: Context,
         frontend: FunctionBuilderContext,

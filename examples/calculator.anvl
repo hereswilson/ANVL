@@ -1,0 +1,107 @@
+module main;
+
+// Integer expressions. A higher minimum precedence binds an operator tighter.
+enum CalcError {
+    ExpectedNumber(usize),
+    MissingClose(usize),
+    Unexpected(usize),
+    DivideByZero,
+}
+
+fn peek(src: text, inout pos: usize) -> Option<char> !{panic} {
+    loop {
+        let next = text::scalar_at(src, pos);
+        match next {
+            Option::Some(c) => {
+                if c != ' ' && c != '\t' && c != '\n' && c != '\r' { return next; };
+                pos = pos + 1_usize;
+            },
+            Option::None => { return Option::None; },
+        };
+    }
+}
+
+fn digit(c: char) -> Option<i64> {
+    match c {
+        '0' => Option::Some(0_i64), '1' => Option::Some(1_i64),
+        '2' => Option::Some(2_i64), '3' => Option::Some(3_i64),
+        '4' => Option::Some(4_i64), '5' => Option::Some(5_i64),
+        '6' => Option::Some(6_i64), '7' => Option::Some(7_i64),
+        '8' => Option::Some(8_i64), '9' => Option::Some(9_i64),
+        _ => Option::None,
+    }
+}
+
+fn atom(src: text, inout pos: usize) -> Result<i64, CalcError> !{panic} {
+    let negative = match peek(src, inout pos) {
+        Option::Some('-') => { pos = pos + 1_usize; true },
+        Option::Some('+') => { pos = pos + 1_usize; false },
+        _ => false,
+    };
+    match peek(src, inout pos) {
+        Option::Some('(') => {
+            pos = pos + 1_usize;
+            let value = expr(src, inout pos, 1_u8)?;
+            match peek(src, inout pos) {
+                Option::Some(')') => { pos = pos + 1_usize; },
+                _ => { return Result::Err(CalcError::MissingClose(pos)); },
+            };
+            return Result::Ok(if negative { -value } else { value });
+        },
+        _ => {},
+    };
+    let start = pos;
+    var value = 0_i64;
+    loop {
+        match text::scalar_at(src, pos) {
+            Option::Some(c) => match digit(c) {
+                Option::Some(d) => {
+                    // Accumulate with the signed direction to represent i64::MIN.
+                    let signed = if negative { -d } else { d };
+                    value = value * 10_i64 + signed;
+                    pos = pos + 1_usize;
+                },
+                Option::None => { break; },
+            },
+            Option::None => { break; },
+        };
+    };
+    if pos == start { Result::Err(CalcError::ExpectedNumber(pos)) }
+    else { Result::Ok(value) }
+}
+
+fn expr(src: text, inout pos: usize, minimum: u8) -> Result<i64, CalcError> !{panic} {
+    var value = atom(src, inout pos)?;
+    loop {
+        let op = match peek(src, inout pos) {
+            Option::Some(c) => c,
+            Option::None => { break; },
+        };
+        let precedence = match op {
+            '+' => 1_u8, '-' => 1_u8, '*' => 2_u8, '/' => 2_u8,
+            _ => { break; },
+        };
+        if precedence < minimum { break; };
+        pos = pos + 1_usize;
+        let right = expr(src, inout pos, precedence + 1_u8)?;
+        value = match op {
+            '+' => value + right,
+            '-' => value - right,
+            '*' => value * right,
+            _ => {
+                if right == 0_i64 { return Result::Err(CalcError::DivideByZero); };
+                value / right
+            },
+        };
+    };
+    Result::Ok(value)
+}
+
+fn main(src: text) -> Result<i64, CalcError> !{panic} {
+    var pos = 0_usize;
+    let result = expr(src, inout pos, 1_u8)?;
+    match peek(src, inout pos) {
+        Option::None => Result::Ok(result),
+        Option::Some(_) => Result::Err(CalcError::Unexpected(pos)),
+    }
+}

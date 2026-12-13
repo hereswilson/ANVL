@@ -1,0 +1,102 @@
+module main;
+
+// Up to 4096 bytes. CSV is one integer per row, no header or quotes, LF or
+// CRLF, optional final newline. JSON is a nonempty array with JSON whitespace.
+// Both use signed 32-bit decimal values without leading zeroes or a plus sign.
+struct Stats {
+    count: usize,
+    min: i64,
+    max: i64,
+    sum: i64,
+}
+
+enum DataError {
+    TooLarge,
+    Empty,
+    ExpectedInteger(usize),
+    LeadingZero(usize),
+    OutOfRange(usize),
+    ExpectedNewline(usize),
+    ExpectedCommaOrEnd(usize),
+    TrailingData(usize),
+}
+
+fn skip_space(src: text, start: usize) -> usize !{panic} {
+    var pos = start;
+    loop {
+        match text::scalar_at(src, pos) {
+            Option::Some(c) if c == ' ' || c == '\n' || c == '\r' || c == '\t' => { pos = pos + 1_usize; },
+            _ => { return pos; },
+        };
+    }
+}
+
+fn digit(c: Option<char>) -> i64 {
+    match c {
+        Option::Some('0') => 0_i64, Option::Some('1') => 1_i64,
+        Option::Some('2') => 2_i64, Option::Some('3') => 3_i64,
+        Option::Some('4') => 4_i64, Option::Some('5') => 5_i64,
+        Option::Some('6') => 6_i64, Option::Some('7') => 7_i64,
+        Option::Some('8') => 8_i64, Option::Some('9') => 9_i64,
+        _ => -1_i64,
+    }
+}
+
+fn integer(src: text, inout pos: usize) -> Result<i64, DataError> !{panic} {
+    let negative = text::scalar_at(src, pos) == Option::Some('-');
+    if negative { pos = pos + 1_usize; };
+    let start = pos;
+    let limit = if negative { 2147483648_i64 } else { 2147483647_i64 };
+    var value = 0_i64;
+    loop {
+        let d = digit(text::scalar_at(src, pos));
+        if d < 0_i64 { break; };
+        if pos != start && value == 0_i64 { return Result::Err(DataError::LeadingZero(start)); };
+        value = value * 10_i64 + d;
+        if value > limit { return Result::Err(DataError::OutOfRange(start)); };
+        pos = pos + 1_usize;
+    };
+    if pos == start { return Result::Err(DataError::ExpectedInteger(pos)); };
+    Result::Ok(if negative { -value } else { value })
+}
+
+fn main(src: text) -> Result<Stats, DataError> !{panic} {
+    let end = text::byte_len(src);
+    if end > 4096_usize { return Result::Err(DataError::TooLarge); };
+    var pos = skip_space(src, 0_usize);
+    if pos == end { return Result::Err(DataError::Empty); };
+    let json = text::scalar_at(src, pos) == Option::Some('[');
+    if json {
+        pos = skip_space(src, pos + 1_usize);
+        if text::scalar_at(src, pos) == Option::Some(']') { return Result::Err(DataError::Empty); };
+    } else { pos = 0_usize; };
+
+    // All accepted characters are ASCII. The input and value bounds keep the sum in i64.
+    var stats = Stats { count: 0_usize, min: 0_i64, max: 0_i64, sum: 0_i64 };
+    loop {
+        let value = integer(src, inout pos)?;
+        if stats.count == 0_usize || value < stats.min { stats.min = value; };
+        if stats.count == 0_usize || value > stats.max { stats.max = value; };
+        stats.sum = stats.sum + value;
+        stats.count = stats.count + 1_usize;
+        if json {
+            pos = skip_space(src, pos);
+            match text::scalar_at(src, pos) {
+                Option::Some(',') => { pos = skip_space(src, pos + 1_usize); },
+                Option::Some(']') => {
+                    pos = skip_space(src, pos + 1_usize);
+                    if pos != end { return Result::Err(DataError::TrailingData(pos)); };
+                    break;
+                },
+                _ => { return Result::Err(DataError::ExpectedCommaOrEnd(pos)); },
+            };
+        } else {
+            if pos == end { break; };
+            if text::scalar_at(src, pos) == Option::Some('\r') { pos = pos + 1_usize; };
+            if text::scalar_at(src, pos) != Option::Some('\n') { return Result::Err(DataError::ExpectedNewline(pos)); };
+            pos = pos + 1_usize;
+            if pos == end { break; };
+        };
+    };
+    Result::Ok(stats)
+}

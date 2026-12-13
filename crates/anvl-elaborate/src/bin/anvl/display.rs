@@ -14,6 +14,32 @@ pub(super) fn display_value(
     Ok(output)
 }
 
+/// The opt-in shell convention uses the checked variant, never rendered text.
+pub(super) fn unwrap_result(
+    value: &RuntimeValue,
+    names: &BTreeMap<DigestDescriptor, NominalDisplay>,
+) -> Result<String, String> {
+    let invalid = "--unwrap requires a Result return value";
+    let RuntimeValue::Variant {
+        definition,
+        variant_ordinal,
+        payload: Some(payload),
+    } = value
+    else {
+        return Err(invalid.into());
+    };
+    let info = names.get(definition).ok_or(invalid)?;
+    let DisplayShape::Enum(variants) = &info.shape else {
+        return Err(invalid.into());
+    };
+    let variant = variants.get(*variant_ordinal as usize).ok_or(invalid)?;
+    match (info.name.as_ref(), variant.name.as_ref()) {
+        ("Result", "Ok") => display_value(payload, names),
+        ("Result", "Err") => Err(display_value(payload, names)?),
+        _ => Err(invalid.into()),
+    }
+}
+
 fn render(
     value: &RuntimeValue,
     names: &BTreeMap<DigestDescriptor, NominalDisplay>,

@@ -1,7 +1,11 @@
 use super::*;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod package;
 use anvl_runtime::{
     MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
 };
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub use package::Standalone;
 use std::{
     fs::{self, OpenOptions},
     hash::{BuildHasher, Hasher},
@@ -26,6 +30,15 @@ impl Directory {
             std::process::id(),
             SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            fs::DirBuilder::new()
+                .mode(0o700)
+                .create(&dir)
+                .map_err(io_error)?;
+        }
+        #[cfg(not(unix))]
         fs::create_dir(&dir).map_err(io_error)?;
         Ok(Self(dir))
     }

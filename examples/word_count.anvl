@@ -1,0 +1,26 @@
+module main;
+
+// POST a UTF-8 body. Words are runs separated by spaces, tabs or line breaks.
+struct Counts {
+    bytes: usize,
+    scalars: usize,
+    words: usize,
+}
+
+fn main(body: text) -> Counts !{panic} {
+    var pos = 0_usize;
+    var words = 0_usize;
+    var in_word = false;
+    loop {
+        match text::scalar_at(body, pos) {
+            Option::None => { break; },
+            Option::Some(c) => {
+                let separator = c == ' ' || c == '\n' || c == '\r' || c == '\t';
+                if !separator && !in_word { words = words + 1_usize; };
+                in_word = !separator;
+                pos = pos + 1_usize;
+            },
+        };
+    };
+    Counts { bytes: text::byte_len(body), scalars: pos, words: words }
+}
