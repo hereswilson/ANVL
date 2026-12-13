@@ -2,7 +2,7 @@ use super::memory::{Memory, Pointer};
 use super::*;
 use anvl_runtime::{
     AllocationResponse, EvaluationLimit, InvalidInput, MachineInput, MachineLimits, Outcome,
-    PanicInfo, ResourceAbort, RuntimeValue, SemanticObservation,
+    PanicInfo, ResourceAbort, RuntimeValue, SemanticObservation, TextSnapshot,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -274,7 +274,7 @@ fn encode(
             let RuntimeValue::Text(text) = input else {
                 return Err(InterpretError::Input);
             };
-            let pointer = memory.allocate_static(text.as_bytes())?;
+            let pointer = memory.allocate_static(text)?;
             return Ok(Value::Text {
                 pointer,
                 len: text.len(),
@@ -391,11 +391,8 @@ fn decode_depth(
             return function_value(program, repr, *id);
         }
         if layout.is_text {
-            let bytes = text_bytes(memory, value)?;
             return Ok(RuntimeValue::Text(
-                std::str::from_utf8(bytes)
-                    .map_err(|_| InterpretError::Invalid("UTF-8"))?
-                    .into(),
+                text_view(memory, value)?.as_str().into(),
             ));
         }
         if let Some(element) = layout.box_element {
@@ -572,7 +569,7 @@ fn load_value(
                     len,
                     heap: kind == 0,
                 };
-                text_bytes(memory, &value)?;
+                text_view(memory, &value)?;
                 return Ok(value);
             }
             if layout.box_element.is_some() {
@@ -635,7 +632,7 @@ fn store_value(
             else {
                 return Err(InterpretError::Invalid("text store"));
             };
-            text_bytes(memory, value)?;
+            text_view(memory, value)?;
             let word = memory.pointer_word(*data)?;
             memory.write(pointer, &word.to_le_bytes(), 8)?;
             memory.write(field_pointer(pointer, 8)?, &(*len as u64).to_le_bytes(), 8)?;
@@ -750,24 +747,46 @@ fn text_source<'a>(
     memory: &'a Memory,
     value: &Value,
     buffer: &'a mut [u8; 4],
-) -> Result<&'a [u8], InterpretError> {
+) -> Result<&'a str, InterpretError> {
     if let Value::Bits(bits) = value {
         let c = u32::try_from(*bits)
             .ok()
             .and_then(char::from_u32)
             .ok_or(InterpretError::Invalid("Unicode scalar"))?;
-        Ok(c.encode_utf8(buffer).as_bytes())
+        Ok(c.encode_utf8(buffer))
     } else {
-        text_bytes(memory, value)
+        Ok(text_view(memory, value)?.as_str())
     }
 }
-fn text_bytes<'a>(memory: &'a Memory, value: &Value) -> Result<&'a [u8], InterpretError> {
+enum TextView<'a> {
+    Sealed(&'a TextSnapshot),
+    Slice(&'a str),
+}
+impl<'a> TextView<'a> {
+    fn as_str(&self) -> &'a str {
+        match self {
+            Self::Sealed(text) => text.as_str(),
+            Self::Slice(text) => text,
+        }
+    }
+    fn scalar_at(&self, index: usize) -> Option<char> {
+        match self {
+            Self::Sealed(text) => text.scalar_at(index),
+            Self::Slice(text) => text.chars().nth(index),
+        }
+    }
+}
+fn text_view<'a>(memory: &'a Memory, value: &Value) -> Result<TextView<'a>, InterpretError> {
     let Value::Text { pointer, len, .. } = value else {
         return Err(InterpretError::Invalid("text operand"));
     };
+    if let Some(text) = memory.text_snapshot(*pointer, *len)? {
+        return Ok(TextView::Sealed(text));
+    }
     let bytes = memory.read(*pointer, *len, 1)?;
-    std::str::from_utf8(bytes).map_err(|_| InterpretError::Invalid("UTF-8"))?;
-    Ok(bytes)
+    std::str::from_utf8(bytes)
+        .map(TextView::Slice)
+        .map_err(|_| InterpretError::Invalid("UTF-8"))
 }
 
 impl Machine<'_> {
@@ -1141,7 +1160,7 @@ impl Machine<'_> {
                         } else {
                             let pointer = self
                                 .memory
-                                .allocate_static(function.literals[*literal as usize].as_bytes())?;
+                                .allocate_static(&function.literals[*literal as usize])?;
                             self.literal_pointers[function_id][*literal as usize] = Some(pointer);
                             pointer
                         };
@@ -1161,7 +1180,8 @@ impl Machine<'_> {
                     } => {
                         let a = self.value(*left)?;
                         let b = self.value(*right)?;
-                        let equal = text_bytes(&self.memory, &a)? == text_bytes(&self.memory, &b)?;
+                        let equal = text_view(&self.memory, &a)?.as_str()
+                            == text_view(&self.memory, &b)?.as_str();
                         self.set(*result, Value::Bits(u128::from(equal)))?;
                     }
                     Op::TextLength {
@@ -1170,14 +1190,11 @@ impl Machine<'_> {
                         scalars,
                     } => {
                         let value = self.value(*source)?;
-                        let bytes = text_bytes(&self.memory, &value)?;
+                        let text = text_view(&self.memory, &value)?.as_str();
                         let n = if *scalars {
-                            std::str::from_utf8(bytes)
-                                .map_err(|_| InterpretError::Invalid("UTF-8"))?
-                                .chars()
-                                .count()
+                            text.chars().count()
                         } else {
-                            bytes.len()
+                            text.len()
                         };
                         self.set(*result, Value::Bits(n as u128))?;
                     }
@@ -1187,15 +1204,10 @@ impl Machine<'_> {
                         index,
                     } => {
                         let value = self.value(*source)?;
-                        let bytes = text_bytes(&self.memory, &value)?;
+                        let text = text_view(&self.memory, &value)?;
                         let index = usize::try_from(self.bits(*index)?)
                             .map_err(|_| InterpretError::Invalid("scalar index"))?;
-                        let scalar = std::str::from_utf8(bytes)
-                            .map_err(|_| InterpretError::Invalid("UTF-8"))?
-                            .chars()
-                            .nth(index)
-                            .map(u32::from)
-                            .unwrap_or(u32::MAX);
+                        let scalar = text.scalar_at(index).map(u32::from).unwrap_or(u32::MAX);
                         self.set(*result, Value::Bits(u128::from(scalar)))?;
                     }
                     Op::TextExtent {
@@ -1207,7 +1219,7 @@ impl Machine<'_> {
                         let n = text_source(&self.memory, &a, &mut [0; 4])?.len() as u128;
                         let n = if let Some(right) = right {
                             let b = self.value(*right)?;
-                            n + text_bytes(&self.memory, &b)?.len() as u128
+                            n + text_view(&self.memory, &b)?.as_str().len() as u128
                         } else {
                             n
                         };
@@ -1281,19 +1293,18 @@ impl Machine<'_> {
                             return Err(InterpretError::Invalid("failed allocation receipt"));
                         }
                         let a = self.value(*left)?;
-                        let mut bytes = text_source(&self.memory, &a, &mut [0; 4])?.to_vec();
+                        let mut text = text_source(&self.memory, &a, &mut [0; 4])?.to_owned();
                         if let Some(right) = right {
                             let b = self.value(*right)?;
-                            bytes.extend_from_slice(text_bytes(&self.memory, &b)?);
+                            text.push_str(text_view(&self.memory, &b)?.as_str());
                         }
-                        let pointer = self.memory.allocate(bytes.len(), 1)?;
-                        self.memory.write(pointer, &bytes, 1)?;
-                        self.memory.seal(pointer)?;
+                        let len = text.len();
+                        let pointer = self.memory.allocate_text(text)?;
                         self.set(
                             *result,
                             Value::Text {
                                 pointer,
-                                len: bytes.len(),
+                                len,
                                 heap: true,
                             },
                         )?;
@@ -1578,11 +1589,7 @@ impl Machine<'_> {
                         anvl_runtime::NodeSubject::new(function.subject.clone(), site.node),
                         if let Some(text) = text {
                             let value = self.value(*text)?;
-                            PanicPayload::Explicit(
-                                std::str::from_utf8(text_bytes(&self.memory, &value)?)
-                                    .map_err(|_| InterpretError::Invalid("UTF-8"))?
-                                    .into(),
-                            )
+                            PanicPayload::Explicit(text_view(&self.memory, &value)?.as_str().into())
                         } else {
                             site.payload
                                 .clone()
@@ -1617,5 +1624,58 @@ impl Machine<'_> {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_queries_validate_the_actual_range_and_object_on_each_read() {
+        let mut memory = Memory::new(3, 12);
+        let pointer = memory.allocate_text("éab".into()).unwrap();
+        let read = |memory: &Memory, pointer, len, index| {
+            let value = Value::Text {
+                pointer,
+                len,
+                heap: true,
+            };
+            text_view(memory, &value).map(|view| view.scalar_at(index))
+        };
+        assert_eq!(read(&memory, pointer, 4, 0), Ok(Some('é')));
+        assert_eq!(read(&memory, pointer, 4, 1), Ok(Some('a')));
+        assert_eq!(read(&memory, pointer, 4, 2), Ok(Some('b')));
+        assert_eq!(read(&memory, pointer, 4, 3), Ok(None));
+        assert_eq!(read(&memory, pointer, 2, 1), Ok(None));
+        assert_eq!(
+            read(&memory, pointer, 1, 0),
+            Err(InterpretError::Invalid("UTF-8"))
+        );
+        assert_eq!(
+            read(&memory, pointer, 5, 0),
+            Err(InterpretError::Memory(MemoryFault::Bounds))
+        );
+        memory.free(pointer).unwrap();
+        let next = memory.allocate_static("abé").unwrap();
+        assert_eq!(read(&memory, next, 4, 1), Ok(Some('b')));
+        assert_eq!(
+            read(&memory, pointer, 4, 1),
+            Err(InterpretError::Memory(MemoryFault::UseAfterFree))
+        );
+
+        let raw = memory.allocate(2, 1).unwrap();
+        memory.write(raw, b"a", 1).unwrap();
+        assert_eq!(
+            read(&memory, raw, 2, 0),
+            Err(InterpretError::Memory(MemoryFault::Uninitialized))
+        );
+        memory.write(raw, b"ab", 1).unwrap();
+        assert_eq!(read(&memory, raw, 2, 1), Ok(Some('b')));
+        memory.write(raw, &[b'a', 0xff], 1).unwrap();
+        assert_eq!(
+            read(&memory, raw, 2, 0),
+            Err(InterpretError::Invalid("UTF-8"))
+        );
     }
 }

@@ -69,6 +69,67 @@ fn text_then_index_evaluate_once_and_do_not_consume_the_text() {
 }
 
 #[test]
+fn text_cursors_follow_the_value_across_calls_rewinds_and_misses() {
+    check(
+        r#"module main;
+        fn at(s: text, i: usize) -> Option<char> { text::scalar_at(s, i) }
+        fn main() -> bool {
+            let a = "🦀a";
+            let b = "a🦀";
+            at(a, 0_usize) == Option::Some('🦀') &&
+            at(b, 0_usize) == Option::Some('a') &&
+            at(a, 1_usize) == Option::Some('a') &&
+            at(b, 1_usize) == Option::Some('🦀') &&
+            at(a, 1_usize) == Option::Some('a') &&
+            at(a, 2_usize) == Option::None &&
+            at(b, 4294967295_usize) == Option::None &&
+            at(b, 0_usize) == Option::Some('a') &&
+            at(a, 0_usize) == Option::Some('🦀')
+        }"#,
+        RuntimeValue::Bool(true),
+    );
+}
+
+#[test]
+fn shared_text_keeps_the_full_logical_read_charge() {
+    use anvl_runtime::ReferenceCostPolicy;
+    let source = b"module main;
+        fn peek(s: text) -> bool {
+            text::scalar_at(s, 0_usize) == Option::Some('x') &&
+            text::scalar_at(s, 1_usize) == Option::Some('y')
+        }
+        fn main(s: text) -> bool { peek(s) }";
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = anvl_elaborate::compile_source(source, target).unwrap();
+        for policy in [
+            ReferenceCostPolicy::Legacy,
+            ReferenceCostPolicy::BorrowedIndexV1,
+            ReferenceCostPolicy::ElementChargeV2,
+        ] {
+            let charged = |s: &str| {
+                let input = MachineInput::new(
+                    [RuntimeValue::Text(s.into())],
+                    [],
+                    [],
+                    MachineLimits::generous(),
+                )
+                .unwrap();
+                let result = Interpreter::new(&compiled.graph, input)
+                    .with_cost_policy(policy)
+                    .run();
+                assert_eq!(
+                    result.outcome(),
+                    Some(&Outcome::Return(RuntimeValue::Bool(true)))
+                );
+                result.audit().value_bytes()
+            };
+            // Four extra UTF-8 bytes for the read argument and each of the two queries.
+            assert_eq!(charged("xy🦀") - charged("xy"), 12);
+        }
+    }
+}
+
+#[test]
 fn text_queries_require_exact_argument_types() {
     for (source, code) in [
         (

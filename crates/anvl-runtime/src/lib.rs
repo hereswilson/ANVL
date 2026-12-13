@@ -17,6 +17,7 @@ mod conversion;
 pub use conversion::{ConversionError, NumericConversion, runtime_value as numeric_runtime_value};
 mod environment;
 mod live;
+mod text;
 mod value_facts;
 pub use admission::{
     OutputValidationError, OutputValidationFailure, StructurallyValidatedOutput, TypedInputError,
@@ -25,6 +26,7 @@ pub use admission::{
 };
 use environment::{Environment, StoredValue};
 pub use live::{LiveMetrics, LiveObservation, LiveOutputState, LiveSummary, LiveValidatedOutput};
+pub use text::TextSnapshot;
 pub use value_facts::ValueFacts;
 
 pub const EXECUTABLE_GRAPH_SCHEMA: &str = "anvl-tsg-exec/0.3";
@@ -2730,7 +2732,7 @@ enum Continuation {
     },
     TextQueryIndex {
         operation: TextQuery,
-        text: RuntimeValue,
+        text: StoredValue,
     },
     AllocationArguments {
         operation: AllocationOperation,
@@ -3457,36 +3459,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
             },
             Continuation::TextQueryText { operation, index } => {
-                if let Some(index) = index {
-                    self.push(Continuation::TextQueryIndex {
-                        operation,
-                        text: value,
-                    })
-                    .map_or_else(
-                        |limit| Step::Signal(Signal::Limit(limit)),
-                        |_| Step::Control(index),
-                    )
-                } else {
-                    match evaluate_text_query(
-                        &operation,
-                        &value,
-                        None,
-                        self.graph.target_pointer_width,
-                    ) {
-                        Ok(value) => self.value(value),
-                        Err(invalid) => Step::Signal(Signal::Invalid(invalid)),
-                    }
-                }
+                self.begin_text_query(operation, index, value.into())
             }
-            Continuation::TextQueryIndex { operation, text } => match evaluate_text_query(
-                &operation,
-                &text,
-                Some(&value),
-                self.graph.target_pointer_width,
-            ) {
-                Ok(value) => self.value(value),
-                Err(invalid) => Step::Signal(Signal::Invalid(invalid)),
-            },
+            Continuation::TextQueryIndex { operation, text } => {
+                self.finish_text_query(operation, text, Some(&value))
+            }
             Continuation::ProjectedReadIndex {
                 base,
                 mut path,
@@ -4670,6 +4647,40 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         }
     }
 
+    fn begin_text_query(
+        &mut self,
+        operation: TextQuery,
+        index: Option<NodeIndex>,
+        text: StoredValue,
+    ) -> Step {
+        if let Some(index) = index {
+            self.push(Continuation::TextQueryIndex { operation, text })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(index),
+                )
+        } else {
+            self.finish_text_query(operation, text, None)
+        }
+    }
+
+    fn finish_text_query(
+        &mut self,
+        operation: TextQuery,
+        text: StoredValue,
+        index: Option<&RuntimeValue>,
+    ) -> Step {
+        let target = self.graph.target_pointer_width;
+        let result = match &text {
+            StoredValue::Text(snapshot) => snapshot.query(&operation, index, target),
+            _ => evaluate_text_query(&operation, text.value(), index, target),
+        };
+        match result {
+            Ok(value) => self.value(value),
+            Err(invalid) => Step::Signal(Signal::Invalid(invalid)),
+        }
+    }
+
     fn read_local(&mut self, binder: &BinderId) -> Step {
         let Some(value) = self.environment.get(binder) else {
             return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
@@ -4761,20 +4772,43 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             }
             return Step::Control(index);
         }
-        if matches!(self.continuations.last(), Some(Continuation::CallArguments { arguments, values, .. })
-            if arguments.get(values.len()).is_some_and(|argument| (argument.mode == ParameterMode::Read
-                || (argument.mode == ParameterMode::Inout && argument.place.as_ref() == Some(binder)))
-                && matches!(&self.graph.nodes[argument.value.0 as usize].operation,
-                    SemanticOp::LocalRead { binder: original } if original == binder)))
-            && matches!(
-                value,
-                RuntimeValue::Array(_) | RuntimeValue::Tuple(_) | RuntimeValue::Record { .. }
-            )
-            && !self
-                .environment
-                .is_affine(binder)
-                .expect("read binding exists")
-        {
+        // Capture the text before the index runs. Only a read argument can
+        // share affine text across a call. The full logical charge still applies.
+        let snapshot_mode = match self.continuations.last() {
+            Some(Continuation::TextQueryText { .. }) if matches!(value, RuntimeValue::Text(_)) => {
+                Some(ParameterMode::Read)
+            }
+            Some(Continuation::CallArguments {
+                arguments, values, ..
+            }) => arguments.get(values.len()).and_then(|argument| {
+                if !matches!(&self.graph.nodes[argument.value.0 as usize].operation,
+                        SemanticOp::LocalRead { binder: original } if original == binder)
+                {
+                    return None;
+                }
+                match value {
+                    RuntimeValue::Text(_) if argument.mode == ParameterMode::Read => {
+                        Some(argument.mode)
+                    }
+                    RuntimeValue::Array(_)
+                    | RuntimeValue::Tuple(_)
+                    | RuntimeValue::Record { .. }
+                        if (argument.mode == ParameterMode::Read
+                            || (argument.mode == ParameterMode::Inout
+                                && argument.place.as_ref() == Some(binder)))
+                            && !self
+                                .environment
+                                .is_affine(binder)
+                                .expect("read binding exists") =>
+                    {
+                        Some(argument.mode)
+                    }
+                    _ => None,
+                }
+            }),
+            _ => None,
+        };
+        if let Some(mode) = snapshot_mode {
             // Same target/shape validation and cumulative charge as self.value.
             // The existing cache is bound to this exact logical value version.
             // An inout snapshot captures this argument now; later writes split
@@ -4787,7 +4821,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
             };
             let inout_access = self.cost_policy == ReferenceCostPolicy::ElementChargeV2
-                && matches!(self.continuations.last(), Some(Continuation::CallArguments { arguments, values, .. }) if arguments[values.len()].mode == ParameterMode::Inout);
+                && mode == ParameterMode::Inout;
             let charge = if inout_access {
                 ValueShape {
                     elements: 1,
@@ -4804,18 +4838,20 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 .environment
                 .snapshot(binder)
                 .expect("read binding exists");
-            let Some(Continuation::CallArguments {
-                definition,
-                arguments,
-                next,
-                values,
-            }) = self.continuations.pop()
-            else {
-                unreachable!()
+            // Signal/resume does not charge a transition. Reuse the popped
+            // continuation slot so the high-water mark stays unchanged.
+            return match self.continuations.pop() {
+                Some(Continuation::TextQueryText { operation, index }) => {
+                    self.begin_text_query(operation, index, value)
+                }
+                Some(Continuation::CallArguments {
+                    definition,
+                    arguments,
+                    next,
+                    values,
+                }) => self.advance_call_argument(definition, arguments, next, values, value),
+                _ => unreachable!(),
             };
-            // Signal/resume does not charge a transition. Reuse the same advance
-            // path and continuation push so every control/limit boundary stays.
-            return self.advance_call_argument(definition, arguments, next, values, value);
         }
         let value = value.clone();
         self.value(value)
@@ -5382,6 +5418,16 @@ pub fn evaluate_text_query(
     let RuntimeValue::Text(text) = text else {
         return Err(InvalidInput::TypeMismatch);
     };
+    query_text(operation, text, index, target, |i| text.chars().nth(i))
+}
+
+fn query_text(
+    operation: &TextQuery,
+    text: &str,
+    index: Option<&RuntimeValue>,
+    target: TargetPointerWidth,
+    scalar_at: impl FnOnce(usize) -> Option<char>,
+) -> Result<RuntimeValue, InvalidInput> {
     let width = match target {
         TargetPointerWidth::W32 => IntegerWidth::Pointer32,
         TargetPointerWidth::W64 => IntegerWidth::Pointer64,
@@ -5408,9 +5454,7 @@ pub fn evaluate_text_query(
                 value,
             }),
         ) if *index_width == width => {
-            let selected = usize::try_from(*value)
-                .ok()
-                .and_then(|index| text.chars().nth(index));
+            let selected = usize::try_from(*value).ok().and_then(scalar_at);
             Ok(RuntimeValue::Variant {
                 definition: definition.clone(),
                 variant_ordinal: if selected.is_some() { 0 } else { 1 },

@@ -584,6 +584,91 @@ fn native_text_entry_preserves_bytes_across_allocation_and_repeated_calls() {
     ));
 }
 #[test]
+fn native_text_scalar_interleaved_scans_decode_linear_work() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(&format!(
+        r#"module main;
+        fn main() -> bool !{{panic}} {{
+            let a = "{}";
+            let b = "{}";
+            var i = 0_usize;
+            while i < 64_usize {{
+                if text::scalar_at(a, i) != Option::Some('🦀') ||
+                   text::scalar_at(b, i) != Option::Some('é') ||
+                   text::scalar_at(a, i) != Option::Some('🦀') {{ return false; }};
+                i = i + 1_usize;
+                if text::scalar_at(a, i) != Option::Some('a') ||
+                   text::scalar_at(b, i) != Option::Some('水') {{ return false; }};
+                i = i + 1_usize;
+            }};
+            text::scalar_at(a, i) == Option::None &&
+            text::scalar_at(b, 18446744073709551615_usize) == Option::None &&
+            text::scalar_count(a) == 64_usize &&
+            text::scalar_at(a, 0_usize) == Option::Some('🦀') &&
+            text::scalar_at(b, 1_usize) == Option::Some('水')
+        }}"#,
+        "🦀a".repeat(32),
+        "é水".repeat(32),
+    ));
+    // Allow two decodes per scalar plus rewinds. Restarting each lookup
+    // decodes over 4,000 scalars even without the repeated reads.
+    let bytes = runtime_fixture(
+        "native_owned_runtime.h",
+        "uint32_t scalar=bytes[i++];",
+        "static unsigned decoded; if (!count && ++decoded>260) infrastructure(36);
+         uint32_t scalar=bytes[i++];",
+    );
+    let result = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&bytes)
+        .unwrap()
+        .execute(&input([]))
+        .unwrap();
+    assert_eq!(
+        result.observation.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+}
+#[test]
+fn native_text_scalar_forgets_reused_heap_addresses() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(
+        r#"module main;
+        fn first() -> bool !{alloc} {
+            let s = text::clone("🦀a");
+            text::scalar_at(s, 0_usize) == Option::Some('🦀')
+        }
+        fn main() -> bool !{alloc} {
+            if !first() { return false; };
+            let t = text::clone("a🦀");
+            text::scalar_at(t, 1_usize) == Option::Some('🦀')
+        }"#,
+    );
+    // Both clones use the same storage. Byte four starts a scalar only in
+    // the first clone. Keep the runtime's allocation and live-object checks.
+    let bytes = runtime_fixture(
+        "native_aggregate_runtime.h",
+        r#"#include "native_owned_runtime.h""#,
+        r#"static unsigned char slot[5];
+        #define malloc(n) ((n)==sizeof slot ? slot : NULL)
+        #define free(p) ((void)(p))
+        #include "native_owned_runtime.h"
+        #undef free
+        #undef malloc"#,
+    );
+    let result = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&bytes)
+        .unwrap()
+        .execute(&input([]))
+        .unwrap();
+    assert_eq!(result.observation.allocation_events().len(), 2);
+    assert_eq!(
+        result.observation.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+}
+#[test]
 fn runtime_mutations_detect_missing_duplicate_drops_rounding_and_panic_effects() {
     let p = lowered("module main;fn main()->u64 !{alloc,panic}{let b=box(7_u64);7_u64}");
     let artifact = compile(

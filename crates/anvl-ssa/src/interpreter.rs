@@ -7,7 +7,7 @@ use anvl_runtime::{
     AllocError, AllocationOperation, AllocationResponse, BinaryOperator, EvaluationLimit,
     HostEvent, HostResponse, IntegerWidth, InvalidInput, MachineInput, Outcome, PanicInfo,
     PanicPayload, ReferenceCostPolicy, ResourceAbort, RuntimeValue, SemanticObservation,
-    TargetPointerWidth, UnaryOperator, ValueFacts, ValueProjection,
+    TargetPointerWidth, TextSnapshot, UnaryOperator, ValueFacts, ValueProjection,
 };
 use anvl_type::{CanonicalType, PrimitiveType};
 
@@ -47,6 +47,7 @@ struct StoredValue {
 #[derive(Clone, Debug)]
 enum StoredData {
     Value(RuntimeValue),
+    Text(TextSnapshot),
     Bytes(Box<[u8]>),
     View {
         root: Rc<StoredData>,
@@ -58,6 +59,7 @@ impl StoredData {
     fn borrowed(&self, path: &[ValueProjection]) -> Option<&RuntimeValue> {
         match self {
             Self::Value(value) => value.project(path),
+            Self::Text(text) => text.value().project(path),
             Self::View { root, path: prefix } => root.borrowed(prefix)?.project(path),
             Self::Bytes(_) => None,
         }
@@ -65,6 +67,7 @@ impl StoredData {
     fn has_path(&self, path: &[ValueProjection]) -> bool {
         match self {
             Self::Value(value) => value.project(path).is_some(),
+            Self::Text(_) => path.is_empty(),
             Self::Bytes(bytes) => {
                 matches!(path, [ValueProjection::Index(index)] if *index < bytes.len())
             }
@@ -77,6 +80,7 @@ impl StoredData {
     fn path_value(&self, path: &[ValueProjection]) -> Option<RuntimeValue> {
         match self {
             Self::Value(value) => value.project(path).cloned(),
+            Self::Text(text) => text.value().project(path).cloned(),
             Self::Bytes(_) => match path {
                 [] => Some(self.to_runtime()),
                 [ValueProjection::Index(index)] => self.index(*index),
@@ -90,6 +94,7 @@ impl StoredData {
     fn to_runtime(&self) -> RuntimeValue {
         match self {
             Self::Value(value) => value.clone(),
+            Self::Text(text) => text.value().clone(),
             Self::View { root, path } => root.path_value(path).expect("validated view"),
             Self::Bytes(bytes) => RuntimeValue::Array(
                 bytes
@@ -197,6 +202,10 @@ impl StoredValue {
         if !self.value.has_path(path) {
             return Err(PanicPayload::Bounds);
         }
+        if matches!(self.value.as_ref(), StoredData::Text(_)) {
+            // has_path accepts only replacement of the entire text.
+            return Ok(Self::new(replacement));
+        }
         let value = match Rc::make_mut(&mut self.value) {
             StoredData::Bytes(bytes) => {
                 let [ValueProjection::Index(index)] = path else {
@@ -213,7 +222,7 @@ impl StoredValue {
                 return Ok(self);
             }
             StoredData::Value(value) => value,
-            StoredData::View { .. } => unreachable!("copied above"),
+            StoredData::View { .. } | StoredData::Text(_) => unreachable!("no projected write"),
         };
         let facts = self
             .facts
@@ -247,7 +256,10 @@ impl StoredValue {
         let valid64 = value_matches_target(&value, TargetPointerWidth::W64);
         Self {
             facts: None,
-            value: Rc::new(StoredData::Value(value)),
+            value: Rc::new(match value {
+                RuntimeValue::Text(text) => StoredData::Text(TextSnapshot::new(text)),
+                other => StoredData::Value(other),
+            }),
             shape,
             valid32,
             valid64,
@@ -1250,7 +1262,7 @@ impl<'program> SsaInterpreter<'program> {
                         ..
                     } => {
                         let seed = frame.stored(arguments[0]).clone().copied();
-                        if let StoredData::Value(value) = seed.value.as_ref()
+                        if let Some(value) = seed.value.borrowed(&[])
                             && anvl_runtime::runtime_value_is_affine(value)
                         {
                             return halted(
@@ -1308,6 +1320,27 @@ impl<'program> SsaInterpreter<'program> {
                             .project(ValueProjection::Field(*field_ordinal), frame.policy)
                             .expect("verified field projection");
                         insert_single(&mut frame, instruction, MachineValue::Language(value));
+                    }
+                    Operation::Pure {
+                        operation: PureOperation::TextQuery { operation, target },
+                        arguments,
+                        ..
+                    } => {
+                        let text = &frame.stored(arguments[0]).value;
+                        let index = arguments.get(1).map(|i| frame.language(*i));
+                        let value = match text.as_ref() {
+                            StoredData::Text(text) => {
+                                text.query(operation, index.as_ref(), *target)
+                            }
+                            _ => anvl_runtime::evaluate_text_query(
+                                operation,
+                                text.borrowed(&[]).expect("verified text"),
+                                index.as_ref(),
+                                *target,
+                            ),
+                        }
+                        .expect("verified text query");
+                        insert_single(&mut frame, instruction, MachineValue::language(value));
                     }
                     Operation::UnpackPattern { value, paths } => {
                         let value = frame.language(*value);
@@ -2802,10 +2835,7 @@ fn pure_operation(
             project_pattern(&arguments[0], path)
         }
         PureOperation::MatchFailure => unreachable!("failed match halts before evaluation"),
-        PureOperation::TextQuery { operation, target } => {
-            anvl_runtime::evaluate_text_query(operation, &arguments[0], arguments.get(1), *target)
-                .expect("verified text query")
-        }
+        PureOperation::TextQuery { .. } => unreachable!("text queries borrow interpreter storage"),
     }
 }
 

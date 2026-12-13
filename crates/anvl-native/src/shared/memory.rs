@@ -1,5 +1,7 @@
 //! Safe byte storage, independent of SSA's logical values and no-op drops.
 
+use anvl_runtime::TextSnapshot;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MemoryFault {
     UseAfterFree,
@@ -20,12 +22,27 @@ pub(super) struct Pointer {
     pub offset: usize,
 }
 
+enum Storage {
+    Bytes {
+        bytes: Vec<u8>,
+        initialized: Vec<bool>,
+    },
+    Text(Box<TextSnapshot>),
+}
+
+impl Storage {
+    fn bytes(&self) -> &[u8] {
+        match self {
+            Self::Bytes { bytes, .. } => bytes,
+            Self::Text(text) => text.as_str().as_bytes(),
+        }
+    }
+}
+
 struct Object {
-    bytes: Vec<u8>,
-    initialized: Vec<bool>,
+    storage: Storage,
     live: bool,
     permanent: bool,
-    read_only: bool,
     box_ordinal: Option<u64>,
     alignment: usize,
 }
@@ -47,6 +64,17 @@ impl Memory {
         }
     }
     pub fn allocate(&mut self, size: usize, alignment: usize) -> Result<Pointer, MemoryFault> {
+        self.allocate_with(size, alignment, || Storage::Bytes {
+            bytes: vec![0; size],
+            initialized: vec![false; size],
+        })
+    }
+    fn allocate_with(
+        &mut self,
+        size: usize,
+        alignment: usize,
+        storage: impl FnOnce() -> Storage,
+    ) -> Result<Pointer, MemoryFault> {
         if !alignment.is_power_of_two() {
             return Err(MemoryFault::Alignment);
         }
@@ -59,21 +87,19 @@ impl Memory {
         }
         let object = u32::try_from(self.objects.len()).map_err(|_| MemoryFault::ObjectLimit)?;
         self.objects.push(Object {
-            bytes: vec![0; size],
-            initialized: vec![false; size],
+            storage: storage(),
             live: true,
             permanent: false,
-            read_only: false,
             box_ordinal: None,
             alignment,
         });
         self.bytes = bytes;
         Ok(Pointer { object, offset: 0 })
     }
-    pub fn seal(&mut self, pointer: Pointer) -> Result<(), MemoryFault> {
-        self.range(pointer, 0, 1)?;
-        self.objects[pointer.object as usize].read_only = true;
-        Ok(())
+    pub fn allocate_text(&mut self, text: String) -> Result<Pointer, MemoryFault> {
+        self.allocate_with(text.len(), 1, || {
+            Storage::Text(Box::new(TextSnapshot::new(text.into_boxed_str())))
+        })
     }
     pub fn allocate_box(
         &mut self,
@@ -91,11 +117,11 @@ impl Memory {
             .box_ordinal
             .ok_or(MemoryFault::Bounds)
     }
-    pub fn allocate_static(&mut self, bytes: &[u8]) -> Result<Pointer, MemoryFault> {
-        let pointer = self.allocate(bytes.len(), 1)?;
-        self.write(pointer, bytes, 1)?;
+    pub fn allocate_static(&mut self, text: &str) -> Result<Pointer, MemoryFault> {
+        let pointer = self.allocate_with(text.len(), 1, || {
+            Storage::Text(Box::new(TextSnapshot::new(text.into())))
+        })?;
         self.objects[pointer.object as usize].permanent = true;
-        self.objects[pointer.object as usize].read_only = true;
         Ok(pointer)
     }
     pub fn pointer_word(&self, pointer: Pointer) -> Result<u64, MemoryFault> {
@@ -132,27 +158,44 @@ impl Memory {
             return Err(MemoryFault::Alignment);
         }
         let end = p.offset.checked_add(size).ok_or(MemoryFault::Bounds)?;
-        if end > object.bytes.len() {
+        if end > object.storage.bytes().len() {
             return Err(MemoryFault::Bounds);
         }
         Ok(p.offset..end)
     }
     pub fn read(&self, p: Pointer, size: usize, alignment: usize) -> Result<&[u8], MemoryFault> {
         let range = self.range(p, size, alignment)?;
-        let object = &self.objects[p.object as usize];
-        if !object.initialized[range.clone()].iter().all(|b| *b) {
+        let storage = &self.objects[p.object as usize].storage;
+        if let Storage::Bytes { initialized, .. } = storage
+            && !initialized[range.clone()].iter().all(|b| *b)
+        {
             return Err(MemoryFault::Uninitialized);
         }
-        Ok(&object.bytes[range])
+        Ok(&storage.bytes()[range])
+    }
+    pub fn text_snapshot(
+        &self,
+        p: Pointer,
+        size: usize,
+    ) -> Result<Option<&TextSnapshot>, MemoryFault> {
+        self.range(p, size, 1)?;
+        // A partial range can split a scalar or end before the cached position.
+        match &self.objects[p.object as usize].storage {
+            Storage::Text(text) if p.offset == 0 && size == text.as_str().len() => Ok(Some(text)),
+            _ => Ok(None),
+        }
     }
     pub fn write(&mut self, p: Pointer, bytes: &[u8], alignment: usize) -> Result<(), MemoryFault> {
         let range = self.range(p, bytes.len(), alignment)?;
-        let object = &mut self.objects[p.object as usize];
-        if object.read_only {
+        let Storage::Bytes {
+            bytes: target,
+            initialized,
+        } = &mut self.objects[p.object as usize].storage
+        else {
             return Err(MemoryFault::ReadOnly);
-        }
-        object.bytes[range.clone()].copy_from_slice(bytes);
-        object.initialized[range].fill(true);
+        };
+        target[range.clone()].copy_from_slice(bytes);
+        initialized[range].fill(true);
         Ok(())
     }
     pub fn free(&mut self, p: Pointer) -> Result<(), MemoryFault> {
@@ -170,10 +213,12 @@ impl Memory {
             return Err(MemoryFault::InvalidFree);
         }
         object.live = false;
-        self.bytes -= object.bytes.len();
+        self.bytes -= object.storage.bytes().len();
         // Preserve the tombstone: stale identities must never name new storage.
-        object.bytes = Vec::new();
-        object.initialized = Vec::new();
+        object.storage = Storage::Bytes {
+            bytes: Vec::new(),
+            initialized: Vec::new(),
+        };
         Ok(())
     }
     pub fn normal_exit(&self) -> Result<(), MemoryFault> {
@@ -216,7 +261,7 @@ mod tests {
     #[test]
     fn static_storage_and_zero_size_owning_pointers_have_distinct_contracts() {
         let mut memory = Memory::new(8, 128);
-        let text = memory.allocate_static(b"abc").unwrap();
+        let text = memory.allocate_static("abc").unwrap();
         assert_eq!(memory.read(text, 3, 1).unwrap(), b"abc");
         assert_eq!(memory.free(text), Err(MemoryFault::InvalidFree));
         assert_eq!(memory.write(text, b"z", 1), Err(MemoryFault::ReadOnly));
@@ -229,6 +274,24 @@ mod tests {
         memory.free(a).unwrap();
         assert_eq!(memory.word_pointer(word), Err(MemoryFault::UseAfterFree));
         memory.free(b).unwrap();
+        assert_eq!(memory.normal_exit(), Ok(()));
+    }
+
+    #[test]
+    fn sealed_text_obeys_byte_limits_and_does_not_outlive_its_object() {
+        let mut memory = Memory::new(2, 4);
+        let p = memory.allocate_text("éab".into()).unwrap();
+        assert_eq!(memory.allocate(1, 1), Err(MemoryFault::ByteLimit));
+        assert_eq!(memory.read(p, 4, 1).unwrap(), &[0xc3, 0xa9, b'a', b'b']);
+        assert_eq!(memory.write(p, b"x", 1), Err(MemoryFault::ReadOnly));
+        assert_eq!(memory.write(p, &[0; 5], 1), Err(MemoryFault::Bounds));
+        assert_eq!(memory.normal_exit(), Err(MemoryFault::Leak));
+        memory.free(p).unwrap();
+        let q = memory.allocate_static("abé").unwrap();
+        assert_ne!(p.object, q.object);
+        assert_eq!(memory.read(p, 4, 1), Err(MemoryFault::UseAfterFree));
+        assert_eq!(memory.free(p), Err(MemoryFault::DoubleFree));
+        assert_eq!(memory.allocate(0, 1), Err(MemoryFault::ObjectLimit));
         assert_eq!(memory.normal_exit(), Ok(()));
     }
 }

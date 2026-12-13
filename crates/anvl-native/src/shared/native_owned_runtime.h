@@ -13,6 +13,11 @@ enum owned_primitive {OWN_REQUEST=0,OWN_NEW_BOX=1,OWN_NEW_TEXT=2,OWN_FREE=3,OWN_
 struct owned_entry {void *pointer;uint64_t type,size,ordinal;unsigned live;};
 static struct owned_entry owned_table[HEAP_SLOTS];
 static uint64_t owned_created,owned_live,owned_bytes,owned_limit,allocation_ordinal;
+/* Text buffers are immutable until freed. Each cursor remembers the last
+   scalar and the byte immediately after it for interleaved forward scans. */
+enum { TEXT_CURSORS=4 };
+struct text_cursor {const unsigned char *bytes;uint64_t length,index,after;uint32_t scalar;};
+static struct text_cursor text_cursors[TEXT_CURSORS];
 static struct owned_entry *owned_find(const void *pointer,int insert) {
     uint64_t key=(uint64_t)(uintptr_t)pointer;
     key^=key>>33;key*=UINT64_C(0xff51afd7ed558ccd);key^=key>>33;
@@ -45,6 +50,8 @@ static void *owned_allocate(uint64_t type,uint64_t size,uint64_t receipt) {
 }
 static void owned_free(void *pointer,uint64_t type) {
     struct owned_entry *entry=owned_get(pointer,type);
+    for (unsigned i=0;i<TEXT_CURSORS;++i)
+        if (text_cursors[i].bytes==pointer) text_cursors[i]=(struct text_cursor){0};
     entry->live=0;--owned_live;owned_bytes-=entry->size;free(pointer);
 }
 static uint64_t owned_request(uint64_t operation,uint64_t extent) {
@@ -79,9 +86,26 @@ static uint64_t encode_char(uint64_t scalar,unsigned char *bytes) {
     }
     return width;
 }
+static struct text_cursor *text_cursor_for(const unsigned char *bytes,uint64_t length) {
+    unsigned n=0;
+    while (n<TEXT_CURSORS && (text_cursors[n].bytes!=bytes || text_cursors[n].length!=length)) ++n;
+    if (n) {
+        struct text_cursor recent=n<TEXT_CURSORS?text_cursors[n]:(struct text_cursor){bytes,length,0,0,0};
+        if (n==TEXT_CURSORS) --n;
+        for (;n;--n) text_cursors[n]=text_cursors[n-1];
+        text_cursors[0]=recent;
+    }
+    return text_cursors;
+}
 static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t index,int count) {
-    uint64_t found=0;
-    for (uint64_t i=0;i<length;) {
+    /* Count also validates the mutable START frame, so always scan it in full. */
+    struct text_cursor *cursor=count?NULL:text_cursor_for(bytes,length);
+    uint64_t found=0,i=0;
+    if (cursor && cursor->after) {
+        if (index==cursor->index) return cursor->scalar;
+        if (index>cursor->index) {found=cursor->index+1;i=cursor->after;}
+    }
+    while (i<length) {
         uint32_t scalar=bytes[i++];unsigned extra;
         if (scalar<128) extra=0;
         else if (scalar>=0xc2&&scalar<=0xdf) {extra=1;scalar&=31;}
@@ -91,7 +115,10 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
         if (extra>length-i) infrastructure(36);
         for (unsigned j=0;j<extra;++j) {unsigned next=bytes[i++];if ((next&0xc0)!=0x80) infrastructure(36);scalar=(scalar<<6)|(next&63);}
         if ((extra==1&&scalar<0x80)||(extra==2&&scalar<0x800)||(extra==3&&scalar<0x10000)||scalar>0x10ffff||(scalar>=0xd800&&scalar<=0xdfff)) infrastructure(36);
-        if (!count && found==index) return scalar;
+        if (cursor && (found==index || i==length)) {
+            cursor->index=found;cursor->after=i;cursor->scalar=scalar;
+            return found==index?scalar:UINT32_MAX;
+        }
         ++found;
     }
     return count?found:UINT32_MAX;
