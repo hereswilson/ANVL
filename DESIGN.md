@@ -532,6 +532,16 @@ Full semantic data is available selectively rather than always dumped into conte
 **Open:** disk/durable/multi-document/remote changes and broader authority adapters
 remain separate. Exact receipts establish a bounded safety contract, not that agents use it effectively.
 
+Read the obligations in a patch validation receipt before showing changes.
+`complete` describes the validation decision. If the candidate fails to build,
+`candidate:…` gives the reason and `comparison:unavailable` means the service
+withheld both interface and effect lists. A checked edit rejected for an
+undeclared action retains the observed changes. Even identical interfaces and
+effects can hide a changed result, as the [telemetry caller test](crates/anvl-service/tests/protocol_service.rs)
+demonstrates. The service currently uses effect names where the
+[validation payload schema](spec/schemas/protocol-payloads-v2.schema.json)
+expects hashes. This compatibility question remains open.
+
 The [agent-engineering review](experiments/process-018/agent-engineering.md)
 extends B8 with budgeted context/memory, measured routing, privacy-aware traces,
 current approval and adversarial handoff checks. B7/B9 retain tool/storage and

@@ -203,7 +203,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
 <!-- test crates/anvl-ssa/tests/core_ssa.rs C118C209437327463242ED0732C4DC817C6A02B2C33D1A6ECBE6F3F42D61CF6A -->
 <!-- test crates/anvl-ssa/tests/ssa_execution.rs F5782C8C4FC0FB82A71A4166E4963F3BD033F6DC791EDC979EC0285D67505F2A -->
-<!-- test crates/anvl-service/tests/protocol_service.rs 4B5E85F839D9068865A42473EAA2CC276A56C1923919F0E6A5D1AA6947B0ED27 -->
+<!-- test crates/anvl-service/tests/protocol_service.rs 86DDB84C9B1859DF6CBE65F6B2B7D069FA2242E9CD17E418B95FC9A7D189B04C -->
 <!-- test crates/anvl-ssa/tests/independent_semantics.rs A58EC8F88B194368A28C7846F580B49B8C8E5891291A1BB2D8F65F434D66F793 -->
 <!-- test crates/anvl-wasm/tests/emitter.rs E0C0FF92F61BCA3DC524DA7D41136AE47495D339188D1D1410198CB833327E6B -->
 <!-- test crates/anvl-wasm/tests/component.rs BF2FDA34A92725A5D10261FE8EC5474946E9A0FBCE719018A1E53F19C603B7D9 -->
@@ -250,9 +250,9 @@ ADOPT0 Developer-preview bundle with authority-derived machine-readable docs and
 
 **4 demonstrated, 6 partial, 1 planned, 2 trials, 3 deferred, 3 declined.** [Update the comparison register](research/feature-comparison-and-prospects-2026.md#ai-native-delivery).
 
-**Next for agent tooling** — distinguish rejected candidates from valid changes
-before displaying any removals. Show the impact of changing `in_range` on its
-caller in [telemetry](examples/telemetry-validation/validator.anvl).
+**Next for agent tooling** — turn the [telemetry](examples/telemetry-validation/validator.anvl)
+caller test into a review example. Show the changed input, the original
+and new results and an unaffected path. Keep unknowns visible.
 Use the [stats regressions](crates/anvl-elaborate/tests/programs.rs) as a
 second check on the difference between successful compilation and correct results.
 Ordinary programs and fast feedback remain the development priorities.
@@ -267,7 +267,7 @@ the current direction. A closed task alone cannot promote a row.
 
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
-| Review changed behavior · P03/B8 | Partial | The [telemetry test](crates/anvl-service/tests/protocol_service.rs) supplies a 3 to 5 comparison inside `main`. A rejected build can list apparent removals in the [receipt](crates/anvl-service/src/lib.rs). | Show an input, old and new results, callers, per-function effects, interfaces, contracts, permissions and unknowns. Check a changed caller and an unaffected path. Track new generic copies and remaining panic checks for [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
+| Review changed behavior · P03/B8 | Partial | The [service](crates/anvl-service/src/lib.rs) marks comparisons unavailable on build failure. [Tests](crates/anvl-service/tests/protocol_service.rs) distinguish real removals and undeclared I/O. Changing `in_range` changes `main(10,10,20,true,true)` from 0 to 4 with unchanged interfaces and effects. Both return 1 with `valid=false`. | Generate a caller report from checked evidence. Show per-function effects, contracts, permissions and unknowns. Resolve the [schema](spec/schemas/protocol-payloads-v2.schema.json) mismatch between effect names and hashes before claiming wire compatibility. Include new generic copies and remaining panic checks per [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Checked source edits · P02/B8 | Demonstrated | The [service tests](crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
 | Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
 | Agent and reviewer benefit · F34/B8 | Trial | The [original study](experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |

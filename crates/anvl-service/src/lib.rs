@@ -1776,6 +1776,8 @@ pub struct ValidationReceiptV2 {
     pub complete: bool,
     pub base: TransactionSnapshot,
     pub candidate: TransactionSnapshot,
+    /// With `comparison:unavailable` in `obligations`, both interface lists
+    /// and all four effect lists are empty. No comparison was possible.
     pub interface_before: Vec<String>,
     pub interface_after: Vec<String>,
     pub capability_delta: CapabilityDeltaV2,
@@ -3896,29 +3898,28 @@ fn transaction_validation(
         quarantined: false,
     };
     let (_, _, before_checked) = compile_document(document, limits, CheckMode::Analysis)?;
-    let before = checked_effects(&before_checked);
-    let interface_before = checked_interface(&before_checked, limits);
     let candidate_snapshot = SnapshotRef {
         schema: "anvl-protocol-snapshot/1".to_owned(),
         document: document_id.to_owned(),
         version: candidate.version,
         content_hash: candidate.content_hash.clone(),
     };
-    let build = complete_build(&candidate, &candidate_snapshot, limits);
-    let (status, interface_after, after, mut obligations) = match build {
-        Ok((checked, _)) => (
-            "accepted".to_owned(),
-            checked_interface(&checked, limits),
-            checked_effects(&checked),
-            Vec::new(),
-        ),
-        Err(error) => (
-            "rejected".to_owned(),
-            Vec::new(),
-            Vec::new(),
-            vec![format!("candidate:{}", query_error_code(error))],
-        ),
-    };
+    let mut obligations = Vec::new();
+    let (before, after, interface_before, interface_after) =
+        match complete_build(&candidate, &candidate_snapshot, limits) {
+            Ok((checked, _)) => (
+                checked_effects(&before_checked),
+                checked_effects(&checked),
+                checked_interface(&before_checked, limits),
+                checked_interface(&checked, limits),
+            ),
+            Err(error) => {
+                // Comparing the base to an empty candidate would report every effect removed.
+                obligations.push(format!("candidate:{}", query_error_code(error)));
+                obligations.push("comparison:unavailable".to_owned());
+                Default::default()
+            }
+        };
     let before_set = before.iter().cloned().collect::<BTreeSet<_>>();
     let after_set = after.iter().cloned().collect::<BTreeSet<_>>();
     let added = after_set
@@ -3945,14 +3946,9 @@ fn transaction_validation(
         .collect::<Vec<_>>();
     declared_actions.sort();
     declared_actions.dedup();
-    let status = if status == "accepted" && declared_actions == required_actions {
-        status
-    } else {
-        if declared_actions != required_actions {
-            obligations.push("capability:declaration_mismatch".to_owned());
-        }
-        "rejected".to_owned()
-    };
+    if obligations.is_empty() && declared_actions != required_actions {
+        obligations.push("capability:declaration_mismatch".to_owned());
+    }
     obligations.sort();
     obligations.dedup();
     let mut delta = CapabilityDeltaV2 {
@@ -3980,7 +3976,12 @@ fn transaction_validation(
         proposal: proposal.id.clone(),
         validator: "anvl-service:complete-compiler".to_owned(),
         authority_context_hash: context_identity(&proposal.context),
-        status: status.clone(),
+        status: if obligations.is_empty() {
+            "accepted"
+        } else {
+            "rejected"
+        }
+        .to_owned(),
         complete: true,
         base: transaction_snapshot(document_id, document),
         candidate: transaction_snapshot(document_id, &candidate),
