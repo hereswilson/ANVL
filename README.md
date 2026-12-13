@@ -85,6 +85,15 @@ For a single run, add `--native` to the original `anvl run` commands before
 the interpreters. Custom `--value-bytes` budgets for text are interpreter-only
 because native execution measures storage and serialized output differently.
 
+To reduce the launcher bundled into Linux executables, build the CLI with
+thin link-time optimization. This takes longer to build the compiler. Use
+the resulting CLI for the same `build --native` commands above.
+
+```sh
+cargo build --locked --config scripts/native-package.toml --profile native-package -p anvl-elaborate --features cli --bin anvl
+bin="$CARGO_TARGET_DIR/native-package/anvl"
+```
+
 For the browser, run `node examples/text-browser/build.mjs` and open
 `target/text-programs.html` locally. You can paste input or choose a UTF-8 file.
 The page embeds three import-free modules for the calculator, the file processor
@@ -102,9 +111,10 @@ records, variants, boxes, callbacks, loops and recursion. Its private interface
 limits input to 64 KiB and call depth to 64. Each invocation has two million
 units of work shared by basic block visits and text equality comparisons.
 Modules that allocate use 16 MiB of fixed memory including input, literals
-and results. Every allocation counts until the next invocation resets the
-arena, even if the program has dropped the value. A program can therefore
-exhaust storage or execution time before reaching the input limit.
+and results. Unboxing an owned value frees its slot for another box of the
+same payload size. Other allocations remain until the next invocation
+resets the arena. A program can still exhaust storage or execution time
+before reaching the input limit.
 Host calls and unsupported result types such as boxes fail at compilation.
 The restricted Core and Component commands retain their own admission rules.
 
