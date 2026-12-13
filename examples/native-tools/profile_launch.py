@@ -102,7 +102,8 @@ def summarize_trace(lines, binary, source):
             counts["threads"] += 1
         elif call in ("sendto", "sendmsg"):
             counts["socket_send_bytes"] += n
-        elif n and (fd := re.match(r"\d+<([^>]+)>,", args)):
+        # strace -yy marks unlinked files after the closing angle bracket.
+        elif n and (fd := re.match(r"\d+<([^>]+)>(?:\(deleted\))?,", args)):
             path = fd[1]
             if call in ("read", "pread64", "readv"):
                 if path == str(source):
