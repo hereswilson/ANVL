@@ -115,8 +115,14 @@ mod launcher {
     }
 
     pub(super) fn run() -> Result<(), String> {
-        let bundle =
-            Release::current().map_err(|e| format!("standalone admission failed: {e:?}"))?;
+        // This is a compile-time selection. A portable binary always checks
+        // its complete v3 image, regardless of the environment at launch.
+        let bundle = if option_env!("ANVL_SESSION_TEMPLATE").is_some() {
+            Release::session()
+        } else {
+            Release::current()
+        }
+        .map_err(|e| format!("standalone admission failed: {e:?}"))?;
         let (display, instances): (Rows<'_, NominalDisplay>, Rows<'_, Box<str>>) =
             serde_json::from_slice(bundle.metadata()).map_err(|_| INVALID_NAMES)?;
         let display = names(display)?;

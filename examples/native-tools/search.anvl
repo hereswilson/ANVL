@@ -1,0 +1,27 @@
+module main;
+
+// Count LF-delimited lines containing the case-sensitive literal "fn ".
+fn main(src: text) -> usize !{panic} {
+    var pos = 0_usize;
+    var count = 0_usize;
+    var seen_f = false;
+    var seen_fn = false;
+    var matched = false;
+    loop {
+        let c = match text::scalar_at(src, pos) {
+            Option::Some(ch) => ch,
+            Option::None => { break; },
+        };
+        if c == '\n' {
+            matched = false;
+        } else if seen_fn && c == ' ' && !matched {
+            count = count + 1_usize;
+            matched = true;
+        };
+        // Track both suffixes so the second f in "ffn " can start a match.
+        seen_fn = seen_f && c == 'n';
+        seen_f = c == 'f';
+        pos = pos + 1_usize;
+    };
+    count
+}

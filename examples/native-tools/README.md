@@ -76,6 +76,21 @@ target. It compares unrounded nanosecond measurements. The statistics and
 calculator cases have no matching Blood command here and earn no wins.
 Repeat the comparison on a quiet machine to check for scheduling noise.
 
+## Count matching lines
+
+```sh
+python3 search.py --samples 42 --bgrep /path/to/bgrep --require-bgrep-lead
+```
+
+`anvl-search` counts LF-delimited lines containing the case-sensitive literal
+`fn ` (including the space). The optional [Blood bgrep](https://blood-lang.org/bgrep)
+command uses `-c -F` on the same four UTF-8 files. Every fixture has a match.
+Repeated hits on a line count once. Cases include an overlapping prefix, a
+literal across a buffer boundary and a final line without LF. This compares
+one compiled literal against a general search tool with a runtime pattern.
+No regex or directory traversal performance is implied. The separate search
+gate requires the same unrounded 0.100 ms lead on every shared case.
+
 ## Measure computation
 
 ```sh
@@ -95,6 +110,40 @@ The runner measures complete commands including input and checksums, rotating
 build order and checking every result. Compare these times only with other
 whole-command runs. The upstream in-process timer has different boundaries.
 No compute result contributes to the bawk score.
+
+## Install for a Linux session
+
+For repeated invocations, a trusted installer can authenticate the tools once
+and keep them in kernel-sealed memory. This opt-in preview requires Python 3.10+,
+executable Linux memfds, and permission to read the installer's procfs handles.
+Use a trusted copy of the scripts. Obtain the SHA-256 of `SHA256SUMS` from
+your own trusted build or an independent authenticated channel. A checksum
+supplied alongside an untrusted download cannot establish authenticity.
+
+```sh
+# On the trusted build host, save this pin with that specific build.
+pin=$(sha256sum SHA256SUMS | cut -d' ' -f1)
+python3 compare.py --session-pin "$pin" --baseline . --bawk /path/to/bawk
+python3 search.py --session-pin "$pin" --baseline . --bgrep /path/to/bgrep
+python3 compute.py --session-pin "$pin" --baseline .
+python3 profile_launch.py --session-pin "$pin" --baseline ./anvl-wc --bawk /path/to/bawk
+python3 -I session.py --pin "$pin" anvl-wc sh -c '"$ANVL_EXE" -- one && "$ANVL_EXE" -- "two words"'
+```
+
+The installer checks the pinned manifest, launcher template and each selected
+portable image, verifies the complete v3 transcript and separates its linked
+worker. It seals the worker and a dedicated launcher containing the original
+metadata, contract, and both file identities. It reads both back before
+publishing their handles. The launcher checks the seals, identities and lengths,
+then spawns the already opened worker with the usual private working directory,
+input checks, protocol, OS boundary and outcome validation. Ordinary portable
+launchers retain their full checks. Neither mode accepts a worker path argument.
+
+Installation runs before warmup and outside the timer. Each sample still starts
+a new launcher and child. Keep the session command in the foreground. Handles
+expire on exit, and the next session verifies the images again. This does not
+install a daemon, distribute signing keys or enforce a persistent update policy.
+Use the portable commands without `--session-pin` on unsupported hosts.
 
 ## Investigate launch costs
 
@@ -187,13 +236,17 @@ It checks the handshake, deadline, exit status and silence on both output
 streams. Short messages use inline storage. The child validates the entire
 UTF-8 input once and retains that immutable buffer. If the byte and scalar
 counts match, it can index ASCII directly after checking the bounds.
-The worker checks 16-byte ASCII blocks with SSE2 and uses the UTF-8 decoder
-for mixed blocks and tails. The optimizing compiler follows the original
+The worker checks up to four 16-byte ASCII blocks per SSE2 mask and resumes
+strict UTF-8 decoding at the first high byte. A 2 KiB index records offsets
+every 64 scalars on demand for repeated Unicode seeks. The optimizing compiler follows the original
 input through copies and loops. When all paths supply that input, it can
 check an index and load the ASCII byte without a runtime call.
 
 Native code generation can prove fixed-array indices safe from constants,
-bit masks or unsigned remainders. Other indices keep their runtime checks.
+bit masks, unsigned remainders and direct unsigned comparisons on a unique
+incoming branch. Other indices keep their runtime checks. Speed mode reuses
+a scalar array buffer across updates and loop edges when every reachable read
+observes the current version. Escapes, retained snapshots and swaps keep copies.
 In speed mode, direct calls can share stack slots with disjoint lifetimes
 and read existing immutable array snapshots. The worker can also reuse
 eight 32-byte slots for small text and box payloads. Larger or simultaneous

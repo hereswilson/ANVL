@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import re
@@ -10,6 +11,7 @@ import statistics
 import tempfile
 
 from compare import AWK, checked_outcome, launch_order
+from session import installed
 
 
 def checked_run(command, expected):
@@ -125,12 +127,18 @@ def trace(tracer, command, expected):
                     expected)
         lines = (line for log in prefix.parent.glob("syscalls.*")
                  for line in log.read_text(errors="replace").splitlines())
-        return summarize_trace(lines, command[0], command[-1])
+        binary = command[0]
+        # strace renders a memfd by its kernel name instead of the
+        # installer's /proc/<pid>/fd/<number> handle.
+        if str(binary).startswith(f"/proc/{os.getpid()}/fd/"):
+            binary = os.readlink(binary).removesuffix(" (deleted)")
+        return summarize_trace(lines, binary, command[-1])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anvl", type=Path, default=Path(__file__).with_name("anvl-wc"))
+    parser.add_argument("--session-pin", help="install first using this trusted SHA-256 of SHA256SUMS")
     parser.add_argument("--baseline", type=Path, help="previous release anvl-wc executable")
     parser.add_argument("--before-worker", action="store_true",
                         help="also time ANVL release startup through option rejection")
@@ -141,14 +149,16 @@ def main():
     if platform.system() != "Linux" or args.samples < 1:
         parser.error("use Linux and a positive sample count")
 
-    with tempfile.TemporaryDirectory() as folder:
-        binaries = {"anvl": args.anvl.resolve(), "bawk": args.bawk.resolve()}
+    app = args.anvl.absolute()
+    with installed(app.parent, args.session_pin, [app.name]) as apps, tempfile.TemporaryDirectory() as folder:
+        binaries = {"anvl": apps[app.name] if args.session_pin else app.resolve(), "bawk": args.bawk.resolve()}
         if args.baseline:
             binaries["baseline"] = args.baseline.resolve()
         cases = commands(binaries, Path(folder).resolve(), args.before_worker)
         report = {
             "host": platform.uname().release + " " + platform.machine(),
             "samples": args.samples,
+            "session_pin": args.session_pin,
             "sha256": {key: hashlib.sha256(path.read_bytes()).hexdigest()
                        for key, path in binaries.items()},
             "untraced": measure(cases, args.samples),

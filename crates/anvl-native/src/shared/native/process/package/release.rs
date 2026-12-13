@@ -6,6 +6,8 @@ use anvl_runtime::ContractPhase;
 use anvl_type::PrimitiveType;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use std::os::fd::AsRawFd;
+mod session;
 
 const TAG: [u8; 16] = *b"ANVL.release.v3!";
 static MARKER: Slot = Slot {
@@ -354,10 +356,27 @@ impl LinkedProgram<'_> {
     }
 }
 
-/// A self-contained worker and its checked I/O contract. Never loaded from
-/// a caller-supplied worker path, and never turned into a compiler witness.
+enum Image {
+    Portable(Standalone),
+    Session {
+        payload: Vec<u8>,
+        worker: fs::File,
+        contract: [u8; 32],
+    },
+}
+impl Image {
+    fn payload(&self) -> &[u8] {
+        match self {
+            Self::Portable(bundle) => bundle.payload(),
+            Self::Session { payload, .. } => payload,
+        }
+    }
+}
+
+/// A worker and its checked I/O contract. Never admit a worker path from
+/// arguments or the environment, or turn this into a compiler witness.
 pub struct Release {
-    bundle: Standalone,
+    bundle: Image,
     interface: Interface,
     display: std::ops::Range<usize>,
 }
@@ -365,6 +384,13 @@ impl Release {
     pub fn current() -> Result<Self, NativeError> {
         let bundle =
             Standalone::open(&MARKER)?.ok_or(NativeError::Invalid("unpackaged launch template"))?;
+        Self::admit(Image::Portable(bundle))
+    }
+    /// Entry point for the separate sealed launch template only.
+    pub fn session() -> Result<Self, NativeError> {
+        Self::admit(session::open()?)
+    }
+    fn admit(bundle: Image) -> Result<Self, NativeError> {
         let bytes = bundle.payload();
         let end = bytes.len().checked_sub(4).ok_or(CORRUPT)?;
         let start = end
@@ -390,9 +416,21 @@ impl Release {
         &self.bundle.payload()[self.display.clone()]
     }
     pub fn execute(self, input: &MachineInput) -> Result<Execution, NativeError> {
-        let (directory, executable) = self.bundle.stage()?;
+        let (directory, executable, contract) = match &self.bundle {
+            Image::Portable(bundle) => {
+                let (dir, path) = bundle.stage()?;
+                (dir, path, bundle.contract)
+            }
+            Image::Session {
+                worker, contract, ..
+            } => {
+                // Keep this exact sealed descriptor open through spawn.
+                let path = PathBuf::from(format!("/proc/self/fd/{}", worker.as_raw_fd()));
+                (Directory::create()?, path, *contract)
+            }
+        };
         self.interface
-            .execute_worker(&directory, &executable, self.bundle.contract, input)
+            .execute_worker(&directory, &executable, contract, input)
     }
 }
 

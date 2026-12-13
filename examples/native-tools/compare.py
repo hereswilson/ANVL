@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from session import installed
 
 TARGET_NS = 100_000
 
@@ -83,6 +84,7 @@ def measure(commands, expected, samples, timeout=15):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--session-pin", help="install first using this trusted SHA-256 of SHA256SUMS")
     parser.add_argument("--baseline", type=Path, help="directory with prior builds of all three tools")
     parser.add_argument("--bawk", type=Path, help="optional trusted bawk executable for word counts")
     parser.add_argument("--require-bawk-lead", action="store_true",
@@ -97,9 +99,10 @@ def main():
     print(f"{args.samples} launches per case after one warmup. Times include startup.")
     print("      tool        case     build  median ms     p95 ms")
     leads = {}
-    with tempfile.TemporaryDirectory() as directory:
+    tools = ["anvl-wc", "anvl-stats", "anvl-calc"]
+    with installed(args.bin_dir.resolve(), args.session_pin, tools) as apps, tempfile.TemporaryDirectory() as directory:
         for case, tool, argv, expected in cases(Path(directory)):
-            commands = {"current": [args.bin_dir.resolve() / tool, *argv]}
+            commands = {"current": [apps[tool], *argv]}
             if args.baseline:
                 commands["baseline"] = [args.baseline.resolve() / tool, *argv]
             if args.bawk and tool == "anvl-wc":

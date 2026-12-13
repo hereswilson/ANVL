@@ -7,6 +7,7 @@ import statistics
 import tempfile
 
 from compare import measure
+from session import installed
 
 
 # bddicken/languages, levenshtein/levenshtein-words.txt, original LF bytes.
@@ -49,21 +50,21 @@ def cases(folder, words):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--session-pin", help="install first using this trusted SHA-256 of SHA256SUMS")
     parser.add_argument("--baseline", type=Path, help="directory with prior compute binaries")
     parser.add_argument("--words", type=Path, help="also time the pinned bddicken word list")
     parser.add_argument("--samples", type=int, default=6)
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
-    builds = {"current": args.bin_dir.resolve()}
-    if args.baseline:
-        builds["baseline"] = args.baseline.resolve()
-
     print(f"{args.samples} whole commands per case after one warmup. Times include startup.")
     print("       case     build  median ms     p95 ms     p99 ms")
-    with tempfile.TemporaryDirectory() as directory:
+    tools = ["anvl-fib", "anvl-sieve", "anvl-levenshtein"]
+    with installed(args.bin_dir.resolve(), args.session_pin, tools) as apps, tempfile.TemporaryDirectory() as directory:
         for label, tool, argv, expected in cases(Path(directory), args.words):
-            commands = {key: [folder / tool, *argv] for key, folder in builds.items()}
+            commands = {"current": [apps[tool], *argv]}
+            if args.baseline:
+                commands["baseline"] = [args.baseline.resolve() / tool, *argv]
             for build, times in measure(commands, expected, args.samples, timeout=120).items():
                 ordered = sorted(t / 1e6 for t in times)
                 median = statistics.median(ordered)

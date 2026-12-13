@@ -15,7 +15,7 @@ cd "$(dirname "$0")/../.."
 name=anvl-tools-linux-x86_64
 tools=$out/$name
 mkdir "$out/build" "$tools" "$tools/source"
-unset ANVL_RELEASE_LAUNCHER
+unset ANVL_RELEASE_LAUNCHER ANVL_SESSION_TEMPLATE
 
 # Use Cargo's actual outputs even with a custom target directory.
 build_bin() {
@@ -33,7 +33,7 @@ build_apps() {
     "$cli" build examples/word_count.anvl --native "$@" -o "$dest/anvl-wc"
     "$cli" build examples/stats/main.anvl --native "$@" -o "$dest/anvl-stats"
     "$cli" build examples/calculator.anvl --native "$@" -o "$dest/anvl-calc"
-    for app in fib sieve levenshtein; do
+    for app in fib sieve levenshtein search; do
         "$cli" build "examples/native-tools/$app.anvl" --native "$@" -o "$dest/anvl-$app"
     done
 }
@@ -48,20 +48,24 @@ fi
 launcher=$(CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat \
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher)
 cp "$launcher" "$out/build/launcher"
+session=$(ANVL_SESSION_TEMPLATE=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher)
+cp "$session" "$tools/session-template"
 export ANVL_RELEASE_LAUNCHER=$out/build/launcher
 cli=$(build_bin anvl)
 cp "$cli" "$out/build/anvl"
 build_apps "$out/build/anvl" "$tools" --release
 
-cp LICENSE examples/native-tools/{README.md,compare.py,compute.py,profile_launch.py} "$tools/"
+cp LICENSE examples/native-tools/{README.md,compare.py,compute.py,profile_launch.py,search.py,session.py} "$tools/"
 cp examples/{calculator,word_count}.anvl "$tools/source/"
-cp examples/native-tools/{fib,sieve,levenshtein}.anvl "$tools/source/"
+cp examples/native-tools/{fib,sieve,levenshtein,search}.anvl "$tools/source/"
 cp examples/stats/main.anvl "$tools/source/stats.anvl"
 (
     cd "$tools"
-    sha256sum anvl-* source/* LICENSE README.md compare.py compute.py profile_launch.py > SHA256SUMS
-    python3 compare.py --samples 1
-    python3 compute.py --samples 1
+    sha256sum anvl-* source/* LICENSE README.md session-template *.py > SHA256SUMS
+    python3 -B compare.py --samples 1
+    python3 -B compute.py --samples 1
+    python3 -B search.py --samples 1
 )
 cd "$out"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
