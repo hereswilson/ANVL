@@ -9,8 +9,10 @@ Start with the [design handbook](DESIGN.md) for current choices, implementation
 boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
 It is a checked navigation layer, not a competing specification.
 
-[AI-native delivery](PROGRESS.md#ai-native-delivery) shows what works, what
-remains open and which checks would settle each question. Run
+[Original roadmap](PROGRESS.md#original-roadmap) compares the guide's milestones,
+parallel work and first backlog with current evidence. [Language features](PROGRESS.md#language-features)
+lists the selected features still missing execution evidence. [AI-native delivery](PROGRESS.md#ai-native-delivery)
+tracks the additional proposals and their next checks. Run
 `pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` to exercise the linked
 Rust suites. See [upkeep](CONTRIBUTING.md#design-handbook-upkeep) when changing a row.
 

@@ -24,6 +24,70 @@ points. The [concurrency comparison plan](../experiments/memory-model-001/concur
 expands F19-F26/P08 and RX-CONCURRENCY-PORTFOLIO; it does not create a competing
 feature register or claim that its planned threaded candidates have run.
 
+## Original roadmap
+
+The [guide](../anvl_unified_development_guide_v0_4.md) gives the dependency order
+in §64, milestones in §65 and parallel work in §83. COMP0 also appears in §66.
+Count it once here. **Demonstrated** covers a bounded result with a linked test.
+**Partial** identifies a working piece and an open deliverable. **Planned**
+means the intended result still needs evidence here. It may have design work
+or prototypes elsewhere. These judgments do not renew old qualifications.
+
+**Where to continue** — keep the [small programs](../examples/basics/programs/expected.json)
+working as native support grows. Compare real results and failures with the
+interpreters, then measure the [edit and run targets](../examples/basics/PERFORMANCE-GOALS.md).
+Collections already help ordinary programs while Stage 1 remains open.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| M0 Spec authority · W0/W0I | Demonstrated | The [bootstrap](../spec/decisions/0001-authority-bootstrap.md) and generated [bindings](../crates/anvl-spec/src/lib.rs) exist. [Authority cases](../crates/anvl-elaborate/tests/authority_clarifications.rs) exercise selected language rules. | Reproduce the graph, bindings and obligation coverage at qualification. Check trace gaps separately. |
+| M1A Syntax · W1 | Demonstrated | The [incremental tests](../crates/anvl-syntax/tests/format_incremental.rs) compare clean and edited parses and check formatting. | Preserve equivalence, recovery and reuse when the grammar changes. |
+| M1B Static core · W2 | Demonstrated | [Effect checks](../crates/anvl-type/tests/effect_contract_resource.rs), [guards](../crates/anvl-elaborate/tests/source_guards.rs), [conversions](../crates/anvl-elaborate/tests/source_conversions.rs) and [functions](../crates/anvl-elaborate/tests/source_functions.rs) cover specific accepted and rejected forms. | Check interactions with ownership, public interfaces and generics against the [feature inventory](language-feature-inventory-2026.md). |
+| M1C Execution · W3 | Demonstrated | [Semantic graph](../crates/anvl-semantic/tests/semantic_graph.rs) and [reference execution](../crates/anvl-runtime/tests/reference_interpreter.rs) have tests. The first [change workflow](../tasks/M1C-003.json) has its own bounded record. | Preserve observed values, panics, allocation failures and effect order. Reproduce change and replay results when their inputs change. |
+| M1D Core SSA · W4 | Demonstrated | [Verification](../crates/anvl-ssa/tests/core_ssa.rs) and [execution](../crates/anvl-ssa/tests/ssa_execution.rs) cover checked IR and comparison with the interpreter. | Keep independently expected answers alongside agreement checks for each new source form. |
+| M1E Agent service · W5 | Demonstrated | [Protocol tests](../crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](../experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
+| M1F Independent semantics | Demonstrated | An [independent model](../crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](../tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
+| M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](../crates/anvl-wasm/tests/emitter.rs), [Component packaging](../crates/anvl-wasm/tests/component.rs) and [source cases](../crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](../tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
+| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. Opt-in Cranelift needs the pinned SDK. | Run the separate [native](../crates/anvl-native/tests/native_scalar.rs) and [standalone](../crates/anvl-elaborate/tests/standalone.rs) checks on supported hosts. Release code generation, translation validation and target tiers remain open. |
+| M4 Bootstrap foundation · W8 | Partial | [Program tests](../crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](../examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
+| M5 Self-hosting · W9 | Planned | [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
+| M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](../experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
+| M7 Ecosystem preview · W11 | Planned | [Package identity research](../experiments/process-018/package-identity-review.md) and the [ecosystem plan](../experiments/process-018/ecosystem-validation-path.md) precede a qualified preview. | Exercise distribution, registry trust, docs, debugging, recovery and extension boundaries with pilot applications. |
+| MIG0 Foreign Semantic Graph | Planned | [Migration research](../experiments/process-018/migration-lessons.md) informs the design. No foreign graph and manifest are demonstrated here. | Preserve source provenance and explicitly mark unsupported constructs in a fixture. |
+| MIG1 Translation pilot | Planned | The pilot still needs a selected source subset and an independent differential harness. | Compare outputs and failures on original and translated programs. |
+| MIG2 Mixed builds | Planned | Cross-language dependency tracking, generated adapters and rollback remain open. | Rebuild a mixed project, change a boundary and demonstrate rollback. |
+| MIG3 Safety lifting | Planned | No reviewed migration discharges the safety obligations here. | Check a rewrite against an independent oracle and retain unresolved obligations. |
+| LEAN0 Runtime composition | Planned | A working backend alone leaves freestanding, reachability-based runtime selection open. | Verify which runtime pieces a minimal program pulls in and reject undeclared dependencies. |
+| LEAN1 Footprint evidence | Planned | The [kernel benchmarks](../examples/basics/bench/README.md) give starting workloads. Size budgets and explanations remain open. | Attribute artifact bytes, startup and memory to required features and enforce measured budgets. |
+| DOM0 Domain pilots | Planned | The guide's reference applications are candidates. Two qualified packs for different profiles remain open. | Reproduce two useful vertical slices against their respective profile limits. |
+| COMP0 Cross-language comparison | Planned | [M1E-004](../tasks/M1E-004.json) compares workflows inside ANVL. A version-pinned comparison across languages is outstanding. | Freeze matched correction tasks and report correctness, costs, latency, memory, failures, security, maintainability and review burden. |
+| ADOPT0 Developer preview | Planned | The [agent workflow pilot](../experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
+
+### Reading the native and application plans
+
+**Native linking blocked on the reviewed Ubuntu host, December 13, 2026.**
+At compiler revision `166936e` the GCC 13 file `crtbeginT.o` hashed to
+`fe40abc9…` while the [SDK manifest](../crates/anvl-native/src/shared/native-sdk.json)
+requires `42171a80…`. The linker rejected it. A rerun with the previously built
+tests failed three shared-function cases, two standalone cases, fourteen
+native scalar cases and seven heap cases. Recheck on a matching SDK and
+confirm that the native paths actually ran before closing this gap.
+A build that omits SDK-dependent checks can still pass the lowering tests.
+
+The [native proposal](../experiments/native-backend-001/proposal.md) predates
+the shared lowering. M3-001 has [admission checks](../crates/anvl-native/tests/admission.rs).
+M3-002 and M3-003 have the lowering tests above. M3-004 has [heap tests](../crates/anvl-native/tests/shared_heap.rs).
+These leave the production exits open. In particular, source debugging and
+reproducible builds (M3-005), per-target SDK qualification (M3-006) and
+optimization and validation evidence (M3-007) still need separate checks.
+
+For §69, the verified-change CLI has a bounded record under M1C. The everyday
+CLI has calculator and stats examples. The portable component work has the
+M2 tests. The loopback demo uses a Rust host and leaves native persistence,
+load and recovery open. The collections library only covers part of the
+self-hosted toolchain. The remaining portfolio and both focused conformance
+programs still need evidence for their full workloads.
+
 ## AI-native delivery
 
 **Next for agent tooling** — show a reviewer one concrete behavior change in
@@ -62,11 +126,11 @@ the current direction. A closed task alone cannot promote a row.
 | Code Access Security on every call · F33/B7 | Declined | [Host mediation](../spec/decisions/0042-capability-sealed-restricted-host.md) checks protected operations. | Require a specific authority gap that scoped grants, static checks and isolation cannot cover. |
 | Temporal logic in Core · P08/B10 | Declined | [Independent assurance](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) keeps proof tools outside ordinary execution. | Keep liveness, history, refinement mappings and probabilistic models in verification tools unless a consumer demonstrates a need for language semantics. |
 
-The December 13, 2026 baseline at `166936e` covered 11 linked suites on
+The December 13, 2026 AI-native baseline at `166936e` covered 11 linked suites on
 Ubuntu with the CLI enabled. It recorded 152 passes and four ignored cases
 (three measurements and one historical probe). Recheck the current tree with
 `pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` from the root
-to run the linked Rust suites. The command leaves statuses unchanged. When
+to run the linked evidence suites from both tables. The command leaves statuses unchanged. When
 behavior changes, revise the affected row, its limits and next check here,
 then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview`.
 Record regressions as well as advances. Tests cannot establish usability,

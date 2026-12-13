@@ -54,10 +54,12 @@ The [dashboard generator](tools/progress.ps1) and its
 [implementation record](experiments/process-018/progress-dashboard.json) retains
 TDD and integration evidence. CONTRIBUTING owns the single refresh workflow.
 
-For AI-native delivery, start with the first outcome table in
+For the original roadmap and AI-native delivery, start with
 [progress](PROGRESS.md). The [comparison register](research/feature-comparison-and-prospects-2026.md)
-owns the scope, disposition and next test for each outcome. The first review
-case is a changed result with unchanged effects. The ordinary check detects
+owns the reviewed scope, disposition and next test for each outcome. The guide
+owns the milestone gates, first backlog and parallel workstreams. The
+[ANVL profile](research/language-matrix/detail-profiles/anvl.md) separates
+selected features from the broader research inventory. The ordinary check detects
 drift in the table and directly linked test files. Running those tests, judging
 coverage and measuring the benefit to reviewers remain distinct steps.
 

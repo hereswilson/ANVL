@@ -48,22 +48,33 @@ its regression fixture in that same change. Keep dated historical evidence out
 of the current-execution section. Features still require reviewed support and
 evidence updates; a passing test count cannot automatically mark them complete.
 
-For [AI-native delivery](PROGRESS.md#ai-native-delivery), update the affected
-[comparison row](research/feature-comparison-and-prospects-2026.md#ai-native-delivery)
-when a change advances or regresses an outcome. Keep the scope narrow, link
+For the [original roadmap](PROGRESS.md#original-roadmap) and
+[AI-native delivery](PROGRESS.md#ai-native-delivery), update the affected
+[comparison rows](research/feature-comparison-and-prospects-2026.md#original-roadmap)
+when a change advances or regresses an outcome. Use one row per guide §65
+milestone and §83 workstream, starting with its exact ID. The §66 backlog
+matches task IDs separately, including COMP0 in both views. A missing card
+leaves the implementation question open. Keep the scope narrow, link
 the independent test and state the next unresolved question. A passing
 foundation test alone cannot close a broader goal. Preserve existing feature
 and task owners. The dispositions here do not change language authority.
 
+When support changes, reconcile the [family row](research/language-feature-inventory-2026.md)
+and [individual claims](research/language-matrix/anvl-details.json). Record the
+tested boundary, remaining work and sources without changing selection merely
+because a prototype ran. The refresh rebuilds the ANVL profile and the list of
+selected features still lacking bounded evidence.
+
 1. Run `pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` to execute
-   each Rust integration suite linked in the evidence column once with the CLI
+   each Rust integration suite linked in either evidence column once with the CLI
    enabled. Review failures, ignored cases and unsupported targets. Test outcomes
    do not edit the record or establish performance or usability.
-2. Preview with `pwsh -NoProfile -File tools/progress.ps1`. Use the single
-   `-RecordReview` command above after reviewing the changes.
+2. Preview with `pwsh -NoProfile -File tools/progress.ps1`. This reads the
+   last generated feature profile. Use the single `-RecordReview` command
+   above to refresh the matrix and dashboard together, then check the diff.
 3. The ordinary local and CI check runs `tools/progress.ps1 -Verify`. It rejects
-   drift in the generated view, including changes to linked test files. The
-   fingerprints cover those files only. Implementation edits still need tests
+   drift in the generated view, including changes to the evidence columns'
+   test files, the question catalog and the ANVL claims. Implementation edits still need tests
    and judgment about whether a row changed. Assure mode also runs the generator
    tests and checks the full documentation snapshot.
 
