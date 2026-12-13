@@ -181,7 +181,7 @@ pub fn lower_and_verify(
     Ok(VerifiedLoweredProgram { program })
 }
 
-fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> + Clone {
+pub(super) fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> + Clone {
     let pair = match end {
         End::Jump(e) => [Some(e), None],
         End::Branch { yes, no, .. } | End::Guard { yes, no, .. } => [Some(yes), Some(no)],

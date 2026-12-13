@@ -165,7 +165,11 @@ double now(void){struct timespec t;timespec_get(&t,TIME_UTC);return (double)t.tv
 fn prelude() -> String {
     format!("{PRELUDE}\n{}\n", include_str!("../native_numeric.h"))
 }
+mod bounds;
 mod e7_v0;
+mod inline;
+mod simd;
+mod storage;
 fn e7_source(name: &str) -> &'static str {
     match name {
         "fib" => {

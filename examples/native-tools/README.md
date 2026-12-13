@@ -52,6 +52,7 @@ and does not authenticate the publisher.
 ```sh
 python3 compare.py --samples 42
 python3 compare.py --samples 42 --baseline ../dev --bawk /path/to/bawk
+python3 compare.py --samples 42 --bawk /path/to/bawk --require-bawk-lead
 ```
 
 Both comparison flags are optional. Supply a directory with the three
@@ -66,6 +67,14 @@ Every generated record ends with LF and uses ASCII data. Under these
 conditions record length plus one gives both bytes and scalars, and NF counts
 the words. This comparison tests the two utilities on those files. It does
 not measure general compiler performance or Unicode equivalence.
+
+The target is an ANVL median at least **0.100 ms faster on every shared
+case**. With `--bawk`, the report shows each lead as the bawk median minus
+the ANVL median. A negative number means ANVL took longer. The optional
+`--require-bawk-lead` flag exits 1 after the run if any case misses the
+target. It compares unrounded nanosecond measurements. The statistics and
+calculator cases have no matching Blood command here and earn no wins.
+Repeat the comparison on a quiet machine to check for scheduling noise.
 
 ## Rebuild from the ANVL checkout
 
@@ -109,6 +118,18 @@ It checks the handshake, deadline, exit status and silence on both output
 streams. Short messages use inline storage. The child validates the entire
 UTF-8 input once and retains that immutable buffer. If the byte and scalar
 counts match, it can index ASCII directly after checking the bounds.
+The worker checks 16-byte ASCII blocks with SSE2 and uses the UTF-8 decoder
+for mixed blocks and tails. The optimizing compiler follows the original
+input through copies and loops. When all paths supply that input, it can
+check an index and load the ASCII byte without a runtime call.
+
+Native code generation can prove fixed-array indices safe from constants,
+bit masks or unsigned remainders. Other indices keep their runtime checks.
+In speed mode, direct calls can share stack slots with disjoint lifetimes
+and read existing immutable array snapshots. The worker can also reuse
+eight 32-byte slots for small text and box payloads. Larger or simultaneous
+overflow allocations use the heap. Both paths keep the same allocation
+events, resource limits, failure results and ownership checks.
 
 Run the integration tests with the same launch template to exercise both
 packaging modes.

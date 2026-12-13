@@ -16,6 +16,10 @@ use sha2::{Digest, Sha256};
 use smallvec::SmallVec;
 use std::time::Instant;
 
+mod bounds;
+pub(super) mod storage;
+mod text;
+
 type Values = SmallVec<[Value; 4]>;
 
 #[cfg(all(test, anvl_native_sdk))]
@@ -425,8 +429,9 @@ struct Builder<'a, 'p> {
     meta: &'p Metadata,
     values: Vec<Option<Values>>,
     blocks: Vec<ir::Block>,
-    locals: Vec<ir::StackSlot>,
+    locals: Vec<Option<ir::StackSlot>>,
     parameter_addresses: Vec<Value>,
+    input_text: Option<text::InputText>,
     return_address: Option<Value>,
     phi_slots: FxHashMap<Reg, ir::StackSlot>,
     stack_bytes: usize,
@@ -460,10 +465,7 @@ fn tail_returns(f: &Function, p: &LoweredProgram) -> Vec<Option<Reg>> {
 }
 impl Builder<'_, '_> {
     fn indirect(&self, repr: Repr) -> bool {
-        repr.aggregate_id().is_some_and(|id| {
-            let cells = &self.meta.layouts[id as usize].cells;
-            cells.len() == 1 && cells[0].indirect == Some(repr)
-        })
+        storage::indirect(repr, &self.meta.layouts)
     }
     fn snapshots(&self, repr: Repr) -> bool {
         repr.aggregate_id().is_some_and(|id| {
@@ -1406,7 +1408,9 @@ impl Builder<'_, '_> {
             } => {
                 let value = self.values(*source)?;
                 let answer = if *scalars {
-                    self.owned(OwnedPrimitive::TextScalarCount, &[value[0], value[1]])
+                    self.input_scalars(*source).unwrap_or_else(|| {
+                        self.owned(OwnedPrimitive::TextScalarCount, &[value[0], value[1]])
+                    })
                 } else {
                     value[1]
                 };
@@ -1419,8 +1423,7 @@ impl Builder<'_, '_> {
             } => {
                 let value = self.values(*source)?;
                 let index = self.one(*index)?;
-                let answer = self.owned(OwnedPrimitive::TextScalarAt, &[value[0], value[1], index]);
-                let answer = self.b.ins().ireduce(types::I32, answer);
+                let answer = self.text_scalar(*source, value[0], value[1], index);
                 self.put(*result, [answer]);
             }
             Op::TextExtent {
@@ -1635,11 +1638,13 @@ impl Builder<'_, '_> {
                     .call_arguments(*arguments)
                     .map_err(|_| NativeError::Invalid("call arguments"))?;
                 let mut values = Vec::new();
-                let out = return_slot.map(|s| {
-                    self.b
-                        .ins()
-                        .stack_addr(types::I64, self.locals[s.get() as usize - 1], 0)
-                });
+                let out = if let Some(s) = return_slot {
+                    let slot = self.locals[s.get() as usize - 1]
+                        .ok_or(NativeError::Invalid("missing call return storage"))?;
+                    Some(self.b.ins().stack_addr(types::I64, slot, 0))
+                } else {
+                    None
+                };
                 values.extend(out);
                 for (argument, (repr, mode, wire)) in args.iter().zip(&signature.parameters) {
                     let v = self.values(argument.value)?;
@@ -1684,12 +1689,13 @@ impl Builder<'_, '_> {
                 slot,
                 initial,
             } => {
-                let a = self
-                    .b
-                    .ins()
-                    .stack_addr(types::I64, self.locals[*slot as usize], 0);
-                let v = self.values(*initial)?;
-                self.store(self.repr(*initial)?, a, v)?;
+                let a = if let Some(slot) = self.locals[*slot as usize] {
+                    let address = self.b.ins().stack_addr(types::I64, slot, 0);
+                    self.store(self.repr(*initial)?, address, self.values(*initial)?)?;
+                    address
+                } else {
+                    self.one(*initial)?
+                };
                 self.put(*result, [a]);
             }
             Op::ParameterAddress { result, ordinal } => {
@@ -1948,8 +1954,17 @@ impl Builder<'_, '_> {
                 self.branch(c, yes, no)?;
             }
             End::Guard { check, yes, no } => {
-                let c = self.predicate(*check)?;
-                self.branch(c, yes, no)?;
+                if let Predicate::InBounds { index, length } =
+                    self.f.checks[*check as usize].predicate
+                    && self.kind(index)? == ScalarType::Usize
+                    && bounds::proven(&self.b.func.dfg, self.one(index)?, length)
+                {
+                    let args = self.args(yes)?;
+                    self.b.ins().jump(self.blocks[yes.target as usize], &args);
+                } else {
+                    let c = self.predicate(*check)?;
+                    self.branch(c, yes, no)?;
+                }
             }
             End::Panic { site, text } => {
                 let s = &self.f.sites[*site as usize];
@@ -2030,10 +2045,14 @@ fn build_function(
             );
         }
     }
-    let mut locals = Vec::with_capacity(f.locals.len());
-    for repr in &f.locals {
-        locals.push(create_slot(&mut b, *repr, p, &mut stack_bytes)?);
-    }
+    let locals = storage::allocate(
+        &mut b,
+        p,
+        f,
+        &meta.layouts,
+        options.optimization,
+        &mut stack_bytes,
+    )?;
     let mut build = Builder {
         b,
         p,
@@ -2044,6 +2063,7 @@ fn build_function(
         blocks,
         locals,
         parameter_addresses: Vec::new(),
+        input_text: None,
         return_address: None,
         phi_slots,
         stack_bytes,
@@ -2097,6 +2117,18 @@ fn build_function(
     for index in order.into_iter().rev() {
         let block = &f.blocks[index];
         build.b.switch_to_block(build.blocks[index]);
+        // The worker already counted the immutable entry text during START.
+        // Fetch its scalar count once, outside any character-scanning loop.
+        if index == 0
+            && id == p.entry as usize
+            && text_entry(p)
+            && options.optimization == Optimization::Speed
+            && f.operations
+                .iter()
+                .any(|op| matches!(op, Op::TextScalar { .. }))
+        {
+            build.prepare_text()?;
+        }
         for i in block.operations.clone() {
             let origin = f.source_origins[f.origins[i] as usize];
             let line = if origin.present == 0 {
@@ -2196,6 +2228,7 @@ fn build_entry(
         blocks: vec![],
         locals: vec![],
         parameter_addresses: vec![],
+        input_text: None,
         return_address: None,
         phi_slots: FxHashMap::default(),
         stack_bytes: 0,
@@ -2367,6 +2400,7 @@ pub(super) fn primitive_probe(
             blocks: vec![],
             locals: vec![],
             parameter_addresses: vec![],
+            input_text: None,
             return_address: None,
             phi_slots: FxHashMap::default(),
             stack_bytes: 0,
