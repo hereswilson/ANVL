@@ -68,8 +68,28 @@ Put 'experiments/process-018/ecosystem-validation-path.md' @'
 Not part of the staged path.
 '@
 Put 'README.md' '# Fixture'
+Put 'crates/anvl-demo/tests/edit.rs' 'original test'
+$register = 'research/feature-comparison-and-prospects-2026.md'
+$outcomes = @'
+## AI-native delivery
+**Next** — review a real edit.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| Checked edits | Demonstrated | [Edit](../crates/anvl-demo/tests/edit.rs) in memory | Replay |
+| Review | Partial | [Edit](../crates/anvl-demo/tests/edit.rs) covers one file | Test missed callers |
+| Model checking | Trial | [Proposal](../README.md) | Compare tools |
+## Older research
+This earlier finding stays outside the delivery view.
+'@
+Put $register $outcomes
 
 $first = Get-ProgressDashboard $testRoot
+Has $first '## AI-native delivery'
+Has $first '1 demonstrated, 1 partial, 0 planned, 1 trial, 0 deferred, 0 declined'
+Has $first '| Review | Partial | [Edit](crates/anvl-demo/tests/edit.rs) covers one file'
+Has $first '**Next** — review a real edit.'
+if ($first.Contains('This earlier finding')) { throw 'Historical research leaked into delivery.' }
 Has $first '| [LOG-002](tasks/LOG-002.json) | in_progress |'
 Has $first '| [M1-CLOSE-001](tasks/M1-CLOSE-001.json) | complete |'
 Has $first '| LOG | 1 | 1 | 0 | 0 | 2 |'
@@ -83,6 +103,33 @@ Has $first '[FORGE](README.md)'
 if ($first.Contains('Old completed statement')) { throw 'Historical execution leaked into current view.' }
 if ($first -cne (Get-ProgressDashboard $testRoot)) { throw 'Nondeterministic view.' }
 Write-ProgressDashboard $testRoot
+Assert-ProgressDashboard $testRoot
+$delivery = Get-ProgressOutcomes $testRoot
+if (($delivery.TestArgs -join ' ') -cne '-p anvl-demo --test edit') { throw 'Wrong or repeated test selection.' }
+$passed = 'test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s'
+$empty = 'test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s'
+Has (Confirm-ProgressSuites @($passed, 'running 4 tests', $passed) 2) '2 linked suites, 6 passed, 2 ignored'
+Reject { Confirm-ProgressSuites @($passed, $empty) 2 } 'Empty delivery suite'
+Reject { Confirm-ProgressSuites @($passed) 2 } 'Expected 2 passing delivery suites'
+Put $register ($outcomes.Replace('| Model checking | Trial |', '| Model checking | Planned |'))
+Reject { Assert-ProgressDashboard $testRoot } 'stale progress dashboard'
+Has (Get-ProgressDashboard $testRoot) '1 planned, 0 trials'
+Put $register ($outcomes.Replace('| Trial |', '| Done |'))
+Reject { Get-ProgressDashboard $testRoot } 'invalid delivery status'
+Put $register ($outcomes.Replace('| Trial |', '| Demonstrated |'))
+Reject { Get-ProgressDashboard $testRoot } 'missing test'
+Put $register ($outcomes.Replace('| Review |', '| Checked edits |'))
+Reject { Get-ProgressDashboard $testRoot } 'duplicate outcome'
+Put $register ($outcomes.Replace('| Replay |', '|  |'))
+Reject { Get-ProgressDashboard $testRoot } 'empty delivery field'
+Put $register ($outcomes.Replace('| Review |', "`n| Review |"))
+Reject { Get-ProgressDashboard $testRoot } 'interrupted delivery table'
+Put $register ($outcomes.Replace('edit.rs', 'missing.rs'))
+Reject { Get-ProgressDashboard $testRoot } 'missing progress link'
+Put $register $outcomes
+Put 'crates/anvl-demo/tests/edit.rs' 'new test'
+Reject { Assert-ProgressDashboard $testRoot } 'stale progress dashboard'
+Put 'crates/anvl-demo/tests/edit.rs' 'original test'
 Assert-ProgressDashboard $testRoot
 Put 'PROGRESS.md' ($first + 'tampered')
 Reject { Assert-ProgressDashboard $testRoot } 'stale progress dashboard'

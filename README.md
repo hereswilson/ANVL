@@ -9,6 +9,11 @@ Start with the [design handbook](DESIGN.md) for current choices, implementation
 boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
 It is a checked navigation layer, not a competing specification.
 
+[AI-native delivery](PROGRESS.md#ai-native-delivery) shows what works, what
+remains open and which checks would settle each question. Run
+`pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` to exercise the linked
+Rust suites. See [upkeep](CONTRIBUTING.md#design-handbook-upkeep) when changing a row.
+
 ## Five programs to try
 
 From the repository root, build the CLI once. See the [quickstart](#five-minute-quickstart)

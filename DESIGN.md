@@ -54,6 +54,13 @@ The [dashboard generator](tools/progress.ps1) and its
 [implementation record](experiments/process-018/progress-dashboard.json) retains
 TDD and integration evidence. CONTRIBUTING owns the single refresh workflow.
 
+For AI-native delivery, start with the first outcome table in
+[progress](PROGRESS.md). The [comparison register](research/feature-comparison-and-prospects-2026.md)
+owns the scope, disposition and next test for each outcome. The first review
+case is a changed result with unchanged effects. The ordinary check detects
+drift in the table and directly linked test files. Running those tests, judging
+coverage and measuring the benefit to reviewers remain distinct steps.
+
 ### How documented ideas become development work
 
 The existing records form one chain, not competing roadmaps:

@@ -1,4 +1,4 @@
-param([switch]$Write, [switch]$Verify, [switch]$Library,
+param([switch]$Write, [switch]$Verify, [switch]$Library, [switch]$TestOutcomes,
     [string]$Root = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 
@@ -80,6 +80,59 @@ function Convert-ProgressCell([string]$Text) {
     return $Text.Replace('|', '\|').Replace("`r", '').Replace("`n", ' ')
 }
 
+function Get-ProgressOutcomes([string]$Root) {
+    $owner = 'research/feature-comparison-and-prospects-2026.md'
+    $section = Get-ProgressSection (Read-ProgressSource $Root $owner) 'AI-native delivery'
+    $text = Convert-ProgressLinks $Root $owner $section
+    $table = @(Get-ProgressTable $text '| Outcome | Status | Evidence and limits | Next check or trigger |')
+    if (@($text.Split("`n") | Where-Object { $_.TrimStart().StartsWith('|') }).Count -ne $table.Count) {
+        throw 'interrupted delivery table: keep all outcomes together'
+    }
+    $counts = [ordered]@{ Demonstrated=0; Partial=0; Planned=0; Trial=0; Deferred=0; Declined=0 }
+    $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $tests = [ordered]@{}
+    $testArgs = [Collections.Generic.List[string]]::new()
+    foreach ($row in $table | Select-Object -Skip 2) {
+        $name, $status, $evidence, $next = [regex]::Split($row.Trim('|'), '(?<!\\)\|') | ForEach-Object Trim
+        if (-not $name -or -not $status -or -not $evidence -or -not $next) { throw "empty delivery field: $row" }
+        if (-not $names.Add($name)) { throw "duplicate outcome: $name" }
+        if ($status -cnotin $counts.Keys) { throw "invalid delivery status: $status" }
+        $counts[$status]++
+        # Select Cargo targets from local integration-test links only. Never execute Markdown.
+        $links = [regex]::Matches($evidence, '\]\((crates/(anvl-[a-z0-9-]+)/tests/([a-zA-Z0-9_]+)\.rs)(?:#[^)]*)?\)')
+        if ($status -in 'Demonstrated', 'Partial' -and -not $links.Count) {
+            throw "missing test: link a Rust integration test for $name in the evidence column"
+        }
+        foreach ($link in $links) {
+            $path = $link.Groups[1].Value
+            if ($tests.Contains($path)) { continue }
+            $tests[$path] = (Get-FileHash -LiteralPath (Get-ProgressPath $Root $path) -Algorithm SHA256).Hash
+            $testArgs.AddRange([string[]]@('-p', $link.Groups[2].Value, '--test', $link.Groups[3].Value))
+        }
+    }
+    $summary = ($counts.Keys | ForEach-Object {
+        $label = if ($_ -eq 'Trial' -and $counts[$_] -ne 1) { 'trials' } else { $_.ToLowerInvariant() }
+        "$($counts[$_]) $label"
+    }) -join ', '
+    $checks = ($tests.Keys | ForEach-Object { "<!-- test $_ $($tests[$_]) -->" }) -join "`n"
+    return @{ Text = "**$summary.** [Update the comparison register]($owner#ai-native-delivery).`n`n$text`n`n$checks"
+        TestArgs = $testArgs.ToArray(); TestCount = $tests.Count }
+}
+
+function Confirm-ProgressSuites([string[]]$Results, [int]$Expected) {
+    $suites = $passed = $ignored = 0
+    foreach ($line in $Results) {
+        if ($line -cmatch '^test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;') {
+            if ([int]$Matches[1] -eq 0) { throw 'Empty delivery suite. Check feature flags and ignored tests.' }
+            $suites++
+            $passed += [int]$Matches[1]
+            $ignored += [int]$Matches[2]
+        }
+    }
+    if ($suites -ne $Expected) { throw "Expected $Expected passing delivery suites, found $suites. Check target selection." }
+    return "$suites linked suites, $passed passed, $ignored ignored. Review scope before changing status."
+}
+
 function Get-ProgressDashboard([string]$Root) {
     $tasks = [ordered]@{}
     $taskFiles = [string[]]@(Get-ChildItem -LiteralPath (Get-ProgressPath $Root 'tasks') -Filter '*.json' -File | ForEach-Object Name)
@@ -131,7 +184,7 @@ unqualified until their owning checks are reconciled.
 
 ## At a glance
 
-[Current execution](#current-application-execution) · [Task details](#task-details)
+[AI-native delivery](#ai-native-delivery) · [Current execution](#current-application-execution) · [Task details](#task-details)
 · [Features](#language-features) · [Native roadmap](#native-compiler-roadmap)
 · [Programs](#proof-program-portfolio) · [FORGE and Performance Lab](#ecosystem-path)
 
@@ -148,6 +201,7 @@ unqualified until their owning checks are reconciled.
         $out.Add("| $family | $($counts -join ' | ') | $($members.Count) |")
     }
     $out.Add("`n$($tasks.Count) task cards. Milestone gate completion is not completion of every subsequent implementation slice.")
+    $out.Add("`n## AI-native delivery`n`n" + (Get-ProgressOutcomes $Root).Text)
     $out.Add("`n## Open tasks`n`nStatuses come directly from task cards. Dependency warnings also appear for completed cards below.`n")
     $header = "| Task | Status | Scope | Dependencies not recorded complete | Recorded quality |`n| --- | --- | --- | --- | --- |"
     $rows = @{}
@@ -231,11 +285,24 @@ function Assert-ProgressDashboard([string]$Root) {
     $path = Get-ProgressPath $Root 'PROGRESS.md'
     if (-not (Test-Path -LiteralPath $path) -or
         [IO.File]::ReadAllText($path) -cne (Get-ProgressDashboard $Root)) {
-        throw 'stale progress dashboard: review owning records, then run tools/design-check.ps1 -RecordReview'
+        throw 'stale progress dashboard: review changed records and linked tests with tools/progress.ps1 -TestOutcomes, then run tools/design-check.ps1 -RecordReview'
     }
 }
 
 if ($Library) { return }
+if ($TestOutcomes) {
+    if ($Write -or $Verify) { throw 'Run TestOutcomes separately from Write or Verify.' }
+    $delivery = Get-ProgressOutcomes $Root
+    if (-not $delivery.TestCount) { throw 'No delivery tests selected.' }
+    $testArgs = $delivery.TestArgs
+    Push-Location -LiteralPath $Root
+    try {
+        & cargo test --locked --features anvl-elaborate/cli @testArgs -- --color never | Tee-Object -Variable results
+        if ($LASTEXITCODE -ne 0) { throw 'Delivery tests failed. Review affected outcomes.' }
+        Confirm-ProgressSuites $results $delivery.TestCount
+    } finally { Pop-Location }
+    return
+}
 if ($Write -and $Verify) { throw 'Choose Write or Verify, not both.' }
 if ($Write) { Write-ProgressDashboard $Root }
 if ($Write -or $Verify) { Assert-ProgressDashboard $Root; Write-Output 'Progress dashboard verified.' }

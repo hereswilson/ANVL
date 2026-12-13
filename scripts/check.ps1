@@ -6,6 +6,7 @@ if (-not $Assure) {
     $repoRoot = Split-Path -Parent $PSScriptRoot
     Push-Location $repoRoot
     try {
+        & (Join-Path $repoRoot "tools/progress.ps1") -Verify
         & cargo fmt --all -- --check
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

@@ -24,6 +24,54 @@ points. The [concurrency comparison plan](../experiments/memory-model-001/concur
 expands F19-F26/P08 and RX-CONCURRENCY-PORTFOLIO; it does not create a competing
 feature register or claim that its planned threaded candidates have run.
 
+## AI-native delivery
+
+**Next for agent tooling** — show a reviewer one concrete behavior change in
+[the telemetry validator](../examples/telemetry-validation/validator.anvl) even
+when its signature and effects stay fixed. Then try the same workflow on
+[stats](../examples/stats/main.anvl) with a changed positive integer limit.
+Ordinary programs and fast feedback remain the development priorities.
+Compare authoring views after the report works. Try an external model checker
+on worker histories before designing simulation for concurrent applications.
+
+These outcomes follow the [existing feature and experiment routes](feature-design-evidence-audit-2026.md#executable-trace-routes).
+**Demonstrated** covers only the linked behavior. **Partial** has a working
+piece and a named gap. **Planned** has an accepted direction. **Trial** is an
+unselected comparison. **Deferred** needs a trigger. **Declined** is outside
+the current direction. A closed task alone cannot promote a row.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| Review changed behavior · P03/B8 | Partial | The [telemetry test](../crates/anvl-service/tests/protocol_service.rs) changes the below-range code from 3 to 5 with no new effects. The test supplies the comparison. | Generate a report with a concrete input, old and new results, affected callers, per-function effects, contracts, permissions and unknowns. Catch a missed caller and avoid flagging an unaffected one. |
+| Checked source edits · P02/B8 | Demonstrated | The [service tests](../crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
+| Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](../crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
+| Agent and reviewer benefit · F34/B8 | Trial | The [original study](../experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](../experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |
+| Fast edit feedback · F32/B8 | Planned | [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md) specifies resident checking and cache comparison. [Worker parity](../crates/anvl-elaborate/tests/parallel.rs) and [clean builds](../examples/basics/bench/README.md) do not establish incremental speed. | Time body, interface and invalid edits through diagnosis and rerun. Compare cached and cold answers. [Targets](../examples/basics/PERFORMANCE-GOALS.md) are 300 ms rebuild and 1 s edit to run. |
+| Effect and contract checks · F24/B6 | Demonstrated | [Closed effect checks](../crates/anvl-type/tests/effect_contract_resource.rs) and [executable contracts](../crates/anvl-elaborate/tests/source_contracts.rs) cover bounded inference, rejection and runtime failure. | Preserve rejection of hidden I/O and the failing clause and evaluation order when lowering changes. |
+| Project architecture rules · F18/F24/B9 | Partial | [Import visibility](../crates/anvl-resolve/tests/resolution.rs) and effect checks constrain programs. Projects still need a way to express allowed dependency directions. | Try a tooling rule on a real application. Reject a visible yet forbidden dependency and a new I/O call hidden by unchanged document-wide effects. Accept a legal neighboring change. |
+| Restricted execution · F33/B7 | Demonstrated | [Grant checks](../crates/anvl-host/tests/contract.rs) and [worker tests](../crates/anvl-host/tests/worker_protocol.rs) cover the test echo capability, bounded execution and revocation. | Preserve committed effects, reject expired or revoked authority and keep cancellation distinct from exhaustion. Qualify OS isolation separately. |
+| Agent identity and delegation · P02/P06/B7 | Partial | [Host grants](../crates/anvl-host/tests/contract.rs) bind an artifact. [Test approval](../crates/anvl-service/tests/protocol_service.rs) does not authenticate a real principal. | At the next action boundary, test principal and tenant changes, narrower delegation, budgets, revocation and lost replies. A proposer cannot authorize itself. |
+| Trace conformance · P08/B10 | Trial | [Worker histories](../crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
+| Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](../crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](../experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
+| Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](../crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
+| Application regressions · F32/B10 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover both signed endpoints. A manual Ubuntu run at `166936e` rejected `[2147483648]` with `OutOfRange(1)`. | Automate that rejection and catch a one-digit limit change. Add property, fuzz or mutation checks where examples miss faults. Keep [quality experiments](../experiments/process-018/quality-metrics.md) separate. |
+| Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](../crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](../spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
+| Bounded refinements · F24/B6 | Deferred | [Executable contracts](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
+| General effect handlers · F24/B6 | Deferred | [Closed effects](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
+| Separate agent language · P09/B8 | Declined | [Common operations](../spec/decisions/0009-lifecycle-wide-agent-plane.md) support readable source. | Revisit only if compact views lose on verified changes without offsetting human review, safety or maintenance benefits. |
+| Code Access Security on every call · F33/B7 | Declined | [Host mediation](../spec/decisions/0042-capability-sealed-restricted-host.md) checks protected operations. | Require a specific authority gap that scoped grants, static checks and isolation cannot cover. |
+| Temporal logic in Core · P08/B10 | Declined | [Independent assurance](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) keeps proof tools outside ordinary execution. | Keep liveness, history, refinement mappings and probabilistic models in verification tools unless a consumer demonstrates a need for language semantics. |
+
+The December 13, 2026 baseline at `166936e` covered 11 linked suites on
+Ubuntu with the CLI enabled. It recorded 152 passes and four ignored cases
+(three measurements and one historical probe). Recheck the current tree with
+`pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` from the root
+to run the linked Rust suites. The command leaves statuses unchanged. When
+behavior changes, revise the affected row, its limits and next check here,
+then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview`.
+Record regressions as well as advances. Tests cannot establish usability,
+performance, production isolation or equivalence for all inputs.
+
 ## Current comparative campaign — 2026-10-03
 
 The [expanded campaign](../experiments/process-018/comparative-research-campaign.md)

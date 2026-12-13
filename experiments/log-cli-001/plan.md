@@ -2447,7 +2447,7 @@ not a new native-execution or performance qualification.
 
 The preceding native update attempt [failed](native-update-part31-execute.txt) at
 full_groups/O2 because the closed static link lacks memset. Its unchanged
-[failed receipt](../../target/native-toolchain-tests/part31-source-01/execution-update-part31.json)
+failed receipt (local [path and SHA-256](native-fill-runtime-part32-plan.json))
 contains17 matching normal artifacts and three caught wrong artifacts; the final
 full_groups/O2 artifact and distinct_versions fixture were not executed.
 All23 objects were produced, but that attempt did not qualify the update vertical.
