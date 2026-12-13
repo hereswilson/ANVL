@@ -1,0 +1,12 @@
+module main;
+
+// Recursive Fibonacci measures ordinary calls, including checked arithmetic.
+fn fib(n: u64) -> u64 !{panic} {
+    if n < 2_u64 { n } else { fib(n - 1_u64) + fib(n - 2_u64) }
+}
+
+fn main(n: u64) -> u64 !{panic}
+    requires n <= 40_u64;
+{
+    fib(n)
+}

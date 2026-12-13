@@ -1,6 +1,6 @@
 # ANVL native tools for Linux x86-64
 
-These three programs use ANVL's opt-in release packaging with the existing
+These programs use ANVL's opt-in release packaging with the existing
 Cranelift backend. Each executable contains a small launcher, a compiled
 worker and the information needed to check inputs, results and panics.
 You can copy any one executable to another compatible Linux machine.
@@ -75,6 +75,26 @@ the ANVL median. A negative number means ANVL took longer. The optional
 target. It compares unrounded nanosecond measurements. The statistics and
 calculator cases have no matching Blood command here and earn no wins.
 Repeat the comparison on a quiet machine to check for scheduling noise.
+
+## Measure computation
+
+```sh
+python3 compute.py --samples 12
+python3 compute.py --baseline ../previous --words /path/to/levenshtein-words.txt
+```
+
+The archive also includes recursive Fibonacci (30), a sieve of Eratosthenes
+below 10,000, and two-row Levenshtein distance over all unordered word pairs.
+The last workload uses 16 generated words and a separate Unicode case. The
+optional [original word list](https://github.com/bddicken/languages/blob/main/levenshtein/levenshtein-words.txt)
+must match the pinned SHA-256. Its 72 words yield 2,556 distances summing
+to 554324. Use the original LF bytes. The example accepts up to 128 words,
+1,024 Unicode scalars per word and 16,384 scalars including LF delimiters.
+
+The runner measures complete commands including input and checksums, rotating
+build order and checking every result. Compare these times only with other
+whole-command runs. The upstream in-process timer has different boundaries.
+No compute result contributes to the bawk score.
 
 ## Investigate launch costs
 

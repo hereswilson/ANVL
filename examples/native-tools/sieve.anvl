@@ -1,0 +1,20 @@
+module main;
+
+// Count primes in [start, 10000) using a fixed-size sieve of Eratosthenes.
+fn main(start: usize) -> u64 !{panic} {
+    var composite = [false; 10000];
+    var count = 0_u64;
+    var i = 2_usize;
+    while i < 10000_usize {
+        if !composite[i] {
+            if i >= start { count = count + 1_u64; };
+            var j = i * i;
+            while j < 10000_usize {
+                composite[j] = true;
+                j = j + i;
+            };
+        };
+        i = i + 1_usize;
+    };
+    count
+}

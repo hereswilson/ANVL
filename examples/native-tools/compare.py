@@ -42,14 +42,14 @@ def cases(folder):
     yield "division", "anvl-calc", ["--unwrap", "--", "-17/3 + 2*7"], b"9\n"
 
 
-def checked_run(command, expected):
-    return checked_outcome(command, 0, expected, b"")
+def checked_run(command, expected, timeout=15):
+    return checked_outcome(command, 0, expected, b"", timeout)
 
 
-def checked_outcome(command, status, stdout, stderr):
+def checked_outcome(command, status, stdout, stderr, timeout=15):
     start = time.perf_counter_ns()
     try:
-        result = subprocess.run(command, capture_output=True, timeout=15,
+        result = subprocess.run(command, capture_output=True, timeout=timeout,
                                 env={"LC_ALL": "C", "PATH": "/no-toolchain"})
     except (OSError, subprocess.TimeoutExpired) as error:
         raise SystemExit(f"Cannot run {command[0]}: {error}") from error
@@ -70,13 +70,13 @@ def launch_order(commands, i):
     return order
 
 
-def measure(commands, expected, samples):
+def measure(commands, expected, samples, timeout=15):
     for command in commands.values():
-        checked_run(command, expected)
+        checked_run(command, expected, timeout)
     timings = {key: [] for key in commands}
     for i in range(samples):
         for key in launch_order(commands, i):
-            timings[key].append(checked_run(commands[key], expected))
+            timings[key].append(checked_run(commands[key], expected, timeout))
     return timings
 
 
