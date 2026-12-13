@@ -76,6 +76,39 @@ target. It compares unrounded nanosecond measurements. The statistics and
 calculator cases have no matching Blood command here and earn no wins.
 Repeat the comparison on a quiet machine to check for scheduling noise.
 
+## Investigate launch costs
+
+Use trusted local executables. From the extracted directory, run
+
+```sh
+python3 profile_launch.py --bawk /path/to/bawk --samples 60 --strace /usr/bin/strace > profile.json
+```
+
+From the checkout, also pass `--anvl /path/to/anvl-wc`. Omit `--strace` for
+timings and Linux child resource counters alone. The script uses a temporary
+directory, never downloads binaries and checks every command's output.
+It records both executable hashes. Use a quiet host, check both Windows and
+Linux load under WSL, and repeat the run to assess variation.
+
+* `empty` includes process launch, opening an empty file and printing the
+  answer. It approximates fixed costs. It is not pure startup time.
+* `short` and `long` each contain 65,536 ASCII bytes and 16,384 words.
+  Changing only spaces and line feeds gives 8,192 records versus one.
+  Compare these cases to test sensitivity to record count.
+* `untraced` rotates case and command order after one warmup per command
+  per case. Wall time includes the whole command. Mean user and system CPU
+  times include waited-for children and can overlap across threads. Minor
+  faults are per-launch medians and major faults are totals across samples.
+* `traced` comes from additional launches after timing. Each successful
+  exec counts once, including the original tool. Threads count successful
+  thread clones. File byte totals count completed reads and writes on
+  matching descriptors, including ANVL's temporary `program.exe`. Socket
+  bytes count sends once. These counters exclude memory-mapped loads and
+  say nothing about physical disk traffic. Raw traces are discarded.
+
+Use `compare.py` for the performance target. The profiler diagnoses which
+work changes with input and which work recurs on every launch.
+
 ## Rebuild from the ANVL checkout
 
 With the project's pinned native SDK installed, run from the repository root.

@@ -50,12 +50,12 @@ cli=$(build_bin anvl)
 cp "$cli" "$out/build/anvl"
 build_apps "$out/build/anvl" "$tools" --release
 
-cp LICENSE examples/native-tools/{README.md,compare.py} "$tools/"
+cp LICENSE examples/native-tools/{README.md,compare.py,profile_launch.py} "$tools/"
 cp examples/{calculator,word_count}.anvl "$tools/source/"
 cp examples/stats/main.anvl "$tools/source/stats.anvl"
 (
     cd "$tools"
-    sha256sum anvl-* source/* LICENSE README.md compare.py > SHA256SUMS
+    sha256sum anvl-* source/* LICENSE README.md compare.py profile_launch.py > SHA256SUMS
     python3 compare.py --samples 1
 )
 cd "$out"

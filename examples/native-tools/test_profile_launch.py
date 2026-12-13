@@ -1,0 +1,81 @@
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import profile_launch as profile
+
+
+class ProfileTests(unittest.TestCase):
+    def test_shapes_hold_bytes_and_words_constant(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = list(profile.fixtures(Path(directory)))
+            self.assertEqual([row[0] for row in cases], ["empty", "short", "long"])
+            for (_, path, expected), lines in zip(cases, [0, 8192, 1]):
+                data = path.read_bytes()
+                self.assertEqual(data.count(b"\n"), lines)
+                self.assertTrue(not data or data.endswith(b"\n"))
+                self.assertEqual(len(data), 65536 if lines else 0)
+                self.assertEqual(len(data.split()), 16384 if lines else 0)
+                self.assertEqual(expected, (
+                    f"Counts {{ bytes: {len(data)}, scalars: {len(data.decode('ascii'))}, "
+                    f"words: {len(data.split())} }}\n"
+                ).encode())
+
+    def test_count_only_completed_work_by_descriptor_across_threads(self):
+        lines = [
+            'execve("/wc", [...], 0x123) = 0',
+            'clone3({flags=CLONE_VM|CLONE_THREAD}, 88) = -1 ENOSYS (Function not implemented)',
+            'clone(child_stack=0, flags=CLONE_VM|CLONE_THREAD) = 7',
+            'clone3({flags=CLONE_VM|CLONE_VFORK}, 88) = 8',
+            'execve("/tmp/a/program.exe", [...], 0x123) = 0',
+            'pread64(3</lib/libc.so>, ""..., 784, 64) = 784',
+            'pread64(3</wc>, ""..., 64, 0) = 32',
+            'pread64(3</wc>, ""..., 64, 32) = 5',
+            'read(3</tmp/input>, ""..., 16) = 12',
+            'read(3</tmp/input>, "", 16) = 0',
+            'read(3</tmp/input>, 0x123, 16) = -1 EINTR (Interrupted system call)',
+            'write(4</tmp/a/program.exe>, ""..., 40) = 37',
+            'write(1<pipe:[2]>, ""..., 54) = 54',
+            'sendto(3<UNIX-STREAM:[2->4]>, ""..., 25, 0, NULL, 0) = 25',
+            'recvfrom(0<UNIX-STREAM:[4->2]>, ""..., 25, 0, NULL, NULL) = 25',
+        ]
+        counts = profile.summarize_trace(lines, "/wc", "/tmp/input")
+        self.assertEqual(counts["execs"], 2)
+        self.assertEqual(counts["threads"], 1)
+        self.assertEqual(counts["image_read_bytes"], 37)
+        self.assertEqual(counts["worker_write_bytes"], 37)
+        self.assertEqual(counts["input_reads"], 1)
+        self.assertEqual(counts["input_read_bytes"], 12)
+        self.assertEqual(counts["socket_send_bytes"], 25)
+
+    def test_rejects_missing_trace_and_no_successful_exec(self):
+        for lines in [[], ['execve("/wc", [], []) = -1 ENOENT (No such file)']]:
+            with self.assertRaisesRegex(ValueError, "successful exec"):
+                profile.summarize_trace(lines, "/wc", "/tmp/input")
+
+    def test_cpu_and_faults_are_child_deltas_per_launch(self):
+        snapshots = iter([(3, 8, 100, 2), (3.125, 8.25, 103, 3),
+                          (3.125, 8.25, 103, 3), (3.5, 8.25, 108, 3)])
+        with patch("profile_launch.checked_run", return_value=1_500_000):
+            data = profile.measure({"empty": ({"x": ["x"]}, b"ok")}, 2,
+                                   lambda: next(snapshots))["empty"]["x"]
+        self.assertEqual(data["mean_user_ms"], 250)
+        self.assertEqual(data["mean_system_ms"], 125)
+        self.assertEqual(data["median_minor_faults"], 4)
+        self.assertEqual(data["total_major_faults"], 1)
+
+    @patch("profile_launch.checked_run")
+    def test_tracing_and_warmups_are_excluded_from_timings(self, run):
+        run.side_effect = [50_000_000] * 2 + [1_000_000, 2_000_000, 4_000_000, 3_000_000]
+        commands = {"a": ["anvl"], "b": ["bawk"]}
+        measurements = profile.measure({"empty": (commands, b"ok")}, 2, lambda: (0, 0, 0, 0))
+        self.assertEqual([call.args[0][0] for call in run.call_args_list],
+                         ["anvl", "bawk", "anvl", "bawk", "bawk", "anvl"])
+        self.assertEqual(measurements["empty"]["a"]["median_ms"], 2)
+        self.assertEqual(measurements["empty"]["b"]["median_ms"], 3)
+        self.assertEqual(measurements["empty"]["b"]["p95_ms"], 4)
+
+
+if __name__ == "__main__":
+    unittest.main()
