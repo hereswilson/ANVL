@@ -1,0 +1,18 @@
+[
+  {
+    "file": "validator.anvl",
+    "args": ["10", "10", "20", "true", "true"],
+    "expect": {"kind": "value", "value": "0"},
+    "expect_after": {"kind": "value", "value": "4"}
+  },
+  {
+    "file": "validator.anvl",
+    "args": ["10", "10", "20", "false", "true"],
+    "expect": {"kind": "value", "value": "1"}
+  },
+  {
+    "file": "validator.anvl",
+    "args": ["11", "10", "20", "true", "true"],
+    "expect": {"kind": "value", "value": "0"}
+  }
+]

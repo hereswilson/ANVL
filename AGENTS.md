@@ -13,22 +13,24 @@ ANVL is a standalone language with Rust as its temporary bootstrap compiler
 building the native compiler. Work in this order unless told otherwise:
 
 1. Interpreter and front-end limits that stop ordinary programs
-2. Tuples, enums, `Option`/`Result` and `?` (plus checker bugs: corpus 47,
-   T3004 inference in `programs/11`)
-3. Numeric conversions (design first, see "Ask first"), generics, I/O,
-   growable collections
+2. Remaining gaps in tuples, enums, `Option`/`Result` and `?`. Keep corpus 47
+   and `programs/11` passing as regression cases.
+3. Remaining gaps in explicit conversions, generics, I/O and growable collections
 4. Native backend: dev and release modes, as in `examples/basics/PERFORMANCE-GOALS.md`
 
 The finish line is always **programs people can write and run**, not internal
-feature counts or passing metadata checks.
+feature counts or passing metadata checks. Use [product goals](PROGRESS.md#product-goals)
+to choose the relevant comparison. Preserve correctness, contracts and authority
+first. Report any cost shifted to reviewers, later edits or another build mode.
+Keep the simpler default when a proposed benefit remains unmeasured.
 
 ## How progress is measured
 
 | What | Where | Command (from the folder) |
 |---|---|---|
-| Feature probes (the scoreboard) | `examples/basics/` | `python run.py` |
-| Small real programs | `examples/basics/programs/` | `python run.py --dir programs` |
-| Benchmarks vs C, Rust, Zig, Go, Python | `examples/basics/bench/` | `python bench.py run --size small --toolchains anvl-interp` |
+| Feature probes (the scoreboard) | `examples/basics/` | `python run.py <path>\anvl.exe` |
+| Small real programs | `examples/basics/` | `python run.py <path>\anvl.exe --dir programs` |
+| Small interpreter benchmarks | `examples/basics/bench/` | `python bench.py --anvl <path>\anvl.exe run --size small --toolchains anvl-interp` |
 
 - Always pass the binary you just built (`python run.py <path>\anvl.exe`,
   `python bench.py --anvl <path>\anvl.exe ...`). The automatic search can pick
@@ -40,6 +42,9 @@ feature counts or passing metadata checks.
   must not quietly become the specification.
 - When a feature lands, add probes for it: boundaries, failure cases,
   interactions.
+- When a tracked outcome or a test linked as evidence changes, review the
+  affected claims and follow the [refresh workflow](CONTRIBUTING.md#design-handbook-upkeep).
+  Passing tests alone cannot establish a product benefit.
 
 ## Build and test
 
@@ -56,8 +61,9 @@ feature counts or passing metadata checks.
 - Windows is the primary machine and needs PowerShell 7 for the `.ps1` tools.
   Run the Ubuntu (WSL) checks at the end of a batch or after
   platform-sensitive changes.
-- `scripts/check.ps1` is the full aggregate gate: run it in assure mode, not
-  for every change. Never describe a partial or fail-fast run as fully green.
+- `scripts/check.ps1` runs ordinary checks. A settled miss or timeout in
+  either scoreboard fails the check. Reserve `scripts/check.ps1 -Assure` for
+  full qualification. Never describe a partial or fail-fast run as fully green.
 
 ## Test quality (always applies)
 
@@ -84,9 +90,8 @@ feature counts or passing metadata checks.
 
 ## Don't, unless the owner asks
 
-- Create task cards, evidence records, receipts, experiment folders, or update
-  `PROGRESS.md`, `design-review.json` or `traceability.json` for ordinary
-  changes.
+- Create task cards, evidence records, receipts or experiment folders for
+  ordinary changes. Leave generated records alone when their inputs are unchanged.
 - Add governance documents, dashboards, checkers or approval steps.
 - Delete, move or rewrite historical records, experiments or evidence. They
   stay as history.
@@ -96,9 +101,11 @@ feature counts or passing metadata checks.
 
 - Any change to specified syntax or semantics (`spec/`, `spec/decisions/`,
   the guide), or a language feature the guide doesn't specify.
-- Open design questions: the numeric conversion API, overflow checking in
-  release builds, `unchecked` blocks, how generics are compiled, the dev
-  backend (Cranelift or another).
+- Introducing `unchecked` blocks, implementing generic body sharing, changing
+  approved designs or making a provisional backend the default. Decisions
+  0050–0054 cover generic compilation, explicit conversions, checked release overflow, provisional
+  Cranelift and shared lowering. See the [decision links and remaining
+  limits](examples/basics/PERFORMANCE-GOALS.md#how-to-use-the-targets-now).
 - Anything that widens what ANVL programs can do on the host: file, network or
   process access, or new grants in `anvl-host`.
 - Major-version dependency bumps or changes to the toolchain pin.

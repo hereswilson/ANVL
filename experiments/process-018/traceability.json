@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 955,
+    "code_files": 956,
     "exact_change_mentions": 207,
-    "declared_scope_only": 748,
+    "declared_scope_only": 749,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 423,
-  "linked_files": 1253,
+  "linked_files": 1303,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/feature-comparison-and-prospects-2026.md",
@@ -1136,6 +1136,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/display.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/impact.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"

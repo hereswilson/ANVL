@@ -22,6 +22,8 @@ pub use pipeline::{
     compile_source_with_profile, compile_source_with_profile_and_workers, execute_source_reference,
     execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
 };
+#[cfg(feature = "cli")]
+pub use pipeline::{FunctionImpact, compile_source_for_impact};
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
@@ -3080,7 +3082,7 @@ fn children(node: &SyntaxNode, kind: SyntaxKind) -> impl Iterator<Item = SyntaxN
         .filter(move |child| syntax_kind(child) == Some(kind))
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "cli"))]
 fn descendants(node: &SyntaxNode) -> Vec<SyntaxNode> {
     let mut output = Vec::new();
     let mut pending = node.children().collect::<Vec<_>>();

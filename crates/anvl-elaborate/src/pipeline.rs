@@ -134,7 +134,7 @@ pub fn compile_source_with_profile_and_workers(
         profile,
         false,
         diagnostic,
-        |graph| graph,
+        |graph, _, _, _| Ok(graph),
         workers,
         false,
     )
@@ -145,6 +145,103 @@ pub fn compile_source_with_profile_and_workers(
         .admit(budget)
         .map_err(CheckedCompilationError::Link)?;
     timer.finish("admission");
+    Ok(compiled)
+}
+
+/// Local edits are compared separately from dependencies. Definition digests
+/// include callees and would label callers as edits to their own bodies.
+#[cfg(feature = "cli")]
+pub struct FunctionImpact {
+    pub tokens: Vec<Box<str>>,
+    pub public: bool,
+    pub signature: CanonicalType,
+    pub contracts: Vec<Vec<Box<str>>>,
+    pub calls: std::collections::BTreeSet<String>,
+    pub indirect: bool,
+}
+
+#[cfg(feature = "cli")]
+fn impact_functions(
+    parsed: &anvl_syntax::Parsed,
+    module: &anvl_resolve::ResolvedModule,
+    checked: &anvl_type::CheckedGraph,
+) -> Result<BTreeMap<String, FunctionImpact>, String> {
+    use anvl_spec::SyntaxKind;
+    let tokens = |node: &anvl_syntax::SyntaxNodeView| {
+        node.tokens()
+            .filter(|t| matches!(t.leaf_kind(), anvl_syntax::LeafKind::Token(_)))
+            .map(|t| Box::from(t.text()))
+            .collect::<Vec<_>>()
+    };
+    let nodes = crate::function_nodes(&parsed.root().view());
+    let functions = module
+        .symbols()
+        .iter()
+        .filter(|s| s.kind() == anvl_resolve::DeclarationKind::Fn);
+    let names = functions
+        .clone()
+        .map(|s| (s.id(), s.normalized_name()))
+        .collect::<BTreeMap<_, _>>();
+    let mut report = BTreeMap::new();
+    let facts = checked.lowering_facts();
+    for symbol in functions {
+        let node = crate::function_node(&nodes, symbol.span().start)
+            .ok_or("missing source function for impact")?;
+        let mut info = FunctionImpact {
+            tokens: tokens(node),
+            public: symbol.is_public(),
+            signature: checked
+                .declaration(symbol.id())
+                .and_then(|d| d.ty())
+                .ok_or("missing signature for impact")?
+                .clone(),
+            contracts: crate::children(node, SyntaxKind::ContractClause)
+                .map(|c| tokens(&c))
+                .collect(),
+            calls: Default::default(),
+            indirect: false,
+        };
+        for suffix in crate::descendants(node)
+            .iter()
+            .filter(|n| crate::syntax_kind(n) == Some(SyntaxKind::CallSuffix))
+        {
+            let id = anvl_type::source_expression_id(module, suffix);
+            if facts.indirect_call(&id).is_some() {
+                info.indirect = true;
+            } else if let Some(target) = facts.direct_call(&id).and_then(|id| names.get(id)) {
+                info.calls.insert((*target).to_owned());
+            }
+        }
+        report.insert(symbol.normalized_name().to_owned(), info);
+    }
+    Ok(report)
+}
+
+/// Retain the source-level review facts only for an explicit impact request.
+#[cfg(feature = "cli")]
+pub fn compile_source_for_impact(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation<BTreeMap<String, FunctionImpact>>, CheckedCompilationError> {
+    *diagnostic = None;
+    let mut compiled = compile_pipeline_inner(
+        bytes,
+        target,
+        CompilationLimits::ordinary_programs(),
+        false,
+        diagnostic,
+        |_, parsed, module, checked| impact_functions(parsed, module, checked),
+        workers,
+        false,
+    )
+    .map_err(CheckedCompilationError::Source)?;
+    compiled.program = compiled
+        .program
+        .admit(budget)
+        .map_err(CheckedCompilationError::Link)?;
     Ok(compiled)
 }
 
@@ -180,7 +277,7 @@ pub fn compile_source_for_process_exit_with_workers(
         CompilationLimits::ordinary_programs(),
         false,
         diagnostic,
-        drop,
+        |_, _, _, _| Ok(()),
         workers,
         false,
     )
@@ -209,7 +306,7 @@ pub fn compile_source_for_native_with_workers(
         CompilationLimits::ordinary_programs(),
         false,
         diagnostic,
-        drop,
+        |_, _, _, _| Ok(()),
         workers,
         true,
     )
@@ -785,7 +882,7 @@ fn compile_pipeline<'a>(
         limits,
         log_stream,
         diagnostic,
-        |graph| graph,
+        |graph, _, _, _| Ok(graph),
         std::num::NonZeroUsize::MIN,
         false,
     )
@@ -798,7 +895,12 @@ fn compile_pipeline_inner<'a, S>(
     limits: CompilationLimits,
     mode: impl Into<SourceMode<'a>>,
     diagnostic: &mut Option<CompilationDiagnostic>,
-    retain_semantic: impl FnOnce(anvl_semantic::BuildGraph) -> S,
+    retain_semantic: impl FnOnce(
+        anvl_semantic::BuildGraph,
+        &anvl_syntax::Parsed,
+        &anvl_resolve::ResolvedModule,
+        &anvl_type::CheckedGraph,
+    ) -> Result<S, String>,
     workers: std::num::NonZeroUsize,
     capture_sources: bool,
 ) -> Result<Compilation<S>, String> {
@@ -1133,7 +1235,7 @@ fn compile_pipeline_inner<'a, S>(
         ))
     })();
     let elaboration = semantic.elaboration_metadata();
-    let semantic = retain_semantic(semantic);
+    let semantic = retain_semantic(semantic, &parsed, module, &checked)?;
     timer.finish("source metadata");
     let mut source_locations = Vec::new();
     let graph = if log_stream {

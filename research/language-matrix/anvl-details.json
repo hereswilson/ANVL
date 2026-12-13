@@ -701,6 +701,186 @@
       "path": "conformance/cases/type/pattern-witness-64.json",
       "kind": "test",
       "inspected": "Source-text conformance case: a match on Maybe<bool> missing Maybe::Some(false) is build-rejected with T3020 and that exact witness at W64. Checker-stage evidence; no execution."
+    },
+    {
+      "id": "A118",
+      "path": "crates/anvl-elaborate/src/lib.rs",
+      "kind": "implementation",
+      "inspected": "166936e. Source lowering for checked constants, numeric conversions, functions, contracts, pattern arms and guards. Local bindings still require an identifier. This inspection supersedes the earlier lowering limits in A2 for the cases below."
+    },
+    {
+      "id": "A119",
+      "path": "crates/anvl-elaborate/tests/source_constants.rs",
+      "kind": "test",
+      "inspected": "166936e. Aliases, forward dependencies, aggregate order, target width, failure diagnostics and the node budget for materialized constants."
+    },
+    {
+      "id": "A120",
+      "path": "crates/anvl-elaborate/tests/source_patterns.rs",
+      "kind": "test",
+      "inspected": "166936e. Nested generic record patterns, record variant construction, guarded affine payloads, else-if evaluation order and malformed fields."
+    },
+    {
+      "id": "A121",
+      "path": "crates/anvl-elaborate/tests/source_guards.rs",
+      "kind": "test",
+      "inspected": "166936e. False guards preserve updates, selected arms receive owned payloads and guarded moves are rejected."
+    },
+    {
+      "id": "A122",
+      "path": "crates/anvl-elaborate/tests/source_public_nominals.rs",
+      "kind": "test",
+      "inspected": "166936e. Public records and enums with Copy and affine members in one module. Fingerprint tests vary field order, names, types and variant payloads."
+    },
+    {
+      "id": "A123",
+      "path": "crates/anvl-elaborate/src/instantiation.rs",
+      "kind": "implementation",
+      "inspected": "166936e. The planner keys reachable functions by definition and closed type arguments, reuses entries and enforces per-definition and total instance limits."
+    },
+    {
+      "id": "A124",
+      "path": "crates/anvl-elaborate/tests/source_functions.rs",
+      "kind": "test",
+      "inspected": "166936e. Named callable arguments, locals, returns, indirect calls, effect inclusion, generic copies, inference failures and instance limits."
+    },
+    {
+      "id": "A125",
+      "path": "crates/anvl-elaborate/tests/source_numbers.rs",
+      "kind": "test",
+      "inspected": "166936e. Source f32/f64 literals, IEEE arithmetic, negative zero, infinity, canonical NaN and signed and unsigned 128-bit boundaries."
+    },
+    {
+      "id": "A126",
+      "path": "spec/decisions/0051-numeric-conversions.md",
+      "kind": "specification",
+      "inspected": "166936e. Explicit destination conversions, integer policies, rounding and Unicode scalar restrictions."
+    },
+    {
+      "id": "A127",
+      "path": "crates/anvl-elaborate/tests/source_conversions.rs",
+      "kind": "test",
+      "inspected": "166936e. Integer extremes, exact checked results, saturation and wrapping, rounding before range checks, Unicode scalars, constant forms and invalid operand diagnostics."
+    },
+    {
+      "id": "A128",
+      "path": "crates/anvl-elaborate/tests/source_contracts.rs",
+      "kind": "test",
+      "inspected": "166936e. Ordered requires and ensures, normal and early returns, affine borrows, final inout values, failed checks, proof metadata and invalid clauses."
+    },
+    {
+      "id": "A129",
+      "path": "library/vec.anvl",
+      "kind": "implementation",
+      "inspected": "166936e. Provisional Vec<T> represented by a size and a tree of boxed branches. Operations consume the vector and return its successor."
+    },
+    {
+      "id": "A130",
+      "path": "library/tests/vec.anvl",
+      "kind": "test",
+      "inspected": "166936e. Push 65 elements, replace, reject past-end indexing, pop to empty and check owned Unicode text through tuple matches."
+    },
+    {
+      "id": "A131",
+      "path": "library/map.anvl",
+      "kind": "implementation",
+      "inspected": "166936e. Provisional AVL Map<K,V> with a caller-supplied key order, lookup, replacement, removal and extraction of the smallest key."
+    },
+    {
+      "id": "A132",
+      "path": "library/tests/map.anvl",
+      "kind": "test",
+      "inspected": "166936e. Ordered insertions, height bound, removal, sorted draining and preservation of owned text through a two-child removal."
+    },
+    {
+      "id": "A133",
+      "path": "library/string_builder.anvl",
+      "kind": "implementation",
+      "inspected": "166936e. Provisional text builder merges chunks and appends text, characters, booleans, i64 and usize."
+    },
+    {
+      "id": "A134",
+      "path": "crates/anvl-elaborate/tests/programs.rs",
+      "kind": "test",
+      "inspected": "166936e. CLI tests exercise --std with reference/SSA comparison and missing-library rejection, text formatting, --input errors, calculator and stats results, and concurrent local HTTP requests."
+    },
+    {
+      "id": "A135",
+      "path": "crates/anvl-elaborate/src/bin/anvl.rs",
+      "kind": "implementation",
+      "inspected": "166936e. The CLI adds provisional --std sources to the application module and supplies a bounded text argument from a caller-selected file."
+    },
+    {
+      "id": "A136",
+      "path": "crates/anvl-elaborate/src/bin/anvl/serve.rs",
+      "kind": "implementation",
+      "inspected": "166936e. Development HTTP adapter for loopback POST requests with bounded headers, body and response, time limits and text-only dispatch."
+    },
+    {
+      "id": "A137",
+      "path": "examples/stats/main.anvl",
+      "kind": "implementation",
+      "inspected": "166936e. Application parser for single-column integer rows or a JSON integer array, with a 4096-byte input limit."
+    },
+    {
+      "id": "A138",
+      "path": "crates/anvl-elaborate/src/bin/anvl/build.rs",
+      "kind": "implementation",
+      "inspected": "166936e. Native compilation and embedding of the launcher and worker on Linux x86-64."
+    },
+    {
+      "id": "A139",
+      "path": "crates/anvl-elaborate/tests/standalone.rs",
+      "kind": "test",
+      "inspected": "166936e. Linux x86-64 with cli and the native SDK. Tests compare calculator and stats results against both native modes, run packaged programs without a toolchain on PATH and reject overwrite and corruption."
+    },
+    {
+      "id": "A140",
+      "path": "README.md",
+      "kind": "evidence",
+      "inspected": "166936e. The examples document provisional --std, file and HTTP adapter limits and the system dependencies of native development executables."
+    },
+    {
+      "id": "A141",
+      "path": "crates/anvl-wasm/examples/anvl-text/main.rs",
+      "kind": "implementation",
+      "inspected": "166936e. Experimental text workload emitter for Core WebAssembly."
+    },
+    {
+      "id": "A142",
+      "path": "examples/text-browser/build.mjs",
+      "kind": "test",
+      "inspected": "166936e. Node checks for empty WebAssembly imports and expected results and errors before packaging the text examples."
+    },
+    {
+      "id": "A143",
+      "path": "examples/basics/generics/expected.json",
+      "kind": "test",
+      "inspected": "166936e. Independent outcomes for generic calls, multiple concrete instances, Result propagation and inference failures."
+    },
+    {
+      "id": "A144",
+      "path": "examples/basics/generics/12_result_propagation.anvl",
+      "kind": "test",
+      "inspected": "166936e. A generic helper applies ? to Result<T,E> on both success and failure with u32 and bool."
+    },
+    {
+      "id": "A145",
+      "path": "examples/basics/programs/10_binary_tree.anvl",
+      "kind": "test",
+      "inspected": "166936e. Recursive Tree values use boxed children, consuming insertion and traversal. The expected result is in A115."
+    },
+    {
+      "id": "A146",
+      "path": "examples/basics/programs/11_generic_helpers.anvl",
+      "kind": "test",
+      "inspected": "166936e. Generic functions and Pair<A,B> used together in a program with a literal expected result in A115."
+    },
+    {
+      "id": "A147",
+      "path": "spec/decisions/0052-build-modes-and-cache-correctness.md",
+      "kind": "specification",
+      "inspected": "O1 keeps overflow checks in release unless proven unnecessary and requires reporting retained checks by source line. Release implementation and qualification remain separate."
     }
   ],
   "claims": [
@@ -708,15 +888,18 @@
       "ids": [
         "F28.const_evaluation"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "CST001-004 admits finite Copy constant forms and target-aware built-in arithmetic. The checker and literal invalid-form/overflow tests exist; arbitrary calls, control flow and effects are excluded.",
+      "note": "CST001-004 restrict constant evaluation to finite forms. Source witnesses include checked dependencies, aggregates, target-width arithmetic and numeric conversions. The checker rejects unsupported expressions and overflow.",
       "sources": [
         "A76",
         "A77",
-        "A15"
+        "A15",
+        "A118",
+        "A119",
+        "A127"
       ],
-      "remaining": "Qualify each source-lowering path independently; checker success is not execution of arbitrary compile-time programs."
+      "remaining": "Require literal results and specific rejections for newly admitted forms. General compile-time calls and effects remain outside this scope."
     },
     {
       "ids": [
@@ -790,15 +973,19 @@
       "ids": [
         "F28.compile_time_limits"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "CST004 fixes steps, dependency edges, depth, value nodes and causal-fact budgets. The evaluator charges before work and exposes K6104 facts; tiny-budget tests check limit+1. These are checked constant budgets, not all compiler/plugin resource containment.",
+      "note": "CST004 budgets limit constant evaluation and expose K6104. Source tests also hit the node limit for materialized values and a per-definition generic instance limit.",
       "sources": [
         "A76",
         "A77",
-        "A15"
+        "A15",
+        "A118",
+        "A119",
+        "A123",
+        "A124"
       ],
-      "remaining": "Keep budget exhaustion deterministic across targets; any expansion engine needs its own accounting and external-authority controls."
+      "remaining": "Keep limit diagnostics deterministic and test any expansion engine or plugin budget independently."
     },
     {
       "ids": [
@@ -927,13 +1114,16 @@
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "The closed prelude and pinned stream binding do not provide general open/read/write/directory APIs. Rust handles are chosen outside ANVL.",
+      "note": "The CLI reads a caller-selected regular UTF-8 file of at most 65536 bytes with --input and passes text to ANVL. Source-level file handles, writes and directory APIs remain unassessed.",
       "sources": [
         "A78",
         "A79",
-        "A46"
+        "A46",
+        "A134",
+        "A135",
+        "A140"
       ],
-      "remaining": "LOG live dispatch first; later test grants, path races, partial IO and denial without accidental effects."
+      "remaining": "Check grants, path races, partial I/O and denial separately if source file operations are selected."
     },
     {
       "ids": [
@@ -967,15 +1157,18 @@
       "ids": [
         "F30.http"
       ],
-      "current": "unassessed",
+      "current": "bounded",
       "intent": "candidate",
-      "note": "No ANVL HTTP client/server component is established here. Reading HTTP with research tools does not supply a language API.",
+      "note": "The Rust development server adapts a loopback HTTP/1.1 POST / request to a text entry point. Concurrent requests have a Unicode word-count test. ANVL receives text without socket access.",
       "sources": [
         "A78",
         "A79",
-        "A46"
+        "A46",
+        "A134",
+        "A136",
+        "A140"
       ],
-      "remaining": "Decompose client/server/TLS/streaming questions; choose one consumer and provider before broad HTTP claims."
+      "remaining": "Evaluate clients, TLS, streaming and production deployment separately from this local adapter."
     },
     {
       "ids": [
@@ -1183,11 +1376,14 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "The Rust compiler/launcher CLI is not an ANVL command-line parsing library.",
+      "note": "The launcher parses flags and passes typed arguments, including a literal after --. These are host features. ANVL option parsing, subcommands and help as a source API remain unassessed.",
       "sources": [
         "A78",
         "A79",
-        "A46"
+        "A46",
+        "A134",
+        "A135",
+        "A140"
       ],
       "remaining": "Use LOG CLI requirements for typed options, help, malformed/duplicate flags and non-Unicode arguments."
     },
@@ -1295,13 +1491,16 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "No source listener/request-routing server is established.",
+      "note": "The CLI serve adapter handles a single POST / route on loopback with up to 8 KiB of headers, 4 KiB of UTF-8 body and 64 KiB of response. The ANVL program has no source listener or routing API here.",
       "sources": [
         "A78",
         "A79",
-        "A46"
+        "A46",
+        "A134",
+        "A136",
+        "A140"
       ],
-      "remaining": "Start with request limits, response framing and handler failure; production-readiness requires separate load/security evidence."
+      "remaining": "Keep the local adapter distinct from a general server API and production load or security qualification."
     },
     {
       "ids": [
@@ -1393,13 +1592,16 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "JSON workload routines are not a CSV parser/writer.",
+      "note": "The stats program reads one signed 32-bit decimal integer per row with LF or CRLF within 4096 bytes. It has no header, quoting, multiple columns or writer. A general delimited-table API remains unassessed.",
       "sources": [
         "A78",
         "A79",
-        "A46"
+        "A46",
+        "A134",
+        "A137",
+        "A142"
       ],
-      "remaining": "Select dialect and quoting/error rules with independent fixtures; include multiline fields and output-injection handling."
+      "remaining": "Check multicolumn dialects, quoting, malformed rows and output handling before expanding this application example."
     },
     {
       "ids": [
@@ -1617,15 +1819,20 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Bounded scalar if/else and direct forward-call programs execute in inspected witnesses. At a7f55af (feat/enums, unmerged) the signature check admits Copy parameter/result types other than generic records, read text parameters and text results, so signed, char, tuple and Copy enum parameters/results run; functions with the alloc effect or take parameters are still rejected (signature), and else-if chains are rejected as if_shape.",
+      "note": "Scalar conditions, direct calls and forward references have source witnesses. Else-if chains skip unreached tests and bodies. Additional examples cover take parameters, generic functions and allocating library calls.",
       "sources": [
         "A2",
         "A8",
         "A103",
         "A98",
-        "A99"
+        "A99",
+        "A118",
+        "A120",
+        "A124",
+        "A129",
+        "A134"
       ],
-      "remaining": "Qualify else-if chains, each broader source shape, callable form and backend before expanding the claim; merge/requalify feat/enums on main."
+      "remaining": "Check evaluation order, ownership and failure paths for each additional signature and backend."
     },
     {
       "ids": [
@@ -1663,15 +1870,17 @@
       "ids": [
         "F01.constants"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Named constants and a finite target-aware constant checker exist; checker budgets are not a general compile-time programming or macro facility.",
+      "note": "Named constants and aliases lower to checked values. Source tests cover forward references, nested aggregates, scalar limits, target width and specific failures.",
       "sources": [
         "A1",
         "A15",
-        "A17"
+        "A17",
+        "A118",
+        "A119"
       ],
-      "remaining": "Qualify source lowering and every newly admitted constant form; do not infer arbitrary compile-time execution."
+      "remaining": "Keep validation and materialization limits for new constant forms. Arbitrary compile-time programs remain outside this scope."
     },
     {
       "ids": [
@@ -1679,14 +1888,16 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Return is in the grammar; the cc2e1dfe lowering rejected it. At a7f55af (feat/enums, unmerged) unit and value returns execute on reference/SSA W32/W64: return skips later work including a following panic, keeps completed inout updates, exits nested loops, and wrong return types are rejected. Raw-IR Return seeds remain a separate layer.",
+      "note": "Unit and value returns skip later work, preserve completed inout updates and exit nested loops. Source contract tests check ensures on explicit and implicit returns.",
       "sources": [
         "A1",
         "A2",
         "A102",
-        "A7"
+        "A7",
+        "A118",
+        "A128"
       ],
-      "remaining": "Merge/requalify on main; qualify return across affine locals/drops, contract-bearing functions (still rejected) and backends beyond reference/SSA."
+      "remaining": "Compare return and cleanup across more affine locals, nested control flow and backends."
     },
     {
       "ids": [
@@ -1769,12 +1980,16 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Non-generic Copy-record literals, shorthand fields and projections have source witnesses with ordering and malformed-field controls.",
+      "note": "Record literals, shorthand and projections have source witnesses. Tests also cover generic record construction and matching, public Copy and affine fields, ordering and malformed-field diagnostics.",
       "sources": [
         "A2",
-        "A5"
+        "A5",
+        "A118",
+        "A120",
+        "A122",
+        "A124"
       ],
-      "remaining": "Complete generic/affine record and public-interface qualification separately."
+      "remaining": "Check field privacy from a separate client and preserve construction and cleanup order across backends."
     },
     {
       "ids": [
@@ -1783,16 +1998,19 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "At a7f55af (feat/enums, unmerged) Copy enums execute from source on reference/SSA W32/W64: unit, empty, single, multiple and nested tuple payloads, copied values, a user generic enum at a concrete type and the prelude Option/Result, with constructor arguments evaluated once in order. Affine enum values (affine_match) and public enums (public_enum_interface) are not executed, and source construction of record-payload variants is rejected by the checker (T3001); packed-IR and stream-enum evidence remain separate.",
+      "note": "Source tests cover unit, tuple and record payloads, nested constructors and concrete generic instantiations. Public enums with owned text execute in one module. Tests check payload order and interface fingerprints.",
       "sources": [
         "A1",
         "A2",
         "A99",
         "A107",
         "A10",
-        "A105"
+        "A105",
+        "A118",
+        "A120",
+        "A122"
       ],
-      "remaining": "Merge/requalify on main; qualify affine and recursive (Box) enums, record-payload variants and public enum interfaces through actual source execution."
+      "remaining": "Qualify independent clients and backend parity for public and recursive variants."
     },
     {
       "ids": [
@@ -1800,7 +2018,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The checker computes usefulness over bool, tuple, record, enum and generic-payload constructors: a missing case is T3020 with a witness, an unreachable arm T3021, guards never add coverage and open integer domains need a catch-all. At a7f55af (feat/enums, unmerged) an exhaustive match whose final arm is an explicit constructor executes from source; SSA tests a refutable final arm and fails closed when unmatched, superseding the earlier final-catch-all limit. A source-text conformance case is build-rejected with T3020 and witness Maybe::Some(false).",
+      "note": "The checker tests missing cases with T3020 witnesses and unreachable arms with T3021. Guards add no coverage and open integer domains need a catch-all. Source tests exercise exhaustive constructor matches, record patterns and guarded affine fallthrough. SSA also tests unmatched refutable final arms.",
       "sources": [
         "A105",
         "A106",
@@ -1808,9 +2026,12 @@
         "A99",
         "A107",
         "A108",
-        "A117"
+        "A117",
+        "A118",
+        "A120",
+        "A121"
       ],
-      "remaining": "Qualify exhaustiveness for record, guarded and affine matches once those lower; keep missing-case and unreachable-arm rejections alongside the new execution witnesses."
+      "remaining": "Keep exact missing-case and unreachable-arm failures alongside each new executable pattern shape."
     },
     {
       "ids": [
@@ -1819,7 +2040,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Match executes on Copy scrutinees on reference/SSA W32/W64: authenticated stream enums, and at a7f55af (feat/enums, unmerged) Copy tuples, enums, Option/Result, nested payload bindings, wildcards and bool/integer/char literal patterns, including never-first arms. Let-pattern destructuring (pattern), record patterns, guards (guarded_match) and affine scrutinees (affine_match) remain rejected.",
+      "note": "Match arms destructure tuples, enums and nested generic records. Guards can fall through before an affine payload moves into the selected arm. Literal and wildcard patterns also have source witnesses. Local let bindings still require an identifier.",
       "sources": [
         "A2",
         "A35",
@@ -1827,23 +2048,33 @@
         "A98",
         "A99",
         "A102",
-        "A107"
+        "A107",
+        "A118",
+        "A120",
+        "A121",
+        "A130",
+        "A134"
       ],
-      "remaining": "Qualify let destructuring, record patterns, guards and affine/moving matches separately; no fresh execution was performed by this documentary pass."
+      "remaining": "Keep let destructuring separate and check ownership and exhaustiveness for each new pattern shape."
     },
     {
       "ids": [
         "F03.recursive_data"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "TYP-004 requires storage cycles to cross Box; Option/Result alone do not add indirection. Checker tests accept boxed recursion and reject direct, aliased, mutual and nested nonindirected cycles with T3006. At a7f55af programs/10_binary_tree still needs affine recursive enums and box/unbox execution.",
+      "note": "TYP-004 requires storage cycles to cross Box. The checker rejects nonindirected cycles with T3006. The binary-tree program and provisional Vec<T> exercise boxed recursion, allocation, traversal and moves.",
       "sources": [
         "A33",
         "A34",
-        "A115"
+        "A115",
+        "A118",
+        "A129",
+        "A130",
+        "A134",
+        "A145"
       ],
-      "remaining": "Qualify source allocation, traversal, ownership and runtime behavior separately; storage/checker evidence does not establish an executable linked-data library."
+      "remaining": "Measure deep recursion and cleanup on allocation or resource failure for each backend."
     },
     {
       "ids": [
@@ -1851,28 +2082,35 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Non-generic Copy records can be reconstructed by full literal (A7 checks all twelve original/sibling components) and, at a7f55af (feat/enums, unmerged), updated by direct field assignment on var bindings, nested fields and inout parameters, leaving earlier copies and siblings unchanged (A104). There is no dedicated update/spread expression and no generic/affine record update.",
+      "note": "Copy records support reconstruction and direct field writes on var bindings, nested fields and inout parameters with independent copies. The provisional vector rebuilds generic records with owned members by match and construction.",
       "sources": [
         "A2",
         "A7",
-        "A104"
+        "A104",
+        "A118",
+        "A120",
+        "A129",
+        "A130",
+        "A134"
       ],
-      "remaining": "Keep field assignment and reconstruction as the scoped mechanisms; require consumer evidence before update/spread syntax; qualify generic/affine records separately."
+      "remaining": "Keep direct writes distinct from reconstruction. Check generic and affine field assignment separately from any proposed spread syntax."
     },
     {
       "ids": [
         "F03.pattern_guards"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Guard syntax is accepted and the checker excludes guards from coverage, but source lowering still rejects guarded_match at a7f55af; the CLI reports it as CLI0001 at the match location.",
+      "note": "Guarded matches execute in order. Tests cover false guards preserving updates, fallthrough with owned payloads, forbidden moves and a guard that never returns. Guards remain excluded from coverage.",
       "sources": [
         "A1",
         "A2",
         "A106",
-        "A113"
+        "A113",
+        "A118",
+        "A121"
       ],
-      "remaining": "Implement and qualify guard evaluation, effects and ownership joins before claiming executable support."
+      "remaining": "Retain exact ownership failures and compare guards with effects across backends."
     },
     {
       "ids": [
@@ -1880,14 +2118,18 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "At a7f55af (feat/enums, unmerged) Copy tuples execute from source on reference/SSA W32/W64: unit, singleton and nested tuples, tuple results, tuple match patterns, elements evaluated once in order, and arity/element-type T3001 rejections. Affine tuples and let-tuple destructuring remain rejected.",
+      "note": "Source tests cover unit, singleton and nested tuples, return values, patterns, evaluation order and T3001 arity and element errors. Library operations also return and match tuples containing an owned vector and Option<text>.",
       "sources": [
         "A1",
         "A2",
         "A98",
-        "A114"
+        "A114",
+        "A118",
+        "A129",
+        "A130",
+        "A134"
       ],
-      "remaining": "Merge/requalify on main; qualify affine tuples, let destructuring and backends beyond reference/SSA."
+      "remaining": "Qualify let destructuring separately and compare owned tuple cleanup across backends."
     },
     {
       "ids": [
@@ -1935,18 +2177,37 @@
     },
     {
       "ids": [
-        "F04.dynamic_array",
         "F04.hash_map",
         "F04.set"
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "Growable sequences, maps and sets are explicitly in the existing practical-collections comparison, without a selected source API or complete implementation.",
+      "note": "The provisional --std collection is an ordered AVL map. Hash-based lookup and a distinct set API remain unassessed.",
       "sources": [
         "A11",
-        "A12"
+        "A12",
+        "A131",
+        "A140"
       ],
-      "remaining": "Choose representation/API from the bounded-buffer and frequency-map consumer, then test growth, invalidation, allocation and retention."
+      "remaining": "Compare against the ordered map on a real consumer before choosing hashing or set semantics."
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "current": "bounded",
+      "intent": "candidate",
+      "note": "The provisional --std Vec<T> is a growable indexed tree. Push, pop, get and set consume the old vector and return its successor. Tests cover growth past 64, past-end None, replacement, empty pop and owned text. There is no contiguous storage guarantee.",
+      "sources": [
+        "A11",
+        "A12",
+        "A129",
+        "A130",
+        "A134",
+        "A135",
+        "A140"
+      ],
+      "remaining": "Measure path rebuilding, allocation and retention. Qualify contiguous layout or borrowed views separately if a consumer needs them."
     },
     {
       "ids": [
@@ -1999,12 +2260,16 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "u8/u16/u32/u64/usize source values have literal expected values and overflow/type negatives (u16 added at a7f55af, feat/enums, unmerged); bitwise &, |, ^ and ~ run on u32 at a7f55af. Not every width/operator/backend combination is qualified.",
+      "note": "Tests cover u8 through u128 and usize, including u128::MAX, checked addition overflow and unsigned conversion boundaries. Bitwise operations also have u32 witnesses.",
       "sources": [
         "A2",
         "A6",
         "A11",
-        "A104"
+        "A104",
+        "A118",
+        "A125",
+        "A126",
+        "A127"
       ],
       "remaining": "Attach exact additional operator and target evidence rather than extrapolating from counter widths."
     },
@@ -2014,14 +2279,15 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Unsigned counter overflow panics in the original witnesses; at a7f55af (feat/enums, unmerged) signed i8-i128 add/subtract/negate overflow, MIN/-1 and MIN%-1 panic as Overflow and division by zero as DivideByZero, matching INT-001/INT-002.",
+      "note": "Unsigned counter overflow panics in the original witnesses. At a7f55af signed i8-i128 add/subtract/negate overflow, MIN/-1 and MIN%-1 panic as Overflow and division by zero as DivideByZero, matching INT-001/INT-002. Decision 0052 retains overflow checks in release unless proven unnecessary.",
       "sources": [
         "A2",
         "A6",
         "A103",
-        "A11"
+        "A11",
+        "A147"
       ],
-      "remaining": "Qualify multiplication edge cases per signed width, release-mode policy (an open owner question) and other backends."
+      "remaining": "Qualify multiplication at each signed width, compare release outcomes with the interpreters and verify the source locations reported for retained checks."
     },
     {
       "ids": [
@@ -2029,30 +2295,38 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "At a7f55af (feat/enums, unmerged) i8/i16/i32/i64/i128 source parameters, results, literals and unary negation execute on reference/SSA W32/W64 with MIN/MAX boundaries, truncating division/remainder signs and checked overflow; & on i8 and ~ on i128 also run. Signed shifts, |, ^ and multiplication overflow are not witnessed.",
+      "note": "Source tests cover i8 through i128, MIN/MAX, negation, truncating division, remainder signs and overflow. Decision 0051 conversions have checked, wrapping and saturating integer witnesses at signed and unsigned boundaries.",
       "sources": [
         "A2",
         "A103",
         "A104",
-        "A39"
+        "A39",
+        "A118",
+        "A125",
+        "A126",
+        "A127"
       ],
-      "remaining": "Merge/requalify on main; qualify signed shifts, conversions (no API yet) and backends beyond reference/SSA."
+      "remaining": "Qualify remaining width and operator combinations, including signed shifts, across backends."
     },
     {
       "ids": [
         "F06.binary_float"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "The runtime has Float32/Float64 arithmetic, including canonical NaN results. At a7f55af Copy float types pass the source signature filter, but float literals are not lowered (the CLI reports CLI0001 for 1.0_f32 and basics probe 17 still fails), so there is no source float execution witness.",
+      "note": "Source tests check f32 and f64 literals and arithmetic by bits, including negative zero, infinity and canonical NaN. Decision 0051 conversion tests cover exact checked results, named rounding before range checks, saturation and exceptional values.",
       "sources": [
         "A1",
         "A2",
         "A11",
         "A39",
-        "A113"
+        "A113",
+        "A118",
+        "A125",
+        "A126",
+        "A127"
       ],
-      "remaining": "Add approved source lowering and independent per-format edge witnesses before promoting source support; preserve rounding and NaN boundaries; non-finite display is pending owner choice."
+      "remaining": "Check further operations and target parity independently. These witnesses do not cover a general math library."
     },
     {
       "ids": [
@@ -2157,14 +2431,17 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Literal text lowering/equality and LOG decimal/JSON rendering were inspected; neither proves general interpolation, width/precision formatting, substring search or split/join interfaces. The a7f55af CLI display of entry results (records, arrays, enums, escaped text) is a provisional tooling format, not a source formatting API.",
+      "note": "The provisional --std StringBuilder appends text, characters, booleans, i64 and usize, including boundary values. This leaves interpolation, width and precision controls, substring search and split/join APIs unassessed.",
       "sources": [
         "A1",
         "A2",
         "A5",
         "A40",
         "A42",
-        "A93"
+        "A93",
+        "A133",
+        "A134",
+        "A140"
       ],
       "remaining": "Define the actual consumer contract, including not-found results, empty delimiters, index units and allocation/error behavior; do not expand source syntax merely to mirror another language."
     },
@@ -2175,10 +2452,12 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Ordinary runtime integer arithmetic is checked. Decision 0048's bit-truncating left shift does not establish general wrapping add/multiply or saturating arithmetic APIs.",
+      "note": "Ordinary integer arithmetic remains checked. Decision 0051 supplies wrapping_from and saturating_from for conversions. Those policies and the bit-truncating left shift in Decision 0048 do not establish general wrapping or saturating arithmetic.",
       "sources": [
         "A24",
-        "A39"
+        "A39",
+        "A126",
+        "A127"
       ],
       "remaining": "Compare explicit numeric modes only for a real consumer; freeze min/max and overflow witnesses before any semantic choice."
     },
@@ -2204,16 +2483,18 @@
       "ids": [
         "F07.function_values"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "unselected",
-      "note": "Function-type syntax and canonical function types exist. Source preflight supports only its bounded value subset; function-typed parameters/results fail the signature filter. Call lowering requires direct-declaration facts, not an arbitrary callable value. This is a specified notation boundary, not stored/passed/returned function-value execution.",
+      "note": "Source tests store named functions in locals, pass, return and invoke them, check effect inclusion and distinguish borrowing for a call from moving with take. Generic function values need a concrete type.",
       "sources": [
         "A1",
         "A2",
         "A34",
-        "A43"
+        "A43",
+        "A118",
+        "A124"
       ],
-      "remaining": "B3 must choose and qualify callable representation, dispatch, effects and ownership before first-class source execution; add positive value-flow plus invalid-signature/escape controls."
+      "remaining": "Keep capture, anonymous functions and escaping environments separate from named targets."
     },
     {
       "ids": [
@@ -2234,19 +2515,40 @@
       "ids": [
         "F07.lexical_capture",
         "F07.mutable_capture",
-        "F07.escaping_closure",
-        "F07.higher_order"
+        "F07.escaping_closure"
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "Current call lowering targets declarations. Decision0025's short-lived accesses explicitly do not authorize capture or escaping access; canonical function notation is not a capture environment, higher-order source API or lifetime proof. B3's Rust comparisons remain research witnesses.",
+      "note": "Named functions can be passed and returned. These witnesses supply no captured environment or permission for short-lived access to escape under Decision 0025.",
       "sources": [
         "A1",
         "A2",
         "A43",
-        "A44"
+        "A44",
+        "A118",
+        "A124"
       ],
       "remaining": "B3/B5/B6 need separate capture ownership, mutation/aliasing, invocation capability, retention/escape, cleanup and effect contracts; compare explicit state and scoped callbacks before an approved extension."
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "current": "bounded",
+      "intent": "candidate",
+      "note": "A typed apply function accepts named functions and a chooser returns a callable. The provisional map uses order and copy callbacks, including for owned text.",
+      "sources": [
+        "A1",
+        "A2",
+        "A43",
+        "A44",
+        "A118",
+        "A124",
+        "A131",
+        "A132",
+        "A134"
+      ],
+      "remaining": "Extend callback error, ownership and effect tests independently of any closure proposal."
     },
     {
       "ids": [
@@ -2397,15 +2699,19 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Grammar permits a single result type, including tuple notation. At a7f55af (feat/enums, unmerged) Copy tuple results execute and are matched by tuple patterns, but no documented multiple-result convention or ABI exists, let destructuring is rejected and affine tuples are excluded. Record-valued results also bundle fields.",
+      "note": "A function has one result type. The provisional vector library returns tuples pairing an owned vector with an optional value, destructured in match arms. This leaves a distinct multiple-result ABI unassessed.",
       "sources": [
         "A1",
         "A2",
         "A40",
         "A43",
-        "A98"
+        "A98",
+        "A118",
+        "A129",
+        "A130",
+        "A134"
       ],
-      "remaining": "B3/B4 must decide whether tuples are the documented convention, then qualify let destructuring, ownership and ABI; reuse explicit records where already supported."
+      "remaining": "Qualify let patterns and independent calling conventions separately from tuple or record results."
     },
     {
       "ids": [
@@ -2440,15 +2746,17 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "Grammar permits pub on fields; the inspected resolver test checks private ITEM access, not private field access. Public record source export is explicitly rejected as public_record_interface until complete interface shape metadata. No executed cross-module field-privacy qualification follows from these foundations.",
+      "note": "The grammar permits pub fields. Public records execute within a single module and field names, order and types affect the interface fingerprint. Existing private-item resolver checks leave cross-module field access unqualified.",
       "sources": [
         "A1",
         "A2",
         "A49",
         "A50",
-        "A53"
+        "A53",
+        "A118",
+        "A122"
       ],
-      "remaining": "At B4/B9 admit public shape first, then add successful clients plus exact unauthorized field-read/construction failures before promoting executable field privacy."
+      "remaining": "Test an external client with successful permitted access and exact private read and construction failures."
     },
     {
       "ids": [
@@ -2456,12 +2764,14 @@
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "Private items and nominal identities exist, and the checker has an internal Opaque shape. They do not establish a public source API through which clients use a representation-hidden type: current public record lowering rejects that boundary.",
+      "note": "Public records now have executable examples and interface fingerprints. Private items, nominal identity and the internal Opaque type leave representation hiding from external clients unassessed.",
       "sources": [
         "A2",
         "A48",
         "A51",
-        "A52"
+        "A52",
+        "A118",
+        "A122"
       ],
       "remaining": "Compare an admitted abstract public type plus constructors/operations against the direct baseline at the two-provider consumer; prove clients cannot construct or inspect hidden state."
     },
@@ -2909,7 +3219,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Explicit type parameters are accepted by grammar/checker, and Pair<T> field substitution has a checker witness. At a7f55af (feat/enums, unmerged) Copy generic enums execute at concrete instantiations: a user enum E<T> at E<bool> and prelude Option/Result at several argument types (A99, A100, A101). Generic records are still rejected (generic_record and the signature shortcut) and generic functions do not execute.",
+      "note": "Source tests instantiate generic records and enums, destructure Pair<u32> and construct Boxed<u8>. The provisional vector exercises Vec<usize> and Vec<text>. Program 11 combines a two-parameter Pair with generic helpers.",
       "sources": [
         "A1",
         "A2",
@@ -2917,26 +3227,39 @@
         "A56",
         "A99",
         "A52",
-        "A34"
+        "A34",
+        "A118",
+        "A120",
+        "A123",
+        "A124",
+        "A129",
+        "A130",
+        "A134",
+        "A146"
       ],
-      "remaining": "Execute generic records (programs/11) and one container at two concrete types with misuse cases; the compilation strategy for generics is an open owner question."
+      "remaining": "Retain bad argument and ownership cases and compare instantiation costs and backend behavior on larger containers."
     },
     {
       "ids": [
         "F15.generic_functions"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Explicit universal binders, bounded call-local substitution and argument/expected-result inference exist in the checker; after e0d74ad9 evidence from later complete arguments is gathered before contextual constructors (unwrap_or(Option::None, 40_u64) type-checks). Source elaboration still rejects generic_or_contract, so basics probe 27 and programs/11 do not run.",
+      "note": "Source tests execute id<T> at u8 and bool in one program, recursive calls with changed type arguments and a generic helper passed as a function value. Program 11 uses swap and unwrap_or. Missing monomorphic evidence is rejected with T3004.",
       "sources": [
         "A1",
         "A2",
         "A34",
         "A54",
         "A55",
-        "A109"
+        "A109",
+        "A118",
+        "A123",
+        "A124",
+        "A143",
+        "A146"
       ],
-      "remaining": "B4: execute one consumer algorithm at two concrete types against literal expected results and misuse cases; the owner must choose specialization or sharing first."
+      "remaining": "Measure instance limits, compile time, code size and backend parity. The observed strategy does not settle a permanent language or ABI choice."
     },
     {
       "ids": [
@@ -2944,7 +3267,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Monomorphic local inference is witnessed by the source_elaboration exact graph/result test (literal u8 42, W64 helper). Checker tests use concrete arguments and expected results for call-local generic inference; at a7f55af later arguments supply evidence, with T3001 for conflicts and T3004 for absent evidence. No fresh execution or whole-program generalization claim.",
+      "note": "Local monomorphic inference and call-local generic inference use arguments or result context. Program 11 supplies later evidence to unwrap_or(Option::None, 40_u64). Source tests distinguish a typed generic function value from an unconstrained one rejected with T3004.",
       "sources": [
         "A2",
         "A52",
@@ -2952,9 +3275,13 @@
         "A34",
         "A54",
         "A55",
-        "A109"
+        "A109",
+        "A118",
+        "A123",
+        "A124",
+        "A146"
       ],
-      "remaining": "B4/B10: retain wrong-result T3003, conflicting T3001 and absent T3004 controls; mutually incomplete constructor arguments still need a complete evidence source; generic execution and backends remain separate."
+      "remaining": "Retain T3001 conflicts, missing evidence and wrong-result controls. Do not infer whole-program generalization."
     },
     {
       "ids": [
@@ -3014,15 +3341,17 @@
       "ids": [
         "F15.specialization"
       ],
-      "current": "unassessed",
+      "current": "bounded",
       "intent": "unselected",
-      "note": "Checker template substitution is not executable specialization. The inspected source preflight rejects generic functions; neither user-selected specialized implementations nor automatic source monomorphization/code-size guarantees are qualified here.",
+      "note": "The source elaborator creates reachable copies keyed by definition and closed type arguments. Tests exercise multiple instantiations, recursive calls and a per-definition limit. This covers automatic instantiation only.",
       "sources": [
         "A2",
         "A52",
-        "A55"
+        "A55",
+        "A123",
+        "A124"
       ],
-      "remaining": "B4/B10: same algorithm/two types, compare concrete duplication, specialization and shared representation on compile time, code size, runtime and diagnostics at the existing gate."
+      "remaining": "Compare size, compilation cost and throughput with sharing. User-defined specializations and long-term backend policy remain separate questions."
     },
     {
       "ids": [
@@ -3043,16 +3372,18 @@
       "ids": [
         "F16.structural_typing"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "candidate",
-      "note": "TYP003 treats tuples, arrays and functions structurally while structs/enums remain nominal. CanonicalType/check_call compare tuple elements and array length/element shape. This corrects an inherited underclaim; it is not structural record/trait conformance or arbitrary duck typing. At a7f55af (feat/enums, unmerged) Copy tuple values also execute across function boundaries with arity/element-type T3001 rejections (A98); function types still do not execute, so the status is unchanged.",
+      "note": "TYP003 treats tuples, arrays and functions structurally. Tuple calls reject wrong arity or element types and named functions fit a matching function type, with T3001 on incompatible argument width. Records and enums retain nominal identity.",
       "sources": [
         "A54",
         "A52",
         "A34",
-        "A98"
+        "A98",
+        "A118",
+        "A124"
       ],
-      "remaining": "B4/B7: distinguish equality of existing structural types from proposed width/subtype relations; external JSON adapters still need validation and negative field/type fixtures."
+      "remaining": "Keep structural equality separate from structural record subtyping or trait conformance."
     },
     {
       "ids": [
@@ -3087,16 +3418,19 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "TYP001 specifies non-null types with absence as Option<T>. At a7f55af (feat/enums, unmerged) Option::Some/None construction, matching and ? propagation execute for Copy payloads on reference/SSA W32/W64, and text::scalar_at reports absence as None. This is not foreign-data validation or affine-payload coverage.",
+      "note": "TYP001 models absence with Option<T>. Source tests check Some, None and ? for Copy payloads. Vector operations also return Option<text> with owned results.",
       "sources": [
         "A54",
         "A1",
         "A2",
         "A99",
         "A100",
-        "A101"
+        "A101",
+        "A129",
+        "A130",
+        "A134"
       ],
-      "remaining": "B6/B7: qualify affine payloads and reject malformed foreign values independently; retain distinct panic/resource outcomes."
+      "remaining": "Check foreign-data validation and ownership on further failure paths separately."
     },
     {
       "ids": [
@@ -3314,14 +3648,16 @@
       ],
       "current": "specified",
       "intent": "retain",
-      "note": "Declarations are private by default; pub and explicit reexports control resolver visibility. Existing N2005 private-access controls concern items, not field privacy or complete public nominal lowering.",
+      "note": "The resolver checks private items, public imports and reexports. Public records and enums now execute within one module and their shape affects the public interface fingerprint. External client execution remains unqualified.",
       "sources": [
         "A1",
         "A49",
         "A53",
-        "A50"
+        "A50",
+        "A118",
+        "A122"
       ],
-      "remaining": "B4/B9: successful external clients plus private-access failures, including public shape prerequisites; a rejection-only suite is not a usable module system."
+      "remaining": "Pair successful external client execution with exact private-item and private-field failures."
     },
     {
       "ids": [
@@ -3343,13 +3679,16 @@
       ],
       "current": "unassessed",
       "intent": "unselected",
-      "note": "Canonical public-interface records and hashes are a layered foundation, not a demonstrated independently compiled library/client artifact pipeline. Source ABI, linking and interface evolution must be qualified separately.",
+      "note": "Public nominal shape and interface fingerprints have tests. The --std path shares one module with the application, leaving independent library compilation and linking unassessed.",
       "sources": [
         "A53",
         "A51",
-        "A50"
+        "A50",
+        "A118",
+        "A122",
+        "A135"
       ],
-      "remaining": "B9: build library and client independently, test compatible/incompatible changes and stale artifacts; measure rebuild cost only after a usable public export exists."
+      "remaining": "Build clients and providers independently and test compatible changes, incompatible changes and stale artifacts."
     },
     {
       "ids": [
@@ -3853,15 +4192,19 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "ERR001 fixes Some/None without implicit lifting. At a7f55af (feat/enums, unmerged) source Option::Some/None construction, nested payloads and matching execute for Copy payloads on reference/SSA W32/W64. Affine payloads are not executed.",
+      "note": "ERR001 fixes Some and None without implicit lifting. Source tests cover nested Copy payloads. Program 11 uses a generic fallback and the provisional vector tests match owned text payloads and past-end None.",
       "sources": [
         "A66",
         "A2",
         "A99",
         "A101",
-        "A13"
+        "A13",
+        "A129",
+        "A130",
+        "A134",
+        "A146"
       ],
-      "remaining": "Merge/requalify on main; qualify affine payloads, generic helper functions and backends beyond reference/SSA."
+      "remaining": "Test cleanup after failed operations and compare owned payloads across backends."
     },
     {
       "ids": [
@@ -3869,15 +4212,17 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "ERR002 fixes Ok/Err for recoverable failures with explicit error types. At a7f55af (feat/enums, unmerged) source Result::Ok/Err construction, nested error payloads and matching execute for Copy payloads on reference/SSA W32/W64. Fallible allocation results and affine payloads are not source-executed.",
+      "note": "ERR002 defines explicit Ok and Err cases. Source tests cover nested error payloads and both branches of a generic pass-through helper instantiated with u32 and bool.",
       "sources": [
         "A66",
         "A2",
         "A99",
         "A100",
-        "A68"
+        "A68",
+        "A143",
+        "A144"
       ],
-      "remaining": "Qualify affine payloads, try_box/AllocError results and multi-step recovery before claiming general usability."
+      "remaining": "Qualify owned payloads, try_box and AllocError separately from these recoverable errors."
     },
     {
       "ids": [
@@ -3913,16 +4258,18 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "ERR003/005 define consuming ? for matching Option/Result families with an unchanged error type. At a7f55af (feat/enums, unmerged) source ? executes on reference/SSA W32/W64: success continues, None/Err return before later mutation, chained ?? and differing success types work, and wrong family/error type is rejected with T3001. Affine payload propagation is not executed.",
+      "note": "ERR003/005 require matching Option or Result families and an unchanged error type. Source tests cover early exit before mutation, chained ?? and T3001 rejection of incompatible uses. The generic pass helper tests both outcomes of Result<u32,bool>.",
       "sources": [
         "A66",
         "A2",
         "A100",
         "A107",
         "A74",
-        "A13"
+        "A13",
+        "A143",
+        "A144"
       ],
-      "remaining": "Qualify affine-payload propagation with drops, generic functions and other backends; merge/requalify on main."
+      "remaining": "Check owned payload propagation, cleanup and additional backends independently."
     },
     {
       "ids": [
@@ -3971,18 +4318,20 @@
       "ids": [
         "F24.contracts"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Restricted requires/ensures are checked; the IR machine evaluates contract checks even when a proof hint says discharged. Current source preflight explicitly rejects contract-bearing functions, so checker/IR evidence is not source execution.",
+      "note": "Source requires and ensures execute in order. Tests check failed preconditions before body updates, explicit and implicit returns, final inout values, affine borrows and restrictions on clause contents. Runtime checks remain in the inspected proof-metadata case.",
       "sources": [
         "A66",
         "A67",
         "A16",
         "A68",
         "A74",
-        "A2"
+        "A2",
+        "A118",
+        "A128"
       ],
-      "remaining": "Qualify source lowering, ordered failure and result access before changing the layered status; preserve independent false-proof controls."
+      "remaining": "Retain failed-condition and proof controls for each backend and keep proof coverage separate from runtime checks."
     },
     {
       "ids": [
@@ -4002,15 +4351,17 @@
       "ids": [
         "F24.effect_types"
       ],
-      "current": "specified",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Function types contain closed io/alloc/panic sets with declared upper bounds and bounded least-fixed-point private inference. Direct contextual widening is restricted, not arbitrary subtyping or runtime authorization.",
+      "note": "Signatures constrain the closed io, alloc and panic effects. Source tests pass a pure function to a panic-capable parameter and reject undeclared transitive panic through indirect calls with E5001.",
       "sources": [
         "A66",
         "A67",
-        "A16"
+        "A16",
+        "A118",
+        "A124"
       ],
-      "remaining": "Preserve literal rejection and imported-summary controls when exposing broader source functions or library effects."
+      "remaining": "Preserve inference and imported-summary controls. Check actual host authority separately from an effect signature."
     },
     {
       "ids": [
@@ -4671,15 +5022,20 @@
       "ids": [
         "F04.ordered_map"
       ],
-      "current": "unassessed",
+      "current": "bounded",
       "intent": "unselected",
-      "note": "No named ANVL ordered-map API is established by the closed prelude or current bounded collection inventory; Rust BTreeMap inside the compiler is not one.",
+      "note": "The provisional --std Map<K,V> uses an AVL tree and requires a consistent total order. The tests cover insertion, lookup, replacement, removal and sorted draining by map_first, including owned text.",
       "sources": [
         "A78",
         "A11",
-        "A12"
+        "A12",
+        "A131",
+        "A132",
+        "A134",
+        "A135",
+        "A140"
       ],
-      "remaining": "At the collections consumer, freeze insertion-versus-key order, comparator/equality rules, complexity and mutation behavior."
+      "remaining": "Measure path rebuilding and allocation. Check comparator misuse and more workloads before treating the API as stable."
     },
     {
       "ids": [
@@ -5123,13 +5479,16 @@
       "ids": [
         "F33.aot_native"
       ],
-      "current": "unassessed",
+      "current": "bounded",
       "intent": "retain",
-      "note": "Direct LLVM is the accepted production-native direction; experiments do not establish a completed production native compiler or qualified targets.",
+      "note": "The native SDK path on Linux x86-64 compiles a worker before execution. Gated CLI tests compare interpreter and native results for calculator and stats, including error cases.",
       "sources": [
-        "A17"
+        "A17",
+        "A138",
+        "A139",
+        "A140"
       ],
-      "remaining": "Complete current-input native backend and target gates; do not use stale experimental hashes as fresh qualification."
+      "remaining": "Measure performance and qualify additional programs, targets and release deployment separately from this development path."
     },
     {
       "ids": [
@@ -5206,7 +5565,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The source elaborator lowers tested scalar, while and array workloads for reference/SSA execution; at a7f55af (feat/enums, unmerged) also loop exits/return, signed scalars, Copy tuples/enums/Option/Result, ? and text queries, with configurable finite CLI limits. Named witnesses do not qualify every accepted grammar form.",
+      "note": "Reference and SSA witnesses include scalar, array, loop and text workloads, matches with guards, affine records, named and generic functions, numeric conversions and source contracts. Provisional --std examples compare lowered and reference behavior.",
       "sources": [
         "A2",
         "A3",
@@ -5216,9 +5575,17 @@
         "A100",
         "A102",
         "A103",
-        "A113"
+        "A113",
+        "A118",
+        "A120",
+        "A121",
+        "A124",
+        "A125",
+        "A127",
+        "A128",
+        "A134"
       ],
-      "remaining": "Expand executable coverage through independent source witnesses and backend comparisons; generics, guards, affine aggregates and floats remain outside source execution."
+      "remaining": "Continue comparing literal outcomes and failure reasons across backends. The examples cover a subset of the grammar."
     },
     {
       "ids": [
@@ -5239,15 +5606,18 @@
       "ids": [
         "F33.static_binary"
       ],
-      "current": "unassessed",
+      "current": "bounded",
       "intent": "unselected",
-      "note": "A Rust-built compiler/runner executable and portable modules do not establish a supported standalone native ANVL application distribution with documented system dependencies.",
+      "note": "The Linux x86-64 development executable embeds the source, launcher and compiled worker. Tests run with no toolchain on PATH. Startup revalidates source and requires procfs, executable temporary storage and loopback.",
       "sources": [
         "A17",
         "A89",
-        "A90"
+        "A90",
+        "A138",
+        "A139",
+        "A140"
       ],
-      "remaining": "At M3/M4, inventory linked/runtime/system dependencies and test a clean installation without development tools."
+      "remaining": "Check linked dependencies and clean installations independently. No fully static or portable distribution guarantee follows."
     },
     {
       "ids": [
@@ -5255,13 +5625,15 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The telemetry witnesses test Component admission plus emitted Core-Wasm execution in two engines; they do not execute a Component runtime. Coverage is the bounded pure-Core workload, not all source forms, host capabilities or targets.",
+      "note": "Telemetry tests distinguish Component admission from Core Wasm execution. A separate experimental emitter handles a single read-only text entry. Node checks empty imports and calculator and stats results and errors through a private browser ABI.",
       "sources": [
         "A31",
         "A32",
-        "A11"
+        "A11",
+        "A141",
+        "A142"
       ],
-      "remaining": "Keep admission distinct from execution and attach current per-subfeature/per-target results before widening support."
+      "remaining": "Test browser hosts and every additional feature and target separately. Component execution remains outside these witnesses."
     },
     {
       "ids": [

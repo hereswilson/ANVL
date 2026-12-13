@@ -18,7 +18,7 @@ unqualified until their owning checks are reconciled.
 
 ## At a glance
 
-[Current execution](#current-application-execution) · [Task details](#task-details)
+[Product goals](#product-goals) · [Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Current execution](#current-application-execution) · [Task details](#task-details)
 · [Features](#language-features) · [Native roadmap](#native-compiler-roadmap)
 · [Programs](#proof-program-portfolio) · [FORGE and Performance Lab](#ecosystem-path)
 
@@ -45,6 +45,314 @@ unqualified until their owning checks are reconciled.
 | UPGRADE | 2 | 0 | 0 | 0 | 2 |
 
 85 task cards. Milestone gate completion is not completion of every subsequent implementation slice.
+
+## Product goals
+
+**First, preserve correct programs and the limits on what they can do.** A
+faster change that misses a caller, weakens a contract or widens authority
+fails. Check an expected answer independently, including a case that should
+fail. Keep one readable source. Try optional agent views and external proof
+tools on the same task before adding complexity to ordinary edits.
+
+Compare the current workflow with one change at a time. Hold inputs, budgets
+and acceptance tests fixed. Use the [product contract](experiments/process-018/ai-native-contract.md)
+and [guide §0.10](anvl_unified_development_guide_v0_4.md) for the full measures.
+The evidence below is scoped to the linked workloads.
+
+| Goal | What counts as improvement | Evidence and next comparison |
+| --- | --- | --- |
+| Faster verified changes | Less time from assignment through independent acceptance, including setup, retries and review. Report completion, failures and safe abstentions alongside median and tail time. | **Inconclusive.** The [original trial](experiments/agent-usability-001/results.json) recorded 63 and 65 secure successes per 100. Repeat matched edits with identical checker inputs and hidden caller tests. |
+| Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
+| Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
+| Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
+| Competitive builds and execution | [Targets](examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows clean builds](examples/basics/bench/README.md) beat the remeasured C and Go medians at 1k functions and trail both at 10k. Check cached answers against fresh ones. Measure native modes only after they actually run and agree. |
+| Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
+
+**When goals conflict**, keep the simpler working default if evidence is
+missing or a saving shifts work to reviewers. For example, a smaller prompt
+that hides an affected caller loses. A slower clean build may be worth a
+faster edit loop only if both stay within their budgets. Show both results.
+For the [controlled agent study](spec/decisions/0035-causal-agent-benchmark.md)
+use its preregistered success, cost and authority rules. Reopen a choice if
+the advantage disappears on a new workload or a regression surfaces.
+
+## Original roadmap
+
+**32 of 33 first-backlog entries have completed cards.** Outstanding by exact ID — COMP0 (no task card).
+
+<details>
+<summary>First implementation backlog from guide §66</summary>
+
+| ID | Task status | Original task |
+| --- | --- | --- |
+| [M0-000](tasks/M0-000.json) | complete | Import v0.3.1 authority graph and reject any guide/kit/schema/hash mismatch. |
+| [M0-001](tasks/M0-001.json) | complete | Create monorepo, contribution policy, license, code owners, CI skeleton, and generated-artifact policy. |
+| [M0-002](tasks/M0-002.json) | complete | Generate keyword, operator, constant, diagnostic, semantic-kind, rule, obligation, and schema bindings from the graph. |
+| [M0-003](tasks/M0-003.json) | complete | Implement task, evidence, target, profile, experiment, authority, and slice-completeness schemas. |
+| [M0-004](tasks/M0-004.json) | complete | Create rule-to-obligation coverage report and fail CI on orphan or stale normative assets. |
+| [M0-005](tasks/M0-005.json) | complete | Create deterministic command runner and JSON result envelope. |
+| [M0-006](tasks/M0-006.json) | complete | Establish independent-semantics track and mechanization skeleton before static semantics expand. |
+| [M1A-001](tasks/M1A-001.json) | complete | Implement UTF-8 byte source model, line mapping, and invalid-byte diagnostic. |
+| [M1A-002](tasks/M1A-002.json) | complete | Implement lossless lexer with nested comments, literal normalization, and trivia. |
+| [M1A-003](tasks/M1A-003.json) | complete | Implement immutable full-fidelity green syntax nodes, navigable red wrappers, checked construction, session identity, and observable structural reuse. |
+| [M1A-004](tasks/M1A-004.json) | complete | Implement precedence parser and bounded deterministic recovery from EBNF. |
+| [M1A-005](tasks/M1A-005.json) | complete | Implement the canonical formatter, parse/format/parse and idempotence properties, and reuse-aware single-edit incremental reparse with clean-parse equivalence. |
+| [M1B-001](tasks/M1B-001.json) | complete | Implement module graph, explicit imports, visibility, and symbol IDs. |
+| [M1B-002A](tasks/M1B-002A.json) | complete | Compare shared obligation representations and semantic identity/evolution models; retain M1B-002's bounded bidirectional design as the conservative type-checking baseline. |
+| [M1B-002](tasks/M1B-002.json) | complete | Implement type representations and bidirectional checking. |
+| [M1B-003](tasks/M1B-003.json) | complete | Implement operator registry and exact built-in typing. |
+| [M1B-004](tasks/M1B-004.json) | complete | Implement constant dependency/evaluation engine and diagnostics. |
+| [M1B-005](tasks/M1B-005.json) | complete | Implement closed variants, qualified constructor patterns, usefulness, and exhaustiveness. |
+| [M1B-005A](tasks/M1B-005A.json) | complete | Compare ownership, mutable-value, region, reference-counting, managed-graph, and hybrid memory/access architectures before public ownership state is fixed. |
+| [M1B-006](tasks/M1B-006.json) | complete | Implement affine move state and definite initialization. |
+| [M1B-007](tasks/M1B-007.json) | complete | Implement read/inout overlap and match-arm access lifetimes. |
+| [M1B-008](tasks/M1B-008.json) | complete | Implement closed effect inference, contracts, and resource model. |
+| [M1C-001](tasks/M1C-001.json) | complete | Implement TSG materialization, domain-separated hashes, and provenance. |
+| [M1C-002](tasks/M1C-002.json) | complete | Implement primary reference interpreter with explicit fallible allocator model. |
+| [M1C-003](tasks/M1C-003.json) | complete | Build the first verified-change CLI vertical proof over parse, analyze, propose, validate, apply, replay, and measured human/agent comparison. |
+| [M1D-001](tasks/M1D-001.json) | complete | Implement Core SSA and verifier. |
+| [M1D-002](tasks/M1D-002.json) | complete | Implement SSA interpreter and semantic-path differential generation. |
+| [M1E-001](tasks/M1E-001.json) | complete | Implement structured diagnostics, completeness metadata, and repair applicability. |
+| [M1E-002](tasks/M1E-002.json) | complete | Compare protocol, incomplete-program, semantic-transaction, and capability-lineage alternatives; define authority-bounded operational/quarantined convergence; then publish exact schemas and implement LSP 3.18 plus authority-pinned initialization. |
+| [M1E-003](tasks/M1E-003.json) | complete | Implement bounded semantic slicing, typed-hole queries, obligation explanations, semantic-transaction validation, capability-delta reporting, and atomic patch application; then run the controlled protocol-state, invalidation, persistent-snapshot, example/structure, and explicit-ambiguity comparisons before promoting any recovered mechanism. |
+| [M1E-004](tasks/M1E-004.json) | complete | Build the first 100-task source-only versus semantic-slice agent benchmark as a causal ANVL-internal comparison. |
+| [M1F-001](tasks/M1F-001.json) | complete | Implement independent semantic model or mechanized executable subset and compare corpora; evaluate whether small translation/safety certificates add unique defect detection beyond mutation, metamorphic, differential, and fuzz evidence. |
+| COMP0 | no task card | After M1E-004, run a separately frozen, version-pinned correction-loop comparison against relevant established and directly AI-oriented toolchains before public parity or superiority positioning. |
+
+</details>
+
+See [selected features and remaining gaps](#language-features) for individual language capabilities.
+
+**8 demonstrated, 2 partial, 12 planned, 0 trials, 0 deferred, 0 declined.** [Update the comparison register](research/feature-comparison-and-prospects-2026.md#original-roadmap).
+
+The [guide](anvl_unified_development_guide_v0_4.md) gives the dependency order
+in §64, milestones in §65 and parallel work in §83. COMP0 also appears in §66.
+Count it once here. **Demonstrated** covers a bounded result with a linked test.
+**Partial** identifies a working piece and an open deliverable. **Planned**
+means the intended result still needs evidence here. It may have design work
+or prototypes elsewhere. These judgments do not renew old qualifications.
+
+**Where to continue** — the [roadmap audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
+puts dependable feedback and a real application first. Preserve the
+[small programs](examples/basics/programs/expected.json), reproduce the
+16-record log limit and establish which native paths actually run. Use the
+[edit and run targets](examples/basics/PERFORMANCE-GOALS.md) to guide optimization.
+
+**Beyond the plan** — the [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+compares nine new proposals with existing work. Start with interactions between
+independent edits, weak contracts and mixed text units. These are research
+choices outside the milestone and selected-feature counts.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| M0 Spec authority · W0/W0I | Demonstrated | The [bootstrap](spec/decisions/0001-authority-bootstrap.md) and generated [bindings](crates/anvl-spec/src/lib.rs) exist. [Authority cases](crates/anvl-elaborate/tests/authority_clarifications.rs) exercise selected language rules. | Reproduce the graph, bindings and obligation coverage at qualification. Check trace gaps separately. |
+| M1A Syntax · W1 | Demonstrated | The [incremental tests](crates/anvl-syntax/tests/format_incremental.rs) compare clean and edited parses and check formatting. | Preserve equivalence, recovery and reuse when the grammar changes. |
+| M1B Static core · W2 | Demonstrated | [Effect checks](crates/anvl-type/tests/effect_contract_resource.rs), [guards](crates/anvl-elaborate/tests/source_guards.rs), [conversions](crates/anvl-elaborate/tests/source_conversions.rs) and [functions](crates/anvl-elaborate/tests/source_functions.rs) cover specific accepted and rejected forms. | Check interactions with ownership, public interfaces and generics against the [feature inventory](research/language-feature-inventory-2026.md). |
+| M1C Execution · W3 | Demonstrated | [Semantic graph](crates/anvl-semantic/tests/semantic_graph.rs) and [reference execution](crates/anvl-runtime/tests/reference_interpreter.rs) have tests. The first [change workflow](tasks/M1C-003.json) has its own bounded record. | Preserve observed values, panics, allocation failures and effect order. Reproduce change and replay results when their inputs change. |
+| M1D Core SSA · W4 | Demonstrated | [Verification](crates/anvl-ssa/tests/core_ssa.rs) and [execution](crates/anvl-ssa/tests/ssa_execution.rs) cover checked IR and comparison with the interpreter. | Keep independently expected answers alongside agreement checks for each new source form. |
+| M1E Agent service · W5 | Demonstrated | [Protocol tests](crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
+| M1F Independent semantics | Demonstrated | An [independent model](crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
+| M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](crates/anvl-wasm/tests/emitter.rs), [Component packaging](crates/anvl-wasm/tests/component.rs) and [source cases](crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
+| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. Both native modes now run directly on the updated Ubuntu host. | Repeat the separate [native](crates/anvl-native/tests/native_scalar.rs) and [standalone](crates/anvl-elaborate/tests/standalone.rs) checks on the pinned Windows MSVC target. Release code generation, translation validation and target tiers remain open. |
+| M4 Bootstrap foundation · W8 | Partial | [Program tests](crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
+| M5 Self-hosting · W9 | Planned | [0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
+| M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
+| M7 Ecosystem preview · W11 | Planned | [Package identity research](experiments/process-018/package-identity-review.md) and the [ecosystem plan](experiments/process-018/ecosystem-validation-path.md) precede a qualified preview. | Exercise distribution, registry trust, docs, debugging, recovery and extension boundaries with pilot applications. |
+| MIG0 Foreign Semantic Graph | Planned | [Migration research](experiments/process-018/migration-lessons.md) informs the design. No foreign graph and manifest are demonstrated here. | Preserve source provenance and explicitly mark unsupported constructs in a fixture. |
+| MIG1 Translation pilot | Planned | The pilot still needs a selected source subset and an independent differential harness. | Compare outputs and failures on original and translated programs. |
+| MIG2 Mixed builds | Planned | Cross-language dependency tracking, generated adapters and rollback remain open. | Rebuild a mixed project, change a boundary and demonstrate rollback. |
+| MIG3 Safety lifting | Planned | No reviewed migration discharges the safety obligations here. | Check a rewrite against an independent oracle and retain unresolved obligations. |
+| LEAN0 Runtime composition | Planned | A working backend alone leaves freestanding, reachability-based runtime selection open. | Verify which runtime pieces a minimal program pulls in and reject undeclared dependencies. |
+| LEAN1 Footprint evidence | Planned | The [kernel benchmarks](examples/basics/bench/README.md) give starting workloads. Size budgets and explanations remain open. | Attribute artifact bytes, startup and memory to required features and enforce measured budgets. |
+| DOM0 Domain pilots | Planned | The guide's reference applications are candidates. Two qualified packs for different profiles remain open. | Reproduce two useful vertical slices against their respective profile limits. |
+| COMP0 Cross-language comparison | Planned | [M1E-004](tasks/M1E-004.json) compares workflows inside ANVL. A version-pinned comparison across languages is outstanding. | Freeze matched correction tasks and report correctness, costs, latency, memory, failures, security, maintainability and review burden. |
+| ADOPT0 Developer preview | Planned | The [agent workflow pilot](experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
+
+### Reading the native and application plans
+
+**Ubuntu native linking restored, December 13, 2026.** The
+[SDK manifest](crates/anvl-native/src/shared/native-sdk.json) now pins
+GCC `13.3.0-6ubuntu2~24.04.2`. The three updated files matched the contents
+of the Ubuntu packages verified against the signed archive index. All twelve
+SDK hashes matched on the host. A fresh [CLI comparison](crates/anvl-elaborate/tests/cli.rs)
+ran both native modes directly and returned 42 for the quickstart. The
+[telemetry validator](examples/telemetry-validation/validator.anvl)
+also ran standalone with no compiler on its search path. It returned 0 at
+the lower bound, 1 when invalid and 4 above the upper bound.
+
+The [example runner](examples/basics/run.py) with `--compare-native`
+and `--compare-lowered` passed all 496 settled cases across 19 suites.
+All 370 expected returns and panics matched across engines. The other 126
+were expected rejections. Including provisional cases, 405 of 406 expected
+executions reached native comparison and matched. The checker rejected
+[function-value case 17](examples/basics/fn_values/17_copy_function_value.anvl)
+with `O4002` before execution. Substituting only the older `crtbeginT.o` in
+an isolated check still blocked linking while the interpreters returned 42.
+
+**Why it broke.** Ubuntu automatically updated GCC 13 from package revision
+`24.04.1` to `24.04.2`. The driver, `crtbeginT.o` and `crtend.o` changed.
+At compiler revision `166936e` the linker rejected `crtbeginT.o` because
+its hash was `fe40abc9…` and the manifest required `42171a80…`. Previously
+built tests failed three shared-function cases, two standalone cases,
+fourteen native scalar cases and seven heap cases. A fresh
+[build](crates/anvl-native/build.rs) with mismatched pins disables native
+linking and leaves the interpreters available. Use `--compare-native`
+to require execution at both optimization levels.
+
+Before the pin update, a read-only copy of the original GCC package files
+restored all twelve matches in isolation. **All 30 targeted tests passed
+both with that older SDK and directly on the updated host.** Neither run
+skipped any of these tests. They included the quickstart,
+16 [native scalar](crates/anvl-native/tests/native_scalar.rs),
+4 [function](crates/anvl-native/tests/shared_function.rs),
+7 [heap](crates/anvl-native/tests/shared_heap.rs) and
+2 [standalone](crates/anvl-elaborate/tests/standalone.rs) tests.
+
+The [native proposal](experiments/native-backend-001/proposal.md) predates
+the shared lowering. M3-001 has [admission checks](crates/anvl-native/tests/admission.rs).
+M3-002 and M3-003 have the lowering tests above. M3-004 has [heap tests](crates/anvl-native/tests/shared_heap.rs).
+These leave the production exits open. In particular, source debugging and
+reproducible builds (M3-005), per-target SDK qualification (M3-006) and
+optimization and validation evidence (M3-007) still need separate checks.
+
+For §69, the verified-change CLI has a bounded record under M1C. The everyday
+CLI has calculator and stats examples. The portable component work has the
+M2 tests. The loopback demo uses a Rust host and leaves native persistence,
+load and recovery open. The collections library only covers part of the
+self-hosted toolchain. The remaining portfolio and both focused conformance
+programs still need evidence for their full workloads.
+
+<!-- test crates/anvl-elaborate/tests/authority_clarifications.rs 983CA43ED481B33F03F5AA47A4492A9E2D45CA89830221BD4CB8D8D0B92437A5 -->
+<!-- test crates/anvl-syntax/tests/format_incremental.rs 608C155350B63C0DA51121CE5953990DF4D87D679F729600F4AE203C87DD1973 -->
+<!-- test crates/anvl-type/tests/effect_contract_resource.rs 93AFF3757662274058A8B5722FB75CA5A5B24B8F63D057CAC90DAF6565D41117 -->
+<!-- test crates/anvl-elaborate/tests/source_guards.rs A2D6CABCB0927FA1DF53B98AC99F769435C10175F28AAF0D8FF9139CC51FD591 -->
+<!-- test crates/anvl-elaborate/tests/source_conversions.rs 25C73EFEF92A7D0D8C69DDAF88B9A610AD8F57D1FEBBC1F1CD928BCA4B371D4C -->
+<!-- test crates/anvl-elaborate/tests/source_functions.rs 5C00FC5A14FE4E49301901332DC16174A2E92783FEC63E50B0B81CC4F281B541 -->
+<!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
+<!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
+<!-- test crates/anvl-ssa/tests/core_ssa.rs C118C209437327463242ED0732C4DC817C6A02B2C33D1A6ECBE6F3F42D61CF6A -->
+<!-- test crates/anvl-ssa/tests/ssa_execution.rs F5782C8C4FC0FB82A71A4166E4963F3BD033F6DC791EDC979EC0285D67505F2A -->
+<!-- test crates/anvl-service/tests/protocol_service.rs 86DDB84C9B1859DF6CBE65F6B2B7D069FA2242E9CD17E418B95FC9A7D189B04C -->
+<!-- test crates/anvl-ssa/tests/independent_semantics.rs A58EC8F88B194368A28C7846F580B49B8C8E5891291A1BB2D8F65F434D66F793 -->
+<!-- test crates/anvl-wasm/tests/emitter.rs E0C0FF92F61BCA3DC524DA7D41136AE47495D339188D1D1410198CB833327E6B -->
+<!-- test crates/anvl-wasm/tests/component.rs BF2FDA34A92725A5D10261FE8EC5474946E9A0FBCE719018A1E53F19C603B7D9 -->
+<!-- test crates/anvl-wasm/tests/component_source.rs 21834D3A768706130CB65E2D461AE20AD7EACC784445DAF61D98BE4864DBBCC5 -->
+<!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
+<!-- test crates/anvl-native/tests/shared_function.rs 26A65766C5616C49C521C37C6723F1AB83B0B16C85E9A9358D4B05EC021819CA -->
+<!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
+<!-- test crates/anvl-elaborate/tests/programs.rs BD777DD65A96A93CC02D69855B57585CC3BBCD04F486AAAAF5AEED7B82EFD24D -->
+
+<details>
+<summary>Original milestone exit gates and parallel workstreams from guide §§65 and 83</summary>
+
+| Milestone | Deliverable | Exit gate |
+| --- | --- | --- |
+| M0 Spec authority | Graph, generators, schemas, rules, obligations, task/evidence formats | All assets validate, hash, and reproduce; no orphan rule/obligation |
+| M1A Syntax | Lexer, reuse-aware incremental lossless parser, formatter, bounded recovery | Grammar/syntax coverage, clean/incremental and parse/format/parse equivalence, idempotence, reuse, progress, and deterministic budget behavior |
+| M1B Static core | Resolution, types, operator matrix, constants, matching, ownership, effects/contracts/resources | Shared-obligation and ownership/memory gates pass before dependent representations; all rule obligations and stable diagnostics |
+| M1C Execution | TSG, primary interpreter, PanicInfo/resource boundary, effect trace, first verified-change vertical proof | Semantic-identity gate and runtime conformance under declared assumptions; vertical proof results reproduced |
+| M1D Core SSA | Builder, verifier, SSA interpreter | Primary interpreter differential equality |
+| M1E Agent service | LSP 3.18, exact semantic-transaction protocol, holes, bounded slices, structural patches, lifecycle capability deltas; bounded protocol, invalidation, ambiguity, and augmentation experiments | Protocol, incomplete-program, capability-lineage, human/agent, security, and authority gates plus benchmark; recovered candidates beat ordinary baselines before promotion |
+| M1F Independent semantics | Second interpreter/model or mechanized Core semantics; evaluate small translation/safety certificates with mutation and metamorphic oracles | Agreement and independence dossier; any added certificate reports unique defect detection, trusted base, artifact, and build cost |
+| M2 Portable backend | WebAssembly Component backend, restricted Core WebAssembly embedded/assured experiment, and portable artifact contract | M1F complete; backend differential, capability/resource-bound, and target tests; no safety-critical or flight claim beyond reproduced evidence |
+| M3 Native baseline | MLIR/LLVM x86-64 and AArch64 Windows/macOS/Linux artifacts | Translation validation, semantic-path fuzzing, Tier evidence |
+| M4 Bootstrap foundation | Dynamic collections, deterministic build system, Stage-1 compiler | Compiler builds meaningful subset of itself |
+| M5 Self-hosting | Stage-2/3 convergence and diverse-build path | Bootstrap certificate passes |
+| M6 Core-1 lab | Memory/provenance, traits, concurrency, FFI candidate experiments; evidence-qualified memory and concurrency portfolio | Formal obligations, decision dossiers, Pareto/profile recommendations; no mechanism without a distinct measured workload region |
+| M7 Ecosystem preview | Package manager, source/OCI distribution, secure registry metadata, authority-derived human and machine-readable docs, debugger/profiler and capability-gated runtime inspection, versioned-data/recovery and safe-extension experiments, proof applications | Security, migration, crash/fault, retention/privacy, support, and user-study gates |
+
+```text
+MIG0  Foreign Semantic Graph, statuses, provenance, and migration manifest
+MIG1  One bounded source-language pilot plus source/target differential harness
+MIG2  Mixed-language build graph, generated adapters, and rollback workflow
+MIG3  Safety-lifting and idiomatization tools with explicit obligation discharge
+LEAN0 Freestanding core and reachability-based runtime composition
+LEAN1 Footprint benchmark corpus, budgets, and size/runtime explanations
+DOM0  Two evidence-qualified pilot packs from different profiles
+COMP0 Version-pinned cross-language correction-loop comparison after M1E-004, including correctness, total cost, latency, memory, failures, security, maintainability, and review burden
+ADOPT0 Developer-preview bundle with authority-derived machine-readable docs and portable version-matched skills tested across agent families against a no-skill baseline, plus startup, enterprise, and regulated/public-sector pilots
+```
+
+</details>
+
+## AI-native delivery
+
+**4 demonstrated, 7 partial, 0 planned, 2 trials, 3 deferred, 3 declined.** [Update the comparison register](research/feature-comparison-and-prospects-2026.md#ai-native-delivery).
+
+The [telemetry comparison](README.md#see-which-callers-might-change)
+now runs locally. Changing `>=` to `>` in `in_range` changes `main` from
+0 to 4 at the lower bound. An invalid reading still returns 1 and an
+interior reading still returns 0. The report labels possible direct callers
+separately from observed results.
+
+In a temporary [stats parser](examples/stats/main.anvl) copy, raising
+only the positive limit by one changed `[2147483648]` from an out-of-range
+error to a successful result. The CLI identified `main` as a caller of
+`integer`. The results for `[2147483647]` and `[-2147483649]` stayed the
+same. One and four workers produced byte-identical reports.
+
+**Next for agent tooling** — compare a diff and search with the same tools
+plus `anvl impact` on fresh edits. Give reviewers the same time and hold back
+inputs to score missed behavior changes and false alarms. Record review time
+and token use.
+Ordinary programs and fast feedback remain the development priorities.
+Compare authoring views after the report works. Try an external model checker
+on worker histories before designing simulation for concurrent applications.
+
+These outcomes follow the [existing feature and experiment routes](research/feature-design-evidence-audit-2026.md#executable-trace-routes).
+**Demonstrated** covers only the linked behavior. **Partial** has a working
+piece and a named gap. **Planned** has an accepted direction. **Trial** is an
+unselected comparison. **Deferred** needs a trigger. **Declined** is outside
+the current direction. A closed task alone cannot promote a row.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| Review changed behavior · P03/B8 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover direct callers, inferred effects, contract edits, generic copy counts and observed results. A later failed case withholds the whole report. [Service tests](crates/anvl-service/tests/protocol_service.rs) distinguish failed builds, real removals and undeclared I/O. | Measure review quality. Indirect targets, constant and type dependencies, permissions and remaining panic checks are open. Resolve the [schema](spec/schemas/protocol-payloads-v2.schema.json) mismatch between effect names and hashes before claiming wire compatibility. |
+| Checked source edits · P02/B8 | Demonstrated | The [service tests](crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
+| Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
+| Agent and reviewer benefit · F34/B8 | Trial | The [original study](experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |
+| Fast edit feedback · F32/B8 | Partial | [Resident compiler tests](crates/anvl-elaborate/tests/source_functions.rs) compare reused function bodies with fresh checks and exercise changes to signatures, effects and offsets. [Worker parity](crates/anvl-elaborate/tests/parallel.rs) covers deterministic compilation. Lowering and admission still run on every edit. | Compare [fresh and resident checks](crates/anvl-elaborate/examples/recheck.rs) on valid and invalid edits. Measure diagnosis and rerun separately against the [300 ms rebuild and 1 s edit-to-run targets](examples/basics/PERFORMANCE-GOALS.md). |
+| Effect and contract checks · F24/B6 | Demonstrated | [Closed effect checks](crates/anvl-type/tests/effect_contract_resource.rs) and [executable contracts](crates/anvl-elaborate/tests/source_contracts.rs) cover bounded inference, rejection and runtime failure. | Preserve rejection of hidden I/O and the failing clause and evaluation order when lowering changes. |
+| Project architecture rules · F18/F24/B9 | Partial | [Import visibility](crates/anvl-resolve/tests/resolution.rs) and effect checks constrain programs. Projects still need a way to express allowed dependency directions. | Try a tooling rule on a real application. Reject a visible yet forbidden dependency and a new I/O call hidden by unchanged document-wide effects. Accept a legal neighboring change. |
+| Restricted execution · F33/B7 | Demonstrated | [Grant checks](crates/anvl-host/tests/contract.rs) and [worker tests](crates/anvl-host/tests/worker_protocol.rs) cover the test echo capability, bounded execution and revocation. | Preserve committed effects, reject expired or revoked authority and keep cancellation distinct from exhaustion. Qualify OS isolation separately. |
+| Agent identity and delegation · P02/P06/B7 | Partial | [Host grants](crates/anvl-host/tests/contract.rs) bind an artifact. [Test approval](crates/anvl-service/tests/protocol_service.rs) does not authenticate a real principal. | At the next action boundary, test principal and tenant changes, narrower delegation, budgets, revocation and lost replies. A proposer cannot authorize itself. |
+| Trace conformance · P08/B10 | Trial | [Worker histories](crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
+| Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
+| Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
+| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](research/feature-comparison-and-prospects-2026.md#idea-gap-review). | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](experiments/process-018/quality-metrics.md) separately. |
+| Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
+| Bounded refinements · F24/B6 | Deferred | [Executable contracts](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
+| General effect handlers · F24/B6 | Deferred | [Closed effects](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
+| Separate agent language · P09/B8 | Declined | [Common operations](spec/decisions/0009-lifecycle-wide-agent-plane.md) support readable source. | Revisit only if compact views lose on verified changes without offsetting human review, safety or maintenance benefits. |
+| Code Access Security on every call · F33/B7 | Declined | [Host mediation](spec/decisions/0042-capability-sealed-restricted-host.md) checks protected operations. | Require a specific authority gap that scoped grants, static checks and isolation cannot cover. |
+| Temporal logic in Core · P08/B10 | Declined | [Independent assurance](spec/decisions/0037-bounded-mechanized-assurance-bridge.md) keeps proof tools outside ordinary execution. | Keep liveness, history, refinement mappings and probabilistic models in verification tools unless a consumer demonstrates a need for language semantics. |
+
+The December 13, 2026 AI-native baseline at `166936e` covered 11 linked suites on
+Ubuntu with the CLI enabled. It recorded 152 passes and four ignored cases
+(three measurements and one historical probe). Recheck the current tree with
+`pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` from the root
+to run the linked evidence suites from both tables. The command leaves statuses unchanged. When
+behavior changes, revise the affected row, its limits and next check here,
+then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview`.
+Record regressions as well as advances. Tests cannot establish usability,
+performance, production isolation or equivalence for all inputs.
+
+### Additional ideas for agent tools
+
+The [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+adds three questions to ask of an agent's change. Can it conflict with another
+passing edit? Can a wrong result satisfy the contract? Which input actually
+supplied a reported value? The review gives examples and cheaper alternatives.
+If a trial earns a place here, update its existing outcome or feature owner
+and link back to the trial. The counts above cover the delivery table only.
+
+<!-- test crates/anvl-elaborate/tests/parallel.rs 36B62D887C126987A370487C516F0BF7A53B86E5D5035F5B92CFC6317054931D -->
+<!-- test crates/anvl-elaborate/tests/source_contracts.rs 0599D33054899AA1896E841A349290E346D8D27BACC94A2E9EA5FB350D68FCBD -->
+<!-- test crates/anvl-resolve/tests/resolution.rs 931CDB70AF3B37089EA6EE134CB64B65730DC9AA95E30E62F039A9216D35283A -->
+<!-- test crates/anvl-host/tests/contract.rs 8263927B4BE8B3C71385DFE3EF2D652360339FF0A3C0941FD35F49CEF027797B -->
+<!-- test crates/anvl-host/tests/worker_protocol.rs EB6DEAFE8006D3E66478282D42650D64B1E55585D9F821E12EA2024917CAA01F -->
+<!-- test crates/anvl-runtime/tests/live_dispatch.rs 2AA7F02FAAC62AEE36910E4CF6581C707876D1FDA9C7FA808ED412507A9E7837 -->
+<!-- test crates/anvl-type/tests/affine_flow.rs 36D275D8D251E30CCD92D23732EE584EDD26ECE035F529985ADEDB7CD9660C42 -->
 
 ## Open tasks
 
@@ -348,6 +656,44 @@ No summary reason recorded; inspect the receipt for evidence and limits.
 
 Owner: [feature inventory](research/language-feature-inventory-2026.md#normalized-feature-coverage). Bounded support is not universal support; proposed probes are not executed tests.
 
+Each question counts once. Questions without an individual claim count as `unselected` and `unassessed`. Only `retain` marks a selected mechanism. A `bounded` entry cites an implementation and a test for the stated scope.
+
+| Intent | bounded | specified | deferred | unassessed | excluded | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| retain | 72 | 13 | 0 | 0 | 0 | 85 |
+| candidate | 5 | 0 | 0 | 40 | 0 | 45 |
+| deferred | 0 | 1 | 28 | 0 | 0 | 29 |
+| unselected | 12 | 6 | 23 | 161 | 2 | 204 |
+| exclude | 0 | 0 | 0 | 0 | 2 | 2 |
+| Total | 89 | 20 | 51 | 201 | 4 | 365 |
+
+<details>
+<summary>Retained questions without bounded evidence (13)</summary>
+
+| Subfeature | Current evidence | Remaining work |
+| --- | --- | --- |
+| [F01.definite_initialization](research/language-matrix/detail-features/f01.md#f01definite_initialization) Definite initialization | specified | Keep branch/loop and source-execution evidence distinct when qualifying additional forms. |
+| [F10.field_visibility](research/language-matrix/detail-features/f10.md#f10field_visibility) Field visibility | specified | Test an external client with successful permitted access and exact private read and construction failures. |
+| [F16.nominal_typing](research/language-matrix/detail-features/f16.md#f16nominal_typing) Nominal type identity | specified | B4/B9: preserve wrong-identity/shape controls and qualify a usable external client before claiming independent public nominal interfaces or stable ABI. |
+| [F18.modules](research/language-matrix/detail-features/f18.md#f18modules) Modules and imports | specified | B9: qualify a usable multi-module source library/client, then dependency errors and exact provider identity; retain hermetic explicit graph inputs. |
+| [F18.visibility](research/language-matrix/detail-features/f18.md#f18visibility) Module visibility | specified | Pair successful external client execution with exact private-item and private-field failures. |
+| [F18.namespaces](research/language-matrix/detail-features/f18.md#f18namespaces) Namespaces and qualified names | specified | B9: preserve name-collision and source-order controls; compare same path under distinct package instances before any package/interface evolution. |
+| [F19.shared_borrow](research/language-matrix/detail-features/f19.md#f19shared_borrow) Shared read borrows | specified | At B5 qualify source/backend call-duration behavior and retained-view pressure; first-class borrowing remains separately gated. |
+| [F19.exclusive_borrow](research/language-matrix/detail-features/f19.md#f19exclusive_borrow) Exclusive mutable borrows | specified | Keep disjoint positive and overlapping negative witnesses together when extending place normalization or introducing foreign aliases. |
+| [F19.alias_control](research/language-matrix/detail-features/f19.md#f19alias_control) Alias restrictions | specified | Exercise valid disjoint operations as well as rejects; B5/B7 must separately qualify heap identity, foreign aliases and concurrency. |
+| [F23.panic_abort](research/language-matrix/detail-features/f23.md#f23panic_abort) Unrecoverable failure distinction | specified | Retain distinct outcomes and committed-effect prefixes when extending source/backends; no catch or abort-cleanup inference. |
+| [F24.purity](research/language-matrix/detail-features/f24.md#f24purity) Checked purity | specified | Test new prelude/FFI declarations and imported summaries against their actual effects; retain trust and leakage limits. |
+| [F29.typed_holes](research/language-matrix/detail-features/f29.md#f29typed_holes) Typed incomplete programs | specified | Retain invalid-source/analysis/build distinctions and fresh approval checks; separately qualify every candidate completion through source execution. |
+| [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
+
+</details>
+<!-- anvl-details.json F492B6182C718DD77867F4424AB748326CC6B8743DA9B67B2308339B969DC877 -->
+<!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
+
+[All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)
+
+### Feature families
+
 - **B — bounded executable evidence:** a named source workload works on its tested
   path. This does not generalize to every type, combination or backend.
 - **L — specified/layered:** present in the accepted core or individual compiler
@@ -382,7 +728,12 @@ Evidence keys used below:
   [propagation](crates/anvl-elaborate/tests/source_propagation.rs) and
   [text query](crates/anvl-elaborate/tests/source_text_queries.rs) witnesses.
   Generic functions/records, guards, let destructuring, affine aggregates,
-  floats and backend parity remain outside it.
+  floats and backend parity were outside that snapshot.
+  The [basics audit](experiments/process-018/anvl-basics-audit-002.json) and
+  [text and numeric audit](experiments/process-018/anvl-text-numeric-audit-004.json)
+  also describe earlier revisions. The family rows below include later source
+  examples and tests inspected at 3849dec. Each link identifies the scope of
+  the evidence. A test's presence does not certify a fresh run on this host.
 - **V:** [telemetry source workload](examples/telemetry-validation/README.md),
   [delivery results](experiments/delivery-vertical-001/results.json) and
   [host execution tests](crates/anvl-host/tests/delivery_vertical.rs).
@@ -400,54 +751,54 @@ Evidence keys used below:
 
 | ID | Programmer capability; useful comparators | ANVL status and evidence | Smallest useful coverage probe |
 | --- | --- | --- | --- |
-| F01 | Bindings, arithmetic, conditions, direct functions; all surveyed families | B for the delivered scalar subset; at a7f55af (feat/enums, merged) also signed i8-i128 and u16 scalars, bitwise operators, early return and recursion witnesses. L for the larger operator/type surface, including else-if chains, floats and contract-bearing functions (G, E, V). | Boundary arithmetic and lazy conditional execution, with overflow and wrong-type negatives. |
+| F01 | Bindings, arithmetic, conditions, direct functions; all surveyed families | B for signed and unsigned arithmetic, bitwise operators, early return, recursion, [lazy else-if chains](crates/anvl-elaborate/tests/source_patterns.rs), [float operations](crates/anvl-elaborate/tests/source_numbers.rs) and [functions with contracts](crates/anvl-elaborate/tests/source_contracts.rs) on the tested interpreter paths. L for other operator and type combinations (G, E, V). | Combine overflow and contract failures in successive conditions and check which one runs first. |
 | F02 | Repetition, early exit, iteration; Rust, C, Python, Go | B for source while, nesting, mutation and zero iterations on reference/SSA; at a7f55af (feat/enums, merged) also loop, break, continue and loop break values. D for labelled exits; U for general iterator/for forms (G, E). | Extend the bounded scan with every claimed early-exit form and ownership/failure interactions. |
-| F03 | Records, variants, tuples, destructuring and exhaustive matching; Rust, OCaml, Haskell, Scala | B for non-generic Copy-record source paths (field assignment at a7f55af) and authenticated stream-enum matching; at a7f55af (feat/enums, merged) also Copy tuples, Copy enum/Option/Result construction including generic enum instantiations, and checked exhaustive matching with tuple/variant/literal/char patterns on reference/SSA. L for guards, let destructuring, record patterns, affine or public enums and recursive data; layered admission is not complete source coverage (G, T, E; [scoped audit](experiments/process-018/anvl-basics-audit-002.json)). | Parse a record/variant command and handle every case; reject a missing case. |
-| F04 | Fixed arrays, slices, growable sequences, maps and sets; C, Zig, Python, JavaScript | B for fixed Copy-array literals, indexing, writes and tested calls on reference/SSA (flat copy-on-write storage at a7f55af, same value semantics); U for a complete dynamic-collection API (G, E, H). | Extend bounded-buffer evidence to a frequency map; bounds, allocation, retention and copyback failures. |
-| F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text literals, moves/equality and LOG-local unsigned decimal conversion; at a7f55af (feat/enums, merged) also Unicode char literals/patterns and prelude text::byte_len/scalar_count/scalar_at. U for a general processing library. The [granular audit](experiments/process-018/anvl-text-numeric-audit-004.json) separates application helpers from public APIs and fresh execution (G, E, H). | UTF-8 log parser plus binary round-trip; invalid encoding and size limits. |
-| F06 | Numeric range/precision, decimal/big integers, vectors; C, C++, JavaScript, Python | B for tested unsigned widths (u16 added at a7f55af), checked operations and bounded shifts; at a7f55af (feat/enums, merged) also signed i8-i128 with checked overflow and truncating division. L for binary floats (runtime IR only; float literals are not lowered), U for broad numeric-library coverage. See the [granular audit](experiments/process-018/anvl-text-numeric-audit-004.json) for exact limits (G, E, H). | Money arithmetic and wide-integer round-trip with explicit rounding/overflow. |
-| F07 | First-class functions, closures/captures, higher-order APIs; Rust, JavaScript, Ruby, Haskell | L for function-type notation; U for a complete callable/capture solution. Direct declaration calls execute, but the source signature filter excludes function-valued parameters/results (G, E). | Capturing callback used by a collection operation; escaping/lifetime negatives. |
-| F08 | Generators, lazy sequences and comprehensions; Python, JavaScript, Haskell | U for general sequence/callback APIs. Existing LOG stream stepping and selection/fold helpers are bounded building blocks, not generator, iterator-cleanup or fusion qualification (G, E, H). | Streaming transform of input larger than available memory with early termination. |
+| F03 | Records, variants, tuples, destructuring and exhaustive matching; Rust, OCaml, Haskell, Scala | B for tuples, records, enum/Option/Result construction and exhaustive matching, including [generic record patterns](crates/anvl-elaborate/tests/source_patterns.rs), [guards over owned payloads](crates/anvl-elaborate/tests/source_guards.rs), [public records and enums](crates/anvl-elaborate/tests/source_public_nominals.rs) and a [recursive boxed tree](examples/basics/programs/10_binary_tree.anvl). L for destructuring in `let` bindings (G, T, E). | Compare nested record and tuple bindings in a match and a let, including an attempted second move. |
+| F04 | Fixed arrays, slices, growable sequences, maps and sets; C, Zig, Python, JavaScript | B for fixed Copy arrays with indexed reads and writes (E). The provisional `--std` library supplies a growable [Vec](library/vec.anvl) and ordered [Map](library/map.anvl) used by the [word counter](examples/word_frequency.anvl). [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover ordering and Unicode. Lookups require a copy function. U for a general slice or set API. | Check allocation limits and retained storage after repeated insertion, replacement and removal of owned values. |
+| F05 | Text, bytes, Unicode, formatting, regex and binary packing; Perl, Python, PHP | B for decoded text, moves, equality, concatenation, Unicode character patterns and byte/scalar queries (E). The provisional [StringBuilder](library/string_builder.anvl) appends text, characters, booleans and selected integers with [UTF-8 and boundary tests](crates/anvl-elaborate/tests/programs.rs). U for a general processing library including regex and binary packing. | Round-trip binary input through a UTF-8 log parser and distinguish malformed encodings from size limits. |
+| F06 | Numeric range/precision, decimal/big integers, vectors; C, C++, JavaScript, Python | B for checked signed and unsigned arithmetic through 128-bit examples, truncating integer division, bounded shifts, [f32/f64 literals and arithmetic](crates/anvl-elaborate/tests/source_numbers.rs) and [explicit numeric conversions](crates/anvl-elaborate/tests/source_conversions.rs). [Negative probes](examples/basics/conversions/expected.json) cover implicit widening and `as` casts. U for decimal, arbitrary precision and vector libraries. | Money arithmetic and wide-integer round-trip with explicit rounding/overflow. |
+| F07 | First-class functions, closures/captures, higher-order APIs; Rust, JavaScript, Ruby, Haskell | B for [named function values](crates/anvl-elaborate/tests/source_functions.rs) passed, stored, returned and called indirectly with checked parameter modes and effects. The [map library](library/map.anvl) takes comparison and copy callbacks. U for closures that capture local state. | Capturing callback used by a collection operation; escaping/lifetime negatives. |
+| F08 | Generators, lazy sequences and comprehensions; Python, JavaScript, Haskell | B for bounded [LOG stream replay](crates/anvl-elaborate/tests/log_stream_execution.rs) and named [collection callbacks](library/map.anvl). U for general lazy sequences, generators, iterator cleanup and fusion (G, E, H). | Streaming transform of input larger than available memory with early termination. |
 | F09 | Named/default/variadic arguments and ergonomic API calls; Python, Kotlin, Ruby | U for these conveniences; core direct calls are not equivalent coverage (G, E). | Configurable API with defaults; compare source size, ambiguity and diagnostics. |
-| F10 | Encapsulation, construction and composition; C#, Java, Swift, Ruby | B for bounded record initialization, Copy-value independence, field assignment (a7f55af, feat/enums, merged) and record/array composition; L for field-visibility syntax, with public record source export still rejected; U for a usable opaque public API or complete object model (G, E, T). | Stateful component with private invariants and a public operation API. |
+| F10 | Encapsulation, construction and composition; C#, Java, Swift, Ruby | B for record construction, field assignment, Copy-value independence and record/array composition (E). [Public interface tests](crates/anvl-elaborate/tests/source_public_nominals.rs) cover public records and enums with Copy and affine fields, including field order and variant payloads. U for an opaque cross-module API or complete object model (G, T). | Stateful component with private invariants and a public operation API. |
 | F11 | Methods, properties and extensions; C#, Swift, Kotlin, Scala | U beyond record-field syntax and free functions (G). | Extensible domain API; compare free functions, methods and extension resolution. |
-| F12 | Interfaces, traits, protocols and constrained polymorphism; Rust, C#, Swift, Go, Haskell | D for traits; L for explicit generics without a claim of this broader abstraction (G, T, H). | Two storage implementations consumed by one generic client. |
+| F12 | Interfaces, traits, protocols and constrained polymorphism; Rust, C#, Swift, Go, Haskell | B for [explicit generic definitions](examples/basics/programs/11_generic_helpers.anvl) without trait bounds. D for traits (G, T, H). | Two storage implementations consumed by one generic client. |
 | F13 | Runtime polymorphism, plugins and heterogeneous collections; Java, C++, TypeScript, Elixir | D for dynamic dispatch; U for a complete plugin/object protocol (G, H). | Runtime-selected provider with an explicit allocation and failure contract. |
 | F14 | Class inheritance, overriding, mixins and delegation; C++, C#, Ruby, PHP | U: no class/inheritance production in the current grammar (G). | Port a small hierarchy; compare inheritance, delegation and composition fairly. |
-| F15 | Generic reuse, inference and specialization; Rust, Java, OCaml, Zig | B for the monomorphic local inference witness and, at a7f55af (feat/enums, merged), Copy generic enum instantiations (including Option/Result) executing; L for checker-only generic functions (now inferring from later arguments) and generic records, not source generic-function execution/specialization; implicit generalization and trait constraints excluded in Core-0 (G, T, E). | One generic algorithm instantiated at two types, including a rejected misuse. |
-| F16 | Structural/union typing, narrowing and nullable values; TypeScript, Kotlin, Scala | B at a7f55af (feat/enums, merged) for Option absence executing with Copy payloads; L for nominal identity and structural tuple/array/function contracts; U for broader structural-record/subtyping/narrowing mechanisms (G, T, E). | Validate an external JSON-shaped value and narrow safely without unchecked casts. |
+| F15 | Generic reuse, inference and specialization; Rust, Java, OCaml, Zig | B for local inference, generic enums including Option/Result, [generic records and functions](examples/basics/programs/11_generic_helpers.anvl), and [monomorphic copies](crates/anvl-elaborate/tests/source_functions.rs) for inferred argument types, recursive calls and function values. Specialization has per-definition limits. Core-0 excludes implicit generalization and trait constraints (G, T, E). | Combine generic recursion with an owned record and verify diagnostics at the specialization limit. |
+| F16 | Structural/union typing, narrowing and nullable values; TypeScript, Kotlin, Scala | B for matching Option values with Copy payloads and [owned text](examples/basics/generics/17_affine_unwrap_or_text.anvl), including the absent case. L for nominal identity and structural tuple, array and function contracts. U for broader structural-record typing, subtyping and narrowing (G, T, E). | Validate an external JSON-shaped value and narrow safely without unchecked casts. |
 | F17 | Advanced type relations, associated types, GADTs and type-level computation; Rust, OCaml, Scala, Haskell | U beyond the bounded core type system; traits remain D (G, T, H). | Typed expression evaluator or typed pipeline; measure proof burden and checker cost. |
-| F18 | Modules, visibility, namespaces and abstraction boundaries; OCaml, Java, Rust, Perl | L with module-checking evidence; not a complete package ecosystem (G, T, H). | Multi-module API with private implementation, aliases and dependency errors. |
-| F19 | Ownership, borrowing and alias control; Rust, C++, Swift | L for affine/read/inout foundations and bounded execution cases (M, E). | Mutate through a scoped access; reject conflicting access and use after move. |
-| F20 | Deterministic resource cleanup; C++, Zig, Python, Go | L for built-in infallible affine drops and panic unwinding; D for custom destructors; U for general user-facing cleanup (G, M, H). | Acquire two resources; verify release on success/failure; separately qualify cancellation and abort boundaries. |
+| F18 | Modules, visibility, namespaces and abstraction boundaries; OCaml, Java, Rust, Perl | B for [public types](crates/anvl-elaborate/tests/source_public_nominals.rs) and [constants](crates/anvl-elaborate/tests/source_constants.rs) within a module. L for [import resolution, aliases, private access and re-exports](crates/anvl-resolve/tests/resolution.rs). The [provisional library](README.md#try-the-collections-library) shares the application module. U for general multi-module application delivery. | Multi-module API with private implementation, aliases and dependency errors. |
+| F19 | Ownership, borrowing and alias control; Rust, C++, Swift | B for [explicit text moves, rejected reuse and selected-arm transfers](crates/anvl-elaborate/tests/source_records_text.rs), plus [read and inout calls](crates/anvl-elaborate/tests/inout.rs) with alias rejection and copyback of completed mutations on panic. L for the broader access model (M). | Combine a nested inout call with an affine move and a failing later argument, then check the surviving values. |
+| F20 | Deterministic resource cleanup; C++, Zig, Python, Go | B for dropping unused owned fields (E) and [cleanup on a failed precondition](crates/anvl-elaborate/tests/source_contracts.rs). L for the wider unwind contract. D for custom destructors and U for general user-facing cleanup (G, M, H). | Acquire two resources; verify release on success/failure; separately qualify cancellation and abort boundaries. |
 | F21 | Shared/cyclic data and automatic memory management; Java, C#, OCaml, Swift | D for broader memory families; existing directions are not production support (M, H). | Cyclic object graph with bounded retention and reclamation measurements. |
 | F22 | Low-level layout, pointers, FFI, atomics and freestanding use; C, C++, Zig | D for general unsafe/FFI; experimental backend bridges do not supply a general source facility (G, H). | Call a small C ABI and round-trip a layout; isolate unsafe authority and target assumptions. |
-| F23 | Recoverable failure, absence, exceptions and propagation; Rust, Java, Python, Zig | B at a7f55af (feat/enums, merged) for Copy Option/Result construction, matching and ? propagation on reference/SSA; L for affine payloads and the distinct panic/ResourceAbort contracts; exceptions D (G, R, E). | Failing multi-step operation with typed recovery; preserve distinct resource aborts. |
-| F24 | Contracts, effects and explicit authority | L with bounded contract/effect machinery (G, R); broader effect systems D. | Pure API calling an I/O operation must fail checking; contract violation must be observable. |
+| F23 | Recoverable failure, absence, exceptions and propagation; Rust, Java, Python, Zig | B for [Option/Result propagation](crates/anvl-elaborate/tests/source_propagation.rs) with Copy payloads, including a live text parameter and exact error type checks. [Owned Option payloads](examples/basics/generics/17_affine_unwrap_or_text.anvl) execute through matching. L for general affine `?` propagation and the distinct panic/ResourceAbort contracts. D for exceptions (G, R, E). | Failing multi-step operation with typed recovery; preserve distinct resource aborts. |
+| F24 | Contracts, effects and explicit authority | B for [assertions, requires and ensures](crates/anvl-elaborate/tests/source_contracts.rs) on normal and failing paths. [Effect checks](crates/anvl-type/tests/effect_contract_resource.rs) cover declarations and calls. [Host tests](crates/anvl-host/tests/contract.rs) separately require an exact external grant for the tested Wasm capability. D for broader effect systems (G, R). | Trace one permitted effect across checking and host execution, then revoke its grant and verify the observable outcome. |
 | F25 | Async tasks, structured concurrency and cancellation; C#, Swift, Kotlin | D for async/concurrency; compiler service cancellation is not source-language async (G, H). | Concurrent requests with timeout, cancellation and no leaked children/resources. |
 | F26 | Channels, actors, isolation and synchronization; Go, Elixir, Erlang | D for actors/concurrency (G, H). | Bounded producer/consumer with backpressure, race and deadlock controls. |
 | F27 | Supervision, restart, distributed recovery and upgrade | D for supervisors; U for general application-level recovery (G, H). | Inject worker failure and stale state; prove stated recovery bounds and authority preservation. |
-| F28 | Compile-time computation, macros and derivation; Zig, C++, Rust, Scala | L for bounded constant evaluation; D for general macros/reflection (G, H). | Derive a serializer; measure expansion limits, diagnostics and reproducibility. |
+| F28 | Compile-time computation, macros and derivation; Zig, C++, Rust, Scala | B for [checked constant evaluation](crates/anvl-elaborate/tests/source_constants.rs) with forward references, aggregate values, target widths, rejection reasons and lowering limits. D for general macros and reflection (G, H). | Derive a serializer; measure expansion limits, diagnostics and reproducibility. |
 | F29 | Reflection, annotations and dynamic adaptation; C#, Java, PHP | D for reflection; U for a complete metadata/derivation API (G, H). | Schema-driven serialization without unchecked type assumptions or ambient capabilities. |
-| F30 | Files, processes, networking, databases, time and cryptography | U for a supported general-purpose library suite; explicit host boundaries exist (H). | Small file-processing CLI and bounded HTTP service with explicit permissions. |
+| F30 | Files, processes, networking, databases, time and cryptography | B for [CLI file input and loopback HTTP](crates/anvl-elaborate/tests/programs.rs). The host supplies UTF-8 text from one regular file up to 64 KiB or one POST body up to 4 KiB. [Stats](examples/stats/main.anvl) and [word count](examples/word_count.anvl) receive no file or socket handles. U for general-purpose I/O, databases, time and cryptography. | Check exact size boundaries, malformed UTF-8 and worker isolation across consecutive requests. |
 | F31 | Packages, dependency resolution, publishing and compatibility | D for a package registry/stable ABI; repository supply-chain controls are not an ANVL package manager (G, H). | Hermetic two-package application with a reproducible dependency update and rollback. |
-| F32 | Formatting, diagnostics, debugging, tests, REPL and editor workflows | B/L for specific tooling paths; U for a complete everyday developer experience (H). | Build, diagnose, repair and debug a failing source program from a clean environment. |
-| F33 | Native, portable, embedded and host-language integration | B for delivered portable workload; native routes experimental and production native work still planned (V, H). | Same source workload on each claimed target, with startup, size and memory measurements. |
-| F34 | AI-readable structure, safe edits, reproducible repair and recovery | B for bounded service/workflow evidence, not demonstrated universal AI advantage (H). | Frozen edit tasks, independently scored correctness, exact token usage when available and stale-edit negatives. |
+| F32 | Formatting, diagnostics, debugging, tests, REPL and editor workflows | B for [service diagnostics and checked repair candidates](crates/anvl-service/tests/protocol_service.rs). L for the broader tooling design and U for a complete everyday developer experience (H). | Build, diagnose, repair and debug a failing source program from a clean environment. |
+| F33 | Native, portable, embedded and host-language integration | B for portable telemetry (V) and [calculator and stats tests](crates/anvl-elaborate/tests/standalone.rs) covering both Cranelift development optimization levels and packaged executables on Linux x86-64 with the pinned SDK. The [experimental browser adapter](examples/text-browser/run.mjs) uses a restricted text-input Wasm interface. U for production native delivery and parity across targets (H). | Same source workload on each claimed target, with startup, size and memory measurements. |
+| F34 | AI-readable structure, safe edits, reproducible repair and recovery | B for [checked change proposals, stale approvals and recovery](crates/anvl-service/tests/protocol_service.rs) in the compiler service. U for broader gains in agent correctness or efficiency (H). | Frozen edit tasks, independently scored correctness, exact token usage when available and stale-edit negatives. |
 
 ## Native compiler roadmap
 
-Owner: [accepted architecture proposal](experiments/native-backend-001/proposal.md#ordered-implementation-slices-after-approval). A slice without a task card is roadmap-only, not implemented or qualified. Existing cards take over its status automatically.
+The [original proposal](experiments/native-backend-001/proposal.md#ordered-implementation-slices-after-approval) supplies these exit conditions. Task status tracks exact card IDs only. See M3 above for working code, revised backend choices and remaining qualification.
 
 | Slice | Task status | Depends on | Deliverable and exit condition |
 | --- | --- | --- | --- |
 | M3-001 Native contract/admission | [in_progress](tasks/M3-001.json) | accepted 0044 | Bounded target/SDK/internal-ABI and result contracts, compatibility/unsupported diagnostics and closed tool adapter. Test missing/stale/escaped SDKs, bool/integer ambiguity, identity and authority controls before any lowering. Public schema/ABI decisions still require explicit approval. |
-| M3-002 Scalar native vertical | roadmap only (no task card) | M3-001 | Production verified-SSA-to-conservative-LLVM for the approved scalar subset; compile/link/run on declared x86-64 Linux profile. Complete source/SSA/independent/native equality, guarded failures, O0/O2 and valid-but-wrong controls pass. |
-| M3-003 Calls, inout and aggregates | roadmap only (no task card) | M3-002 | Versioned private call/panic/copyback/layout contract and production lowering; actual offset/stride/alignment queries and value-preserving faults qualify it. Reject unsupported alias/FFI/unwind shapes. |
-| M3-004 Restricted native host/runtime | roadmap only (no task card) | M3-003 | Explicit capability/runtime profile, independently recorded effects, partial I/O and panic prefixes; hostile-input/process containment, resource ceilings and fail/reap controls. No general networking/FFI/concurrency implied. |
-| M3-005 Source debug and reproducibility | roadmap only (no task card) | M3-003; M3-004 for host traces | Actual source PC/line/backtrace/variable and PanicInfo maps, deterministic diagnostics/cache admission and same/different-root rebuild tests; provenance-loss/stale-debug controls. Not just SSA line-1 markers. |
-| M3-006 SDK/cross-target qualification | roadmap only (no task card) | M3-004, M3-005 | x86-64/AArch64 Windows/macOS/Linux per-target SDK/license closure, object/link/execution and target-specific ABI/debug evidence. Account for missing SDK/host cells explicitly; acquire authority for external hosts/services as needed. Object-only or emulated evidence cannot silently earn native tiers. |
-| M3-007 Optimization/assurance closure | roadmap only (no task card) | M3-002 through M3-006 | Supported translation-validation checks, generated semantic-path/metamorphic fuzzing with reductions, directed UB/fault controls, representative compile/runtime/memory budgets and full M3 audit. Revisit alternatives where evidence changes. All guide target/tier gates accounted for before declaring M3 complete; RELEASE-001 unchanged. |
+| M3-002 Scalar native vertical | no task card | M3-001 | Production verified-SSA-to-conservative-LLVM for the approved scalar subset; compile/link/run on declared x86-64 Linux profile. Complete source/SSA/independent/native equality, guarded failures, O0/O2 and valid-but-wrong controls pass. |
+| M3-003 Calls, inout and aggregates | no task card | M3-002 | Versioned private call/panic/copyback/layout contract and production lowering; actual offset/stride/alignment queries and value-preserving faults qualify it. Reject unsupported alias/FFI/unwind shapes. |
+| M3-004 Restricted native host/runtime | no task card | M3-003 | Explicit capability/runtime profile, independently recorded effects, partial I/O and panic prefixes; hostile-input/process containment, resource ceilings and fail/reap controls. No general networking/FFI/concurrency implied. |
+| M3-005 Source debug and reproducibility | no task card | M3-003; M3-004 for host traces | Actual source PC/line/backtrace/variable and PanicInfo maps, deterministic diagnostics/cache admission and same/different-root rebuild tests; provenance-loss/stale-debug controls. Not just SSA line-1 markers. |
+| M3-006 SDK/cross-target qualification | no task card | M3-004, M3-005 | x86-64/AArch64 Windows/macOS/Linux per-target SDK/license closure, object/link/execution and target-specific ABI/debug evidence. Account for missing SDK/host cells explicitly; acquire authority for external hosts/services as needed. Object-only or emulated evidence cannot silently earn native tiers. |
+| M3-007 Optimization/assurance closure | no task card | M3-002 through M3-006 | Supported translation-validation checks, generated semantic-path/metamorphic fuzzing with reductions, directed UB/fault controls, representative compile/runtime/memory budgets and full M3 audit. Revisit alternatives where evidence changes. All guide target/tier gates accounted for before declaring M3 complete; RELEASE-001 unchanged. |
 
 ## Proof-program portfolio
 
@@ -468,6 +819,13 @@ Owner: [guide portfolio](anvl_unified_development_guide_v0_4.md). These are inte
 | Convention-based web platform | Generated application with routing, models, migrations, validation, templates/JSON, authentication, jobs, tests, and deployment | Rails-like productivity, secure defaults, packages, database integration, operations [R114] | M7 |
 | Native mobile/desktop application | Offline-first inventory or notes application with lifecycle restoration and native packaging | UI state, callbacks, platform bridges, resource limits, accessibility, form factors [R118] | M7 |
 | Agent migration and maintenance system | Translate, verify, and maintain a real Rust, Go, or TypeScript component through the Foreign Semantic Graph | Semantic migration, structural patches, cross-language adoption, agent-independent replay | M1E substrate; M7 product |
+
+### Focused conformance programs
+
+| Program | Required pressure |
+| --- | --- |
+| Hostile-input parser | Malformed archive, image, document, or protocol data; bounded time/memory; fuzz minimization; denial-of-service and recovery behavior |
+| Critical bounded component | Contracts, no-panic and bounded-allocation policies, reproducibility, proof status, small artifact and explicit runtime closure |
 
 ## Ecosystem path
 

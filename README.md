@@ -9,6 +9,19 @@ Start with the [design handbook](DESIGN.md) for current choices, implementation
 boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
 It is a checked navigation layer, not a competing specification.
 
+The [roadmap audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
+recommends what to do next and records where the tests missed real differences.
+The [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+explores nine additional capabilities, including how two passing edits can
+combine to produce a wrong result.
+[Product goals](PROGRESS.md#product-goals) shows how to measure the six goals
+and decide when a tradeoff is worth making. The [original roadmap](PROGRESS.md#original-roadmap) compares the guide's milestones,
+parallel work and first backlog with current evidence. [Language features](PROGRESS.md#language-features)
+lists the selected features still missing execution evidence. [AI-native delivery](PROGRESS.md#ai-native-delivery)
+tracks the additional proposals and their next checks. Run
+`pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` to exercise the linked
+Rust suites. See [upkeep](CONTRIBUTING.md#design-handbook-upkeep) when changing a row.
+
 ## Five programs to try
 
 From the repository root, build the CLI once. See the [quickstart](#five-minute-quickstart)
@@ -66,6 +79,54 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
    Cargo dependencies cached. Open `target/telemetry.html` directly and adjust
    the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
    embeds the same validator compiled to Core WebAssembly. It needs no server.
+
+### See which callers might change
+
+Try a stricter lower bound on a temporary copy of the telemetry validator.
+The extra space after `>` keeps the caller at its original byte offset so
+the compiler can reuse its body. This example works without the native SDK.
+
+```sh
+base=examples/telemetry-validation/validator.anvl
+candidate=$(mktemp)
+sed 's/reading >= low/reading >  low/' "$base" > "$candidate"
+"${CARGO_TARGET_DIR:-target}/release/anvl" impact "$base" "$candidate" \
+    --case 10 10 20 true true --case 10 10 20 false true --case 11 10 20 true true
+```
+
+The report identifies `in_range` as the edit and `main` as its caller.
+The public interface stays the same. Only the first reading changes.
+
+```text
+main(10, 10, 20, true, true): 0 -> 4 [changed]
+main(10, 10, 20, false, true): 1 -> 1 [unchanged]
+main(11, 10, 20, true, true): 0 -> 0 [unchanged]
+```
+
+Omit `--case` for a static report. Each `--case` runs the same arguments
+on both versions, up to 16 cases. Use an empty `--case` for a zero-argument
+entry point. Put limits before the cases. The CLI prints the supplied inputs
+and results, so use non-sensitive examples. The [scope and limitations](DESIGN.md#caller-impact)
+matter when interpreting an unchanged result.
+
+To check that the edit made exactly the intended change on these three
+inputs, run both versions against the [expected results](examples/telemetry-validation/expected.json).
+Only the first case has a different expected answer after the edit.
+
+```sh
+python3 examples/basics/run.py "${CARGO_TARGET_DIR:-target}/release/anvl" \
+    --verify-change "$base" "$candidate" --compare-lowered --compare-workers
+```
+
+The JSON report should show three verified cases. An unexpected result,
+a worker disagreement or a missing comparison makes the command fail.
+The reported time covers verification only. For a separate check of cached
+compiler results, compare every reused body with a fresh check in one process.
+
+```sh
+cargo run --release --locked -p anvl-elaborate --features cli --example recheck -- \
+    --verify "$base" "$candidate"
+```
 
 ### Run the same programs on all three targets
 
@@ -241,12 +302,20 @@ is available (owner approval, 2026-10-18).
 The CLI also enables the opt-in Cranelift adapter. Cargo checks the compiler,
 linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
-Ubuntu uses GCC 13 with static glibc 2.39-0ubuntu8.13. Both use the pinned
+Ubuntu 24.04 uses `gcc-13-x86-64-linux-gnu` and `libgcc-13-dev` at
+`13.3.0-6ubuntu2~24.04.2` with static glibc `2.39-0ubuntu8.13`. Both use the pinned
 Rust toolchain's `rust-lld`. Missing files or SHA-256 mismatches at this
-check produce a warning. The CLI still supports `check` and interpreted
-`run`, and native requests report the SDK failure. Once the checks pass,
+check produce a warning. The CLI still supports `check`, `impact` and
+interpreted `run`, and native requests report the SDK failure. Once the checks pass,
 building the native runtime requires the listed C headers. Library builds
 without `native-dev` skip the runtime.
+
+Even a package update within GCC 13 can change the driver or startup objects.
+For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)
+for both build and execution, with a separate Cargo target directory. Rebuild
+after updating the pins. The `--compare-native` command below requires native
+execution at both optimization levels. It prints `native: matched` and returns
+`42` on success. A regular test run can skip SDK-dependent tests.
 
 For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
 in WSL2 for native execution. From the same checkout in Ubuntu, keep the
@@ -284,13 +353,14 @@ cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- check 
 cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- run examples/quickstart.anvl --admission-budget 100000,10000,128
 ```
 
-The required admission budget is `nodes,instantiations,depth`, all positive.
-These explicit example allowances are tested, not production defaults. One budget
+The optional `--admission-budget` takes `nodes,instantiations,depth`, all positive.
+The [CLI](crates/anvl-elaborate/src/bin/anvl.rs) defaults to `100000000,10000000,256`.
+The examples above exercise smaller explicit allowances. One budget
 is shared by program admission, runtime input validation and post-execution output
 validation. Exhaustion during admission prevents execution; exhaustion during
 output validation is reported as a post-execution failure, with no displayed
 result and no automatic retry. It does not mean execution never happened.
-Interpreter execution limits remain separate. Omitting the budget is rejected.
+Interpreter execution limits remain separate.
 
 The first command prints `checked: main`; the second prints `42`. `check`
 accepts source bytes, lexes and parses them, resolves the module, checks types,
@@ -605,6 +675,9 @@ are not part of the first emitter slice.
 ```powershell
 ./scripts/check.ps1
 ```
+
+The check prints both basics scoreboards. A settled failure or timeout in
+either makes the check fail. Provisional results are reported separately.
 
 For repeat local checks, `./scripts/check.ps1 -ReuseSlowTests` records SHA-256
 hashes beside six slow test executables after a successful test run. It reports

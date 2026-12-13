@@ -2,5 +2,5 @@ module main;
 
 fn main() -> u32 !{panic} {
     let n = 7_usize;
-    n as u32
+    u32(n)
 }

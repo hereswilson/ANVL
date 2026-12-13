@@ -182,8 +182,16 @@ class MatrixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             matrix.build_outputs(roster, {"orphan": record()}, features, intents)
 
+    def test_profile_fingerprint_uses_the_bytes_that_were_parsed(self):
+        markers = []
+        with patch.object(Path, "read_bytes", side_effect=[b"{}", b"[]"]):
+            self.assertEqual(matrix.read_json(Path("anvl-details.json"), markers), {})
+        self.assertEqual(markers, [
+            "<!-- anvl-details.json 44136FA355B3678A1146AD16F7E8649E94FB4FC21FE77E8310C060F61CAAFF8A -->"
+        ])
+
     def test_duplicate_json_and_stale_views_are_rejected(self):
-        with patch.object(Path, "read_text", return_value='{"F04": "partial", "F04": "language"}'):
+        with patch.object(Path, "read_bytes", return_value=b'{"F04": "partial", "F04": "language"}'):
             with self.assertRaisesRegex(ValueError, "duplicate JSON"):
                 matrix.read_json(Path("fixture.json"))
         expected = {"MATRIX.md": "bounded\n", "profiles/demo.md": "unknown\n"}
@@ -212,6 +220,47 @@ class MatrixTests(unittest.TestCase):
         self.assertIn("1/35 classified", outputs["SUBFEATURES.md"])
         self.assertIn("[F04.linked_list]", outputs["detail-profiles/demo.md"])
         self.assertNotIn("| Linked list | standard_library", page)
+
+    def test_evidence_by_intent_counts_questions_and_only_lists_retained_gaps(self):
+        args = detail_fixture()
+        args[6]["sources"] = [
+            {"id": "A1", "path": "crates/example/src/lib.rs", "kind": "implementation", "inspected": "Lowering."},
+            {"id": "A2", "path": "crates/example/tests/run.rs", "kind": "test", "inspected": "Execution."}]
+        args[6]["claims"] = [
+            {"ids": ids, "intent": intent, "current": current, "sources": ["A1", "A2"],
+             "note": "Limited scope.", "remaining": "Check order | bounds."}
+            for ids, intent, current in [
+                (["F01.example"], "retain", "bounded"),
+                (["F02.example", "F04.linked_list"], "retain", "specified"),
+                (["F03.example"], "candidate", "bounded"),
+                (["F05.example"], "deferred", "deferred"),
+                (["F06.example"], "exclude", "excluded"),
+                (["F07.example"], "unselected", "specified"),
+                (["F08.example"], "retain", "unassessed")]]
+        profile = matrix.build_detail_outputs(*args)["detail-profiles/anvl.md"]
+        self.assertEqual(profile.count("\n## Evidence by intent\n"), 1)
+        section, following = profile.split("\n## Evidence by intent\n")[1].split("\n## ", 1)
+        self.assertTrue(following.startswith("F01\n"))
+        self.assertIn("| Intent | bounded | specified | deferred | unassessed | excluded | Total |", section)
+        self.assertIn("| retain | 1 | 2 | 0 | 1 | 0 | 4 |", section)
+        self.assertIn("| candidate | 1 | 0 | 0 | 0 | 0 | 1 |", section)
+        self.assertIn("| deferred | 0 | 0 | 1 | 0 | 0 | 1 |", section)
+        self.assertIn("| unselected | 0 | 1 | 0 | 27 | 0 | 28 |", section)
+        self.assertIn("| exclude | 0 | 0 | 0 | 0 | 1 | 1 |", section)
+        self.assertIn("| Total | 2 | 3 | 1 | 28 | 1 | 35 |", section)
+        self.assertIn("<summary>Retained questions without bounded evidence (3)</summary>", section)
+        self.assertEqual(section.count("../detail-features/"), 3)
+        self.assertIn("[F02.example](../detail-features/f02.md#f02example) Example F02 | specified |", section)
+        self.assertIn(r"[F04.linked_list](../detail-features/f04.md#f04linked_list) Linked list | specified | Check order \| bounds.", section)
+        self.assertIn("[F08.example](../detail-features/f08.md#f08example) Example F08 | unassessed |", section)
+
+    def test_evidence_by_intent_preserves_empty_rows_and_omits_empty_gap_list(self):
+        profile = matrix.build_detail_outputs(*detail_fixture())["detail-profiles/anvl.md"]
+        section = profile.split("\n## F01\n")[0]
+        self.assertIn("| retain | 0 | 0 | 0 | 0 | 0 | 0 |", section)
+        self.assertIn("| unselected | 0 | 0 | 0 | 35 | 0 | 35 |", section)
+        self.assertIn("| Total | 0 | 0 | 0 | 35 | 0 | 35 |", section)
+        self.assertNotIn("<details>", section)
 
     def test_generic_calls_render_as_text_beside_real_evidence_links(self):
         args = detail_fixture()
