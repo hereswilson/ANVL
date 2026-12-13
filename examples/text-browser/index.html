@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator and file statistics · ANVL</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f5f2; color: #192e30; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1040px; margin: auto; padding: clamp(24px, 7vh, 80px) 24px; }
+  header, .row, strong, .file { display: flex; align-items: center; gap: 10px; }
+  header, .row { justify-content: space-between; }
+  strong { letter-spacing: .14em; }
+  .mono, small, textarea, output { font-family: ui-monospace, Consolas, monospace; }
+  .mono { text-transform: uppercase; font-size: 12px; letter-spacing: .11em; font-weight: 600; }
+  header .mono { color: #37665a; }
+  header .mono::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #147459; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.12; letter-spacing: -.05em; margin: 36px 0 10px; }
+  p, small { color: #506360; margin: 0; }
+  article { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 32px; }
+  section {
+    min-width: 0; display: flex; flex-direction: column; background: white; border-radius: 22px;
+    box-shadow: 0 10px 32px #1b443110, 0 0 0 1px #183c2b12;
+  }
+  .editor { flex: 1; padding: clamp(20px, 3vw, 32px); }
+  h2 { font-size: 23px; letter-spacing: -.035em; margin: 0; }
+  section p { margin: 8px 0 20px; min-height: 3em; }
+  button, .file { color: #11634f; font: 600 15px/1.5 system-ui, sans-serif; cursor: pointer; border: none; }
+  button { padding: 8px 0; background: none; }
+  button:hover { text-decoration: underline; }
+  .file { position: relative; padding: 9px 14px; background: #e6f3ec; border-radius: 9px; }
+  .file:hover { background: #cfebdc; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  textarea {
+    display: block; resize: vertical; width: 100%; min-height: 96px; padding: 16px;
+    font-size: 20px; line-height: 1.5; color: inherit; background: #f8faf9;
+    border-radius: 12px; border: 1px solid #b7c9c4; margin-bottom: 14px;
+  }
+  :focus-visible, .file:focus-within { outline: 3px solid #1974c4; outline-offset: 3px; }
+  footer { padding: 22px clamp(20px, 3vw, 32px); border-radius: 0 0 22px 22px; background: #112e30; color: #b6cfca; }
+  output { display: flex; align-items: center; margin-top: 6px; min-height: 68px; color: #a4f2bf; font-size: 20px; text-wrap: balance; overflow-wrap: anywhere; }
+  #calculator output { font-size: clamp(26px, 3.7vw, 44px); letter-spacing: -.04em; }
+  footer.error output, #calculator footer.error output { color: #ffb7a4; font-size: 17px; letter-spacing: 0; }
+  @media (max-width: 760px) {
+    main { padding: 24px 16px; }
+    article { grid-template-columns: 1fr; margin-top: 22px; }
+    h1 { margin-top: 24px; }
+    section p { min-height: 0; margin-bottom: 14px; }
+    footer { padding-block: 16px; }
+    output { min-height: 44px; font-size: 18px; }
+  }
+</style>
+<main>
+  <header>
+    <strong><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+      <path d="M0 25 13 1h5L6 25zm10 0 4-7h6l-3-6 3-6 10 19Z" fill="#147459"/>
+    </svg>ANVL</strong>
+    <span class="mono">WebAssembly</span>
+  </header>
+  <h1>ANVL in your browser</h1>
+  <p>Edit an example or open a UTF-8 file. Both programs run locally, even offline.</p>
+  <article>
+    <section id="calculator">
+      <div class="editor">
+        <div class="row"><h2><label for="expression">Calculator</label></h2><button>Reset</button></div>
+        <p>Use +, -, * and / with signed 64-bit integers and parentheses. Division rounds toward zero.</p>
+        <textarea id="expression" rows="2" spellcheck="false">12 + 3 * (4 - 1)</textarea>
+      </div>
+    </section>
+    <section id="stats">
+      <div class="editor">
+        <div class="row"><h2><label for="data">File statistics</label></h2><button>Reset</button></div>
+        <p>Enter signed 32-bit integers in a JSON array or a single CSV column without a header.</p>
+        <textarea id="data" rows="2" spellcheck="false">[42, -7, 13, 0, 28]</textarea>
+      </div>
+    </section>
+  </article>
+  <noscript>Enable JavaScript and WebAssembly to run these programs.</noscript>
+</main>
+<template id="controls">
+  <div class="row">
+    <label class="file">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8Z"/>
+      </svg>
+      Open file<input type="file">
+    </label>
+    <small></small>
+  </div>
+  <footer aria-live="polite" aria-atomic="true">
+    <span class="mono">Result</span>
+    <output></output>
+  </footer>
+</template>
+<script type="module">
+__ANVL_RUN__
+
+function attach(panel, base64, limit) {
+  const find = selector => panel.querySelector(selector);
+  const controls = document.getElementById("controls").content.cloneNode(true);
+  find(".editor").append(controls.querySelector(".row"));
+  panel.append(controls);
+  const editor = find("textarea"), picker = find("input");
+  picker.setAttribute("aria-label", "Open file for " + find("h2").textContent);
+  find("small").textContent = limit + " KiB max";
+  function display(text, error = false) {
+    find("footer").classList.toggle("error", error);
+    find(".mono").textContent = error ? "Error" : "Result";
+    find("output").textContent = text;
+  }
+  try {
+    const run = load(Uint8Array.from(atob(base64), c => c.charCodeAt(0)));
+    function update(input) {
+      try { display(run(input)); }
+      catch (error) { display(error.message, true); }
+    }
+    editor.oninput = () => {
+      picker.value = "";
+      update(editor.value);
+    };
+    find("button").onclick = () => {
+      editor.value = editor.defaultValue;
+      editor.oninput();
+    };
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 65536) throw new Error("Choose a file up to " + limit + " KiB.");
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (file !== picker.files[0]) return;
+        editor.value = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+        // Preserve CRLF and byte limits when the editor normalizes line endings.
+        update(bytes);
+      } catch (error) {
+        if (file === picker.files[0]) display(error.message, true);
+      }
+    };
+    update(editor.value);
+  } catch (error) { display(error.message, true); }
+}
+attach(document.getElementById("calculator"), "__calculator__", 64);
+attach(document.getElementById("stats"), "__stats__", 4);
+</script>
+</html>
