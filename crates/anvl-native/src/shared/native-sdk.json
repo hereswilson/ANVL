@@ -89,6 +89,8 @@
       "-std=c11",
       "-O2",
       "-march=x86-64-v2",
+      "-ffunction-sections",
+      "-fdata-sections",
       "-ffp-contract=off",
       "-fno-fast-math",
       "-g1",
