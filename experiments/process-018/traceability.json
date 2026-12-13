@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 956,
+    "code_files": 969,
     "exact_change_mentions": 207,
-    "declared_scope_only": 749,
+    "declared_scope_only": 762,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 423,
-  "linked_files": 1303,
+  "markdown_pages": 424,
+  "linked_files": 1304,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/feature-comparison-and-prospects-2026.md",
@@ -1107,6 +1107,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/src/bin/anvl-launcher.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/src/bin/anvl.rs",
       "exact_evidence": [
         "DELIVERY-002",
@@ -1148,6 +1160,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/impact.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/runtime.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -2553,6 +2577,30 @@
       ]
     },
     {
+      "path": "crates/anvl-native/src/shared/native/codegen/bounds.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/codegen/storage.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/codegen/text.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/shared/native/conformance.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -2561,7 +2609,39 @@
       ]
     },
     {
+      "path": "crates/anvl-native/src/shared/native/conformance/bounds.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/shared/native/conformance/e7_v0.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/conformance/inline.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/conformance/simd.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/conformance/storage.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -2602,6 +2682,14 @@
     },
     {
       "path": "crates/anvl-native/src/shared/native/process/package.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/process/package/release.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -3008,6 +3096,15 @@
         "LOG-003",
         "LOG-004"
       ],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1C-002"
+      ]
+    },
+    {
+      "path": "crates/anvl-runtime/src/text.rs",
+      "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
         "M1-CLOSE-001",
@@ -10321,6 +10418,22 @@
       ]
     },
     {
+      "path": "examples/native-tools/compare.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/test_compare.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/quickstart.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -13993,7 +14106,7 @@
         "tasks/PROCESS-017.json"
       ],
       "required_before": "Current native comparison and promotion. The previous replay remains archived.",
-      "inputs": 75,
+      "inputs": 76,
       "stale": [],
       "unverified": [],
       "status": "inputs_match_not_requalified"

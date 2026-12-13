@@ -61,6 +61,8 @@ dependencies = [
  "anvl-syntax",
  "anvl-type",
  "mimalloc",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -99,6 +101,7 @@ dependencies = [
  "gimli",
  "object",
  "rustc-hash",
+ "rustix",
  "serde",
  "serde_json",
  "sha2 0.11.3",

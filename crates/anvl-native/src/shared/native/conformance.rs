@@ -165,7 +165,11 @@ double now(void){struct timespec t;timespec_get(&t,TIME_UTC);return (double)t.tv
 fn prelude() -> String {
     format!("{PRELUDE}\n{}\n", include_str!("../native_numeric.h"))
 }
+mod bounds;
 mod e7_v0;
+mod inline;
+mod simd;
+mod storage;
 fn e7_source(name: &str) -> &'static str {
     match name {
         "fib" => {
@@ -582,6 +586,126 @@ fn native_text_entry_preserves_bytes_across_allocation_and_repeated_calls() {
         linked.execute(&input([RuntimeValue::Bool(false)])),
         Err(NativeError::Protocol("entry text validity"))
     ));
+}
+#[test]
+fn validated_entry_reuses_scalar_count_and_direct_ascii_indices() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(
+        r#"module main; fn main(src:text) -> bool {
+            text::scalar_count(src) == 3_usize &&
+            text::scalar_at(src, 2_usize) == Option::Some('z') &&
+            text::scalar_at(src, 3_usize) == Option::None &&
+            text::scalar_at(src, 18446744073709551615_usize) == Option::None &&
+            text::scalar_at(src, 0_usize) == Option::Some('a')
+        }"#,
+    );
+    // START must still decode all three scalars. Reject a repeated scan of
+    // the ASCII input or a second count of the multi-byte input.
+    let runtime = runtime_fixture(
+        "native_owned_runtime.h",
+        "uint32_t scalar=bytes[i++];",
+        "static unsigned seen; if ((count || length==3) && ++seen>3) infrastructure(36);
+         uint32_t scalar=bytes[i++];",
+    );
+    let linked = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&runtime)
+        .unwrap();
+    for (s, expected) in [("a\0z", true), ("a🦀z", true), ("aé", false), ("", false)] {
+        let result = linked
+            .execute(&input([RuntimeValue::Text(s.into())]))
+            .unwrap();
+        assert_eq!(
+            result.observation.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Bool(expected))),
+            "{s:?}"
+        );
+    }
+}
+#[test]
+fn native_text_scalar_interleaved_scans_decode_linear_work() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(&format!(
+        r#"module main;
+        fn main() -> bool !{{panic}} {{
+            let a = "{}";
+            let b = "{}";
+            var i = 0_usize;
+            while i < 64_usize {{
+                if text::scalar_at(a, i) != Option::Some('🦀') ||
+                   text::scalar_at(b, i) != Option::Some('é') ||
+                   text::scalar_at(a, i) != Option::Some('🦀') {{ return false; }};
+                i = i + 1_usize;
+                if text::scalar_at(a, i) != Option::Some('a') ||
+                   text::scalar_at(b, i) != Option::Some('水') {{ return false; }};
+                i = i + 1_usize;
+            }};
+            text::scalar_at(a, i) == Option::None &&
+            text::scalar_at(b, 18446744073709551615_usize) == Option::None &&
+            text::scalar_count(a) == 64_usize &&
+            text::scalar_at(a, 0_usize) == Option::Some('🦀') &&
+            text::scalar_at(b, 1_usize) == Option::Some('水')
+        }}"#,
+        "🦀a".repeat(32),
+        "é水".repeat(32),
+    ));
+    // Allow two decodes per scalar plus rewinds. Restarting each lookup
+    // decodes over 4,000 scalars even without the repeated reads.
+    let bytes = runtime_fixture(
+        "native_owned_runtime.h",
+        "uint32_t scalar=bytes[i++];",
+        "static unsigned decoded; if (!count && ++decoded>260) infrastructure(36);
+         uint32_t scalar=bytes[i++];",
+    );
+    let result = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&bytes)
+        .unwrap()
+        .execute(&input([]))
+        .unwrap();
+    assert_eq!(
+        result.observation.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+}
+#[test]
+fn native_text_scalar_forgets_reused_heap_addresses() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(
+        r#"module main;
+        fn first() -> bool !{alloc} {
+            let s = text::clone("🦀a");
+            text::scalar_at(s, 0_usize) == Option::Some('🦀')
+        }
+        fn main() -> bool !{alloc} {
+            if !first() { return false; };
+            let t = text::clone("a🦀");
+            text::scalar_at(t, 1_usize) == Option::Some('🦀')
+        }"#,
+    );
+    // Both clones use the same storage. Byte four starts a scalar only in
+    // the first clone. Keep the runtime's allocation and live-object checks.
+    let bytes = runtime_fixture(
+        "native_aggregate_runtime.h",
+        r#"#include "native_owned_runtime.h""#,
+        r#"static unsigned char slot[5];
+        #define malloc(n) ((n)==sizeof slot ? slot : NULL)
+        #define free(p) ((void)(p))
+        #include "native_owned_runtime.h"
+        #undef free
+        #undef malloc"#,
+    );
+    let result = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&bytes)
+        .unwrap()
+        .execute(&input([]))
+        .unwrap();
+    assert_eq!(result.observation.allocation_events().len(), 2);
+    assert_eq!(
+        result.observation.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
 }
 #[test]
 fn runtime_mutations_detect_missing_duplicate_drops_rounding_and_panic_effects() {
@@ -1257,6 +1381,72 @@ fn wider_boundaries_match_the_safe_interpreter_and_independent_checked_arithmeti
                 Driver::new(&[&object], &source).success(&[]);
             }
         }
+    }
+}
+#[test]
+#[cfg(target_os = "linux")]
+fn worker_output_on_either_stream_invalidates_a_successful_result() {
+    let p = lowered("module main;fn main()->u32{7_u32}");
+    let artifact = compile(&p, &Options::default()).unwrap();
+    for fd in [1, 2] {
+        let runtime = runtime_fixture(
+            "native_runtime.c",
+            "    owned_normal_exit();",
+            &format!(
+                "    if (write({fd}, report, sizeof report) <= 0) _Exit(94);\n    owned_normal_exit();"
+            ),
+        );
+        let result = artifact
+            .link_test_runtime(&runtime)
+            .unwrap()
+            .execute(&input([]));
+        assert!(
+            matches!(result, Err(NativeError::Process(message)) if message.contains("inconsistent child exit/output") && message.contains("exit status: 0"))
+        );
+    }
+}
+
+#[test]
+fn checked_u32_char_boundaries_do_not_call_the_numeric_helper() {
+    use anvl_runtime::{IntegerWidth, Outcome, RuntimeValue};
+    let p = lowered("module main;fn main(x:u32)->Option<char>{char::checked_from(x)}");
+    // Neither the guard nor the successful cast should need a scratch result.
+    let runtime = runtime_fixture(
+        "native_numeric.h",
+        "if (operation==64) valid=n_convert",
+        "if (operation==64) _Exit(94);\n    if (operation==64) valid=n_convert",
+    );
+    let linked = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&runtime)
+        .unwrap();
+    for x in [
+        0,
+        0xd7ff,
+        0xd800,
+        0xdfff,
+        0xe000,
+        0x10ffff,
+        0x110000,
+        u32::MAX,
+    ] {
+        let result = linked
+            .execute(&input([RuntimeValue::Unsigned {
+                width: IntegerWidth::W32,
+                value: u128::from(x),
+            }]))
+            .unwrap();
+        let Some(Outcome::Return(RuntimeValue::Variant {
+            variant_ordinal,
+            payload,
+            ..
+        })) = result.observation.outcome()
+        else {
+            panic!("expected Option<char> for {x:#x}");
+        };
+        let expected = char::from_u32(x).map(RuntimeValue::Character);
+        assert_eq!(*variant_ordinal, u32::from(expected.is_none()), "{x:#x}");
+        assert_eq!(payload.as_deref(), expected.as_ref(), "{x:#x}");
     }
 }
 #[test]

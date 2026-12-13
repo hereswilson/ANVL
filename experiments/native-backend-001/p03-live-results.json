@@ -276,15 +276,15 @@
   "hosts": {
     "ubuntu_wsl": {
       "exit_code": 0,
-      "log": "target/native-backend-001/p03-replay-integrate-progress-ubuntu.log",
-      "log_sha256": "34e5b67df91f2be42aa078d50347dbe88477107096c1c0bd4b4241df7e7c51c4",
-      "producer_sha256": "c1ffa8b34c1d5b4e02a02d0cda7722fd98762cfe1aac8afec154aa50be203179"
+      "log": "target/native-backend-001/p03-replay-integrate-native-ubuntu.log",
+      "log_sha256": "2617b8eb8e6db747e7bd168d2d171a02ebbae40e80a9f8ad9c189514f937d93a",
+      "producer_sha256": "df663b69ecee43b212382c4ee503c2dbee5e72d369fe38c1f674bff872a1092f"
     },
     "windows": {
       "exit_code": 0,
-      "log": "target/native-backend-001/p03-replay-integrate-progress-windows.log",
-      "log_sha256": "6a27d6453e1fedfcc21f2362ebbf286e22199a8009513ad853d30c9d478b3f00",
-      "producer_sha256": "3f20f0718669da35f596d5e1fc6cec09502bb9f7b58d39b65d74faaa0594dd89"
+      "log": "target/native-backend-001/p03-replay-integrate-native-windows.log",
+      "log_sha256": "60a9de2b9199da43db426bb239c449c84584d345022607d86976ea59f0b28059",
+      "producer_sha256": "3ea2766565221fcfe75d2f41225328f924e3ffbc1fab473bca459b831c52cca9"
     }
   },
   "input_hashes": {
@@ -300,26 +300,27 @@
     "test-p03.py": "5cb29282fe5217c655d6493a41fe428550c3db8ab517f36d50eb40ebe852e873"
   },
   "live_input_hashes": {
-    "Cargo.lock": "62214a1f8933ae95d399f5c93624e39fb152c7591e2e9008ec1a9c05c7699779",
+    "Cargo.lock": "70444a071d5870658150f400bce60c6a56825b514a0e4123ebceb8e2f9fd0a58",
     "Cargo.toml": "c0f3d88c3d8f76e721ba5bc2b41b5c050349aaf7e75fcd91c81cba706c85dd44",
     "crates/anvl-diagnostic/Cargo.toml": "e2bc368e9251718f291004c2072dea26fe05c78af2adc7aea112dd774b88c183",
     "crates/anvl-diagnostic/src/lib.rs": "ccde26769cd71a76e2c1bbea831bbb5fcab0e7d81d892b5ff73ff00f8696e787",
-    "crates/anvl-elaborate/Cargo.toml": "734b64ac2807040c3d723b1b0425c9ca144be0131b1f09c91e772029e4ba4593",
-    "crates/anvl-elaborate/build.rs": "a25b486fb8616900f67d898cc5192f392cfb9eeacddf1e3c708c5cef86c8a611",
+    "crates/anvl-elaborate/Cargo.toml": "6fff82d65322f63547c040bce155e109ea644e4f737db83a7f537917a4d3c2fd",
+    "crates/anvl-elaborate/build.rs": "89c267a10dec0c659dac1d03ee82b902f2de656557a7fdb3e3a29d5d53d40754",
     "crates/anvl-elaborate/src/body_parallel_bench.rs": "166c6849dd77c4936f57e94b97fb78bf8fcfe38c6549e23467dfddc7787950e1",
     "crates/anvl-elaborate/src/instantiation.rs": "8e6af43531a152744f57ae4edcdcb678d825a6f3f77dc380117e0fd195f1e3f0",
     "crates/anvl-elaborate/src/lib.rs": "9386e0910dc9e7f5d028e3555b7e33e59edce18b963ea06d85a3dc22666712b2",
     "crates/anvl-elaborate/src/log_stream.rs": "33e7ceb2f8af7d51c9c380786ca7ef6c413fe965ec9e1734277d03c72e300beb",
-    "crates/anvl-elaborate/src/pipeline.rs": "0f0105519d47020407cf529cf5f94343f26faeb784c89c9a8f858fa95c54aa48",
+    "crates/anvl-elaborate/src/pipeline.rs": "e9c86aa0474ded84a86761f44541262a73fe62f5c5b8d99367e9121336dcc973",
     "crates/anvl-resolve/Cargo.toml": "5709e3e06ac3ed731add7448e89cde88bfad16a1faffc4794aa5386375c5b4e3",
     "crates/anvl-resolve/src/lib.rs": "75e8653afd71b05921e6f7e9bc3e2f4ce41def8f559ae51ef57e24d1105b5062",
     "crates/anvl-runtime/Cargo.toml": "7c75aa8698b6b4c3f978071a25afca881da5afd3d7d3059dd9b16ea4265bc3c5",
     "crates/anvl-runtime/src/admission.rs": "52113c3e1d524d3f19ddf2d24c1d2ff76d4e8fba2cff23f295e1b7456952fba3",
     "crates/anvl-runtime/src/conversion.rs": "ad05df950be27673c2b52f995119e33ed677e9f24a64312a65bdd53216f28d07",
-    "crates/anvl-runtime/src/environment.rs": "5224b3fb5807cad325fe406fd5616e89b833aa6a7ac1738838352aecc6ad76e9",
-    "crates/anvl-runtime/src/lib.rs": "3e09ed77fc001f4611ad4ab6f873361f5476c92ae884951239bc7448e43ab812",
+    "crates/anvl-runtime/src/environment.rs": "31765f7b37bbcceb730b41d66f6b593ed774b58d981d2ca75bccd2645b377d60",
+    "crates/anvl-runtime/src/lib.rs": "949d742f6f6559682fc26945a2fe8b02033b723c2dd11bfac153ca404c67b384",
     "crates/anvl-runtime/src/live.rs": "131d0e9a64cd2d0b6757402df9ebf96c8a605dc1ee78f9d00d1a37b51e1280cc",
     "crates/anvl-runtime/src/metadata_probe.rs": "3fcf8b10f0f46058270eeff3c8b2796e6af8de4e270110e727defc0009a1ea34",
+    "crates/anvl-runtime/src/text.rs": "3d9f91d50ef6fe96d584118be9ec299f0bf9f633835a6cd719cd08cffd0196b5",
     "crates/anvl-runtime/src/value_facts.rs": "0216f019eb84bfc0f83b894f44a9ed0d0a9aff9875d39ce2f70a6764a5dcf1b4",
     "crates/anvl-semantic/Cargo.toml": "10db1de88df02f153e83c519daa965fa720df1547ccae593966088b57fdf0589",
     "crates/anvl-semantic/src/identity_vectors.rs": "394d283587187ef1ebd7c70d49264d1c8a82ab126bdb7bcb98c38e40307ae329",
@@ -330,7 +331,7 @@
     "crates/anvl-spec/src/generated.rs": "9f4e437336abde6cfa7d45e51d87ca5c801afadeceaa028859eb5a3c6006022d",
     "crates/anvl-spec/src/lib.rs": "60f3321ab0889a33a623c76f58614c49c48499bfdce6db818f7aef76cf883674",
     "crates/anvl-ssa/Cargo.toml": "a99511eaf179600e76ffcf195fae6679f0d25f9cd11996a71886feaef34c2219",
-    "crates/anvl-ssa/src/interpreter.rs": "1726d49b7862affdb318b5036ce5ef18d60ea78d43adaa437301a24123d25877",
+    "crates/anvl-ssa/src/interpreter.rs": "b7d6668b7cdadaf7d05c332052dd0cad3e0667294108c759a2692f03d5e8785e",
     "crates/anvl-ssa/src/lib.rs": "0cde9657da4eebc7a2b6a6566be6fc6ebb7364b12c29970a8c9744aafb92f3d2",
     "crates/anvl-ssa/src/pattern_admission.rs": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
     "crates/anvl-syntax/Cargo.toml": "5cd63a8711fc43ad1e3db2179b61b0472482b8ea213daa84a8e7a236bdb91151",

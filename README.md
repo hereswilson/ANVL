@@ -64,7 +64,7 @@ Both I/O modes give the program only text. It gets no filesystem or socket handl
    in Ubuntu x86-64 with the pinned native SDK. It prints `0` for this reading.
    Use a fresh output path. This development executable embeds the source,
    a launcher and a compiled worker. It revalidates the program at startup
-   and needs Linux procfs, executable temporary storage and local loopback.
+   and needs Linux procfs, executable temporary storage and Unix sockets.
    It accepts scalar arguments or one read-only UTF-8 text argument up to
    64 KiB. The program receives only the bytes supplied by the caller.
 
@@ -146,14 +146,21 @@ For a single run, add `--native` to the original `anvl run` commands before
 the interpreters. Custom `--value-bytes` budgets for text are interpreter-only
 because native execution measures storage and serialized output differently.
 
-To reduce the launcher bundled into Linux executables, build the CLI with
-thin link-time optimization. This takes longer to build the compiler. Use
-the resulting CLI for the same `build --native` commands above.
+For smaller **development executables**, build the CLI with thin link-time
+optimization. This takes longer to build the compiler. Use the resulting
+CLI for the same `build --native` commands above.
 
 ```sh
 cargo build --locked --config scripts/native-package.toml --profile native-package -p anvl-elaborate --features cli --bin anvl
 bin="$CARGO_TARGET_DIR/native-package/anvl"
 ```
+
+For **release packaging** on Linux x86-64, follow the
+[native tools build instructions](examples/native-tools/README.md#rebuild-from-the-anvl-checkout).
+That build embeds a compact launcher template in the CLI and enables
+`build --native --release`. The release executable checks its packaged worker
+and inputs at startup without recompiling the source. The ordinary CLI
+rejects `--release` when it has no template.
 
 For the browser, run `node examples/text-browser/build.mjs` and open
 `target/text-programs.html` locally. You can paste input or choose a UTF-8 file.

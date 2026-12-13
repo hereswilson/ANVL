@@ -1,4 +1,4 @@
-//! Explicit Linux dev build. The ordinary CLI never accepts a worker path.
+//! Linux standalone builds. The ordinary CLI never accepts a worker or launcher path.
 use super::{MachineInput, Path, shared};
 use anvl_runtime::SemanticObservation;
 use shared::native;
@@ -47,17 +47,61 @@ impl Embedded {
 pub(super) fn emit(
     program: &shared::VerifiedLoweredProgram,
     source: &[u8],
+    release: Option<&anvl_elaborate::Compilation<()>>,
     output: &Path,
     options: native::Options,
 ) -> Result<(), String> {
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    return native::compile(program, &options)
-        .and_then(|artifact| artifact.link(options.workers))
-        .and_then(|linked| linked.save(source, output))
-        .map_err(|e| format!("native build failed: {e:?}"));
+    {
+        #[cfg(not(anvl_release_launcher))]
+        if release.is_some() {
+            return Err(
+                "release launcher unavailable. Build the CLI with examples/native-tools/build.sh"
+                    .into(),
+            );
+        }
+        let linked = native::compile(program, &options)
+            .and_then(|artifact| {
+                if release.is_some() {
+                    artifact.link_release(options.workers)
+                } else {
+                    artifact.link(options.workers)
+                }
+            })
+            .map_err(|e| format!("native build failed: {e:?}"))?;
+        #[cfg(anvl_release_launcher)]
+        if let Some(compiled) = release {
+            fn rows<'a, T>(
+                names: &'a std::collections::BTreeMap<anvl_semantic::DigestDescriptor, T>,
+                visible: &std::collections::BTreeSet<&anvl_semantic::DigestDescriptor>,
+            ) -> Vec<(&'a str, &'a str, &'a T)> {
+                names
+                    .iter()
+                    .filter(|(k, _)| visible.contains(k))
+                    .map(|(k, value)| (k.domain(), k.digest(), value))
+                    .collect()
+            }
+            let template = include_bytes!(env!("ANVL_RELEASE_LAUNCHER"));
+            return linked
+                .save_release(template, output, |visible, writer| {
+                    serde_json::to_writer(
+                        writer,
+                        &(
+                            rows(&compiled.display_names, visible),
+                            rows(&compiled.instance_names, visible),
+                        ),
+                    )
+                    .map_err(|_| native::NativeError::Unsupported("release display metadata size"))
+                })
+                .map_err(|e| format!("native build failed: {e:?}"));
+        }
+        linked
+            .save(source, output)
+            .map_err(|e| format!("native build failed: {e:?}"))
+    }
     #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
     {
-        let _ = (program, source, output, options);
+        let _ = (program, source, release, output, options);
         Err("standalone native build requires Linux x86-64".into())
     }
 }

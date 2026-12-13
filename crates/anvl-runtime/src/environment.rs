@@ -6,8 +6,8 @@ use std::{
 };
 
 use super::{
-    BinderId, InvalidInput, RuntimeValue, TargetPointerWidth, ValueFacts, ValueProjection,
-    ValueShape, runtime_value_is_affine, runtime_value_matches_target,
+    BinderId, InvalidInput, RuntimeValue, TargetPointerWidth, TextSnapshot, ValueFacts,
+    ValueProjection, ValueShape, runtime_value_is_affine, runtime_value_matches_target,
 };
 
 /// Private snapshots; public runtime values remain owned and independently mutable.
@@ -15,6 +15,7 @@ use super::{
 pub(super) enum StoredValue {
     Owned(RuntimeValue, Option<Box<ValueFacts>>),
     Shared(Rc<SharedValue>),
+    Text(Rc<TextSnapshot>),
 }
 
 /// Facts belong to this payload, not its current caller/callee binder. No budget,
@@ -83,6 +84,7 @@ impl StoredValue {
         match self {
             Self::Owned(value, _) => value,
             Self::Shared(value) => &value.value,
+            Self::Text(text) => text.value(),
         }
     }
 
@@ -90,6 +92,7 @@ impl StoredValue {
         match self {
             Self::Owned(value, _) => value,
             Self::Shared(value) => Rc::unwrap_or_clone(value).value,
+            Self::Text(text) => Rc::unwrap_or_clone(text).into_value(),
         }
     }
 }
@@ -119,6 +122,7 @@ impl Environment {
         self.values.get(binder).map(|value| match value {
             StoredValue::Owned(value, _) => runtime_value_is_affine(value),
             StoredValue::Shared(value) => value.is_affine(),
+            StoredValue::Text(_) => true,
         })
     }
 
@@ -148,11 +152,16 @@ impl Environment {
     pub(super) fn get_mut(&mut self, binder: &BinderId) -> Option<&mut RuntimeValue> {
         // Invalidate before exposing any mutable reference, even a failed write.
         self.invalidate(binder);
-        match self.values.get_mut(binder)? {
+        let slot = self.values.get_mut(binder)?;
+        if let StoredValue::Text(text) = slot {
+            *slot = StoredValue::Owned(text.value().clone(), None);
+        }
+        match slot {
             StoredValue::Owned(value, facts) => {
                 *facts = None;
                 Some(value)
             }
+            StoredValue::Text(_) => unreachable!("detached above"),
             StoredValue::Shared(value) => {
                 // Detach first: an earlier snapshot still owns its old facts.
                 let shared = Rc::make_mut(value);
@@ -164,11 +173,15 @@ impl Environment {
         }
     }
 
-    /// Caller has checked read/inout non-affine eligibility and charged the value.
+    /// Caller has checked eligibility and charged the value. Text is read-only.
     pub(super) fn snapshot(&mut self, binder: &BinderId) -> Option<StoredValue> {
         let slot = self.values.get_mut(binder)?;
         if let StoredValue::Owned(value, facts) = slot {
             let value = std::mem::replace(value, RuntimeValue::Unit);
+            if let RuntimeValue::Text(text) = value {
+                *slot = StoredValue::Text(Rc::new(TextSnapshot::new(text)));
+                return Some(slot.clone());
+            }
             let checked = self.indexed.as_ref().and_then(|(cached, target, shape)| {
                 (cached == binder).then_some((*target, *shape))
             });
@@ -179,11 +192,8 @@ impl Environment {
                 facts: RefCell::new(facts.take().map(|facts| *facts)),
             }));
         }
-        let StoredValue::Shared(value) = slot else {
-            unreachable!()
-        };
         // Logical value version is unchanged, so cached metadata remains valid.
-        Some(StoredValue::Shared(Rc::clone(value)))
+        Some(slot.clone())
     }
 
     fn invalidate(&mut self, binder: &BinderId) {
@@ -260,6 +270,12 @@ impl Environment {
             return Ok(false);
         }
         let (value, facts) = match stored {
+            StoredValue::Text(_) => {
+                // The only place within a text value is the whole binding.
+                *stored = replacement.into();
+                self.invalidate(binder);
+                return Ok(true);
+            }
             StoredValue::Owned(value, facts) => {
                 let facts = facts
                     .get_or_insert_with(|| Box::new(ValueFacts::new(value)))

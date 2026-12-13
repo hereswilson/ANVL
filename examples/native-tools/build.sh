@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Build the trusted runtime first, then compile its bytes into the packager.
+set -euo pipefail
+if [[ $# -lt 1 || $# -gt 2 || ($# == 2 && ${2:-} != --baseline) ]]; then
+    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline]' >&2
+    exit 2
+fi
+if [[ $(uname -sm) != "Linux x86_64" ]]; then
+    echo 'The standalone tool build requires Linux x86-64.' >&2
+    exit 1
+fi
+mkdir -- "$1"
+out=$(realpath -- "$1")
+cd "$(dirname "$0")/../.."
+name=anvl-tools-linux-x86_64
+tools=$out/$name
+mkdir "$out/build" "$tools" "$tools/source"
+unset ANVL_RELEASE_LAUNCHER
+
+# Use Cargo's actual outputs even with a custom target directory.
+build_bin() {
+    cargo build --locked --release -p anvl-elaborate --features cli --bin "$1" \
+        --message-format=json-render-diagnostics |
+        python3 -c 'import json, sys
+(binary,) = [r["executable"] for r in map(json.loads, sys.stdin)
+             if r.get("executable") and r["target"]["name"] == sys.argv[1]]
+print(binary)' "$1"
+}
+
+build_apps() {
+    local cli=$1 dest=$2
+    shift 2
+    "$cli" build examples/word_count.anvl --native "$@" -o "$dest/anvl-wc"
+    "$cli" build examples/stats/main.anvl --native "$@" -o "$dest/anvl-stats"
+    "$cli" build examples/calculator.anvl --native "$@" -o "$dest/anvl-calc"
+}
+
+if [[ ${2:-} == --baseline ]]; then
+    mkdir "$out/dev"
+    dev=$(build_bin anvl)
+    build_apps "$dev" "$out/dev"
+fi
+# Every launch hashes the complete executable. Optimize the template for
+# size without changing the compiler or the ANVL worker's optimization mode.
+launcher=$(CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher)
+cp "$launcher" "$out/build/launcher"
+export ANVL_RELEASE_LAUNCHER=$out/build/launcher
+cli=$(build_bin anvl)
+cp "$cli" "$out/build/anvl"
+build_apps "$out/build/anvl" "$tools" --release
+
+cp LICENSE examples/native-tools/{README.md,compare.py} "$tools/"
+cp examples/{calculator,word_count}.anvl "$tools/source/"
+cp examples/stats/main.anvl "$tools/source/stats.anvl"
+(
+    cd "$tools"
+    sha256sum anvl-* source/* LICENSE README.md compare.py > SHA256SUMS
+    python3 compare.py --samples 1
+)
+cd "$out"
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+    -czf "$name.tar.gz" "$name"
+sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+printf 'Archive %s/%s.tar.gz\n' "$out" "$name"
