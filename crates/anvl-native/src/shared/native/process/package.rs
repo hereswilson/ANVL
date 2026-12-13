@@ -2,8 +2,9 @@
 //! The digest detects corruption. It is not a signature or a trust decision
 //! about an executable obtained from somebody else.
 use super::*;
-use ::object::{Object, ObjectSection};
+use ::object::{Object, ObjectSection, read::ReadCache};
 use sha2::{Digest, Sha256};
+use std::io::Seek;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
@@ -26,21 +27,18 @@ static SLOT: Slot = Slot {
     digest: [const { AtomicU8::new(0) }; 32],
 };
 
-fn image() -> Result<(Vec<u8>, usize), NativeError> {
-    let mut bytes = Vec::new();
-    fs::File::open("/proc/self/exe")
-        .and_then(|file| file.take(MAX_IMAGE as u64 + 1).read_to_end(&mut bytes))
-        .map_err(io_error)?;
-    if bytes.len() > MAX_IMAGE {
+fn image() -> Result<(fs::File, usize, usize), NativeError> {
+    let mut image = fs::File::open("/proc/self/exe").map_err(io_error)?;
+    let len = image.metadata().map_err(io_error)?.len();
+    if len > MAX_IMAGE as u64 {
         return Err(NativeError::Unsupported("standalone executable size"));
     }
-    let file = ::object::File::parse(&*bytes).map_err(|_| CORRUPT)?;
-    let (start, size) = file
-        .section_by_name(".data")
-        .and_then(|section| section.file_range())
-        .ok_or(CORRUPT)?;
-    let end = start.checked_add(size).ok_or(CORRUPT)?;
-    let data = bytes.get(start as usize..end as usize).ok_or(CORRUPT)?;
+    // Locate the slot from ELF metadata without materializing the whole launcher.
+    let cache = ReadCache::new(&mut image);
+    let file = ::object::File::parse(&cache).map_err(|_| CORRUPT)?;
+    let section = file.section_by_name(".data").ok_or(CORRUPT)?;
+    let (start, _) = section.file_range().ok_or(CORRUPT)?;
+    let data = section.data().map_err(|_| CORRUPT)?;
     let mut slots = data
         .windows(size_of::<Slot>())
         .enumerate()
@@ -49,10 +47,9 @@ fn image() -> Result<(Vec<u8>, usize), NativeError> {
     if slots.next().is_some() {
         return Err(CORRUPT);
     }
-    Ok((
-        bytes,
-        start as usize + position + std::mem::offset_of!(Slot, digest),
-    ))
+    let slot = start as usize + position + std::mem::offset_of!(Slot, digest);
+    image.rewind().map_err(io_error)?;
+    Ok((image, len as usize, slot))
 }
 
 fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
@@ -85,7 +82,9 @@ impl LinkedProgram<'_> {
     /// Only the worker freshly emitted by the admitted linker can be packaged.
     pub fn save(&self, source: &[u8], output: &Path) -> Result<(), NativeError> {
         entry(self.program)?;
-        let (mut bytes, slot) = image()?;
+        let (mut image, len, slot) = image()?;
+        let mut bytes = vec![0; len];
+        image.read_exact(&mut bytes).map_err(io_error)?;
         if bytes[slot - 1..slot + 32] != [0; 33] || source.len() > MAX_SOURCE {
             return Err(CORRUPT);
         }
@@ -134,19 +133,36 @@ impl Standalone {
             (1, false) => {}
             _ => return Err(CORRUPT),
         }
-        let (bytes, slot) = image()?;
-        Self::decode(bytes, slot, digest).map(Some)
+        let (image, len, slot) = image()?;
+        Self::decode(image, len, slot, digest).map(Some)
     }
 
-    fn decode(mut bytes: Vec<u8>, slot: usize, digest: [u8; 32]) -> Result<Self, NativeError> {
-        let field = bytes
-            .get_mut(slot..slot.checked_add(32).ok_or(CORRUPT)?)
-            .ok_or(CORRUPT)?;
+    fn decode(
+        mut image: impl Read,
+        len: usize,
+        slot: usize,
+        digest: [u8; 32],
+    ) -> Result<Self, NativeError> {
+        // Hash the same v1 image as save(), with only the digest field zeroed.
+        // All payload offsets below are relative to the start of that field.
+        let tail = len.checked_sub(slot).ok_or(CORRUPT)?;
+        let mut hash = Sha256::new();
+        let mut buffer = [0; 64 * 1024];
+        let mut remaining = slot;
+        while remaining > 0 {
+            let n = remaining.min(buffer.len());
+            image.read_exact(&mut buffer[..n]).map_err(io_error)?;
+            hash.update(&buffer[..n]);
+            remaining -= n;
+        }
+        let mut bytes = vec![0; tail];
+        image.read_exact(&mut bytes).map_err(io_error)?;
+        let field = bytes.get_mut(..32).ok_or(CORRUPT)?;
         if field != digest {
             return Err(CORRUPT);
         }
         field.fill(0);
-        if Sha256::digest(&bytes)[..] != digest {
+        if hash.chain_update(&bytes).finalize()[..] != digest {
             return Err(CORRUPT);
         }
         let footer = bytes.len().checked_sub(40).ok_or(CORRUPT)?;
@@ -154,9 +170,7 @@ impl Standalone {
         let worker_len = get32(&bytes, footer + 36)? as usize;
         let worker = footer.checked_sub(worker_len).ok_or(CORRUPT)?;
         let source = worker.checked_sub(source_len).ok_or(CORRUPT)?;
-        if source_len > MAX_SOURCE
-            || source < slot + 32
-            || !bytes[worker..footer].starts_with(b"\x7fELF")
+        if source_len > MAX_SOURCE || source < 32 || !bytes[worker..footer].starts_with(b"\x7fELF")
         {
             return Err(CORRUPT);
         }
@@ -202,28 +216,65 @@ impl Standalone {
 mod tests {
     use super::*;
 
-    #[test]
-    fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
+    fn fixture(slot: usize, source_len: u32) -> (Vec<u8>, [u8; 32]) {
         // A synthetic image exercises admission only. No worker is executed.
-        let mut bytes = vec![0; 64];
+        let mut bytes = vec![0; slot + 56];
         bytes.extend_from_slice(b"src\x7fELF");
         bytes.extend_from_slice(&[0x42; 32]);
-        bytes.extend_from_slice(&[3, 0, 0, 0, 4, 0, 0, 0]);
+        bytes.extend_from_slice(&source_len.to_le_bytes());
+        bytes.extend_from_slice(&4u32.to_le_bytes());
         let digest: [u8; 32] = Sha256::digest(&bytes).into();
-        bytes[8..40].copy_from_slice(&digest);
-        let admitted = Standalone::decode(bytes.clone(), 8, digest).unwrap();
+        bytes[slot..slot + 32].copy_from_slice(&digest);
+        (bytes, digest)
+    }
+
+    #[test]
+    fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
+        let (mut bytes, digest) = fixture(8, 3);
+        let decode = |bytes: &[u8]| Standalone::decode(bytes, bytes.len(), 8, digest);
+        let admitted = decode(&bytes).unwrap();
         assert_eq!(admitted.source, b"src");
         assert_eq!(admitted.worker, b"\x7fELF");
         assert_eq!(admitted.contract, [0x42; 32]);
         for index in [3, 12, 64, 69, 73, 103, 107] {
             let mut changed = bytes.clone();
             changed[index] ^= 1;
-            assert!(matches!(
-                Standalone::decode(changed, 8, digest),
-                Err(CORRUPT)
-            ));
+            assert!(matches!(decode(&changed), Err(CORRUPT)));
         }
         bytes.pop();
-        assert!(matches!(Standalone::decode(bytes, 8, digest), Err(CORRUPT)));
+        assert!(matches!(decode(&bytes), Err(CORRUPT)));
+    }
+
+    #[test]
+    fn valid_digest_does_not_allow_source_to_overlap_the_digest_field() {
+        // 24 bytes of padding and three source bytes follow the digest.
+        let decode = |source_len| {
+            let (bytes, digest) = fixture(8, source_len);
+            Standalone::decode(&*bytes, bytes.len(), 8, digest)
+        };
+        assert_eq!(decode(27).unwrap().source.len(), 27);
+        assert!(matches!(decode(28), Err(CORRUPT)));
+    }
+
+    #[test]
+    fn launcher_prefix_is_verified_in_bounded_reads_including_the_partial_last_block() {
+        struct Limited<'a>(&'a [u8]);
+        impl Read for Limited<'_> {
+            fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+                assert!(out.len() <= 64 * 1024, "read the entire launcher at once");
+                self.0.read(out)
+            }
+        }
+        let slot = 2 * 64 * 1024 + 7;
+        let (mut bytes, digest) = fixture(slot, 3);
+        let decode = |bytes: &[u8]| Standalone::decode(Limited(bytes), bytes.len(), slot, digest);
+        let admitted = decode(&bytes).unwrap();
+        assert_eq!(admitted.worker, b"\x7fELF");
+        assert_eq!(admitted.source, b"src");
+        for i in [0, 65535, 65536, slot - 1, slot, slot + 32, bytes.len() - 1] {
+            bytes[i] ^= 1;
+            assert!(matches!(decode(&bytes), Err(CORRUPT)));
+            bytes[i] ^= 1;
+        }
     }
 }
