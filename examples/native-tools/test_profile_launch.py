@@ -77,6 +77,16 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(counts["input_read_bytes"], 12)
         self.assertEqual(counts["socket_send_bytes"], 25)
 
+    def test_read_only_private_copies_keep_their_path_after_unlink(self):
+        counts = profile.summarize_trace([
+            'execve("/portable/wc", [], []) = 0',
+            'pread64(3</portable/wc>(deleted), ""..., 65536, 0) = 65536',
+            'pread64(3</portable/wc>(deleted), ""..., 65536, 65536) = 17',
+            'pread64(3</other/wc>(deleted), ""..., 64, 0) = 64',
+            'pread64(3</portable/wc>(deleted), ""..., 64, 0) = -1 EIO',
+        ], "/portable/wc", "/input")
+        self.assertEqual(counts["image_read_bytes"], 65553)
+
     def test_rejects_missing_trace_and_no_successful_exec(self):
         for lines in [[], ['execve("/wc", [], []) = -1 ENOENT (No such file)']]:
             with self.assertRaisesRegex(ValueError, "successful exec"):
