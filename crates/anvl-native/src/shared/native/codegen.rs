@@ -981,6 +981,35 @@ impl Builder<'_, '_> {
         policy: ConversionPolicy,
     ) -> Result<(Values, Value), NativeError> {
         let source_kind = self.kind(source)?;
+        // text::scalar_at uses the same checked conversion, with u32::MAX
+        // denoting an absent scalar. Both the guard and payload fit in registers.
+        if operation == 64
+            && policy == ConversionPolicy::Checked
+            && source_kind == ScalarType::Unsigned(32)
+            && target == ScalarType::Char
+        {
+            let value = self.one(source)?;
+            let low = self
+                .b
+                .ins()
+                .icmp_imm_u(IntCC::UnsignedLessThan, value, 0xd800);
+            let high = self
+                .b
+                .ins()
+                .icmp_imm_u(IntCC::UnsignedGreaterThanOrEqual, value, 0xe000);
+            let bounded = self
+                .b
+                .ins()
+                .icmp_imm_u(IntCC::UnsignedLessThan, value, 0x110000);
+            let upper = self.b.ins().band(high, bounded);
+            let valid = self.b.ins().bor(low, upper);
+            let zero = self.b.ins().iconst(types::I32, 0);
+            let payload = self.b.ins().select(valid, value, zero);
+            return Ok((
+                smallvec::smallvec![payload],
+                self.extend(valid, Extension::Zero),
+            ));
+        }
         let integer = |k: ScalarType| {
             matches!(
                 k,

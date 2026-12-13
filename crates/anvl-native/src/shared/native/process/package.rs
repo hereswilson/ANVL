@@ -7,7 +7,7 @@ use ::object::{Object, ObjectSection};
 pub use release::Release;
 use sha2::{Digest, Sha256};
 use std::ops::Range;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::os::unix::fs::{FileExt, OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
 const MAX_PAYLOAD: usize = 4 * 1024 * 1024;
@@ -31,11 +31,27 @@ const FOOTER: usize = 32 + 4 + 4; // worker contract and two lengths
 
 #[used]
 static SLOT: Slot = Slot {
-    tag: *b"ANVL.package.v2!",
+    tag: *b"ANVL.package.v3!",
     armed: AtomicU8::new(0),
     digest: [const { AtomicU8::new(0) }; 32],
     digest_offset: [const { AtomicU8::new(0) }; 4],
 };
+
+type Hash = sha2::digest::Output<Sha256>;
+
+// v3 binds the exact length, digest position and three ordered SHA-256
+// hashes. Only the digest field itself is zeroed. The split is deterministic
+// and never derived from unverified payload or worker lengths.
+fn root(len: usize, slot: usize, parts: [Hash; 3]) -> Hash {
+    let mut h = Sha256::new();
+    h.update(b"ANVL.image.v3\0");
+    h.update((len as u64).to_le_bytes());
+    h.update((slot as u64).to_le_bytes());
+    for part in parts {
+        h.update(part);
+    }
+    h.finalize()
+}
 
 fn image() -> Result<(fs::File, usize), NativeError> {
     let image = fs::File::open("/proc/self/exe").map_err(io_error)?;
@@ -125,7 +141,9 @@ impl LinkedProgram<'_> {
         }
         bytes[slot - 1] = 1;
         bytes[slot + 32..slot + DIGEST_AND_OFFSET].copy_from_slice(&(slot as u32).to_le_bytes());
-        let digest = Sha256::digest(&bytes);
+        let (prefix, tail) = bytes.split_at(slot);
+        let (first, last) = tail.split_at(tail.len() / 2);
+        let digest = root(bytes.len(), slot, [prefix, first, last].map(Sha256::digest));
         bytes[slot..slot + 32].copy_from_slice(&digest);
         let mut file = OpenOptions::new()
             .write(true)
@@ -172,37 +190,69 @@ impl Standalone {
             _ => return Err(CORRUPT),
         }
         let (image, len) = image()?;
-        Self::decode(image, len, slot, digest).map(Some)
+        Self::decode(
+            |out, pos| image.read_exact_at(out, pos as u64),
+            len,
+            slot,
+            digest,
+        )
+        .map(Some)
     }
 
     fn decode(
-        mut image: impl Read,
+        read: impl Fn(&mut [u8], usize) -> std::io::Result<()> + Sync,
         len: usize,
         slot: usize,
         digest: [u8; 32],
     ) -> Result<Self, NativeError> {
-        // Hash the same image as save(), with only the digest field zeroed.
-        // All payload offsets below are relative to the start of that field.
         let tail = len
             .checked_sub(slot)
             .filter(|&n| n >= DIGEST_AND_OFFSET + FOOTER)
             .ok_or(CORRUPT)?;
-        let mut hash = Sha256::new();
-        let mut buffer = [0; 64 * 1024];
-        let mut remaining = slot;
-        while remaining > 0 {
-            let n = remaining.min(buffer.len());
-            image.read_exact(&mut buffer[..n]).map_err(io_error)?;
-            hash.update(&buffer[..n]);
-            remaining -= n;
-        }
+        let prefix = || -> Result<Hash, NativeError> {
+            let mut h = Sha256::new();
+            let mut buffer = [0; 64 * 1024];
+            for pos in (0..slot).step_by(buffer.len()) {
+                let n = (slot - pos).min(buffer.len());
+                read(&mut buffer[..n], pos).map_err(io_error)?;
+                h.update(&buffer[..n]);
+            }
+            Ok(h.finalize())
+        };
+        let first = |out: &mut [u8]| {
+            read(out, slot).map_err(io_error)?;
+            if out[..32] != digest || out[32..DIGEST_AND_OFFSET] != (slot as u32).to_le_bytes() {
+                return Err(CORRUPT);
+            }
+            out[..32].fill(0);
+            Ok(Sha256::digest(out))
+        };
+        let last = |out: &mut [u8]| {
+            read(out, slot + tail / 2).map_err(io_error)?;
+            Ok(Sha256::digest(out))
+        };
         let mut bytes = vec![0; tail];
-        image.read_exact(&mut bytes).map_err(io_error)?;
-        if bytes[..32] != digest || bytes[32..DIGEST_AND_OFFSET] != (slot as u32).to_le_bytes() {
-            return Err(CORRUPT);
-        }
-        bytes[..32].fill(0);
-        if hash.chain_update(&bytes).finalize()[..] != digest {
+        let (a, b) = bytes.split_at_mut(tail / 2);
+        // One file handle, disjoint positional reads. Fall back to serial
+        // verification when thread creation is unavailable.
+        // The 64 KiB prefix scratch must fit even with a small RUST_MIN_STACK.
+        let verifier = || thread::Builder::new().stack_size(256 * 1024);
+        let (head, middle, end) = thread::scope(|scope| {
+            let head = verifier().spawn_scoped(scope, prefix).ok();
+            let end = verifier().spawn_scoped(scope, || last(b)).ok();
+            let middle = first(a);
+            (
+                head.map(|h| h.join().unwrap_or(Err(CORRUPT))),
+                middle,
+                end.map(|h| h.join().unwrap_or(Err(CORRUPT))),
+            )
+        });
+        let hashes = [
+            head.unwrap_or_else(prefix)?,
+            middle?,
+            end.unwrap_or_else(|| last(b))?,
+        ];
+        if root(len, slot, hashes)[..] != digest {
             return Err(CORRUPT);
         }
         let footer = bytes.len() - FOOTER;
@@ -274,6 +324,10 @@ impl Standalone {
 mod tests {
     use super::*;
 
+    fn reader(bytes: &[u8]) -> impl Fn(&mut [u8], usize) -> std::io::Result<()> + Sync {
+        move |out, offset| (&bytes[offset..]).read_exact(out)
+    }
+
     fn fixture(slot: usize, source_len: u32) -> (Vec<u8>, [u8; 32]) {
         // A synthetic image exercises admission only. No worker is executed.
         let mut bytes = vec![0; slot + 56];
@@ -282,7 +336,15 @@ mod tests {
         bytes.extend_from_slice(&[0x42; 32]);
         bytes.extend_from_slice(&source_len.to_le_bytes());
         bytes.extend_from_slice(&4u32.to_le_bytes());
-        let digest: [u8; 32] = Sha256::digest(&bytes).into();
+        // Independent v3 transcript. Cover an odd tail and the split itself.
+        let mid = slot + (bytes.len() - slot) / 2;
+        let mut transcript = b"ANVL.image.v3\0".to_vec();
+        transcript.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
+        transcript.extend_from_slice(&(slot as u64).to_le_bytes());
+        for part in [&bytes[..slot], &bytes[slot..mid], &bytes[mid..]] {
+            transcript.extend_from_slice(&Sha256::digest(part));
+        }
+        let digest: [u8; 32] = Sha256::digest(&transcript).into();
         bytes[slot..slot + 32].copy_from_slice(&digest);
         (bytes, digest)
     }
@@ -290,12 +352,12 @@ mod tests {
     #[test]
     fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
         let (mut bytes, digest) = fixture(8, 3);
-        let decode = |bytes: &[u8]| Standalone::decode(bytes, bytes.len(), 8, digest);
+        let decode = |bytes: &[u8]| Standalone::decode(reader(bytes), bytes.len(), 8, digest);
         let admitted = decode(&bytes).unwrap();
         assert_eq!(admitted.payload(), b"src");
         assert_eq!(admitted.worker(), b"\x7fELF");
         assert_eq!(admitted.contract, [0x42; 32]);
-        for index in [3, 12, 40, 64, 69, 73, 103, 107] {
+        for index in 0..bytes.len() {
             let mut changed = bytes.clone();
             changed[index] ^= 1;
             assert!(matches!(decode(&changed), Err(CORRUPT)));
@@ -309,7 +371,7 @@ mod tests {
         // 20 bytes of padding and three source bytes follow the offset.
         let decode = |source_len| {
             let (bytes, digest) = fixture(8, source_len);
-            Standalone::decode(&*bytes, bytes.len(), 8, digest)
+            Standalone::decode(reader(&bytes), bytes.len(), 8, digest)
         };
         assert_eq!(decode(23).unwrap().payload().len(), 23);
         for length in [24, 28] {
@@ -322,7 +384,7 @@ mod tests {
         // An attempted read would instead yield a process I/O error.
         for offset in [181, 180, 105] {
             assert!(matches!(
-                Standalone::decode(std::io::empty(), 180, offset, [1; 32]),
+                Standalone::decode(|_, _| panic!("unexpected read"), 180, offset, [1; 32]),
                 Err(CORRUPT)
             ));
         }
@@ -331,7 +393,7 @@ mod tests {
     #[test]
     fn taking_source_once_leaves_only_the_exact_worker_for_staging() {
         let (bytes, digest) = fixture(8, 3);
-        let mut admitted = Standalone::decode(&*bytes, bytes.len(), 8, digest).unwrap();
+        let mut admitted = Standalone::decode(reader(&bytes), bytes.len(), 8, digest).unwrap();
         assert_eq!(admitted.take_source(), b"src");
         assert!(admitted.take_source().is_empty());
         let (_directory, executable) = admitted.stage().unwrap();
@@ -341,16 +403,19 @@ mod tests {
 
     #[test]
     fn launcher_prefix_is_verified_in_bounded_reads_including_the_partial_last_block() {
-        struct Limited<'a>(&'a [u8]);
-        impl Read for Limited<'_> {
-            fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
-                assert!(out.len() <= 64 * 1024, "read the entire launcher at once");
-                self.0.read(out)
-            }
-        }
         let slot = 2 * 64 * 1024 + 7;
         let (mut bytes, digest) = fixture(slot, 3);
-        let decode = |bytes: &[u8]| Standalone::decode(Limited(bytes), bytes.len(), slot, digest);
+        let decode = |bytes: &[u8]| {
+            Standalone::decode(
+                |out, pos| {
+                    assert!(out.len() <= 64 * 1024, "read the entire launcher at once");
+                    reader(bytes)(out, pos)
+                },
+                bytes.len(),
+                slot,
+                digest,
+            )
+        };
         let admitted = decode(&bytes).unwrap();
         assert_eq!(admitted.worker(), b"\x7fELF");
         assert_eq!(admitted.payload(), b"src");

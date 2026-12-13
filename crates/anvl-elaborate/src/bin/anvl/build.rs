@@ -61,7 +61,13 @@ pub(super) fn emit(
             );
         }
         let linked = native::compile(program, &options)
-            .and_then(|artifact| artifact.link(options.workers))
+            .and_then(|artifact| {
+                if release.is_some() {
+                    artifact.link_release(options.workers)
+                } else {
+                    artifact.link(options.workers)
+                }
+            })
             .map_err(|e| format!("native build failed: {e:?}"))?;
         #[cfg(anvl_release_launcher)]
         if let Some(compiled) = release {

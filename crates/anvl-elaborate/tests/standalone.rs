@@ -242,6 +242,15 @@ fn check_division_package(release: bool) {
         assert_eq!(out.stdout, answer.as_bytes());
         assert!(out.stderr.is_empty(), "{out:?}");
     }
+    let small_stack = packaged(&app)
+        .env("RUST_MIN_STACK", "32768")
+        .current_dir(&empty)
+        .args(["47", "5"])
+        .output()
+        .unwrap();
+    assert!(small_stack.status.success(), "{small_stack:?}");
+    assert_eq!(small_stack.stdout, b"9\n");
+    assert!(small_stack.stderr.is_empty());
     let rejected = |args: &[&str], reason: &str| {
         let out = run(args);
         assert_eq!(out.status.code(), Some(1), "{out:?}");
@@ -261,7 +270,7 @@ fn check_division_package(release: bool) {
     if release {
         // A length check alone cannot catch this same-size change.
         let mut image = fs::read(&app).unwrap();
-        let marker = b"ANVL.release.v2!\x01";
+        let marker = b"ANVL.release.v3!\x01";
         let digest = image
             .windows(marker.len())
             .position(|bytes| bytes == marker)

@@ -82,11 +82,14 @@ mod launcher {
                     .into(),
             );
         }
-        let parsed = values.iter().zip(parameters).map(|(text, &ty)| {
-            if ty == PrimitiveType::Text && (values.len() != 1 || text.len() > 65_536) {
-                return Err("argument admission failed: native text entry requires one text argument of at most 65536 bytes");
+        let parsed = values.into_iter().zip(parameters).map(|(text, &ty)| {
+            if ty == PrimitiveType::Text {
+                if parameters.len() != 1 || text.len() > 65_536 {
+                    return Err("argument admission failed: native text entry requires one text argument of at most 65536 bytes");
+                }
+                return Ok(RuntimeValue::Text(text.into_boxed_str()));
             }
-            runtime::parse_argument(text, ty)
+            runtime::parse_argument(&text, ty)
         }).collect::<Result<Vec<_>, _>>()?;
         // Parsing keeps all 128 bits. Check the precise entry widths before
         // creating an input, including the 64-bit target's usize.

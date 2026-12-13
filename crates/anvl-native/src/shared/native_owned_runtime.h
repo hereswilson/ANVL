@@ -98,7 +98,14 @@ static struct text_cursor *text_cursor_for(const unsigned char *bytes,uint64_t l
     return text_cursors;
 }
 static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t index,int count) {
-    /* Count also validates the mutable START frame, so always scan it in full. */
+    /* The entry descriptor is installed only after full validation. Equal
+       byte and scalar counts then prove direct indexing is valid ASCII. */
+    if (input_descriptor[0] && bytes==(const unsigned char *)(uintptr_t)input_descriptor[0] &&
+        length==input_descriptor[1]) {
+        if (count) return input_scalars;
+        if (index>=input_scalars) return UINT32_MAX;
+        if (length==input_scalars) return bytes[index];
+    }
     struct text_cursor *cursor=count?NULL:text_cursor_for(bytes,length);
     uint64_t found=0,i=0;
     if (cursor && cursor->after) {

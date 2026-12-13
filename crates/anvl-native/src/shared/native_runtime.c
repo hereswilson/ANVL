@@ -44,7 +44,8 @@ static uint32_t argument_count;
 static uint64_t arguments[ARGUMENT_MAX][2];
 /* START may carry one UTF-8 string instead of scalar slots. It must survive
    report reuse for allocations, panics and aggregate returns. */
-static unsigned char input_text[65536];
+static unsigned char start_frame[72 + 65536];
+static uint64_t input_scalars;
 static uint64_t input_descriptor[3];
 static unsigned char report[FRAME_MAX];
 static uint64_t started;
@@ -134,6 +135,7 @@ static void header(uint32_t length, uint32_t kind) {
     put64(bytes + 8, next_ordinal++);
     write_all(bytes, sizeof bytes);
 }
+static _Noreturn void infrastructure(uint32_t reason);
 static uint32_t response(uint32_t kind) {
     unsigned char bytes[16];
     read_all(bytes, sizeof bytes);
@@ -141,7 +143,12 @@ static uint32_t response(uint32_t kind) {
     if (length > FRAME_MAX || bytes[4] != 1 || bytes[5] != 0 ||
         bytes[6] != kind || bytes[7] != 0 ||
         get64(bytes + 8) != next_ordinal - 1) transport_failure();
-    read_all(report, length);
+    if (kind == START) {
+        if (length > sizeof start_frame) infrastructure(4);
+        read_all(start_frame, length);
+    } else {
+        read_all(report, length);
+    }
     return length;
 }
 static _Noreturn void finish(int status) {
@@ -248,6 +255,16 @@ int main(int argc, char **argv) {
         nonce = argv[2];
     }
     if (strlen(nonce) != 32) transport_failure();
+#ifndef _WIN32
+    /* The parent passes one end of a connected, unnamed Unix socket.
+       No listener, address lookup or network connection is needed. */
+    if (strcmp(argv[1], "--channel")) transport_failure();
+    channel = STDIN_FILENO;
+    struct sockaddr_storage peer;
+    socklen_t peer_length = sizeof peer;
+    if (getpeername(channel, (struct sockaddr *)&peer, &peer_length) ||
+        peer.ss_family != AF_UNIX) transport_failure();
+#else
     if (argc == 3) {
     unsigned long port = 0;
     for (const char *p = argv[1]; *p; ++p) {
@@ -255,10 +272,8 @@ int main(int argc, char **argv) {
         port = port * 10 + (unsigned)(*p - '0');
     }
     if (!port || port > 65535) transport_failure();
-#ifdef _WIN32
     WSADATA data;
     if (WSAStartup(MAKEWORD(2, 2), &data)) transport_failure();
-#endif
     channel = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (channel == BAD_CHANNEL) transport_failure();
     int no_delay = 1;
@@ -272,6 +287,7 @@ int main(int argc, char **argv) {
     if (connect(channel, (const struct sockaddr *)&address, sizeof address))
         transport_failure();
     }
+#endif
     put32(report, RUNTIME_VERSION);
     memcpy(report + 4, anvl_program_contract, 32);
     for (unsigned i = 0; i < 16; ++i)
@@ -279,30 +295,31 @@ int main(int argc, char **argv) {
                                         hex_digit(nonce[2*i+1]));
     header(52, HELLO); write_all(report, 52);
     uint32_t length = response(START);
-    if (length < 72 || get32(report) != 0 || (get32(report + 8) & ~1u) ||
-        get32(report + 68) != 0) infrastructure(4);
-    argument_count = get32(report + 4);
-    uint32_t format = get32(report + 12);
+    const unsigned char *start = start_frame;
+    if (length < 72 || get32(start) != 0 || (get32(start + 8) & ~1u) ||
+        get32(start + 68) != 0) infrastructure(4);
+    argument_count = get32(start + 4);
+    uint32_t format = get32(start + 12);
     if (format == 1) {
         uint32_t n = length - 72;
-        if (argument_count != 1 || n > sizeof input_text) infrastructure(4);
-        (void)text_scalar(report + 72, n, 0, 1); /* Validate the entire UTF-8 payload. */
-        memcpy(input_text, report + 72, n);
-        input_descriptor[0] = (uint64_t)(uintptr_t)input_text;
+        if (argument_count != 1 || n > 65536) infrastructure(4);
+        /* Validate all UTF-8 once. START stays immutable until exit. */
+        input_scalars = text_scalar(start + 72, n, 0, 1);
+        input_descriptor[0] = (uint64_t)(uintptr_t)(start + 72);
         input_descriptor[1] = n;
         input_descriptor[2] = 0; /* Borrowed static storage. */
     } else {
         if (format || argument_count > ARGUMENT_MAX || length != 72 + 16 * argument_count)
             infrastructure(4);
         for (uint32_t i = 0; i < argument_count; ++i) {
-            arguments[i][0] = get64(report + 72 + 16 * i);
-            arguments[i][1] = get64(report + 80 + 16 * i);
+            arguments[i][0] = get64(start + 72 + 16 * i);
+            arguments[i][1] = get64(start + 80 + 16 * i);
         }
     }
-    value_limit_bytes=get64(report+40);
-    value_limit_elements=get64(report+56);
-    value_limit_depth=get32(report+64);
-    owned_limit=get64(report+48);
+    value_limit_bytes=get64(start+40);
+    value_limit_elements=get64(start+56);
+    value_limit_depth=get32(start+64);
+    owned_limit=get64(start+48);
     for (uint64_t i=1;i<anvl_native_function_count;++i)
         if (anvl_native_functions[i]<=anvl_native_functions[i-1]) infrastructure(40);
     if (!enter_sandbox()) infrastructure(6);

@@ -42,7 +42,7 @@ of a successful Result. An Err goes to standard error with exit status 1.
   reports `CalcError::DivideByZero`.
 
 Use Linux x86-64-v2 with glibc 2.39 or newer, procfs, executable temporary
-storage and local loopback. Ubuntu 24.04 under WSL is the test environment.
+storage and Unix sockets. Ubuntu 24.04 under WSL is the test environment.
 No ANVL installation, Rust toolchain or Python is needed to run the binaries.
 This unsigned preview is for local evaluation. SHA-256 detects changed bytes
 and does not authenticate the publisher.
@@ -55,7 +55,7 @@ python3 compare.py --samples 42 --baseline ../dev --bawk /path/to/bawk
 ```
 
 Both comparison flags are optional. Supply a directory with the three
-development executables for `--baseline`. Supply a trusted local executable
+development or previous release executables for `--baseline`. Supply a trusted local executable
 for `--bawk`. The script performs no downloads. Each case gets one warmup
 per tool. It rotates launch order, measures the entire command including
 startup and I/O, and requires exact stdout, exit status zero and empty stderr
@@ -88,9 +88,9 @@ source re-admission on startup. The optional `--baseline` builds the original
 development CLI before embedding the template.
 
 Both paths run ANVL's source, SSA and native verification at build time.
-The packager locates the checksum field once and records its offset inside
-the hashed image. Each launch still verifies the entire file and stages
-the worker directly from the verified bytes. The release launcher checks the
+The packager records the checksum field's offset and strips unused sections
+and symbols from the release worker. Each launch verifies the entire file
+before staging the worker directly from the verified bytes. The release launcher checks the
 worker contract, inputs, sandbox handshake and outcome. The program runs in the
 same isolated child process with the same checked arithmetic and resources.
 Release packaging accepts the existing read-only integer or boolean inputs
@@ -98,10 +98,17 @@ or a single read-only text input. Function-valued output is unsupported.
 The private package metadata is versioned with the launcher and is not a
 stable interchange format.
 
-On Linux the parent waits for the connection and worker exit using readiness
-notifications where available. If the kernel cannot provide these, the parent
-rechecks at short intervals. Both paths enforce the same deadline and require
-the expected exit status and empty worker output streams.
+The v3 image checksum combines three SHA-256 hashes in order. The first
+covers the launcher up to the digest. The other two cover the halves of the
+remaining bytes with only the digest field zeroed. The root also binds the
+file length and digest offset. The launcher checks the regions in parallel,
+with a serial fallback. The archive and `SHA256SUMS` use ordinary SHA-256.
+
+The Linux parent passes one end of a private Unix socket pair to the worker.
+It checks the handshake, deadline, exit status and silence on both output
+streams. Short messages use inline storage. The child validates the entire
+UTF-8 input once and retains that immutable buffer. If the byte and scalar
+counts match, it can index ASCII directly after checking the bounds.
 
 Run the integration tests with the same launch template to exercise both
 packaging modes.

@@ -584,6 +584,41 @@ fn native_text_entry_preserves_bytes_across_allocation_and_repeated_calls() {
     ));
 }
 #[test]
+fn validated_entry_reuses_scalar_count_and_direct_ascii_indices() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    let p = lowered(
+        r#"module main; fn main(src:text) -> bool {
+            text::scalar_count(src) == 3_usize &&
+            text::scalar_at(src, 2_usize) == Option::Some('z') &&
+            text::scalar_at(src, 3_usize) == Option::None &&
+            text::scalar_at(src, 18446744073709551615_usize) == Option::None &&
+            text::scalar_at(src, 0_usize) == Option::Some('a')
+        }"#,
+    );
+    // START must still decode all three scalars. Reject a repeated scan of
+    // the ASCII input or a second count of the multi-byte input.
+    let runtime = runtime_fixture(
+        "native_owned_runtime.h",
+        "uint32_t scalar=bytes[i++];",
+        "static unsigned seen; if ((count || length==3) && ++seen>3) infrastructure(36);
+         uint32_t scalar=bytes[i++];",
+    );
+    let linked = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&runtime)
+        .unwrap();
+    for (s, expected) in [("a\0z", true), ("a🦀z", true), ("aé", false), ("", false)] {
+        let result = linked
+            .execute(&input([RuntimeValue::Text(s.into())]))
+            .unwrap();
+        assert_eq!(
+            result.observation.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Bool(expected))),
+            "{s:?}"
+        );
+    }
+}
+#[test]
 fn native_text_scalar_interleaved_scans_decode_linear_work() {
     use anvl_runtime::{Outcome, RuntimeValue};
     let p = lowered(&format!(
@@ -1342,6 +1377,72 @@ fn wider_boundaries_match_the_safe_interpreter_and_independent_checked_arithmeti
                 Driver::new(&[&object], &source).success(&[]);
             }
         }
+    }
+}
+#[test]
+#[cfg(target_os = "linux")]
+fn worker_output_on_either_stream_invalidates_a_successful_result() {
+    let p = lowered("module main;fn main()->u32{7_u32}");
+    let artifact = compile(&p, &Options::default()).unwrap();
+    for fd in [1, 2] {
+        let runtime = runtime_fixture(
+            "native_runtime.c",
+            "    owned_normal_exit();",
+            &format!(
+                "    if (write({fd}, report, sizeof report) <= 0) _Exit(94);\n    owned_normal_exit();"
+            ),
+        );
+        let result = artifact
+            .link_test_runtime(&runtime)
+            .unwrap()
+            .execute(&input([]));
+        assert!(
+            matches!(result, Err(NativeError::Process(message)) if message.contains("inconsistent child exit/output") && message.contains("exit status: 0"))
+        );
+    }
+}
+
+#[test]
+fn checked_u32_char_boundaries_do_not_call_the_numeric_helper() {
+    use anvl_runtime::{IntegerWidth, Outcome, RuntimeValue};
+    let p = lowered("module main;fn main(x:u32)->Option<char>{char::checked_from(x)}");
+    // Neither the guard nor the successful cast should need a scratch result.
+    let runtime = runtime_fixture(
+        "native_numeric.h",
+        "if (operation==64) valid=n_convert",
+        "if (operation==64) _Exit(94);\n    if (operation==64) valid=n_convert",
+    );
+    let linked = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&runtime)
+        .unwrap();
+    for x in [
+        0,
+        0xd7ff,
+        0xd800,
+        0xdfff,
+        0xe000,
+        0x10ffff,
+        0x110000,
+        u32::MAX,
+    ] {
+        let result = linked
+            .execute(&input([RuntimeValue::Unsigned {
+                width: IntegerWidth::W32,
+                value: u128::from(x),
+            }]))
+            .unwrap();
+        let Some(Outcome::Return(RuntimeValue::Variant {
+            variant_ordinal,
+            payload,
+            ..
+        })) = result.observation.outcome()
+        else {
+            panic!("expected Option<char> for {x:#x}");
+        };
+        let expected = char::from_u32(x).map(RuntimeValue::Character);
+        assert_eq!(*variant_ordinal, u32::from(expected.is_none()), "{x:#x}");
+        assert_eq!(payload.as_deref(), expected.as_ref(), "{x:#x}");
     }
 }
 #[test]

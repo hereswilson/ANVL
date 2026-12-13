@@ -6,13 +6,18 @@ use anvl_runtime::{
 };
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub use package::{Release, Standalone};
+#[cfg(not(target_os = "linux"))]
+use std::net::{TcpListener, TcpStream as WorkerStream};
+#[cfg(target_os = "linux")]
+use std::os::unix::net::UnixStream as WorkerStream;
+#[cfg(any(test, not(target_os = "linux")))]
+use std::process::Stdio;
 use std::{
     fs::{self, OpenOptions},
     hash::{BuildHasher, Hasher},
     io::{Read, Write},
-    net::{TcpListener, TcpStream},
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Child, Command},
     sync::atomic::{AtomicU64, Ordering},
     thread,
     time::{Duration, Instant},
@@ -91,19 +96,27 @@ pub struct Execution {
 impl<'a> Artifact<'a> {
     pub fn link(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
         let runtime = RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
-        self.link_runtime(workers, runtime)
+        self.link_runtime(workers, runtime, false)
+    }
+    /// Omit unreferenced sections and symbol tables only in the deployed
+    /// worker. Use the same admitted linker, static libraries and runtime.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    pub fn link_release(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
+        let runtime = RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
+        self.link_runtime(workers, runtime, true)
     }
     #[cfg(all(test, anvl_native_sdk))]
     pub(super) fn link_test_runtime(
         &self,
         runtime: &[u8],
     ) -> Result<LinkedProgram<'a>, NativeError> {
-        self.link_runtime(NonZeroUsize::MIN, runtime)
+        self.link_runtime(NonZeroUsize::MIN, runtime, false)
     }
     fn link_runtime(
         &self,
         workers: NonZeroUsize,
         runtime: &[u8],
+        release: bool,
     ) -> Result<LinkedProgram<'a>, NativeError> {
         let target = self.program.target();
         if target != host_target()? {
@@ -140,6 +153,9 @@ impl<'a> Artifact<'a> {
                 .arg(format!("/threads:{}", workers.get()))
                 .arg(format!("/out:{}", executable.display()));
         } else {
+            if release {
+                command.args(["--gc-sections", "--strip-all"]);
+            }
             command
                 .arg(format!("--threads={}", workers.get()))
                 .arg("-o")
@@ -178,26 +194,16 @@ impl<'a> Artifact<'a> {
 }
 struct Running(Child);
 impl Running {
-    // A wakeup is only a hint. The caller still checks accept/try_wait and
+    // A wakeup is only a hint. The caller still checks try_wait and
     // the same absolute deadline, even on systems without pidfd support.
-    fn wait_for_activity(
-        &self,
-        listener: Option<&TcpListener>,
-        deadline: Instant,
-    ) -> Result<(), NativeError> {
+    fn wait_for_exit(&self, deadline: Instant) -> Result<(), NativeError> {
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
-            return Err(NativeError::Protocol(if listener.is_some() {
-                "child handshake timeout"
-            } else {
-                "child exit timeout"
-            }));
+            return Err(NativeError::Protocol("child exit timeout"));
         }
-        // Recheck the child at least once per millisecond if it dies
-        // before connecting. On Linux wake earlier when the event arrives.
         let slice = remaining.min(Duration::from_millis(1));
         #[cfg(target_os = "linux")]
-        let slice = match self.poll_activity(listener, slice) {
+        let slice = match self.poll_exit(slice) {
             Ok(_) | Err(rustix::io::Errno::INTR) => return Ok(()),
             Err(_) => slice.min(deadline.saturating_duration_since(Instant::now())),
         };
@@ -206,27 +212,15 @@ impl Running {
     }
 
     #[cfg(target_os = "linux")]
-    fn poll_activity(
-        &self,
-        listener: Option<&TcpListener>,
-        slice: Duration,
-    ) -> rustix::io::Result<bool> {
+    fn poll_exit(&self, slice: Duration) -> rustix::io::Result<usize> {
         use rustix::{
             event::{PollFd, PollFlags, Timespec, poll},
             process::{Pid, PidfdFlags, pidfd_open},
         };
-        use std::os::fd::AsFd;
-
-        let pidfd;
-        let fd = if let Some(listener) = listener {
-            listener.as_fd()
-        } else {
-            pidfd = pidfd_open(Pid::from_child(&self.0), PidfdFlags::empty())?;
-            pidfd.as_fd()
-        };
-        let mut fds = [PollFd::from_borrowed_fd(fd, PollFlags::IN)];
+        let pidfd = pidfd_open(Pid::from_child(&self.0), PidfdFlags::empty())?;
+        let mut fds = [PollFd::new(&pidfd, PollFlags::IN)];
         let timeout = Timespec::try_from(slice).map_err(|_| rustix::io::Errno::INVAL)?;
-        poll(&mut fds, Some(&timeout)).map(|count| count > 0)
+        poll(&mut fds, Some(&timeout))
     }
 }
 impl Drop for Running {
@@ -273,11 +267,11 @@ fn hex(bytes: &[u8]) -> String {
         .flat_map(|b| [H[(b >> 4) as usize] as char, H[(b & 15) as usize] as char])
         .collect()
 }
-fn put32(out: &mut Vec<u8>, n: u32) {
-    out.extend_from_slice(&n.to_le_bytes());
+fn put32(out: &mut impl Extend<u8>, n: u32) {
+    out.extend(n.to_le_bytes());
 }
-fn put64(out: &mut Vec<u8>, n: u64) {
-    out.extend_from_slice(&n.to_le_bytes());
+fn put64(out: &mut impl Extend<u8>, n: u64) {
+    out.extend(n.to_le_bytes());
 }
 fn get32(bytes: &[u8], offset: usize) -> Result<u32, NativeError> {
     Ok(u32::from_le_bytes(
@@ -297,11 +291,15 @@ fn get64(bytes: &[u8], offset: usize) -> Result<u64, NativeError> {
             .map_err(|_| NativeError::Protocol("u64"))?,
     ))
 }
+// The largest fixed report is the 52-byte handshake. Only larger
+// variable-sized chunks need an allocation.
+type FrameBody = smallvec::SmallVec<[u8; 64]>;
+
 fn read_frame(
-    socket: &mut TcpStream,
+    socket: &mut WorkerStream,
     ordinal: u64,
     deadline: Instant,
-) -> Result<(u16, Vec<u8>), NativeError> {
+) -> Result<(u16, FrameBody), NativeError> {
     let remaining = deadline
         .checked_duration_since(Instant::now())
         .ok_or(NativeError::Protocol("native time limit"))?;
@@ -315,27 +313,28 @@ fn read_frame(
     if length > FRAME_MAX {
         return Err(NativeError::Protocol("frame length"));
     }
-    let mut bytes = vec![0; length];
+    let mut bytes = FrameBody::from_elem(0, length);
     socket.read_exact(&mut bytes).map_err(io_error)?;
     Ok((u16::from_le_bytes([header[6], header[7]]), bytes))
 }
 fn write_frame(
-    socket: &mut TcpStream,
+    socket: &mut WorkerStream,
     kind: u16,
     ordinal: u64,
     bytes: &[u8],
+    suffix: &[u8],
 ) -> Result<(), NativeError> {
-    let mut header = Vec::with_capacity(16);
-    put32(
-        &mut header,
-        u32::try_from(bytes.len()).map_err(|_| NativeError::Protocol("response length"))?,
-    );
-    header.extend_from_slice(&1u16.to_le_bytes());
-    header.extend_from_slice(&kind.to_le_bytes());
-    put64(&mut header, ordinal);
+    let length = u32::try_from(bytes.len().saturating_add(suffix.len()))
+        .map_err(|_| NativeError::Protocol("response length"))?;
+    let mut header = [0; 16];
+    header[..4].copy_from_slice(&length.to_le_bytes());
+    header[4..6].copy_from_slice(&1u16.to_le_bytes());
+    header[6..8].copy_from_slice(&kind.to_le_bytes());
+    header[8..].copy_from_slice(&ordinal.to_le_bytes());
     socket
         .write_all(&header)
         .and_then(|_| socket.write_all(bytes))
+        .and_then(|_| socket.write_all(suffix))
         .map_err(io_error)
 }
 impl LinkedProgram<'_> {
@@ -411,7 +410,12 @@ trait WorkerContract: super::value::Outputs + Sized {
             return Err(NativeError::Protocol("entry argument count"));
         }
         let result = self.result();
-        let mut start = Vec::new();
+        // START carries 72 bytes of limits and flags, then either one
+        // bounded UTF-8 input or 16 bytes per scalar.
+        // Borrow text directly from MachineInput. Only calls with more
+        // than three scalar arguments need to spill this buffer.
+        let mut start = smallvec::SmallVec::<[u8; 128]>::with_capacity(72 + 16 * parameters.len());
+        let mut text_bytes: &[u8] = &[];
         put32(&mut start, 0);
         put32(&mut start, input.arguments().len() as u32);
         put32(&mut start, u32::from(input.sufficient_resources()));
@@ -443,7 +447,7 @@ trait WorkerContract: super::value::Outputs + Sized {
                         "native text input exceeds 65536 bytes",
                     ));
                 }
-                start.extend_from_slice(bytes.as_bytes());
+                text_bytes = bytes.as_bytes();
                 continue;
             };
             let bits = k
@@ -453,8 +457,6 @@ trait WorkerContract: super::value::Outputs + Sized {
             put64(&mut start, (bits >> 64) as u64);
         }
         let mut allocator = super::super::replay::Allocator::new(input);
-        let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(io_error)?;
-        listener.set_nonblocking(true).map_err(io_error)?;
         let nonce = nonce();
         #[cfg(windows)]
         let _profile_cleanup = ProfileCleanup {
@@ -469,14 +471,35 @@ trait WorkerContract: super::value::Outputs + Sized {
         };
         #[cfg(not(windows))]
         let mut command = Command::new(executable);
-        command
-            .env_clear()
-            .current_dir(&directory.0)
-            .arg(listener.local_addr().map_err(io_error)?.port().to_string())
-            .arg(hex(&nonce))
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+        command.env_clear().current_dir(&directory.0);
+        #[cfg(target_os = "linux")]
+        let (mut socket, mut output) = {
+            use rustix::pipe::{PipeFlags, pipe_with};
+            use std::os::fd::OwnedFd;
+            let (parent, worker) = WorkerStream::pair().map_err(io_error)?;
+            // Any byte on either stream invalidates the outcome. A shared
+            // nonblocking pipe needs no drain threads, even for large writes.
+            let (reader, writer) = pipe_with(PipeFlags::CLOEXEC | PipeFlags::NONBLOCK)
+                .map_err(|error| io_error(error.into()))?;
+            command
+                .arg("--channel")
+                .stdin(OwnedFd::from(worker))
+                .stdout(writer.try_clone().map_err(io_error)?)
+                .stderr(writer);
+            (parent, fs::File::from(reader))
+        };
+        #[cfg(not(target_os = "linux"))]
+        let listener = {
+            let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(io_error)?;
+            listener.set_nonblocking(true).map_err(io_error)?;
+            command
+                .arg(listener.local_addr().map_err(io_error)?.port().to_string())
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped());
+            listener
+        };
+        command.arg(hex(&nonce));
         if cfg!(windows) {
             for name in ["SystemRoot", "USERPROFILE", "LOCALAPPDATA", "APPDATA"] {
                 command.env(
@@ -494,40 +517,49 @@ trait WorkerContract: super::value::Outputs + Sized {
         let started = Instant::now();
         let deadline = started + TIMEOUT;
         let mut child = Running(command.spawn().map_err(io_error)?);
-        let stdout = child
-            .0
-            .stdout
-            .take()
-            .ok_or(NativeError::Protocol("stdout capture"))?;
-        let stderr = child
-            .0
-            .stderr
-            .take()
-            .ok_or(NativeError::Protocol("stderr capture"))?;
-        let capture = |stream: Box<dyn Read + Send>| {
-            thread::spawn(move || {
-                let mut bytes = Vec::new();
-                stream
-                    .take((FRAME_MAX + 1) as u64)
-                    .read_to_end(&mut bytes)
-                    .map(|_| bytes)
-            })
+        drop(command); // Close the parent's copies of the child endpoints.
+        #[cfg(not(target_os = "linux"))]
+        let (stdout, stderr, mut socket) = {
+            let stdout = child
+                .0
+                .stdout
+                .take()
+                .ok_or(NativeError::Protocol("stdout capture"))?;
+            let stderr = child
+                .0
+                .stderr
+                .take()
+                .ok_or(NativeError::Protocol("stderr capture"))?;
+            let capture = |stream: Box<dyn Read + Send>| {
+                thread::spawn(move || {
+                    let mut bytes = Vec::new();
+                    stream
+                        .take((FRAME_MAX + 1) as u64)
+                        .read_to_end(&mut bytes)
+                        .map(|_| bytes)
+                })
+            };
+            let stdout = capture(Box::new(stdout));
+            let stderr = capture(Box::new(stderr));
+            let socket = loop {
+                match listener.accept() {
+                    Ok((socket, _)) => break socket,
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+                    Err(e) => return Err(io_error(e)),
+                }
+                if child.0.try_wait().map_err(io_error)?.is_some() {
+                    return Err(NativeError::Protocol("child exited before handshake"));
+                }
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return Err(NativeError::Protocol("child handshake timeout"));
+                }
+                thread::sleep(remaining.min(Duration::from_millis(1)));
+            };
+            socket.set_nonblocking(false).map_err(io_error)?;
+            socket.set_nodelay(true).map_err(io_error)?;
+            (stdout, stderr, socket)
         };
-        let stdout = capture(Box::new(stdout));
-        let stderr = capture(Box::new(stderr));
-        let mut socket = loop {
-            match listener.accept() {
-                Ok((socket, _)) => break socket,
-                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
-                Err(e) => return Err(io_error(e)),
-            }
-            if child.0.try_wait().map_err(io_error)?.is_some() {
-                return Err(NativeError::Protocol("child exited before handshake"));
-            }
-            child.wait_for_activity(Some(&listener), deadline)?;
-        };
-        socket.set_nonblocking(false).map_err(io_error)?;
-        socket.set_nodelay(true).map_err(io_error)?;
         socket.set_write_timeout(Some(TIMEOUT)).map_err(io_error)?;
         let (kind, hello) = read_frame(&mut socket, 0, deadline)?;
         if kind == 10 && hello.len() == 8 {
@@ -545,7 +577,7 @@ trait WorkerContract: super::value::Outputs + Sized {
         {
             return Err(NativeError::Protocol("artifact/runtime handshake"));
         }
-        write_frame(&mut socket, 2, 0, &start)?;
+        write_frame(&mut socket, 2, 0, &start, text_bytes)?;
         let (kind, ready) = read_frame(&mut socket, 1, deadline)?;
         let expected_boundary = if cfg!(windows) { 1 } else { 2 };
         if kind != 11
@@ -584,14 +616,11 @@ trait WorkerContract: super::value::Outputs + Sized {
                 let (index, response) = allocator
                     .request(operation, get64(&bytes, 16)?, 0)
                     .map_err(replay_error)?;
-                let mut body = Vec::new();
-                put64(&mut body, index);
-                put32(
-                    &mut body,
-                    u32::from(response == anvl_runtime::AllocationResponse::Success),
-                );
-                put32(&mut body, 0);
-                write_frame(&mut socket, 4, ordinal - 1, &body)?;
+                let mut body = [0; 16];
+                body[..8].copy_from_slice(&index.to_le_bytes());
+                let success = u32::from(response == anvl_runtime::AllocationResponse::Success);
+                body[8..12].copy_from_slice(&success.to_le_bytes());
+                write_frame(&mut socket, 4, ordinal - 1, &body, &[])?;
                 continue;
             }
             if kind == 10 {
@@ -606,7 +635,7 @@ trait WorkerContract: super::value::Outputs + Sized {
                     if bytes.len() != 16 || get64(&bytes, 8)? != layout::type_id(result) {
                         return Err(NativeError::Protocol("aggregate outcome type"));
                     }
-                    let mut encoded = Vec::new();
+                    let mut encoded = FrameBody::new();
                     loop {
                         let (kind, chunk) = read_frame(&mut socket, ordinal, deadline)?;
                         ordinal = ordinal
@@ -622,7 +651,11 @@ trait WorkerContract: super::value::Outputs + Sized {
                         {
                             return Err(NativeError::Protocol("aggregate value chunk"));
                         }
-                        encoded.extend_from_slice(&chunk);
+                        if encoded.is_empty() {
+                            encoded = chunk;
+                        } else {
+                            encoded.extend_from_slice(&chunk);
+                        }
                     }
                     let value = super::value::decode(
                         self,
@@ -726,17 +759,23 @@ trait WorkerContract: super::value::Outputs + Sized {
             if let Some(status) = child.0.try_wait().map_err(io_error)? {
                 break status;
             }
-            child.wait_for_activity(None, deadline)?;
+            child.wait_for_exit(deadline)?;
         };
-        let out = stdout
-            .join()
-            .map_err(|_| NativeError::Protocol("stdout capture panic"))?
-            .map_err(io_error)?;
-        let err = stderr
-            .join()
-            .map_err(|_| NativeError::Protocol("stderr capture panic"))?
-            .map_err(io_error)?;
-        if status.code() != Some(expected_status) || !out.is_empty() || !err.is_empty() {
+        #[cfg(target_os = "linux")]
+        let silent = output.read(&mut [0]).map_err(io_error)? == 0;
+        #[cfg(not(target_os = "linux"))]
+        let silent = {
+            let out = stdout
+                .join()
+                .map_err(|_| NativeError::Protocol("stdout capture panic"))?
+                .map_err(io_error)?;
+            let err = stderr
+                .join()
+                .map_err(|_| NativeError::Protocol("stderr capture panic"))?
+                .map_err(io_error)?;
+            out.is_empty() && err.is_empty()
+        };
+        if status.code() != Some(expected_status) || !silent {
             return Err(NativeError::Process(format!(
                 "inconsistent child exit/output: {status}"
             )));
@@ -762,9 +801,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn readiness_never_replaces_the_deadline_or_consumes_the_connection() {
-        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
-        listener.set_nonblocking(true).unwrap();
+    fn frame_storage_keeps_small_messages_inline_and_limits_large_bodies() {
+        let (mut sender, mut receiver) = WorkerStream::pair().unwrap();
+        for (length, spilled) in [(0_u32, false), (52, false), (64, false), (65, true)] {
+            let mut header = [0_u8; 16];
+            header[..4].copy_from_slice(&length.to_le_bytes());
+            header[4] = 1;
+            header[6] = 14;
+            header[8] = 3;
+            sender.write_all(&header).unwrap();
+            sender.write_all(&[0xa5; 65][..length as usize]).unwrap();
+            let (kind, bytes) = read_frame(&mut receiver, 3, Instant::now() + TIMEOUT).unwrap();
+            assert_eq!(kind, 14);
+            assert_eq!(bytes.as_slice(), &[0xa5; 65][..length as usize]);
+            assert_eq!(bytes.spilled(), spilled);
+        }
+        let mut oversized = [0_u8; 16];
+        oversized[..4].copy_from_slice(&4_194_305_u32.to_le_bytes());
+        oversized[4] = 1;
+        sender.write_all(&oversized).unwrap();
+        drop(sender);
+        assert!(matches!(
+            read_frame(&mut receiver, 0, Instant::now() + TIMEOUT),
+            Err(NativeError::Protocol("frame length"))
+        ));
+    }
+
+    #[test]
+    fn a_ready_handshake_never_replaces_the_deadline_or_consumes_the_frame() {
+        let (mut sender, mut receiver) = WorkerStream::pair().unwrap();
+        write_frame(&mut sender, 1, 0, b"he", b"llo").unwrap();
         let mut child = Running(
             Command::new(std::env::current_exe().unwrap())
                 .arg("--list")
@@ -772,32 +838,23 @@ mod tests {
                 .spawn()
                 .unwrap(),
         );
-        assert!(
-            !child
-                .poll_activity(Some(&listener), Duration::ZERO)
-                .unwrap()
-        );
-        let _peer = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-        assert!(
-            child
-                .poll_activity(Some(&listener), Duration::ZERO)
-                .unwrap()
-        );
         let expired = Instant::now();
         assert_eq!(
-            child.wait_for_activity(Some(&listener), expired),
-            Err(NativeError::Protocol("child handshake timeout"))
+            read_frame(&mut receiver, 0, expired),
+            Err(NativeError::Protocol("native time limit"))
         );
         assert_eq!(
-            child.wait_for_activity(None, expired),
+            child.wait_for_exit(expired),
             Err(NativeError::Protocol("child exit timeout"))
         );
-        listener.accept().unwrap();
+        let (kind, body) = read_frame(&mut receiver, 0, Instant::now() + TIMEOUT).unwrap();
+        assert_eq!(kind, 1);
+        assert_eq!(body.as_slice(), b"hello");
         // pidfd readiness leaves the exit status for try_wait. A kernel
         // without pidfd support must still complete via the bounded fallback.
         let deadline = Instant::now() + TIMEOUT;
         loop {
-            child.wait_for_activity(None, deadline).unwrap();
+            child.wait_for_exit(deadline).unwrap();
             if let Some(status) = child.0.try_wait().unwrap() {
                 assert!(status.success());
                 break;

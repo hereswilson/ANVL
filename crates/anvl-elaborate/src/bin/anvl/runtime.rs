@@ -32,7 +32,7 @@ pub(super) fn read_input(path: &Path) -> Result<String, String> {
     if !file.metadata().is_ok_and(|m| m.is_file()) {
         return Err(invalid.into());
     }
-    let mut bytes = Vec::new();
+    let mut bytes = Vec::with_capacity(metadata.len() as usize);
     file.take(MAX + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| format!("cannot read input: {e}"))?;

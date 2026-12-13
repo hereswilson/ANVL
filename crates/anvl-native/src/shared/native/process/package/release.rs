@@ -7,7 +7,7 @@ use anvl_type::PrimitiveType;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-const TAG: [u8; 16] = *b"ANVL.release.v2!";
+const TAG: [u8; 16] = *b"ANVL.release.v3!";
 static MARKER: Slot = Slot {
     tag: TAG,
     armed: AtomicU8::new(0),
