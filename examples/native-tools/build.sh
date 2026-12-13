@@ -33,6 +33,9 @@ build_apps() {
     "$cli" build examples/word_count.anvl --native "$@" -o "$dest/anvl-wc"
     "$cli" build examples/stats/main.anvl --native "$@" -o "$dest/anvl-stats"
     "$cli" build examples/calculator.anvl --native "$@" -o "$dest/anvl-calc"
+    for app in fib sieve levenshtein; do
+        "$cli" build "examples/native-tools/$app.anvl" --native "$@" -o "$dest/anvl-$app"
+    done
 }
 
 if [[ ${2:-} == --baseline ]]; then
@@ -50,13 +53,15 @@ cli=$(build_bin anvl)
 cp "$cli" "$out/build/anvl"
 build_apps "$out/build/anvl" "$tools" --release
 
-cp LICENSE examples/native-tools/{README.md,compare.py,profile_launch.py} "$tools/"
+cp LICENSE examples/native-tools/{README.md,compare.py,compute.py,profile_launch.py} "$tools/"
 cp examples/{calculator,word_count}.anvl "$tools/source/"
+cp examples/native-tools/{fib,sieve,levenshtein}.anvl "$tools/source/"
 cp examples/stats/main.anvl "$tools/source/stats.anvl"
 (
     cd "$tools"
-    sha256sum anvl-* source/* LICENSE README.md compare.py profile_launch.py > SHA256SUMS
+    sha256sum anvl-* source/* LICENSE README.md compare.py compute.py profile_launch.py > SHA256SUMS
     python3 compare.py --samples 1
+    python3 compute.py --samples 1
 )
 cd "$out"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \

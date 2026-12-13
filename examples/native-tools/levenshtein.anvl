@@ -1,0 +1,97 @@
+module main;
+
+// All-pairs Levenshtein for the bddicken/languages word list.
+// One word per LF-delimited line. The timer for the whole ANVL entry also
+// includes decoding, collecting pairs and computing the final checksum.
+enum Limit { Input, Word, Count, }
+
+fn scalar(src: text, pos: usize) -> u32 !{panic} {
+    match text::scalar_at(src, pos) {
+        Option::Some(c) => u32(c),
+        Option::None => 1114112_u32,
+    }
+}
+
+fn distance(src: text, left: usize, m: usize, right: usize, n: usize) -> usize !{panic} {
+    // The caller puts the shorter word in the columns. Allocate two rows
+    // here for this pair, then swap their offsets after each row.
+    var rows = [0_u32; 2050];
+    var prev = 0_usize;
+    var next = 1025_usize;
+    var col = 0_usize;
+    while col <= n {
+        rows[col] = u32(col);
+        col = col + 1_usize;
+    };
+    var row = 0_usize;
+    while row < m {
+        let a = scalar(src, left + row);
+        rows[next] = u32(row + 1_usize);
+        col = 0_usize;
+        while col < n {
+            let substitution = if a == scalar(src, right + col) { 0_u32 } else { 1_u32 };
+            let diag = rows[prev + col] + substitution;
+            let up = rows[prev + col + 1_usize];
+            let side = rows[next + col];
+            let gap = (if up < side { up } else { side }) + 1_u32;
+            rows[next + col + 1_usize] = if diag < gap { diag } else { gap };
+            col = col + 1_usize;
+        };
+        let tmp = prev;
+        prev = next;
+        next = tmp;
+        row = row + 1_usize;
+    };
+    usize(rows[prev + n])
+}
+
+fn main(src: text) -> Result<usize, Limit> !{panic} {
+    var starts = [0_usize; 128];
+    var lengths = [0_usize; 128];
+    var count = 0_usize;
+    var start = 0_usize;
+    var pos = 0_usize;
+    loop {
+        let c = match text::scalar_at(src, pos) {
+            Option::None => { break; },
+            Option::Some(ch) => ch,
+        };
+        if pos >= 16384_usize { return Result::Err(Limit::Input); };
+        if count >= 128_usize { return Result::Err(Limit::Count); };
+        if c == '\n' {
+            starts[count] = start;
+            lengths[count] = pos - start;
+            count = count + 1_usize;
+            start = pos + 1_usize;
+        } else if pos - start >= 1024_usize {
+            return Result::Err(Limit::Word);
+        };
+        pos = pos + 1_usize;
+    };
+    if start < pos {
+        starts[count] = start;
+        lengths[count] = pos - start;
+        count = count + 1_usize;
+    };
+    var distances = [0_usize; 8128];
+    var pairs = 0_usize;
+    var i = 0_usize;
+    while i < count {
+        var j = i + 1_usize;
+        while j < count {
+            let a = if lengths[i] >= lengths[j] { i } else { j };
+            let b = if a == i { j } else { i };
+            distances[pairs] = distance(src, starts[a], lengths[a], starts[b], lengths[b]);
+            pairs = pairs + 1_usize;
+            j = j + 1_usize;
+        };
+        i = i + 1_usize;
+    };
+    var total = 0_usize;
+    var k = 0_usize;
+    while k < pairs {
+        total = total + distances[k];
+        k = k + 1_usize;
+    };
+    Result::Ok(total)
+}
