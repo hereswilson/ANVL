@@ -5,3 +5,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /examples/basics/bench/work/
+# Local measurement captures. Keep reviewed summaries and live fixtures tracked.
+/experiments/log-cli-001/compilation-limits-evidence/*.inputs.json
+/experiments/log-cli-001/compilation-limits-evidence/*.envelope.json
+/experiments/log-cli-001/compilation-limits-evidence/*.stdout.log
+/experiments/log-cli-001/compilation-limits-evidence/*.stderr.log

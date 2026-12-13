@@ -5,6 +5,30 @@ Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in
 (`pwsh -NoProfile -File scripts/check.ps1 -Assure`); the default check runs
 formatting, Clippy, tests and both basics scoreboards.
 
+For a quick local rerun, `./scripts/check.ps1 -ReuseSlowTests` reuses the six
+eligible deterministic suites only when their test binaries are byte-identical.
+CI and assurance runs execute fresh tests. The source-elaboration experiment
+runs its focused suite. The aggregate runs every workspace target with the CLI.
+
+### Research and historical measurements
+
+Start with the [language comparison](research/language-matrix/MATRIX.md).
+For a new language or idea, keep one source note with the problem, an example,
+the tradeoff and a primary reference. Use the [existing research workflow](research/language-matrix/README.md)
+when promoting it to a comparison. A candidate can stay a note until it helps
+an actual program. Generate the views from the source records with
+`python -B tools/language_matrix.py --write`.
+
+Raw compiler measurements, decoder snapshots and synthetic accounting fixtures
+retired from this checkout remain in Git at `8cfac76`. The live tests, input
+fixtures and campaign summaries stay here. To inspect a historical receipt
+with its original files, run the following from the repository root and open
+the resulting archive separately.
+
+```sh
+git archive --format=zip -o anvl-measurements-8cfac76.zip 8cfac76f996db842bb5a84300074e37d2bf7dc94 experiments/log-cli-001 experiments/process-016/m1f-accounting-20260930
+```
+
 ANVL (pronounced "anvil") is the AI-Native Versatile Language. “AI-Native”
 is the project identity and a governed design target, not a present claim of
 competitive parity, productivity, or superiority; implemented and measured
