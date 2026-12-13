@@ -234,7 +234,7 @@ unqualified until their owning checks are reconciled.
 
 ## At a glance
 
-[Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Current execution](#current-application-execution) · [Task details](#task-details)
+[Product goals](#product-goals) · [Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Current execution](#current-application-execution) · [Task details](#task-details)
 · [Features](#language-features) · [Native roadmap](#native-compiler-roadmap)
 · [Programs](#proof-program-portfolio) · [FORGE and Performance Lab](#ecosystem-path)
 
@@ -252,6 +252,9 @@ unqualified until their owning checks are reconciled.
     }
     $out.Add("`n$($tasks.Count) task cards. Milestone gate completion is not completion of every subsequent implementation slice.")
     $delivery = Get-ProgressOutcomes $Root
+    $register = 'research/feature-comparison-and-prospects-2026.md'
+    $goals = Get-ProgressSection (Read-ProgressSource $Root $register) 'Product goals'
+    $out.Add("`n## Product goals`n`n" + (Convert-ProgressLinks $Root $register $goals))
     $guide = 'anvl_unified_development_guide_v0_4.md'
     $out.Add("`n## Original roadmap`n`n" + (Get-ProgressBacklog $delivery.Guide $tasks))
     $out.Add("`nSee [selected features and remaining gaps](#language-features) for individual language capabilities.")

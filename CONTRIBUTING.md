@@ -48,6 +48,12 @@ its regression fixture in that same change. Keep dated historical evidence out
 of the current-execution section. Features still require reviewed support and
 evidence updates; a passing test count cannot automatically mark them complete.
 
+When evidence changes for a [product goal](PROGRESS.md#product-goals), update
+the [measure and next comparison](research/feature-comparison-and-prospects-2026.md#product-goals)
+in the same register. Keep unmeasured benefits open. For ordinary edits report
+the before/after result and remaining limits in the commit. The generated
+view needs a reviewed refresh only when its inputs change.
+
 For the [original roadmap](PROGRESS.md#original-roadmap) and
 [AI-native delivery](PROGRESS.md#ai-native-delivery), update the affected
 [comparison rows](research/feature-comparison-and-prospects-2026.md#original-roadmap)
@@ -182,6 +188,14 @@ does not override an accepted rule, and a passing link check does not resolve a
 substantive contradiction: record it in the active task and seek clarification.
 
 ### Outcome-led planning
+
+Pick the relevant [goal](PROGRESS.md#product-goals) and an example that
+could disprove the improvement. Compare the same task before and after.
+Report what ran, failed or was skipped and any cost shifted to another goal.
+Preserve semantics, independent checks and authority first. Keep the simpler
+default when the comparison is inconclusive. Claims of agent benefit need
+both tokens per verified change and human review time under
+[0052](spec/decisions/0052-build-modes-and-cache-correctness.md).
 
 Use user stories for programmer/operator outcomes, technical tasks for enabling
 work, bounded experiments for unresolved choices, and cross-cutting requirements

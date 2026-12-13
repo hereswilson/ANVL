@@ -103,6 +103,8 @@ Put 'crates/anvl-demo/tests/edit.rs' 'original test'
 Put 'crates/anvl-demo/tests/parse.rs' 'parser test'
 $register = 'research/feature-comparison-and-prospects-2026.md'
 $outcomes = @'
+## Product goals
+Compare edit time with the [baseline](../README.md).
 ## Original roadmap
 | Outcome | Status | Evidence and limits | Next check or trigger |
 | --- | --- | --- | --- |
@@ -122,6 +124,8 @@ This earlier finding stays outside the delivery view.
 Put $register $outcomes
 
 $first = Get-ProgressDashboard $testRoot
+Has $first '## Product goals'
+Has $first 'Compare edit time with the [baseline](README.md).'
 Has $first '## Original roadmap'
 Has $first '1 of 3 first-backlog entries have completed cards'
 Has $first '| COMP0 | no task card | Compare tools |'
@@ -148,6 +152,9 @@ if ($first.Contains('Old completed statement')) { throw 'Historical execution le
 if ($first -cne (Get-ProgressDashboard $testRoot)) { throw 'Nondeterministic view.' }
 Write-ProgressDashboard $testRoot
 Assert-ProgressDashboard $testRoot
+Put $register ($outcomes.Replace('edit time', 'review time'))
+Reject { Assert-ProgressDashboard $testRoot } 'stale progress dashboard'
+Put $register $outcomes
 foreach ($name in 'anvl-details.json', 'subfeatures.json') {
     Put "research/language-matrix/$name" '{"changed":true}'
     Reject { Write-ProgressDashboard $testRoot } "stale feature profile for $name"

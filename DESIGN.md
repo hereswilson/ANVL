@@ -54,9 +54,10 @@ The [dashboard generator](tools/progress.ps1) and its
 [implementation record](experiments/process-018/progress-dashboard.json) retains
 TDD and integration evidence. CONTRIBUTING owns the single refresh workflow.
 
-For the original roadmap and AI-native delivery, start with
+For the six product goals, original roadmap and AI-native delivery, start with
 [progress](PROGRESS.md). The [comparison register](research/feature-comparison-and-prospects-2026.md)
-owns the reviewed scope, disposition and next test for each outcome. Its roadmap
+summarizes the measures, tradeoffs and evidence gaps. It owns the reviewed
+scope, disposition and next test for each outcome. Its roadmap
 audit reviews existing commitments. Its idea gap review compares additional
 capabilities with their closest prior work and records five small probes.
 These proposals carry no new language or host authority. The guide

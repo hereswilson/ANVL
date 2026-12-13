@@ -152,6 +152,14 @@ fn stats_parses_both_formats_and_distinguishes_bad_input_from_io_errors() {
         name,
         Ok("Stats { count: 2, min: -2147483648, max: 2147483647, sum: -1 }"),
     );
+    fs::write(&path, "[2147483648]").unwrap();
+    stats(name, Err("DataError::OutOfRange(1)"));
+    fs::write(&path, "[-2147483649]").unwrap();
+    stats(name, Err("DataError::OutOfRange(2)"));
+    fs::write(&path, "1\r\n").unwrap();
+    stats(name, Ok("Stats { count: 1, min: 1, max: 1, sum: 1 }"));
+    fs::write(&path, "0\r\n1\r\n").unwrap();
+    stats(name, Ok("Stats { count: 2, min: 0, max: 1, sum: 1 }"));
     fs::write(&path, "[1,2,]").unwrap();
     stats(name, Err("DataError::ExpectedInteger(5)"));
     fs::write(&path, [0xff]).unwrap();

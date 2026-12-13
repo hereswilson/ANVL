@@ -18,7 +18,7 @@ unqualified until their owning checks are reconciled.
 
 ## At a glance
 
-[Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Current execution](#current-application-execution) · [Task details](#task-details)
+[Product goals](#product-goals) · [Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Current execution](#current-application-execution) · [Task details](#task-details)
 · [Features](#language-features) · [Native roadmap](#native-compiler-roadmap)
 · [Programs](#proof-program-portfolio) · [FORGE and Performance Lab](#ecosystem-path)
 
@@ -45,6 +45,36 @@ unqualified until their owning checks are reconciled.
 | UPGRADE | 2 | 0 | 0 | 0 | 2 |
 
 85 task cards. Milestone gate completion is not completion of every subsequent implementation slice.
+
+## Product goals
+
+**First, preserve correct programs and the limits on what they can do.** A
+faster change that misses a caller, weakens a contract or widens authority
+fails. Check an expected answer independently, including a case that should
+fail. Keep one readable source. Try optional agent views and external proof
+tools on the same task before adding complexity to ordinary edits.
+
+Compare the current workflow with one change at a time. Hold inputs, budgets
+and acceptance tests fixed. Use the [product contract](experiments/process-018/ai-native-contract.md)
+and [guide §0.10](anvl_unified_development_guide_v0_4.md) for the full measures.
+The evidence below is scoped to the linked workloads.
+
+| Goal | What counts as improvement | Evidence and next comparison |
+| --- | --- | --- |
+| Faster verified changes | Less time from assignment through independent acceptance, including setup, retries and review. Report completion, failures and safe abstentions alongside median and tail time. | **Inconclusive.** The [original trial](experiments/agent-usability-001/results.json) recorded 63 and 65 secure successes per 100. Repeat matched edits with identical checker inputs and hidden caller tests. |
+| Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
+| Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with a targeted caller report. Include tool context and actual model usage. Pair with review time under [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
+| Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
+| Competitive builds and execution | [Targets](examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows clean builds](examples/basics/bench/README.md) beat the remeasured C and Go medians at 1k functions and trail both at 10k. Check cached answers against fresh ones. Measure native modes only after they actually run and agree. |
+| Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
+
+**When goals conflict**, keep the simpler working default if evidence is
+missing or a saving shifts work to reviewers. For example, a smaller prompt
+that hides an affected caller loses. A slower clean build may be worth a
+faster edit loop only if both stay within their budgets. Show both results.
+For the [controlled agent study](spec/decisions/0035-causal-agent-benchmark.md)
+use its preregistered success, cost and authority rules. Reopen a choice if
+the advantage disappears on a new workload or a regression surfaces.
 
 ## Original roadmap
 
@@ -181,7 +211,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
 <!-- test crates/anvl-native/tests/shared_function.rs 26A65766C5616C49C521C37C6723F1AB83B0B16C85E9A9358D4B05EC021819CA -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/programs.rs 417E8FA45669A051B72A5EBF63480B061FF45E53EAA9E22ED906D0659A22C844 -->
+<!-- test crates/anvl-elaborate/tests/programs.rs 5CB539EB81506384FC8BBB21B77D198A62E64E92B72FDC4B067D07F1B3D7E139 -->
 
 <details>
 <summary>Original milestone exit gates and parallel workstreams from guide §§65 and 83</summary>
@@ -223,8 +253,8 @@ ADOPT0 Developer-preview bundle with authority-derived machine-readable docs and
 **Next for agent tooling** — distinguish rejected candidates from valid changes
 before displaying any removals. Show the impact of changing `in_range` on its
 caller in [telemetry](examples/telemetry-validation/validator.anvl).
-Repeat the [missed boundary case](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
-in [stats](examples/stats/main.anvl).
+Use the [stats regressions](crates/anvl-elaborate/tests/programs.rs) as a
+second check on the difference between successful compilation and correct results.
 Ordinary programs and fast feedback remain the development priorities.
 Compare authoring views after the report works. Try an external model checker
 on worker histories before designing simulation for concurrent applications.
@@ -249,7 +279,7 @@ the current direction. A closed task alone cannot promote a row.
 | Trace conformance · P08/B10 | Trial | [Worker histories](crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
 | Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
 | Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
-| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover both signed endpoints. A one-digit change survived the stats test and admitted `[2147483648]` in the [audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit). | Assert both just-outside rejections and confirm the changed program fails the test. Add property, fuzz or mutation checks where examples miss faults. Keep [quality experiments](experiments/process-018/quality-metrics.md) separate. |
+| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](research/feature-comparison-and-prospects-2026.md#idea-gap-review). | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](experiments/process-018/quality-metrics.md) separately. |
 | Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
 | Bounded refinements · F24/B6 | Deferred | [Executable contracts](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
 | General effect handlers · F24/B6 | Deferred | [Closed effects](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |

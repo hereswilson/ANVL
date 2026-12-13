@@ -1,5 +1,36 @@
 # ANVL performance goals and build modes
 
+## How to use the targets now
+
+The [targets](#targets) guide comparisons. The October proposal below records
+the starting point. For current priorities see [product goals](../../PROGRESS.md#product-goals).
+Accepted decisions settle several of the original questions.
+
+- Under the [0050 G5 amendment](../../spec/decisions/0050-generic-compilation.md),
+  v1 records layout keys and emits one body per concrete generic instance.
+  Sharing bodies requires separate approval and must be qualified before
+  Cranelift can become the default dev backend.
+- [0051](../../spec/decisions/0051-numeric-conversions.md) specifies explicit
+  conversions. Test the accepted forms in the [conversion corpus](conversions/expected.json).
+- [0052](../../spec/decisions/0052-build-modes-and-cache-correctness.md) keeps
+  release overflow checks unless proven unnecessary. Compare cached answers
+  with fresh ones, and compare dev with release on the same programs. A new
+  `unchecked` block still requires an owner decision.
+- [0053](../../spec/decisions/0053-cranelift-dev-backend.md) selects Cranelift
+  provisionally for native dev. Its safety gate remains open.
+  [0054](../../spec/decisions/0054-shared-native-lowering.md) specifies the shared
+  lowering. Worker agreement and interpreter tests leave backend parity open.
+
+The [CLI](../../crates/anvl-elaborate/src/bin/anvl.rs) now accepts limits such
+as `--transitions` and `--value-elements` and [displays aggregates](../../crates/anvl-elaborate/src/bin/anvl/display.rs).
+The [match probe](47_match_break_arm_first.anvl) and [generic helpers](programs/11_generic_helpers.anvl)
+passed in the December 13 replay. Reproduce remaining limits on current inputs.
+Keep [clean builds](bench/README.md) separate from incremental and edit-to-run
+measurements. The [benchmark configuration](bench/bench.json) still has empty
+build commands for `anvl-dev` and `anvl-release`. Report those skips explicitly.
+
+## Original proposal
+
 Proposal, October 10, 2026. Use it once milestones 2–3 are done (basic programs
 run). It adds targets and modes; it is not a new process. The corpus and
 `bench/` are the evidence, and results are compared run to run.
@@ -55,7 +86,7 @@ baseline, toolchain versions and retained result JSONs are in
 [bench/TOOLCHAINS.md](bench/TOOLCHAINS.md). The reference numbers below come
 from a 2-vCPU Linux cloud VM on October 10 and are for scale only.
 
-**Run time** (`python bench/bench.py run --size full`), relative to `rust-release`.
+**Run time** (`python bench/bench.py --anvl ../../target/release/anvl.exe run --size full`), relative to `rust-release`.
 The comparisons with checks kept (`*-checked`, `zig-release-safe`) are the
 like-for-like ones, because ANVL always checks arithmetic. Matching the
 unchecked builds means proving most of those checks away.
@@ -73,7 +104,7 @@ The Linux reference above has no Zig measurements. The Windows baseline in
 `zig-release-safe` and `zig-debug`. Its ReleaseSafe/ReleaseFast pair is the
 closest existing match to ANVL's release mode with and without proven checks.
 
-**Build time** (`python bench/bench.py compile`):
+**Build time** (`python bench/bench.py --anvl ../../target/release/anvl.exe compile`):
 
 | Measure | Target | Reference today (1,000 functions, ~9–11k lines) |
 |---|---|---|
@@ -83,7 +114,7 @@ closest existing match to ANVL's release mode with and without proven checks.
 | Scaling to `--functions 10000` | dev build time grows no worse than linearly | |
 
 **Interpreters (now, as the test oracle)**, measured with
-`python bench/bench.py run --size medium --toolchains python,anvl-interp --baseline python`:
+`python bench/bench.py --anvl ../../target/release/anvl.exe run --size medium --toolchains python,anvl-interp --baseline python`:
 
 | Measure | Target | Today |
 |---|---|---|
@@ -93,7 +124,7 @@ closest existing match to ANVL's release mode with and without proven checks.
 
 ## Limits and bugs to fix first
 
-These block measurement before any optimization work starts.
+Historical blockers as of October 10. See [current status](#how-to-use-the-targets-now) before prioritizing them.
 
 1. `anvl run` hardcodes `MachineLimits::generous()`: 1,000,000 transitions. Loops
    past roughly 100k iterations stop with "execution did not produce a complete
@@ -115,6 +146,8 @@ These block measurement before any optimization work starts.
 
 ## Decisions for the owner
 
+Historical questions from October 10. See the [accepted decisions](#how-to-use-the-targets-now) above.
+
 1. **Overflow in release.** Recommended: always checked unless proven, as
    above. The cost to close is measured: Rust with overflow checks is about
    1.3–1.5× slower here (2.1× on fib).
@@ -132,9 +165,9 @@ These block measurement before any optimization work starts.
 
 ```
 # From examples/basics; pass the CLI you just built (anvl on Unix).
-python bench/bench.py --anvl ../../target/release/anvl.exe run --size full --repeat 5
-python bench/bench.py compile --functions 1000
-python bench/bench.py compile --functions 10000
+python bench/bench.py --anvl ../../target/release/anvl.exe run --size full --baseline rust-release-checked --repeat 5
+python bench/bench.py --anvl ../../target/release/anvl.exe compile --functions 1000
+python bench/bench.py --anvl ../../target/release/anvl.exe compile --functions 10000
 ```
 
 Use release builds of every tool, a quiet machine, and the median of 5 runs.
