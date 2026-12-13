@@ -61,6 +61,8 @@ dependencies = [
  "anvl-syntax",
  "anvl-type",
  "mimalloc",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

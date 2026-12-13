@@ -53,24 +53,28 @@ pub struct Compilation<S = anvl_semantic::BuildGraph> {
 }
 
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "cli", derive(serde::Serialize, serde::Deserialize))]
 pub struct NominalDisplay {
     pub name: Box<str>,
     pub shape: DisplayShape,
 }
 
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "cli", derive(serde::Serialize, serde::Deserialize))]
 pub enum DisplayShape {
     Record(Box<[Box<str>]>),
     Enum(Box<[VariantDisplay]>),
 }
 
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "cli", derive(serde::Serialize, serde::Deserialize))]
 pub struct VariantDisplay {
     pub name: Box<str>,
     pub payload: DisplayPayload,
 }
 
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "cli", derive(serde::Serialize, serde::Deserialize))]
 pub enum DisplayPayload {
     Unit,
     Tuple(usize),

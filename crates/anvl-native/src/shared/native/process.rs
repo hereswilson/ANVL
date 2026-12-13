@@ -5,7 +5,7 @@ use anvl_runtime::{
     MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
 };
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub use package::Standalone;
+pub use package::{Release, Standalone};
 use std::{
     fs::{self, OpenOptions},
     hash::{BuildHasher, Hasher},
@@ -287,17 +287,83 @@ fn write_frame(
         .map_err(io_error)
 }
 impl LinkedProgram<'_> {
+    pub(super) fn lowered(&self) -> &LoweredProgram {
+        &self.program.program
+    }
+
     pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
-        let p = &self.program.program;
-        let signature = &p.functions[p.entry as usize].signature;
-        if input.arguments().len() != signature.parameters.len() {
+        self.execute_worker(&self.directory, &self.executable, self.contract, input)
+    }
+}
+impl WorkerContract for LinkedProgram<'_> {
+    fn arguments(&self) -> Result<Vec<Option<ScalarType>>, NativeError> {
+        let p = self.lowered();
+        if text_entry(p) {
+            return Ok(vec![None]);
+        }
+        p.functions[p.entry as usize]
+            .signature
+            .parameters
+            .iter()
+            .map(|(repr, mode, _)| {
+                if *mode != ParameterMode::Read {
+                    return Err(NativeError::Unsupported(
+                        "native entry requires read-only scalars",
+                    ));
+                }
+                repr.scalar_kind()
+                    .map(Some)
+                    .ok_or(NativeError::Unsupported("native entry scalar"))
+            })
+            .collect()
+    }
+    fn result(&self) -> Repr {
+        let p = self.lowered();
+        p.functions[p.entry as usize].signature.result
+    }
+    fn panic_site(&self, index: u32) -> Result<(DigestDescriptor, u32, PanicPayload), NativeError> {
+        let owner = self
+            .site_starts
+            .partition_point(|start| *start <= index)
+            .checked_sub(1)
+            .ok_or(NativeError::Protocol("panic site"))?;
+        let f = &self.lowered().functions[owner];
+        let site = f
+            .sites
+            .get((index - self.site_starts[owner]) as usize)
+            .ok_or(NativeError::Protocol("panic site"))?;
+        let payload = site
+            .payload
+            .clone()
+            .ok_or(NativeError::Protocol("call site cannot report a panic"))?;
+        Ok((f.subject.clone(), site.node, payload))
+    }
+}
+
+// All paths share one launcher, transcript validator and outcome decoder.
+// Only the source of entry and panic information differs.
+trait WorkerContract: super::value::Outputs + Sized {
+    fn arguments(&self) -> Result<Vec<Option<ScalarType>>, NativeError>;
+    fn result(&self) -> Repr;
+    fn panic_site(&self, index: u32) -> Result<(DigestDescriptor, u32, PanicPayload), NativeError>;
+
+    fn execute_worker(
+        &self,
+        directory: &Directory,
+        executable: &Path,
+        contract: [u8; 32],
+        input: &MachineInput,
+    ) -> Result<Execution, NativeError> {
+        let parameters = self.arguments()?;
+        if input.arguments().len() != parameters.len() {
             return Err(NativeError::Protocol("entry argument count"));
         }
+        let result = self.result();
         let mut start = Vec::new();
         put32(&mut start, 0);
         put32(&mut start, input.arguments().len() as u32);
         put32(&mut start, u32::from(input.sufficient_resources()));
-        let text = text_entry(p);
+        let text = matches!(parameters.as_slice(), [None]);
         put32(&mut start, u32::from(text));
         for limit in [
             input.limits().allocator_requests(),
@@ -315,8 +381,8 @@ impl LinkedProgram<'_> {
                 .map_err(|_| NativeError::Protocol("value depth"))?,
         );
         put32(&mut start, 0);
-        for ((repr, mode, _), value) in signature.parameters.iter().zip(input.arguments()) {
-            if text {
+        for (kind, value) in parameters.into_iter().zip(input.arguments()) {
+            let Some(k) = kind else {
                 let anvl_runtime::RuntimeValue::Text(bytes) = value else {
                     return Err(NativeError::Protocol("entry text validity"));
                 };
@@ -327,15 +393,7 @@ impl LinkedProgram<'_> {
                 }
                 start.extend_from_slice(bytes.as_bytes());
                 continue;
-            }
-            if *mode != ParameterMode::Read {
-                return Err(NativeError::Unsupported(
-                    "native entry requires read-only scalars",
-                ));
-            }
-            let k = repr
-                .scalar_kind()
-                .ok_or(NativeError::Unsupported("native entry scalar"))?;
+            };
             let bits = k
                 .encode(value)
                 .ok_or(NativeError::Protocol("entry scalar validity"))?;
@@ -348,20 +406,20 @@ impl LinkedProgram<'_> {
         let nonce = nonce();
         #[cfg(windows)]
         let _profile_cleanup = ProfileCleanup {
-            launcher: self.directory.0.join("launcher.exe"),
+            launcher: directory.0.join("launcher.exe"),
             nonce: hex(&nonce),
         };
         #[cfg(windows)]
         let mut command = {
-            let mut c = Command::new(self.directory.0.join("launcher.exe"));
-            c.arg(&self.executable);
+            let mut c = Command::new(directory.0.join("launcher.exe"));
+            c.arg(executable);
             c
         };
         #[cfg(not(windows))]
-        let mut command = Command::new(&self.executable);
+        let mut command = Command::new(executable);
         command
             .env_clear()
-            .current_dir(&self.directory.0)
+            .current_dir(&directory.0)
             .arg(listener.local_addr().map_err(io_error)?.port().to_string())
             .arg(hex(&nonce))
             .stdin(Stdio::null())
@@ -433,7 +491,7 @@ impl LinkedProgram<'_> {
         if kind != 1
             || hello.len() != 52
             || get32(&hello, 0)? != 1
-            || hello[4..36] != self.contract
+            || hello[4..36] != contract
             || hello[36..] != nonce
         {
             return Err(NativeError::Protocol("artifact/runtime handshake"));
@@ -496,7 +554,7 @@ impl LinkedProgram<'_> {
             }
             match kind {
                 13 => {
-                    if bytes.len() != 16 || get64(&bytes, 8)? != layout::type_id(signature.result) {
+                    if bytes.len() != 16 || get64(&bytes, 8)? != layout::type_id(result) {
                         return Err(NativeError::Protocol("aggregate outcome type"));
                     }
                     let mut encoded = Vec::new();
@@ -518,8 +576,8 @@ impl LinkedProgram<'_> {
                         encoded.extend_from_slice(&chunk);
                     }
                     let value = super::value::decode(
-                        p,
-                        signature.result,
+                        self,
+                        result,
                         &encoded,
                         input.limits(),
                         &allocator.events,
@@ -530,8 +588,7 @@ impl LinkedProgram<'_> {
                     if bytes.len() != 28 {
                         return Err(NativeError::Protocol("scalar outcome length"));
                     }
-                    let k = signature
-                        .result
+                    let k = result
                         .scalar_kind()
                         .ok_or(NativeError::Unsupported("native aggregate outcome"))?;
                     if get32(&bytes, 8)? != scalar_code(k) {
@@ -550,21 +607,8 @@ impl LinkedProgram<'_> {
                     }
                     let index = u32::try_from(get64(&bytes, 8)?)
                         .map_err(|_| NativeError::Protocol("panic site"))?;
-                    let owner = self
-                        .site_starts
-                        .partition_point(|start| *start <= index)
-                        .checked_sub(1)
-                        .ok_or(NativeError::Protocol("panic site"))?;
-                    let f = &p.functions[owner];
-                    let site = f
-                        .sites
-                        .get((index - self.site_starts[owner]) as usize)
-                        .ok_or(NativeError::Protocol("panic site"))?;
-                    let payload = site
-                        .payload
-                        .as_ref()
-                        .ok_or(NativeError::Protocol("call site cannot report a panic"))?;
-                    let (tag, data) = panic_code(payload);
+                    let (subject, node, payload) = self.panic_site(index)?;
+                    let (tag, data) = panic_code(&payload);
                     if u64::from(get32(&bytes, 16)?) != tag || get64(&bytes, 20)? != data {
                         return Err(NativeError::Protocol("panic payload binding"));
                     }
@@ -593,13 +637,10 @@ impl LinkedProgram<'_> {
                                 .into(),
                         )
                     } else {
-                        payload.clone()
+                        payload
                     };
-                    let info = PanicInfo::new(
-                        f.subject.clone(),
-                        NodeSubject::new(f.subject.clone(), site.node),
-                        payload,
-                    );
+                    let info =
+                        PanicInfo::new(subject.clone(), NodeSubject::new(subject, node), payload);
                     break (Outcome::Panic(info), elapsed, 101);
                 }
                 9 => {

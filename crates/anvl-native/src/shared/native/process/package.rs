@@ -1,14 +1,16 @@
-//! Linux dev executables retain the trusted parent and its exact linked worker.
+//! Linux executables retain a trusted parent and its exact linked worker.
 //! The digest detects corruption. It is not a signature or a trust decision
 //! about an executable obtained from somebody else.
+mod release;
 use super::*;
 use ::object::{Object, ObjectSection, read::ReadCache};
+pub use release::Release;
 use sha2::{Digest, Sha256};
 use std::io::Seek;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
-const MAX_SOURCE: usize = 4 * 1024 * 1024;
+const MAX_PAYLOAD: usize = 4 * 1024 * 1024;
 const MAX_IMAGE: usize = 256 * 1024 * 1024;
 const CORRUPT: NativeError = NativeError::Invalid("corrupt standalone executable");
 
@@ -27,7 +29,7 @@ static SLOT: Slot = Slot {
     digest: [const { AtomicU8::new(0) }; 32],
 };
 
-fn image() -> Result<(fs::File, usize, usize), NativeError> {
+fn image(tag: &[u8; 16]) -> Result<(fs::File, usize, usize), NativeError> {
     let mut image = fs::File::open("/proc/self/exe").map_err(io_error)?;
     let len = image.metadata().map_err(io_error)?.len();
     if len > MAX_IMAGE as u64 {
@@ -35,21 +37,28 @@ fn image() -> Result<(fs::File, usize, usize), NativeError> {
     }
     // Locate the slot from ELF metadata without materializing the whole launcher.
     let cache = ReadCache::new(&mut image);
-    let file = ::object::File::parse(&cache).map_err(|_| CORRUPT)?;
+    let slot = digest_offset(&cache, tag)?;
+    image.rewind().map_err(io_error)?;
+    Ok((image, len as usize, slot))
+}
+
+fn digest_offset<'a>(
+    data: impl ::object::read::ReadRef<'a>,
+    tag: &[u8; 16],
+) -> Result<usize, NativeError> {
+    let file = ::object::File::parse(data).map_err(|_| CORRUPT)?;
     let section = file.section_by_name(".data").ok_or(CORRUPT)?;
     let (start, _) = section.file_range().ok_or(CORRUPT)?;
     let data = section.data().map_err(|_| CORRUPT)?;
     let mut slots = data
         .windows(size_of::<Slot>())
         .enumerate()
-        .filter(|(_, slot)| slot.starts_with(&SLOT.tag));
+        .filter(|(_, slot)| slot.starts_with(tag));
     let (position, _) = slots.next().ok_or(CORRUPT)?;
     if slots.next().is_some() {
         return Err(CORRUPT);
     }
-    let slot = start as usize + position + std::mem::offset_of!(Slot, digest);
-    image.rewind().map_err(io_error)?;
-    Ok((image, len as usize, slot))
+    Ok(start as usize + position + std::mem::offset_of!(Slot, digest))
 }
 
 fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
@@ -82,20 +91,30 @@ impl LinkedProgram<'_> {
     /// Only the worker freshly emitted by the admitted linker can be packaged.
     pub fn save(&self, source: &[u8], output: &Path) -> Result<(), NativeError> {
         entry(self.program)?;
-        let (mut image, len, slot) = image()?;
+        let (mut image, len, slot) = image(&SLOT.tag)?;
         let mut bytes = vec![0; len];
         image.read_exact(&mut bytes).map_err(io_error)?;
-        if bytes[slot - 1..slot + 32] != [0; 33] || source.len() > MAX_SOURCE {
+        self.pack(bytes, slot, source, output)
+    }
+
+    fn pack(
+        &self,
+        mut bytes: Vec<u8>,
+        slot: usize,
+        payload: &[u8],
+        output: &Path,
+    ) -> Result<(), NativeError> {
+        if bytes[slot - 1..slot + 32] != [0; 33] || payload.len() > MAX_PAYLOAD {
             return Err(CORRUPT);
         }
-        bytes.extend_from_slice(source);
+        bytes.extend_from_slice(payload);
         let before = bytes.len();
         fs::File::open(&self.executable)
             .and_then(|worker| worker.take(MAX_IMAGE as u64 + 1).read_to_end(&mut bytes))
             .map_err(io_error)?;
         let worker_len = bytes.len() - before;
         bytes.extend_from_slice(&self.contract);
-        put32(&mut bytes, source.len() as u32);
+        put32(&mut bytes, payload.len() as u32);
         put32(&mut bytes, worker_len as u32);
         if bytes.len() > MAX_IMAGE {
             return Err(NativeError::Unsupported("standalone executable size"));
@@ -120,20 +139,23 @@ impl LinkedProgram<'_> {
 }
 
 pub struct Standalone {
-    source: Vec<u8>,
+    payload: Vec<u8>,
     worker: Vec<u8>,
     contract: [u8; 32],
 }
 
 impl Standalone {
     pub fn current() -> Result<Option<Self>, NativeError> {
-        let digest = SLOT.digest.each_ref().map(|b| b.load(Ordering::Relaxed));
-        match (SLOT.armed.load(Ordering::Relaxed), digest == [0; 32]) {
+        Self::open(&SLOT)
+    }
+    fn open(marker: &Slot) -> Result<Option<Self>, NativeError> {
+        let digest = marker.digest.each_ref().map(|b| b.load(Ordering::Relaxed));
+        match (marker.armed.load(Ordering::Relaxed), digest == [0; 32]) {
             (0, true) => return Ok(None),
             (1, false) => {}
             _ => return Err(CORRUPT),
         }
-        let (image, len, slot) = image()?;
+        let (image, len, slot) = image(&marker.tag)?;
         Self::decode(image, len, slot, digest).map(Some)
     }
 
@@ -166,23 +188,32 @@ impl Standalone {
             return Err(CORRUPT);
         }
         let footer = bytes.len().checked_sub(40).ok_or(CORRUPT)?;
-        let source_len = get32(&bytes, footer + 32)? as usize;
+        let payload_len = get32(&bytes, footer + 32)? as usize;
         let worker_len = get32(&bytes, footer + 36)? as usize;
         let worker = footer.checked_sub(worker_len).ok_or(CORRUPT)?;
-        let source = worker.checked_sub(source_len).ok_or(CORRUPT)?;
-        if source_len > MAX_SOURCE || source < 32 || !bytes[worker..footer].starts_with(b"\x7fELF")
+        let payload = worker.checked_sub(payload_len).ok_or(CORRUPT)?;
+        if payload_len > MAX_PAYLOAD
+            || payload < 32
+            || !bytes[worker..footer].starts_with(b"\x7fELF")
         {
             return Err(CORRUPT);
         }
         Ok(Self {
-            source: bytes[source..worker].to_vec(),
+            payload: bytes[payload..worker].to_vec(),
             worker: bytes[worker..footer].to_vec(),
             contract: bytes[footer..footer + 32].try_into().map_err(|_| CORRUPT)?,
         })
     }
 
     pub fn take_source(&mut self) -> Vec<u8> {
-        std::mem::take(&mut self.source)
+        std::mem::take(&mut self.payload)
+    }
+
+    fn stage(&self) -> Result<(Directory, PathBuf), NativeError> {
+        let directory = Directory::create()?;
+        let executable = directory.write("program.exe", &self.worker)?;
+        fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
+        Ok((directory, executable))
     }
 
     pub fn execute(
@@ -195,9 +226,7 @@ impl Standalone {
         if contract != self.contract {
             return Err(NativeError::Invalid("standalone program contract mismatch"));
         }
-        let directory = Directory::create()?;
-        let executable = directory.write("program.exe", &self.worker)?;
-        fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
+        let (directory, executable) = self.stage()?;
         LinkedProgram {
             program,
             contract,
@@ -233,7 +262,7 @@ mod tests {
         let (mut bytes, digest) = fixture(8, 3);
         let decode = |bytes: &[u8]| Standalone::decode(bytes, bytes.len(), 8, digest);
         let admitted = decode(&bytes).unwrap();
-        assert_eq!(admitted.source, b"src");
+        assert_eq!(admitted.payload, b"src");
         assert_eq!(admitted.worker, b"\x7fELF");
         assert_eq!(admitted.contract, [0x42; 32]);
         for index in [3, 12, 64, 69, 73, 103, 107] {
@@ -252,7 +281,7 @@ mod tests {
             let (bytes, digest) = fixture(8, source_len);
             Standalone::decode(&*bytes, bytes.len(), 8, digest)
         };
-        assert_eq!(decode(27).unwrap().source.len(), 27);
+        assert_eq!(decode(27).unwrap().payload.len(), 27);
         assert!(matches!(decode(28), Err(CORRUPT)));
     }
 
@@ -270,7 +299,7 @@ mod tests {
         let decode = |bytes: &[u8]| Standalone::decode(Limited(bytes), bytes.len(), slot, digest);
         let admitted = decode(&bytes).unwrap();
         assert_eq!(admitted.worker, b"\x7fELF");
-        assert_eq!(admitted.source, b"src");
+        assert_eq!(admitted.payload, b"src");
         for i in [0, 65535, 65536, slot - 1, slot, slot + 32, bytes.len() - 1] {
             bytes[i] ^= 1;
             assert!(matches!(decode(&bytes), Err(CORRUPT)));
