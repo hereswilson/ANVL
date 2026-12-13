@@ -145,6 +145,41 @@ two million basic block visits per invocation. Unsupported types, allocation
 and host calls fail at compilation. The restricted Core and Component commands
 retain their own admission rules.
 
+## Run a hosted program with LLVM
+
+On Windows or Ubuntu x86-64, add `--llvm` to an explicit native run,
+comparison or standalone build. The default native backend remains Cranelift.
+Use the CLI built with the `cli` feature and the pinned SDK described below.
+
+```sh
+anvl run examples/quickstart.anvl --native --llvm
+anvl run examples/word_frequency.anvl --std --compare-native --llvm -- "blue red blue"
+anvl build examples/basics/programs/09_calculator.anvl --native --llvm -o calculator-demo
+cargo test --release --locked -p anvl-elaborate --features cli --test llvm_host -- --include-ignored
+```
+
+The first command returns `42`. The comparison checks the two interpreters
+and both LLVM optimization levels, including the identity and payload of a
+panic. To check the 11 small programs against their expected answers, run
+`python examples/basics/run.py PATH_TO_ANVL --dir programs --compare-native --llvm`.
+Check that the test suite ran the hosted cases on a machine with the SDK.
+
+The [experimental adapter](crates/anvl-native/src/shared/native/llvm/mod.rs)
+supports checked integer operations through 64 bits, branches, loops,
+recursive and indirect calls, records, tuples, enums, arrays, text and boxes.
+It uses the existing allocation protocol, isolated worker and standalone
+packaging. The `--std` library exercises growable collections. Floating-point
+operations and general 128-bit arithmetic remain unsupported. An unsupported
+LLVM comparison fails explicitly. Cross-target object and IR exports have
+separate interfaces.
+
+`--native-opt none` selects Clang `-O0` and `speed` selects `-O2` (default).
+Both retain the source checks. This route adds a Clang process and SDK
+checks to each build. Set `ANVL_PROFILE_COMPILE=1` for a native run to see
+IR generation, object compilation, linking and kernel timings separately.
+Source-level debug lines, production qualification and a performance
+advantage remain open.
+
 ## Export a freestanding function with LLVM
 
 Use a freshly built CLI with the `cli` feature. This experimental path shares
@@ -322,7 +357,7 @@ or its bundled C code. The single `ALLOCATOR` declaration
 in `crates/anvl-elaborate/src/bin/anvl.rs` can be replaced when an ANVL allocator
 is available (owner approval, 2026-10-18).
 
-The CLI also enables the opt-in Cranelift adapter. Cargo checks the compiler,
+The CLI also enables the opt-in native adapters. Cargo checks the compiler,
 linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
 Ubuntu 24.04 uses `gcc-13-x86-64-linux-gnu` and `libgcc-13-dev` at
@@ -332,6 +367,11 @@ check produce a warning. The CLI still supports `check`, `impact` and
 interpreted `run`, and native requests report the SDK failure. Once the checks pass,
 building the native runtime requires the listed C headers. Library builds
 without `native-dev` skip the runtime.
+
+Hosted LLVM uses the same pinned Windows Clang. Ubuntu uses the pinned
+GCC runtime build plus an optional Clang 18.1.3 driver, libclang-cpp and
+libLLVM from Ubuntu 24.04. A missing or mismatched LLVM installation on
+Ubuntu leaves Cranelift available. A packaged worker runs without Clang.
 
 Even a package update within GCC 13 can change the driver or startup objects.
 For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)

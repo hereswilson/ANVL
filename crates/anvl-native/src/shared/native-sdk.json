@@ -76,6 +76,16 @@
       "path": "/usr/bin/x86_64-linux-gnu-gcc-13",
       "sha256": "d32b775cee11c3940d0ae8ca0cac87a0ff7d0506792b036100172134e8c0337c"
     },
+    "llvm": {
+      "driver": {
+        "path": "/usr/bin/clang-18",
+        "sha256": "8ef402d453d1ba4902e4ee0f0f847f6cfa01400c95aa43c24e97818b9c0e3f45"
+      },
+      "libraries": {
+        "/lib/x86_64-linux-gnu/libclang-cpp.so.18.1": "b9592746f7f8ff1156680fb1fad5faf5486df7a67aca8327cc959463416c6718",
+        "/lib/x86_64-linux-gnu/libLLVM.so.18.1": "5c3a63957e28c15cdf1503892074f032d29b72e36a9824a77dfa87e48a0dafb0"
+      }
+    },
     "linker": {
       "path": "{rust_sysroot}/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld",
       "sha256": "4739514e3484915747c34b35007cd990235cc6b490b2d0525a61ac402ca16af9"

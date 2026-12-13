@@ -587,7 +587,14 @@ The [object checks](crates/anvl-elaborate/tests/freestanding/targets.py),
 [host tests](crates/anvl-elaborate/tests/freestanding/host.py) and
 [emulated firmware](crates/anvl-elaborate/tests/freestanding/boards.py)
 measure different levels of portability. The compiler keeps
-this target separate from the Cranelift launcher and its host grants.
+this target separate from the hosted launcher and its host grants.
+The opt-in [hosted LLVM adapter](crates/anvl-native/src/shared/native/llvm/mod.rs)
+consumes the same verified guards, private argument layouts and panic sites as
+Cranelift. It uses the pinned Clang driver, existing linker and isolated worker
+on Windows and Ubuntu x86-64. [Differential tests](crates/anvl-elaborate/tests/llvm_host.rs)
+exercise both optimization levels, checked arithmetic, aggregate and owned
+values, standalone execution and small applications. The runtime cost of
+aggregate copies and the extra compile step need measurement.
 **Reasoning/evidence:** [portable architecture](experiments/portable-backend-001/proposal.md),
 [Wasm validation](experiments/wasm-validation-001/README.md),
 [Component implementation](experiments/component-projection-001/README.md),

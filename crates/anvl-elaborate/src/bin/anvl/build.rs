@@ -3,6 +3,18 @@ use super::{MachineInput, Path, shared};
 use anvl_runtime::SemanticObservation;
 use shared::native;
 
+pub(super) fn compile<'a>(
+    llvm: bool,
+    program: &'a shared::VerifiedLoweredProgram,
+    options: &native::Options,
+) -> Result<native::Artifact<'a>, native::NativeError> {
+    if llvm {
+        native::compile_llvm(program, options)
+    } else {
+        native::compile(program, options)
+    }
+}
+
 pub(super) fn emit_llvm(
     program: &shared::VerifiedLoweredProgram,
     output: &Path,
@@ -85,15 +97,16 @@ pub(super) fn emit(
     source: &[u8],
     output: &Path,
     options: native::Options,
+    llvm: bool,
 ) -> Result<(), String> {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-    return native::compile(program, &options)
+    return compile(llvm, program, &options)
         .and_then(|artifact| artifact.link(options.workers))
         .and_then(|linked| linked.save(source, output))
         .map_err(|e| format!("native build failed: {e:?}"));
     #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     {
-        let _ = (program, source, output, options);
+        let _ = (program, source, output, options, llvm);
         Err("standalone native build requires Linux or Windows x86-64".into())
     }
 }

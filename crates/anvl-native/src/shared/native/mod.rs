@@ -1,8 +1,9 @@
-//! Opt-in Cranelift AOT adapter. Generated code runs only in a child process.
+//! Opt-in AOT adapters. Generated code runs only in a child process.
 mod codegen;
 #[cfg(test)]
 mod conformance;
 mod layout;
+mod llvm;
 mod object;
 mod process;
 mod value;
@@ -64,6 +65,7 @@ pub enum NativeError {
 #[derive(Clone, Debug, Default)]
 pub struct CompileTimes {
     pub cranelift: Duration,
+    pub llvm: Duration,
     pub object: Duration,
 }
 /// Private constructor binds code, subjects, sites, descriptor and runtime.
@@ -200,6 +202,7 @@ fn panic_code(payload: &anvl_runtime::PanicPayload) -> (u64, u64) {
 }
 
 pub use codegen::compile;
+pub use llvm::compile_llvm;
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 pub use process::Standalone;
 pub use process::{Execution, LinkedProgram};

@@ -62,7 +62,13 @@ impl Directory {
 }
 impl Drop for Directory {
     fn drop(&mut self) {
-        for name in ["module.o", "runtime.o", "program.exe", "launcher.exe"] {
+        for name in [
+            "module.ll",
+            "module.o",
+            "runtime.o",
+            "program.exe",
+            "launcher.exe",
+        ] {
             let _ = fs::remove_file(self.0.join(name));
         }
         let _ = fs::remove_dir(&self.0);
@@ -71,7 +77,7 @@ impl Drop for Directory {
 fn io_error(e: std::io::Error) -> NativeError {
     NativeError::Process(e.to_string())
 }
-fn host_target() -> Result<Target, NativeError> {
+pub(super) fn host_target() -> Result<Target, NativeError> {
     if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
         Ok(Target::WindowsX64V2)
     } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -80,6 +86,63 @@ fn host_target() -> Result<Target, NativeError> {
         Err(NativeError::Unsupported("native execution host"))
     }
 }
+/// Accept only IR constructed in the hosted adapter. There is no input path,
+/// tool selection, clang configuration or flag passthrough from the source.
+pub(super) fn llvm_object(
+    target: Target,
+    ir: &str,
+    opt: Optimization,
+) -> Result<Vec<u8>, NativeError> {
+    RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
+    let sdk =
+        crate::dev_sdk::Sdk::admit(target.triple(), Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")))
+            .map_err(NativeError::Sdk)?;
+    let compiler = sdk
+        .llvm_compiler()
+        .map_err(|e| NativeError::Sdk(format!("LLVM SDK unavailable: {e}")))?;
+    let directory = Directory::create()?;
+    let source = directory.write("module.ll", ir.as_bytes())?;
+    let object = directory.0.join("module.o");
+    let mut command = Command::new(compiler);
+    command.env_clear().current_dir(&directory.0);
+    if target == Target::WindowsX64V2 {
+        command
+            .env(
+                "SystemRoot",
+                std::env::var_os("SystemRoot").ok_or(NativeError::Invalid("SystemRoot"))?,
+            )
+            .arg("-mno-incremental-linker-compatible");
+    }
+    let result = command
+        .args([
+            "--no-default-config",
+            "-x",
+            "ir",
+            "-c",
+            "-fno-stack-protector",
+        ])
+        .arg(format!("--target={}", target.triple()))
+        .arg(format!("-march={}", target.cpu()))
+        .arg(match opt {
+            Optimization::None => "-O0",
+            Optimization::Speed => "-O2",
+        })
+        .arg(source)
+        .arg("-o")
+        .arg(&object)
+        .output()
+        .map_err(io_error)?;
+    if !result.status.success() {
+        return Err(NativeError::Codegen(
+            String::from_utf8_lossy(&result.stderr)
+                .chars()
+                .take(2048)
+                .collect(),
+        ));
+    }
+    fs::read(object).map_err(io_error)
+}
+
 pub struct LinkedProgram<'a> {
     program: &'a VerifiedLoweredProgram,
     contract: [u8; 32],

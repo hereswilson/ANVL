@@ -905,6 +905,18 @@
       "path": "crates/anvl-elaborate/tests/freestanding/host.py",
       "kind": "test",
       "inspected": "Compile the validator for a matching host and compare every valid input with a separate C decision table at O0 and O2."
+    },
+    {
+      "id": "A152",
+      "path": "crates/anvl-native/src/shared/native/llvm/mod.rs",
+      "kind": "implementation",
+      "inspected": "Opt-in x86-64 LLVM emission from verified shared lowering using the native worker and runtime protocol."
+    },
+    {
+      "id": "A153",
+      "path": "crates/anvl-elaborate/tests/llvm_host.rs",
+      "kind": "test",
+      "inspected": "Checked arithmetic, inout updates, nested moves, panics and standalone execution. The explicit release suite compares 11 small programs and UTF-8 word frequency at two LLVM optimization levels."
     }
   ],
   "claims": [
@@ -5507,12 +5519,14 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The native SDK path on Linux x86-64 compiles a worker before execution. Gated CLI tests compare interpreter and native results for calculator and stats, including error cases.",
+      "note": "Cranelift and optional hosted LLVM compile native workers on Windows and Ubuntu x86-64. LLVM comparisons cover the 11 small programs and a growable collection application. Floating-point operations and general 128-bit arithmetic remain outside this LLVM subset.",
       "sources": [
         "A17",
         "A138",
         "A139",
-        "A140"
+        "A140",
+        "A152",
+        "A153"
       ],
       "remaining": "Measure performance and qualify additional programs, targets and release deployment separately from this development path."
     },

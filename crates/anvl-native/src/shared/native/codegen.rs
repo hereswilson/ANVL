@@ -428,6 +428,7 @@ pub fn compile<'a>(
         site_starts: metadata.site_starts,
         times: CompileTimes {
             cranelift,
+            llvm: Duration::ZERO,
             object: started.elapsed(),
         },
     })

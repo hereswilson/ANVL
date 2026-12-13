@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 963,
+    "code_files": 969,
     "exact_change_mentions": 207,
-    "declared_scope_only": 756,
+    "declared_scope_only": 762,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 423,
-  "linked_files": 1311,
+  "linked_files": 1313,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/feature-comparison-and-prospects-2026.md",
@@ -1537,6 +1537,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/tests/llvm_host.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/tests/llvm.rs",
       "exact_evidence": [],
       "declared_outputs": [
@@ -2710,6 +2722,46 @@
     },
     {
       "path": "crates/anvl-native/src/shared/native/layout.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/llvm/abi.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/llvm/aggregate.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/llvm/math.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/llvm/mod.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/llvm/owned.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -14093,6 +14145,11 @@
       "required_before": "Current native comparison and promotion. The previous replay remains archived.",
       "inputs": 75,
       "stale": [
+        {
+          "path": "crates/anvl-elaborate/build.rs",
+          "expected": "a25b486fb8616900f67d898cc5192f392cfb9eeacddf1e3c708c5cef86c8a611",
+          "missing": false
+        },
         {
           "path": "crates/anvl-elaborate/Cargo.toml",
           "expected": "734b64ac2807040c3d723b1b0425c9ca144be0131b1f09c91e772029e4ba4593",
