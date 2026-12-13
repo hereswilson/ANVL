@@ -318,9 +318,10 @@ pub(super) fn emit(
     }
     dwarf.unit.line_program = line;
     let source_name = dwarf.strings.add(name.as_bytes());
+    let version = cranelift_codegen::VERSION;
     let producer = dwarf
         .strings
-        .add(b"ANVL shared-native/1; Cranelift 0.135.5");
+        .add(format!("ANVL shared-native/1; Cranelift {version}").into_bytes());
     let root = dwarf.unit.root();
     let root = dwarf.unit.get_mut(root);
     root.set(

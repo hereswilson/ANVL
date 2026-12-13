@@ -16,8 +16,8 @@ anvl-runtime = { path = "../anvl-runtime" }
 anvl-semantic = { path = "../anvl-semantic" }
 anvl-ssa = { path = "../anvl-ssa" }
 anvl-type = { path = "../anvl-type" }
-cranelift-codegen = { version = "=0.135.5", default-features = false, features = ["std", "x86", "unwind"], optional = true }
-cranelift-frontend = { version = "=0.135.5", default-features = false, features = ["std"], optional = true }
+cranelift-codegen = { version = "=0.135.11", default-features = false, features = ["std", "x86", "unwind"], optional = true }
+cranelift-frontend = { version = "=0.135.11", default-features = false, features = ["std"], optional = true }
 gimli = { version = "=0.33.0", default-features = false, features = ["std", "write", "read"], optional = true }
 object = { version = "=0.39.1", default-features = false, features = ["std", "read", "write", "elf", "coff"], optional = true }
 base64 = { version = "=0.23.1", default-features = false, features = ["std"] }

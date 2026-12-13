@@ -445,11 +445,11 @@ Regenerate or directly verify the authority bundle with:
 ./tools/bindgen.ps1 -Verify
 ```
 
-Rust is pinned exactly to 1.99.0; the Wasmtime library is pinned to =48.0.5.
-The [standalone patch update](experiments/dependency-upgrade-002/README.md) records
-its current qualification state and the unchanged scoreboard baseline. The
-`anvl-spec` crate exposes the generated authority tables that later compiler crates
-consume.
+ANVL pins Rust to 1.99.0, the Wasmtime library to 48.0.11 and the native
+[Cranelift backend](spec/decisions/0053-cranelift-dev-backend.md) to 0.135.11.
+The [earlier patch update](experiments/dependency-upgrade-002/README.md)
+records the Wasmtime 48.0.5 baseline. The `anvl-spec` crate exposes the
+generated authority tables that later compiler crates consume.
 
 ## Deterministic command runner
 
