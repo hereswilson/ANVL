@@ -3,10 +3,10 @@
 //! about an executable obtained from somebody else.
 mod release;
 use super::*;
-use ::object::{Object, ObjectSection, read::ReadCache};
+use ::object::{Object, ObjectSection};
 pub use release::Release;
 use sha2::{Digest, Sha256};
-use std::io::Seek;
+use std::ops::Range;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::sync::atomic::AtomicU8;
 
@@ -21,31 +21,32 @@ struct Slot {
     tag: [u8; 16],
     armed: AtomicU8,
     digest: [AtomicU8; 32],
+    // The packager resolves the unique .data slot once. The offset is
+    // covered by the digest, just like the tag and armed byte.
+    digest_offset: [AtomicU8; 4],
 }
+const DIGEST_START: usize = std::mem::offset_of!(Slot, digest);
+const DIGEST_AND_OFFSET: usize = size_of::<Slot>() - DIGEST_START;
+const FOOTER: usize = 32 + 4 + 4; // worker contract and two lengths
+
 #[used]
 static SLOT: Slot = Slot {
-    tag: *b"ANVL.package.v1!",
+    tag: *b"ANVL.package.v2!",
     armed: AtomicU8::new(0),
     digest: [const { AtomicU8::new(0) }; 32],
+    digest_offset: [const { AtomicU8::new(0) }; 4],
 };
 
-fn image(tag: &[u8; 16]) -> Result<(fs::File, usize, usize), NativeError> {
-    let mut image = fs::File::open("/proc/self/exe").map_err(io_error)?;
+fn image() -> Result<(fs::File, usize), NativeError> {
+    let image = fs::File::open("/proc/self/exe").map_err(io_error)?;
     let len = image.metadata().map_err(io_error)?.len();
     if len > MAX_IMAGE as u64 {
         return Err(NativeError::Unsupported("standalone executable size"));
     }
-    // Locate the slot from ELF metadata without materializing the whole launcher.
-    let cache = ReadCache::new(&mut image);
-    let slot = digest_offset(&cache, tag)?;
-    image.rewind().map_err(io_error)?;
-    Ok((image, len as usize, slot))
+    Ok((image, len as usize))
 }
 
-fn digest_offset<'a>(
-    data: impl ::object::read::ReadRef<'a>,
-    tag: &[u8; 16],
-) -> Result<usize, NativeError> {
+fn digest_offset(data: &[u8], tag: &[u8; 16]) -> Result<usize, NativeError> {
     let file = ::object::File::parse(data).map_err(|_| CORRUPT)?;
     let section = file.section_by_name(".data").ok_or(CORRUPT)?;
     let (start, _) = section.file_range().ok_or(CORRUPT)?;
@@ -58,7 +59,7 @@ fn digest_offset<'a>(
     if slots.next().is_some() {
         return Err(CORRUPT);
     }
-    Ok(start as usize + position + std::mem::offset_of!(Slot, digest))
+    Ok(start as usize + position + DIGEST_START)
 }
 
 fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
@@ -91,9 +92,10 @@ impl LinkedProgram<'_> {
     /// Only the worker freshly emitted by the admitted linker can be packaged.
     pub fn save(&self, source: &[u8], output: &Path) -> Result<(), NativeError> {
         entry(self.program)?;
-        let (mut image, len, slot) = image(&SLOT.tag)?;
+        let (mut image, len) = image()?;
         let mut bytes = vec![0; len];
         image.read_exact(&mut bytes).map_err(io_error)?;
+        let slot = digest_offset(&bytes, &SLOT.tag)?;
         self.pack(bytes, slot, source, output)
     }
 
@@ -104,7 +106,9 @@ impl LinkedProgram<'_> {
         payload: &[u8],
         output: &Path,
     ) -> Result<(), NativeError> {
-        if bytes[slot - 1..slot + 32] != [0; 33] || payload.len() > MAX_PAYLOAD {
+        if bytes[slot - 1..slot + DIGEST_AND_OFFSET] != [0; 1 + DIGEST_AND_OFFSET]
+            || payload.len() > MAX_PAYLOAD
+        {
             return Err(CORRUPT);
         }
         bytes.extend_from_slice(payload);
@@ -120,6 +124,7 @@ impl LinkedProgram<'_> {
             return Err(NativeError::Unsupported("standalone executable size"));
         }
         bytes[slot - 1] = 1;
+        bytes[slot + 32..slot + DIGEST_AND_OFFSET].copy_from_slice(&(slot as u32).to_le_bytes());
         let digest = Sha256::digest(&bytes);
         bytes[slot..slot + 32].copy_from_slice(&digest);
         let mut file = OpenOptions::new()
@@ -139,8 +144,9 @@ impl LinkedProgram<'_> {
 }
 
 pub struct Standalone {
-    payload: Vec<u8>,
-    worker: Vec<u8>,
+    bytes: Vec<u8>,
+    payload: Range<usize>,
+    worker: Range<usize>,
     contract: [u8; 32],
 }
 
@@ -150,12 +156,22 @@ impl Standalone {
     }
     fn open(marker: &Slot) -> Result<Option<Self>, NativeError> {
         let digest = marker.digest.each_ref().map(|b| b.load(Ordering::Relaxed));
-        match (marker.armed.load(Ordering::Relaxed), digest == [0; 32]) {
-            (0, true) => return Ok(None),
-            (1, false) => {}
+        let slot = u32::from_le_bytes(
+            marker
+                .digest_offset
+                .each_ref()
+                .map(|b| b.load(Ordering::Relaxed)),
+        ) as usize;
+        match (
+            marker.armed.load(Ordering::Relaxed),
+            digest == [0; 32],
+            slot,
+        ) {
+            (0, true, 0) => return Ok(None),
+            (1, false, DIGEST_START..) => {}
             _ => return Err(CORRUPT),
         }
-        let (image, len, slot) = image(&marker.tag)?;
+        let (image, len) = image()?;
         Self::decode(image, len, slot, digest).map(Some)
     }
 
@@ -165,9 +181,12 @@ impl Standalone {
         slot: usize,
         digest: [u8; 32],
     ) -> Result<Self, NativeError> {
-        // Hash the same v1 image as save(), with only the digest field zeroed.
+        // Hash the same image as save(), with only the digest field zeroed.
         // All payload offsets below are relative to the start of that field.
-        let tail = len.checked_sub(slot).ok_or(CORRUPT)?;
+        let tail = len
+            .checked_sub(slot)
+            .filter(|&n| n >= DIGEST_AND_OFFSET + FOOTER)
+            .ok_or(CORRUPT)?;
         let mut hash = Sha256::new();
         let mut buffer = [0; 64 * 1024];
         let mut remaining = slot;
@@ -179,39 +198,49 @@ impl Standalone {
         }
         let mut bytes = vec![0; tail];
         image.read_exact(&mut bytes).map_err(io_error)?;
-        let field = bytes.get_mut(..32).ok_or(CORRUPT)?;
-        if field != digest {
+        if bytes[..32] != digest || bytes[32..DIGEST_AND_OFFSET] != (slot as u32).to_le_bytes() {
             return Err(CORRUPT);
         }
-        field.fill(0);
+        bytes[..32].fill(0);
         if hash.chain_update(&bytes).finalize()[..] != digest {
             return Err(CORRUPT);
         }
-        let footer = bytes.len().checked_sub(40).ok_or(CORRUPT)?;
+        let footer = bytes.len() - FOOTER;
         let payload_len = get32(&bytes, footer + 32)? as usize;
         let worker_len = get32(&bytes, footer + 36)? as usize;
         let worker = footer.checked_sub(worker_len).ok_or(CORRUPT)?;
         let payload = worker.checked_sub(payload_len).ok_or(CORRUPT)?;
         if payload_len > MAX_PAYLOAD
-            || payload < 32
+            || payload < DIGEST_AND_OFFSET
             || !bytes[worker..footer].starts_with(b"\x7fELF")
         {
             return Err(CORRUPT);
         }
+        // Stage exactly the slice we hashed. The worker dominates the tail,
+        // so keep that allocation rather than making a second full copy.
         Ok(Self {
-            payload: bytes[payload..worker].to_vec(),
-            worker: bytes[worker..footer].to_vec(),
+            payload: payload..worker,
+            worker: worker..footer,
             contract: bytes[footer..footer + 32].try_into().map_err(|_| CORRUPT)?,
+            bytes,
         })
     }
 
+    fn payload(&self) -> &[u8] {
+        &self.bytes[self.payload.clone()]
+    }
+
+    fn worker(&self) -> &[u8] {
+        &self.bytes[self.worker.clone()]
+    }
+
     pub fn take_source(&mut self) -> Vec<u8> {
-        std::mem::take(&mut self.payload)
+        self.bytes[std::mem::take(&mut self.payload)].to_vec()
     }
 
     fn stage(&self) -> Result<(Directory, PathBuf), NativeError> {
         let directory = Directory::create()?;
-        let executable = directory.write("program.exe", &self.worker)?;
+        let executable = directory.write("program.exe", self.worker())?;
         fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
         Ok((directory, executable))
     }
@@ -248,6 +277,7 @@ mod tests {
     fn fixture(slot: usize, source_len: u32) -> (Vec<u8>, [u8; 32]) {
         // A synthetic image exercises admission only. No worker is executed.
         let mut bytes = vec![0; slot + 56];
+        bytes[slot + 32..slot + 36].copy_from_slice(&(slot as u32).to_le_bytes());
         bytes.extend_from_slice(b"src\x7fELF");
         bytes.extend_from_slice(&[0x42; 32]);
         bytes.extend_from_slice(&source_len.to_le_bytes());
@@ -262,10 +292,10 @@ mod tests {
         let (mut bytes, digest) = fixture(8, 3);
         let decode = |bytes: &[u8]| Standalone::decode(bytes, bytes.len(), 8, digest);
         let admitted = decode(&bytes).unwrap();
-        assert_eq!(admitted.payload, b"src");
-        assert_eq!(admitted.worker, b"\x7fELF");
+        assert_eq!(admitted.payload(), b"src");
+        assert_eq!(admitted.worker(), b"\x7fELF");
         assert_eq!(admitted.contract, [0x42; 32]);
-        for index in [3, 12, 64, 69, 73, 103, 107] {
+        for index in [3, 12, 40, 64, 69, 73, 103, 107] {
             let mut changed = bytes.clone();
             changed[index] ^= 1;
             assert!(matches!(decode(&changed), Err(CORRUPT)));
@@ -275,14 +305,38 @@ mod tests {
     }
 
     #[test]
-    fn valid_digest_does_not_allow_source_to_overlap_the_digest_field() {
-        // 24 bytes of padding and three source bytes follow the digest.
+    fn valid_digest_does_not_allow_source_to_overlap_the_digest_or_offset() {
+        // 20 bytes of padding and three source bytes follow the offset.
         let decode = |source_len| {
             let (bytes, digest) = fixture(8, source_len);
             Standalone::decode(&*bytes, bytes.len(), 8, digest)
         };
-        assert_eq!(decode(27).unwrap().payload.len(), 27);
-        assert!(matches!(decode(28), Err(CORRUPT)));
+        assert_eq!(decode(23).unwrap().payload().len(), 23);
+        for length in [24, 28] {
+            assert!(matches!(decode(length), Err(CORRUPT)));
+        }
+    }
+
+    #[test]
+    fn impossible_slot_or_truncated_footer_is_rejected_before_reading() {
+        // An attempted read would instead yield a process I/O error.
+        for offset in [181, 180, 105] {
+            assert!(matches!(
+                Standalone::decode(std::io::empty(), 180, offset, [1; 32]),
+                Err(CORRUPT)
+            ));
+        }
+    }
+
+    #[test]
+    fn taking_source_once_leaves_only_the_exact_worker_for_staging() {
+        let (bytes, digest) = fixture(8, 3);
+        let mut admitted = Standalone::decode(&*bytes, bytes.len(), 8, digest).unwrap();
+        assert_eq!(admitted.take_source(), b"src");
+        assert!(admitted.take_source().is_empty());
+        let (_directory, executable) = admitted.stage().unwrap();
+        assert_eq!(fs::read(executable).unwrap(), b"\x7fELF");
+        assert_eq!(admitted.contract, [0x42; 32]);
     }
 
     #[test]
@@ -298,8 +352,8 @@ mod tests {
         let (mut bytes, digest) = fixture(slot, 3);
         let decode = |bytes: &[u8]| Standalone::decode(Limited(bytes), bytes.len(), slot, digest);
         let admitted = decode(&bytes).unwrap();
-        assert_eq!(admitted.worker, b"\x7fELF");
-        assert_eq!(admitted.payload, b"src");
+        assert_eq!(admitted.worker(), b"\x7fELF");
+        assert_eq!(admitted.payload(), b"src");
         for i in [0, 65535, 65536, slot - 1, slot, slot + 32, bytes.len() - 1] {
             bytes[i] ^= 1;
             assert!(matches!(decode(&bytes), Err(CORRUPT)));

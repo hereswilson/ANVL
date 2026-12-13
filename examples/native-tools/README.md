@@ -79,21 +79,29 @@ python3 "$out/anvl-tools-linux-x86_64/compare.py" --baseline "$out/dev"
 "$out/build/anvl" build examples/calculator.anvl --native --release -o "$out/my-calc"
 ```
 
-The script first builds a launch template, then embeds that exact template
-in the compiler at build time. A regular bootstrap CLI without the template
+The script builds a launch template with size optimization and link-time
+optimization, then embeds it in the compiler. This adds work to a clean
+build and reduces how many bytes each invocation must verify. It leaves the
+ANVL worker's optimization mode unchanged. A bootstrap CLI without the template
 rejects `--release`. Omit `--release` to keep development packaging with
 source re-admission on startup. The optional `--baseline` builds the original
 development CLI before embedding the template.
 
 Both paths run ANVL's source, SSA and native verification at build time.
-The release path keeps only the executable boundary data for the launcher.
-It verifies the full package checksum on every launch and checks the worker
-contract, inputs, sandbox handshake and outcome. The program runs in the
+The packager locates the checksum field once and records its offset inside
+the hashed image. Each launch still verifies the entire file and stages
+the worker directly from the verified bytes. The release launcher checks the
+worker contract, inputs, sandbox handshake and outcome. The program runs in the
 same isolated child process with the same checked arithmetic and resources.
 Release packaging accepts the existing read-only integer or boolean inputs
 or a single read-only text input. Function-valued output is unsupported.
 The private package metadata is versioned with the launcher and is not a
 stable interchange format.
+
+On Linux the parent waits for the connection and worker exit using readiness
+notifications where available. If the kernel cannot provide these, the parent
+rechecks at short intervals. Both paths enforce the same deadline and require
+the expected exit status and empty worker output streams.
 
 Run the integration tests with the same launch template to exercise both
 packaging modes.

@@ -261,6 +261,22 @@ fn check_division_package(release: bool) {
     if release {
         // A length check alone cannot catch this same-size change.
         let mut image = fs::read(&app).unwrap();
+        let marker = b"ANVL.release.v2!\x01";
+        let digest = image
+            .windows(marker.len())
+            .position(|bytes| bytes == marker)
+            .expect("armed release marker")
+            + marker.len();
+        let location = digest + 32;
+        assert_eq!(
+            &image[location..location + 4],
+            &(digest as u32).to_le_bytes()
+        );
+        // A changed offset must not fall back to searching for another slot.
+        image[location] ^= 1;
+        fs::write(&app, &image).unwrap();
+        rejected(&["17", "3"], "corrupt standalone executable");
+        image[location] ^= 1;
         *image.last_mut().unwrap() ^= 1;
         fs::write(&app, image).unwrap();
         rejected(&["17", "3"], "corrupt standalone executable");

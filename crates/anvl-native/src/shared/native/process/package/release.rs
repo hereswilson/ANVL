@@ -7,11 +7,12 @@ use anvl_type::PrimitiveType;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-const TAG: [u8; 16] = *b"ANVL.release.v1!";
+const TAG: [u8; 16] = *b"ANVL.release.v2!";
 static MARKER: Slot = Slot {
     tag: TAG,
     armed: AtomicU8::new(0),
     digest: [const { AtomicU8::new(0) }; 32],
+    digest_offset: [const { AtomicU8::new(0) }; 4],
 };
 
 // The runtime ABI encodes both unit and never as zero. Preserve the distinction
@@ -364,7 +365,7 @@ impl Release {
     pub fn current() -> Result<Self, NativeError> {
         let bundle =
             Standalone::open(&MARKER)?.ok_or(NativeError::Invalid("unpackaged launch template"))?;
-        let bytes = &bundle.payload;
+        let bytes = bundle.payload();
         let end = bytes.len().checked_sub(4).ok_or(CORRUPT)?;
         let start = end
             .checked_sub(get32(bytes, end)? as usize)
@@ -386,7 +387,7 @@ impl Release {
             .collect()
     }
     pub fn metadata(&self) -> &[u8] {
-        &self.bundle.payload[self.display.clone()]
+        &self.bundle.payload()[self.display.clone()]
     }
     pub fn execute(self, input: &MachineInput) -> Result<Execution, NativeError> {
         let (directory, executable) = self.bundle.stage()?;

@@ -40,7 +40,10 @@ if [[ ${2:-} == --baseline ]]; then
     dev=$(build_bin anvl)
     build_apps "$dev" "$out/dev"
 fi
-launcher=$(build_bin anvl-launcher)
+# Every launch hashes the complete executable. Optimize the template for
+# size without changing the compiler or the ANVL worker's optimization mode.
+launcher=$(CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher)
 cp "$launcher" "$out/build/launcher"
 export ANVL_RELEASE_LAUNCHER=$out/build/launcher
 cli=$(build_bin anvl)

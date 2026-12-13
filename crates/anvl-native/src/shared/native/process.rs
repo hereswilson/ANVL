@@ -177,6 +177,58 @@ impl<'a> Artifact<'a> {
     }
 }
 struct Running(Child);
+impl Running {
+    // A wakeup is only a hint. The caller still checks accept/try_wait and
+    // the same absolute deadline, even on systems without pidfd support.
+    fn wait_for_activity(
+        &self,
+        listener: Option<&TcpListener>,
+        deadline: Instant,
+    ) -> Result<(), NativeError> {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(NativeError::Protocol(if listener.is_some() {
+                "child handshake timeout"
+            } else {
+                "child exit timeout"
+            }));
+        }
+        // Recheck the child at least once per millisecond if it dies
+        // before connecting. On Linux wake earlier when the event arrives.
+        let slice = remaining.min(Duration::from_millis(1));
+        #[cfg(target_os = "linux")]
+        let slice = match self.poll_activity(listener, slice) {
+            Ok(_) | Err(rustix::io::Errno::INTR) => return Ok(()),
+            Err(_) => slice.min(deadline.saturating_duration_since(Instant::now())),
+        };
+        thread::sleep(slice);
+        Ok(())
+    }
+
+    #[cfg(target_os = "linux")]
+    fn poll_activity(
+        &self,
+        listener: Option<&TcpListener>,
+        slice: Duration,
+    ) -> rustix::io::Result<bool> {
+        use rustix::{
+            event::{PollFd, PollFlags, Timespec, poll},
+            process::{Pid, PidfdFlags, pidfd_open},
+        };
+        use std::os::fd::AsFd;
+
+        let pidfd;
+        let fd = if let Some(listener) = listener {
+            listener.as_fd()
+        } else {
+            pidfd = pidfd_open(Pid::from_child(&self.0), PidfdFlags::empty())?;
+            pidfd.as_fd()
+        };
+        let mut fds = [PollFd::from_borrowed_fd(fd, PollFlags::IN)];
+        let timeout = Timespec::try_from(slice).map_err(|_| rustix::io::Errno::INVAL)?;
+        poll(&mut fds, Some(&timeout)).map(|count| count > 0)
+    }
+}
 impl Drop for Running {
     fn drop(&mut self) {
         let _ = self.0.kill();
@@ -472,10 +524,7 @@ trait WorkerContract: super::value::Outputs + Sized {
             if child.0.try_wait().map_err(io_error)?.is_some() {
                 return Err(NativeError::Protocol("child exited before handshake"));
             }
-            if Instant::now() >= deadline {
-                return Err(NativeError::Protocol("child handshake timeout"));
-            }
-            thread::sleep(Duration::from_millis(1));
+            child.wait_for_activity(Some(&listener), deadline)?;
         };
         socket.set_nonblocking(false).map_err(io_error)?;
         socket.set_nodelay(true).map_err(io_error)?;
@@ -677,10 +726,7 @@ trait WorkerContract: super::value::Outputs + Sized {
             if let Some(status) = child.0.try_wait().map_err(io_error)? {
                 break status;
             }
-            if Instant::now() >= deadline {
-                return Err(NativeError::Protocol("child exit timeout"));
-            }
-            thread::sleep(Duration::from_millis(1));
+            child.wait_for_activity(None, deadline)?;
         };
         let out = stdout
             .join()
@@ -708,5 +754,54 @@ fn replay_error(e: super::super::replay::ReplayError) -> NativeError {
     match e {
         super::super::replay::ReplayError::Invalid(e) => NativeError::InvalidInput(e),
         super::super::replay::ReplayError::Limit(e) => NativeError::Incomplete(e),
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn readiness_never_replaces_the_deadline_or_consumes_the_connection() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let mut child = Running(
+            Command::new(std::env::current_exe().unwrap())
+                .arg("--list")
+                .stdout(Stdio::null())
+                .spawn()
+                .unwrap(),
+        );
+        assert!(
+            !child
+                .poll_activity(Some(&listener), Duration::ZERO)
+                .unwrap()
+        );
+        let _peer = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        assert!(
+            child
+                .poll_activity(Some(&listener), Duration::ZERO)
+                .unwrap()
+        );
+        let expired = Instant::now();
+        assert_eq!(
+            child.wait_for_activity(Some(&listener), expired),
+            Err(NativeError::Protocol("child handshake timeout"))
+        );
+        assert_eq!(
+            child.wait_for_activity(None, expired),
+            Err(NativeError::Protocol("child exit timeout"))
+        );
+        listener.accept().unwrap();
+        // pidfd readiness leaves the exit status for try_wait. A kernel
+        // without pidfd support must still complete via the bounded fallback.
+        let deadline = Instant::now() + TIMEOUT;
+        loop {
+            child.wait_for_activity(None, deadline).unwrap();
+            if let Some(status) = child.0.try_wait().unwrap() {
+                assert!(status.success());
+                break;
+            }
+        }
     }
 }
