@@ -4454,6 +4454,9 @@ impl<'graph> Lowerer<'graph> {
                 self.result_type.clone(),
                 Ownership::Copy,
             )?;
+            // The defensive match-failure edge owns the same affine locals
+            // as the valid edge, including any live text arguments.
+            self.emit_return_cleanup(invalid, node, invalid_value, &invalid_environment)?;
             let terminator = self.return_terminator(invalid_value, &invalid_environment)?;
             self.block_mut(invalid)?.terminator = Some(terminator);
             let error = self.emit(

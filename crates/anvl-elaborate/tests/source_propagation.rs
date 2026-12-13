@@ -66,6 +66,28 @@ fn propagation_handles_calls_and_nested_payloads() {
 }
 
 #[test]
+fn propagation_retypes_success_with_a_live_affine_parameter() {
+    for (input, ok, err) in [
+        ("Result::Ok(true)", "n==42_u32", "false"),
+        ("Result::Err(7_u8)", "false", "e==7_u8"),
+    ] {
+        let source = format!(
+            "module main;
+             fn pass(src:text, value:Result<bool,u8>) -> Result<u32,u8> {{
+                 let v=value?;
+                 Result::Ok(if v {{42_u32}} else {{0_u32}})
+             }}
+             fn main() -> bool {{
+                 match pass(\"abc\", {input}) {{
+                     Result::Ok(n) => {ok}, Result::Err(e) => {err},
+                 }}
+             }}"
+        );
+        check(&source, RuntimeValue::Bool(true));
+    }
+}
+
+#[test]
 fn propagation_requires_the_same_family_and_exact_error_type() {
     for source in [
         "module main; fn main()->Option<bool> !{} { let v: Result<bool,u8> = Result::Err(7_u8); Option::Some(v?) }",
