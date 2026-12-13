@@ -55,6 +55,19 @@ fn library_programs_preserve_ownership_order_and_utf8() {
 
     for (source, args, expected) in [
         ("../library/tests/vec.anvl", &[][..], "é水cat"),
+        // Eight pushes use 19 boxes. Popping needs only five right-path boxes.
+        (
+            "basics/bench/collections/vec.anvl",
+            &["--allocator-requests", "24", "--", "xxxxxxxx"],
+            "120",
+        ),
+        // 9 boxes to build, 2 to replace leaves, 2 to look up leaves, 3
+        // text copies, and 6 boxes + 3 clones + 5 concatenations to render.
+        (
+            "../library/tests/edits.anvl",
+            &["--allocator-requests", "30"],
+            "a|水|🦀|",
+        ),
         ("../library/tests/map.anvl", &[], "256"),
         // Three ascending inserts use 14 boxes including the AVL rotation.
         // Looking up both leaves costs one box each, and the root costs none.

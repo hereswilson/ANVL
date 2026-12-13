@@ -31,6 +31,7 @@ fn main() -> text !{alloc, panic} {
         i = i - 1_usize;
         v = match vec_pop(take v) {
             (d, Option::Some(value)) => {
+                assert(vec_len(d) == i);
                 assert(value == (if i == 14_usize { 99_usize } else { i }));
                 take d
             },

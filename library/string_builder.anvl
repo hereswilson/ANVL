@@ -44,8 +44,27 @@ fn builder_append_owned(take builder: StringBuilder, take fragment: text) -> Str
 }
 
 fn builder_append(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
-    if text::byte_len(fragment) == 0_usize { return take builder; };
-    builder_append_owned(take builder, text::clone(fragment))
+    let length = text::byte_len(fragment);
+    if length == 0_usize { return take builder; };
+    match take builder {
+        StringBuilder { bytes, chunks } => StringBuilder {
+            bytes: bytes + length,
+            // For an immediate merge, concat can read the borrowed fragment
+            // directly. Only an unpaired fragment needs its own copy.
+            chunks: match take chunks {
+                BuilderChunks::Empty =>
+                    BuilderChunks::Chunk(1_usize, text::clone(fragment), box(BuilderChunks::Empty)),
+                BuilderChunks::Chunk(count, older, rest) => {
+                    if count == 1_usize {
+                        builder_merge(unbox(take rest), 2_usize, text::concat(older, fragment))
+                    } else {
+                        let tail = BuilderChunks::Chunk(count, take older, take rest);
+                        BuilderChunks::Chunk(1_usize, text::clone(fragment), box(take tail))
+                    }
+                },
+            },
+        },
+    }
 }
 
 fn builder_append_char(take builder: StringBuilder, value: char) -> StringBuilder !{alloc, panic} {
