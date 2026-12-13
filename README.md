@@ -255,7 +255,8 @@ is available (owner approval, 2026-10-18).
 The CLI also enables the opt-in Cranelift adapter. Cargo checks the compiler,
 linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
-Ubuntu uses GCC 13 with static glibc 2.39-0ubuntu8.13. Both use the pinned
+Ubuntu 24.04 uses `gcc-13-x86-64-linux-gnu` and `libgcc-13-dev` at
+`13.3.0-6ubuntu2~24.04.2` with static glibc `2.39-0ubuntu8.13`. Both use the pinned
 Rust toolchain's `rust-lld`. Missing files or SHA-256 mismatches at this
 check produce a warning. The CLI still supports `check`, `impact` and
 interpreted `run`, and native requests report the SDK failure. Once the checks pass,
@@ -264,10 +265,10 @@ without `native-dev` skip the runtime.
 
 Even a package update within GCC 13 can change the driver or startup objects.
 For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)
-for both build and execution, with a separate Cargo target directory. Check
-that `--compare-native` below prints `native: matched` and returns `42`.
-That comparison runs both optimization levels. SDK-dependent tests may be
-skipped on an ordinary host.
+for both build and execution, with a separate Cargo target directory. Rebuild
+after updating the pins. The `--compare-native` command below requires native
+execution at both optimization levels. It prints `native: matched` and returns
+`42` on success. A regular test run can skip SDK-dependent tests.
 
 For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
 in WSL2 for native execution. From the same checkout in Ubuntu, keep the

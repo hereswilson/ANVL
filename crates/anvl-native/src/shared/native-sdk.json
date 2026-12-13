@@ -71,10 +71,10 @@
   "linux": {
     "target": "x86_64-unknown-linux-gnu",
     "cpu": "x86-64-v2",
-    "runtime": "glibc-static/2.39-0ubuntu8.13;GCC-support/13.3.0",
+    "runtime": "glibc-static/2.39-0ubuntu8.13;GCC-support/13.3.0-6ubuntu2~24.04.2",
     "compiler": {
       "path": "/usr/bin/x86_64-linux-gnu-gcc-13",
-      "sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26"
+      "sha256": "d32b775cee11c3940d0ae8ca0cac87a0ff7d0506792b036100172134e8c0337c"
     },
     "linker": {
       "path": "{rust_sysroot}/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld",
@@ -106,8 +106,8 @@
       "/usr/lib/x86_64-linux-gnu/libc.a": "80efb339ac049b6cce1763199254d5ca0ac0f8ca2813b601b954e720d2cff897",
       "/usr/lib/x86_64-linux-gnu/libm-2.39.a": "07f819a1dde208fd783513a9cc5d4df87ecfd7cd93b748079db73a5967333a4e",
       "/usr/lib/x86_64-linux-gnu/libmvec.a": "a775c33f9d7a18c547a111467b7f855340da8a38e454adb5e869f11ca4036abf",
-      "/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginT.o": "42171a80795909e1a0743f71c60b503ff2951ed40bf94cae9ca55c324a8cc26a",
-      "/usr/lib/gcc/x86_64-linux-gnu/13/crtend.o": "9c8b2caad195193301ef072895dc89bea1d23371d4c19accd821debe27773063",
+      "/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginT.o": "fe40abc9be1f7b9daf2cc788f760b4b8fa07176110e255aa373aa83d8e617198",
+      "/usr/lib/gcc/x86_64-linux-gnu/13/crtend.o": "08f17ae6a37ff864aa73ecd88a2d313ab6f501e34fc33f45e95792b6dd1f221a",
       "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a": "d9376c55f97863a4e5fbb6c6beca2591b319bf786f3a7ca56da8964c5662171f",
       "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc_eh.a": "f853cbbf842ff8714cc8dd986e2fd5bb309d34d490b0707203223ee4d52c76bc"
     },

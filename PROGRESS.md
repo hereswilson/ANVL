@@ -153,7 +153,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](crates/anvl-wasm/tests/emitter.rs), [Component packaging](crates/anvl-wasm/tests/component.rs) and [source cases](crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. The isolated Ubuntu run below also exercised native execution. | Repeat the separate [native](crates/anvl-native/tests/native_scalar.rs) and [standalone](crates/anvl-elaborate/tests/standalone.rs) checks on the pinned Windows MSVC target. Release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. Both native modes now run directly on the updated Ubuntu host. | Repeat the separate [native](crates/anvl-native/tests/native_scalar.rs) and [standalone](crates/anvl-elaborate/tests/standalone.rs) checks on the pinned Windows MSVC target. Release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -170,31 +170,43 @@ choices outside the milestone and selected-feature counts.
 
 ### Reading the native and application plans
 
-**Ubuntu native linking depends on the installed GCC revision, December 13, 2026.**
-At compiler revision `166936e` the GCC 13 file `crtbeginT.o` hashed to
-`fe40abc9…` while the [SDK manifest](crates/anvl-native/src/shared/native-sdk.json)
-requires `42171a80…`. The linker rejected it. A rerun with the previously built
-tests failed three shared-function cases, two standalone cases, fourteen
-native scalar cases and seven heap cases.
+**Ubuntu native linking restored, December 13, 2026.** The
+[SDK manifest](crates/anvl-native/src/shared/native-sdk.json) now pins
+GCC `13.3.0-6ubuntu2~24.04.2`. The three updated files matched the contents
+of the Ubuntu packages verified against the signed archive index. All twelve
+SDK hashes matched on the host. A fresh [CLI comparison](crates/anvl-elaborate/tests/cli.rs)
+ran both native modes directly and returned 42 for the quickstart. The
+[telemetry validator](examples/telemetry-validation/validator.anvl)
+also ran standalone with no compiler on its search path. It returned 0 at
+the lower bound, 1 when invalid and 4 above the upper bound.
 
-Ubuntu automatically updated GCC 13 from `13.3.0-6ubuntu2~24.04.1` to
-`13.3.0-6ubuntu2~24.04.2`. Nine of twelve pinned files still matched.
-The driver, `crtbeginT.o` and `crtend.o` changed. A fresh
-[build](crates/anvl-native/build.rs) on this host keeps the interpreters
-available and disables native linking. A passing lowering suite can therefore
-leave native execution untested.
+The [example runner](examples/basics/run.py) with `--compare-native`
+and `--compare-lowered` passed all 496 settled cases across 19 suites.
+All 370 expected returns and panics matched across engines. The other 126
+were expected rejections. Including provisional cases, 405 of 406 expected
+executions reached native comparison and matched. The checker rejected
+[function-value case 17](examples/basics/fn_values/17_copy_function_value.anvl)
+with `O4002` before execution. Substituting only the older `crtbeginT.o` in
+an isolated check still blocked linking while the interpreters returned 42.
 
-In an isolated Ubuntu environment, a read-only copy of the original GCC
-package files restored all twelve matches without changing the installed
-packages or the manifest. With a separate build directory the targeted rerun
-passed 30 tests, with zero failures and zero ignored. The [CLI comparison](crates/anvl-elaborate/tests/cli.rs)
-ran both native modes and returned 42 for the quickstart. The other 29 were
+**Why it broke.** Ubuntu automatically updated GCC 13 from package revision
+`24.04.1` to `24.04.2`. The driver, `crtbeginT.o` and `crtend.o` changed.
+At compiler revision `166936e` the linker rejected `crtbeginT.o` because
+its hash was `fe40abc9…` and the manifest required `42171a80…`. Previously
+built tests failed three shared-function cases, two standalone cases,
+fourteen native scalar cases and seven heap cases. A fresh
+[build](crates/anvl-native/build.rs) with mismatched pins disables native
+linking and leaves the interpreters available. Use `--compare-native`
+to require execution at both optimization levels.
+
+Before the pin update, a read-only copy of the original GCC package files
+restored all twelve matches in isolation. **All 30 targeted tests passed
+both with that older SDK and directly on the updated host.** Neither run
+skipped any of these tests. They included the quickstart,
 16 [native scalar](crates/anvl-native/tests/native_scalar.rs),
 4 [function](crates/anvl-native/tests/shared_function.rs),
 7 [heap](crates/anvl-native/tests/shared_heap.rs) and
 2 [standalone](crates/anvl-elaborate/tests/standalone.rs) tests.
-These results cover the isolated Linux environment. The updated host GCC
-still fails admission.
 
 The [native proposal](experiments/native-backend-001/proposal.md) predates
 the shared lowering. M3-001 has [admission checks](crates/anvl-native/tests/admission.rs).
