@@ -28,6 +28,42 @@ fn reject(source: &anvl_ssa::VerifiedProgram, mutant: LoweredProgram) {
 }
 
 #[test]
+fn freestanding_width_and_backend_are_separate_admission_boundaries() {
+    let source = compile("module main; fn main(x:u8)->u8 !{} { x }");
+    let workers = NonZeroUsize::MIN;
+    let limits = Limits::default();
+    for triple in ["thumbv7m-none-eabi", "riscv32-unknown-elf"] {
+        let target = llvm::target(triple).unwrap();
+        assert_eq!(
+            lower_and_verify(&source, target, limits, workers),
+            Err(Error::Unsupported("target width"))
+        );
+        let mut mutant = draft(&source);
+        mutant.target = target;
+        reject(&source, mutant);
+    }
+    let hosted = verify(&source, draft(&source), limits, workers).unwrap();
+    assert!(matches!(llvm::emit(&hosted), Err(Error::Unsupported(_))));
+    let target = llvm::target("x86_64-pc-windows-msvc").unwrap();
+    let portable = lower_and_verify(&source, target, limits, workers).unwrap();
+    assert_eq!(
+        portable,
+        verify(
+            &source,
+            lower(&source, target, limits, workers).unwrap(),
+            limits,
+            workers
+        )
+        .unwrap()
+    );
+    #[cfg(feature = "native-dev")]
+    assert!(matches!(
+        native::compile(&portable, &native::Options::default()),
+        Err(native::NativeError::Unsupported("LLVM-only target"))
+    ));
+}
+
+#[test]
 fn scalar_mutations_remove_invert_and_misattribute_guards() {
     let source = compile("module main; fn main(x:u8)->u8 !{panic} {x+1_u8}");
     let original = draft(&source);

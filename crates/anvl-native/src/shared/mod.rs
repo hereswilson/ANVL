@@ -3,6 +3,7 @@
 
 mod interpret;
 mod keys;
+pub mod llvm;
 mod lower;
 mod memory;
 #[cfg(feature = "native-dev")]
@@ -52,6 +53,8 @@ pub enum Target {
     /// Experimental ELF object emission only. No matching execution SDK.
     #[cfg(feature = "native-arm64")]
     LinuxArm64,
+    /// Scalar-only LLVM export. Never admits a host SDK or runtime.
+    Freestanding(llvm::Platform),
 }
 
 /// Physical register convention selected by private shared-call ABI version 1.
@@ -60,15 +63,23 @@ pub enum RegisterConvention {
     SysV64,
     #[cfg(feature = "native-arm64")]
     Aapcs64,
+    PlatformC,
 }
 
 impl Target {
+    pub const fn pointer_width(self) -> anvl_runtime::TargetPointerWidth {
+        match self {
+            Self::Freestanding(platform) => platform.width(),
+            _ => anvl_runtime::TargetPointerWidth::W64,
+        }
+    }
     pub const fn triple(self) -> &'static str {
         match self {
             Self::WindowsX64V2 => "x86_64-pc-windows-msvc",
             Self::LinuxX64V2 => "x86_64-unknown-linux-gnu",
             #[cfg(feature = "native-arm64")]
             Self::LinuxArm64 => "aarch64-unknown-linux-gnu",
+            Self::Freestanding(platform) => platform.triple(),
         }
     }
     pub const fn cpu(self) -> &'static str {
@@ -76,19 +87,27 @@ impl Target {
             Self::WindowsX64V2 | Self::LinuxX64V2 => "x86-64-v2",
             #[cfg(feature = "native-arm64")]
             Self::LinuxArm64 => "armv8-a",
+            Self::Freestanding(_) => "llvm-target-default",
         }
     }
     pub const fn abi_version(self) -> &'static str {
-        "anvl-private-shared-call/1"
+        match self {
+            Self::Freestanding(_) => "anvl-experimental-scalar/1",
+            _ => "anvl-private-shared-call/1",
+        }
     }
     pub const fn runtime_abi_version(self) -> &'static str {
-        "anvl-native-runtime/1"
+        match self {
+            Self::Freestanding(_) => "none",
+            _ => "anvl-native-runtime/1",
+        }
     }
     pub const fn register_convention(self) -> RegisterConvention {
         match self {
             Self::WindowsX64V2 | Self::LinuxX64V2 => RegisterConvention::SysV64,
             #[cfg(feature = "native-arm64")]
             Self::LinuxArm64 => RegisterConvention::Aapcs64,
+            Self::Freestanding(_) => RegisterConvention::PlatformC,
         }
     }
 }

@@ -1,6 +1,6 @@
 use super::source::normal_edges;
 use super::*;
-use anvl_runtime::{BinaryOperator as B, TargetPointerWidth};
+use anvl_runtime::BinaryOperator as B;
 use anvl_ssa::{
     CheckedOperation as C, Constant, EdgeArgument, Operation as S, PureOperation as P,
     Terminator as T, ValueId, VerifiedFunction, VerifiedProgram,
@@ -114,7 +114,7 @@ pub(super) fn lower_with(
     + Sync,
     final_check: impl Fn(&[Function], &mut Fuel) -> Result<(), Error>,
 ) -> Result<LoweredProgram, Error> {
-    if source.target_pointer_width() != TargetPointerWidth::W64 {
+    if source.target_pointer_width() != target.pointer_width() {
         return Err(Error::Unsupported("target width"));
     }
     if source.functions().len() > limits.functions {

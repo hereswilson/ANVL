@@ -84,7 +84,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](../crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](../experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](../crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](../tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](../crates/anvl-wasm/tests/emitter.rs), [Component packaging](../crates/anvl-wasm/tests/component.rs) and [source cases](../crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](../tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](../crates/anvl-elaborate/tests/cli.rs), [native execution](../crates/anvl-native/tests/native_scalar.rs) and [standalone builds](../crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. [Linux Arm64 objects](../crates/anvl-elaborate/tests/arm64.rs) run under emulation. | Qualify a pinned Arm64 SDK, host execution and packaging. Check Linux and Windows on physical Arm64 hardware. Release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the LLVM plan. [CLI](../crates/anvl-elaborate/tests/cli.rs), [native execution](../crates/anvl-native/tests/native_scalar.rs) and [standalone builds](../crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. [Linux Arm64 objects](../crates/anvl-elaborate/tests/arm64.rs) run under emulation. [LLVM export](../crates/anvl-elaborate/tests/llvm.rs) covers a freestanding scalar subset. | Qualify Arm64 and macOS SDKs, hosted execution and packaging. General release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](../crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](../examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](../experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -93,8 +93,8 @@ choices outside the milestone and selected-feature counts.
 | MIG1 Translation pilot | Planned | The pilot still needs a selected source subset and an independent differential harness. | Compare outputs and failures on original and translated programs. |
 | MIG2 Mixed builds | Planned | Cross-language dependency tracking, generated adapters and rollback remain open. | Rebuild a mixed project, change a boundary and demonstrate rollback. |
 | MIG3 Safety lifting | Planned | No reviewed migration discharges the safety obligations here. | Check a rewrite against an independent oracle and retain unresolved obligations. |
-| LEAN0 Runtime composition | Planned | A working backend alone leaves freestanding, reachability-based runtime selection open. | Verify which runtime pieces a minimal program pulls in and reject undeclared dependencies. |
-| LEAN1 Footprint evidence | Planned | The [kernel benchmarks](../examples/basics/bench/README.md) give starting workloads. Size budgets and explanations remain open. | Attribute artifact bytes, startup and memory to required features and enforce measured budgets. |
+| LEAN0 Runtime composition | Partial | The restricted [LLVM export](../crates/anvl-elaborate/tests/llvm.rs) rejects effects and recursion. [Object checks](../crates/anvl-elaborate/tests/freestanding/targets.py) verify zero imports for the telemetry validator. | Derive runtime dependencies across more programs, including operations that need runtime services. |
+| LEAN1 Footprint evidence | Partial | [Telemetry tests](../crates/anvl-elaborate/tests/llvm.rs) check for runtime imports. The opt-in [firmware test](../crates/anvl-elaborate/tests/freestanding/boards.py) checks image and stack budgets on two emulated boards. The [kernel benchmarks](../examples/basics/bench/README.md) cover other workloads. | Measure physical devices and attribute bytes, startup and memory to required features. |
 | DOM0 Domain pilots | Planned | The guide's reference applications are candidates. Two qualified packs for different profiles remain open. | Reproduce two useful vertical slices against their respective profile limits. |
 | COMP0 Cross-language comparison | Planned | [M1E-004](../tasks/M1E-004.json) compares workflows inside ANVL. A version-pinned comparison across languages is outstanding. | Freeze matched correction tasks and report correctness, costs, latency, memory, failures, security, maintainability and review burden. |
 | ADOPT0 Developer preview | Planned | The [agent workflow pilot](../experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
@@ -126,6 +126,23 @@ The x86 interpreter returned 42 on the quickstart and passed all 46
 settled basic probes and all 11 programs (600-second per-program timeout
 for the debug build). It rejected `--native` as expected. The Arm64 PE
 header was checked, with execution still unverified.
+
+**Freestanding LLVM, December 13, 2026.** The [same validator](../examples/telemetry-validation/validator.anvl)
+passed all 67,108,864 input tuples against an independent [C oracle](../crates/anvl-elaborate/tests/freestanding/host.py)
+at both `-O0` and `-O2` on Windows x64 and Ubuntu x64. Clang 23.1.3 and
+18.1.3 each produced 26 objects across 13 targets with no runtime imports.
+The [cross-target checks](../crates/anvl-elaborate/tests/freestanding/targets.py) distinguish object
+inspection from Linux user-mode QEMU execution on Arm64 and RISC-V 64.
+
+The [board harness](../crates/anvl-elaborate/tests/freestanding/boards.py)
+also ran 5,120 readings per board per level with Ubuntu LLVM 18 and QEMU 8.2.2.
+The Cortex-M3 image used 572 and 300 bytes at the two levels, the RISC-V 32
+image 692 and 302 bytes. Summed static frames were 140 and 24 bytes on Cortex-M3,
+192 and 64 bytes on RISC-V 32. Figures include the driver and exclude ELF
+container overhead. All four stack canaries survived. These are bounded
+examples. No inference about physical deadlines, interrupts, energy, general
+stack bounds or an LLVM-wide speedup follows. [Reproduction commands](../README.md#reproduce-the-portability-checks)
+include the remaining execution gaps.
 
 **Linux Arm64 object emission, December 13, 2026.** The opt-in
 `native-arm64` feature emits Armv8-A ELF objects. The [C test driver](../crates/anvl-elaborate/tests/arm64/checked_pair.c)

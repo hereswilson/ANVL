@@ -57,6 +57,7 @@ fn run() -> Result<(), String> {
     let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
     let mut object_target = None;
+    let mut explicit_optimization = false;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
     let mut listen = None;
@@ -118,7 +119,12 @@ fn run() -> Result<(), String> {
         if command == "build"
             && !matches!(
                 text,
-                "-o" | "--native" | "--workers" | "--native-opt" | "--std" | "--emit-object"
+                "-o" | "--native"
+                    | "--workers"
+                    | "--native-opt"
+                    | "--std"
+                    | "--emit-object"
+                    | "--emit-llvm"
             )
         {
             return Err(usage());
@@ -141,6 +147,14 @@ fn run() -> Result<(), String> {
         } else if command == "build" && text == "--emit-object" && object_target.is_none() {
             let triple = arguments.next().ok_or_else(usage)?;
             object_target = Some(build::object_target(&triple)?);
+        } else if command == "build" && text == "--emit-llvm" && object_target.is_none() {
+            let triple = arguments.next().ok_or_else(usage)?;
+            object_target = Some(
+                shared::llvm::target(triple.to_str().ok_or_else(usage)?)
+                    .map_err(|_| "unsupported LLVM target triple")?,
+            );
+        } else if matches!(text, "--emit-object" | "--emit-llvm") {
+            return Err(usage());
         } else if command == "run" && text == "--input" && input_path.is_none() {
             input_path = Some(arguments.next().ok_or_else(usage)?);
         } else if serving && text == "--listen" && listen.is_none() {
@@ -159,6 +173,7 @@ fn run() -> Result<(), String> {
         } else if text == "--compare-native" {
             compare_native = true;
         } else if text == "--native-opt" {
+            explicit_optimization = true;
             native_optimization = match arguments.next().as_deref().and_then(|s| s.to_str()) {
                 Some("none") => shared::native::Optimization::None,
                 Some("speed") => shared::native::Optimization::Speed,
@@ -239,6 +254,9 @@ fn run() -> Result<(), String> {
     {
         return Err(usage());
     }
+    if matches!(object_target, Some(shared::Target::Freestanding(_))) && explicit_optimization {
+        return Err("--native-opt selects Cranelift optimization. Optimize the emitted IR with LLVM instead.".into());
+    }
     let bytes = if let Some(bundle) = &mut embedded {
         bundle.take_source()
     } else {
@@ -261,7 +279,7 @@ fn run() -> Result<(), String> {
     let compile = if native || compare_native {
         anvl_elaborate::compile_source_for_native_with_workers(
             &bytes,
-            TargetPointerWidth::W64,
+            object_target.map_or(TargetPointerWidth::W64, shared::Target::pointer_width),
             &mut budget,
             &mut diagnostic,
             workers,
@@ -319,6 +337,9 @@ fn run() -> Result<(), String> {
     };
     if let Some(output) = output {
         let program = shared.as_ref().ok_or("native lowering is unsupported")?;
+        if matches!(program.target(), shared::Target::Freestanding(_)) {
+            return build::emit_llvm(program, Path::new(&output));
+        }
         let options = shared::native::Options {
             workers,
             optimization: native_optimization,
@@ -990,7 +1011,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--emit-object aarch64-unknown-linux-gnu] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

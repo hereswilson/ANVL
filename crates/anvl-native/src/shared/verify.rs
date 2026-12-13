@@ -99,7 +99,7 @@ pub fn verify(
     if representations.layouts != program.layouts {
         return Err(Error::Invalid("layout binding"));
     }
-    if source.target_pointer_width() != anvl_runtime::TargetPointerWidth::W64
+    if source.target_pointer_width() != program.target.pointer_width()
         || program
             .functions
             .get(program.entry as usize)
@@ -142,7 +142,7 @@ pub fn verify(
         &representations,
         &mut fuel,
     )?;
-    Ok(VerifiedLoweredProgram { program })
+    admit(program)
 }
 
 /// Pipeline the same independent passes per definition to retain source locality.
@@ -178,10 +178,17 @@ pub fn lower_and_verify(
     {
         return Err(Error::Invalid("program binding"));
     }
+    admit(program)
+}
+
+fn admit(program: LoweredProgram) -> Result<VerifiedLoweredProgram, Error> {
+    if matches!(program.target, Target::Freestanding(_)) {
+        llvm::check_profile(&program)?;
+    }
     Ok(VerifiedLoweredProgram { program })
 }
 
-fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> + Clone {
+pub(super) fn edges(end: &End) -> impl DoubleEndedIterator<Item = &Edge> + Clone {
     let pair = match end {
         End::Jump(e) => [Some(e), None],
         End::Branch { yes, no, .. } | End::Guard { yes, no, .. } => [Some(yes), Some(no)],

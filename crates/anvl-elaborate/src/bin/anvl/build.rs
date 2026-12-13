@@ -3,6 +3,17 @@ use super::{MachineInput, Path, shared};
 use anvl_runtime::SemanticObservation;
 use shared::native;
 
+pub(super) fn emit_llvm(
+    program: &shared::VerifiedLoweredProgram,
+    output: &Path,
+) -> Result<(), String> {
+    use std::io::Write;
+    let module = shared::llvm::emit(program).map_err(|e| format!("LLVM export failed: {e:?}"))?;
+    std::fs::File::create_new(output)
+        .and_then(|mut file| file.write_all(module.as_bytes()))
+        .map_err(|e| format!("cannot write LLVM IR {}: {e}", output.display()))
+}
+
 pub(super) fn object_target(triple: &std::ffi::OsStr) -> Result<shared::Target, String> {
     if triple != "aarch64-unknown-linux-gnu" {
         return Err("unsupported object target (expected aarch64-unknown-linux-gnu)".into());

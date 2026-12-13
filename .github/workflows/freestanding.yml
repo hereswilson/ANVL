@@ -1,0 +1,72 @@
+name: Freestanding LLVM telemetry
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Native runner to test (all starts six jobs)
+        required: true
+        type: choice
+        default: x86_64-unknown-linux-gnu
+        options:
+          - x86_64-unknown-linux-gnu
+          - aarch64-unknown-linux-gnu
+          - x86_64-pc-windows-msvc
+          - aarch64-pc-windows-msvc
+          - x86_64-apple-darwin
+          - aarch64-apple-darwin
+          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freestanding-${{ github.sha }}-${{ inputs.target }}
+  cancel-in-progress: true
+
+jobs:
+  telemetry:
+    name: Telemetry (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target: >-
+          ${{ fromJSON(inputs.target == 'all' && '[
+            "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
+            "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc",
+            "x86_64-apple-darwin", "aarch64-apple-darwin"
+          ]' || format('[{0}]', toJSON(inputs.target))) }}
+    # Only the fixed mapping below may select a runner.
+    runs-on: >-
+      ${{ fromJSON('{
+        "x86_64-unknown-linux-gnu": "ubuntu-24.04",
+        "aarch64-unknown-linux-gnu": "ubuntu-24.04-arm",
+        "x86_64-pc-windows-msvc": "windows-2025",
+        "aarch64-pc-windows-msvc": "windows-11-arm",
+        "x86_64-apple-darwin": "macos-15-intel",
+        "aarch64-apple-darwin": "macos-15"
+      }')[matrix.target] }}
+    timeout-minutes: 30
+    env:
+      EXPECTED_TARGET: ${{ matrix.target }}
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Check out immutable revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify native toolchain and build CLI
+        shell: pwsh
+        run: |
+          $version = rustc -vV
+          $version
+          if ($version -cnotcontains "host: $env:EXPECTED_TARGET") {
+            throw "Expected a native Rust toolchain for $env:EXPECTED_TARGET"
+          }
+          cargo build --locked -p anvl-elaborate --features cli --bin anvl
+      - name: Run interpreter and both LLVM optimization levels
+        shell: pwsh
+        run: |
+          $python = if ($IsWindows) { "python" } else { "python3" }
+          $cli = if ($IsWindows) { "target/debug/anvl.exe" } else { "target/debug/anvl" }
+          & $python crates/anvl-elaborate/tests/freestanding/host.py $cli --target $env:EXPECTED_TARGET

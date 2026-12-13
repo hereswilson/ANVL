@@ -581,6 +581,13 @@ to the service protocol.
 **Current:** a bounded Wasm/Component path with separately controlled execution;
 direct LLVM is the first production-native direction. MLIR stays an alternative,
 C/GCC a differential control, and M2 Wasm remains independent.
+The [experimental LLVM exporter](crates/anvl-native/src/shared/llvm.rs)
+accepts only an acyclic, effect-free scalar subset after shared verification.
+The [object checks](crates/anvl-elaborate/tests/freestanding/targets.py),
+[host tests](crates/anvl-elaborate/tests/freestanding/host.py) and
+[emulated firmware](crates/anvl-elaborate/tests/freestanding/boards.py)
+measure different levels of portability. The compiler keeps
+this target separate from the Cranelift launcher and its host grants.
 **Reasoning/evidence:** [portable architecture](experiments/portable-backend-001/proposal.md),
 [Wasm validation](experiments/wasm-validation-001/README.md),
 [Component implementation](experiments/component-projection-001/README.md),

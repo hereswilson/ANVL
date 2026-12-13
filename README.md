@@ -145,6 +145,75 @@ two million basic block visits per invocation. Unsupported types, allocation
 and host calls fail at compilation. The restricted Core and Component commands
 retain their own admission rules.
 
+## Export a freestanding function with LLVM
+
+Use a freshly built CLI with the `cli` feature. This experimental path shares
+verified native lowering with Cranelift. The CLI writes LLVM IR to a new file.
+Clang selects the optimization level and produces the target object. For
+example, build an Apple Silicon object without linking an Apple SDK.
+
+```sh
+anvl build examples/telemetry-validation/validator.anvl --native --emit-llvm aarch64-apple-darwin -o validator.ll
+clang --target=aarch64-apple-darwin -mmacosx-version-min=11.0 -ffreestanding -O2 -c validator.ll -o validator.o
+llvm-nm --extern-only validator.o
+```
+
+Pass the **same triple** to both commands. Clang can override the module
+target and may print a normalized triple or add a platform version. See
+[the object checks](crates/anvl-elaborate/tests/freestanding/targets.py) for all 13 accepted triples.
+The host CLI never links or executes the IR. Ordinary `--native` builds and
+the existing `--emit-object` command still use the development backend.
+
+The initial subset accepts acyclic scalar code with direct calls, branches,
+comparisons, constants and bitwise operations. It rejects effects, recursion,
+loops, mutable storage, aggregates, `usize`, floating point and operations that
+need a panic path. Use booleans and fixed-width 8, 16 or 32-bit integers.
+The experimental C entry point takes and returns a `uint32_t` per value.
+Use the low bits, two's complement for signed values and 0 or 1 for booleans.
+For the [validator](examples/telemetry-validation/validator.anvl) the prototype is
+
+```c
+#include <stdint.h>
+uint32_t anvl_entry(uint32_t reading, uint32_t low, uint32_t high,
+                    uint32_t valid, uint32_t enabled);
+```
+
+### Reproduce the portability checks
+
+Replace `target/debug/anvl` with the CLI you just built. The first command
+requires a native C toolchain and runs an independent exhaustive C oracle.
+Add `--timings` for six paired runs after warmup. Times include startup and
+the same optimized oracle in both cases. The second uses Clang, llvm-nm and
+llvm-readobj with all listed targets enabled. The final two use Linux,
+ld.lld and QEMU user or system emulators respectively.
+
+```sh
+python3 -B crates/anvl-elaborate/tests/freestanding/host.py target/debug/anvl
+python3 -B crates/anvl-elaborate/tests/freestanding/targets.py target/debug/anvl
+python3 -B crates/anvl-elaborate/tests/freestanding/targets.py target/debug/anvl --linux-qemu
+python3 -B crates/anvl-elaborate/tests/freestanding/boards.py target/debug/anvl
+```
+
+To keep the tested `-O2` objects, LLVM IR, static libraries and C header,
+append `--libraries target/telemetry-libs` to the `targets.py` command.
+Choose a new directory. This also builds a universal macOS library using
+`llvm-ar` and `llvm-lipo` (override with `LLVM_AR` and `LLVM_LIPO`).
+Use one library per application and link it with the target SDK.
+
+| Target | What the checks exercise |
+| --- | --- |
+| Windows, macOS and Linux on x64 and Arm64 | Cross-objects on any test host. The [manual workflow](.github/workflows/freestanding.yml) checks one or all six matching hosts, including interpreter results and C-linked execution. |
+| Linux Arm64 and RISC-V 64 | A static Linux test executable under QEMU. RISC-V also checks 32-bit results with the high bit set. |
+| Cortex-M3 and RISC-V 32 | Firmware on QEMU MPS2 AN385 and virt. Startup, UART and reset belong to the test driver. No OS, allocator or writable globals. |
+| iOS Arm64, Android Arm64, FreeBSD x64 and Linux musl x64 | Cross-objects only. Device integration and platform SDKs remain untested. |
+
+The board harness limits the image to 16 KiB and reserves 1 KiB for the
+stack. It checks the serial transcript, static frame sizes and a stack
+canary. These budgets apply to this fixture. They do not establish interrupt
+safety, deadlines, power consumption, production ABI stability or general
+platform support. The [roadmap](PROGRESS.md#original-roadmap) separates this
+evidence from host SDK, launcher and release qualification.
+
 ## Try the collections library
 
 The [word frequency program](examples/word_frequency.anvl) counts exact

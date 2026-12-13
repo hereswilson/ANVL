@@ -881,6 +881,30 @@
       "path": "spec/decisions/0052-build-modes-and-cache-correctness.md",
       "kind": "specification",
       "inspected": "O1 keeps overflow checks in release unless proven unnecessary and requires reporting retained checks by source line. Release implementation and qualification remain separate."
+    },
+    {
+      "id": "A148",
+      "path": "crates/anvl-native/src/shared/llvm.rs",
+      "kind": "implementation",
+      "inspected": "Direct LLVM export after shared verification for acyclic, effect-free scalar code. Explicit width per target and an experimental uint32_t interface."
+    },
+    {
+      "id": "A149",
+      "path": "crates/anvl-elaborate/tests/freestanding/targets.py",
+      "kind": "test",
+      "inspected": "Inspect object format, architecture and external symbols for 13 targets. Optional QEMU Linux execution on Arm64 and RISC-V 64."
+    },
+    {
+      "id": "A150",
+      "path": "crates/anvl-elaborate/tests/freestanding/boards.py",
+      "kind": "test",
+      "inspected": "Cortex-M3 and RV32 virtual board tests check a known serial transcript, image and static frame limits and a stack canary."
+    },
+    {
+      "id": "A151",
+      "path": "crates/anvl-elaborate/tests/freestanding/host.py",
+      "kind": "test",
+      "inspected": "Compile the validator for a matching host and compare every valid input with a separate C decision table at O0 and O2."
     }
   ],
   "claims": [
@@ -4163,11 +4187,13 @@
       ],
       "current": "deferred",
       "intent": "deferred",
-      "note": "Dated native experiments include a restricted freestanding closure, but that does not qualify a general source no-OS profile, drivers, allocator or complete target SDK.",
+      "note": "An experimental LLVM scalar validator boots with a separate C driver on emulated Cortex-M3 and RV32. The general OS-free profile and source-level device support remain deferred.",
       "sources": [
         "A65",
         "A57",
-        "A64"
+        "A64",
+        "A148",
+        "A150"
       ],
       "remaining": "Qualify startup, allocation policy, panic/abort, link dependencies and actual boot/runtime target before promoting a freestanding profile."
     },
@@ -5511,9 +5537,11 @@
       ],
       "current": "unassessed",
       "intent": "candidate",
-      "note": "The current handbook retains stable ABI/interop qualification as a separate consumer gate; experimental bridges are not a public C ABI promise.",
+      "note": "The LLVM experiment exchanges integer words with a C test driver. A stable public C ABI remains unassessed.",
       "sources": [
-        "A17"
+        "A17",
+        "A148",
+        "A151"
       ],
       "remaining": "Specify and qualify the selected ownership, layout, lifecycle and target ABI boundary."
     },
@@ -5523,11 +5551,14 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "The portable backend emits restricted Wasm rather than host ISA code, with explicit logical-width source/IR boundaries. Portable object generation is not production native cross-compilation or execution qualification on every target.",
+      "note": "In addition to restricted Wasm, the CLI exports LLVM IR for a closed set of targets. Clang produced 13 target objects for one validator. Linux Arm64, RISC-V 64 and two firmware configurations ran under emulation. Host production qualification remains open.",
       "sources": [
         "A31",
         "A32",
-        "A17"
+        "A17",
+        "A148",
+        "A149",
+        "A150"
       ],
       "remaining": "At M2/M3 target gates, run the same independently checked source on the actual claimed host/ISA; distinguish emission, admission and execution."
     },

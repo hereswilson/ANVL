@@ -858,7 +858,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain qualified portable paths and selected native direction; qualify each actual target/ABI/embedding consumer.
 
-**Current:** B for portable telemetry (V) and [calculator and stats tests](../../crates/anvl-elaborate/tests/standalone.rs) covering both Cranelift development optimization levels and packaged executables on Linux x86-64 with the pinned SDK. The [experimental browser adapter](../../examples/text-browser/run.mjs) uses a restricted text-input Wasm interface. U for production native delivery and parity across targets (H).
+**Current:** B for portable telemetry (V), [standalone programs](../../crates/anvl-elaborate/tests/standalone.rs) on Linux and Windows x64, and one [LLVM scalar example](../../crates/anvl-elaborate/tests/llvm.rs) on [two emulated boards](../../crates/anvl-elaborate/tests/freestanding/boards.py). The [experimental browser adapter](../../examples/text-browser/run.mjs) uses a restricted text-input Wasm interface. U for production native delivery and parity across targets (H).
 
 **Remaining implementation or evidence:** E: bounded portable delivery and native experiments; P: production native/embedded/host integration matrix.
 
