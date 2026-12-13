@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod emit;
+mod heap;
 mod layout;
 mod numeric;
 mod utf8;
@@ -27,14 +28,23 @@ use wasm_encoder::{
 
 type Result<T> = std::result::Result<T, String>;
 
-// First page for UTF-8, four for decoded scalars, last page for return cells.
-const RESULT: u32 = 5 * 65536;
+// Page 0 is overwritten with each input. Its decoded text object precedes the
+// return area. Data segments and the per-invocation arena start on page 6.
+const INPUT: u32 = 65_536;
+const RESULT: u32 = INPUT + 8 + 4 * 65_536;
+const STATIC: u32 = 6 * 65_536;
+const MEMORY_END: u32 = 16 * 1024 * 1024;
 const STATUS: u32 = 0;
 const DEPTH: u32 = 1;
 const FUEL: u32 = 2;
-const SCALARS: u32 = 3;
+const BUMP: u32 = 3;
+const ALLOC: u32 = 1;
+const FROM_CHAR: u32 = 2;
+const CONCAT: u32 = 3;
+const EQUAL: u32 = 4;
+const FIRST_USER: u32 = 5;
 
-fn entry(index: u32) -> Function {
+fn entry(index: u32, start: u32) -> Function {
     let mut f = Function::new([]);
     f.instructions()
         .i32_const(0)
@@ -43,6 +53,8 @@ fn entry(index: u32) -> Function {
         .global_set(DEPTH)
         .i32_const(2_000_000)
         .global_set(FUEL)
+        .i32_const(start as i32)
+        .global_set(BUMP)
         .local_get(0)
         .i32_const(65536)
         .i32_gt_u()
@@ -51,18 +63,58 @@ fn entry(index: u32) -> Function {
         .global_set(STATUS)
         .unreachable()
         .end()
+        .i32_const(INPUT as i32)
+        .local_get(0)
+        .i32_store(word(0))
+        .i32_const(INPUT as i32)
         .local_get(0)
         .call(0)
-        .global_set(SCALARS)
-        .local_get(0)
-        .i64_extend_i32_u()
+        .i32_store(word(4))
+        .i64_const(INPUT.into())
         .call(index)
         .i32_const(RESULT as i32)
         .end();
     f
 }
 
+fn word(offset: u32) -> wasm_encoder::MemArg {
+    wasm_encoder::MemArg {
+        offset: offset.into(),
+        align: 2,
+        memory_index: 0,
+    }
+}
+
+#[derive(Default)]
+struct Symbols<'a> {
+    functions: BTreeMap<&'a anvl_semantic::DigestDescriptor, u32>,
+    // All guest parameters use i64 cells. All results use the return area.
+    signatures: BTreeMap<u32, u32>,
+    literals: BTreeMap<&'a str, u32>,
+    data: Vec<u8>,
+}
+
+impl<'a> Symbols<'a> {
+    fn literal(&mut self, s: &'a str) -> Result<()> {
+        if self.literals.contains_key(s) {
+            return Ok(());
+        }
+        self.literals.insert(s, STATIC + self.data.len() as u32);
+        self.data.extend((s.len() as u32).to_le_bytes());
+        self.data.extend((s.chars().count() as u32).to_le_bytes());
+        for ch in s.chars() {
+            self.data.extend((ch as u32).to_le_bytes());
+        }
+        if self.data.len() > anvl_wasm::MAX_MODULE_BYTES {
+            return Err("literal budget exceeded".into());
+        }
+        Ok(())
+    }
+}
+
 fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8>> {
+    use anvl_ssa::{Constant, Operation};
+    use wasm_encoder::{DataSection, ElementSection, Elements, RefType, TableSection, TableType};
     if program.target_pointer_width() != TargetPointerWidth::W32 || program.functions().len() > 128
     {
         return Err("requires a W32 program with at most 128 functions".into());
@@ -70,17 +122,52 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     let mut types = TypeSection::new();
     let mut functions = FunctionSection::new();
     let mut code = CodeSection::new();
-    types.ty().function([I32], [I32]);
-    functions.function(0);
-    code.function(&utf8::decoder());
-    let calls = program
-        .functions()
-        .iter()
-        .enumerate()
-        .map(|(i, f)| (f.function().subject(), 1 + i as u32))
-        .collect::<BTreeMap<_, _>>();
-    let index = calls[program.entry()];
-    let signature = program.functions()[index as usize - 1]
+    for (params, result, body) in [
+        (&[I32][..], I32, utf8::decoder()),
+        (&[I32], I32, heap::allocator()),
+        (&[I64], I64, heap::from_char()),
+        (&[I64, I64], I64, heap::concat()),
+        (&[I64, I64], I32, heap::equal()),
+    ] {
+        functions.function(types.len());
+        types.ty().function(params.iter().copied(), [result]);
+        code.function(&body);
+    }
+    let mut symbols = Symbols::default();
+    let mut allocating = false;
+    for (i, item) in program.functions().iter().enumerate() {
+        let fun = item.function();
+        symbols
+            .functions
+            .insert(fun.subject(), FIRST_USER + i as u32);
+        let mut cells = 0;
+        for ty in fun.signature().parameters() {
+            cells += layouts.layout(ty)?.words();
+        }
+        if cells > 1000 {
+            return Err("parameter cell budget exceeded".into());
+        }
+        let signature = symbols.signatures.entry(cells).or_insert_with(|| {
+            let index = types.len();
+            types
+                .ty()
+                .function(std::iter::repeat_n(I64, cells as usize), []);
+            index
+        });
+        functions.function(*signature);
+        for ins in fun.blocks_ref().iter().flat_map(|b| b.instructions()) {
+            match ins.operation() {
+                Operation::Constant(Constant::Text(s)) => symbols.literal(s)?,
+                Operation::Allocate { .. } => {
+                    allocating = true;
+                    symbols.literal("")?;
+                }
+                _ => {}
+            }
+        }
+    }
+    let index = symbols.functions[program.entry()];
+    let signature = program.functions()[(index - FIRST_USER) as usize]
         .function()
         .signature();
     if signature.parameters()
@@ -93,34 +180,60 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     }
     let description = layouts.layout(signature.result())?.describe()?;
     for item in program.functions() {
-        let fun = item.function();
-        let (params, body) = emit::function(fun, &calls, layouts)?;
-        types
-            .ty()
-            .function(std::iter::repeat_n(I64, params as usize), []);
-        functions.function(calls[fun.subject()]);
+        let body = emit::function(item, &symbols, layouts).map_err(|e| {
+            format!(
+                "function {}: {e}",
+                symbols.functions[item.function().subject()] - FIRST_USER
+            )
+        })?;
         code.function(&body);
         if code.byte_len() > anvl_wasm::MAX_MODULE_BYTES {
             return Err("text module too large".into());
         }
     }
+    let start = (STATIC + symbols.data.len() as u32).next_multiple_of(8);
     let wrapper = functions.len();
     functions.function(0);
-    code.function(&entry(index));
+    code.function(&entry(index, start));
+    functions.function(types.len());
     types.ty().function([], [I32]);
-    functions.function(wrapper);
     let mut status = Function::new([]);
     status.instructions().global_get(STATUS).end();
     code.function(&status);
 
     let mut memory = MemorySection::new();
+    let pages = if allocating {
+        MEMORY_END / 65536
+    } else {
+        start.div_ceil(65536)
+    };
     memory.memory(MemoryType {
-        minimum: 6,
-        maximum: Some(6),
+        minimum: pages.into(),
+        maximum: Some(pages.into()),
         memory64: false,
         shared: false,
         page_size_log2: None,
     });
+    // Only verified ANVL functions can be used as comparator or copy callbacks.
+    let mut tables = TableSection::new();
+    let size = program.functions().len() as u64;
+    tables.table(TableType {
+        element_type: RefType::FUNCREF,
+        minimum: size,
+        maximum: Some(size),
+        table64: false,
+        shared: false,
+    });
+    let mut elements = ElementSection::new();
+    elements.active(
+        None,
+        &ConstExpr::i32_const(0),
+        Elements::Functions((FIRST_USER..wrapper).collect::<Vec<_>>().into()),
+    );
+    let mut data = DataSection::new();
+    if !symbols.data.is_empty() {
+        data.active(0, &ConstExpr::i32_const(STATIC as i32), symbols.data);
+    }
     let mut globals = GlobalSection::new();
     for _ in 0..4 {
         globals.global(
@@ -141,10 +254,13 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     module
         .section(&types)
         .section(&functions)
+        .section(&tables)
         .section(&memory)
         .section(&globals)
         .section(&exports)
+        .section(&elements)
         .section(&code)
+        .section(&data)
         .section(&CustomSection {
             name: "anvl.text.result.v1".into(),
             data: description.to_string().into_bytes().into(),
@@ -160,10 +276,15 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
 }
 
 fn compile(source: &[u8]) -> Result<Vec<u8>> {
-    let mut budget = AdmissionBudget::new(AdmissionLimits::new(1_000_000, 100_000, 256).unwrap());
-    let compiled =
-        anvl_elaborate::compile_source_with_admission(source, TargetPointerWidth::W32, &mut budget)
-            .map_err(|e| format!("source admission failed: {e:?}"))?;
+    let mut budget =
+        AdmissionBudget::new(AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap());
+    let compiled = anvl_elaborate::compile_source_with_admission_and_compilation_limits(
+        source,
+        TargetPointerWidth::W32,
+        &mut budget,
+        anvl_elaborate::CompilationLimits::ordinary_programs(),
+    )
+    .map_err(|e| format!("source admission failed: {e:?}"))?;
     let context = compiled
         .program
         .nominal_context()
@@ -178,10 +299,23 @@ fn compile(source: &[u8]) -> Result<Vec<u8>> {
     )
 }
 
+fn append_library(source: &mut Vec<u8>) {
+    for library in [
+        include_bytes!("../../../../library/vec.anvl").as_slice(),
+        include_bytes!("../../../../library/map.anvl"),
+        include_bytes!("../../../../library/string_builder.anvl"),
+    ] {
+        source.push(b'\n');
+        source.extend_from_slice(library);
+    }
+}
+
 fn run() -> Result<()> {
-    let args = env::args_os().skip(1).take(3).collect::<Vec<_>>();
-    let [path, out] = args.as_slice() else {
-        return Err("usage: anvl-text FILE.anvl NEW_FILE.wasm".into());
+    let args = env::args_os().skip(1).take(4).collect::<Vec<_>>();
+    let (path, out, library) = match args.as_slice() {
+        [path, out] => (path, out, false),
+        [path, out, flag] if flag == "--std" => (path, out, true),
+        _ => return Err("usage: anvl-text FILE.anvl NEW_FILE.wasm [--std]".into()),
     };
     let mut source = Vec::new();
     fs::File::open(path)
@@ -189,6 +323,9 @@ fn run() -> Result<()> {
         .map_err(|e| e.to_string())?;
     if source.len() > 65536 {
         return Err("source exceeds 65536 bytes".into());
+    }
+    if library {
+        append_library(&mut source);
     }
     let wasm = compile(&source)?;
     fs::File::create_new(out)
@@ -212,6 +349,19 @@ mod tests {
     use super::compile;
 
     #[test]
+    fn text_values_and_collection_programs_compile() {
+        for source in [
+            "module main; fn main(src:text)->text { \"abc\" }",
+            "module main; fn main(src:text)->usize { text::byte_len(\"abc\") }",
+        ] {
+            compile(source.as_bytes()).unwrap();
+        }
+        let mut source = include_bytes!("../../../../examples/word_frequency.anvl").to_vec();
+        super::append_library(&mut source);
+        compile(&source).unwrap();
+    }
+
+    #[test]
     fn rejects_unsupported_entries_and_outputs_before_emission() {
         for (source, reason) in [
             (
@@ -219,12 +369,8 @@ mod tests {
                 "expected one read-only text parameter",
             ),
             (
-                "fn main(src:text)->text { \"abc\" }",
-                "text returns are unsupported",
-            ),
-            (
-                "fn main(src:text)->usize { text::byte_len(\"abc\") }",
-                "only scalar constants are supported",
+                "fn main(src:text)->Box<usize> !{alloc} { box(1_usize) }",
+                "invalid entry return",
             ),
         ] {
             let source = format!("module main; {source}");

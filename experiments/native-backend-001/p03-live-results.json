@@ -276,15 +276,15 @@
   "hosts": {
     "ubuntu_wsl": {
       "exit_code": 0,
-      "log": "target/native-backend-001/p03-replay-collections-ubuntu.log",
-      "log_sha256": "47fb7f225112055d3b40422101172a4f04f809c0eeac37f277dfb3598308b081",
-      "producer_sha256": "1266e98414ddc9f9f56caff209ede2e9945b487bf842c5d532bf5c85aec7a0b1"
+      "log": "target/native-backend-001/p03-replay-match-ubuntu.log",
+      "log_sha256": "e97d3630282c40632c4a56fa60e555c46f204b2fbd43a26115a729eacd3c85ec",
+      "producer_sha256": "6fed05b5212549de56938aab0b8ede2a7ee7029de51a0f2cd7b60a4356a3ec0b"
     },
     "windows": {
       "exit_code": 0,
-      "log": "target/native-backend-001/p03-replay-collections-windows.log",
-      "log_sha256": "8164eb27403a722a12af42e201020825eb58632e271cf8d7098ad0e606635497",
-      "producer_sha256": "e4df47b6d11b514a4abb2ff6ddf92e72781347c4acd4841df0ecc367bec69dc4"
+      "log": "target/native-backend-001/p03-replay-match-windows.log",
+      "log_sha256": "49f496f4f083c5ff509474afc347395e928fd993057f8e541fd293453caee589",
+      "producer_sha256": "a7dc38f178962ba6e4cd7b3cde5e1ee1e3406589c0900c3a36f123b5069d047f"
     }
   },
   "input_hashes": {
@@ -331,7 +331,7 @@
     "crates/anvl-spec/src/lib.rs": "60f3321ab0889a33a623c76f58614c49c48499bfdce6db818f7aef76cf883674",
     "crates/anvl-ssa/Cargo.toml": "a99511eaf179600e76ffcf195fae6679f0d25f9cd11996a71886feaef34c2219",
     "crates/anvl-ssa/src/interpreter.rs": "1726d49b7862affdb318b5036ce5ef18d60ea78d43adaa437301a24123d25877",
-    "crates/anvl-ssa/src/lib.rs": "c92986ab954e5c57a1bacdcd705b2d13849912cb25399787134c95f94cf3fea0",
+    "crates/anvl-ssa/src/lib.rs": "0cde9657da4eebc7a2b6a6566be6fc6ebb7364b12c29970a8c9744aafb92f3d2",
     "crates/anvl-ssa/src/pattern_admission.rs": "ed103293ed25d4a9d0f0b36a303b502afff4192bdcb4b19a0d75d8fb9ef9a6f9",
     "crates/anvl-syntax/Cargo.toml": "5cd63a8711fc43ad1e3db2179b61b0472482b8ea213daa84a8e7a236bdb91151",
     "crates/anvl-syntax/src/formatter.rs": "9785bd0603c1fb53807441c889d6fc083bd694115047699e85216980d68886eb",

@@ -56,14 +56,25 @@ pub(super) fn binary(
     scratch: u32,
 ) -> Result<(), String> {
     let unsupported = || format!("unsupported binary {op:?} on {ty:?}");
-    if !matches!(ty, T::I64 | T::U8 | T::Usize | T::Bool | T::Char) {
+    if !matches!(
+        ty,
+        T::I64 | T::U8 | T::Usize | T::U32 | T::U64 | T::Bool | T::Char
+    ) {
         return Err(unsupported());
     }
-    // All unsigned operands here are zero-extended from at most 32 bits.
+    // Smaller unsigned inputs are zero-extended. U64 uses unsigned Wasm operations.
+    let wide = *ty == T::U64;
     let instruction = match op {
         B::Equal => W::I64Eq,
         B::NotEqual => W::I64Ne,
         _ if *ty == T::Bool => return Err(unsupported()),
+        B::BitAnd => W::I64And,
+        B::BitOr => W::I64Or,
+        B::BitXor => W::I64Xor,
+        B::Less if wide => W::I64LtU,
+        B::LessEqual if wide => W::I64LeU,
+        B::Greater if wide => W::I64GtU,
+        B::GreaterEqual if wide => W::I64GeU,
         B::Less => W::I64LtS,
         B::LessEqual => W::I64LeS,
         B::Greater => W::I64GtS,
@@ -78,7 +89,11 @@ pub(super) fn binary(
             if *ty == T::I64 {
                 guard_division(f, left, right);
             }
-            if op == B::Divide {
+            if wide && op == B::Divide {
+                W::I64DivU
+            } else if wide {
+                W::I64RemU
+            } else if op == B::Divide {
                 W::I64DivS
             } else {
                 W::I64RemS
@@ -90,8 +105,14 @@ pub(super) fn binary(
         .instruction(&W::LocalGet(right))
         .instruction(&instruction);
     match op {
-        B::Divide | B::Remainder => return Ok(()),
-        B::Add | B::Subtract | B::Multiply if *ty != T::I64 => {
+        B::Divide | B::Remainder | B::BitAnd | B::BitOr | B::BitXor => return Ok(()),
+        B::Add | B::Subtract if wide => {
+            f.instruction(&W::LocalTee(scratch))
+                .instruction(&W::LocalGet(left))
+                .instruction(&if op == B::Add { W::I64LtU } else { W::I64GtU });
+            panic_if(f, OVERFLOW);
+        }
+        B::Add | B::Subtract | B::Multiply if *ty != T::I64 && !wide => {
             // An underflowed subtraction also exceeds this unsigned bound.
             let max = if *ty == T::U8 {
                 u8::MAX.into()
@@ -123,10 +144,12 @@ pub(super) fn binary(
                 .instruction(&W::I64Const(0))
                 .instruction(&W::I64Ne)
                 .instruction(&W::If(BlockType::Empty));
-            guard_division(f, scratch, right);
+            if !wide {
+                guard_division(f, scratch, right);
+            }
             f.instruction(&W::LocalGet(scratch))
                 .instruction(&W::LocalGet(right))
-                .instruction(&W::I64DivS)
+                .instruction(&if wide { W::I64DivU } else { W::I64DivS })
                 .instruction(&W::LocalGet(left))
                 .instruction(&W::I64Ne);
             panic_if(f, OVERFLOW);
@@ -138,5 +161,24 @@ pub(super) fn binary(
         }
     }
     f.instruction(&W::LocalGet(scratch));
+    Ok(())
+}
+
+pub(super) fn convert(
+    f: &mut Function,
+    conv: &anvl_runtime::NumericConversion,
+    operand: u32,
+) -> Result<(), String> {
+    if conv.policy != anvl_type::ConversionPolicy::Exact
+        || conv.target != T::U64
+        || !matches!(conv.source, T::Usize | T::U8 | T::U32 | T::I64)
+    {
+        return Err(format!("unsupported conversion {conv:?}"));
+    }
+    if conv.source == T::I64 {
+        f.instructions().local_get(operand).i64_const(0).i64_lt_s();
+        panic_if(f, OVERFLOW);
+    }
+    f.instructions().local_get(operand);
     Ok(())
 }

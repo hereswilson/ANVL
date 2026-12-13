@@ -67,7 +67,7 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
    the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
    embeds the same validator compiled to Core WebAssembly. It needs no server.
 
-### Same calculator and file processor on all three targets
+### Run the same programs on all three targets
 
 The first two examples above run the interpreters. To compile those same files
 on Linux x86-64, use the WSL build directory from step 4 and fresh output paths.
@@ -87,21 +87,26 @@ because native execution measures storage and serialized output differently.
 
 For the browser, run `node examples/text-browser/build.mjs` and open
 `target/text-programs.html` locally. You can paste input or choose a UTF-8 file.
-The page embeds two import-free modules. The [JavaScript adapter](examples/text-browser/run.mjs)
+The page embeds three import-free modules for the calculator, the file processor
+and the word frequency program below. The [JavaScript adapter](examples/text-browser/run.mjs)
 passes bytes to Wasm and formats the typed result. To compile another supported
 text program into a fresh output file, run
 
 ```sh
-cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- examples/word_count.anvl target/words.wasm
+cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- examples/word_frequency.anvl target/words.wasm --std
 ```
 
 This [experimental Core Wasm compiler](crates/anvl-wasm/examples/anvl-text/main.rs)
-handles one read-only text input, checked integer operations, text queries,
-records, single-payload variants, loops and recursive calls. It uses a private
-interface with fixed memory, a 64 KiB input limit, 64 active ANVL calls and
-two million basic block visits per invocation. Unsupported types, allocation
-and host calls fail at compilation. The restricted Core and Component commands
-retain their own admission rules.
+handles one read-only text input, checked integers, text construction, tuples,
+records, variants, boxes, callbacks, loops and recursion. Its private interface
+limits input to 64 KiB and call depth to 64. Each invocation has two million
+units of work shared by basic block visits and text equality comparisons.
+Modules that allocate use 16 MiB of fixed memory including input, literals
+and results. Every allocation counts until the next invocation resets the
+arena, even if the program has dropped the value. A program can therefore
+exhaust storage or execution time before reaching the input limit.
+Host calls and unsupported result types such as boxes fail at compilation.
+The restricted Core and Component commands retain their own admission rules.
 
 ## Try the collections library
 
@@ -122,7 +127,7 @@ tea 2
 To read a file, replace `-- 'tea 水 tea 🦀 水'` with `--input file.txt`.
 The CLI sends generic copy counts to stderr. The report goes to stdout.
 `--std` includes three provisional ANVL source files in the application's
-module for `check`, `run`, `serve` or `build --native`. The names share the
+module for `check`, `run`, `serve`, `build --native` or `anvl-text`. The names share the
 module's scope. Compiled executables already include the library.
 
 - [Vec<T>](library/vec.anvl) uses an indexed tree. Start with
@@ -142,8 +147,20 @@ module's scope. Compiled executables already include the library.
 These implementations prioritize correct ownership. Lookups rebuild a tree
 path and can allocate. The [vector](library/tests/vec.anvl),
 [map](library/tests/map.anvl) and [builder](library/tests/builder.anvl)
-tests show the return patterns and edge cases. The browser compiler cannot
-yet allocate this storage.
+tests show the return patterns and edge cases.
+
+After building the browser demo, compare these operations and the word
+frequency program with JavaScript arrays, maps and string joins in Node.
+Use the path to the compiler just built (add `.exe` on Windows).
+
+```sh
+node examples/basics/bench/collections.mjs target/wasm-package/examples/anvl-text
+```
+
+The [benchmark](examples/basics/bench/collections.mjs) checks every answer
+and reports p50, p95 and p99 of the mean time per call over 101 alternating
+batches after warmup. Wasm times include input transfer and result formatting.
+Compilation and instantiation are excluded.
 
 ## Documentation and current work
 

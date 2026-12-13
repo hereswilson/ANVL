@@ -4363,6 +4363,31 @@ impl<'graph> Lowerer<'graph> {
         }
     }
 
+    // MatchFailure halts before producing a value. Give the block a typed
+    // exit with normal cleanup, but never merge its locals into a live arm.
+    fn terminate_match_failure(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        environment: &LoweringEnvironment,
+    ) -> Result<(), LoweringError> {
+        let invalid = self.emit(
+            block,
+            node,
+            Operation::Pure {
+                operation: PureOperation::MatchFailure,
+                arguments: Box::new([]),
+                result_type: self.result_type.clone(),
+            },
+            self.result_type.clone(),
+            Ownership::Copy,
+        )?;
+        self.emit_return_cleanup(block, node, invalid, environment)?;
+        let terminator = self.return_terminator(invalid, environment)?;
+        self.block_mut(block)?.terminator = Some(terminator);
+        Ok(())
+    }
+
     fn retype_propagation_failure(
         &mut self,
         node: NodeIndex,
@@ -4449,22 +4474,7 @@ impl<'graph> Lowerer<'graph> {
                 then_edge: Edge::new(EdgeId::new(0), current, valid_arguments),
                 else_edge: Edge::new(EdgeId::new(0), invalid, invalid_arguments),
             });
-            let invalid_value = self.emit(
-                invalid,
-                node,
-                Operation::Pure {
-                    operation: PureOperation::MatchFailure,
-                    arguments: Box::new([]),
-                    result_type: self.result_type.clone(),
-                },
-                self.result_type.clone(),
-                Ownership::Copy,
-            )?;
-            // The defensive match-failure edge owns the same affine locals
-            // as the valid edge, including any live text arguments.
-            self.emit_return_cleanup(invalid, node, invalid_value, &invalid_environment)?;
-            let terminator = self.return_terminator(invalid_value, &invalid_environment)?;
-            self.block_mut(invalid)?.terminator = Some(terminator);
+            self.terminate_match_failure(invalid, node, &invalid_environment)?;
             let error = self.emit(
                 current,
                 node,
@@ -4832,21 +4842,7 @@ impl<'graph> Lowerer<'graph> {
                 cursor = next;
                 cursor_environment = next_environment;
                 if last {
-                    if owned && let Some(value) = cursor_environment.remove(&scrutinee_binding) {
-                        self.emit_no_result(cursor, node, Operation::Drop { value })?;
-                    }
-                    let value = self.emit(
-                        cursor,
-                        node,
-                        Operation::Pure {
-                            operation: PureOperation::MatchFailure,
-                            arguments: Box::new([]),
-                            result_type: result_type.clone(),
-                        },
-                        result_type.clone(),
-                        Ownership::Copy,
-                    )?;
-                    outcomes.push((cursor, value, cursor_environment.clone()));
+                    self.terminate_match_failure(cursor, node, &cursor_environment)?;
                 }
             }
         }

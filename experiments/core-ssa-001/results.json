@@ -87,7 +87,7 @@
     "Publish serialization only when two external consumers require persistence and migration fixtures pass old-reader/new-writer compatibility policy."
   ],
   "production": {
-    "implementation_hash": "sha256:c92986ab954e5c57a1bacdcd705b2d13849912cb25399787134c95f94cf3fea0",
+    "implementation_hash": "sha256:0cde9657da4eebc7a2b6a6566be6fc6ebb7364b12c29970a8c9744aafb92f3d2",
     "test_hash": "sha256:c118c209437327463242ed0732c4dc817c6a02b2c33d1a6ecbe6f3f42d61cf6a",
     "conformance_binary_hash": "sha256:7cc9cda99c14b20fcaa3b3ab2bcf05d0a8499ebb3d32f65aa3e0406273653ad6",
     "measurement_binary_hash": "sha256:e75bd7c43b89e2175b8869b4210ad18384b4098dbadb9fa7e4ead3f00ea3949b",

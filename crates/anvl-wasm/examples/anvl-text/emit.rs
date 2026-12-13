@@ -12,7 +12,6 @@ use anvl_ssa::{
 use layout::Shape;
 use wasm_encoder::{InstructionSink, MemArg};
 
-type Calls<'a> = BTreeMap<&'a DigestDescriptor, u32>;
 struct Slot {
     first: u32,
     shape: Shape,
@@ -34,7 +33,8 @@ impl Slot {
 }
 struct Frame<'a> {
     fun: &'a anvl_ssa::Function,
-    calls: &'a Calls<'a>,
+    symbols: &'a Symbols<'a>,
+    verified: &'a anvl_ssa::VerifiedFunction,
     slots: BTreeMap<ValueId, Slot>,
     pc: u32,
     scratch: u32,
@@ -48,7 +48,7 @@ fn returned(index: u32) -> MemArg {
     }
 }
 
-fn test(c: &mut InstructionSink<'_>, local: u32, pattern: &Pattern) -> Result<()> {
+fn test(c: &mut InstructionSink<'_>, local: u32, shape: &Shape, pattern: &Pattern) -> Result<()> {
     match pattern {
         Pattern::Wildcard => {
             c.i32_const(1);
@@ -72,11 +72,80 @@ fn test(c: &mut InstructionSink<'_>, local: u32, pattern: &Pattern) -> Result<()
                 .i64_const((*variant_ordinal).into())
                 .i64_eq();
             if let Some(inner) = payload {
-                test(c, local + 1, inner)?;
+                test(c, local + 1, shape.payload(*variant_ordinal)?, inner)?;
                 c.i32_and();
             }
         }
-        _ => return Err("unsupported pattern".into()),
+        Pattern::Record { fields, .. } => {
+            c.i32_const(1);
+            for (i, inner) in fields {
+                test(c, local + shape.offset(*i)?, shape.field(*i)?, inner)?;
+                c.i32_and();
+            }
+        }
+        Pattern::Tuple(parts) => {
+            c.i32_const(1);
+            for (i, inner) in parts.iter().enumerate() {
+                test(
+                    c,
+                    local + shape.offset(i as u32)?,
+                    shape.field(i as u32)?,
+                    inner,
+                )?;
+                c.i32_and();
+            }
+        }
+    }
+    Ok(())
+}
+
+// Comparing addresses would make clones unequal. Recurse only into the active
+// payload of matching tags: another variant can store numbers in the same cells.
+fn equal(c: &mut InstructionSink<'_>, a: u32, b: u32, shape: &Shape) -> Result<()> {
+    match shape {
+        Shape::Scalar(PrimitiveType::Text) => {
+            c.local_get(a).local_get(b).call(EQUAL);
+        }
+        Shape::Scalar(_) => {
+            c.local_get(a).local_get(b).i64_eq();
+        }
+        Shape::Tuple(parts) | Shape::Arguments(parts) => equal_fields(c, a, b, parts.iter())?,
+        Shape::Record(_, fields) => equal_fields(c, a, b, fields.iter().map(|(_, field)| field))?,
+        Shape::Enum(_, cases) => {
+            c.local_get(a)
+                .local_get(b)
+                .i64_eq()
+                .if_(wasm_encoder::BlockType::Result(I32))
+                .i32_const(1);
+            for (ordinal, (_, payload)) in cases.iter().enumerate() {
+                if let Some(inner) = payload {
+                    c.local_get(a)
+                        .i64_const(ordinal as i64)
+                        .i64_eq()
+                        .if_(wasm_encoder::BlockType::Result(I32));
+                    equal(c, a + 1, b + 1, inner)?;
+                    c.else_().i32_const(1).end().i32_and();
+                }
+            }
+            c.else_().i32_const(0).end();
+        }
+        _ => return Err("unsupported equality operand".into()),
+    }
+    Ok(())
+}
+
+fn equal_fields<'a>(
+    c: &mut InstructionSink<'_>,
+    a: u32,
+    b: u32,
+    fields: impl Iterator<Item = &'a Shape>,
+) -> Result<()> {
+    let mut offset = 0;
+    c.i32_const(1);
+    for field in fields {
+        equal(c, a + offset, b + offset, field)?;
+        c.i32_and();
+        offset += field.words();
     }
     Ok(())
 }
@@ -168,20 +237,120 @@ impl Frame<'_> {
         Ok(())
     }
 
+    fn project(
+        &self,
+        c: &mut InstructionSink<'_>,
+        value: ValueId,
+        path: &[PatternStep],
+        out: &Slot,
+        block: anvl_ssa::BlockId,
+        budget: &mut AdmissionBudget,
+    ) -> Result<()> {
+        let slot = &self.slots[&value];
+        let mut shape = &slot.shape;
+        let mut offset = 0;
+        for (i, step) in path.iter().enumerate() {
+            match step {
+                PatternStep::Field(n) | PatternStep::Tuple(n) => {
+                    offset += shape.offset(*n)?;
+                    shape = shape.field(*n)?;
+                }
+                PatternStep::VariantPayload => {
+                    let (_, ordinal) = self
+                        .verified
+                        .guarded_variant(value, block, &path[..i], budget)
+                        .map_err(|e| format!("payload proof: {e:?}"))?
+                        .ok_or("missing payload guard")?;
+                    offset += 1;
+                    shape = shape.payload(ordinal)?;
+                }
+            }
+        }
+        if shape.words() != out.shape.words() || offset + shape.words() > slot.shape.words() {
+            return Err("invalid projection width".into());
+        }
+        for i in 0..shape.words() {
+            c.local_get(slot.first + offset + i);
+        }
+        out.set(c);
+        Ok(())
+    }
+
     fn call(
         &self,
         c: &mut InstructionSink<'_>,
-        callee: &DigestDescriptor,
+        callee: Option<&DigestDescriptor>,
         args: &[ValueId],
-        out: &Slot,
-    ) {
-        for arg in args {
+        results: &[anvl_ssa::ResultDef],
+    ) -> Result<()> {
+        let inputs = args
+            .get(usize::from(callee.is_none())..)
+            .ok_or("missing function value")?;
+        let mut cells = 0;
+        for arg in inputs {
             self.slots[arg].get(c);
+            cells += self.slots[arg].shape.words();
         }
-        c.call(self.calls[callee]);
-        for i in 0..out.shape.words() {
-            c.i32_const(0).i64_load(returned(i));
+        if let Some(target) = callee {
+            c.call(self.symbols.functions[target]);
+        } else {
+            let signature = self
+                .symbols
+                .signatures
+                .get(&cells)
+                .ok_or("missing callback signature")?;
+            c.local_get(self.slots[&args[0]].first)
+                .i32_wrap_i64()
+                .call_indirect(0, *signature);
         }
+        let mut i = 0;
+        for result in results {
+            for cell in self.slots[&result.id()].cells() {
+                c.i32_const(0).i64_load(returned(i)).local_set(cell);
+                i += 1;
+            }
+        }
+        Ok(())
+    }
+
+    fn allocate(
+        &self,
+        c: &mut InstructionSink<'_>,
+        op: anvl_runtime::AllocationOperation,
+        args: &[ValueId],
+    ) -> Result<()> {
+        use anvl_runtime::AllocationOperation as A;
+        let first = &self.slots[&args[0]];
+        match op {
+            A::Box => {
+                c.i32_const((first.shape.words() * 8) as i32)
+                    .call(ALLOC)
+                    .i64_extend_i32_u()
+                    .local_set(self.scratch);
+                for (i, n) in first.cells().enumerate() {
+                    c.local_get(self.scratch)
+                        .i32_wrap_i64()
+                        .local_get(n)
+                        .i64_store(word(i as u32 * 8));
+                }
+                c.local_get(self.scratch);
+            }
+            A::TextClone => {
+                first.get(c);
+                c.i64_const(self.symbols.literals[""].into()).call(CONCAT);
+            }
+            A::TextConcat => {
+                first.get(c);
+                self.slots[&args[1]].get(c);
+                c.call(CONCAT);
+            }
+            A::TextFromChar => {
+                first.get(c);
+                c.call(FROM_CHAR);
+            }
+            _ => return Err("fallible allocation unsupported in text program".into()),
+        }
+        Ok(())
     }
 
     fn binary(&self, f: &mut Function, op: B, args: &[ValueId]) -> Result<()> {
@@ -190,14 +359,8 @@ impl Frame<'_> {
         };
         let (a, b) = (&self.slots[a], &self.slots[b]);
         if matches!(op, B::Equal | B::NotEqual) {
-            // Inactive variant cells are always zero, including on loop re-entry.
             let mut c = f.instructions();
-            for (i, (x, y)) in a.cells().zip(b.cells()).enumerate() {
-                c.local_get(x).local_get(y).i64_eq();
-                if i > 0 {
-                    c.i32_and();
-                }
-            }
+            equal(&mut c, a.first, b.first, &a.shape)?;
             if op == B::NotEqual {
                 c.i32_eqz();
             }
@@ -210,29 +373,53 @@ impl Frame<'_> {
         }
     }
 
-    fn instruction(&self, f: &mut Function, ins: &anvl_ssa::Instruction) -> Result<()> {
+    fn instruction(
+        &self,
+        f: &mut Function,
+        ins: &anvl_ssa::Instruction,
+        block: anvl_ssa::BlockId,
+        budget: &mut AdmissionBudget,
+    ) -> Result<()> {
         let op = ins.operation();
-        // There is no guest heap. All accesses are verified and inout updates
-        // leave a function only through ReturnWithInout.
-        if matches!(
-            op,
-            Op::Drop { .. }
-                | Op::BeginAccess { .. }
-                | Op::EndAccess { .. }
-                | Op::CommitEntryInout { .. }
-        ) {
-            return Ok(());
-        }
-        let [result] = ins.results() else {
-            return Err("expected a single SSA result".into());
-        };
-        let out = &self.slots[&result.id()];
         let mut c = f.instructions();
         match op {
-            Op::Constant(k) => {
-                c.i64_const(constant(k)?);
+            // Values in the arena remain valid until run returns. The next
+            // invocation reclaims the entire arena, including after a trap.
+            Op::Drop { .. }
+            | Op::BeginAccess { .. }
+            | Op::EndAccess { .. }
+            | Op::CommitEntryInout { .. } => return Ok(()),
+            Op::MakePanic { .. } => {
+                c.i32_const(6).global_set(STATUS).unreachable();
+                return Ok(());
             }
-            Op::Move { value } | Op::Copy { value } => self.slots[value].get(&mut c),
+            Op::UnpackPattern { value, paths } => {
+                for (path, result) in paths.iter().zip(ins.results()) {
+                    self.project(
+                        &mut c,
+                        *value,
+                        path,
+                        &self.slots[&result.id()],
+                        block,
+                        budget,
+                    )?;
+                }
+                return Ok(());
+            }
+            Op::Pure {
+                operation: P::PatternProject { path } | P::PatternBorrow { path },
+                arguments,
+                ..
+            } => {
+                return self.project(
+                    &mut c,
+                    arguments[0],
+                    path,
+                    &self.slots[&ins.results()[0].id()],
+                    block,
+                    budget,
+                );
+            }
             Op::Checked {
                 operation: C::Call { callee, .. },
                 arguments,
@@ -240,8 +427,62 @@ impl Frame<'_> {
             }
             | Op::Call {
                 callee, arguments, ..
+            } => return self.call(&mut c, Some(callee), arguments, ins.results()),
+            Op::Checked {
+                operation: C::IndirectCall { .. },
+                arguments,
+                ..
+            }
+            | Op::IndirectCall { arguments, .. } => {
+                return self.call(&mut c, None, arguments, ins.results());
+            }
+            _ => {}
+        }
+        let [result] = ins.results() else {
+            return Err("expected a single SSA result".into());
+        };
+        let out = &self.slots[&result.id()];
+        match op {
+            Op::Constant(Constant::Function { definition, .. }) => {
+                c.i64_const(i64::from(self.symbols.functions[definition] - FIRST_USER));
+            }
+            Op::Constant(Constant::Text(value)) => {
+                c.i64_const(self.symbols.literals[value.as_ref()].into());
+            }
+            Op::Constant(k) => {
+                c.i64_const(constant(k)?);
+            }
+            Op::Move { value } | Op::Copy { value } => self.slots[value].get(&mut c),
+            Op::Allocate {
+                operation,
+                arguments,
+                ..
+            } => self.allocate(&mut c, *operation, arguments)?,
+            Op::Checked {
+                operation: C::Assert,
+                arguments,
+                ..
             } => {
-                self.call(&mut c, callee, arguments, out);
+                c.local_get(self.slots[&arguments[0]].first)
+                    .i64_eqz()
+                    .if_(Empty)
+                    .i32_const(7)
+                    .global_set(STATUS)
+                    .unreachable()
+                    .end()
+                    .i64_const(0);
+            }
+            Op::Pure {
+                operation: P::Convert(conv),
+                arguments,
+                ..
+            }
+            | Op::Checked {
+                operation: C::Convert(conv),
+                arguments,
+                ..
+            } => {
+                numeric::convert(f, conv, self.slots[&arguments[0]].first)?;
             }
             Op::Pure {
                 operation: P::Binary(op),
@@ -291,6 +532,19 @@ impl Frame<'_> {
     ) -> Result<()> {
         let arg = |i: usize| &self.slots[&args[i]];
         match op {
+            P::Tuple => {
+                for arg in args {
+                    self.slots[arg].get(c);
+                }
+            }
+            P::FunctionView { .. } => arg(0).get(c),
+            P::Unbox => {
+                for i in 0..out.shape.words() {
+                    c.local_get(arg(0).first)
+                        .i32_wrap_i64()
+                        .i64_load(word(i * 8));
+                }
+            }
             P::ConstructRecord { field_ordinals, .. } => {
                 let mut fields = field_ordinals.iter().zip(args).collect::<Vec<_>>();
                 fields.sort_unstable_by_key(|(ordinal, _)| **ordinal);
@@ -318,25 +572,23 @@ impl Frame<'_> {
                 }
             }
             P::PatternTest { pattern } => {
-                test(c, arg(0).first, pattern)?;
+                test(c, arg(0).first, &arg(0).shape, pattern)?;
                 c.i64_extend_i32_u();
-            }
-            P::PatternProject { path } if path.as_ref() == [PatternStep::VariantPayload] => {
-                for i in 0..out.shape.words() {
-                    c.local_get(arg(0).first + 1 + i);
-                }
             }
             P::MatchFailure => {
                 c.unreachable();
             }
-            // The only source of text is the immutable entry argument. Its cell
-            // holds the byte count. Scalar storage is shared across all calls.
-            P::TextQuery { operation, .. } => match operation {
-                TextQuery::ByteLen => arg(0).get(c),
-                TextQuery::ScalarCount => {
-                    c.global_get(SCALARS).i64_extend_i32_u();
-                }
-                TextQuery::ScalarAt { .. } => {
+            P::TextQuery { operation, .. } => {
+                let ptr = arg(0).first;
+                c.local_get(ptr)
+                    .i32_wrap_i64()
+                    .i32_load(word(if matches!(operation, TextQuery::ByteLen) {
+                        0
+                    } else {
+                        4
+                    }))
+                    .i64_extend_i32_u();
+                if let TextQuery::ScalarAt { .. } = operation {
                     let index = arg(1).first;
                     let Shape::Enum(_, variants) = &out.shape else {
                         return Err("expected Option".into());
@@ -344,11 +596,9 @@ impl Frame<'_> {
                     let some = variants
                         .iter()
                         .position(|(name, _)| name == "Some")
-                        .ok_or("missing Some")? as i64;
+                        .ok_or("missing Some")?;
                     c.local_get(index)
-                        .i32_wrap_i64()
-                        .global_get(SCALARS)
-                        .i32_lt_u()
+                        .i64_gt_u()
                         .i64_extend_i32_u()
                         .local_tee(self.scratch);
                     if some == 0 {
@@ -357,21 +607,20 @@ impl Frame<'_> {
                     c.local_get(self.scratch)
                         .i32_wrap_i64()
                         .if_(wasm_encoder::BlockType::Result(I64))
+                        .local_get(ptr)
+                        .i32_wrap_i64()
                         .local_get(index)
                         .i32_wrap_i64()
                         .i32_const(2)
                         .i32_shl()
-                        .i32_load(MemArg {
-                            offset: 65536,
-                            align: 2,
-                            memory_index: 0,
-                        })
+                        .i32_add()
+                        .i32_load(word(8))
                         .i64_extend_i32_u()
                         .else_()
                         .i64_const(0)
                         .end();
                 }
-            },
+            }
             _ => return Err("unsupported pure operation in text program".into()),
         }
         Ok(())
@@ -379,19 +628,22 @@ impl Frame<'_> {
 }
 
 pub fn function(
-    fun: &anvl_ssa::Function,
-    calls: &Calls<'_>,
+    verified: &anvl_ssa::VerifiedFunction,
+    symbols: &Symbols<'_>,
     layouts: &mut Layouts<'_>,
-) -> Result<(u32, Function)> {
+) -> Result<Function> {
+    let fun = verified.function();
     let blocks = fun.blocks_ref();
     if blocks.len() > 512
         || blocks.is_empty()
         || fun
             .declared_effects()
             .iter()
-            .any(|e| *e != anvl_type::Effect::Panic)
+            .any(|e| !matches!(e, anvl_type::Effect::Panic | anvl_type::Effect::Alloc))
     {
-        return Err("text program requires bounded functions with only panic effects".into());
+        return Err(
+            "text program requires bounded functions with only panic and alloc effects".into(),
+        );
     }
     let mut slots = BTreeMap::new();
     let mut next = 0;
@@ -409,14 +661,15 @@ pub fn function(
         }
         slots.insert(def.id(), Slot { first, shape });
     }
-    let params = blocks[0]
+    let params: u32 = blocks[0]
         .parameters()
         .iter()
         .map(|p| slots[&p.id()].shape.words())
         .sum();
     let frame = Frame {
         fun,
-        calls,
+        symbols,
+        verified,
         slots,
         pc: next + 1,
         scratch: next,
@@ -460,7 +713,7 @@ pub fn function(
         }
         f.instructions().end();
         for ins in b.instructions() {
-            frame.instruction(&mut f, ins)?;
+            frame.instruction(&mut f, ins, b.id(), layouts.budget)?;
         }
         frame.finish(&mut f.instructions(), b.terminator(), n - i as u32)?;
         if f.byte_len() > anvl_wasm::MAX_MODULE_BYTES {
@@ -473,5 +726,5 @@ pub fn function(
         .end()
         .unreachable()
         .end();
-    Ok((params, f))
+    Ok(f)
 }

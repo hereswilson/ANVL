@@ -1,0 +1,25 @@
+module main;
+
+// One ASCII byte per element. Weight each pop by its position to check LIFO order.
+fn main(input: text) -> usize !{alloc, panic} {
+    let n = text::byte_len(input);
+    var values: Vec<usize> = vec_new();
+    var i = 0_usize;
+    while i < n {
+        i = i + 1_usize;
+        values = vec_push(take values, i);
+    };
+    var sum = 0_usize;
+    i = 0_usize;
+    while i < n {
+        i = i + 1_usize;
+        match vec_pop(take values) {
+            (rest, Option::Some(value)) => {
+                values = take rest;
+                sum = sum + i * value;
+            },
+            _ => panic("empty vector"),
+        };
+    };
+    sum
+}

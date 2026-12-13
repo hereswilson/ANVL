@@ -1,0 +1,24 @@
+module main;
+
+// Sorted inserts exercise rebalancing. Look up every key in reverse order.
+fn main(input: text) -> usize !{alloc, panic} {
+    let n = text::byte_len(input);
+    var entries: Map<usize, usize> = map_new();
+    var i = 0_usize;
+    while i < n {
+        entries = map_put(take entries, i, i + 1_usize, map_usize_order);
+        i = i + 1_usize;
+    };
+    var sum = 0_usize;
+    while i > 0_usize {
+        match map_get(take entries, i - 1_usize, map_usize_order, map_copy_usize) {
+            (rest, Option::Some(value)) => {
+                entries = take rest;
+                sum = sum + i * value;
+            },
+            _ => panic("missing key"),
+        };
+        i = i - 1_usize;
+    };
+    sum
+}
