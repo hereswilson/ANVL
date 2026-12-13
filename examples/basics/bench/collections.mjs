@@ -10,6 +10,7 @@ import { load } from "../../text-browser/run.mjs";
 if (process.argv.length !== 3) throw new Error("usage: node collections.mjs PATH_TO_ANVL_TEXT");
 const compiler = resolve(process.argv[2]);
 const root = fileURLToPath(new URL("../../../", import.meta.url));
+const { goals } = JSON.parse(readFileSync(new URL("./bench.json", import.meta.url), "utf8"));
 const trials = 101;
 const sizes = [9, 33, 129]; // Just over powers of two, including a partial final chunk.
 
@@ -83,7 +84,7 @@ function sampler(fn, input, expected) {
     run() { samples.push(1000 * batch() / calls); },
     summary() {
       samples.sort((a, b) => a - b);
-      return [calls, ...[50, 95, 99].map(p => samples[Math.ceil(trials * p / 100) - 1].toFixed(3))];
+      return [calls, ...[50, 95, 99].map(p => samples[Math.ceil(trials * p / 100) - 1])];
     },
   };
 }
@@ -117,13 +118,17 @@ console.log(process.version, process.platform, process.arch, cpus()[0]?.model);
 console.log(`Warm calls, ${trials} alternating batches. Percentiles of batch means in µs/call.`);
 console.log("ANVL includes UTF-8 transfer and result formatting. JS uses native strings and built-ins.");
 console.log("Compilation, instantiation, generating inputs and checking results are excluded.");
-console.log("workload\tn\tengine\tcalls/batch\tp50\tp95\tp99");
+console.log(`workload\tn\tengine\tcalls/batch\tp50\tp95\tp99\tWasm p50 goal (JS / ${goals.speedup})`);
 for (const [label, n, wasm, js, input, expected] of workloads) {
   const pair = [sampler(wasm, input, expected), sampler(js, input, expected)];
   for (let i = 0; i < trials; i++) {
     pair[i % 2].run();
     pair[1 - i % 2].run();
   }
-  console.log([label, n, "Wasm", ...pair[0].summary()].join("\t"));
-  console.log([label, n, "JS", ...pair[1].summary()].join("\t"));
+  const rows = pair.map(sampler => sampler.summary());
+  const target = (rows[1][1] / goals.speedup).toPrecision(5);
+  for (const [i, engine] of ["Wasm", "JS"].entries()) {
+    const [calls, ...times] = rows[i];
+    console.log([label, n, engine, calls, ...times.map(t => t.toFixed(3)), i === 0 ? target : ""].join("\t"));
+  }
 }

@@ -14,19 +14,25 @@ Two commands:
 
 Toolchains are defined in bench.json. ANVL commands use {anvl}, found with
 --anvl or in this checkout's target/{release,debug}/anvl(.exe).
+On Linux x86-64, include anvl-native in --toolchains for executable builds.
+Time targets use the fastest successful peer in this invocation. They are
+planning numbers only. Verified implementation time requires a separate study.
 Results are also written to bench/results/ as JSON so runs can be compared.
 
 Peak memory: read from /proc on Linux; on Windows it needs `pip install psutil`;
 not reported on macOS.
 """
 import argparse
+import contextlib
 import json
 import math
 import os
+import platform
 import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from datetime import datetime
@@ -156,9 +162,16 @@ def build_and_check(toolchain, name, source_text, work, anvl, timeout, repeat, e
     """Write the source, build it, run it `repeat` times and check the answer."""
     work.mkdir(parents=True, exist_ok=True)
     src = work / f"main{EXTENSIONS[toolchain['language']]}"
-    out = work / f"main{EXE}"
     src.write_text(source_text, encoding="utf-8")
-    values = {"src": str(src), "out": str(out), "work": str(work), "anvl": str(anvl) if anvl else "anvl",
+    # ANVL refuses to overwrite an executable. Keep the source and cache paths
+    # stable across edits, giving only the output a fresh location.
+    output = tempfile.TemporaryDirectory(dir=work) if toolchain.get("fresh_output") else contextlib.nullcontext(work)
+    with output as folder:
+        return measure_program(toolchain, src, Path(folder) / f"main{EXE}", anvl, timeout, repeat, expected)
+
+
+def measure_program(toolchain, src, out, anvl, timeout, repeat, expected):
+    values = {"src": str(src), "out": str(out), "work": str(src.parent), "anvl": str(anvl) if anvl else "anvl",
               "python": sys.executable}
     row = {"build_s": None, "run_s": None, "peak_mb": None, "binary_kb": None, "ok": False, "detail": ""}
     if toolchain["build"]:
@@ -201,6 +214,8 @@ def available(toolchain_names, toolchains, anvl):
             print(f"skip {name}: no build command yet (see bench.json)")
         elif toolchain["language"] == "anvl" and anvl is None:
             print(f"skip {name}: anvl binary not found (use --anvl)")
+        elif name == "anvl-native" and (sys.platform != "linux" or platform.machine() != "x86_64"):
+            print(f"skip {name}: standalone builds require Linux x86-64")
         elif toolchain["language"] in COMPILERS and shutil.which(COMPILERS[toolchain["language"]]) is None:
             print(f"skip {name}: {COMPILERS[toolchain['language']]} not on PATH")
         else:
@@ -216,10 +231,40 @@ def save(kind, payload):
     print(f"\nresults saved to {path}")
 
 
-def save_results(kind, results, **settings):
+def time_targets(kind, results, config):
+    """Set a budget per workload and phase. Never use ANVL as its own peer."""
+    metrics = ("run_s",) if kind == "run" else ("clean_build_s", "rebuild_s")
+    fastest = {}
+    for row in results:
+        if not row["ok"] or config["toolchains"][row["toolchain"]]["language"] == "anvl":
+            continue
+        for metric in metrics:
+            seconds = row[metric]
+            if seconds is None or seconds <= 0 or not math.isfinite(seconds):
+                continue
+            key = (row.get("kernel"), metric)
+            if key not in fastest or seconds < fastest[key]["peer_s"]:
+                fastest[key] = dict(metric=metric, kernel=key[0], peer=row["toolchain"],
+                                    peer_s=seconds, target_s=seconds / config["goals"]["speedup"])
+    return list(fastest.values())
+
+
+def save_results(kind, results, config, requested, **settings):
     if not results:
         raise SystemExit("no benchmarks ran: check the selected kernels and toolchains")
-    save(kind, {**settings, "results": results})
+    targets = time_targets(kind, results, config)
+    factor = config["goals"]["speedup"]
+    if targets:
+        print(f"\nANVL {factor}x time budgets from the fastest verified peers in this run")
+        for target in targets:
+            label = target["kernel"] or target["metric"].removesuffix("_s").replace("_", " ")
+            print(f"  {label:<14} {target['target_s'] * 1000:.5g} ms  ({target['peer']})")
+    else:
+        print("\nANVL time budgets unavailable without a verified peer timing")
+    measured = {row["toolchain"] for row in results}
+    skipped = [name for name in requested.split(",") if name not in measured]
+    save(kind, {**settings, "skipped_toolchains": skipped, "speedup_goal": factor,
+                "time_targets": targets, "results": results})
     if any(not row["ok"] for row in results):
         raise SystemExit("at least one benchmark failed")
 
@@ -258,7 +303,7 @@ def command_run(options, config, anvl):
             if ratios:
                 mean = math.exp(sum(math.log(x) for x in ratios) / len(ratios))
                 print(f"  {name:<21} {mean:6.2f}x  over {len(ratios)} kernel(s), worst {max(ratios):.2f}x")
-    save_results("run", results, size=options.size, repeat=options.repeat)
+    save_results("run", results, config, options.toolchains, size=options.size, repeat=options.repeat)
 
 
 # ---------------------------------------------------------------- compile
@@ -386,7 +431,10 @@ def command_compile(options, config, anvl):
     stamp = time.time_ns()
     results = []
     header = f"{'toolchain':<21} {'lines':>7} {'clean build s':>14} {'lines/s':>9} {'rebuild s':>10}  result"
-    print(f"{count} functions; the rebuild changes one constant in f{edited}\n")
+    print(f"{count} functions, one timing per phase. The rebuild changes one constant in f{edited}.")
+    if "anvl-interp" in names:
+        print("anvl-interp times frontend checking only. It produces no executable.")
+    print()
     print(header)
     print("-" * len(header))
     for name in names:
@@ -410,7 +458,7 @@ def command_compile(options, config, anvl):
         rate = row["lines"] / row["clean_build_s"] if row["clean_build_s"] else None
         print(f"{name:<21} {row['lines']:>7} {fmt(row['clean_build_s'], 2):>14} {fmt(rate, 0):>9} "
               f"{fmt(row['rebuild_s'], 2):>10}  {'ok' if row['ok'] else row['detail']}")
-    save_results("compile", results, functions=count)
+    save_results("compile", results, config, options.toolchains, functions=count)
 
 
 # ---------------------------------------------------------------- main

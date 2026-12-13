@@ -1,4 +1,11 @@
 {
+  "goals": {
+    "speedup": 10,
+    "scope": "Aim for one tenth of the fastest correct peer time on each matched workload. Compare Rust, Go, JavaScript, C, Zig and Python wherever the task applies. Report missing comparisons, failures and tail times separately.",
+    "implementation": "Measure from assignment through independent acceptance, including setup, debugging, retries and review. Match tasks, tools, tests and review standards. Track completion rates and escaped defects. This needs a separate study.",
+    "compilation": "Measure clean builds and one-function edits separately through a runnable artifact. Check both answers. Keep frontend checks and edit-to-run latency separate.",
+    "execution": "Measure the same inputs and required outputs with equivalent guarantees. Separate process launch through result from warm execution. Preserve checked arithmetic, ownership, contracts and host restrictions."
+  },
   "notes": [
     "Each kernel exists in ANVL, C, Rust, Zig, Go and Python with the same algorithm and data layout: no parallelism, no unsafe tricks, no SIMD intrinsics.",
     "Sources are templates: {{N}}-style placeholders are filled in from the chosen size.",
@@ -363,7 +370,7 @@
     },
     "anvl-interp": {
       "language": "anvl",
-      "note": "Today's interpreters. 'build' is `anvl check` (parse, type-check, lower), the closest thing to compile time that exists today.",
+      "note": "The build column measures frontend checking only. The run column includes compilation and interpretation.",
       "build": [
         "{anvl}",
         "check",
@@ -374,6 +381,13 @@
         "run",
         "{src}"
       ]
+    },
+    "anvl-native": {
+      "language": "anvl",
+      "note": "Opt-in Linux x86-64 standalone executable, including packaging and launcher overhead. Use an executable filesystem for --work.",
+      "build": ["{anvl}", "build", "{src}", "--native", "-o", "{out}"],
+      "run": ["{out}"],
+      "fresh_output": true
     },
     "anvl-dev": {
       "language": "anvl",
