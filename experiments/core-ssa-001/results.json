@@ -87,7 +87,7 @@
     "Publish serialization only when two external consumers require persistence and migration fixtures pass old-reader/new-writer compatibility policy."
   ],
   "production": {
-    "implementation_hash": "sha256:665ae5103caf85f65a5030bd5be4feb29c5844d387971c5db467b3a3312c7dce",
+    "implementation_hash": "sha256:52fff176b82dd2974561d08114fadf4b19c904fbc5b539764b608166897d066e",
     "test_hash": "sha256:c118c209437327463242ed0732c4dc817c6a02b2c33d1a6ecbe6f3f42d61cf6a",
     "conformance_binary_hash": "sha256:7cc9cda99c14b20fcaa3b3ab2bcf05d0a8499ebb3d32f65aa3e0406273653ad6",
     "measurement_binary_hash": "sha256:e75bd7c43b89e2175b8869b4210ad18384b4098dbadb9fa7e4ead3f00ea3949b",
@@ -147,6 +147,10 @@
     "previous_test_hash": "sha256:2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
     "previous_conformance_tool_hash": "sha256:52cbe86378b90cbe5e1b89ff77f7a88a8995aa951cfd234f6f947dc88b74d24c",
     "scope": "All 39 core_ssa tests passed on Windows and Ubuntu WSL2. Both anvl-ssa-conformance outputs matched the existing canonical result. The original 28-test and mutation counts, measurements and approval remain historical."
+  },
+  "program_revalidation_2026_12_12": {
+    "previous_implementation_hash": "sha256:665ae5103caf85f65a5030bd5be4feb29c5844d387971c5db467b3a3312c7dce",
+    "scope": "After the cleanup fix for early returns through ?, all 39 core_ssa tests passed on Windows and Ubuntu WSL2. Both conformance outputs matched the existing canonical result. The earlier record at 8cfac76 and historical campaign measurements retain their original scope."
   },
   "not_promoted": [
     "Decision 0030 or production code before repository-owner approval",
