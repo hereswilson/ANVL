@@ -136,6 +136,53 @@ try {
   assert.throws(() => compare("x".repeat(65536)), /Execution limit exceeded$/);
   assert.equal(compare("🦀".repeat(16384)), "32");
 
+  // Hold two 32-cell boxes at once. At 65536 iterations even losing one
+  // link per iteration would exhaust the 16 MiB arena. The saved text
+  // overlaps old slots on the call after a trap if free lists survive it.
+  const recycle = probe("recycle", `
+    struct Four { a: usize, b: usize, c: usize, d: usize, }
+    struct Block { p: Four, q: Four, r: Four, s: Four, }
+
+    fn unwrap(take x: Box<usize>) -> usize { unbox(take x) }
+    fn check(inout sum: usize, take v: Box<usize>, f: fn(take Box<usize>) -> usize) -> unit !{panic} {
+        sum = sum - f(take v);
+    }
+    fn main(input: text) -> usize !{alloc, panic} {
+        let n = text::byte_len(input);
+        // Recycling the small slot as a wide one would overwrite pin.
+        let small = box(n + 1_usize);
+        let pin = box(n);
+        let saved = text::clone(input);
+        assert(unbox(take small) == n + 1_usize);
+        var i = 0_usize;
+        var sum = 0_usize;
+        while i < n {
+            let row = Four { a: i, b: 2_usize, c: 3_usize, d: 4_usize };
+            let block = Block { p: row, q: row, r: row, s: row };
+            let wide = box((block, block));
+            let marker = Four { a: n, b: 0_usize, c: 0_usize, d: 0_usize };
+            let other = box((Block { p: marker, q: marker, r: marker, s: marker }, block));
+            let guard = box(i + 1_usize);
+            let a = match unbox(take wide) { (left, right) => left.q.a + right.s.d, };
+            match unbox(take other) { (first, last) => assert(first.q.a == n && last.s.a == i), };
+            sum = sum + a;
+            check(inout sum, take guard, unwrap);
+            i = i + 1_usize;
+        };
+        assert(n != 3_usize);
+        assert(unbox(take pin) == n);
+        assert(saved == input);
+        let nested = box(box(n));
+        let inner = unbox(take nested);
+        let fresh = box(7_usize);
+        assert(unbox(take inner) == n);
+        assert(unbox(take fresh) == 7_usize);
+        sum
+    }`);
+  assert.throws(() => recycle("abc"), /program panicked: AssertionFailed$/);
+  assert.equal(recycle("x".repeat(65536)), "196608");
+  assert.equal(recycle("🦀"), "12");
+
   // Both arms restore the moved vector. The synthetic failure edge
   // must not erase the reassignment at the control-flow join.
   const drain = probe("drain", `

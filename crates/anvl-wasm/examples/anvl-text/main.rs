@@ -44,8 +44,12 @@ const CONCAT: u32 = 3;
 const EQUAL: u32 = 4;
 const FIRST_USER: u32 = 5;
 
-fn entry(index: u32, start: u32) -> Function {
+fn entry(index: u32, start: u32, globals: u32) -> Function {
     let mut f = Function::new([]);
+    // A trap can leave consumed boxes linked into the previous arena.
+    for head in BUMP + 1..globals {
+        f.instructions().i32_const(0).global_set(head);
+    }
     f.instructions()
         .i32_const(0)
         .global_set(STATUS)
@@ -90,6 +94,8 @@ struct Symbols<'a> {
     functions: BTreeMap<&'a anvl_semantic::DigestDescriptor, u32>,
     // All guest parameters use i64 cells. All results use the return area.
     signatures: BTreeMap<u32, u32>,
+    // One private free-list head per recycled payload width, in i64 cells.
+    box_heads: BTreeMap<u32, u32>,
     literals: BTreeMap<&'a str, u32>,
     data: Vec<u8>,
 }
@@ -113,7 +119,7 @@ impl<'a> Symbols<'a> {
 }
 
 fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8>> {
-    use anvl_ssa::{Constant, Operation};
+    use anvl_ssa::{Constant, Operation, PureOperation};
     use wasm_encoder::{DataSection, ElementSection, Elements, RefType, TableSection, TableType};
     if program.target_pointer_width() != TargetPointerWidth::W32 || program.functions().len() > 128
     {
@@ -158,6 +164,17 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
         for ins in fun.blocks_ref().iter().flat_map(|b| b.instructions()) {
             match ins.operation() {
                 Operation::Constant(Constant::Text(s)) => symbols.literal(s)?,
+                Operation::Pure {
+                    operation: PureOperation::Unbox,
+                    result_type,
+                    ..
+                } => {
+                    let words = layouts.layout(result_type)?.words();
+                    if words != 0 {
+                        let head = BUMP + 1 + symbols.box_heads.len() as u32;
+                        symbols.box_heads.entry(words).or_insert(head);
+                    }
+                }
                 Operation::Allocate { .. } => {
                     allocating = true;
                     symbols.literal("")?;
@@ -194,7 +211,8 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     let start = (STATIC + symbols.data.len() as u32).next_multiple_of(8);
     let wrapper = functions.len();
     functions.function(0);
-    code.function(&entry(index, start));
+    let global_count = BUMP + 1 + symbols.box_heads.len() as u32;
+    code.function(&entry(index, start, global_count));
     functions.function(types.len());
     types.ty().function([], [I32]);
     let mut status = Function::new([]);
@@ -235,7 +253,7 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
         data.active(0, &ConstExpr::i32_const(STATIC as i32), symbols.data);
     }
     let mut globals = GlobalSection::new();
-    for _ in 0..4 {
+    for _ in 0..global_count {
         globals.global(
             GlobalType {
                 val_type: I32,

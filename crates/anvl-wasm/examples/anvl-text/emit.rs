@@ -15,6 +15,7 @@ use wasm_encoder::{InstructionSink, MemArg};
 struct Slot {
     first: u32,
     shape: Shape,
+    ownership: anvl_ssa::Ownership,
 }
 impl Slot {
     fn cells(&self) -> std::ops::Range<u32> {
@@ -323,10 +324,27 @@ impl Frame<'_> {
         let first = &self.slots[&args[0]];
         match op {
             A::Box => {
+                let head = self.symbols.box_heads.get(&first.shape.words());
+                if let Some(&head) = head {
+                    // Pop only an exact-size slot. The stores below overwrite
+                    // the link and every other cell before exposing this box.
+                    c.global_get(head)
+                        .if_(Empty)
+                        .global_get(head)
+                        .i64_extend_i32_u()
+                        .local_set(self.scratch)
+                        .global_get(head)
+                        .i32_load(word(0))
+                        .global_set(head)
+                        .else_();
+                }
                 c.i32_const((first.shape.words() * 8) as i32)
                     .call(ALLOC)
                     .i64_extend_i32_u()
                     .local_set(self.scratch);
+                if head.is_some() {
+                    c.end();
+                }
                 for (i, n) in first.cells().enumerate() {
                     c.local_get(self.scratch)
                         .i32_wrap_i64()
@@ -383,8 +401,8 @@ impl Frame<'_> {
         let op = ins.operation();
         let mut c = f.instructions();
         match op {
-            // Values in the arena remain valid until run returns. The next
-            // invocation reclaims the entire arena, including after a trap.
+            // Dropped values stay in the arena until the next invocation.
+            // Only an explicit consuming unbox recycles a payload slot.
             Op::Drop { .. }
             | Op::BeginAccess { .. }
             | Op::EndAccess { .. }
@@ -544,6 +562,20 @@ impl Frame<'_> {
                         .i32_wrap_i64()
                         .i64_load(word(i * 8));
                 }
+                // SSA rejects borrowed operands and consumes the affine box.
+                // With its payload now on the stack, the first cell is free
+                // to hold the next link. Nested boxes keep their own slots.
+                if arg(0).ownership == anvl_ssa::Ownership::Affine
+                    && let Some(&head) = self.symbols.box_heads.get(&out.shape.words())
+                {
+                    c.local_get(arg(0).first)
+                        .i32_wrap_i64()
+                        .global_get(head)
+                        .i32_store(word(0))
+                        .local_get(arg(0).first)
+                        .i32_wrap_i64()
+                        .global_set(head);
+                }
             }
             P::ConstructRecord { field_ordinals, .. } => {
                 let mut fields = field_ordinals.iter().zip(args).collect::<Vec<_>>();
@@ -659,7 +691,14 @@ pub fn function(
         if next > 4096 {
             return Err("text function exceeds local budget".into());
         }
-        slots.insert(def.id(), Slot { first, shape });
+        slots.insert(
+            def.id(),
+            Slot {
+                first,
+                shape,
+                ownership: def.ownership(),
+            },
+        );
     }
     let params: u32 = blocks[0]
         .parameters()
