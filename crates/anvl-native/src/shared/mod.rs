@@ -49,12 +49,17 @@ impl Operands {
 pub enum Target {
     WindowsX64V2,
     LinuxX64V2,
+    /// Experimental ELF object emission only. No matching execution SDK.
+    #[cfg(feature = "native-arm64")]
+    LinuxArm64,
 }
 
 /// Physical register convention selected by private shared-call ABI version 1.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RegisterConvention {
     SysV64,
+    #[cfg(feature = "native-arm64")]
+    Aapcs64,
 }
 
 impl Target {
@@ -62,10 +67,16 @@ impl Target {
         match self {
             Self::WindowsX64V2 => "x86_64-pc-windows-msvc",
             Self::LinuxX64V2 => "x86_64-unknown-linux-gnu",
+            #[cfg(feature = "native-arm64")]
+            Self::LinuxArm64 => "aarch64-unknown-linux-gnu",
         }
     }
     pub const fn cpu(self) -> &'static str {
-        "x86-64-v2"
+        match self {
+            Self::WindowsX64V2 | Self::LinuxX64V2 => "x86-64-v2",
+            #[cfg(feature = "native-arm64")]
+            Self::LinuxArm64 => "armv8-a",
+        }
     }
     pub const fn abi_version(self) -> &'static str {
         "anvl-private-shared-call/1"
@@ -74,7 +85,11 @@ impl Target {
         "anvl-native-runtime/1"
     }
     pub const fn register_convention(self) -> RegisterConvention {
-        RegisterConvention::SysV64
+        match self {
+            Self::WindowsX64V2 | Self::LinuxX64V2 => RegisterConvention::SysV64,
+            #[cfg(feature = "native-arm64")]
+            Self::LinuxArm64 => RegisterConvention::Aapcs64,
+        }
     }
 }
 

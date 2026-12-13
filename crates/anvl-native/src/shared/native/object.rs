@@ -27,26 +27,28 @@ fn symbol(
         flags: SymbolFlags::None,
     })
 }
+fn generic(kind: RelocationKind, encoding: RelocationEncoding, size: u8) -> RelocationFlags {
+    RelocationFlags::Generic {
+        kind,
+        encoding,
+        size,
+    }
+}
 fn reloc(
     obj: &mut Object<'_>,
     section: ::object::write::SectionId,
     offset: u64,
     symbol: ::object::write::SymbolId,
     addend: i64,
-    format: (RelocationKind, RelocationEncoding, u8),
+    flags: RelocationFlags,
 ) -> Result<(), NativeError> {
-    let (kind, encoding, size) = format;
     obj.add_relocation(
         section,
         Relocation {
             offset,
             symbol,
             addend,
-            flags: RelocationFlags::Generic {
-                kind,
-                encoding,
-                size,
-            },
+            flags,
         },
     )
     .map_err(error)
@@ -59,16 +61,14 @@ pub(super) fn emit(
     debug: &DebugLines,
     cie: Option<gimli::write::CommonInformationEntry>,
 ) -> Result<Vec<u8>, NativeError> {
-    let coff = p.target == Target::WindowsX64V2;
-    let mut object = Object::new(
-        if coff {
-            BinaryFormat::Coff
-        } else {
-            BinaryFormat::Elf
-        },
-        Architecture::X86_64,
-        Endianness::Little,
-    );
+    let (format, architecture) = match p.target {
+        Target::WindowsX64V2 => (BinaryFormat::Coff, Architecture::X86_64),
+        Target::LinuxX64V2 => (BinaryFormat::Elf, Architecture::X86_64),
+        #[cfg(feature = "native-arm64")]
+        Target::LinuxArm64 => (BinaryFormat::Elf, Architecture::Aarch64),
+    };
+    let coff = format == BinaryFormat::Coff;
+    let mut object = Object::new(format, architecture, Endianness::Little);
     let text = object.section_id(StandardSection::Text);
     let data = object.section_id(StandardSection::ReadOnlyData);
     let mut functions = Vec::with_capacity(compiled.len());
@@ -123,7 +123,7 @@ pub(super) fn emit(
             start + (i * 8) as u64,
             *function,
             0,
-            (RelocationKind::Absolute, RelocationEncoding::Generic, 64),
+            generic(RelocationKind::Absolute, RelocationEncoding::Generic, 64),
         )?;
     }
     let (type_data, field_data) = layout::descriptors(p);
@@ -194,8 +194,8 @@ pub(super) fn emit(
             }
             .copied()
             .ok_or(NativeError::Invalid("object symbol"))?;
-            let (kind, encoding, size) = match kind {
-                Reloc::X86CallPCRel4 => (
+            let flags = match (architecture, kind) {
+                (Architecture::X86_64, Reloc::X86CallPCRel4) => generic(
                     if coff {
                         RelocationKind::Relative
                     } else {
@@ -204,11 +204,27 @@ pub(super) fn emit(
                     RelocationEncoding::X86Branch,
                     32,
                 ),
-                Reloc::X86PCRel4 => (RelocationKind::Relative, RelocationEncoding::Generic, 32),
-                Reloc::Abs8 => (RelocationKind::Absolute, RelocationEncoding::Generic, 64),
+                (Architecture::X86_64, Reloc::X86PCRel4) => {
+                    generic(RelocationKind::Relative, RelocationEncoding::Generic, 32)
+                }
+                (Architecture::Aarch64, Reloc::Arm64Call) => generic(
+                    RelocationKind::Relative,
+                    RelocationEncoding::AArch64Call,
+                    26,
+                ),
+                // Non-PIC AArch64 loads local addresses with an ADRP / ADD pair.
+                (Architecture::Aarch64, Reloc::Aarch64AdrPrelPgHi21) => RelocationFlags::Elf {
+                    r_type: ::object::elf::R_AARCH64_ADR_PREL_PG_HI21,
+                },
+                (Architecture::Aarch64, Reloc::Aarch64AddAbsLo12Nc) => RelocationFlags::Elf {
+                    r_type: ::object::elf::R_AARCH64_ADD_ABS_LO12_NC,
+                },
+                (_, Reloc::Abs8) => {
+                    generic(RelocationKind::Absolute, RelocationEncoding::Generic, 64)
+                }
                 _ => {
                     return Err(NativeError::Object(format!(
-                        "unsupported x64 relocation: {kind:?}"
+                        "unsupported {architecture:?} relocation: {kind:?}"
                     )));
                 }
             };
@@ -218,7 +234,7 @@ pub(super) fn emit(
                 offsets[i] + u64::from(offset),
                 target,
                 addend,
-                (kind, encoding, size),
+                flags,
             )?;
         }
     }
@@ -245,7 +261,7 @@ pub(super) fn emit(
                     record + field,
                     target,
                     addend,
-                    (RelocationKind::ImageOffset, RelocationEncoding::Generic, 32),
+                    generic(RelocationKind::ImageOffset, RelocationEncoding::Generic, 32),
                 )?;
             }
         }
@@ -544,7 +560,7 @@ fn add_dwarf_relocations(
             r.offset as u64,
             symbol,
             r.addend,
-            (
+            generic(
                 if r.relative {
                     RelocationKind::Relative
                 } else if coff && is_section {

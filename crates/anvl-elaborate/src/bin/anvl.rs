@@ -56,6 +56,7 @@ fn run() -> Result<(), String> {
     };
     let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
+    let mut object_target = None;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
     let mut listen = None;
@@ -117,7 +118,7 @@ fn run() -> Result<(), String> {
         if command == "build"
             && !matches!(
                 text,
-                "-o" | "--native" | "--workers" | "--native-opt" | "--std"
+                "-o" | "--native" | "--workers" | "--native-opt" | "--std" | "--emit-object"
             )
         {
             return Err(usage());
@@ -137,6 +138,9 @@ fn run() -> Result<(), String> {
             with_std = true;
         } else if command == "build" && text == "-o" && output.is_none() {
             output = Some(arguments.next().ok_or_else(usage)?);
+        } else if command == "build" && text == "--emit-object" && object_target.is_none() {
+            let triple = arguments.next().ok_or_else(usage)?;
+            object_target = Some(build::object_target(&triple)?);
         } else if command == "run" && text == "--input" && input_path.is_none() {
             input_path = Some(arguments.next().ok_or_else(usage)?);
         } else if serving && text == "--listen" && listen.is_none() {
@@ -300,7 +304,7 @@ fn run() -> Result<(), String> {
                     started.elapsed().as_secs_f64() * 1000.0
                 );
             }
-            let lowered = compare_lowering(&program, workers)?;
+            let lowered = compare_lowering(&program, workers, None)?;
             std::mem::forget((program, lowered));
         } else {
             std::mem::forget(compiled);
@@ -309,27 +313,22 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     let shared = if compare_lowered || native || compare_native {
-        compare_lowering(&compiled.program, workers)?
+        compare_lowering(&compiled.program, workers, object_target)?
     } else {
         None
     };
     if let Some(output) = output {
-        return build::emit(
-            shared.as_ref().ok_or("native lowering is unsupported")?,
-            &bytes,
-            Path::new(&output),
-            shared::native::Options {
-                workers,
-                optimization: native_optimization,
-                verifier: true,
-                debug: native_debug_lines(
-                    &path,
-                    &bytes,
-                    &compiled.source_locations,
-                    &compiled.program,
-                ),
-            },
-        );
+        let program = shared.as_ref().ok_or("native lowering is unsupported")?;
+        let options = shared::native::Options {
+            workers,
+            optimization: native_optimization,
+            verifier: true,
+            debug: native_debug_lines(&path, &bytes, &compiled.source_locations, &compiled.program),
+        };
+        if object_target.is_some() {
+            return build::emit_object(program, Path::new(&output), options);
+        }
+        return build::emit(program, &bytes, Path::new(&output), options);
     }
     let graph = compiled.graph;
     let program = compiled.program;
@@ -868,12 +867,13 @@ fn native_comparison(
 fn compare_lowering(
     program: &anvl_ssa::VerifiedProgram,
     workers: std::num::NonZeroUsize,
+    target: Option<shared::Target>,
 ) -> Result<Option<shared::VerifiedLoweredProgram>, String> {
-    let target = if cfg!(windows) {
+    let target = target.unwrap_or(if cfg!(windows) {
         shared::Target::WindowsX64V2
     } else {
         shared::Target::LinuxX64V2
-    };
+    });
     let started = std::time::Instant::now();
     let verified =
         match shared::lower_and_verify(program, target, shared::Limits::default(), workers) {
@@ -990,7 +990,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--emit-object aarch64-unknown-linux-gnu] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

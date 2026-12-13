@@ -305,6 +305,34 @@ observation/replay protocol. Unsupported representations produce an error.
 `examples/basics/run.py --compare-native` also reports native coverage.
 Plain `anvl run` continues to use the reference and SSA interpreters.
 
+**Experimental Linux Arm64 objects.** Build the CLI with `native-arm64`
+to cross-compile without an Arm64 machine. The output is a relocatable
+Armv8-A ELF object for ANVL's private worker ABI. Linking requires an
+AArch64 runtime and Linux toolchain. The host linker and `run --native`
+continue to accept only their own x86-64 target.
+
+```sh
+cargo build --locked -p anvl-elaborate --features native-arm64 --bin anvl
+target/debug/anvl build examples/quickstart.anvl --native \
+  --emit-object aarch64-unknown-linux-gnu -o quickstart.o
+```
+
+On Linux or WSL, test both native optimization levels with an AArch64 Linux
+cross compiler, static libc and QEMU. The first command checks two programs
+over every pair of unsigned bytes using a C test driver. The second boots a
+Linux kernel with initramfs and seccomp support to run the actual sandboxed
+workers. Set `ARM64_KERNEL` to a bootable Arm64 Linux kernel image.
+
+```sh
+cargo test --locked -p anvl-elaborate --features native-arm64 --test arm64 -- --include-ignored
+python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL"
+```
+
+The tests default to `aarch64-linux-gnu-gcc`, `qemu-aarch64` and
+`qemu-system-aarch64`. Override executable paths with `AARCH64_CC`,
+`QEMU_AARCH64` and `QEMU_SYSTEM_AARCH64`. If you set `CARGO_TARGET_DIR`,
+substitute its `debug/anvl` path in both examples.
+
 Native primitive, helper and ABI conformance uses separate AOT test processes
 and the same pinned SDK. Run the regular suite with
 `cargo test --release --locked -p anvl-native --features native-dev --lib conformance`.

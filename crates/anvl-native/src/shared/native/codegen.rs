@@ -115,9 +115,12 @@ fn wire_types(w: &WireValue) -> Vec<ir::Type> {
         .collect()
 }
 fn signature(s: &Signature, target: Target) -> ir::Signature {
-    // A private SysV register-pair ABI on both x64 targets; C boundaries use C's ABI.
+    // Cranelift's SystemV uses AAPCS64 registers on Linux AArch64.
+    // Both x64 targets keep the private SysV convention. Helpers use the platform ABI.
     let cc = match target.register_convention() {
         RegisterConvention::SysV64 => isa::CallConv::SystemV,
+        #[cfg(feature = "native-arm64")]
+        RegisterConvention::Aapcs64 => isa::CallConv::SystemV,
     };
     let mut out = ir::Signature::new(cc);
     if s.result_wire.class == WireClass::Address {
@@ -169,9 +172,16 @@ pub(super) fn isa(target: Target, options: &Options) -> Result<isa::OwnedTargetI
             .map_err(|_| NativeError::Invalid("target triple"))?,
     )
     .map_err(|e| NativeError::Codegen(e.to_string()))?;
-    builder
-        .enable(target.cpu())
-        .map_err(|e| NativeError::Codegen(e.to_string()))?;
+    match target {
+        Target::WindowsX64V2 | Target::LinuxX64V2 => {
+            builder
+                .enable(target.cpu())
+                .map_err(|e| NativeError::Codegen(e.to_string()))?;
+        }
+        // Cranelift's baseline Armv8-A needs no optional ISA extensions.
+        #[cfg(feature = "native-arm64")]
+        Target::LinuxArm64 => {}
+    }
     builder
         .finish(settings::Flags::new(flags))
         .map_err(|e| NativeError::Codegen(e.to_string()))
@@ -186,7 +196,13 @@ pub(super) fn artifact_identity(p: &LoweredProgram) -> Result<([u8; 32], Vec<u32
     hash.update(p.target.cpu());
     hash.update(p.target.abi_version());
     hash.update(p.target.runtime_abi_version());
-    hash.update(RUNTIME.unwrap_or_default());
+    match p.target {
+        Target::WindowsX64V2 | Target::LinuxX64V2 => hash.update(RUNTIME.unwrap_or_default()),
+        // The cross-object has no admitted runtime yet. Its identity must not
+        // depend on the presence or bytes of the build host's x64 runtime.
+        #[cfg(feature = "native-arm64")]
+        Target::LinuxArm64 => hash.update(b"anvl-unlinked-object/1\0"),
+    }
     for f in &p.functions {
         starts.push(sites);
         sites = sites

@@ -10,7 +10,11 @@
 #include <string.h>
 #include <limits.h>
 #include <time.h>
+#if defined(__aarch64__) && defined(__linux__)
+#include <fenv.h>
+#else
 #include <immintrin.h>
+#endif
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -314,7 +318,11 @@ int main(int argc, char **argv) {
 #endif
     put32(report + 8, 31); header(12, 11); write_all(report, 12);
     /* Descriptor requires gradual underflow and round-to-nearest, ties-to-even. */
+#if defined(__aarch64__) && defined(__linux__)
+    if (fesetenv(FE_DFL_ENV)) infrastructure(5);
+#else
     _mm_setcsr(_mm_getcsr() & ~((3u << 13) | (1u << 15) | (1u << 6)));
+#endif
 #ifdef _WIN32
     LARGE_INTEGER frequency;
     if (!QueryPerformanceFrequency(&frequency) || frequency.QuadPart <= 0)

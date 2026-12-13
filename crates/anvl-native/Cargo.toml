@@ -10,6 +10,7 @@ license.workspace = true
 
 [features]
 native-dev = ["dep:cranelift-codegen", "dep:cranelift-frontend", "dep:gimli", "dep:object"]
+native-arm64 = ["native-dev", "cranelift-codegen/arm64"]
 
 [dependencies]
 anvl-runtime = { path = "../anvl-runtime" }
