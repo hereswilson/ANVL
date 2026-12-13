@@ -15,6 +15,13 @@ fn scalar(src: text, pos: usize) -> u32 !{panic} {
 fn distance(src: text, left: usize, m: usize, right: usize, n: usize) -> usize !{panic} {
     // The caller puts the shorter word in the columns. Allocate two rows
     // here for this pair, then swap their offsets after each row.
+    // Decode each column once per pair. Only n slots are read.
+    var columns = [0_u32; 1024];
+    var k = 0_usize;
+    while k < n {
+        columns[k] = scalar(src, right + k);
+        k = k + 1_usize;
+    };
     var rows = [0_u32; 2050];
     var prev = 0_usize;
     var next = 1025_usize;
@@ -29,7 +36,7 @@ fn distance(src: text, left: usize, m: usize, right: usize, n: usize) -> usize !
         rows[next] = u32(row + 1_usize);
         col = 0_usize;
         while col < n {
-            let substitution = if a == scalar(src, right + col) { 0_u32 } else { 1_u32 };
+            let substitution = if a == columns[col] { 0_u32 } else { 1_u32 };
             let diag = rows[prev + col] + substitution;
             let up = rows[prev + col + 1_usize];
             let side = rows[next + col];

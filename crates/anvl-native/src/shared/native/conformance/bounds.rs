@@ -26,6 +26,40 @@ fn index(x: u64) -> anvl_runtime::MachineInput {
 }
 
 #[test]
+fn an_unsigned_branch_proves_only_its_own_index_on_the_bounded_path() {
+    for (body, calls) in [
+        ("if x < 4_usize { xs[x] } else { 0_u32 }", 0),
+        ("if x >= 4_usize { 0_u32 } else { xs[x] }", 0),
+        ("if x <= 3_usize { xs[x] } else { 0_u32 }", 0),
+        ("if x <= 4_usize { xs[x] } else { 0_u32 }", 1),
+        ("if x < 4_usize { 0_u32 } else { xs[x] }", 1),
+        (
+            "if x <= 18446744073709551615_usize { xs[x] } else { 0_u32 }",
+            1,
+        ),
+        ("let i = if x < 4_usize { x } else { 4_usize }; xs[i]", 1),
+        ("if x < 4_usize { xs[x | 4_usize] } else { 0_u32 }", 1),
+    ] {
+        let p = lowered(&format!(
+            "module main; fn main(x:usize)->u32 !{{panic}} {{
+                let xs = [11_u32,13_u32,17_u32,19_u32]; {body}
+            }}"
+        ));
+        let artifact = compile(&p, &Options::default()).unwrap();
+        assert_eq!(panic_calls(&artifact), calls, "{body}");
+        let linked = artifact.link(NonZeroUsize::MIN).unwrap();
+        for x in [0, 3, 4, u64::MAX] {
+            let input = index(x);
+            assert_eq!(
+                linked.execute(&input).unwrap().observation,
+                interpret_with_input(&p, &input, ExecutionLimits::default()).unwrap(),
+                "{body} at {x}"
+            );
+        }
+    }
+}
+
+#[test]
 fn proven_constant_and_masked_indices_need_no_panic_branch() {
     let p = lowered(
         "module main; fn main(x:usize)->u32 !{panic} {

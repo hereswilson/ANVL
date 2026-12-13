@@ -1,4 +1,62 @@
+use super::{End, Function, IntCC, verify};
 use cranelift_codegen::ir::{DataFlowGraph, InstructionData, Opcode, Value, types};
+
+// A fact is local to a branch edge. Never reuse one across a join, a loop
+// header, or an entry reached without taking the branch. The CLIF Value
+// identity follows ordinary SSA copies but cannot follow a reassignment.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Incoming {
+    edges: usize,
+    bound: Option<(Value, u64)>,
+}
+
+pub(super) fn incoming(f: &Function) -> Vec<Incoming> {
+    let mut result = vec![Incoming::default(); f.blocks.len()];
+    result[0].edges = 1;
+    for block in &f.blocks {
+        for edge in verify::edges(&block.end) {
+            result[edge.target as usize].edges += 1;
+        }
+    }
+    result
+}
+
+impl Incoming {
+    pub(super) fn proves(self, index: Value, length: u64) -> bool {
+        self.edges == 1
+            && self
+                .bound
+                .is_some_and(|(v, end)| index == v && end <= length)
+    }
+
+    pub(super) fn record(incoming: &mut [Self], dfg: &DataFlowGraph, condition: Value, end: &End) {
+        let End::Branch { yes, no, .. } = end else {
+            return;
+        };
+        let Some(inst) = dfg.value_def(condition).inst() else {
+            return;
+        };
+        let InstructionData::IntCompare {
+            opcode: Opcode::Icmp,
+            cond,
+            args: [index, limit],
+        } = dfg.insts[inst]
+        else {
+            return;
+        };
+        let Some(limit) = literal(dfg, limit) else {
+            return;
+        };
+        let (edge, bound) = match cond {
+            IntCC::UnsignedLessThan => (yes, Some(limit)),
+            IntCC::UnsignedGreaterThanOrEqual => (no, Some(limit)),
+            IntCC::UnsignedLessThanOrEqual => (yes, limit.checked_add(1)),
+            IntCC::UnsignedGreaterThan => (no, limit.checked_add(1)),
+            _ => return,
+        };
+        incoming[edge.target as usize].bound = bound.map(|end| (index, end));
+    }
+}
 
 fn definition(dfg: &DataFlowGraph, value: Value) -> Option<&InstructionData> {
     if dfg.value_type(value) != types::I64 {

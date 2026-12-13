@@ -16,6 +16,9 @@ use sha2::{Digest, Sha256};
 use smallvec::SmallVec;
 use std::time::Instant;
 
+#[cfg(test)]
+mod array_tests;
+mod arrays;
 mod bounds;
 pub(super) mod storage;
 mod text;
@@ -434,6 +437,7 @@ struct Builder<'a, 'p> {
     input_text: Option<text::InputText>,
     return_address: Option<Value>,
     phi_slots: FxHashMap<Reg, ir::StackSlot>,
+    private_arrays: rustc_hash::FxHashSet<Reg>,
     stack_bytes: usize,
     refs: FxHashMap<(u32, u32), ir::FuncRef>,
     signature_refs: FxHashMap<u32, ir::SigRef>,
@@ -898,20 +902,16 @@ impl Builder<'_, '_> {
         {
             let repr = self.repr(*r)?;
             let v = self.values(*r)?;
-            if self.snapshots(repr) {
+            if let Some(&slot) = self.phi_slots.get(param) {
                 let temp = self.materialize(repr, v)?;
-                copies.push((i, repr, *param, temp));
+                copies.push((i, repr, slot, temp));
                 values.push(Values::new());
             } else {
                 values.push(v);
             }
         }
         // Snapshot all inputs before overwriting any phi storage (including swaps).
-        for (i, repr, param, temp) in copies {
-            let slot = *self
-                .phi_slots
-                .get(&param)
-                .ok_or(NativeError::Invalid("phi storage"))?;
+        for (i, repr, slot, temp) in copies {
             let pointer = self.b.ins().stack_addr(types::I64, slot, 0);
             self.copy_bytes(pointer, temp, repr.size(&self.p.layouts));
             values[i] = self.load_mode(repr, pointer, false)?;
@@ -921,10 +921,10 @@ impl Builder<'_, '_> {
     fn branch(&mut self, condition: Value, yes: &Edge, no: &Edge) -> Result<(), NativeError> {
         let snapshots = [yes, no].iter().any(|edge| {
             self.f
-                .operands(edge.arguments)
+                .operands(self.f.blocks[edge.target as usize].parameters)
                 .unwrap()
                 .iter()
-                .any(|r| self.snapshots(self.repr(*r).unwrap()))
+                .any(|r| self.phi_slots.contains_key(r))
         });
         if !snapshots {
             let y = self.args(yes)?;
@@ -1283,7 +1283,7 @@ impl Builder<'_, '_> {
             ),
         })
     }
-    fn operation(&mut self, op: &Op) -> Result<(), NativeError> {
+    fn operation(&mut self, op: &Op, optimization: Optimization) -> Result<(), NativeError> {
         match op {
             Op::Function { result, function } => {
                 let function = self.function(0, *function);
@@ -1328,6 +1328,13 @@ impl Builder<'_, '_> {
                 if self.indirect(repr) {
                     let address = self.slot(repr)?;
                     self.zero_bytes(address, repr.size(&self.p.layouts));
+                    if optimization == Optimization::Speed
+                        && a.element.scalar_kind().is_some()
+                        && arrays::zero_seed(&self.b.func.dfg, &seed)
+                    {
+                        self.put(*result, [address]);
+                        return Ok(());
+                    }
                     let head = self.b.create_block();
                     let body = self.b.create_block();
                     let end = self.b.create_block();
@@ -1374,7 +1381,9 @@ impl Builder<'_, '_> {
                 let a = self.p.layouts[repr.aggregate_id().unwrap() as usize]
                     .array
                     .unwrap();
-                let pointer = if self.indirect(repr) && matches!(op, Op::Index { .. }) {
+                let pointer = if self.indirect(repr)
+                    && (matches!(op, Op::Index { .. }) || self.private_arrays.contains(result))
+                {
                     self.one(*base)?
                 } else {
                     self.materialize(repr, self.values(*base)?)?
@@ -1915,7 +1924,7 @@ impl Builder<'_, '_> {
         }
         Ok(())
     }
-    fn terminator(&mut self, end: &End) -> Result<(), NativeError> {
+    fn terminator(&mut self, end: &End, incoming: bounds::Incoming) -> Result<(), NativeError> {
         match end {
             End::Return(r) => {
                 let values = self.values(*r)?;
@@ -1944,7 +1953,7 @@ impl Builder<'_, '_> {
                     } else {
                         result
                     };
-                    return self.terminator(&End::Return(result));
+                    return self.terminator(&End::Return(result), incoming);
                 }
                 let args = self.args(e)?;
                 self.b.ins().jump(self.blocks[e.target as usize], &args);
@@ -1957,7 +1966,8 @@ impl Builder<'_, '_> {
                 if let Predicate::InBounds { index, length } =
                     self.f.checks[*check as usize].predicate
                     && self.kind(index)? == ScalarType::Usize
-                    && bounds::proven(&self.b.func.dfg, self.one(index)?, length)
+                    && (incoming.proves(self.one(index)?, length)
+                        || bounds::proven(&self.b.func.dfg, self.one(index)?, length))
                 {
                     let args = self.args(yes)?;
                     self.b.ins().jump(self.blocks[yes.target as usize], &args);
@@ -2017,6 +2027,7 @@ fn build_function(
     let mut values = vec![None; f.types.len()];
     let mut stack_bytes = 0usize;
     let mut phi_slots = FxHashMap::default();
+    let private_arrays = arrays::private_arrays(p, f, options.optimization);
     let mut blocks = Vec::with_capacity(f.blocks.len());
     for block in &f.blocks {
         let clif = b.create_block();
@@ -2029,12 +2040,14 @@ fn build_function(
             .map_err(|_| NativeError::Invalid("block parameters"))?
         {
             let repr = f.types[*r as usize].ok_or(NativeError::Invalid("parameter type"))?;
-            if repr.aggregate_id().is_some_and(|id| {
-                meta.layouts[id as usize]
-                    .cells
-                    .iter()
-                    .any(|c| c.indirect.is_some())
-            }) {
+            if !private_arrays.contains(r)
+                && repr.aggregate_id().is_some_and(|id| {
+                    meta.layouts[id as usize]
+                        .cells
+                        .iter()
+                        .any(|c| c.indirect.is_some())
+                })
+            {
                 phi_slots.insert(*r, create_slot(&mut b, repr, p, &mut stack_bytes)?);
             }
             values[*r as usize] = Some(
@@ -2066,6 +2079,7 @@ fn build_function(
         input_text: None,
         return_address: None,
         phi_slots,
+        private_arrays,
         stack_bytes,
         refs: FxHashMap::default(),
         signature_refs: FxHashMap::default(),
@@ -2114,6 +2128,7 @@ fn build_function(
             _ => {}
         }
     }
+    let mut incoming = bounds::incoming(f);
     for index in order.into_iter().rev() {
         let block = &f.blocks[index];
         build.b.switch_to_block(build.blocks[index]);
@@ -2149,7 +2164,7 @@ fn build_function(
             } else {
                 SourceLoc::default()
             });
-            build.operation(&f.operations[i])?;
+            build.operation(&f.operations[i], options.optimization)?;
         }
         if let End::Panic { site, .. } = block.end {
             let line = f.sites[site as usize]
@@ -2169,7 +2184,15 @@ fn build_function(
                 SourceLoc::default()
             });
         }
-        build.terminator(&block.end)?;
+        if let End::Branch { condition, .. } = block.end {
+            bounds::Incoming::record(
+                &mut incoming,
+                &build.b.func.dfg,
+                build.one(condition)?,
+                &block.end,
+            );
+        }
+        build.terminator(&block.end, incoming[index])?;
     }
     build.b.seal_all_blocks();
     build.b.finalize(frontend);
@@ -2231,6 +2254,7 @@ fn build_entry(
         input_text: None,
         return_address: None,
         phi_slots: FxHashMap::default(),
+        private_arrays: Default::default(),
         stack_bytes: 0,
         refs: FxHashMap::default(),
         signature_refs: FxHashMap::default(),
@@ -2403,6 +2427,7 @@ pub(super) fn primitive_probe(
             input_text: None,
             return_address: None,
             phi_slots: FxHashMap::default(),
+            private_arrays: Default::default(),
             stack_bytes: 0,
             refs: FxHashMap::default(),
             signature_refs: FxHashMap::default(),
@@ -2447,7 +2472,7 @@ pub(super) fn primitive_probe(
         }
         builder.b.ins().return_(&[]);
         builder.b.switch_to_block(yes);
-        builder.operation(op).unwrap();
+        builder.operation(op, optimization).unwrap();
         let bits = builder.bits(*result).unwrap();
         let one = builder.int(1);
         for (offset, value) in [(0, bits[0]), (8, bits[1]), (16, one)] {
