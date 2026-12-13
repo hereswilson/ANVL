@@ -153,7 +153,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](crates/anvl-wasm/tests/emitter.rs), [Component packaging](crates/anvl-wasm/tests/component.rs) and [source cases](crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. Both native modes now run directly on the updated Ubuntu host. | Repeat the separate [native](crates/anvl-native/tests/native_scalar.rs) and [standalone](crates/anvl-elaborate/tests/standalone.rs) checks on the pinned Windows MSVC target. Release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](crates/anvl-native/tests/shared_scalar.rs), [function](crates/anvl-native/tests/shared_function.rs) and [aggregate](crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](spec/decisions/0053-cranelift-dev-backend.md) and [0054](spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](crates/anvl-elaborate/tests/cli.rs) and [native](crates/anvl-native/tests/native_scalar.rs) tests exercise both modes on Windows MSVC and Ubuntu x86-64. | [Standalone builds](crates/anvl-elaborate/tests/standalone.rs) require Linux x86-64. Verify the Windows Arm64 interpreter on hardware. Windows standalone packaging, a second native ISA, release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -169,6 +169,28 @@ choices outside the milestone and selected-feature counts.
 | ADOPT0 Developer preview | Planned | The [agent workflow pilot](experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
 
 ### Reading the native and application plans
+
+**Windows native execution, December 13, 2026.** A per-user installation
+of MSVC `14.44.35207` and Windows SDK `10.0.26100.0` matched all ten
+Windows [SDK hashes](crates/anvl-native/src/shared/native-sdk.json)
+including Clang and the linker. The [SDK lookup](crates/anvl-native/src/dev_sdk.rs)
+selects one layout with matching header versions before checking the pins.
+The x64 release CLI returned 42 with `--native-opt none` and `speed`.
+Both modes matched the interpreters on the ten [telemetry cases](examples/telemetry-validation/browser/build.mjs).
+Across all 19 [example suites](examples/basics/run.py), 496 of 496
+settled cases passed. Both native modes matched all 313 values and 57
+panics. The other 126 cases checked rejection. With provisional probes
+included, 405 of 406 expected executions reached native comparison and
+matched. Function-value case 17 stopped at `O4002` as on Ubuntu.
+The Windows [standalone command](crates/anvl-elaborate/src/bin/anvl/build.rs)
+rejected the build with the Linux x86-64 requirement.
+
+The Windows x64 host also cross-compiled the CLI for x86 and Arm64.
+The x86 interpreter returned 42 on the quickstart and passed all 46
+settled basic probes and all 11 programs (600-second per-program timeout
+for the debug build). It rejected `--native` as expected. The Arm64 PE
+header was checked, with execution still unverified. These CLI builds
+leave native code generation limited to the two x86-64 targets.
 
 **Ubuntu native linking restored, December 13, 2026.** The
 [SDK manifest](crates/anvl-native/src/shared/native-sdk.json) now pins
@@ -240,6 +262,8 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
 <!-- test crates/anvl-native/tests/shared_function.rs 26A65766C5616C49C521C37C6723F1AB83B0B16C85E9A9358D4B05EC021819CA -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
+<!-- test crates/anvl-elaborate/tests/cli.rs D62652970279D2415D29214A8E68B32AE7E085CB9FBBEC8AC3224C61E632029C -->
+<!-- test crates/anvl-native/tests/native_scalar.rs 28BF405DF2A2E8AC6AF4F299CDC02226235A7AD44CE5FEA1D9D4BC3AD7A22DAF -->
 <!-- test crates/anvl-elaborate/tests/programs.rs 41D662E5C7F48A79D695A95E31182B5055F42297D9D18BE145AE41D5909324B3 -->
 
 <details>

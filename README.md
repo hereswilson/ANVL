@@ -270,9 +270,22 @@ after updating the pins. The `--compare-native` command below requires native
 execution at both optimization levels. It prints `native: matched` and returns
 `42` on success. A regular test run can skip SDK-dependent tests.
 
-For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
-in WSL2 for native execution. From the same checkout in Ubuntu, keep the
-Linux build artifacts separate and compare both native modes with the interpreters.
+On Windows x64, use an MSVC developer shell to build the CLI. ANVL looks
+for the pinned headers in Visual Studio 2022 Community, then Build Tools
+(both with the system Windows Kits), then a per-user installation under
+`%LOCALAPPDATA%\Programs\ANVL\BuildTools`. The last layout contains both
+`VC\Tools\MSVC\14.44.35207` and `Windows Kits\10`. ANVL uses one layout
+for headers and libraries. A mismatched library hash stops native execution.
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $PWD 'target\msvc'
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+& "$env:CARGO_TARGET_DIR\release\anvl.exe" run examples/quickstart.anvl --compare-native --compare-lowered
+```
+
+Windows supports `run --native` on x86-64. Standalone `build --native`
+requires Linux x86-64. To test Ubuntu in WSL2 from the same checkout, keep
+the Linux build artifacts separate and compare both native modes with the interpreters.
 
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/anvl-ailang-target"
