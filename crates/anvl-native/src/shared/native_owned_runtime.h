@@ -128,16 +128,35 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
         /* Only this immutable, fully validated input can use its own cursor.
            Keep the byte bounds checked even when the width is known. */
         static struct text_cursor entry;
-        if (entry.after && index==entry.index) return entry.scalar;
-        uint64_t pos=0,offset=0;
-        if (entry.after && index>entry.index) {pos=entry.index+1;offset=entry.after;}
+        /* Sequential reads only need the cursor. For seeks, remember the
+           byte offset of every 64th scalar up to the furthest seek. A
+           scalar start in the bounded START payload always fits in u16. */
+        enum { STRIDE=64 };
+        static uint16_t checkpoints[65536/STRIDE];
+        static unsigned last;
+        uint64_t pos=index,offset=entry.after;
+        if (!entry.after || index!=entry.index+1) {
+            if (entry.after && index==entry.index) return entry.scalar;
+            if (length>65536) infrastructure(36);
+            uint64_t page=index/STRIDE;
+            if (page>last) page=last;
+            pos=page*STRIDE;
+            offset=checkpoints[page];
+        }
         for (;;++pos) {
             if (offset>=length) infrastructure(36);
             const unsigned char *p=bytes+offset;
             unsigned lead=p[0],n=lead<128?1:lead<224?2:lead<240?3:4;
             if (n>length-offset) infrastructure(36);
             offset+=n;
-            if (pos!=index) continue;
+            if (pos!=index) {
+                /* pos+1 <= index < input_scalars <= length. */
+                if ((pos+1)%STRIDE==0) {
+                    last=(unsigned)((pos+1)/STRIDE);
+                    checkpoints[last]=(uint16_t)offset;
+                }
+                continue;
+            }
             uint32_t value;
             if (n==1) value=lead;
             else if (n==2) value=(lead&31)<<6 | (p[1]&63);
@@ -154,15 +173,28 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
         if (index>cursor->index) {found=cursor->index+1;i=cursor->after;}
     }
     while (i<length) {
-        /* SSE2 is baseline on both native targets. Only advance across a
-           complete ASCII block. Mixed blocks still use strict UTF-8 below. */
-        if (count && length-i>=16 && bytes[i]<128) {
-            __m128i block;
-            memcpy(&block,bytes+i,sizeof block);
-            if (!_mm_movemask_epi8(block)) {
-                i+=16;found+=16;
-                continue;
+        /* Test four SSE2 vectors with one mask. In a mixed block only
+           skip the ASCII prefix. Strict UTF-8 decoding resumes at the
+           first high byte, including a lead byte in the final lane. */
+        if (bytes[i]<128 && count && length-i>=16) {
+            uint64_t base=i;
+            while (length-i>=64) {
+                __m128i block[4];
+                memcpy(block,bytes+i,sizeof block);
+                __m128i lo=_mm_or_si128(block[0],block[1]);
+                __m128i hi=_mm_or_si128(block[2],block[3]);
+                if (_mm_movemask_epi8(_mm_or_si128(lo,hi))) break;
+                i+=64;
             }
+            while (length-i>=16) {
+                __m128i block;
+                memcpy(&block,bytes+i,sizeof block);
+                unsigned mask=(unsigned)_mm_movemask_epi8(block);
+                if (mask) {i+=__builtin_ctz(mask);break;}
+                i+=16;
+            }
+            found+=i-base;
+            continue;
         }
         uint32_t scalar=bytes[i++];unsigned extra;
         if (scalar<128) extra=0;
