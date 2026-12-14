@@ -9,61 +9,71 @@
 #include <sys/mman.h>
 #include <errno.h>
 
-#define ANVL_ALLOW(n) \
-    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (n), 0, 1), \
-    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW)
-#define ANVL_CHANNEL(n) \
-    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (n), 0, 4), \
-    BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[0])), \
-    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)channel, 0, 1), \
-    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW), \
-    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM)
+/* Keep one check per argument policy. The enum and the dispatch table
+   come from the same list so inserting a syscall cannot shift a jump
+   onto a different rule. All other syscall numbers go to EPERM. */
+#define ANVL_SYSCALLS(X) \
+    X(read, channel_fd) X(recvfrom, channel_fd) X(sendto, channel_fd) \
+    X(shutdown, channel_fd) X(close, channel_fd) X(write, output_fd) \
+    X(mmap, mapping) X(mprotect, protection) \
+    X(brk, allow) X(munmap, allow) X(madvise, allow) X(futex, allow) \
+    X(clock_gettime, allow) X(getrandom, allow) X(rt_sigreturn, allow) \
+    X(exit, allow) X(exit_group, allow)
 
 static int enter_sandbox(void) {
     struct rlimit cpu = {120, 120};
     struct rlimit memory = {512u * 1024u * 1024u, 512u * 1024u * 1024u};
     struct rlimit stack = {64u * 1024u * 1024u, 64u * 1024u * 1024u};
     struct rlimit files = {16, 16};
+    if (channel != STDIN_FILENO) return 0;
     if (setrlimit(RLIMIT_CPU, &cpu) || setrlimit(RLIMIT_AS, &memory) ||
         setrlimit(RLIMIT_STACK, &stack) || setrlimit(RLIMIT_NOFILE, &files)) return 0;
-    struct sock_filter rules[] = {
-        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch)),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_X86_64, 1, 0),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
-        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
-        ANVL_CHANNEL(__NR_read), ANVL_CHANNEL(__NR_recvfrom),
-        ANVL_CHANNEL(__NR_sendto), ANVL_CHANNEL(__NR_shutdown), ANVL_CHANNEL(__NR_close),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_write, 0, 6),
-        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[0])),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (uint32_t)channel, 3, 0),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 1, 2, 0),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 2, 1, 0),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
-        /* Only anonymous, non-executable mappings may be created after entry. */
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_mmap, 0, 7),
-        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[3])),
-        BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, MAP_ANONYMOUS, 1, 0),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
-        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[2])),
-        BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, PROT_EXEC, 0, 1),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_mprotect, 0, 4),
-        BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[2])),
-        BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, PROT_EXEC, 0, 1),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
-        ANVL_ALLOW(__NR_brk), ANVL_ALLOW(__NR_munmap), ANVL_ALLOW(__NR_madvise),
-        ANVL_ALLOW(__NR_futex), ANVL_ALLOW(__NR_clock_gettime),
-        ANVL_ALLOW(__NR_getrandom), ANVL_ALLOW(__NR_rt_sigreturn),
-        ANVL_ALLOW(__NR_exit), ANVL_ALLOW(__NR_exit_group),
-        BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM)
+
+#define SLOT(name, target) test_##name,
+    enum {
+        arch, native_arch, kill_wrong_arch, syscall_number,
+        ANVL_SYSCALLS(SLOT)
+        unknown, output_fd, out, err, channel_fd, is_channel,
+        mapping, anonymous, protection, executable, deny, allow
     };
+#undef SLOT
+#define DIST(from, to) ((to) - (from) - 1)
+#define DISPATCH(name, target) \
+    [test_##name] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_##name, DIST(test_##name, target), 0),
+#define LOAD(field) BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, field))
+    static struct sock_filter rules[] = {
+        [arch] = LOAD(arch),
+        [native_arch] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_X86_64,
+                                 DIST(native_arch, syscall_number), 0),
+        [kill_wrong_arch] = BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
+        [syscall_number] = LOAD(nr),
+        ANVL_SYSCALLS(DISPATCH)
+        [unknown] = BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
+
+        /* Only write may also target the two captured output streams. */
+        [output_fd] = LOAD(args[0]),
+        [out] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, STDOUT_FILENO, DIST(out, allow), 0),
+        [err] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, STDERR_FILENO, DIST(err, allow), 0),
+        [channel_fd] = LOAD(args[0]),
+        [is_channel] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, STDIN_FILENO,
+                                DIST(is_channel, allow), DIST(is_channel, deny)),
+
+        /* Only anonymous, non-executable mappings may be created after entry. */
+        [mapping] = LOAD(args[3]),
+        [anonymous] = BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, MAP_ANONYMOUS,
+                               0, DIST(anonymous, deny)),
+        [protection] = LOAD(args[2]),
+        [executable] = BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, PROT_EXEC,
+                                DIST(executable, deny), DIST(executable, allow)),
+        [deny] = BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EPERM),
+        [allow] = BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW)
+    };
+#undef LOAD
+#undef DISPATCH
+#undef DIST
+#undef ANVL_SYSCALLS
     struct sock_fprog program = {(unsigned short)(sizeof rules / sizeof rules[0]), rules};
     return prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0 &&
            prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &program) == 0;
 }
-#undef ANVL_ALLOW
-#undef ANVL_CHANNEL
 #endif

@@ -305,6 +305,12 @@ int main(int argc, char **argv) {
         report[36 + i] = (unsigned char)((hex_digit(nonce[2*i]) << 4) |
                                         hex_digit(nonce[2*i+1]));
     send_report(52, HELLO);
+#ifndef _WIN32
+    /* Install the boundary while the parent authenticates HELLO. The
+       private channel is already open. START still must pass every check
+       before the worker can acknowledge readiness or enter ANVL. */
+    if (!enter_sandbox()) infrastructure(6);
+#endif
     uint32_t length = response(START);
     const unsigned char *start = start_frame;
     if (length < 72 || get32(start) != 0 || (get32(start + 8) & ~1u) ||
@@ -333,7 +339,9 @@ int main(int argc, char **argv) {
     owned_limit=get64(start+48);
     for (uint64_t i=1;i<anvl_native_function_count;++i)
         if (anvl_native_functions[i]<=anvl_native_functions[i-1]) infrastructure(40);
+#ifdef _WIN32
     if (!enter_sandbox()) infrastructure(6);
+#endif
     put32(report, 1);
 #ifdef _WIN32
     put32(report + 4, 1);

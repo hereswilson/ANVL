@@ -170,6 +170,16 @@ mod e7_v0;
 mod inline;
 mod simd;
 mod storage;
+
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_worker_filter_matches_policy_and_shares_descriptor_checks() {
+    let driver = include_str!("conformance/linux_filter.c").replace(
+        "#include \"native_sandbox_linux.h\"",
+        include_str!("../native_sandbox_linux.h"),
+    );
+    Driver::new(&[], &driver).success(&[]);
+}
 fn e7_source(name: &str) -> &'static str {
     match name {
         "fib" => {
