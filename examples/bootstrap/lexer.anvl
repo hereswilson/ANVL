@@ -274,13 +274,17 @@ fn number(src: text, start: usize) -> Number !{alloc, panic} {
 
 // Consume one escape or its malformed candidate, stopping before any
 // closing delimiter or line boundary in a braced Unicode escape.
-fn escape(src: text, inout cur: Cursor) -> bool !{panic} {
+fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
     ascii_step(1_usize, inout cur);
-    if cur.offset == text::byte_len(src) { return false; };
+    if cur.offset == text::byte_len(src) { return Option::None; };
     let c = at(src, cur.pos);
     advance(c, inout cur);
     if c != 'u' || at(src, cur.pos) != '{' {
-        return c == '\\' || c == '"' || c == '\'' || c == 'n' || c == 'r' || c == 't' || c == '0';
+        return match c {
+            '\\' => Option::Some('\\'), '"' => Option::Some('"'), '\'' => Option::Some('\''),
+            'n' => Option::Some('\n'), 'r' => Option::Some('\r'), 't' => Option::Some('\t'),
+            '0' => Option::Some('\0'), _ => Option::None,
+        };
     };
     ascii_step(1_usize, inout cur);
     let begin = cur.offset;
@@ -291,17 +295,17 @@ fn escape(src: text, inout cur: Cursor) -> bool !{panic} {
         if ch == '"' || ch == '\'' || ch == '\r' || ch == '\n' { break; };
         advance(ch, inout cur);
         if ch == '}' {
-            return valid && cur.offset - begin > 1_usize && value <= 0x10ffff_u32 &&
-                (value < 0xd800_u32 || value > 0xdfff_u32);
+            if !valid || cur.offset - begin <= 1_usize { return Option::None; };
+            return char::checked_from(value);
         };
         let d = hex_value(ch);
         if d == 16_u32 || cur.offset - begin > 6_usize { valid = false; };
         if valid { value = value * 16_u32 + d; };
     };
-    false
+    Option::None
 }
 
-fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
     let start = cur.offset;
     ascii_step(1_usize, inout cur);
     var out = take events;
@@ -318,7 +322,11 @@ fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder)
         };
         if c == '\\' {
             let begin = cur.offset;
-            if !escape(src, inout cur) {
+            let escaped = match escape(src, inout cur) {
+                Option::Some(_) => true,
+                Option::None => false,
+            };
+            if !escaped {
                 valid = false;
                 out = diagnostic(take out, "error L1010", begin, cur.offset);
             };
@@ -334,10 +342,10 @@ fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder)
         out = diagnostic(take out, "error L1011", start, cur.offset);
     };
     let label = if delim == '"' { "token text_literal" } else { "token character_literal" };
-    emit(take out, label, start, cur.offset)
+    (take label, take out)
 }
 
-fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
     let start = cur.offset;
     ascii_step(2_usize, inout cur);
     let doc = at(src, cur.pos) == marker && at(src, cur.pos + 1_usize) != marker;
@@ -348,7 +356,7 @@ fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilde
             advance(c, inout cur);
         };
         let label = if doc { "trivia documentation_line_comment" } else { "trivia line_comment" };
-        return emit(take events, label, start, cur.offset);
+        return (take label, take events);
     };
 
     var depth = 1_usize;
@@ -367,10 +375,12 @@ fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilde
     var out = take events;
     if depth > 0_usize { out = diagnostic(take out, "error L1006", start, cur.offset); };
     let label = if doc { "trivia documentation_block_comment" } else { "trivia block_comment" };
-    emit(take out, label, start, cur.offset)
+    (take label, take out)
 }
 
-fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+// Return one kind and carry the diagnostic stream separately. This lets
+// consumers use tokens directly without formatting or reparsing records.
+fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
     let start = cur.offset;
     let c = at(src, cur.pos);
     let next = at(src, cur.pos + 1_usize);
@@ -380,11 +390,11 @@ fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> String
             let ch = at(src, cur.pos);
             if ch != ' ' && ch != '\t' { break; };
         };
-        return emit(take events, "trivia horizontal_whitespace", start, cur.offset);
+        return ("trivia horizontal_whitespace", take events);
     };
     if c == '\r' || c == '\n' {
         ascii_step(if c == '\r' && next == '\n' { 2_usize } else { 1_usize }, inout cur);
-        return emit(take events, "trivia line_break", start, cur.offset);
+        return ("trivia line_break", take events);
     };
     if c == '/' && (next == '/' || next == '*') {
         return comment(src, next, inout cur, take events);
@@ -402,16 +412,16 @@ fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> String
             out = diagnostic(take out, code, start, cur.offset);
         };
         let label = if num.floating { "token float_literal" } else { "token integer_literal" };
-        return emit(take out, label, start, cur.offset);
+        return (take label, take out);
     };
     if identifier_char(c, true) || (c == '_' && identifier_char(next, false)) {
         let label = identifier(src, inout cur);
-        return emit(take events, label, start, cur.offset);
+        return (take label, take events);
     };
     let two = pair(c, next);
     if text::byte_len(two) > 0_usize {
         ascii_step(2_usize, inout cur);
-        return emit(take events, two, start, cur.offset);
+        return (take two, take events);
     };
     advance(c, inout cur);
     let label = punctuation(c);
@@ -420,7 +430,31 @@ fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> String
         let code = if bidi(c) { "error L1002" } else { "error L1005" };
         out = diagnostic(take out, code, start, cur.offset);
     };
-    emit(take out, label, start, cur.offset)
+    (take label, take out)
+}
+
+fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+    let start = cur.offset;
+    match read_item(src, inout cur, take events) {
+        (label, out) => emit(take out, label, start, cur.offset),
+    }
+}
+
+// Parse mode stops on the first lexical error, including errors in trivia.
+fn next_token(src: text, inout cur: Cursor) -> text !{alloc, panic} {
+    while cur.offset < text::byte_len(src) {
+        let start = cur.offset;
+        match read_item(src, inout cur, builder_new()) {
+            (label, errors) => {
+                if cur.offset <= start { panic("lexer made no progress"); };
+                if builder_byte_len(errors) != 0_usize { return "token error"; };
+                // All labels start with "token " or "trivia ". One scalar
+                // distinguishes them without comparing six for every item.
+                if at(label, 1_usize) == 'o' { return take label; };
+            },
+        };
+    };
+    "token eof"
 }
 
 // Source diagnostics apply even inside comments and over the lexical limit.

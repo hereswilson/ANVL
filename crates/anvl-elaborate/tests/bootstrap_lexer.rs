@@ -1,6 +1,9 @@
 //! Compare the ANVL scanner with both the frozen lexical cases and the Rust bootstrap.
-//! Value normalization is a later phase. This checks the lossless stream and diagnostic spans.
+//! Check byte boundaries, normalized payloads, and completed syntax nodes separately.
 #![cfg(feature = "cli")]
+
+#[path = "../examples/support/bootstrap.rs"]
+mod bootstrap;
 
 use anvl_elaborate::{
     Compilation, CompilationLimits, compile_source_with_admission_and_compilation_limits,
@@ -22,17 +25,19 @@ fn budget() -> AdmissionBudget {
 }
 
 fn scanner() -> Compilation {
-    // Leave the file entry usable with --input. The test entry also exercises smaller byte limits.
-    let src = include_str!("../../../examples/bootstrap/lexer.anvl").replacen(
-        "fn main(",
-        "fn file_entry(",
-        1,
-    );
-    let program = [
-        &src,
-        "fn main(src: text, limit: usize) -> text !{alloc, panic} {
+    // A second argument exercises smaller byte limits without changing the file entry.
+    let mut src = bootstrap::program("scan").replacen("fn main(", "fn file_entry(", 1);
+    src.push_str(
+        "\nfn main(src: text, limit: usize) -> text !{alloc, panic} {
             if limit == 65536_usize { file_entry(src) } else { lex(src, limit) }
         }",
+    );
+    compile(&src)
+}
+
+fn compile(src: &str) -> Compilation {
+    let program = [
+        src,
         include_str!("../../../library/vec.anvl"),
         include_str!("../../../library/map.anvl"),
         include_str!("../../../library/string_builder.anvl"),
@@ -182,20 +187,46 @@ fn compare_output(src: &str, limit: usize, output: &str) -> Stream {
     actual
 }
 
-#[test]
-#[ignore = "whole-source scan in two interpreters, run in release mode with --include-ignored"]
-fn scanner_reads_its_own_source() {
-    let src = include_str!("../../../examples/bootstrap/lexer.anvl");
+fn whole_source_limits() -> MachineLimits {
     // The interpreters charge cumulative bytes across repeated uses of the input and output.
-    let limits = MachineLimits::generous()
+    MachineLimits::generous()
         .with_transitions(1_000_000_000)
         .with_value_bytes(usize::try_from(256_000_000_000_u64).unwrap_or(usize::MAX))
         .with_value_elements(1_000_000_000)
         .with_allocator_requests(2_000_000)
         .with_heap_objects(1_000_000)
-        .with_trace_events(1_000_000);
-    let output = run_with_limits(&scanner(), src, 65536, limits);
+        .with_trace_events(1_000_000)
+}
+
+#[test]
+#[ignore = "whole-source scan in two interpreters, run in release mode with --include-ignored"]
+fn scanner_reads_its_own_source() {
+    let src = include_str!("../../../examples/bootstrap/lexer.anvl");
+    let output = run_with_limits(&scanner(), src, 65536, whole_source_limits());
     assert!(compare_output(src, 65536, &output).diagnostics.is_empty());
+}
+
+#[test]
+#[ignore = "whole-source parses in two interpreters, run in release mode with --include-ignored"]
+fn parser_reads_its_own_source_and_the_lexer() {
+    let compiled = compile(&bootstrap::program("parse"));
+    for src in [
+        include_str!("../../../examples/bootstrap/parser.anvl"),
+        include_str!("../../../examples/bootstrap/lexer.anvl"),
+    ] {
+        let expected = bootstrap::reference("parse", src).unwrap();
+        let output = run_with_limits(&compiled, src, 65536, whole_source_limits());
+        assert_eq!(output, expected);
+    }
+}
+
+fn fixture_input(fixture: &serde_json::Value) -> String {
+    let hex = fixture["input_hex"].as_str().unwrap();
+    let bytes = (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+        .collect();
+    String::from_utf8(bytes).unwrap()
 }
 
 #[test]
@@ -210,12 +241,7 @@ fn scanner_matches_frozen_spans_names_and_diagnostics() {
         }
         let fixture: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
-        let hex = fixture["input_hex"].as_str().unwrap();
-        let bytes = (0..hex.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
-            .collect();
-        let src = String::from_utf8(bytes).unwrap();
+        let src = fixture_input(&fixture);
         let limit = fixture["max_source_bytes"].as_u64().unwrap() as usize;
         let actual = compare(&compiled, &src, limit);
         let expected = &fixture["expected"];
@@ -296,4 +322,129 @@ fn scanner_recognizes_every_registered_spelling() {
     for chunk in spellings.chunks(12) {
         compare(&compiled, &chunk.join(" "), 65536);
     }
+}
+
+#[test]
+fn normalized_values_preserve_byte_offsets_and_skip_invalid_tokens() {
+    let compiled = compile(&bootstrap::program("values"));
+    let values = |src| run(&compiled, src, 65536);
+    // ASCII identities refer to their source span. Everything else has a
+    // byte count and raw payload, including embedded newlines and NUL.
+    assert_eq!(values("let x = e\u{301}"), "4 1;8 2:é");
+    assert_eq!(values(r#""é" "\u{e9}""#), "0 2;5 2:é");
+    assert_eq!(values("0xFF_u8"), "0 8:16 ff u8");
+    assert_eq!(values("1_0.0E-2_f64"), "0 11:10.0e-2 f64");
+    assert_eq!(values(r#""\0\n:" "" '#'"#), "0 3:\0\n:8 0:11 1:#");
+    assert_eq!(values(r#""\q" 128_i8 ok"#), "12 2;");
+    assert_eq!(values("A\u{30a}\u{301}"), "0 2:Ǻ");
+    assert_eq!(values("\u{958}"), "0 6:\u{915}\u{93c}");
+    assert_eq!(values("\u{1100}\u{1161}\u{11a8}"), "0 3:각");
+    assert_eq!(values("a\u{305}\u{301}"), "0 5:a\u{305}\u{301}");
+    for src in [
+        "é e\u{301} élève K _foo _ _1 \u{105d2}\u{307} α\u{301}\u{323}",
+        "Å Ångström \u{212b} A\u{30a} \u{ac00}\u{11a8} 가나",
+        r#""e\u{301}" '\u{1F600}' 'x' "\t\"\'\\\r\0" /*ignored*/"#,
+        r#"0b10_01_u16 0o777_usize 0xA_FF 0x0_F32 001 1.02 1E+4_f32"#,
+        "1__2 0x 256_u8 127_i8 128_i8 1e+ 1_f32 3.14_i32 '\0' '' 'ab'",
+        "340282366920938463463374607431768211455_u128 340282366920938463463374607431768211456",
+        "/* abc */ foo \"unterminated",
+        include_str!("../../../examples/quickstart.anvl"),
+    ] {
+        assert_eq!(
+            values(src),
+            bootstrap::reference("values", src).unwrap(),
+            "{src:?}"
+        );
+    }
+}
+
+#[test]
+fn parser_matches_completed_nodes_and_rejects_bad_input() {
+    let compiled = compile(&bootstrap::program("parse"));
+    let parse = |src| run(&compiled, src, 65536);
+    assert_eq!(parse(""), "source_file");
+    assert_eq!(
+        parse("module a;"),
+        "identifier\npath\nmodule_decl\nsource_file"
+    );
+    assert_eq!(parse("module é"), "error 9");
+    assert_eq!(parse("/*"), "error 2");
+    for src in [
+        "module app; use util::numbers; pub fn sum(a: u32, b: u32) -> u32 !{panic} { a + b * 2_u32 }",
+        "struct A<T> { x: Option<Result<T, u8>>, } enum E { A, B(u8), }",
+        "fn f(v: Option<u8>) -> u8 { match v { Option::Some(x) => x, Option::None => 0_u8, } }",
+        "fn f() { var a = [0_u8; 3_usize]; a[1_usize] = 1_u8; }",
+        include_str!("../../../examples/quickstart.anvl"),
+    ] {
+        let expected = bootstrap::reference("parse", src).expect("Rust must accept fixture");
+        assert_eq!(parse(src), expected, "{src}");
+    }
+    for src in [
+        "module ;",
+        "fn () {}",
+        "fn f(a: u8 {}",
+        "fn f() { let x = ; }",
+        "fn f() { 1 + }",
+        "fn f() { 256_u8 }",
+        "fn f() { '\\q' }",
+        "fn f() {} use after;",
+        "fn f() {} /*",
+        "fn f() { a[0 }",
+    ] {
+        assert!(
+            bootstrap::reference("parse", src).is_none(),
+            "invalid fixture: {src}"
+        );
+        assert!(parse(src).starts_with("error "), "accepted {src}");
+    }
+    let nested = format!("fn f() {{ {}x{} }}", "(".repeat(40), ")".repeat(40));
+    assert!(parse(&nested).starts_with("error "));
+}
+
+#[test]
+fn parser_matches_frozen_grammar_cases() {
+    let compiled = compile(&bootstrap::program("parse"));
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/parser");
+    let mut checked = 0;
+    for entry in fixtures.read_dir().unwrap() {
+        let path = entry.unwrap().path();
+        if !path.extension().is_some_and(|ext| ext == "json") {
+            continue;
+        }
+        // This one deliberately exhausts Rust's operation budget on valid syntax.
+        if path.file_stem().unwrap() == "budget" {
+            continue;
+        }
+        let fixture: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let src = fixture_input(&fixture);
+        let expected = &fixture["expected"];
+        let result = run_with_limits(&compiled, &src, 65536, whole_source_limits());
+        assert_eq!(expected["complete"], true);
+        if !expected["recovered"].as_bool().unwrap() {
+            assert_eq!(
+                !result.lines().any(|line| line == "typed_hole"),
+                expected["build_accepted"].as_bool().unwrap(),
+                "{path:?}"
+            );
+            assert_eq!(
+                result,
+                bootstrap::reference("parse", &src).unwrap(),
+                "{path:?}"
+            );
+            for (field, required) in [("required_nodes", true), ("forbidden_nodes", false)] {
+                for kind in expected[field].as_array().unwrap() {
+                    assert_eq!(
+                        result.lines().any(|line| line == kind.as_str().unwrap()),
+                        required,
+                        "{path:?}: {kind}"
+                    );
+                }
+            }
+        } else {
+            assert!(result.starts_with("error "), "{path:?}: {result}");
+        }
+        checked += 1;
+    }
+    assert!(checked >= 9);
 }
