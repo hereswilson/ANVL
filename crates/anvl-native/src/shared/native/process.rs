@@ -1,11 +1,13 @@
 use super::*;
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 mod package;
 use anvl_runtime::{
     MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
 };
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+pub use package::Standalone;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub use package::{PreparedWorker, Release, Standalone};
+pub use package::{PreparedWorker, Release};
 #[cfg(not(target_os = "linux"))]
 use std::net::{TcpListener, TcpStream as WorkerStream};
 #[cfg(target_os = "linux")]
@@ -47,7 +49,18 @@ impl Directory {
         }
         #[cfg(not(unix))]
         fs::create_dir(&dir).map_err(io_error)?;
-        Ok(Self(dir, smallvec::SmallVec::new()))
+        let directory = Self(dir, smallvec::SmallVec::new());
+        // Freshly linked and packaged workers use the same AppContainer launcher.
+        #[cfg(all(windows, anvl_native_sdk))]
+        let directory = {
+            let mut directory = directory;
+            directory.write(
+                "launcher.exe",
+                include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),
+            )?;
+            directory
+        };
+        Ok(directory)
     }
     fn stage(&mut self, name: &'static str) -> PathBuf {
         self.1.push(name);
@@ -156,11 +169,6 @@ impl<'a> Artifact<'a> {
             .minimal
             .map(|worker| directory.write("start.o", worker.start))
             .transpose()?;
-        #[cfg(all(windows, anvl_native_sdk))]
-        directory.write(
-            "launcher.exe",
-            include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-launcher.exe")),
-        )?;
         let staging_time = staging_started.elapsed();
         let mut command = Command::new(sdk.linker.path());
         command.env_clear();

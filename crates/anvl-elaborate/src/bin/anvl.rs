@@ -7,6 +7,8 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 mod build;
 #[path = "anvl/display.rs"]
 mod display;
+#[path = "anvl/impact.rs"]
+mod impact;
 #[path = "anvl/runtime.rs"]
 mod runtime;
 #[path = "anvl/serve.rs"]
@@ -44,10 +46,17 @@ fn run() -> Result<(), String> {
             .ok_or_else(usage)?;
         (command, arguments.next().ok_or_else(usage)?)
     };
+    let candidate = if command == "impact" {
+        Some(arguments.next().ok_or_else(usage)?)
+    } else {
+        None
+    };
+    let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
     let mut release = false;
     let mut minimal = false;
     let mut single_process = false;
+    let mut object_target = None;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
     let mut listen = None;
@@ -72,6 +81,37 @@ fn run() -> Result<(), String> {
     let mut positional = false;
     while let Some(argument) = arguments.next() {
         let text = argument.to_str().ok_or_else(usage)?;
+        if candidate.is_some() {
+            if !positional && text == "--case" {
+                if cases.len() == 16 {
+                    return Err("impact accepts at most 16 cases".into());
+                }
+                cases.push(Vec::new());
+                continue;
+            }
+            if let Some(case) = cases.last_mut() {
+                if !positional && text == "--" {
+                    positional = true;
+                } else if case.len() == 128 || (!positional && text.starts_with("--")) {
+                    return Err(usage());
+                } else {
+                    case.push(argument.into_string().map_err(|_| usage())?);
+                }
+                continue;
+            }
+            if !text.starts_with("--")
+                || matches!(
+                    text,
+                    "--" | "--std"
+                        | "--native"
+                        | "--native-opt"
+                        | "--compare-native"
+                        | "--compare-lowered"
+                )
+            {
+                return Err(usage());
+            }
+        }
         if command == "build"
             && !matches!(
                 text,
@@ -82,6 +122,7 @@ fn run() -> Result<(), String> {
                     | "--workers"
                     | "--native-opt"
                     | "--std"
+                    | "--emit-object"
             )
         {
             return Err(usage());
@@ -116,6 +157,9 @@ fn run() -> Result<(), String> {
                 return Err(usage());
             }
             single_process = true;
+        } else if command == "build" && text == "--emit-object" && object_target.is_none() {
+            let triple = arguments.next().ok_or_else(usage)?;
+            object_target = Some(build::object_target(&triple)?);
         } else if command == "run" && text == "--input" && input_path.is_none() {
             input_path = Some(arguments.next().ok_or_else(usage)?);
         } else if serving && text == "--listen" && listen.is_none() {
@@ -188,6 +232,16 @@ fn run() -> Result<(), String> {
         }
     }
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
+    if let Some(candidate) = candidate {
+        return impact::report(
+            Path::new(&path),
+            Path::new(&candidate),
+            &cases,
+            limits,
+            machine_limits,
+            workers,
+        );
+    }
     let mut budget = AdmissionBudget::new(limits);
     if (command != "run" && !values.is_empty())
         || !matches!(command.as_str(), "check" | "run" | "build" | "serve")
@@ -200,6 +254,7 @@ fn run() -> Result<(), String> {
         || (input_path.is_some() && !values.is_empty())
         || ((minimal || single_process) && !release)
         || (command == "build" && (!native || output.is_none() || compare_lowered))
+        || (release && object_target.is_some())
         || (command == "check" && (native || compare_native))
         || (native && compare_native)
     {
@@ -208,13 +263,7 @@ fn run() -> Result<(), String> {
     let bytes = if let Some(bundle) = &mut embedded {
         bundle.take_source()
     } else {
-        let mut bytes = Vec::new();
-        fs::File::open(Path::new(&path))
-            .and_then(|file| {
-                file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
-                    .read_to_end(&mut bytes)
-            })
-            .map_err(|error| format!("cannot read source: {error}"))?;
+        let mut bytes = read_source(Path::new(&path))?;
         if with_std {
             // Append declarations so application spans and the module header stay intact.
             // Standalone builds already carry the complete source in their bundle.
@@ -247,35 +296,8 @@ fn run() -> Result<(), String> {
             workers,
         )
     };
-    let compiled = compile.map_err(|error| {
-        let hint = match &error {
-            anvl_elaborate::CheckedCompilationError::Link(anvl_ssa::LoweringError::Admission(
-                reason,
-            )) => admission_hint(reason),
-            _ => String::new(),
-        };
-        if let Some(issue) = diagnostic {
-            let offset = bytes
-                .get(issue.offset..)
-                .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
-                .map_or(issue.offset, |next| issue.offset + next);
-            let source = anvl_syntax::SourceText::new(bytes.clone());
-            let position = source
-                .position(offset)
-                .map(|position| position.human())
-                .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
-            format!(
-                "source admission failed: {}:{}:{}: {}: {}",
-                Path::new(&path).display(),
-                position.line,
-                position.column,
-                issue.code,
-                issue.message
-            )
-        } else {
-            format!("source admission failed: {error:?}{hint}")
-        }
-    })?;
+    let compiled =
+        compile.map_err(|error| source_error(error, diagnostic, &bytes, Path::new(&path)))?;
     for (name, count) in &compiled.generic_copies {
         eprintln!("generic copies: {name}: {count}");
     }
@@ -303,7 +325,7 @@ fn run() -> Result<(), String> {
                     started.elapsed().as_secs_f64() * 1000.0
                 );
             }
-            let lowered = compare_lowering(&program, workers)?;
+            let lowered = compare_lowering(&program, workers, None)?;
             std::mem::forget((program, lowered));
         } else {
             std::mem::forget(compiled);
@@ -312,41 +334,40 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     let shared = if compare_lowered || native || compare_native {
-        compare_lowering(&compiled.program, workers)?
+        compare_lowering(&compiled.program, workers, object_target)?
     } else {
         None
     };
     if let Some(output) = output {
+        let program = shared.as_ref().ok_or("native lowering is unsupported")?;
+        let options = shared::native::Options {
+            workers,
+            optimization: native_optimization,
+            verifier: true,
+            debug: if release {
+                shared::native::DebugLines::default()
+            } else {
+                native_debug_lines(&path, &bytes, &compiled.source_locations, &compiled.program)
+            },
+        };
+        if object_target.is_some() {
+            return build::emit_object(program, Path::new(&output), options);
+        }
         return build::emit(
-            shared.as_ref().ok_or("native lowering is unsupported")?,
+            program,
             &bytes,
             release.then_some(&compiled),
             minimal,
             single_process,
             Path::new(&output),
-            shared::native::Options {
-                workers,
-                optimization: native_optimization,
-                verifier: true,
-                debug: if release {
-                    shared::native::DebugLines::default()
-                } else {
-                    native_debug_lines(&path, &bytes, &compiled.source_locations, &compiled.program)
-                },
-            },
+            options,
         );
     }
     let graph = compiled.graph;
     let program = compiled.program;
     let input_started = std::time::Instant::now();
 
-    let signature = program
-        .functions()
-        .iter()
-        .find(|function| function.function().subject() == program.entry())
-        .ok_or("missing entry signature")?
-        .function()
-        .signature();
+    let signature = entry_signature(&program)?;
     let text_entry = matches!(
         signature.parameters(),
         [SsaType::Language(CanonicalType::Primitive(
@@ -501,6 +522,64 @@ fn run() -> Result<(), String> {
     )?;
     println!("{output}");
     Ok(())
+}
+
+fn read_source(path: &Path) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .and_then(|file| {
+            file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
+                .read_to_end(&mut bytes)
+        })
+        .map_err(|error| format!("cannot read source: {error}"))?;
+    Ok(bytes)
+}
+
+fn source_error(
+    error: anvl_elaborate::CheckedCompilationError,
+    diagnostic: Option<anvl_elaborate::CompilationDiagnostic>,
+    bytes: &[u8],
+    path: &Path,
+) -> String {
+    let hint = match &error {
+        anvl_elaborate::CheckedCompilationError::Link(anvl_ssa::LoweringError::Admission(
+            reason,
+        )) => admission_hint(reason),
+        _ => String::new(),
+    };
+    if let Some(issue) = diagnostic {
+        let offset = bytes
+            .get(issue.offset..)
+            .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
+            .map_or(issue.offset, |next| issue.offset + next);
+        let source = anvl_syntax::SourceText::new(bytes.to_vec());
+        let position = source
+            .position(offset)
+            .map(|position| position.human())
+            .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
+        format!(
+            "source admission failed: {}:{}:{}: {}: {}",
+            path.display(),
+            position.line,
+            position.column,
+            issue.code,
+            issue.message
+        )
+    } else {
+        format!("source admission failed: {error:?}{hint}")
+    }
+}
+
+fn entry_signature(
+    program: &anvl_ssa::VerifiedProgram,
+) -> Result<&anvl_ssa::FunctionSignature, String> {
+    Ok(program
+        .functions()
+        .iter()
+        .find(|function| function.function().subject() == program.entry())
+        .ok_or("missing entry signature")?
+        .function()
+        .signature())
 }
 
 fn admit_input(
@@ -775,12 +854,13 @@ fn native_comparison(
 fn compare_lowering(
     program: &anvl_ssa::VerifiedProgram,
     workers: std::num::NonZeroUsize,
+    target: Option<shared::Target>,
 ) -> Result<Option<shared::VerifiedLoweredProgram>, String> {
-    let target = if cfg!(windows) {
+    let target = target.unwrap_or(if cfg!(windows) {
         shared::Target::WindowsX64V2
     } else {
         shared::Target::LinuxX64V2
-    };
+    });
     let started = std::time::Instant::now();
     let verified =
         match shared::lower_and_verify(program, target, shared::Limits::default(), workers) {
@@ -851,7 +931,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--release [--minimal] [--single-process]] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--release [--minimal] [--single-process] | --emit-object aarch64-unknown-linux-gnu] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

@@ -41,12 +41,12 @@ jobs:
           & pwsh -NoProfile -File ./scripts/check.ps1 @checkArgs 2>&1 | Tee-Object -FilePath target/ci-logs/check.log
           exit $LASTEXITCODE
 
-      - name: Compare worker output bytes
+      - name: Test change verification and compare worker output bytes
         shell: pwsh
         run: |
           $python = if ($IsWindows) { "python" } else { "python3" }
           $binary = if ($IsWindows) { "target/release/anvl.exe" } else { "target/release/anvl" }
-          & $python -m unittest discover -s examples/basics -p test_run.py
+          & $python -m unittest discover -s examples/basics -p 'test*.py'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $corpora = Get-ChildItem examples/basics -Filter expected.json -Recurse | Where-Object { $_.FullName -notmatch '[\\/]work[\\/]' }
           foreach ($expected in $corpora) {

@@ -100,18 +100,37 @@ fn map_balance<K, V>(take k: K, take v: V, take l: Map<K, V>, take r: Map<K, V>)
 fn map_put<K, V>(
     take m: Map<K, V>, take key: K, take value: V, cmp: fn(K, K) -> i64 !{panic}
 ) -> Map<K, V> !{alloc, panic} {
+    // An insertion cannot lower a child's height. If the updated child
+    // remains shorter than this node, the node is still balanced and its
+    // height is unchanged. Keep the opposite subtree boxed in that case.
+    let len = m.len;
+    let height = m.height;
     match map_root(take m) {
         MapNode::Empty => map_branch(take key, take value, map_new(), map_new()),
         MapNode::Branch(k, v, l, r) => {
             let order = cmp(key, k);
             if order < 0_i64 {
-                let left = map_put(unbox(take l), take key, take value, cmp);
-                map_balance(take k, take v, take left, unbox(take r))
+                let child = unbox(take l);
+                let other = len - child.len;
+                let left = map_put(take child, take key, take value, cmp);
+                if left.height < height {
+                    Map {
+                        len: other + left.len, height: height,
+                        root: MapNode::Branch(take k, take v, box(take left), take r),
+                    }
+                } else { map_balance(take k, take v, take left, unbox(take r)) }
             } else if order > 0_i64 {
-                let right = map_put(unbox(take r), take key, take value, cmp);
-                map_balance(take k, take v, unbox(take l), take right)
+                let child = unbox(take r);
+                let other = len - child.len;
+                let right = map_put(take child, take key, take value, cmp);
+                if right.height < height {
+                    Map {
+                        len: other + right.len, height: height,
+                        root: MapNode::Branch(take k, take v, take l, box(take right)),
+                    }
+                } else { map_balance(take k, take v, unbox(take l), take right) }
             } else {
-                map_branch(take k, take value, unbox(take l), unbox(take r))
+                Map { len: len, height: height, root: MapNode::Branch(take k, take value, take l, take r) }
             }
         },
     }
@@ -168,22 +187,35 @@ fn map_get<K, V>(
     take m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
     copy_value: fn(V) -> V !{alloc, panic}
 ) -> (Map<K, V>, Option<V>) !{alloc, panic} {
-    match map_root(take m) {
-        MapNode::Empty => (map_new(), Option::None),
-        MapNode::Branch(k, v, l, r) => {
-            let order = cmp(key, k);
-            if order < 0_i64 {
-                match map_get(unbox(take l), key, cmp, copy_value) {
-                    (left, item) => (map_branch(take k, take v, take left, unbox(take r)), take item),
+    // Lookup preserves shape. Keep the cached metadata and only rebox a
+    // child if we actually descended into it. A hit keeps both boxes.
+    match take m {
+        Map { len, height, root } => match take root {
+            MapNode::Empty => (map_new(), Option::None),
+            MapNode::Branch(k, v, l, r) => {
+                let order = cmp(key, k);
+                if order < 0_i64 {
+                    match map_get(unbox(take l), key, cmp, copy_value) {
+                        (left, item) => (
+                            Map { len: len, height: height, root: MapNode::Branch(take k, take v, box(take left), take r) },
+                            take item
+                        ),
+                    }
+                } else if order > 0_i64 {
+                    match map_get(unbox(take r), key, cmp, copy_value) {
+                        (right, item) => (
+                            Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, box(take right)) },
+                            take item
+                        ),
+                    }
+                } else {
+                    let copy = copy_value(v);
+                    (
+                        Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, take r) },
+                        Option::Some(take copy)
+                    )
                 }
-            } else if order > 0_i64 {
-                match map_get(unbox(take r), key, cmp, copy_value) {
-                    (right, item) => (map_branch(take k, take v, unbox(take l), take right), take item),
-                }
-            } else {
-                let copy = copy_value(v);
-                (map_branch(take k, take v, unbox(take l), unbox(take r)), Option::Some(take copy))
-            }
+            },
         },
     }
 }

@@ -83,7 +83,7 @@ impl From<&SourceExpressionId> for SourceExpressionId {
     }
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone, Default, PartialEq)]
 pub(super) struct ExpressionModules {
     paths: Arc<[Box<str>]>,
     contexts: Arc<[Arc<ModuleLabel>]>,

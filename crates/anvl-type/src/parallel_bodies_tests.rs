@@ -1,6 +1,14 @@
 use super::*;
 
 fn check(workers: usize, operations: usize) -> CheckedGraph {
+    check_bodies(workers, operations, None).unwrap()
+}
+
+fn check_bodies(
+    workers: usize,
+    operations: usize,
+    cache: Option<&mut BodyCache>,
+) -> Result<CheckedGraph, TypeError> {
     let mut source = String::new();
     for index in 0..128 {
         source.push_str(&format!(
@@ -27,6 +35,16 @@ fn check(workers: usize, operations: usize) -> CheckedGraph {
     )
     .unwrap();
     let limits = TypeLimits::new(256, operations, 65_536, 262_144, 128, 262_144, 64 << 20).unwrap();
+    let workers = std::num::NonZeroUsize::new(workers).unwrap();
+    if let Some(cache) = cache {
+        return cache.check(
+            inputs[0],
+            &resolved,
+            limits,
+            ConstConfig::core0(64).unwrap(),
+            workers,
+        );
+    }
     check_modules_with_workers(
         &inputs,
         &resolved,
@@ -34,9 +52,34 @@ fn check(workers: usize, operations: usize) -> CheckedGraph {
         CheckMode::Build,
         ConstConfig::core0(64).unwrap(),
         PatternConfig::core0(),
-        std::num::NonZeroUsize::new(workers).unwrap(),
+        workers,
     )
-    .unwrap()
+}
+
+#[test]
+fn resident_bodies_preserve_order_limits_and_fresh_check_disagreements() {
+    let mut cache = BodyCache::new(true);
+    let serial = check_bodies(1, 1_000_000, Some(&mut cache)).unwrap();
+    let parallel = check_bodies(4, 1_000_000, Some(&mut cache)).unwrap();
+    assert!(serial.is_build_accepted() && parallel.is_build_accepted());
+    assert_eq!(cache.stats().compared, 128);
+    assert_eq!(serial.expressions(), parallel.expressions());
+    assert_eq!(serial.metrics(), parallel.metrics());
+    cache.corrupt_first_body();
+    assert!(matches!(
+        check_bodies(4, 1_000_000, Some(&mut cache)),
+        Err(TypeError::BodyCacheMismatch)
+    ));
+    assert!(
+        check_bodies(4, 1_000_000, Some(&mut cache))
+            .unwrap()
+            .is_build_accepted()
+    );
+    assert_eq!(cache.stats().reused, 0);
+    let limited = check_bodies(1, 4_000, Some(&mut cache)).unwrap();
+    assert_eq!(cache.stats().invalidated_unchanged, 128);
+    assert_eq!(limited.diagnostics()[0].code(), "T3007");
+    assert_eq!(limited.diagnostics(), check(1, 4_000).diagnostics());
 }
 
 #[test]

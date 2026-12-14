@@ -24,6 +24,458 @@ points. The [concurrency comparison plan](../experiments/memory-model-001/concur
 expands F19-F26/P08 and RX-CONCURRENCY-PORTFOLIO; it does not create a competing
 feature register or claim that its planned threaded candidates have run.
 
+## Product goals
+
+**First, preserve correct programs and the limits on what they can do.** A
+faster change that misses a caller, weakens a contract or widens authority
+fails. Check an expected answer independently, including a case that should
+fail. Keep one readable source. Try optional agent views and external proof
+tools on the same task before adding complexity to ordinary edits.
+
+Compare the current workflow with one change at a time. Hold inputs, budgets
+and acceptance tests fixed. Use the [product contract](../experiments/process-018/ai-native-contract.md)
+and [guide §0.10](../anvl_unified_development_guide_v0_4.md) for the full measures.
+The evidence below is scoped to the linked workloads.
+
+| Goal | What counts as improvement | Evidence and next comparison |
+| --- | --- | --- |
+| Faster verified changes | Less time from assignment through independent acceptance, including setup, retries and review. Report completion, failures and safe abstentions alongside median and tail time. | **Inconclusive.** The [original trial](../experiments/agent-usability-001/results.json) recorded 63 and 65 secure successes per 100. Repeat matched edits with identical checker inputs and hidden caller tests. |
+| Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](../crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
+| Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](../README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md). |
+| Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](../experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
+| Competitive builds and execution | [Targets](../examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows clean builds](../examples/basics/bench/README.md) beat the remeasured C and Go medians at 1k functions and trail both at 10k. Check cached answers against fresh ones. Measure native modes only after they actually run and agree. |
+| Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](../experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
+
+**When goals conflict**, keep the simpler working default if evidence is
+missing or a saving shifts work to reviewers. For example, a smaller prompt
+that hides an affected caller loses. A slower clean build may be worth a
+faster edit loop only if both stay within their budgets. Show both results.
+For the [controlled agent study](../spec/decisions/0035-causal-agent-benchmark.md)
+use its preregistered success, cost and authority rules. Reopen a choice if
+the advantage disappears on a new workload or a regression surfaces.
+
+## Original roadmap
+
+The [guide](../anvl_unified_development_guide_v0_4.md) gives the dependency order
+in §64, milestones in §65 and parallel work in §83. COMP0 also appears in §66.
+Count it once here. **Demonstrated** covers a bounded result with a linked test.
+**Partial** identifies a working piece and an open deliverable. **Planned**
+means the intended result still needs evidence here. It may have design work
+or prototypes elsewhere. These judgments do not renew old qualifications.
+
+**Where to continue** — the [roadmap audit](feature-comparison-and-prospects-2026.md#roadmap-audit)
+puts dependable feedback and a real application first. Preserve the
+[small programs](../examples/basics/programs/expected.json), reproduce the
+16-record log limit and establish which native paths actually run. Use the
+[edit and run targets](../examples/basics/PERFORMANCE-GOALS.md) to guide optimization.
+
+**Beyond the plan** — the [idea gap review](feature-comparison-and-prospects-2026.md#idea-gap-review)
+compares nine new proposals with existing work. Start with interactions between
+independent edits, weak contracts and mixed text units. These are research
+choices outside the milestone and selected-feature counts.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| M0 Spec authority · W0/W0I | Demonstrated | The [bootstrap](../spec/decisions/0001-authority-bootstrap.md) and generated [bindings](../crates/anvl-spec/src/lib.rs) exist. [Authority cases](../crates/anvl-elaborate/tests/authority_clarifications.rs) exercise selected language rules. | Reproduce the graph, bindings and obligation coverage at qualification. Check trace gaps separately. |
+| M1A Syntax · W1 | Demonstrated | The [incremental tests](../crates/anvl-syntax/tests/format_incremental.rs) compare clean and edited parses and check formatting. | Preserve equivalence, recovery and reuse when the grammar changes. |
+| M1B Static core · W2 | Demonstrated | [Effect checks](../crates/anvl-type/tests/effect_contract_resource.rs), [guards](../crates/anvl-elaborate/tests/source_guards.rs), [conversions](../crates/anvl-elaborate/tests/source_conversions.rs) and [functions](../crates/anvl-elaborate/tests/source_functions.rs) cover specific accepted and rejected forms. | Check interactions with ownership, public interfaces and generics against the [feature inventory](language-feature-inventory-2026.md). |
+| M1C Execution · W3 | Demonstrated | [Semantic graph](../crates/anvl-semantic/tests/semantic_graph.rs) and [reference execution](../crates/anvl-runtime/tests/reference_interpreter.rs) have tests. The first [change workflow](../tasks/M1C-003.json) has its own bounded record. | Preserve observed values, panics, allocation failures and effect order. Reproduce change and replay results when their inputs change. |
+| M1D Core SSA · W4 | Demonstrated | [Verification](../crates/anvl-ssa/tests/core_ssa.rs) and [execution](../crates/anvl-ssa/tests/ssa_execution.rs) cover checked IR and comparison with the interpreter. | Keep independently expected answers alongside agreement checks for each new source form. |
+| M1E Agent service · W5 | Demonstrated | [Protocol tests](../crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](../experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
+| M1F Independent semantics | Demonstrated | An [independent model](../crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](../tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
+| M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](../crates/anvl-wasm/tests/emitter.rs), [Component packaging](../crates/anvl-wasm/tests/component.rs) and [source cases](../crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](../tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
+| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](../crates/anvl-elaborate/tests/cli.rs), [native execution](../crates/anvl-native/tests/native_scalar.rs) and [standalone builds](../crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. [Linux Arm64 objects](../crates/anvl-elaborate/tests/arm64.rs) run under emulation. | Qualify a pinned Arm64 SDK, host execution and packaging. Check Linux and Windows on physical Arm64 hardware. Release code generation, translation validation and target tiers remain open. |
+| M4 Bootstrap foundation · W8 | Partial | [Program tests](../crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](../examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
+| M5 Self-hosting · W9 | Planned | [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
+| M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](../experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
+| M7 Ecosystem preview · W11 | Planned | [Package identity research](../experiments/process-018/package-identity-review.md) and the [ecosystem plan](../experiments/process-018/ecosystem-validation-path.md) precede a qualified preview. | Exercise distribution, registry trust, docs, debugging, recovery and extension boundaries with pilot applications. |
+| MIG0 Foreign Semantic Graph | Planned | [Migration research](../experiments/process-018/migration-lessons.md) informs the design. No foreign graph and manifest are demonstrated here. | Preserve source provenance and explicitly mark unsupported constructs in a fixture. |
+| MIG1 Translation pilot | Planned | The pilot still needs a selected source subset and an independent differential harness. | Compare outputs and failures on original and translated programs. |
+| MIG2 Mixed builds | Planned | Cross-language dependency tracking, generated adapters and rollback remain open. | Rebuild a mixed project, change a boundary and demonstrate rollback. |
+| MIG3 Safety lifting | Planned | No reviewed migration discharges the safety obligations here. | Check a rewrite against an independent oracle and retain unresolved obligations. |
+| LEAN0 Runtime composition | Planned | A working backend alone leaves freestanding, reachability-based runtime selection open. | Verify which runtime pieces a minimal program pulls in and reject undeclared dependencies. |
+| LEAN1 Footprint evidence | Planned | The [kernel benchmarks](../examples/basics/bench/README.md) give starting workloads. Size budgets and explanations remain open. | Attribute artifact bytes, startup and memory to required features and enforce measured budgets. |
+| DOM0 Domain pilots | Planned | The guide's reference applications are candidates. Two qualified packs for different profiles remain open. | Reproduce two useful vertical slices against their respective profile limits. |
+| COMP0 Cross-language comparison | Planned | [M1E-004](../tasks/M1E-004.json) compares workflows inside ANVL. A version-pinned comparison across languages is outstanding. | Freeze matched correction tasks and report correctness, costs, latency, memory, failures, security, maintainability and review burden. |
+| ADOPT0 Developer preview | Planned | The [agent workflow pilot](../experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
+
+### Reading the native and application plans
+
+**Windows native execution, December 13, 2026.** A per-user installation
+of MSVC `14.44.35207` and Windows SDK `10.0.26100.0` matched all ten
+Windows [SDK hashes](../crates/anvl-native/src/shared/native-sdk.json)
+including Clang and the linker. The [SDK lookup](../crates/anvl-native/src/dev_sdk.rs)
+selects one layout with matching header versions before checking the pins.
+The x64 release CLI returned 42 with `--native-opt none` and `speed`.
+Both modes matched the interpreters on the ten [telemetry cases](../examples/telemetry-validation/browser/build.mjs).
+Across all 19 [example suites](../examples/basics/run.py), 496 of 496
+settled cases passed. Both native modes matched all 313 values and 57
+panics. The other 126 cases checked rejection. With provisional probes
+included, 405 of 406 expected executions reached native comparison and
+matched. Function-value case 17 stopped at `O4002` as on Ubuntu.
+At `cc69372` the [standalone command](../crates/anvl-elaborate/src/bin/anvl/build.rs)
+rejected Windows builds. It now packages a Windows x64 PE executable with
+its source and linked worker. Launch still goes through AppContainer.
+With no compiler on `PATH`, the packaged telemetry validator returned 0,
+1 and 4 for in-range, invalid and above-range readings at each optimization
+level. The [standalone tests](../crates/anvl-elaborate/tests/standalone.rs)
+cover corruption, overwrite refusal, checked panics and the 65,536-byte UTF-8 limit.
+
+The Windows x64 host also cross-compiled the CLI for x86 and Arm64.
+The x86 interpreter returned 42 on the quickstart and passed all 46
+settled basic probes and all 11 programs (600-second per-program timeout
+for the debug build). It rejected `--native` as expected. The Arm64 PE
+header was checked, with execution still unverified.
+
+**Linux Arm64 object emission, December 13, 2026.** The opt-in
+`native-arm64` feature emits Armv8-A ELF objects. The [C test driver](../crates/anvl-elaborate/tests/arm64/checked_pair.c)
+ran two programs with QEMU's Cortex-A53 model at `none` and `speed`.
+Each mode checked all 65,536 pairs of `u8` operands per program. Addition
+produced 32,896 sums and 32,640 overflow panics. Guarded subtraction
+produced 32,896 differences and 32,640 panics carrying the expected UTF-8
+literal. This covers the complete input domain of these two programs.
+
+The [full-system test](../crates/anvl-elaborate/tests/arm64/guest.py)
+boots a Linux kernel without network adapters or shared drives. A
+[test parent](../crates/anvl-elaborate/tests/arm64/guest.c) checks the real
+worker's startup protocol, sandbox readiness, output and exit. Both modes
+passed the quickstart and all ten telemetry cases. Run the [explicit emulator
+commands](../README.md#five-minute-quickstart) to repeat these results.
+Ordinary CLI tests do not boot a guest. Hardware execution, performance,
+Arm64 standalone packaging and the general correctness of generated code
+remain unverified.
+
+**Ubuntu native linking restored, December 13, 2026.** The
+[SDK manifest](../crates/anvl-native/src/shared/native-sdk.json) now pins
+GCC `13.3.0-6ubuntu2~24.04.2`. The three updated files matched the contents
+of the Ubuntu packages verified against the signed archive index. All twelve
+SDK hashes matched on the host. A fresh [CLI comparison](../crates/anvl-elaborate/tests/cli.rs)
+ran both native modes directly and returned 42 for the quickstart. The
+[telemetry validator](../examples/telemetry-validation/validator.anvl)
+also ran standalone with no compiler on its search path. It returned 0 at
+the lower bound, 1 when invalid and 4 above the upper bound.
+
+The [example runner](../examples/basics/run.py) with `--compare-native`
+and `--compare-lowered` passed all 496 settled cases across 19 suites.
+All 370 expected returns and panics matched across engines. The other 126
+were expected rejections. Including provisional cases, 405 of 406 expected
+executions reached native comparison and matched. The checker rejected
+[function-value case 17](../examples/basics/fn_values/17_copy_function_value.anvl)
+with `O4002` before execution. Substituting only the older `crtbeginT.o` in
+an isolated check still blocked linking while the interpreters returned 42.
+
+**Why it broke.** Ubuntu automatically updated GCC 13 from package revision
+`24.04.1` to `24.04.2`. The driver, `crtbeginT.o` and `crtend.o` changed.
+At compiler revision `166936e` the linker rejected `crtbeginT.o` because
+its hash was `fe40abc9…` and the manifest required `42171a80…`. Previously
+built tests failed three shared-function cases, two standalone cases,
+fourteen native scalar cases and seven heap cases. A fresh
+[build](../crates/anvl-native/build.rs) with mismatched pins disables native
+linking and leaves the interpreters available. Use `--compare-native`
+to require execution at both optimization levels.
+
+Before the pin update, a read-only copy of the original GCC package files
+restored all twelve matches in isolation. **All 30 targeted tests passed
+both with that older SDK and directly on the updated host.** Neither run
+skipped any of these tests. They included the quickstart,
+16 [native scalar](../crates/anvl-native/tests/native_scalar.rs),
+4 [function](../crates/anvl-native/tests/shared_function.rs),
+7 [heap](../crates/anvl-native/tests/shared_heap.rs) and
+2 [standalone](../crates/anvl-elaborate/tests/standalone.rs) tests.
+
+The [native proposal](../experiments/native-backend-001/proposal.md) predates
+the shared lowering. M3-001 has [admission checks](../crates/anvl-native/tests/admission.rs).
+M3-002 and M3-003 have the lowering tests above. M3-004 has [heap tests](../crates/anvl-native/tests/shared_heap.rs).
+These leave the production exits open. In particular, source debugging and
+reproducible builds (M3-005), per-target SDK qualification (M3-006) and
+optimization and validation evidence (M3-007) still need separate checks.
+
+For §69, the verified-change CLI has a bounded record under M1C. The everyday
+CLI has calculator and stats examples. The portable component work has the
+M2 tests. The loopback demo uses a Rust host and leaves native persistence,
+load and recovery open. The collections library only covers part of the
+self-hosted toolchain. The remaining portfolio and both focused conformance
+programs still need evidence for their full workloads.
+
+## AI-native delivery
+
+The [telemetry comparison](../README.md#see-which-callers-might-change)
+now runs locally. Changing `>=` to `>` in `in_range` changes `main` from
+0 to 4 at the lower bound. An invalid reading still returns 1 and an
+interior reading still returns 0. The report labels possible direct callers
+separately from observed results.
+
+In a temporary [stats parser](../examples/stats/main.anvl) copy, raising
+only the positive limit by one changed `[2147483648]` from an out-of-range
+error to a successful result. The CLI identified `main` as a caller of
+`integer`. The results for `[2147483647]` and `[-2147483649]` stayed the
+same. One and four workers produced byte-identical reports.
+
+**Next for agent tooling** — compare a diff and search with the same tools
+plus `anvl impact` on fresh edits. Give reviewers the same time and hold back
+inputs to score missed behavior changes and false alarms. Record review time
+and token use.
+Ordinary programs and fast feedback remain the development priorities.
+Compare authoring views after the report works. Try an external model checker
+on worker histories before designing simulation for concurrent applications.
+
+These outcomes follow the [existing feature and experiment routes](feature-design-evidence-audit-2026.md#executable-trace-routes).
+**Demonstrated** covers only the linked behavior. **Partial** has a working
+piece and a named gap. **Planned** has an accepted direction. **Trial** is an
+unselected comparison. **Deferred** needs a trigger. **Declined** is outside
+the current direction. A closed task alone cannot promote a row.
+
+| Outcome | Status | Evidence and limits | Next check or trigger |
+| --- | --- | --- | --- |
+| Review changed behavior · P03/B8 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover direct callers, inferred effects, contract edits, generic copy counts and observed results. A later failed case withholds the whole report. [Service tests](../crates/anvl-service/tests/protocol_service.rs) distinguish failed builds, real removals and undeclared I/O. | Measure review quality. Indirect targets, constant and type dependencies, permissions and remaining panic checks are open. Resolve the [schema](../spec/schemas/protocol-payloads-v2.schema.json) mismatch between effect names and hashes before claiming wire compatibility. |
+| Checked source edits · P02/B8 | Demonstrated | The [service tests](../crates/anvl-service/tests/protocol_service.rs) cover one open document, checked anchors, external test approval, atomic apply and read-only replay. | Preserve rejection of stale edits, double application and substituted replay input when extending scope. |
+| Human, hybrid and agent views · P09/B8 | Partial | [Bounded queries and typed holes](../crates/anvl-service/tests/protocol_service.rs) expose compiler facts. A unified editing and review experience is open. | Compare ordinary source, automatic annotations, structured edits and compact views. Keep one readable source, preserve comments and show the exact diff. Test stale context and ambiguous edits. |
+| Agent and reviewer benefit · F34/B8 | Trial | The [original study](../experiments/agent-usability-001/results.json) recorded 63 vs 65 secure successes per 100. [Tool nonuse and grading defects](../experiments/agent-workflow-closure-001/README.md) limit inference. | On matched tasks measure secure completion, tool use, missed changes, false alarms, total tokens per verified change and human review time. Compare prompts and skills against no extra guidance. |
+| Fast edit feedback · F32/B8 | Partial | [Resident compiler tests](../crates/anvl-elaborate/tests/source_functions.rs) compare reused function bodies with fresh checks and exercise changes to signatures, effects and offsets. [Worker parity](../crates/anvl-elaborate/tests/parallel.rs) covers deterministic compilation. Lowering and admission still run on every edit. | Compare [fresh and resident checks](../crates/anvl-elaborate/examples/recheck.rs) on valid and invalid edits. Measure diagnosis and rerun separately against the [300 ms rebuild and 1 s edit-to-run targets](../examples/basics/PERFORMANCE-GOALS.md). |
+| Effect and contract checks · F24/B6 | Demonstrated | [Closed effect checks](../crates/anvl-type/tests/effect_contract_resource.rs) and [executable contracts](../crates/anvl-elaborate/tests/source_contracts.rs) cover bounded inference, rejection and runtime failure. | Preserve rejection of hidden I/O and the failing clause and evaluation order when lowering changes. |
+| Project architecture rules · F18/F24/B9 | Partial | [Import visibility](../crates/anvl-resolve/tests/resolution.rs) and effect checks constrain programs. Projects still need a way to express allowed dependency directions. | Try a tooling rule on a real application. Reject a visible yet forbidden dependency and a new I/O call hidden by unchanged document-wide effects. Accept a legal neighboring change. |
+| Restricted execution · F33/B7 | Demonstrated | [Grant checks](../crates/anvl-host/tests/contract.rs) and [worker tests](../crates/anvl-host/tests/worker_protocol.rs) cover the test echo capability, bounded execution and revocation. | Preserve committed effects, reject expired or revoked authority and keep cancellation distinct from exhaustion. Qualify OS isolation separately. |
+| Agent identity and delegation · P02/P06/B7 | Partial | [Host grants](../crates/anvl-host/tests/contract.rs) bind an artifact. [Test approval](../crates/anvl-service/tests/protocol_service.rs) does not authenticate a real principal. | At the next action boundary, test principal and tenant changes, narrower delegation, budgets, revocation and lost replies. A proposer cannot authorize itself. |
+| Trace conformance · P08/B10 | Trial | [Worker histories](../crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
+| Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](../crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](../experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
+| Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](../crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
+| Application regressions · F32/B10 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](feature-comparison-and-prospects-2026.md#idea-gap-review). | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](../experiments/process-018/quality-metrics.md) separately. |
+| Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](../crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](../spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
+| Bounded refinements · F24/B6 | Deferred | [Executable contracts](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
+| General effect handlers · F24/B6 | Deferred | [Closed effects](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
+| Separate agent language · P09/B8 | Declined | [Common operations](../spec/decisions/0009-lifecycle-wide-agent-plane.md) support readable source. | Revisit only if compact views lose on verified changes without offsetting human review, safety or maintenance benefits. |
+| Code Access Security on every call · F33/B7 | Declined | [Host mediation](../spec/decisions/0042-capability-sealed-restricted-host.md) checks protected operations. | Require a specific authority gap that scoped grants, static checks and isolation cannot cover. |
+| Temporal logic in Core · P08/B10 | Declined | [Independent assurance](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) keeps proof tools outside ordinary execution. | Keep liveness, history, refinement mappings and probabilistic models in verification tools unless a consumer demonstrates a need for language semantics. |
+
+The December 13, 2026 AI-native baseline at `166936e` covered 11 linked suites on
+Ubuntu with the CLI enabled. It recorded 152 passes and four ignored cases
+(three measurements and one historical probe). Recheck the current tree with
+`pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` from the root
+to run the linked evidence suites from both tables. The command leaves statuses unchanged. When
+behavior changes, revise the affected row, its limits and next check here,
+then review and regenerate with `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview`.
+Record regressions as well as advances. Tests cannot establish usability,
+performance, production isolation or equivalence for all inputs.
+
+### Additional ideas for agent tools
+
+The [idea gap review](feature-comparison-and-prospects-2026.md#idea-gap-review)
+adds three questions to ask of an agent's change. Can it conflict with another
+passing edit? Can a wrong result satisfy the contract? Which input actually
+supplied a reported value? The review gives examples and cheaper alternatives.
+If a trial earns a place here, update its existing outcome or feature owner
+and link back to the trial. The counts above cover the delivery table only.
+
+## Roadmap audit
+
+December 13, 2026 · [Original plan](#original-roadmap) · [19 agent outcomes](#ai-native-delivery) · [Live evidence](../PROGRESS.md)
+
+**Build the smallest useful review loop around an ordinary program.** A reviewer
+should be able to see what changed, run an example that distinguishes the two
+versions and tell which targets ran. That gives the compiler, agent tools and
+application work a common test. The remaining research questions have different
+value. An unassessed feature earns time when a program needs it.
+
+### What the audit caught
+
+These are observations from disposable Ubuntu copies of `8261eb8`, with compiler
+sources at `166936e`. The release CLI passed 45 settled probes, 11 programs and
+all six small interpreter kernels. The temporary changes below were isolated
+from the working tree. The recommendations remain open unless marked fixed.
+
+| Priority | What happened | What would settle it |
+| --- | --- | --- |
+| Fixed · Protect settled results | Changing `sum_to(100)` to `sum_to(99)` produced 4950 instead of 5050. The [local scoreboard block](../scripts/check.ps1) returned success at 44/45. The [worker comparison used in CI](../.github/workflows/ci.yml) returned 1. Only the scoreboard block was exercised locally. | The local check now retains a settled failure from either corpus while printing both reports. [Runner and wrapper tests](../examples/basics/test_run.py) cover misses, simulated timeouts and provisional results. |
+| Fixed · Make failures legible | In the [service](../crates/anvl-service/src/lib.rs), replacing `1` in `x + 1` with `false` produced a rejected, complete validation receipt. Its removed list included `program:effect:panic` and the interface count fell from one to zero. Replacing `1` with `2` kept both. Validation blocked the invalid edit. | [Regression tests](../crates/anvl-service/tests/protocol_service.rs) require a build reason and `comparison:unavailable` for syntax and type failures. Replacing `x + 1` with `x` reports a real removal. A build that succeeds but adds undeclared I/O still reports the addition and rejects the edit. |
+| Fixed · Test behavior at the boundary | Raising only the positive [stats limit](../examples/stats/main.anvl) by one let `[2147483648]` succeed. The original stats test passed both versions. Lowered execution agreed with each version. | The [updated test](../crates/anvl-elaborate/tests/programs.rs) accepts both endpoints and requires `OutOfRange(1)` for `[2147483648]` and `OutOfRange(2)` for `[-2147483649]`. Widening either limit by one in isolation failed the corresponding check. |
+| Before another agent comparison · Equal inputs | The [old benchmark checker](../crates/anvl-service/src/bin/anvl-benchmark-mcp.rs) accepted `module task` and rejected `module main` for a function returning 42. The CLI did the reverse. Three nested pairs of parentheses exceeded the old checker's limits. The [later pilot](../experiments/agent-workflow-closure-001/README.md) already switched the ordinary check for both arms. | Freeze the assigned module path and limits for both arms. Test valid, invalid and budget-limited variants before scoring. Keep the original results historical. |
+| Before a speed claim · Name what ran | Selecting only `anvl-dev,anvl-release` in the [benchmark](../examples/basics/bench/bench.json) skipped both and exited 1. Their commands remain empty. The separate [`anvl-native` option](../examples/basics/bench/bench.py) builds Linux x86-64 executables. The [isolated SDK rerun](../PROGRESS.md#reading-the-native-and-application-plans) covered calculator and stats in both native modes and standalone, including panic and rejection cases. | Separate skipped, unsupported, failed and matched counts. Time build, startup and execution separately. |
+| Fixed here · Refresh order | After a temporary claim downgrade, `-Verify` detected drift. A direct `-Write` then paired the new input hash with the old 72/85 count. Full matrix validation caught it. | The [matrix](../tools/language_matrix.py) now records the exact inputs it parsed. [Dashboard tests](../tools/progress.tests.ps1) require stale reads and writes to fail and preserve the prior file. |
+
+### Where to spend the next effort
+
+1. **Keep M0–M2 working while removing an application limit.** The
+   [LOG plan](../experiments/log-cli-001/plan.md) records a 16-record failure
+   on cumulative `ValueElements`. This is historical evidence, separate from
+   the six kernels above. Replay the small and 16-record cases under the same
+   limits with independent expected output and malformed input. Identify
+   the work that grows before considering more budget. Keep M3 work focused
+   on a reproducible native route for the same programs.
+2. **Test reuse before expanding M4.** The provisional `--std` brings source
+   into one application module. Follow the existing R03/R07 plan with two
+   separately authored applications importing the same number parser.
+   Exercise privacy, a changed signature and an unaffected client. This gives
+   dependency checks, diagnostics and incremental checking real consumers.
+   Defer registry work until local reuse works. Stage 1 needs a reproducible
+   compiler subset before M5 convergence is meaningful.
+3. **Keep readable source and make extra detail optional.** In the
+   [original agent study](../experiments/agent-workflow-closure-001/README.md),
+   90 of 100 richer-workflow sessions used no tools. The
+   [twelve-task comparison](../experiments/verified-change-001/review-packet.md)
+   recorded 42 versus 2,137 median context bytes. These studies cannot
+   establish productivity. Try one expandable explanation against a plain
+   diff. In [telemetry](../examples/telemetry-validation/validator.anvl),
+   switching `>=` to `>` in `in_range` changed `main(10,10,20,true,true)` from
+   0 to 4. With `valid=false` both returned 1. This exercised a caller that
+   the original edit inside `main` could never test. Measure missed changes,
+   false alarms, actual use, review time and tokens per verified change.
+   Drop default annotations if they add work without improving detection.
+4. **Borrow the first five minutes from ADOPT0 now.** Have a new user run,
+   break, diagnose, fix and rerun one sample. The current CLI prints 42 for
+   quickstart without budget flags and gives `L1012` with a location for
+   `300_u8`. The README now reflects the optional budget. Measure body,
+   signature and invalid edits against cold answers before investing in
+   caches. Follow [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md)
+   for recomputation and retained checks. COMP0 needs matched tasks before
+   public claims.
+
+### What to narrow, defer or decline
+
+| Decision | Tradeoff and point to revisit |
+| --- | --- |
+| Keep closed effects, contracts, checked edits and explicit grants | They catch specific mistakes. A document-wide effect set can hide a new effect in one function. Compare changed functions and enforce import direction in tooling. Test delegation, revocation and budgets at real host actions. Decline a permission check on every pure call. [Microsoft's CAS history](https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/code-access-security-apis-obsolete) also illustrates why callable APIs alone cannot establish enforcement. |
+| Trial trace conformance outside Core | [Spock](https://github.com/leostera/spock) documents checking logged steps. Compare it with an independent state machine and TLC on the same bounded worker histories. Keep the smallest tool that accepts legal races, rejects planted violations and gives an actionable first difference. No tool speed comparison was run. Full simulation needs a concurrent consumer. Keep temporal and probabilistic logic out of everyday syntax. |
+| Decline a second agent language and a bootstrap rewrite | Two syntaxes multiply round-trip and review obligations. A rewrite spends the budget for ordinary programs. The editor analogy is unreliable. [VS Code's text model](https://github.com/microsoft/vscode/blob/main/src/vs/editor/common/model/textModel.ts) is TypeScript. Use ANVL's own checked workloads to compare rebuild time, shipped bytes, memory and tail latency. |
+| Defer broad new abstractions and ecosystem expansion | Require a repeated invariant before refinements and a concrete composition failure before general handlers. Keep M6 experiments bounded. Use one real foreign component before MIG0–3 expansion, one constrained deployment before LEAN0–1 budgets and two distinct successful workloads before DOM0 or a broad M7 preview. Preserve independent release review. |
+
+## Idea gap review
+
+December 13, 2026 · [Original roadmap](#original-roadmap) · [AI-native delivery](#ai-native-delivery) · [Existing roadmap audit](#roadmap-audit)
+
+**The most useful new question is what happens when two agents are both right
+in isolation.** Try four versions of one program on the same input. Two more
+low-cost opportunities are to show a wrong answer that a contract allows and
+to keep byte positions separate from character positions.
+
+These are proposals. The first five have small observations from disposable
+Ubuntu copies of `9458437` using a freshly built release CLI. The last four are
+untested hypotheses. The experiments used synthetic data. No proposed tool,
+library, grammar change or new permission was installed.
+
+### 1. Catch behavior that appears only after a merge
+
+**First trial · P02/P03, F34, B8/B10.** [Checked transactions](../spec/decisions/0034-bounded-semantic-transactions.md)
+compare a candidate with a base. A clean text merge can hide an interaction
+between a producer and a consumer. [Research on semantic merge conflicts](https://arxiv.org/abs/1802.06551)
+motivates checking the combination. The trial below used concrete examples,
+so it establishes only the observed cases.
+
+In the [stats parser](../examples/stats/main.anvl), edit A gave carriage return
+its own nondigit value, `-2`, leaving other nondigits at `-1`. Edit B independently
+changed the caller's stop rule from `d < 0` to `d == -1`. Git merged the files
+without a conflict. The original stats test passed on all five versions.
+
+For each digit from 0 through 9, a one-row input must have count one and
+minimum, maximum and sum equal to that digit. Each cell counts correct answers.
+
+| Version | Unix newline | Windows newline | JSON array |
+| --- | ---: | ---: | ---: |
+| Base | 10/10 | 10/10 | 10/10 |
+| A alone | 10/10 | 10/10 | 10/10 |
+| B alone | 10/10 | 10/10 | 10/10 |
+| A and B together | 10/10 | **0/10** | 10/10 |
+| A with compatible stop rule `d <= -1` | 10/10 | 10/10 | 10/10 |
+
+For `1\r\n`, the merge consumed `-2` as a digit, computing `1 × 10 − 2 = 8`.
+The lowered comparison matched on all 150 runs, including the wrong ones.
+This defect was deliberately introduced in the copies. The original program
+returned 1.
+
+**Follow-up.** With the [Windows-newline regression](../crates/anvl-elaborate/tests/programs.rs)
+on the `a1156b8` baseline, the base, each individual edit and the compatible
+pair passed. Only the incompatible merge failed, reporting 8 where 1 was expected.
+
+**Next comparison.** For parallel
+changes to a producer and its caller, try a read-only report with one input and
+the four results. Compare it with testing the merged version alone. Include
+an intentional joint change, a compatible pair and a defect already present
+in one branch. Keep the extra runs only if they expose missed interactions
+or reduce diagnosis time. A new outcome alone cannot decide intent.
+
+### 2. Ask what wrong answer a contract still permits
+
+**Try in review · F24, B6/B10.** The [contract probe](../examples/basics/contracts/05_ensures_result_true.anvl)
+checks that `max` returns at least each argument. Replacing its body with
+`70002_u32` still satisfied both conditions on the two calls. Their sum became
+140004 instead of 140001. The independent expected answer catches the defect.
+Adding `ensures result == a || result == b;` in a copy kept the original result
+and rejected the substitute at the third postcondition.
+
+Borrow [IronSpec's idea of testing specifications](https://www.usenix.org/conference/osdi24/presentation/goldweber).
+For small finite cases, let a reviewer ask for a second permitted answer
+before accepting an agent-written contract. Show the witness, then let the
+author decide whether the freedom is intentional. Include a function that
+may legitimately return any value in a range. Stop at examples if the tool
+mostly flags valid choices. Finding no witness within a budget proves nothing
+about the remaining inputs.
+
+### 3. Make mixed text units hard to pass by accident
+
+**Try as a library · F05/F16, B2.** The [text tests](../crates/anvl-elaborate/tests/source_text_queries.rs)
+already distinguish byte length and Unicode scalar count. Both use `usize`.
+Using either length of `xy` as a scalar index into `xybc` found `b`. Using the
+byte length of `aé` in `aébc` found `c`, still in bounds. The scalar count found
+`b`. A wrapper expecting a `Scalars` record accepted the scalar case and
+rejected a `Bytes` record with `T3001`.
+
+Compare clearly named conversions, as in [Ropey's byte and character APIs](https://docs.rs/ropey/latest/ropey/struct.Rope.html),
+with distinct records in a parser and an editor adapter. Records prevent
+accidental interchange but cannot validate an incorrectly constructed value.
+Keep them only where they reduce mistakes without scattering conversions.
+There is no need to start with a general units system.
+
+### 4. Follow one result back to the input that supplied it
+
+**Prototype on demand · F32/F34, B8.** A diff can be empty while a different
+row supplies an answer. In stats, changing the minimum comparison from `<`
+to `<=` left every displayed field unchanged for `[-4,9,-4]`. A temporary
+field recording the row at each minimum write showed the origin move from
+index 0 to 2. For `[3,1,2]` both selected index 1.
+
+Try selecting `min` and revealing its last write, the contributing input span
+and the comparison that kept or replaced it. [Whyline](https://www.cs.cmu.edu/~NatProg/whyline.html)
+offers a precedent for asking about an observed output. Start with one
+interpreter run, bounded history and an explicit incomplete answer. Prefer
+temporary logging if it answers as accurately and quickly. Do not retain raw
+inputs by default.
+
+### 5. Explain which layer stopped an input
+
+**Document first · F30/F33, B7/B10.** Which limit matters for this program
+on this route? The CLI and [loopback server](../crates/anvl-elaborate/src/bin/anvl/serve.rs)
+both returned a sum of 1 for `[1]` padded with spaces to 4,095 and 4,096 bytes.
+At 4,097 bytes the CLI reached stats and returned `DataError::TooLarge`.
+HTTP returned 413 before the program ran.
+
+Try a short explanation showing the active transport limit, whether the
+program started, and the failing layer. Keep unknown application limits
+explicit. Expand beyond examples only if users can locate the responsible
+layer more reliably than with ordinary diagnostics.
+
+### Four ideas to hold for a real consumer
+
+| Opportunity and existing home | Specific gap and first comparison | When to stop |
+| --- | --- | --- |
+| Checked joins for reports · F04/F30, B2 | The [map](../library/map.anvl) replaces duplicate keys. A report may require exactly one product per order line. Borrow [join validation](https://pandas.pydata.org/docs/reference/api/pandas.merge.html) and check missing keys too. Orders A,A,B should retain three rows against catalog A,B. Reject missing B and duplicate A before publishing a total. | Keep a local helper if the extra indexing or diagnostics serve just one report. |
+| Output writers that know the destination · F05/F30, B2/B7 | A [string builder](../library/string_builder.anvl) accepts text without knowing whether it becomes JSON or an HTML label. Compare a plain escape helper with separate writers using [contextual escaping](https://pkg.go.dev/html/template) as precedent. Round-trip quotes, Unicode and literal `&amp;` through independent readers. | Wait for two actual destinations. Drop the abstraction if it fails to prevent wrong-context reuse or double encoding. |
+| Check what an allowed output reveals · F24, B7 | The [log contract](../experiments/log-cli-001/plan.md#application-contract-log-001-acceptance-baseline-2026-09-06) ignores unknown fields. Vary only a valid synthetic tag. Compare public output, errors, exit and permitted write order. Plant an order change based on the tag while keeping the same effects. Also vary a real grouping key, which should change the report. | Keep this a paired regression. It cannot establish general [information-flow guarantees](https://www.cs.cornell.edu/courses/cs513/2004fa/MCinfo01.iflow_lecture_1.html) or cover timing. |
+| Reproduce a private failure with invented data · F32/F34, B8/B10 | [Redacting diagnostics](../spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md) and shrinking an input can leave sensitive fragments. Try [generating a different input](https://www.microsoft.com/en-us/research/publication/better-bug-reporting-with-better-privacy/) locally from public examples. Require the same failure site and distinguishing behavior. Include a different cause with the same error code. | Abstain on ambiguity or leaked synthetic markers. Keep manual fixtures if cheaper. No automatic sharing or privacy guarantee. |
+
+### How these gaps were selected
+
+I looked for a missing user decision or experiment in the [guide](../anvl_unified_development_guide_v0_4.md),
+accepted decisions, [365 questions](language-matrix/SUBFEATURES.md), [agent research](ai-native-positioning-2025-2026.json),
+[historical concepts](historical-concepts-2026.json), [recovered ideas](recovered-ideas-portfolio-2026.json),
+experiments and implementation. These are gaps in the reviewed plan, with
+precedents elsewhere. Evidence of an existing equivalent should fold the
+proposal into that work.
+
+For example, asking an agent for an example that distinguishes two possible
+intentions is already in RI-VERSION-SPACES and RX-HUMAN-AGENT-AUGMENT.
+Ordinary mutation testing, time-zone handling and reusable modules also have
+existing owners. The proposals above reuse the [feature and experiment routes](feature-design-evidence-audit-2026.md#executable-trace-routes).
+Revisit each when its example recurs or a cheaper control settles it.
+
 ## Current comparative campaign — 2026-10-03
 
 The [expanded campaign](../experiments/process-018/comparative-research-campaign.md)

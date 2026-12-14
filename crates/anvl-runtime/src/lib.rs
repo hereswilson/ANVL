@@ -5855,7 +5855,8 @@ fn apply_unary(operator: UnaryOperator, value: RuntimeValue) -> Result<RuntimeVa
     }
 }
 
-fn language_equal(left: &RuntimeValue, right: &RuntimeValue) -> bool {
+/// Compare checked values by ANVL equality, ignoring logical box allocation ordinals.
+pub fn language_equal(left: &RuntimeValue, right: &RuntimeValue) -> bool {
     let mut pending = vec![(left, right)];
     while let Some((left, right)) = pending.pop() {
         match (left, right) {

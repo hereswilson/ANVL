@@ -35,6 +35,13 @@ static int enter_sandbox(void) {
     if (setrlimit(RLIMIT_CPU, &cpu) || setrlimit(RLIMIT_AS, &memory) ||
         setrlimit(RLIMIT_STACK, &stack) || setrlimit(RLIMIT_NOFILE, &files)) return 0;
 
+#if defined(__aarch64__)
+#define ANVL_AUDIT_ARCH AUDIT_ARCH_AARCH64
+#elif defined(__x86_64__)
+#define ANVL_AUDIT_ARCH AUDIT_ARCH_X86_64
+#else
+#error "unsupported native sandbox architecture"
+#endif
 #define SLOT(name, target) test_##name,
     enum {
         arch, native_arch, kill_wrong_arch, syscall_number,
@@ -49,7 +56,7 @@ static int enter_sandbox(void) {
 #define LOAD(field) BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, field))
     static struct sock_filter rules[] = {
         [arch] = LOAD(arch),
-        [native_arch] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_X86_64,
+        [native_arch] = BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, ANVL_AUDIT_ARCH,
                                  DIST(native_arch, syscall_number), 0),
         [kill_wrong_arch] = BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
         [syscall_number] = LOAD(nr),
@@ -75,6 +82,7 @@ static int enter_sandbox(void) {
         [allow] = BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW)
     };
 #undef LOAD
+#undef ANVL_AUDIT_ARCH
 #undef DISPATCH
 #undef DIST
 #undef ANVL_SYSCALLS

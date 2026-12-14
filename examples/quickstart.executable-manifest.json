@@ -8,5 +8,5 @@
   "assurance_policy": ["bounded_resource_behavior", "infallible_allocation_prohibited"],
   "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e",
   "compiler_version": "0.0.0",
-  "dependency_lock_hash": "sha256:62214a1f8933ae95d399f5c93624e39fb152c7591e2e9008ec1a9c05c7699779"
+  "dependency_lock_hash": "sha256:70444a071d5870658150f400bce60c6a56825b514a0e4123ebceb8e2f9fd0a58"
 }

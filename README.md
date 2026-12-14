@@ -9,6 +9,19 @@ Start with the [design handbook](DESIGN.md) for current choices, implementation
 boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
 It is a checked navigation layer, not a competing specification.
 
+The [roadmap audit](research/feature-comparison-and-prospects-2026.md#roadmap-audit)
+recommends what to do next and records where the tests missed real differences.
+The [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
+explores nine additional capabilities, including how two passing edits can
+combine to produce a wrong result.
+[Product goals](PROGRESS.md#product-goals) shows how to measure the six goals
+and decide when a tradeoff is worth making. The [original roadmap](PROGRESS.md#original-roadmap) compares the guide's milestones,
+parallel work and first backlog with current evidence. [Language features](PROGRESS.md#language-features)
+lists the selected features still missing execution evidence. [AI-native delivery](PROGRESS.md#ai-native-delivery)
+tracks the additional proposals and their next checks. Run
+`pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` to exercise the linked
+Rust suites. See [upkeep](CONTRIBUTING.md#design-handbook-upkeep) when changing a row.
+
 ## Five programs to try
 
 From the repository root, build the CLI once. See the [quickstart](#five-minute-quickstart)
@@ -48,10 +61,11 @@ deadline. The interpreter has separate execution limits. Use 1–16 workers
 Both I/O modes give the program only text. It gets no filesystem or socket handle.
 
 4. Build a [telemetry validator](examples/telemetry-validation/validator.anvl)
-   in Ubuntu x86-64 with the pinned native SDK. It prints `0` for this reading.
+   on Ubuntu or Windows x86-64 with the pinned native SDK. It prints `0` for this reading.
    Use a fresh output path. This development executable embeds the source,
    a launcher and a compiled worker. It revalidates the program at startup
-   and needs Linux procfs, executable temporary storage and local loopback.
+   and needs executable temporary storage. Linux uses procfs, Unix sockets
+   and seccomp. Windows uses the same AppContainer launcher as native runs.
    It accepts scalar arguments or one read-only UTF-8 text argument up to
    64 KiB. The program receives only the bytes supplied by the caller.
 
@@ -67,7 +81,69 @@ cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
    the reading or limits. The [browser demo](examples/telemetry-validation/browser/index.html)
    embeds the same validator compiled to Core WebAssembly. It needs no server.
 
-### Same calculator and file processor on all three targets
+### See which callers might change
+
+Try a stricter lower bound on a temporary copy of the telemetry validator.
+The extra space after `>` keeps the caller at its original byte offset so
+the compiler can reuse its body. This example works without the native SDK.
+
+```sh
+base=examples/telemetry-validation/validator.anvl
+candidate=$(mktemp)
+sed 's/reading >= low/reading >  low/' "$base" > "$candidate"
+"${CARGO_TARGET_DIR:-target}/release/anvl" impact "$base" "$candidate" \
+    --case 10 10 20 true true --case 10 10 20 false true --case 11 10 20 true true
+```
+
+The report identifies `in_range` as the edit and `main` as its caller.
+The public interface stays the same. Only the first reading changes.
+
+```text
+main(10, 10, 20, true, true): 0 -> 4 [changed]
+main(10, 10, 20, false, true): 1 -> 1 [unchanged]
+main(11, 10, 20, true, true): 0 -> 0 [unchanged]
+```
+
+Omit `--case` for a static report. Each `--case` runs the same arguments
+on both versions, up to 16 cases. Use an empty `--case` for a zero-argument
+entry point. Put limits before the cases. The CLI prints the supplied inputs
+and results, so use non-sensitive examples. The [scope and limitations](DESIGN.md#caller-impact)
+matter when interpreting an unchanged result.
+
+To check that the edit made exactly the intended change on these three
+inputs, run both versions against the [expected results](examples/telemetry-validation/expected.json).
+Only the first case has a different expected answer after the edit.
+
+```sh
+python3 examples/basics/run.py "${CARGO_TARGET_DIR:-target}/release/anvl" \
+    --verify-change "$base" "$candidate" --compare-lowered --compare-workers
+```
+
+The JSON report should show three verified cases. An unexpected result,
+a worker disagreement or a missing comparison makes the command fail.
+The reported time covers verification only. By default the checks run one
+at a time. Add `--jobs 2` to check both versions concurrently or `--jobs 4`
+to check two pairs at once. Results stay in manifest order. Each job can
+still use multiple compiler workers with `--compare-workers`.
+
+For a separate check of cached compiler results, use `--verify` to repeat
+every reused body check and SSA verification in one process. The command
+fails if a fresh result differs.
+
+```sh
+cargo run --release --locked -p anvl-elaborate --features cli --example recheck -- \
+    --verify "$base" "$candidate"
+```
+
+Omit `--verify` to measure reuse, or pass `--fresh` to disable it.
+The resident compiler lowers each function again. It can reuse a proof
+from the previous successful link when the complete lowered function,
+target width and verification limits match. Functions whose verification
+consults the graph's nominal context are always checked again. The
+`ssa_reused` and `ssa_compared` counts are separate from the first-pass
+body counts. Each snapshot still goes through linking and admission.
+
+### Run the same programs on all three targets
 
 The first two examples above run the interpreters. To compile those same files
 on Linux x86-64, use the WSL build directory from step 4 and fresh output paths.
@@ -85,23 +161,45 @@ For a single run, add `--native` to the original `anvl run` commands before
 the interpreters. Custom `--value-bytes` budgets for text are interpreter-only
 because native execution measures storage and serialized output differently.
 
+For smaller **development executables**, build the CLI with thin link-time
+optimization. This takes longer to build the compiler. Use the resulting
+CLI for the same `build --native` commands above.
+
+```sh
+cargo build --locked --config scripts/native-package.toml --profile native-package -p anvl-elaborate --features cli --bin anvl
+bin="$CARGO_TARGET_DIR/native-package/anvl"
+```
+
+For **release packaging** on Linux x86-64, follow the
+[native tools build instructions](examples/native-tools/README.md#rebuild-from-the-anvl-checkout).
+That build embeds a compact launcher template in the CLI and enables
+`build --native --release`. The release executable checks its packaged worker
+and inputs at startup without recompiling the source. The ordinary CLI
+rejects `--release` when it has no template.
+
 For the browser, run `node examples/text-browser/build.mjs` and open
 `target/text-programs.html` locally. You can paste input or choose a UTF-8 file.
-The page embeds two import-free modules. The [JavaScript adapter](examples/text-browser/run.mjs)
+The page embeds three import-free modules for the calculator, the file processor
+and the word frequency program below. The [JavaScript adapter](examples/text-browser/run.mjs)
 passes bytes to Wasm and formats the typed result. To compile another supported
 text program into a fresh output file, run
 
 ```sh
-cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- examples/word_count.anvl target/words.wasm
+cargo run --locked --profile wasm-package -p anvl-wasm --example anvl-text -- examples/word_frequency.anvl target/words.wasm --std
 ```
 
 This [experimental Core Wasm compiler](crates/anvl-wasm/examples/anvl-text/main.rs)
-handles one read-only text input, checked integer operations, text queries,
-records, single-payload variants, loops and recursive calls. It uses a private
-interface with fixed memory, a 64 KiB input limit, 64 active ANVL calls and
-two million basic block visits per invocation. Unsupported types, allocation
-and host calls fail at compilation. The restricted Core and Component commands
-retain their own admission rules.
+handles one read-only text input, checked integers, text construction, tuples,
+records, variants, boxes, callbacks, loops and recursion. Its private interface
+limits input to 64 KiB and call depth to 64. Each invocation has two million
+units of work shared by basic block visits and text equality comparisons.
+Modules that allocate use 16 MiB of fixed memory including input, literals
+and results. Unboxing an owned value frees its slot for another box of the
+same payload size. Other allocations remain until the next invocation
+resets the arena. A program can still exhaust storage or execution time
+before reaching the input limit.
+Host calls and unsupported result types such as boxes fail at compilation.
+The restricted Core and Component commands retain their own admission rules.
 
 ## Try the collections library
 
@@ -122,7 +220,7 @@ tea 2
 To read a file, replace `-- 'tea 水 tea 🦀 水'` with `--input file.txt`.
 The CLI sends generic copy counts to stderr. The report goes to stdout.
 `--std` includes three provisional ANVL source files in the application's
-module for `check`, `run`, `serve` or `build --native`. The names share the
+module for `check`, `run`, `serve`, `build --native` or `anvl-text`. The names share the
 module's scope. Compiled executables already include the library.
 
 - [Vec<T>](library/vec.anvl) uses an indexed tree. Start with
@@ -142,8 +240,20 @@ module's scope. Compiled executables already include the library.
 These implementations prioritize correct ownership. Lookups rebuild a tree
 path and can allocate. The [vector](library/tests/vec.anvl),
 [map](library/tests/map.anvl) and [builder](library/tests/builder.anvl)
-tests show the return patterns and edge cases. The browser compiler cannot
-yet allocate this storage.
+tests show the return patterns and edge cases.
+
+After building the browser demo, compare these operations and the word
+frequency program with JavaScript arrays, maps and string joins in Node.
+Use the path to the compiler just built (add `.exe` on Windows).
+
+```sh
+node examples/basics/bench/collections.mjs target/wasm-package/examples/anvl-text
+```
+
+The [benchmark](examples/basics/bench/collections.mjs) checks every answer
+and reports p50, p95 and p99 of the mean time per call over 101 alternating
+batches after warmup. Wasm times include input transfer and result formatting.
+Compilation and instantiation are excluded.
 
 ## Documentation and current work
 
@@ -214,16 +324,40 @@ is available (owner approval, 2026-10-18).
 The CLI also enables the opt-in Cranelift adapter. Cargo checks the compiler,
 linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
-Ubuntu uses GCC 13 with static glibc 2.39-0ubuntu8.13. Both use the pinned
+Ubuntu 24.04 uses `gcc-13-x86-64-linux-gnu` and `libgcc-13-dev` at
+`13.3.0-6ubuntu2~24.04.2` with static glibc `2.39-0ubuntu8.13`. Both use the pinned
 Rust toolchain's `rust-lld`. Missing files or SHA-256 mismatches at this
-check produce a warning. The CLI still supports `check` and interpreted
-`run`, and native requests report the SDK failure. Once the checks pass,
+check produce a warning. The CLI still supports `check`, `impact` and
+interpreted `run`, and native requests report the SDK failure. Once the checks pass,
 building the native runtime requires the listed C headers. Library builds
 without `native-dev` skip the runtime.
 
-For a lightweight Windows setup, use MinGW for the interpreter and Ubuntu
-in WSL2 for native execution. From the same checkout in Ubuntu, keep the
-Linux build artifacts separate and compare both native modes with the interpreters.
+Even a package update within GCC 13 can change the driver or startup objects.
+For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)
+for both build and execution, with a separate Cargo target directory. Rebuild
+after updating the pins. The `--compare-native` command below requires native
+execution at both optimization levels. It prints `native: matched` and returns
+`42` on success. A regular test run can skip SDK-dependent tests.
+
+On Windows x64, use an MSVC developer shell to build the CLI. ANVL looks
+for the pinned headers in Visual Studio 2022 Community, then Build Tools
+(both with the system Windows Kits), then a per-user installation under
+`%LOCALAPPDATA%\Programs\ANVL\BuildTools`. The last layout contains both
+`VC\Tools\MSVC\14.44.35207` and `Windows Kits\10`. ANVL uses one layout
+for headers and libraries. A mismatched library hash stops native execution.
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $PWD 'target\msvc'
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+& "$env:CARGO_TARGET_DIR\release\anvl.exe" run examples/quickstart.anvl --compare-native --compare-lowered
+& "$env:CARGO_TARGET_DIR\release\anvl.exe" build examples/telemetry-validation/validator.anvl --native -o .\telemetry.exe
+.\telemetry.exe 42 10 100 true true
+```
+
+Use a fresh output name. The built executable runs without the compiler or
+SDK. Its digest detects accidental corruption and provides no publisher
+authentication. To test Ubuntu in WSL2 from the same checkout, keep
+the Linux build artifacts separate and compare both native modes with the interpreters.
 
 ```sh
 export CARGO_TARGET_DIR="$HOME/.cache/anvl-ailang-target"
@@ -238,6 +372,34 @@ observation/replay protocol. Unsupported representations produce an error.
 `--compare-native` compares both optimization levels with the interpreters;
 `examples/basics/run.py --compare-native` also reports native coverage.
 Plain `anvl run` continues to use the reference and SSA interpreters.
+
+**Experimental Linux Arm64 objects.** Build the CLI with `native-arm64`
+to cross-compile without an Arm64 machine. The output is a relocatable
+Armv8-A ELF object for ANVL's private worker ABI. Linking requires an
+AArch64 runtime and Linux toolchain. The host linker and `run --native`
+continue to accept only their own x86-64 target.
+
+```sh
+cargo build --locked -p anvl-elaborate --features native-arm64 --bin anvl
+target/debug/anvl build examples/quickstart.anvl --native \
+  --emit-object aarch64-unknown-linux-gnu -o quickstart.o
+```
+
+On Linux or WSL, test both native optimization levels with an AArch64 Linux
+cross compiler, static libc and QEMU. The first command checks two programs
+over every pair of unsigned bytes using a C test driver. The second boots a
+Linux kernel with initramfs and seccomp support to run the actual sandboxed
+workers. Set `ARM64_KERNEL` to a bootable Arm64 Linux kernel image.
+
+```sh
+cargo test --locked -p anvl-elaborate --features native-arm64 --test arm64 -- --include-ignored
+python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL"
+```
+
+The tests default to `aarch64-linux-gnu-gcc`, `qemu-aarch64` and
+`qemu-system-aarch64`. Override executable paths with `AARCH64_CC`,
+`QEMU_AARCH64` and `QEMU_SYSTEM_AARCH64`. If you set `CARGO_TARGET_DIR`,
+substitute its `debug/anvl` path in both examples.
 
 Native primitive, helper and ABI conformance uses separate AOT test processes
 and the same pinned SDK. Run the regular suite with
@@ -257,13 +419,14 @@ cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- check 
 cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- run examples/quickstart.anvl --admission-budget 100000,10000,128
 ```
 
-The required admission budget is `nodes,instantiations,depth`, all positive.
-These explicit example allowances are tested, not production defaults. One budget
+The optional `--admission-budget` takes `nodes,instantiations,depth`, all positive.
+The [CLI](crates/anvl-elaborate/src/bin/anvl.rs) defaults to `100000000,10000000,256`.
+The examples above exercise smaller explicit allowances. One budget
 is shared by program admission, runtime input validation and post-execution output
 validation. Exhaustion during admission prevents execution; exhaustion during
 output validation is reported as a post-execution failure, with no displayed
 result and no automatic retry. It does not mean execution never happened.
-Interpreter execution limits remain separate. Omitting the budget is rejected.
+Interpreter execution limits remain separate.
 
 The first command prints `checked: main`; the second prints `42`. `check`
 accepts source bytes, lexes and parses them, resolves the module, checks types,
@@ -578,6 +741,9 @@ are not part of the first emitter slice.
 ```powershell
 ./scripts/check.ps1
 ```
+
+The check prints both basics scoreboards. A settled failure or timeout in
+either makes the check fail. Provisional results are reported separately.
 
 For repeat local checks, `./scripts/check.ps1 -ReuseSlowTests` records SHA-256
 hashes beside six slow test executables after a successful test run. It reports

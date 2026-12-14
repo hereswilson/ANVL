@@ -12,7 +12,7 @@ pub use log_stream::{
 };
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
-    DisplayShape, NominalDisplay, PreparedSourceReference, SourceExecutionError,
+    DisplayShape, NominalDisplay, PreparedSourceReference, ResidentCompiler, SourceExecutionError,
     SourceReferenceOutput, VariantDisplay, compile_log_stream_source, compile_source,
     compile_source_for_native_with_workers, compile_source_for_process_exit,
     compile_source_for_process_exit_with_workers, compile_source_with_admission,
@@ -22,6 +22,8 @@ pub use pipeline::{
     compile_source_with_profile, compile_source_with_profile_and_workers, execute_source_reference,
     execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
 };
+#[cfg(feature = "cli")]
+pub use pipeline::{FunctionImpact, compile_source_for_impact};
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
@@ -317,6 +319,7 @@ fn elaborate_module(
                 operators: &operators,
                 semantic,
                 indexes: &indexes,
+                subjects: &subjects,
                 source_symbol: symbol.id(),
                 type_arguments: arguments,
                 context: &context,
@@ -375,6 +378,7 @@ fn elaborate_module(
                 operators: &operators,
                 semantic,
                 indexes: &indexes,
+                subjects: &subjects,
                 builder: Some(&mut fragment),
                 owner: owner.clone(),
                 source_symbol: symbol.id(),
@@ -463,6 +467,7 @@ fn elaborate_module(
             operators: &operators,
             semantic,
             indexes: &indexes,
+            subjects: &subjects,
             builder: Some(&mut builder),
             owner: owner.clone(),
             source_symbol: symbol,
@@ -613,6 +618,7 @@ struct Lowerer<'a> {
     operators: &'a HashSet<(SourceExpressionId, &'a str)>,
     semantic: &'a BuildMetadata,
     indexes: &'a std::collections::HashMap<instantiation::InstanceKey, DefinitionIndex>,
+    subjects: &'a [DigestDescriptor],
     source_symbol: &'a str,
     type_arguments: &'a [CanonicalType],
     context: &'a anvl_semantic::CheckedNominalContext,
@@ -2097,10 +2103,11 @@ impl Lowerer<'_> {
         {
             return self.lower_text_query(node, suffix, query, depth);
         }
+        let suffix_id = source_expression_id(self.module, suffix);
         let result = self
             .checked
             .lowering_facts()
-            .postfix_type(&source_expression_id(self.module, suffix))
+            .postfix_type(&suffix_id)
             .ok_or(ElaborationError::MissingFact("call_result_type"))?;
         if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_value(result)? {
             return Err(ElaborationError::Unsupported("call_result_type"));
@@ -2108,7 +2115,7 @@ impl Lowerer<'_> {
         let target = self
             .checked
             .lowering_facts()
-            .direct_call(&source_expression_id(self.module, suffix))
+            .direct_call(&suffix_id)
             .or_else(|| {
                 self.checked
                     .lowering_facts()
@@ -2173,7 +2180,7 @@ impl Lowerer<'_> {
             }
         } else {
             SemanticOp::Call {
-                definition: self.instance(&source_expression_id(self.module, suffix), target)?,
+                definition: self.instance(target, self.instance_arguments(&suffix_id))?,
                 arguments: arguments.into_boxed_slice(),
             }
         };
@@ -2888,36 +2895,33 @@ impl Lowerer<'_> {
             .semantic
             .subject(target)
             .ok_or(ElaborationError::MissingFact("function_value_target"))?;
-        let arguments = self
-            .checked
+        let arguments = self.instance_arguments(expression);
+        if arguments.is_empty() {
+            return Ok(origin.clone());
+        }
+        // InstancePlan stores subjects in definition order. Use the direct call
+        // index instead of scanning every specialization for each callback.
+        let index = self.instance(target, arguments)?;
+        self.subjects
+            .get(index.get() as usize)
+            .cloned()
+            .ok_or(ElaborationError::MissingFact("function_instantiation"))
+    }
+
+    fn instance_arguments(&self, expression: &SourceExpressionId) -> &[CanonicalType] {
+        self.checked
             .lowering_facts()
             .function_use(expression)
             .map(|usage| usage.arguments())
             .unwrap_or(&[])
-            .iter()
-            .map(|ty| self.close_type(ty))
-            .collect::<Result<Box<[_]>, _>>()?;
-        if arguments.is_empty() {
-            return Ok(origin.clone());
-        }
-        self.context
-            .function_instantiations()
-            .find(|(_, source, args)| *source == origin && *args == arguments.as_ref())
-            .map(|(subject, _, _)| subject.clone())
-            .ok_or(ElaborationError::MissingFact("function_instantiation"))
     }
 
     fn instance(
         &self,
-        expression: &SourceExpressionId,
         target: &str,
+        arguments: &[CanonicalType],
     ) -> Result<DefinitionIndex, ElaborationError> {
-        let arguments = self
-            .checked
-            .lowering_facts()
-            .function_use(expression)
-            .map(|usage| usage.arguments())
-            .unwrap_or(&[])
+        let arguments = arguments
             .iter()
             .map(|ty| self.close_type(ty))
             .collect::<Result<Box<[_]>, _>>()?;
@@ -3078,7 +3082,7 @@ fn children(node: &SyntaxNode, kind: SyntaxKind) -> impl Iterator<Item = SyntaxN
         .filter(move |child| syntax_kind(child) == Some(kind))
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "cli"))]
 fn descendants(node: &SyntaxNode) -> Vec<SyntaxNode> {
     let mut output = Vec::new();
     let mut pending = node.children().collect::<Vec<_>>();

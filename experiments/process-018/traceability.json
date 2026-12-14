@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 949,
+    "code_files": 991,
     "exact_change_mentions": 207,
-    "declared_scope_only": 742,
+    "declared_scope_only": 784,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 423,
-  "linked_files": 1252,
+  "markdown_pages": 424,
+  "linked_files": 1310,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/feature-comparison-and-prospects-2026.md",
@@ -961,6 +961,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/examples/bootstrap.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/examples/measure_alpha.rs",
       "exact_evidence": [
         "LOG-003"
@@ -1083,7 +1095,43 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/examples/recheck.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/examples/support/admission_alloc.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/examples/support/bootstrap.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl-launcher.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -1124,6 +1172,30 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/display.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/impact.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/runtime.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -1224,6 +1296,54 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/tests/arm64.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/arm64/checked_pair.c",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/arm64/guest.c",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/arm64/guest.py",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/tests/array_access.rs",
       "exact_evidence": [],
       "declared_outputs": [
@@ -1259,6 +1379,18 @@
       "declared_outputs": [
         "M1F-004",
         "PROCESS-018"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/bootstrap_lexer.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
       ],
       "declared_changes": [
         "M1-CLOSE-001",
@@ -2529,6 +2661,30 @@
       ]
     },
     {
+      "path": "crates/anvl-native/src/shared/native/codegen/bounds.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/codegen/storage.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/codegen/text.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/shared/native/conformance.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -2537,7 +2693,39 @@
       ]
     },
     {
+      "path": "crates/anvl-native/src/shared/native/conformance/bounds.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/shared/native/conformance/e7_v0.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/conformance/inline.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/conformance/simd.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/conformance/storage.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -2578,6 +2766,14 @@
     },
     {
       "path": "crates/anvl-native/src/shared/native/process/package.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/process/package/release.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -2984,6 +3180,15 @@
         "LOG-003",
         "LOG-004"
       ],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1C-002"
+      ]
+    },
+    {
+      "path": "crates/anvl-runtime/src/text.rs",
+      "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
         "M1-CLOSE-001",
@@ -3529,6 +3734,36 @@
         "M1D-002",
         "M1E-001",
         "M1F-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-syntax/examples/lexer_nfc.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1A-001",
+        "M1A-002",
+        "M1A-003",
+        "M1A-004",
+        "M1A-005",
+        "M1B-005",
+        "M1E-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-syntax/examples/lexer_xid.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1A-001",
+        "M1A-002",
+        "M1A-003",
+        "M1A-004",
+        "M1A-005",
+        "M1B-005",
+        "M1E-001"
       ]
     },
     {
@@ -4348,6 +4583,16 @@
     },
     {
       "path": "crates/anvl-wasm/examples/anvl-text/emit.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M2-002",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-wasm/examples/anvl-text/heap.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -6246,6 +6491,30 @@
     },
     {
       "path": "examples/basics/bench/bench.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/bench/collections/builder.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/bench/collections/map.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/bench/collections/vec.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -9877,6 +10146,14 @@
       ]
     },
     {
+      "path": "examples/basics/test_change.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/test_run.py",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -10157,6 +10434,54 @@
       ]
     },
     {
+      "path": "examples/bootstrap/bench.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/lexer.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/literals.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/nfc.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/parser.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/values.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/calculator.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -10249,6 +10574,78 @@
       "exact_evidence": [
         "M2-002"
       ],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/compare.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/compute.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/fib.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/levenshtein.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/profile_launch.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/sieve.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/test_compare.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/test_compute.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/native-tools/test_profile_launch.py",
+      "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
         "M1-CLOSE-001"
@@ -13927,7 +14324,7 @@
         "tasks/PROCESS-017.json"
       ],
       "required_before": "Current native comparison and promotion. The previous replay remains archived.",
-      "inputs": 75,
+      "inputs": 76,
       "stale": [],
       "unverified": [],
       "status": "inputs_match_not_requalified"

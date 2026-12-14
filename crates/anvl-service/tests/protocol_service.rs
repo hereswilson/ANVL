@@ -2075,21 +2075,21 @@ fn malformed_claimed_or_incomplete_changes_never_mutate_the_base() {
     );
 }
 
-#[test]
-fn capability_delta_is_derived_from_checked_effects_not_annotations() {
+fn validate_edit(source: &str, original: &str, replacement: &str, actions: &[&str]) -> Value {
     let context = serde_json::to_value(current_context()).unwrap();
     let uri = "untitled:anvl/m1e-003-effect-delta";
-    let source = "module test; fn pure() -> unit !{} { () } fn impure() -> unit !{io} { () } pub fn host() -> unit !{io} { pure() }";
-    let replacement = " impure()";
     let hash = content_hash(source.as_bytes());
-    let start = source.rfind(" pure()").unwrap();
-    let end = start + " pure()".len();
-
+    let start = source.rfind(original).unwrap();
+    let end = start + original.len();
+    let mut request = propose_request(2, &context, uri, 1, &hash, start, end, replacement);
+    if !actions.is_empty() {
+        request["params"]["declared_actions"] = json!(actions);
+    }
     let proposed = run(&[
         initialize(&context),
         json!({"jsonrpc":"2.0","method":"initialized","params":{}}),
         open_notification(uri, 1, source),
-        propose_request(2, &context, uri, 1, &hash, start, end, replacement),
+        request,
     ]);
     assert!(proposed[1].get("result").is_some(), "{}", proposed[1]);
     let proposal = proposed[1]["result"]["proposal"].clone();
@@ -2103,42 +2103,92 @@ fn capability_delta_is_derived_from_checked_effects_not_annotations() {
         }),
     ]);
     let validation = &validated[1]["result"]["validation"];
-    assert_eq!(validation["status"], "rejected", "{}", validated[1]);
+    assert!(validation.is_object(), "{}", validated[1]);
+    assert_eq!(validation["base"]["content_hash"], hash);
+    let mut candidate = source.to_owned();
+    candidate.replace_range(start..end, replacement);
+    assert_eq!(
+        validation["candidate"]["content_hash"],
+        content_hash(candidate.as_bytes())
+    );
+    validation.clone()
+}
+
+#[test]
+fn failed_build_has_no_comparison_but_a_checked_removal_does() {
+    let source = "module test; pub fn plus(x: u8) -> u8 !{panic} { x + 1 }";
+    for (replacement, reason, actions) in [
+        (" false", "candidate:complete_build_required", &[][..]),
+        (
+            " +",
+            "candidate:complete_syntax_required",
+            &["program:effect:io"][..],
+        ),
+    ] {
+        let validation = validate_edit(source, " 1", replacement, actions);
+        assert_eq!(validation["status"], "rejected");
+        assert_eq!(validation["complete"], true);
+        let delta = &validation["capability_delta"];
+        assert_eq!(delta["removed"], json!([]), "{validation}");
+        assert_eq!(delta["added"], json!([]));
+        assert_eq!(delta["before"], json!([]));
+        assert_eq!(delta["after"], json!([]));
+        assert_eq!(validation["interface_before"], json!([]));
+        assert_eq!(validation["interface_after"], json!([]));
+        assert_eq!(
+            validation["obligations"],
+            json!([reason, "comparison:unavailable"])
+        );
+        assert_eq!(delta["requirements"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            delta["requirements"][0]["actions"],
+            json!(["document:write"])
+        );
+    }
+
+    // The annotation stays the same. Only removing the checked addition
+    // removes the expression's panic effect.
+    for (replacement, after, removed) in [
+        (" x + 2", json!(["program:effect:panic"]), json!([])),
+        (" x", json!([]), json!(["program:effect:panic"])),
+    ] {
+        let validation = validate_edit(source, " x + 1", replacement, &[]);
+        assert_eq!(validation["status"], "accepted", "{validation}");
+        assert_eq!(validation["obligations"], json!([]));
+        assert_eq!(validation["interface_before"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            validation["interface_after"],
+            validation["interface_before"]
+        );
+        let delta = &validation["capability_delta"];
+        assert_eq!(delta["before"], json!(["program:effect:panic"]));
+        assert_eq!(delta["after"], after);
+        assert_eq!(delta["removed"], removed);
+        assert_eq!(delta["added"], json!([]));
+    }
+}
+
+#[test]
+fn capability_delta_is_derived_from_checked_effects_not_annotations() {
+    let source = "module test; fn pure() -> unit !{} { () } fn impure() -> unit !{io} { () } pub fn host() -> unit !{io} { pure() }";
+    let validation = validate_edit(source, " pure()", " impure()", &[]);
+    assert_eq!(validation["status"], "rejected", "{validation}");
     assert_eq!(
         validation["capability_delta"]["added"],
         json!(["program:effect:io"])
     );
-    assert!(
-        validation["obligations"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|item| item == "capability:declaration_mismatch")
-    );
-
-    let mut declared = propose_request(2, &context, uri, 1, &hash, start, end, replacement);
-    declared["params"]["declared_actions"] = json!(["program:effect:io"]);
-    let proposed = run(&[
-        initialize(&context),
-        json!({"jsonrpc":"2.0","method":"initialized","params":{}}),
-        open_notification(uri, 1, source),
-        declared,
-    ]);
-    let proposal = proposed[1]["result"]["proposal"].clone();
-    let validated = run(&[
-        initialize(&context),
-        json!({"jsonrpc":"2.0","method":"initialized","params":{}}),
-        open_notification(uri, 1, source),
-        json!({
-            "jsonrpc":"2.0","id":2,"method":"anvl/patch/validate",
-            "params":{"context":context,"snapshot":proposal["bases"][0],"limits":ServiceLimits::default(),"proposal":proposal}
-        }),
-    ]);
-    assert_eq!(validated[1]["result"]["validation"]["status"], "accepted");
     assert_eq!(
-        validated[1]["result"]["validation"]["capability_delta"]["added"],
+        validation["obligations"],
+        json!(["capability:declaration_mismatch"])
+    );
+    assert!(!validation["interface_after"].as_array().unwrap().is_empty());
+    let declared = validate_edit(source, " pure()", " impure()", &["program:effect:io"]);
+    assert_eq!(declared["status"], "accepted");
+    assert_eq!(
+        declared["capability_delta"]["added"],
         json!(["program:effect:io"])
     );
+    assert_eq!(declared["capability_delta"], validation["capability_delta"]);
 }
 
 #[test]
@@ -2633,6 +2683,96 @@ fn hostile_json_is_bounded_without_panicking() {
     assert_eq!(responses[0]["error"]["data"]["code"], "json_depth_limit");
 }
 
+fn assert_telemetry_result(
+    compiled: &anvl_elaborate::Compilation,
+    reading: u8,
+    low: u8,
+    high: u8,
+    valid: bool,
+    enabled: bool,
+    expected: u8,
+) {
+    use anvl_runtime::{
+        IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
+        SemanticObservation,
+    };
+    let byte = |v: u8| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value: v.into(),
+    };
+    let input = MachineInput::new(
+        [
+            byte(reading),
+            byte(low),
+            byte(high),
+            RuntimeValue::Bool(valid),
+            RuntimeValue::Bool(enabled),
+        ],
+        [],
+        [],
+        MachineLimits::generous(),
+    )
+    .unwrap();
+    let observation = Interpreter::new(&compiled.graph, input.clone())
+        .run()
+        .semantic_observation();
+    assert_eq!(
+        observation,
+        anvl_ssa::SsaInterpreter::new(&compiled.program, input).run()
+    );
+    assert_eq!(
+        observation,
+        SemanticObservation::new(
+            true,
+            Some(Outcome::Return(byte(expected))),
+            None,
+            None,
+            [],
+            [],
+            []
+        ),
+        "main({reading}, {low}, {high}, {valid}, {enabled})"
+    );
+}
+
+#[test]
+fn telemetry_caller_changes_without_an_interface_or_effect_delta() {
+    use anvl_runtime::TargetPointerWidth;
+    let source = include_str!("../../../examples/telemetry-validation/validator.anvl");
+    let original = "\n    reading >= low";
+    let replacement = "\n    reading > low";
+    let candidate = source.replacen(original, replacement, 1);
+    let validation = validate_edit(source, original, replacement, &[]);
+    assert_eq!(validation["status"], "accepted", "{validation}");
+    assert_eq!(
+        validation["candidate"]["content_hash"],
+        content_hash(candidate.as_bytes())
+    );
+    assert_eq!(validation["obligations"], json!([]));
+    assert_eq!(validation["interface_before"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        validation["interface_after"],
+        validation["interface_before"]
+    );
+    assert_eq!(validation["capability_delta"]["added"], json!([]));
+    assert_eq!(validation["capability_delta"]["removed"], json!([]));
+
+    for width in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for (text, at_low) in [(source, 0), (candidate.as_str(), 4)] {
+            let compiled = anvl_elaborate::compile_source(text.as_bytes(), width).unwrap();
+            // Only the enabled, valid reading exactly at the lower bound changes.
+            for (reading, valid, expected) in [
+                (10, true, at_low),
+                (10, false, 1),
+                (11, true, 0),
+                (9, true, 3),
+            ] {
+                assert_telemetry_result(&compiled, reading, 10, 20, valid, true, expected);
+            }
+        }
+    }
+}
+
 #[test]
 fn delivery_telemetry_change_has_checked_stages_and_no_implicit_approval() {
     // Count actual framed bytes for this five-session test workflow, not token proxies.
@@ -2803,14 +2943,7 @@ fn delivery_telemetry_change_has_checked_stages_and_no_implicit_approval() {
     }
     let mut changed = 0;
     let mut observations = 0;
-    use anvl_runtime::{
-        IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
-        SemanticObservation, TargetPointerWidth,
-    };
-    let byte = |v: u8| RuntimeValue::Unsigned {
-        width: IntegerWidth::W8,
-        value: v.into(),
-    };
+    use anvl_runtime::TargetPointerWidth;
     for width in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         for (text, below_code) in [(source, 3), (committed_source.as_str(), 5)] {
             let compiled = anvl_elaborate::compile_source(text.as_bytes(), width).unwrap();
@@ -2830,37 +2963,8 @@ fn delivery_telemetry_change_has_checked_stages_and_no_implicit_approval() {
                                 } else {
                                     0
                                 };
-                                let input = MachineInput::new(
-                                    [
-                                        byte(reading),
-                                        byte(low),
-                                        byte(high),
-                                        RuntimeValue::Bool(valid),
-                                        RuntimeValue::Bool(enabled),
-                                    ],
-                                    [],
-                                    [],
-                                    MachineLimits::generous(),
-                                )
-                                .unwrap();
-                                let observation = Interpreter::new(&compiled.graph, input.clone())
-                                    .run()
-                                    .semantic_observation();
-                                assert_eq!(
-                                    observation,
-                                    anvl_ssa::SsaInterpreter::new(&compiled.program, input).run()
-                                );
-                                assert_eq!(
-                                    observation,
-                                    SemanticObservation::new(
-                                        true,
-                                        Some(Outcome::Return(byte(expected))),
-                                        None,
-                                        None,
-                                        [],
-                                        [],
-                                        []
-                                    )
+                                assert_telemetry_result(
+                                    &compiled, reading, low, high, valid, enabled, expected,
                                 );
                                 observations += 1;
                                 if expected == 5 {

@@ -32,6 +32,66 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "benchmark failed"):
             self.invoke(*args, answers=["6765", "6766"])
         self.assertIn("wrong answer: got '6766', expected '6765'", self.save.call_args.args[1]["results"][0]["detail"])
+        self.assertEqual(self.save.call_args.args[1]["time_targets"], [])
+
+    def test_run_target_is_per_kernel_and_keeps_missing_peers_visible(self):
+        self.invoke("run", "--size", "small", "--kernels", "fib", "--repeat", "1",
+                    "--toolchains", "missing,python", answers=["6765"])
+        report = self.save.call_args.args[1]
+        self.assertEqual(report["skipped_toolchains"], ["missing"])
+        self.assertEqual(report["speedup_goal"], 10)
+        self.assertEqual(report["time_targets"], [
+            {"metric": "run_s", "kernel": "fib", "peer": "python", "peer_s": 0.1, "target_s": 0.01},
+        ])
+
+    def test_fastest_correct_peer_can_differ_by_workload_and_phase(self):
+        config = json.loads((bench.HERE / "bench.json").read_text(encoding="utf-8"))
+        rows = [
+            dict(toolchain=name, ok=ok, clean_build_s=clean, rebuild_s=edited)
+            for name, ok, clean, edited in [
+                ("anvl-interp", True, 0.01, 0.01), ("anvl-native", True, 0.05, 0.04),
+                ("go-dev", True, 2, 3), ("rust-dev", True, 4, 1),
+                ("python", True, None, None), ("c-dev", False, 0.1, 0.1),
+            ]
+        ]
+        goals = bench.time_targets("compile", rows, config)
+        self.assertEqual([(g["metric"], g["peer"], g["target_s"]) for g in goals],
+                         [("clean_build_s", "go-dev", 0.2), ("rebuild_s", "rust-dev", 0.1)])
+        self.assertEqual(bench.time_targets("compile", rows[:2], config), [])
+        runs = [
+            dict(toolchain=name, ok=True, kernel=kernel, run_s=seconds)
+            for name, kernel, seconds in [("go-dev", "fib", 5), ("rust-dev", "fib", 2),
+                                          ("go-dev", "sieve", 1), ("rust-dev", "sieve", 4)]
+        ]
+        goals = bench.time_targets("run", runs, config)
+        self.assertEqual([(g["kernel"], g["peer"], g["target_s"]) for g in goals],
+                         [("fib", "rust-dev", 0.2), ("sieve", "go-dev", 0.1)])
+
+    def test_native_rebuild_uses_new_output_and_checks_edited_answer(self):
+        sources, outputs = [], []
+
+        def measure(command, timeout):
+            if "build" in command:
+                sources.append(Path(command[2]))
+                out = Path(command[command.index("-o") + 1])
+                self.assertFalse(out.exists())
+                out.write_text(sources[-1].read_text(encoding="utf-8"), encoding="utf-8")
+                outputs.append(out)
+                return 0, "", "", 0.2, None
+            self.assertEqual(command, [str(outputs[-1])])
+            self.assertTrue(outputs[-1].is_file())
+            return 0, "30784" if len(outputs) == 1 else "52060", "", 0.05, None
+
+        with patch.object(sys, "platform", "linux"), patch.object(bench.platform, "machine", return_value="x86_64"), \
+             tempfile.TemporaryDirectory() as folder, patch.object(bench, "measure", side_effect=measure), \
+             patch.object(bench, "save") as save, contextlib.redirect_stdout(io.StringIO()):
+            options = SimpleNamespace(toolchains="anvl-native", functions=2, work=Path(folder),
+                                      scaling_check=False, timeout=10)
+            config = json.loads((bench.HERE / "bench.json").read_text(encoding="utf-8"))
+            bench.command_compile(options, config, Path("anvl"))
+            self.assertEqual(sources[0], sources[1])
+            self.assertNotEqual(outputs[0], outputs[1])
+            self.assertEqual(save.call_args.args[1]["time_targets"], [])
 
     def test_stale_rebuild_fails(self):
         args = ("compile", "--functions", "2", "--toolchains", "python")

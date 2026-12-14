@@ -33,6 +33,34 @@ struct Bundle {
     windows: Sdk,
     linux: Sdk,
 }
+
+// Select one installation with the requested header versions. Never retry
+// a different installation after a pin mismatch.
+fn windows_roots(sdk: &Sdk, local: &str, installed: impl Fn(&str) -> bool) -> (String, String) {
+    const COMMUNITY: &str = "C:/Program Files/Microsoft Visual Studio/2022/Community";
+    const BUILD_TOOLS: &str = "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools";
+    const KITS: &str = "C:/Program Files (x86)/Windows Kits/10";
+    let user = format!("{local}/Programs/ANVL/BuildTools");
+    let user_kits = format!("{user}/Windows Kits/10");
+    for (vs, kits) in [(COMMUNITY, KITS), (BUILD_TOOLS, KITS), (&user, &user_kits)] {
+        if sdk
+            .includes
+            .iter()
+            .filter(|path| !path.starts_with("{local_app_data}"))
+            .all(|path| {
+                installed(
+                    &path
+                        .replace("{visual_studio}", vs)
+                        .replace("{windows_kits}", kits),
+                )
+            })
+        {
+            return (vs.into(), kits.into());
+        }
+    }
+    (COMMUNITY.into(), KITS.into())
+}
+
 impl Sdk {
     pub fn admit(target: &str, sysroot: &Path) -> Result<Self, String> {
         let bundle: Bundle = serde_json::from_str(include_str!("shared/native-sdk.json"))
@@ -52,15 +80,19 @@ impl Sdk {
             .to_str()
             .filter(|s| !s.contains(['\r', '\n']))
             .ok_or("invalid Rust sysroot")?;
-        let local = if target.ends_with("windows-msvc") {
-            std::env::var("LOCALAPPDATA")
-                .map_err(|_| "LOCALAPPDATA is required by the pinned SDK")?
+        let (local, vs, kits) = if target.ends_with("windows-msvc") {
+            let local = std::env::var("LOCALAPPDATA")
+                .map_err(|_| "LOCALAPPDATA is required by the pinned SDK")?;
+            let (vs, kits) = windows_roots(&sdk, &local, |path| Path::new(path).is_dir());
+            (local, vs, kits)
         } else {
-            String::new()
+            Default::default()
         };
         let expand = |s: &str| {
             s.replace("{rust_sysroot}", sysroot)
                 .replace("{local_app_data}", &local)
+                .replace("{visual_studio}", &vs)
+                .replace("{windows_kits}", &kits)
         };
         sdk.compiler.path = expand(&sdk.compiler.path);
         sdk.linker.path = expand(&sdk.linker.path);
@@ -188,6 +220,35 @@ fn check(path: &Path, expected: &str) -> Result<(), String> {
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn windows_selects_one_layout_for_headers_and_link_inputs() {
+        let user = "C:/Users/test/AppData/Local/Programs/ANVL/BuildTools";
+        let kits = "C:/Program Files (x86)/Windows Kits/10";
+        let community = "C:/Program Files/Microsoft Visual Studio/2022/Community";
+        let build = "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools";
+        let sdk = serde_json::from_str::<Bundle>(include_str!("shared/native-sdk.json"))
+            .unwrap()
+            .windows;
+        let select = |present: &[&str]| {
+            windows_roots(&sdk, "C:/Users/test/AppData/Local", |path| {
+                present
+                    .iter()
+                    .any(|root| path.starts_with(root) || root.starts_with(path))
+            })
+        };
+        assert_eq!(
+            select(&[community, build, kits, user]),
+            (community.into(), kits.into())
+        );
+        assert_eq!(select(&[build, kits]), (build.into(), kits.into()));
+        let old = format!("{community}/VC/Tools/MSVC/14.30.30705/include");
+        assert_eq!(select(&[&old, build, kits]), (build.into(), kits.into()));
+        assert_eq!(
+            select(&[community, user]),
+            (user.into(), format!("{user}/Windows Kits/10"))
+        );
+    }
 
     #[test]
     fn parallel_checks_rehash_bytes_and_preserve_pin_error_order() {

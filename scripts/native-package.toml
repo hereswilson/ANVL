@@ -1,0 +1,6 @@
+# Opt in when building the Linux CLI used to package standalone programs.
+# Thin LTO reduces the embedded launcher at the cost of a longer CLI build.
+[profile.native-package]
+inherits = "release"
+codegen-units = 1
+lto = "thin"

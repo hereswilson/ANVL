@@ -40,7 +40,7 @@ pub(super) fn unwrap_result(
     }
 }
 
-fn render(
+pub(super) fn render(
     value: &RuntimeValue,
     names: &BTreeMap<DigestDescriptor, NominalDisplay>,
     nested: bool,

@@ -48,11 +48,42 @@ its regression fixture in that same change. Keep dated historical evidence out
 of the current-execution section. Features still require reviewed support and
 evidence updates; a passing test count cannot automatically mark them complete.
 
-`pwsh -NoProfile -File tools/progress.ps1` previews without writing;
-`-Verify` checks the saved view without writing. Existing repository/CI checks
-run the generator's tests and reject drift before accepting the documentation
-snapshot. This is a cascading review-time update, not a watcher or a fresh
-execution/quality verdict; contradictory owner records still require review.
+When evidence changes for a [product goal](PROGRESS.md#product-goals), update
+the [measure and next comparison](research/feature-comparison-and-prospects-2026.md#product-goals)
+in the same register. Keep unmeasured benefits open. For ordinary edits report
+the before/after result and remaining limits in the commit. The generated
+view needs a reviewed refresh only when its inputs change.
+
+For the [original roadmap](PROGRESS.md#original-roadmap) and
+[AI-native delivery](PROGRESS.md#ai-native-delivery), update the affected
+[comparison rows](research/feature-comparison-and-prospects-2026.md#original-roadmap)
+when a change advances or regresses an outcome. Use one row per guide §65
+milestone and §83 workstream, starting with its exact ID. The §66 backlog
+matches task IDs separately, including COMP0 in both views. A missing card
+leaves the implementation question open. Keep the scope narrow, link
+the independent test and state the next unresolved question. A passing
+foundation test alone cannot close a broader goal. Preserve existing feature
+and task owners. The dispositions here do not change language authority.
+
+When support changes, reconcile the [family row](research/language-feature-inventory-2026.md)
+and [individual claims](research/language-matrix/anvl-details.json). Record the
+tested boundary, remaining work and sources without changing selection merely
+because a prototype ran. The refresh rebuilds the ANVL profile and the list of
+selected features still lacking bounded evidence.
+
+1. Run `pwsh -NoProfile -File tools/progress.ps1 -TestOutcomes` to execute
+   each Rust integration suite linked in either evidence column once with the CLI
+   enabled. Review failures, ignored cases and unsupported targets. Test outcomes
+   do not edit the record or establish performance or usability.
+2. Preview with `pwsh -NoProfile -File tools/progress.ps1`. If the ANVL claims
+   or question catalog changed, even a direct dashboard write will reject
+   the old feature profile. Use the single `-RecordReview` command above to
+   refresh the matrix and dashboard together, then check the diff.
+3. The ordinary local and CI check runs `tools/progress.ps1 -Verify`. It rejects
+   drift in the generated view, including changes to the evidence columns'
+   test files, the question catalog and the ANVL claims. Implementation edits still need tests
+   and judgment about whether a row changed. Assure mode also runs the generator
+   tests and checks the full documentation snapshot.
 
 The [traceability check](tools/traceability.ps1) joins existing F/P rows to B
 routes, and B routes to a task, authority, implementation witness, test witness
@@ -157,6 +188,14 @@ does not override an accepted rule, and a passing link check does not resolve a
 substantive contradiction: record it in the active task and seek clarification.
 
 ### Outcome-led planning
+
+Pick the relevant [goal](PROGRESS.md#product-goals) and an example that
+could disprove the improvement. Compare the same task before and after.
+Report what ran, failed or was skipped and any cost shifted to another goal.
+Preserve semantics, independent checks and authority first. Keep the simpler
+default when the comparison is inconclusive. Claims of agent benefit need
+both tokens per verified change and human review time under
+[0052](spec/decisions/0052-build-modes-and-cache-correctness.md).
 
 Use user stories for programmer/operator outcomes, technical tasks for enabling
 work, bounded experiments for unresolved choices, and cross-cutting requirements

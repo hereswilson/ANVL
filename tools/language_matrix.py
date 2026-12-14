@@ -1,6 +1,8 @@
 """Stdlib-only, deterministic research views; never infer support or approval."""
 import argparse
+from collections import Counter
 from datetime import date
+from hashlib import sha256
 import json
 from pathlib import Path
 import posixpath
@@ -15,6 +17,8 @@ HEADINGS = {"anvl_action": "ANVL implications", "ai_native": "AI native consider
             "open_questions": "Open questions", "boundary": "Worked boundary"}
 DETAIL_SUPPORT = {"language", "standard_library", "platform_api", "third_party", "tooling", "constructible",
                   "partial", "absent", "unknown", "not_applicable"}
+ANVL_INTENTS = ("retain", "candidate", "deferred", "unselected", "exclude")
+ANVL_EVIDENCE = ("bounded", "specified", "deferred", "unassessed", "excluded")
 UNKNOWN_DETAIL = {"support": "unknown", "note": "No subfeature claim reviewed; unknown is not absence.", "sources": []}
 UNKNOWN_ANVL = {"current": "unassessed", "intent": "unselected", "sources": [],
                 "note": "No subfeature-level implementation or selection claim recorded.",
@@ -215,14 +219,18 @@ def build_outputs(roster, records, features, intents):
     return outputs
 
 
-def read_json(path):
+def read_json(path, fingerprints=None):
     def pairs(items):
         result = {}
         for key, value in items:
             require(key not in result, f"duplicate JSON key in {path.name}: {key}")
             result[key] = value
         return result
-    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=pairs)
+    raw = path.read_bytes()
+    value = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=pairs)
+    if fingerprints is not None:
+        fingerprints.append(f"<!-- {path.name} {sha256(raw).hexdigest().upper()} -->")
+    return value
 
 
 def expand_claims(claims, taxonomy, source_ids, anvl=False):
@@ -237,8 +245,7 @@ def expand_claims(claims, taxonomy, source_ids, anvl=False):
         require(isinstance(refs, list) and all(isinstance(s, str) and s in source_ids for s in refs)
                 and len(set(refs)) == len(refs), "invalid subfeature source reference")
         if anvl:
-            require(claim.get("current") in {"bounded", "specified", "deferred", "unassessed", "excluded"}
-                    and claim.get("intent") in {"retain", "candidate", "deferred", "unselected", "exclude"}
+            require(claim.get("current") in ANVL_EVIDENCE and claim.get("intent") in ANVL_INTENTS
                     and text(claim.get("remaining")), "invalid ANVL subfeature disposition")
             require(refs or (claim["current"] == "unassessed" and claim["intent"] == "unselected"),
                     "ANVL evidence required")
@@ -250,6 +257,36 @@ def expand_claims(claims, taxonomy, source_ids, anvl=False):
             require(claim["support"] == "unknown" or refs, "subfeature source required")
         expanded.update({identity: claim for identity in ids})
     return expanded
+
+
+def subfeature_label(key, definition):
+    family = key.split(".")[0].lower()
+    anchor = key.lower().replace(".", "")
+    return f"[{key}](../detail-features/{family}.md#{anchor}) {cell(definition['name'])}"
+
+
+def evidence_by_intent(taxonomy, cells):
+    counts = {intent: Counter() for intent in ANVL_INTENTS}
+    gaps = []
+    for key, claim in cells.items():
+        intent, current = claim["intent"], claim["current"]
+        counts[intent][current] += 1
+        if intent == "retain" and current != "bounded":
+            gaps.append(f"| {subfeature_label(key, taxonomy[key])} | {current} | {cell(claim['remaining'])} |")
+    lines = ["", "## Evidence by intent", "",
+             "Each question counts once. Questions without an individual claim count as `unselected` and `unassessed`. "
+             "Only `retain` marks a selected mechanism. A `bounded` entry cites an implementation and a test for the stated scope.", "",
+             "| Intent | " + " | ".join(ANVL_EVIDENCE) + " | Total |",
+             "| --- |" + " --- |" * (len(ANVL_EVIDENCE) + 1)]
+    counts["Total"] = sum(counts.values(), Counter())
+    for intent, row in counts.items():
+        values = " | ".join(str(row[state]) for state in ANVL_EVIDENCE)
+        lines.append(f"| {intent} | {values} | {sum(row.values())} |")
+    if gaps:
+        lines += ["", "<details>", f"<summary>Retained questions without bounded evidence ({len(gaps)})</summary>", "",
+                  "| Subfeature | Current evidence | Remaining work |", "| --- | --- | --- |",
+                  *gaps, "", "</details>"]
+    return lines
 
 
 def build_detail_outputs(taxonomy, roster, records, details, features, intents, anvl):
@@ -293,7 +330,8 @@ def build_detail_outputs(taxonomy, roster, records, details, features, intents, 
         require(re.fullmatch(r"[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*", source["path"])
                 and ".." not in source["path"].split('/'), "escaped ANVL evidence path")
         anvl_sources[source["id"]] = source
-    anvl_cells = expand_claims(anvl.get("claims"), taxonomy, anvl_sources, anvl=True)
+    claims = expand_claims(anvl.get("claims"), taxonomy, anvl_sources, anvl=True)
+    anvl_cells = {key: claims.get(key, UNKNOWN_ANVL) for key in taxonomy}
 
     def references(identity, refs, own=False):
         return ", ".join(f"[{sid}]({'' if own and sid.startswith('D') else '../detail-profiles/' + identity + '.md' if sid.startswith('D') else '../profiles/' + identity + '.md'}#source-{sid.lower()})"
@@ -335,7 +373,7 @@ def build_detail_outputs(taxonomy, roster, records, details, features, intents, 
             for key, definition in taxonomy.items():
                 if key.startswith(fid + '.'):
                     c = expanded[identity].get(key, UNKNOWN_DETAIL)
-                    profile.append(f"| [{key}](../detail-features/{fid.lower()}.md#{key.lower().replace('.', '')}) {cell(definition['name'])} | "
+                    profile.append(f"| {subfeature_label(key, definition)} | "
                                    f"{c['support']} | {cell(c['note'])} | {references(identity, c['sources'], True)} |")
         for source in rec["sources"]:
             profile += ["", f"## Source {source['id']}", "", f"[{source['title']}]({source['url']})", "",
@@ -348,6 +386,7 @@ def build_detail_outputs(taxonomy, roster, records, details, features, intents, 
                     "Current: bounded = named implementation/test scope; specified = authority or layer evidence only; "
                     "deferred = explicitly postponed; unassessed = no precise implementation claim; excluded = outside the accepted core by an existing rule. "
                     "Tests are inspected witnesses, not newly executed results in this research pass."]
+    anvl_profile += evidence_by_intent(taxonomy, anvl_cells)
     for fid in IDS:
         parent = features[fid]
         detail_page = [f"# {fid} detailed feature comparison", "", "[Detailed inventory](../SUBFEATURES.md) · "
@@ -360,8 +399,8 @@ def build_detail_outputs(taxonomy, roster, records, details, features, intents, 
         for key, definition in taxonomy.items():
             if not key.startswith(fid + '.'):
                 continue
-            a = anvl_cells.get(key, UNKNOWN_ANVL)
-            anvl_profile.append(f"| [{key}](../detail-features/{fid.lower()}.md#{key.lower().replace('.', '')}) {cell(definition['name'])} | "
+            a = anvl_cells[key]
+            anvl_profile.append(f"| {subfeature_label(key, definition)} | "
                                 f"{a['intent']} | {a['current']} | {cell(a['note'])} | {cell(a['remaining'])} | {anvl_refs(a['sources'])} |")
             detail_page += [f"## {key}", "", f"**{definition['name']}.** {definition['question']}", "",
                             f"**ANVL:** {a['intent']} / {a['current']}. {a['note']} "
@@ -439,15 +478,18 @@ def main():
     features = parse_features((root / "research/language-feature-inventory-2026.md").read_text(encoding="utf-8"),
                               (root / "research/feature-design-evidence-audit-2026.md").read_text(encoding="utf-8"))
     outputs = build_outputs(roster, records, features, read_json(base / "anvl-intent.json"))
-    anvl = read_json(base / "anvl-details.json")
+    # Bind the summary to the exact inputs parsed here, before a separate dashboard refresh.
+    fingerprints = []
+    anvl = read_json(base / "anvl-details.json", fingerprints)
     for source in anvl["sources"]:
         path = (root / source["path"]).resolve()
         require(path.is_relative_to(root) and path.is_file(), "missing or escaped ANVL evidence")
-    taxonomy = read_json(base / "subfeatures.json")
+    taxonomy = read_json(base / "subfeatures.json", fingerprints)
     details = {p.stem: read_json(p) for p in sorted((base / "details").glob("*.json"))}
     detail_outputs = build_detail_outputs(taxonomy, roster, records, details,
                     features, read_json(base / "anvl-intent.json"), anvl)
     outputs.update(detail_outputs)
+    outputs["detail-profiles/anvl.md"] += "\n" + "\n".join(fingerprints) + "\n"
     for name, content in outputs.items():
         path = base / name
         require(path.resolve().is_relative_to(base.resolve()) and not path.is_symlink(), "escaped output path")

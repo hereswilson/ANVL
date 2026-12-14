@@ -54,6 +54,19 @@ The [dashboard generator](tools/progress.ps1) and its
 [implementation record](experiments/process-018/progress-dashboard.json) retains
 TDD and integration evidence. CONTRIBUTING owns the single refresh workflow.
 
+For the six product goals, original roadmap and AI-native delivery, start with
+[progress](PROGRESS.md). The [comparison register](research/feature-comparison-and-prospects-2026.md)
+summarizes the measures, tradeoffs and evidence gaps. It owns the reviewed
+scope, disposition and next test for each outcome. Its roadmap
+audit reviews existing commitments. Its idea gap review compares additional
+capabilities with their closest prior work and records five small probes.
+These proposals carry no new language or host authority. The guide
+owns the milestone gates, first backlog and parallel workstreams. The
+[ANVL profile](research/language-matrix/detail-profiles/anvl.md) separates
+selected features from the broader research inventory. The ordinary check detects
+drift in the table and directly linked test files. Running those tests, judging
+coverage and measuring the benefit to reviewers remain distinct steps.
+
 ### How documented ideas become development work
 
 The existing records form one chain, not competing roadmaps:
@@ -519,6 +532,16 @@ Full semantic data is available selectively rather than always dumped into conte
 **Open:** disk/durable/multi-document/remote changes and broader authority adapters
 remain separate. Exact receipts establish a bounded safety contract, not that agents use it effectively.
 
+Read the obligations in a patch validation receipt before showing changes.
+`complete` describes the validation decision. If the candidate fails to build,
+`candidate:…` gives the reason and `comparison:unavailable` means the service
+withheld both interface and effect lists. A checked edit rejected for an
+undeclared action retains the observed changes. Even identical interfaces and
+effects can hide a changed result, as the [telemetry caller test](crates/anvl-service/tests/protocol_service.rs)
+demonstrates. The service currently uses effect names where the
+[validation payload schema](spec/schemas/protocol-payloads-v2.schema.json)
+expects hashes. This compatibility question remains open.
+
 The [agent-engineering review](experiments/process-018/agent-engineering.md)
 extends B8 with budgeted context/memory, measured routing, privacy-aware traces,
 current approval and adversarial handoff checks. B7/B9 retain tool/storage and
@@ -526,6 +549,32 @@ recovery boundaries; B10 owns any later serving-cost comparison. These are
 consumer-gated library/tooling experiments, not new compiler behavior. The
 existing inconclusive productivity result is unchanged; no golden tool sequence,
 universal memory architecture, dollar cap or model-speedup target is adopted.
+
+#### Caller impact
+
+The [README](README.md) shows how `anvl impact` compares
+two checked versions of one source module. It matches functions by name and
+compares tokens without comments or whitespace. A rename appears as a removal
+and an addition. Comparing definition hashes alone would label untouched
+callers as edits when a dependency changed. The report separates changes in
+checked facts, including inferred effects, from local edits. It also flags
+contract edits and changes in generic copy counts.
+
+The [report](crates/anvl-elaborate/src/bin/anvl/impact.rs) follows direct
+calls backwards in each version. Each edge identifies the versions where
+it leads to a change. A possible path says nothing about which branch ran.
+Calls through function values remain unresolved. Dependencies through
+constants and types, runtime permissions and external callers are outside this
+analysis.
+
+For each supplied case the CLI checks the reference and SSA observations
+within each version, then compares return values by ANVL equality or panic
+payloads across versions. The [CLI tests](crates/anvl-elaborate/tests/programs.rs)
+include a private constant edit that changes the result despite identical
+function text. A failed build, mismatched entry signatures for a case, invalid
+input, exhausted limit or disagreement prevents the report. This is a local
+review aid. It establishes neither equivalence on other inputs nor a change
+to the service protocol.
 
 ### 7. Portability, native compilation and ABI
 

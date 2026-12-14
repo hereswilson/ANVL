@@ -94,6 +94,35 @@ fn main()->bool !{panic} {
 }
 
 #[test]
+fn exhaustive_arms_restore_a_moved_local_across_loop_iterations() {
+    check(
+        r#"module main;
+fn step(take t: text, i: usize) -> (text, Option<usize>) {
+    if i == 1_usize { (take t, Option::None) } else { (take t, Option::Some(i)) }
+}
+fn main() -> text !{panic} {
+    var t = "start";
+    var i = 0_usize;
+    while i < 3_usize {
+        match step(take t, i) {
+            (value, Option::Some(n)) => {
+                assert(n == i);
+                t = take value;
+            },
+            (value, Option::None) => {
+                assert(value == "start");
+                t = "updated";
+            },
+        };
+        i = i + 1_usize;
+    };
+    take t
+}"#,
+        Ok(RuntimeValue::Text("updated".into())),
+    );
+}
+
+#[test]
 fn else_if_chains_evaluate_only_reached_conditions_and_bodies() {
     check(
         r#"module main;

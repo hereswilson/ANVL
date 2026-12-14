@@ -10,6 +10,11 @@ pub enum Shape {
     Scalar(PrimitiveType),
     Record(String, Vec<(String, Shape)>),
     Enum(String, Vec<(String, Option<Shape>)>),
+    Tuple(Vec<Shape>),
+    // A multi-argument variant is distinct from a single tuple argument.
+    Arguments(Vec<Shape>),
+    Boxed,
+    Function,
     Call(Vec<Shape>),
     Marker,
 }
@@ -25,7 +30,9 @@ impl Shape {
                     .max()
                     .unwrap_or(0)
             }
-            Self::Call(parts) => parts.iter().map(Self::words).sum(),
+            Self::Tuple(parts) | Self::Arguments(parts) | Self::Call(parts) => {
+                parts.iter().map(Self::words).sum()
+            }
             _ => 1,
         }
     }
@@ -36,15 +43,41 @@ impl Shape {
             Self::Record(_, fields) if n < fields.len() => {
                 Ok(fields[..n].iter().map(|(_, f)| f.words()).sum())
             }
-            Self::Call(parts) if n < parts.len() => Ok(parts[..n].iter().map(Self::words).sum()),
+            Self::Tuple(parts) | Self::Arguments(parts) | Self::Call(parts) if n < parts.len() => {
+                Ok(parts[..n].iter().map(Self::words).sum())
+            }
             _ => Err("invalid field or call index".into()),
         }
     }
 
+    pub fn field(&self, n: u32) -> Result<&Self> {
+        match self {
+            Self::Record(_, fields) => fields.get(n as usize).map(|(_, f)| f),
+            Self::Tuple(parts) | Self::Arguments(parts) => parts.get(n as usize),
+            _ => None,
+        }
+        .ok_or_else(|| "invalid field projection".into())
+    }
+
+    pub fn payload(&self, n: u32) -> Result<&Self> {
+        let Self::Enum(_, cases) = self else {
+            return Err("expected enum".into());
+        };
+        cases
+            .get(n as usize)
+            .and_then(|(_, shape)| shape.as_ref())
+            .ok_or_else(|| "invalid payload".into())
+    }
+
     pub fn describe(&self) -> Result<Value> {
         Ok(match self {
-            Self::Scalar(PrimitiveType::Text) => return Err("text returns are unsupported".into()),
             Self::Scalar(p) => json!(format!("{p:?}")),
+            Self::Tuple(items) => {
+                json!({"tuple":items.iter().map(Self::describe).collect::<Result<Vec<_>>>()?})
+            }
+            Self::Arguments(items) => {
+                json!({"args":items.iter().map(Self::describe).collect::<Result<Vec<_>>>()?})
+            }
             Self::Record(name, fields) => {
                 let mut items = Vec::new();
                 for (field, shape) in fields {
@@ -95,11 +128,26 @@ impl Layouts<'_> {
                 p @ (PrimitiveType::Unit
                 | PrimitiveType::U8
                 | PrimitiveType::I64
+                | PrimitiveType::U64
+                | PrimitiveType::U32
                 | PrimitiveType::Usize
                 | PrimitiveType::Bool
                 | PrimitiveType::Char
                 | PrimitiveType::Text),
             ) => Shape::Scalar(*p),
+            CanonicalType::Function { .. } => Shape::Function,
+            CanonicalType::Tuple(parts) => Shape::Tuple(
+                parts
+                    .iter()
+                    .map(|t| self.language(t, depth + 1))
+                    .collect::<Result<_>>()?,
+            ),
+            // A box is a single arena address, even for recursive definitions.
+            CanonicalType::Nominal { symbol, .. }
+                if self.context.is_builtin_nominal(symbol, "Box") =>
+            {
+                Shape::Boxed
+            }
             CanonicalType::Nominal { symbol, arguments } => {
                 let decl = self
                     .context
@@ -135,7 +183,12 @@ impl Layouts<'_> {
                             let shape = match payload {
                                 Payload::Unit => None,
                                 Payload::Tuple(ts) if ts.len() == 1 => Some(resolve(&ts[0])?),
-                                _ => return Err("expected zero or one variant payload".into()),
+                                Payload::Tuple(ts) => Some(Shape::Arguments(
+                                    ts.iter().map(&mut resolve).collect::<Result<_>>()?,
+                                )),
+                                Payload::Record(_) => {
+                                    return Err("record variant payloads are unsupported".into());
+                                }
                             };
                             items.push((variant.name.to_string(), shape));
                         }

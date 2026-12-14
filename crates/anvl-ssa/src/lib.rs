@@ -32,6 +32,39 @@ mod verification_tests {
     use super::*;
 
     #[test]
+    fn comparison_rejects_stale_facts_even_when_the_ir_matches() {
+        let subject =
+            DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"11".repeat(32))
+                .unwrap();
+        let ty = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
+        let id = ValueId::new(0);
+        let function = Function::new(subject, FunctionSignature::new([], ty.clone()), []).blocks([
+            Block::new(
+                BlockId::new(0),
+                [],
+                [Instruction::new(
+                    [ResultDef::new(id, ty, Ownership::Copy)],
+                    Operation::Constant(Constant::Bool(true)),
+                    None,
+                    None,
+                )],
+                Terminator::Return(id),
+            ),
+        ]);
+        let limits = SsaLimits::new(32, 32, 64, 128, 64, 128, 256, 512, 128, 32).unwrap();
+        let key = (TargetPointerWidth::W64, limits);
+        let mut proof = verify(function.clone(), limits).unwrap().proof;
+        proof.instruction_count = 0;
+        let mut cache = VerificationCache::new(true);
+        cache.key = Some(key);
+        cache.proofs.push(Some(proof));
+        assert!(matches!(
+            verify_lowered(function, key, None, Some(&cache), 0),
+            Err(LoweringError::VerificationMismatch)
+        ));
+    }
+
+    #[test]
     fn projected_updates_reject_wrong_leaf_types_and_invalid_paths() {
         let u32_type = CanonicalType::Primitive(PrimitiveType::U32);
         let array = SsaType::Language(CanonicalType::Array {
@@ -1237,6 +1270,7 @@ pub enum LoweringError {
     InvalidNode,
     UnsupportedOperation,
     Verification(VerificationError),
+    VerificationMismatch,
 }
 
 impl From<VerificationError> for LoweringError {
@@ -1480,18 +1514,28 @@ impl VerificationError {
 #[derive(Clone, Debug)]
 pub struct VerifiedFunction {
     nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+    proof: FunctionProof,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct FunctionProof {
     verification_path_work: usize,
-    function: Function,
-    immediate_dominators: Box<[Option<BlockId>]>,
     edge_count: usize,
-    inferred_effects: Box<[Effect]>,
     value_count: usize,
     instruction_count: usize,
+    result_primitive_type: Option<PrimitiveType>,
+    parameters_all_read: bool,
+    body: Arc<VerifiedBody>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct VerifiedBody {
+    function: Function,
+    immediate_dominators: Box<[Option<BlockId>]>,
+    inferred_effects: Box<[Effect]>,
     referenced_definitions: Box<[DigestDescriptor]>,
     layout_types: Box<[CanonicalType]>,
     primitive_value_types: Box<[Option<PrimitiveType>]>,
-    result_primitive_type: Option<PrimitiveType>,
-    parameters_all_read: bool,
 }
 
 fn primitive_value_type(ty: &SsaType) -> Option<PrimitiveType> {
@@ -1576,7 +1620,7 @@ impl VerifiedProgram {
     fn function(&self, subject: &DigestDescriptor) -> Option<&VerifiedFunction> {
         self.functions
             .iter()
-            .find(|function| function.function.subject() == subject)
+            .find(|function| function.function().subject() == subject)
     }
 }
 
@@ -1589,7 +1633,7 @@ impl VerifiedFunction {
         target: TargetPointerWidth,
     ) -> Result<(), anvl_semantic::AdmissionError> {
         use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimits};
-        if !self.function.blocks_ref().iter().any(|block| {
+        if !self.function().blocks_ref().iter().any(|block| {
             block.instructions().iter().any(|instruction| {
                 matches!(
                     instruction.operation(),
@@ -1604,14 +1648,14 @@ impl VerifiedFunction {
         }
         let mut budget = AdmissionBudget::new(
             AdmissionLimits::new(
-                self.verification_path_work,
-                self.verification_path_work,
+                self.proof.verification_path_work,
+                self.proof.verification_path_work,
                 MAX_SAFE_LOWERING_DEPTH,
             )
             .expect("verified positive path-work allowance"),
         );
         let mut definitions = BTreeMap::new();
-        for block in self.function.blocks_ref() {
+        for block in self.function().blocks_ref() {
             budget.charge(1, false)?;
             for definition in block.parameters() {
                 budget.charge(1, false)?;
@@ -1625,7 +1669,7 @@ impl VerifiedFunction {
                 }
             }
         }
-        for block in self.function.blocks_ref() {
+        for block in self.function().blocks_ref() {
             budget.charge(1, false)?;
             for instruction in block.instructions() {
                 budget.charge(1, false)?;
@@ -1673,7 +1717,7 @@ impl VerifiedFunction {
             if block == target {
                 return Ok(false);
             }
-            let block = &self.function.blocks_ref()[block.get() as usize];
+            let block = &self.function().blocks_ref()[block.get() as usize];
             let mut index = 0;
             while let Some(next) = block.terminator().edge_at(index) {
                 budget.charge(1, false)?;
@@ -1710,14 +1754,14 @@ impl VerifiedFunction {
                 continue;
             }
             let mut found = false;
-            for block in self.function.blocks_ref() {
+            for block in self.function().blocks_ref() {
                 budget.charge(1, false)?;
                 if let Some(index) = block
                     .parameters()
                     .iter()
                     .position(|parameter| parameter.id() == value)
                 {
-                    for predecessor in self.function.blocks_ref() {
+                    for predecessor in self.function().blocks_ref() {
                         budget.charge(1, false)?;
                         for edge in predecessor.terminator().edges() {
                             budget.charge(1, false)?;
@@ -1764,7 +1808,7 @@ impl VerifiedFunction {
         prefix: &[PatternStep],
         budget: &mut anvl_semantic::AdmissionBudget,
     ) -> Result<Option<(&'a DigestDescriptor, u32)>, anvl_semantic::AdmissionError> {
-        for guard in self.function.blocks_ref() {
+        for guard in self.function().blocks_ref() {
             budget.charge(1, false)?;
             let Terminator::Branch {
                 condition,
@@ -1822,7 +1866,7 @@ impl VerifiedFunction {
             return Err(AdmissionError::ContextMismatch);
         }
         let mut definitions = BTreeMap::new();
-        for block in self.function.blocks_ref() {
+        for block in self.function().blocks_ref() {
             budget.charge(1, false)?;
             for definition in block.parameters() {
                 budget.charge(1, false)?;
@@ -1841,7 +1885,7 @@ impl VerifiedFunction {
             Some(SsaType::Language(ty)) => Ok(ty),
             _ => Err(AdmissionError::TypeMismatch),
         };
-        for block in self.function.blocks_ref() {
+        for block in self.function().blocks_ref() {
             budget.charge(1, false)?;
             for instruction in block.instructions() {
                 budget.charge(1, false)?;
@@ -2517,7 +2561,7 @@ impl VerifiedFunction {
         {
             return Err(anvl_semantic::AdmissionError::ContextMismatch);
         }
-        for block in self.function.blocks_ref() {
+        for block in self.function().blocks_ref() {
             budget.charge(1, false)?;
             for parameter in block.parameters() {
                 if !parameter.ty().admit_closed(
@@ -2577,18 +2621,18 @@ impl VerifiedFunction {
             parameters,
             result,
             effects,
-        }) = context.function_type(self.function.subject())
+        }) = context.function_type(self.function().subject())
         else {
             return Err(AdmissionError::ContextMismatch);
         };
         budget.charge(1, false)?;
         budget.charge(1, false)?;
-        let signature = self.function.signature();
+        let signature = self.function().signature();
         let parameter_copy = context
-            .function_parameter_copy(self.function.subject())
+            .function_parameter_copy(self.function().subject())
             .ok_or(AdmissionError::ContextMismatch)?;
         if signature.parameters().len() != parameters.len()
-            || self.function.declared_effects() != effects.as_ref()
+            || self.function().declared_effects() != effects.as_ref()
         {
             return Err(AdmissionError::TypeMismatch);
         }
@@ -2616,7 +2660,7 @@ impl VerifiedFunction {
             // Structural verification aligns explicit signature metadata with
             // entry parameters. Legacy signatures have no metadata, so check
             // the actual entry parameter instead of assuming Copy.
-            if self.function.blocks_ref()[0].parameters()[index].ownership() != ownership {
+            if self.function().blocks_ref()[0].parameters()[index].ownership() != ownership {
                 return Err(AdmissionError::TypeMismatch);
             }
             let mode = match expected.mode {
@@ -2647,35 +2691,35 @@ impl VerifiedFunction {
     }
 
     pub fn function(&self) -> &Function {
-        &self.function
+        &self.proof.body.function
     }
 
     pub const fn value_count(&self) -> usize {
-        self.value_count
+        self.proof.value_count
     }
     pub const fn instruction_count(&self) -> usize {
-        self.instruction_count
+        self.proof.instruction_count
     }
     pub fn referenced_definitions(&self) -> &[DigestDescriptor] {
-        &self.referenced_definitions
+        &self.proof.body.referenced_definitions
     }
     pub fn layout_types(&self) -> &[CanonicalType] {
-        &self.layout_types
+        &self.proof.body.layout_types
     }
     pub fn primitive_value_types(&self) -> &[Option<PrimitiveType>] {
-        &self.primitive_value_types
+        &self.proof.body.primitive_value_types
     }
     pub fn primitive_parameter_types(&self) -> &[Option<PrimitiveType>] {
-        &self.primitive_value_types[..self.function.signature.parameters.len()]
+        &self.primitive_value_types()[..self.function().signature.parameters.len()]
     }
     pub const fn result_primitive_type(&self) -> Option<PrimitiveType> {
-        self.result_primitive_type
+        self.proof.result_primitive_type
     }
     pub fn parameter_mode(&self, ordinal: usize) -> RuntimeParameterMode {
-        if self.parameters_all_read {
+        if self.proof.parameters_all_read {
             RuntimeParameterMode::Read
         } else {
-            self.function
+            self.function()
                 .signature
                 .parameter_modes
                 .get(ordinal)
@@ -2685,23 +2729,23 @@ impl VerifiedFunction {
     }
 
     pub fn block_count(&self) -> usize {
-        self.function.blocks.len()
+        self.function().blocks.len()
     }
 
     pub const fn edge_count(&self) -> usize {
-        self.edge_count
+        self.proof.edge_count
     }
 
     pub fn immediate_dominator(&self, block: BlockId) -> Option<BlockId> {
         usize::try_from(block.get())
             .ok()
-            .and_then(|index| self.immediate_dominators.get(index))
+            .and_then(|index| self.proof.body.immediate_dominators.get(index))
             .copied()
             .flatten()
     }
 
     pub fn inferred_effects(&self) -> &[Effect] {
-        &self.inferred_effects
+        &self.proof.body.inferred_effects
     }
 }
 
@@ -4363,6 +4407,31 @@ impl<'graph> Lowerer<'graph> {
         }
     }
 
+    // MatchFailure halts before producing a value. Give the block a typed
+    // exit with normal cleanup, but never merge its locals into a live arm.
+    fn terminate_match_failure(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        environment: &LoweringEnvironment,
+    ) -> Result<(), LoweringError> {
+        let invalid = self.emit(
+            block,
+            node,
+            Operation::Pure {
+                operation: PureOperation::MatchFailure,
+                arguments: Box::new([]),
+                result_type: self.result_type.clone(),
+            },
+            self.result_type.clone(),
+            Ownership::Copy,
+        )?;
+        self.emit_return_cleanup(block, node, invalid, environment)?;
+        let terminator = self.return_terminator(invalid, environment)?;
+        self.block_mut(block)?.terminator = Some(terminator);
+        Ok(())
+    }
+
     fn retype_propagation_failure(
         &mut self,
         node: NodeIndex,
@@ -4449,22 +4518,7 @@ impl<'graph> Lowerer<'graph> {
                 then_edge: Edge::new(EdgeId::new(0), current, valid_arguments),
                 else_edge: Edge::new(EdgeId::new(0), invalid, invalid_arguments),
             });
-            let invalid_value = self.emit(
-                invalid,
-                node,
-                Operation::Pure {
-                    operation: PureOperation::MatchFailure,
-                    arguments: Box::new([]),
-                    result_type: self.result_type.clone(),
-                },
-                self.result_type.clone(),
-                Ownership::Copy,
-            )?;
-            // The defensive match-failure edge owns the same affine locals
-            // as the valid edge, including any live text arguments.
-            self.emit_return_cleanup(invalid, node, invalid_value, &invalid_environment)?;
-            let terminator = self.return_terminator(invalid_value, &invalid_environment)?;
-            self.block_mut(invalid)?.terminator = Some(terminator);
+            self.terminate_match_failure(invalid, node, &invalid_environment)?;
             let error = self.emit(
                 current,
                 node,
@@ -4832,21 +4886,7 @@ impl<'graph> Lowerer<'graph> {
                 cursor = next;
                 cursor_environment = next_environment;
                 if last {
-                    if owned && let Some(value) = cursor_environment.remove(&scrutinee_binding) {
-                        self.emit_no_result(cursor, node, Operation::Drop { value })?;
-                    }
-                    let value = self.emit(
-                        cursor,
-                        node,
-                        Operation::Pure {
-                            operation: PureOperation::MatchFailure,
-                            arguments: Box::new([]),
-                            result_type: result_type.clone(),
-                        },
-                        result_type.clone(),
-                        Ownership::Copy,
-                    )?;
-                    outcomes.push((cursor, value, cursor_environment.clone()));
+                    self.terminate_match_failure(cursor, node, &cursor_environment)?;
                 }
             }
         }
@@ -6128,6 +6168,21 @@ pub fn lower_definition(
     signature: LoweringSignature,
     limits: SsaLimits,
 ) -> Result<VerifiedFunction, LoweringError> {
+    let function = lower_function(graph, definition, signature, limits)?;
+    let nominal_context = graph.nominal_context();
+    let proof = verify_with_context(function, limits, &mut || nominal_context.as_deref())?;
+    Ok(VerifiedFunction {
+        nominal_context,
+        proof,
+    })
+}
+
+fn lower_function(
+    graph: &ExecutableGraph,
+    definition: DefinitionIndex,
+    signature: LoweringSignature,
+    limits: SsaLimits,
+) -> Result<Function, LoweringError> {
     let definition = usize::try_from(definition.get())
         .ok()
         .and_then(|index| graph.definitions().get(index))
@@ -6345,11 +6400,7 @@ pub fn lower_definition(
     )
     .source_subjects_unverified(lowered.source_subjects)
     .blocks(lowered.blocks);
-    let context = graph.nominal_context();
-    let mut verified = verify_with_context(function, limits, context.as_deref())
-        .map_err(LoweringError::Verification)?;
-    verified.nominal_context = graph.nominal_context();
-    Ok(verified)
+    Ok(function)
 }
 
 pub fn lower_program(
@@ -6476,12 +6527,111 @@ impl OperationPool {
     }
 }
 
+/// One successful lowering, indexed by definition position. Only proofs
+/// independent of the nominal environment can outlive their source graph.
+pub struct VerificationCache {
+    compare: bool,
+    key: Option<(TargetPointerWidth, SsaLimits)>,
+    proofs: Vec<Option<FunctionProof>>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct VerificationStats {
+    /// Fresh verifications, excluding comparisons of hits.
+    pub verified: usize,
+    pub reused: usize,
+    pub compared: usize,
+    /// Fresh verifications that consulted the current graph's nominal context.
+    pub context_dependent: usize,
+    /// Identical lowerings discarded after a change of target or limits.
+    pub invalidated_unchanged: usize,
+}
+
+impl VerificationCache {
+    pub fn new(compare: bool) -> Self {
+        Self {
+            compare,
+            key: None,
+            proofs: Vec::new(),
+        }
+    }
+
+    pub fn lower_program(
+        &mut self,
+        graph: &ExecutableGraph,
+        signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+        limits: SsaLimits,
+        workers: std::num::NonZeroUsize,
+    ) -> Result<(VerifiedProgram, VerificationStats), LoweringError> {
+        lower_program_inner(graph, signatures, limits, workers, Some(self))
+    }
+}
+
 pub fn lower_program_with_workers(
     graph: &ExecutableGraph,
     signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
     limits: SsaLimits,
     workers: std::num::NonZeroUsize,
 ) -> Result<VerifiedProgram, LoweringError> {
+    lower_program_inner(graph, signatures, limits, workers, None).map(|(program, _)| program)
+}
+
+enum Check {
+    Fresh,
+    Dependent,
+    Invalidated,
+    Reused,
+}
+
+fn verify_lowered(
+    function: Function,
+    key: (TargetPointerWidth, SsaLimits),
+    context: Option<&anvl_semantic::CheckedNominalContext>,
+    prior: Option<&VerificationCache>,
+    job: usize,
+) -> Result<(FunctionProof, Check), LoweringError> {
+    // The slot is a hint. Compare the complete fresh IR, including source
+    // subjects, call targets, ownership and declared effects.
+    let previous = prior
+        .and_then(|c| c.proofs.get(job))
+        .and_then(Option::as_ref)
+        .filter(|proof| proof.body.function == function);
+    let hit = previous.filter(|_| prior.and_then(|c| c.key) == Some(key));
+    if let Some(proof) = hit
+        && !prior.is_some_and(|c| c.compare)
+    {
+        return Ok((proof.clone(), Check::Reused));
+    }
+
+    // Even a lookup returning None is an input to verification.
+    let mut dependent = false;
+    let proof = verify_with_context(function, key.1, &mut || {
+        dependent = true;
+        context
+    })?;
+    if let Some(old) = hit {
+        if dependent || *old != proof {
+            return Err(LoweringError::VerificationMismatch);
+        }
+        return Ok((old.clone(), Check::Reused));
+    }
+    let check = if dependent {
+        Check::Dependent
+    } else if previous.is_some() {
+        Check::Invalidated
+    } else {
+        Check::Fresh
+    };
+    Ok((proof, check))
+}
+
+fn lower_program_inner(
+    graph: &ExecutableGraph,
+    signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+    workers: std::num::NonZeroUsize,
+    cache: Option<&mut VerificationCache>,
+) -> Result<(VerifiedProgram, VerificationStats), LoweringError> {
     let mut signatures_by_index = BTreeMap::new();
     for (index, signature) in signatures {
         if signatures_by_index.insert(index.get(), signature).is_some() {
@@ -6504,20 +6654,31 @@ pub fn lower_program_with_workers(
         .map(|_| std::sync::Mutex::new(OperationPool::default()))
         .collect::<Vec<_>>();
     let mut functions = Vec::with_capacity(jobs.len());
+    let mut stats = VerificationStats::default();
+    let mut next = cache.as_ref().map(|_| Vec::with_capacity(jobs.len()));
+    let key = (graph.target_pointer_width(), limits);
+    let prior = cache.as_deref();
+    let compare = prior.is_some_and(|c| c.compare);
+    let context = graph.nominal_context();
     anvl_type::parallel::for_each_ordered(
         &jobs,
         workers,
         |job, (index, signature)| {
-            let mut function = lower_definition(
+            let function = lower_function(
                 graph,
                 DefinitionIndex::new(*index),
                 signature.clone(),
                 limits,
             )?;
+            let (mut proof, check) = verify_lowered(function, key, context.as_deref(), prior, job)?;
+            if matches!(check, Check::Reused) {
+                return Ok::<_, LoweringError>((proof, check));
+            }
             let mut pool = pools[job % pool_count]
                 .lock()
                 .expect("SSA operation pool poisoned");
-            for block in &mut function.function.blocks {
+            let body = Arc::get_mut(&mut proof.body).expect("freshly verified body");
+            for block in &mut body.function.blocks {
                 for parameter in &mut block.parameters {
                     pool.intern_type(parameter);
                 }
@@ -6525,10 +6686,23 @@ pub fn lower_program_with_workers(
                     pool.intern(instruction);
                 }
             }
-            Ok::<_, LoweringError>(function)
+            Ok((proof, check))
         },
         |_, result| {
-            functions.push(result?);
+            let (proof, check) = result?;
+            if let Some(next) = &mut next {
+                let reused = matches!(check, Check::Reused);
+                stats.reused += usize::from(reused);
+                stats.verified += usize::from(!reused);
+                stats.compared += usize::from(compare && reused);
+                stats.context_dependent += usize::from(matches!(check, Check::Dependent));
+                stats.invalidated_unchanged += usize::from(matches!(check, Check::Invalidated));
+                next.push((!matches!(check, Check::Dependent)).then(|| proof.clone()));
+            }
+            functions.push(VerifiedFunction {
+                proof,
+                nominal_context: context.clone(),
+            });
             Ok::<_, LoweringError>(())
         },
     )?;
@@ -6550,13 +6724,18 @@ pub fn lower_program_with_workers(
         .ok_or(LoweringError::UnknownDefinition)?
         .subject()
         .clone();
-    link_program_with_context(
+    let program = link_program_with_context(
         entry,
         graph.target_pointer_width(),
         graph.runtime_nominals().cloned(),
         functions,
-        graph.nominal_context(),
-    )
+        context,
+    )?;
+    if let (Some(cache), Some(proofs)) = (cache, next) {
+        cache.proofs = proofs;
+        cache.key = Some(key);
+    }
+    Ok((program, stats))
 }
 
 pub fn link_program(
@@ -6757,10 +6936,10 @@ fn verify_program_calls(functions: &[VerifiedFunction]) -> Result<(), LoweringEr
         .iter()
         .map(|function| {
             (
-                function.function.subject().clone(),
+                function.function().subject().clone(),
                 (
-                    function.function.signature(),
-                    function.function.declared_effects(),
+                    function.function().signature(),
+                    function.function().declared_effects(),
                 ),
             )
         })
@@ -7180,14 +7359,18 @@ pub fn verify(
     function: Function,
     limits: SsaLimits,
 ) -> Result<VerifiedFunction, VerificationError> {
-    verify_with_context(function, limits, None)
+    let proof = verify_with_context(function, limits, &mut || None)?;
+    Ok(VerifiedFunction {
+        nominal_context: None,
+        proof,
+    })
 }
 
-fn verify_with_context(
+fn verify_with_context<'a>(
     function: Function,
     limits: SsaLimits,
-    context: Option<&anvl_semantic::CheckedNominalContext>,
-) -> Result<VerifiedFunction, VerificationError> {
+    context: &mut dyn FnMut() -> Option<&'a anvl_semantic::CheckedNominalContext>,
+) -> Result<FunctionProof, VerificationError> {
     if function.schema.as_ref() != CORE_SSA_SCHEMA {
         return Err(invalid(VerificationCode::Version));
     }
@@ -7455,7 +7638,7 @@ fn verify_with_context(
                     return Err(invalid(VerificationCode::Operation));
                 };
                 let leaf =
-                    projection_type(root, path, context, &mut nominal_work).map_err(|error| {
+                    projection_type(root, path, context(), &mut nominal_work).map_err(|error| {
                         match error {
                             anvl_semantic::AdmissionError::Limit(_) => {
                                 VerificationError::Incomplete(SsaLimit::PathWork)
@@ -7482,7 +7665,7 @@ fn verify_with_context(
                 && let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
                 && let SsaType::Language(ty) = base.ty()
             {
-                checked_copy_update = if let Some(context) = context {
+                checked_copy_update = if let Some(context) = context() {
                     context
                         .is_copy_type_at_depth(
                             ty,
@@ -7500,15 +7683,15 @@ fn verify_with_context(
                     index_update_copy_element(ty)
                 };
             }
-            if let Some(context) = context
-                && let Operation::Checked {
-                    operation: CheckedOperation::ArrayUpdate,
-                    arguments,
-                    ..
-                } = instruction.operation()
+            if let Operation::Checked {
+                operation: CheckedOperation::ArrayUpdate,
+                arguments,
+                ..
+            } = instruction.operation()
                 && let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
                 && let SsaType::Language(CanonicalType::Array { element, .. }) = base.ty()
                 && !index_update_copy_element(element)
+                && let Some(context) = context()
             {
                 // Extend only the nominal leaf excluded by the legacy filter;
                 // do not silently add other scalar/tuple element families.
@@ -7728,29 +7911,30 @@ fn verify_with_context(
         .parameter_modes
         .iter()
         .all(|m| *m == RuntimeParameterMode::Read);
-    Ok(VerifiedFunction {
-        nominal_context: None,
+    Ok(FunctionProof {
         verification_path_work: limits.path_work,
         value_count: values,
         instruction_count: instructions,
-        referenced_definitions: referenced_definitions.into_boxed_slice(),
-        layout_types,
-        primitive_value_types,
         result_primitive_type,
         parameters_all_read,
-        function,
-        immediate_dominators: idom
-            .into_iter()
-            .enumerate()
-            .map(|(block, dominator)| {
-                dominator
-                    .filter(|dominator| *dominator != block)
-                    .and_then(|value| u32::try_from(value).ok())
-                    .map(BlockId::new)
-            })
-            .collect(),
         edge_count: edges,
-        inferred_effects: inferred_effects.into_boxed_slice(),
+        body: Arc::new(VerifiedBody {
+            referenced_definitions: referenced_definitions.into_boxed_slice(),
+            layout_types,
+            primitive_value_types,
+            function,
+            immediate_dominators: idom
+                .into_iter()
+                .enumerate()
+                .map(|(block, dominator)| {
+                    dominator
+                        .filter(|dominator| *dominator != block)
+                        .and_then(|value| u32::try_from(value).ok())
+                        .map(BlockId::new)
+                })
+                .collect(),
+            inferred_effects: inferred_effects.into_boxed_slice(),
+        }),
     })
 }
 
@@ -7799,11 +7983,11 @@ fn proven_in_bounds(
     )
 }
 
-fn projected_in_bounds(
+fn projected_in_bounds<'a>(
     operation: &Operation,
     function: &Function,
     definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
-    context: Option<&anvl_semantic::CheckedNominalContext>,
+    context: &mut dyn FnMut() -> Option<&'a anvl_semantic::CheckedNominalContext>,
     budget: &mut anvl_semantic::AdmissionBudget,
 ) -> Result<bool, VerificationError> {
     let Operation::Checked {
@@ -7837,15 +8021,14 @@ fn projected_in_bounds(
                 return Ok(false);
             }
         }
-        ty =
-            projection_type(&ty, std::slice::from_ref(step), context, budget).map_err(|error| {
-                match error {
-                    anvl_semantic::AdmissionError::Limit(_) => {
-                        VerificationError::Incomplete(SsaLimit::PathWork)
-                    }
-                    _ => invalid(VerificationCode::Operation),
+        ty = projection_type(&ty, std::slice::from_ref(step), context(), budget).map_err(
+            |error| match error {
+                anvl_semantic::AdmissionError::Limit(_) => {
+                    VerificationError::Incomplete(SsaLimit::PathWork)
                 }
-            })?;
+                _ => invalid(VerificationCode::Operation),
+            },
+        )?;
     }
     Ok(true)
 }
@@ -7857,7 +8040,7 @@ pub fn recompute_dominator_sets(
     verified: &VerifiedFunction,
     limits: SsaLimits,
 ) -> Result<Box<[Box<[BlockId]>]>, VerificationError> {
-    let blocks = &verified.function.blocks;
+    let blocks = &verified.function().blocks;
     let block_count = blocks.len();
     let mut predecessors = vec![Vec::<usize>::new(); block_count];
     for (block_index, block) in blocks.iter().enumerate() {

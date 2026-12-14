@@ -81,8 +81,21 @@ fn vec_edit<T>(take v: Vec<T>, index: usize, take edit: VecEdit<T>) -> (Vec<T>, 
 }
 
 fn vec_pop<T>(take v: Vec<T>) -> (Vec<T>, Option<T>) !{alloc, panic} {
-    let index = if v.size == 0_usize { 0_usize } else { v.size - 1_usize };
-    vec_edit(take v, index, VecEdit::Pop)
+    // The last element is always on the right. Keep the perfect left
+    // subtree boxed unless removing the right subtree exposes it as the root.
+    match take v {
+        Vec { size, root } => match take root {
+            VecNode::Empty => (vec_new(), Option::None),
+            VecNode::Leaf(item) => (vec_new(), Option::Some(take item)),
+            VecNode::Branch(left, right) => match vec_pop(unbox(take right)) {
+                (rest, item) => {
+                    if rest.size == 0_usize { return (unbox(take left), take item); };
+                    let branch = VecNode::Branch(take left, box(take rest));
+                    (Vec { size: size - 1_usize, root: take branch }, take item)
+                },
+            },
+        },
+    }
 }
 
 // The caller supplies an explicit copy operation, including for affine T.

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculator and file statistics · ANVL</title>
+<title>Calculator, file statistics and word frequency · ANVL</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #f3f5f2; color: #192e30; font: 16px/1.5 system-ui, sans-serif; }
@@ -39,6 +39,17 @@
   footer { padding: 22px clamp(20px, 3vw, 32px); border-radius: 0 0 22px 22px; background: #112e30; color: #b6cfca; }
   output { display: flex; align-items: center; margin-top: 6px; min-height: 68px; color: #a4f2bf; font-size: 20px; text-wrap: balance; overflow-wrap: anywhere; }
   #calculator output { font-size: clamp(26px, 3.7vw, 44px); letter-spacing: -.04em; }
+  #word-frequency { grid-column: 1 / -1; }
+  #word-frequency output {
+    display: block; overflow: auto; max-height: 12em; font-size: 18px;
+    white-space: pre-wrap; text-wrap: wrap; unicode-bidi: plaintext;
+  }
+  #word-frequency output:empty::before { content: "No words yet"; color: #b6cfca; }
+  @media (min-width: 761px) {
+    #word-frequency { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #word-frequency footer { padding-top: 36px; border-radius: 0 22px 22px 0; }
+    #word-frequency output { margin-top: 18px; }
+  }
   footer.error output, #calculator footer.error output { color: #ffb7a4; font-size: 17px; letter-spacing: 0; }
   @media (max-width: 760px) {
     main { padding: 24px 16px; }
@@ -57,7 +68,7 @@
     <span class="mono">WebAssembly</span>
   </header>
   <h1>ANVL in your browser</h1>
-  <p>Edit an example or open a UTF-8 file. Both programs run locally, even offline.</p>
+  <p>Edit an example or open a UTF-8 file. All three programs run locally, even offline.</p>
   <article>
     <section id="calculator">
       <div class="editor">
@@ -71,6 +82,14 @@
         <div class="row"><h2><label for="data">File statistics</label></h2><button>Reset</button></div>
         <p>Enter signed 32-bit integers in a JSON array or a single CSV column without a header.</p>
         <textarea id="data" rows="2" spellcheck="false">[42, -7, 13, 0, 28]</textarea>
+      </div>
+    </section>
+    <section id="word-frequency">
+      <div class="editor">
+        <div class="row"><h2><label for="words">Word frequency</label></h2><button>Reset</button></div>
+        <p>Count words in the order they first appear. Capitalization and punctuation matter.</p>
+        <textarea id="words" rows="3" spellcheck="false">tea 水 tea 🦀 水
+coffee tea coffee</textarea>
       </div>
     </section>
   </article>
@@ -104,7 +123,7 @@ function attach(panel, base64, limit) {
   find("small").textContent = limit + " KiB max";
   function display(text, error = false) {
     find("footer").classList.toggle("error", error);
-    find(".mono").textContent = error ? "Error" : "Result";
+    find(".mono").textContent = error ? "Error" : panel.id === "word-frequency" ? "Word counts" : "Result";
     find("output").textContent = text;
   }
   try {
@@ -140,5 +159,6 @@ function attach(panel, base64, limit) {
 }
 attach(document.getElementById("calculator"), "__calculator__", 64);
 attach(document.getElementById("stats"), "__stats__", 4);
+attach(document.getElementById("word-frequency"), "__word_frequency__", 64);
 </script>
 </html>

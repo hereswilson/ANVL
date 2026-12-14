@@ -1,0 +1,78 @@
+// Short widths use a complete field, including delimiters. Longer
+// payloads still use the full decimal formatter.
+fn value_width(width: usize) -> text !{alloc, panic} {
+    match u64(width) {
+        0_u64 => " 0:", 1_u64 => " 1:", 2_u64 => " 2:", 3_u64 => " 3:",
+        4_u64 => " 4:", 5_u64 => " 5:", 6_u64 => " 6:", 7_u64 => " 7:",
+        8_u64 => " 8:", 9_u64 => " 9:", 10_u64 => " 10:", 11_u64 => " 11:",
+        _ => text::concat(" ", text::concat(builder_decimal(u64(width)), ":")),
+    }
+}
+
+fn source_width(width: usize) -> text !{alloc, panic} {
+    match u64(width) {
+        1_u64 => " 1;", 2_u64 => " 2;", 3_u64 => " 3;", 4_u64 => " 4;",
+        5_u64 => " 5;", 6_u64 => " 6;", 7_u64 => " 7;", 8_u64 => " 8;",
+        9_u64 => " 9;", 10_u64 => " 10;", 11_u64 => " 11;", 12_u64 => " 12;",
+        _ => text::concat(text::concat(" ", builder_decimal(u64(width))), ";"),
+    }
+}
+
+// Expose only values that exist. The original byte offset links each value
+// to its token. Length framing preserves NUL, line breaks and empty strings.
+fn value_record(take out: StringBuilder, start: usize, value: text) -> StringBuilder !{alloc, panic} {
+    let left = builder_decimal(u64(start));
+    let right = value_width(text::byte_len(value));
+    builder_append_owned(take out, text::concat(text::concat(left, right), value))
+}
+
+// Reuse source bytes for unchanged values. A semicolon references the
+// original spelling. Text references exclude the two quote bytes.
+fn source_record(take out: StringBuilder, start: usize, width: usize) -> StringBuilder !{alloc, panic} {
+    let left = builder_decimal(u64(start));
+    let right = source_width(width);
+    builder_append_owned(take out, text::concat(left, right))
+}
+
+fn plain_text(src: text, begin: usize, end: usize) -> bool !{panic} {
+    var i = begin + 1_usize;
+    while i < end - 1_usize {
+        if at(src, i) == '\\' { return false; };
+        i = i + 1_usize;
+    };
+    true
+}
+
+fn values(src: text) -> text !{alloc, panic} {
+    if text::byte_len(src) > 65536_usize || at(src, 0_usize) == '\u{feff}' { return ""; };
+    var cur = Cursor { pos: 0_usize, offset: 0_usize };
+    var out = builder_new();
+    while cur.offset < text::byte_len(src) {
+        let begin = cur.pos;
+        let start = cur.offset;
+        match read_item(src, inout cur, builder_new()) {
+            (label, errors) => {
+                if cur.offset <= start { panic("lexer made no progress"); };
+                if builder_byte_len(errors) == 0_usize {
+                    let width = cur.offset - start;
+                    if label == "token identifier" {
+                        if width == cur.pos - begin {
+                            out = source_record(take out, start, width);
+                        } else {
+                            let name = nfc(src, begin, cur.pos);
+                            out = value_record(take out, start, name);
+                        };
+                    } else if label == "token text_literal" && width > 2_usize && plain_text(src, begin, cur.pos) {
+                        let content = width - 2_usize;
+                        out = source_record(take out, start, content);
+                    } else if label == "token integer_literal" || label == "token float_literal" ||
+                              label == "token character_literal" || label == "token text_literal" {
+                        let value = literal_value(src, begin, cur.pos, label);
+                        out = value_record(take out, start, value);
+                    };
+                };
+            },
+        };
+    };
+    builder_finish(take out)
+}

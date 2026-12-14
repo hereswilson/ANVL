@@ -1,5 +1,8 @@
 module main;
 
+fn annotate(value: text) -> text !{alloc} { text::concat(value, "!") }
+fn unexpected_copy(value: text) -> text !{panic} { panic("copied a missing value") }
+
 // A lookup copies the value. Removing a node with two children must leave
 // both that copy and the successor's value intact.
 fn check_owned_values() -> unit !{alloc, panic} {
@@ -7,6 +10,15 @@ fn check_owned_values() -> unit !{alloc, panic} {
     words = map_put(take words, 2_usize, text::clone("two"), map_usize_order);
     words = map_put(take words, 1_usize, text::clone("one"), map_usize_order);
     words = map_put(take words, 3_usize, text::clone("three"), map_usize_order);
+    // A transformed copy must not replace the value in the map. A miss on
+    // the other side must skip the callback and preserve both subtrees.
+    match map_get(take words, 1_usize, map_usize_order, annotate) {
+        (rest, found) => { assert(found == Option::Some("one!")); words = take rest; },
+    };
+    match map_get(take words, 4_usize, map_usize_order, unexpected_copy) {
+        (rest, found) => { assert(found == Option::None); words = take rest; },
+    };
+    assert(words.len == 3_usize && words.height == 2_usize);
     let copy = match map_get(take words, 2_usize, map_usize_order, map_copy_text) {
         (rest, Option::Some(v)) => { words = take rest; take v },
         _ => panic("missing value"),

@@ -108,7 +108,7 @@ pub(super) fn decoder() -> Function {
         .i32_shl()
         .local_get(SCALAR)
         .i32_store(MemArg {
-            offset: 65536,
+            offset: u64::from(super::INPUT + 8),
             align: 2,
             memory_index: 0,
         });

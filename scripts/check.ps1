@@ -6,6 +6,7 @@ if (-not $Assure) {
     $repoRoot = Split-Path -Parent $PSScriptRoot
     Push-Location $repoRoot
     try {
+        & (Join-Path $repoRoot "tools/progress.ps1") -Verify
         & cargo fmt --all -- --check
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -76,22 +77,24 @@ if (-not $Assure) {
         $binary = $built[0].executable
         $runner = Join-Path $repoRoot "examples/basics/run.py"
         $python = if ($IsWindows) { "python" } else { "python3" }
+        $settledExit = 0
         foreach ($corpus in @("examples/basics", "examples/basics/programs")) {
             $scoreboard = & $python $runner $binary --dir (Join-Path $repoRoot $corpus)
             $scoreboardExit = $LASTEXITCODE
             $scoreboard | Write-Output
-            # Corpus failures are reported for now; runner/setup failures still fail the check.
+            # Report both corpora on a settled miss or timeout. Setup errors stop immediately.
             if ($scoreboardExit -notin @(0, 1)) { exit $scoreboardExit }
             if (-not ($scoreboard -match '^\d+ of \d+ settled cases pass ')) {
                 [Console]::Error.WriteLine("Scoreboard did not finish: $corpus")
                 exit 2
             }
+            if ($scoreboardExit -eq 1) { $settledExit = 1 }
         }
     }
     finally {
         Pop-Location
     }
-    exit 0
+    exit $settledExit
 }
 
 $ErrorActionPreference = "Stop"

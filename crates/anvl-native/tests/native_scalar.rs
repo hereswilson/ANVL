@@ -701,6 +701,18 @@ fn main(x:u128,y:i128,f:f64)->bool !{panic} {
     assert(x*3_u128==3802951800684688204490109616137_u128);
     assert(x/7_u128==181092942889747057356671886482_u128);
     assert(x%7_u128==5_u128);
+    // limb is 2^64. The largest u128 equals (limb-1)*(limb+1).
+    let limb=x>>36_u128;
+    let below=limb-1_u128;
+    let above=limb+1_u128;
+    let largest=340282366920938463463374607431768211455_u128;
+    assert(below/3_u128==6148914691236517205_u128);
+    assert(below%3_u128==0_u128);
+    assert(below/above==0_u128 && below%above==below);
+    assert(largest/above==below && largest%above==0_u128);
+    assert(largest/limb==below && largest%limb==below);
+    assert(largest/1_u128==largest && largest%1_u128==0_u128);
+    assert((x-x)/above==0_u128);
     assert((x>>100_u128)==1_u128);
     assert((1_u128<<100_u128)==1267650600228229401496703205376_u128);
     assert(y/3_i128== -33_i128);
@@ -715,6 +727,12 @@ fn main(x:u128,y:i128,f:f64)->bool !{panic} {
     assert(u8::wrapping_from(y)==156_u8);
     assert(u8::saturating_from(y)==0_u8);
     assert(f64(x)==1267650600228229401496703205376.0_f64);
+    assert(f64(x-x)==0.0_f64);
+    assert(f64(below)==18446744073709551616.0_f64);
+    assert(f64(above)==18446744073709551616.0_f64);
+    let tie=limb>>40_u128;
+    assert(f32(tie+1_u128)==16777216.0_f32);
+    assert(f32(tie+3_u128)==16777220.0_f32);
     true
 }"#;
     let result = execute(

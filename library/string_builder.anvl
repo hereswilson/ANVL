@@ -8,10 +8,14 @@ enum BuilderChunks {
 struct StringBuilder {
     bytes: usize,
     chunks: BuilderChunks,
+    // The two smallest levels stay inline. Empty fragments are ignored,
+    // so an empty slot unambiguously means there is no pending carry.
+    pending_pair: text,
+    pending_one: text,
 }
 
 fn builder_new() -> StringBuilder {
-    StringBuilder { bytes: 0_usize, chunks: BuilderChunks::Empty }
+    StringBuilder { bytes: 0_usize, chunks: BuilderChunks::Empty, pending_pair: "", pending_one: "" }
 }
 
 fn builder_byte_len(builder: StringBuilder) -> usize {
@@ -32,19 +36,37 @@ fn builder_merge(take chunks: BuilderChunks, width: usize, take part: text) -> B
     }
 }
 
+// Joining a pending single reads the incoming fragment directly, even
+// when borrowed. Only complete groups of four enter the boxed tree.
+fn builder_pair(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
+    match take builder {
+        StringBuilder { bytes, chunks, pending_pair, pending_one } => {
+            let total = bytes + text::byte_len(fragment);
+            let joined = text::concat(pending_one, fragment);
+            if text::byte_len(pending_pair) == 0_usize {
+                StringBuilder { bytes: total, chunks: take chunks, pending_pair: take joined, pending_one: "" }
+            } else {
+                let merged = builder_merge(take chunks, 4_usize, text::concat(pending_pair, joined));
+                StringBuilder { bytes: total, chunks: take merged, pending_pair: "", pending_one: "" }
+            }
+        },
+    }
+}
+
 fn builder_append_owned(take builder: StringBuilder, take fragment: text) -> StringBuilder !{alloc, panic} {
     let length = text::byte_len(fragment);
     if length == 0_usize { return take builder; };
+    if text::byte_len(builder.pending_one) != 0_usize { return builder_pair(take builder, fragment); };
     match take builder {
-        StringBuilder { bytes, chunks } => StringBuilder {
-            bytes: bytes + length,
-            chunks: builder_merge(take chunks, 1_usize, take fragment),
+        StringBuilder { bytes, chunks, pending_pair, pending_one: _ } => StringBuilder {
+            bytes: bytes + length, chunks: take chunks, pending_pair: take pending_pair, pending_one: take fragment,
         },
     }
 }
 
 fn builder_append(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
     if text::byte_len(fragment) == 0_usize { return take builder; };
+    if text::byte_len(builder.pending_one) != 0_usize { return builder_pair(take builder, fragment); };
     builder_append_owned(take builder, text::clone(fragment))
 }
 
@@ -96,6 +118,11 @@ fn builder_join(take chunks: BuilderChunks, take suffix: text) -> text !{alloc} 
 
 fn builder_finish(take builder: StringBuilder) -> text !{alloc} {
     match take builder {
-        StringBuilder { bytes: _, chunks } => builder_join(take chunks, ""),
+        StringBuilder { bytes: _, chunks, pending_pair, pending_one } => {
+            let suffix = if text::byte_len(pending_pair) == 0_usize { take pending_one }
+                else if text::byte_len(pending_one) == 0_usize { take pending_pair }
+                else { text::concat(pending_pair, pending_one) };
+            builder_join(take chunks, take suffix)
+        },
     }
 }

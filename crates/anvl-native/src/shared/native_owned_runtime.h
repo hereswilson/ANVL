@@ -179,6 +179,7 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
         if (index>cursor->index) {found=cursor->index+1;i=cursor->after;}
     }
     while (i<length) {
+#if defined(__SSE2__) || defined(_M_X64)
         /* Test four SSE2 vectors with one mask. In a mixed block only
            skip the ASCII prefix. Strict UTF-8 decoding resumes at the
            first high byte, including a lead byte in the final lane. */
@@ -202,6 +203,7 @@ static uint64_t text_scalar(const unsigned char *bytes,uint64_t length,uint64_t 
             found+=i-base;
             continue;
         }
+#endif
         uint32_t scalar=bytes[i++];unsigned extra;
         if (scalar<128) extra=0;
         else if (scalar>=0xc2&&scalar<=0xdf) {extra=1;scalar&=31;}
