@@ -1,8 +1,8 @@
 {
   "id": "kaikai",
-  "reviewed_on": "2026-10-12",
-  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. Still partial: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution.",
-  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 10 existing claims against re-read S1, S2, S4, S5 and the companion book (S3 not re-read, HTTP 429); corrected 7 keys: 6 partial->language (F21.reference_counting, F24.effect_types/effect_handlers, F25.structured_tasks/cancellation, F26.isolation) and F33.aot_native partial->tooling; added 138 questions (44 in F03/F04/F07/F12/F15/F23/F24) from book sources S6-S22; no execution.",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. At that checkpoint: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution. Targeted recheck 2026-12-14 UTC: 0.207.0 (daba499b6bfc8df8d7e5eca8424a5d60c9ca6247), S24-S38. These pinned sources supersede older claims only on the specified boundaries; no execution.",
+  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 10 existing claims against re-read S1, S2, S4, S5 and the companion book (S3 not re-read, HTTP 429); corrected 7 keys: 6 partial->language (F21.reference_counting, F24.effect_types/effect_handlers, F25.structured_tasks/cancellation, F26.isolation) and F33.aot_native partial->tooling; added 138 questions (44 in F03/F04/F07/F12/F15/F23/F24) from book sources S6-S22; no execution. 2026-12-14: S24-S38 recheck selected questions at 0.207.0; added F12.default_methods, F20.destructors, F31.workspace and F31.artifact_integrity. Corrected callback, purity, effect variable and wrapping support. Historical sources remain dated, not refreshed wholesale.",
   "sources": [],
   "claims": [
     {
@@ -23,11 +23,14 @@
         "F24.effect_handlers"
       ],
       "support": "language",
-      "note": "Effect rows after / are declared and enforced; handle ... with supports tail and non-tail one-shot resume (a second resume on one path is a compile error) with multi-shot under resume_multishot; child fibers do not inherit handlers. No complete solver/runtime audit. Corrected 2026-10-12 from partial.",
+      "note": "Closed rows are checked; handlers support one-shot resume, not multi-shot per 0.207.0 (contrary to S17). Spawned children do not inherit parent handlers. No complete solver/runtime audit.",
       "sources": [
         "S1",
         "S3",
-        "S17"
+        "S17",
+        "S29",
+        "S30",
+        "S35"
       ]
     },
     {
@@ -59,11 +62,12 @@
         "F25.async_context"
       ],
       "support": "partial",
-      "note": "Children do not inherit user handlers (install them inside the spawned body); specified runtime/fiber-local effects cross under separate rules.",
+      "note": "Spawn starts with fresh evidence. A Clock override around a nursery does not cross; children get runtime defaults, not user handlers. Fiber-local effects rebind; Kaikai-written root defaults do not transfer.",
       "sources": [
         "S3",
         "S18",
-        "S19"
+        "S19",
+        "S30"
       ]
     },
     {
@@ -71,10 +75,11 @@
         "F26.isolation"
       ],
       "support": "language",
-      "note": "Each fiber has its own heap and no two fibers can hold a pointer to the same object; values crossing are copied or moved by Perceus. Race freedom is author-stated, not independently established. Corrected 2026-10-12 from partial.",
+      "note": "The 0.207.0 reference explicitly describes physically copying a message or thunk across threads. Do not infer zero-copy transfer from the book’s move language; race freedom is not independently established.",
       "sources": [
         "S3",
-        "S18"
+        "S18",
+        "S30"
       ]
     },
     {
@@ -82,10 +87,12 @@
         "F32.structured_diagnostics"
       ],
       "support": "tooling",
-      "note": "Typed-hole JSON reports types, local scope and candidates; --diags-json reports severity/file/line/col/message/related with a status field, and --effects-json one entry per function. Schema stability is not separately promised.",
+      "note": "--holes-json separates candidates_needing_effects, with remaining for pattern witnesses. The sample omits remaining although the validator requires it. --diags-json and --effects-json are separate; version stability unverified.",
       "sources": [
         "S2",
-        "S21"
+        "S21",
+        "S26",
+        "S27"
       ]
     },
     {
@@ -93,10 +100,12 @@
         "F33.aot_native"
       ],
       "support": "tooling",
-      "note": "Default native backend lowers through libLLVM in process; the C backend emits C linked with cc; not built here. Corrected 2026-10-12 from partial.",
+      "note": "In-process libLLVM when built in; C backend via cc also serves as fallback. Stage 2 can use an earlier release or frozen seed. Neither bootstrap nor backend parity tested.",
       "sources": [
         "S1",
-        "S21"
+        "S21",
+        "S33",
+        "S34"
       ]
     },
     {
@@ -104,10 +113,11 @@
         "F34.bounded_context"
       ],
       "support": "partial",
-      "note": "Local-first scope with omitted-count and optional full expansion; candidates at most one application deep. Not a hard total token/byte limit.",
+      "note": "Local-first scope and opt-in expansion. One application deep; excludes private foreign names and unchanged self-calls. Open rows admit any effect. No hard total token bound or authority guarantee.",
       "sources": [
         "S2",
-        "S20"
+        "S20",
+        "S26"
       ]
     },
     {
@@ -115,9 +125,10 @@
         "F34.ai_task_evaluation"
       ],
       "support": "partial",
-      "note": "Two small historical JSON/text comparisons reported; weak/confounded and not reproduced. No general advantage established.",
+      "note": "Pinned report retains two small null/negative April–May comparisons with confounded tool use. No 0.207.0 agent trial or general advantage established.",
       "sources": [
-        "S4"
+        "S4",
+        "S28"
       ]
     },
     {
@@ -140,7 +151,8 @@
       "sources": [
         "S8",
         "S9",
-        "S17"
+        "S17",
+        "S35"
       ]
     },
     {
@@ -359,9 +371,10 @@
         "F04.bounds_checking"
       ],
       "support": "partial",
-      "note": "list.nth returns Option and xs[i] on a list is a type error; Vec out-of-bounds behaviour is not described.",
+      "note": "list.nth returns Option; Vec get/set runtime helpers call kai_vec_bounds, trapping negative or >= length indices. kai_fixed_vec_idx checks dynamic indices against fixed lengths. Fused paths unaudited.",
       "sources": [
-        "S10"
+        "S10",
+        "S38"
       ]
     },
     {
@@ -451,10 +464,11 @@
       "ids": [
         "F06.wrapping_arithmetic"
       ],
-      "support": "partial",
-      "note": "Int32 wraps in two's complement; overflow of the default Int is not specified.",
+      "support": "language",
+      "note": "Int32 wraps; the 0.207.0 runtime implements modular signed 64-bit Int +, - and * via unsigned operations. Not all overflow wraps: Int division and remainder trap on MIN and -1. Emitted paths not executed.",
       "sources": [
-        "S9"
+        "S9",
+        "S37"
       ]
     },
     {
@@ -516,9 +530,11 @@
         "F07.continuations"
       ],
       "support": "language",
-      "note": "A handler's resume is a value; resumption is one-shot per path by default and multi-shot resume_multishot copies the fiber's frames.",
+      "note": "A handler can keep resume as a value. In 0.207.0 both the design and effect reference say at most once; do not carry the older book’s resume_multishot claim forward without testing.",
       "sources": [
-        "S17"
+        "S17",
+        "S29",
+        "S35"
       ]
     },
     {
@@ -905,10 +921,12 @@
       "ids": [
         "F22.ffi_callbacks"
       ],
-      "support": "absent",
-      "note": "Function-typed extern parameters are rejected because kaikai closures are boxed captures, not C function pointers.",
+      "support": "partial",
+      "note": "0.207.0 supports top-level extern C function exports passed to function-typed imports or called by symbol, superseding S21. Closures are excluded; retained callback lifetimes unverified.",
       "sources": [
-        "S21"
+        "S21",
+        "S25",
+        "S31"
       ]
     },
     {
@@ -991,21 +1009,24 @@
       "ids": [
         "F24.effect_polymorphism"
       ],
-      "support": "partial",
-      "note": "Generator types thread a variable e for the producer's remaining effects; a general row-variable mechanism is not described and row aliases must be closed.",
+      "support": "language",
+      "note": "Explicit row variables propagate callback effects, including open rows such as Io + e. Row aliases stay closed; an effect operation cannot quantify over its own row variable.",
       "sources": [
-        "S17"
+        "S17",
+        "S29"
       ]
     },
     {
       "ids": [
         "F24.purity"
       ],
-      "support": "partial",
-      "note": "Every effectful function must declare its effects, but no checked 'pure' category exists and local var State is hidden from signatures.",
+      "support": "language",
+      "note": "An empty row is pure. Named pure callbacks generalize at use, but bodies are still checked. Local State and nonescaping local array writes can be masked; this is not a guarantee of no internal mutation.",
       "sources": [
         "S8",
-        "S17"
+        "S17",
+        "S29",
+        "S35"
       ]
     },
     {
@@ -1115,10 +1136,11 @@
         "F29.typed_holes"
       ],
       "support": "language",
-      "note": "? and ?name holes report expected type, local bindings and at most eight one-application candidates, compile with a warning and panic when reached unless --strict-holes.",
+      "note": "?name shares a type within a declaration. Expression suggestions distinguish missing effects; pattern holes report one prior-arm witness, [] for none or null if unknown/inapplicable. Warn then panic if reached unless strict mode.",
       "sources": [
         "S2",
-        "S20"
+        "S20",
+        "S26"
       ]
     },
     {
@@ -1214,10 +1236,12 @@
         "F31.package_manager"
       ],
       "support": "tooling",
-      "note": "kai init/add/fetch/update/install with git or local path dependencies and no central registry.",
+      "note": "kai add and fetch support Git or path sources. Diamond resolution uses lexical maximum ref, not semantic version ordering. No central registry. The pinned README and package reference agree.",
       "sources": [
         "S14",
-        "S21"
+        "S21",
+        "S32",
+        "S33"
       ]
     },
     {
@@ -1225,9 +1249,10 @@
         "F31.lockfile"
       ],
       "support": "tooling",
-      "note": "kai.lock pins each dependency to an exact commit SHA and is regenerated by kai update.",
+      "note": "kai.lock stores the resolved SHA per Git dependency, not local paths. kai update refreshes resolution.",
       "sources": [
-        "S14"
+        "S14",
+        "S32"
       ]
     },
     {
@@ -1235,10 +1260,12 @@
         "F31.reproducible_build"
       ],
       "support": "partial",
-      "note": "kai.lock and per-package editions pin dependency commits and language contract; compiler and environment inputs are not specified.",
+      "note": "Git SHAs and editions do not pin local paths, native inputs or compiler selection. An offline compiler bootstrap is not an offline or reproducible dependency build.",
       "sources": [
         "S14",
-        "S21"
+        "S21",
+        "S32",
+        "S34"
       ]
     },
     {
@@ -1310,6 +1337,47 @@
       "note": "Binaries are essentially static, depending only on the system libc.",
       "sources": [
         "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "absent",
+      "note": "Protocol operations cannot have bodies; every implementation must supply all operations.",
+      "sources": [
+        "S36"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors"
+      ],
+      "support": "partial",
+      "note": "0.207.0 opaque handles with drop sym invoke a C destructor on the last reference. Without it only the box is freed. This is not general scope destruction or an abort-cleanup guarantee.",
+      "sources": [
+        "S25",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F31.workspace"
+      ],
+      "support": "absent",
+      "note": "The resolver explicitly defers shared-lock multi-package workspaces. Relative path dependencies do not provide that mode.",
+      "sources": [
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "partial",
+      "note": "A Git commit identifies source in the cache, not publisher trust. The package reference defers separate SHA-256 checking of the cloned tree; no signature verification established.",
+      "sources": [
+        "S32"
       ]
     }
   ]

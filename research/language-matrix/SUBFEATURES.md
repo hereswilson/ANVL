@@ -4,7 +4,7 @@ Generated from the linked owners. This is a question-by-question inventory, not 
 
 [Broad matrix](MATRIX.md) · [Method and meanings](README.md) · [Question catalogue](subfeatures.json) · [ANVL detail](detail-profiles/anvl.md)
 
-365 subfeatures under 34 existing groups; 66 comparators plus ANVL. 8080/24090 classified comparator cells; 16010 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
+365 subfeatures under 34 existing groups; 66 comparators plus ANVL. 8111/24090 classified comparator cells; 15979 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
 
 Unknown children do not inherit a parent's support. ANVL intent is separate from implementation; unselected is not rejection, and no comparator finding approves ANVL semantics.
 
@@ -111,10 +111,10 @@ Unknown children do not inherit a parent's support. ANVL intent is separate from
 | [Mercury](detail-profiles/mercury.md) | 66 | 299 | 2026-10-12 |
 | [Hylo](detail-profiles/hylo.md) | 53 | 312 | 2026-10-12 |
 | [Effekt](detail-profiles/effekt.md) | 99 | 266 | 2026-10-12 |
-| [Mojo](detail-profiles/mojo.md) | 62 | 303 | 2026-10-12 |
+| [Mojo](detail-profiles/mojo.md) | 65 | 300 | 2026-12-14 |
 | [Nix](detail-profiles/nix.md) | 75 | 290 | 2026-10-12 |
 | [Dhall](detail-profiles/dhall.md) | 65 | 300 | 2026-10-12 |
-| [Sun](detail-profiles/sun.md) | 150 | 215 | 2026-10-12 |
-| [Vx](detail-profiles/vx.md) | 91 | 274 | 2026-10-12 |
-| [Kaikai](detail-profiles/kaikai.md) | 150 | 215 | 2026-10-12 |
-| [Blood](detail-profiles/blood.md) | 40 | 325 | 2026-12-14 |
+| [Sun](detail-profiles/sun.md) | 153 | 212 | 2026-12-14 |
+| [Vx](detail-profiles/vx.md) | 106 | 259 | 2026-12-14 |
+| [Kaikai](detail-profiles/kaikai.md) | 154 | 211 | 2026-12-14 |
+| [Blood](detail-profiles/blood.md) | 46 | 319 | 2026-12-14 |

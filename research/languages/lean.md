@@ -26,6 +26,36 @@ The correspondence unit test does not itself execute its stored Rust/Python
 claims. The separate aggregate has an actual Rust corpus replay; keep the scopes
 distinct. The audit did not establish a compiler soundness defect.
 
+## December 14, 2026 UTC: what to formalize next
+
+The [release index](https://lean-lang.org/doc/reference/latest/releases/)
+lists 4.36.0 and 4.37.0-rc2. Neither changes our pin. The
+[current model](../../experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean)
+and [focused suite](../../experiments/mechanized-assurance-001/test_mechanization.py)
+cover seven policy statements, a 72-state comparison, mutation rejection and
+correspondence metadata. This does not prove the compiler or its native code.
+
+1. **First close the value gap.** The [backend review](../../experiments/process-018/backend-assurance-review.md)
+   found that a true commit flag can accompany the wrong value. Compare the
+   actual post-call inout value and trace with an independently specified
+   transition on normal and panic paths. Reuse the [existing interpreter
+   tests](../../crates/anvl-elaborate/tests/source_contracts.rs): input 3
+   becomes 7 on normal return in one case and 4 before panic in another.
+   A mutant that keeps the flag and writes 3 must fail. If the ordinary
+   tests suffice, keep them without adding a theorem.
+2. **Candidate for a later proof:** for the admitted subset of
+   [scan plans](../../crates/anvl-native/src/shared/native/codegen/scan/proof/whole.rs),
+   relate one source step to one table transition, then induct over decoded
+   input and check the final result under explicit counter limits. Swap two
+   output fields or change a final increment: the statement must detect it.
+   Bytes-to-scalars decoding, extraction from SSA and the actual launcher
+   need separate checks; proof of a hand-written table is not proof of those.
+
+[Vx](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/formal/memory_model/README.md)
+compares its formal model with another tool on selected programs. That is
+useful as a translation check, not a substitute for validating the model.
+These are proposals, not new obligations under Decision 0037.
+
 ## Overlap, hypothesis and disposition
 
 F24/F34; P02/P04; B10, with B6/B7/B8 interactions.

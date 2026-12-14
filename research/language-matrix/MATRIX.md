@@ -18,7 +18,7 @@ C = language mechanism; L = library; T = tooling; P = subset/conditional; N = do
 | [C](profiles/c.md) | documented_review | 3 | 2026-10-12 | none |
 | [C#](profiles/csharp.md) | documented_review | 0 | 2026-10-12 | none |
 | [C++](profiles/cpp.md) | documented_review | 2 | 2026-10-12 | none |
-| [Chapel](profiles/chapel.md) | documented_review | 2 | 2026-10-12 | none |
+| [Chapel](profiles/chapel.md) | documented_review | 2 | 2026-12-14 | none |
 | [CLU](profiles/clu.md) | documented_review | 2 | 2026-10-12 | none |
 | [COBOL](profiles/cobol.md) | documented_review | 4 | 2026-10-12 | none |
 | [Common Lisp](profiles/common-lisp.md) | documented_review | 0 | 2026-10-12 | none |
@@ -71,12 +71,12 @@ C = language mechanism; L = library; T = tooling; P = subset/conditional; N = do
 | [Mercury](profiles/mercury.md) | documented_review | 2 | 2026-10-12 | none |
 | [Hylo](profiles/hylo.md) | documented_review | 6 | 2026-10-12 | none |
 | [Effekt](profiles/effekt.md) | documented_review | 3 | 2026-10-12 | none |
-| [Mojo](profiles/mojo.md) | documented_review | 5 | 2026-10-12 | none |
+| [Mojo](profiles/mojo.md) | documented_review | 5 | 2026-12-14 | none |
 | [Nix](profiles/nix.md) | documented_review | 0 | 2026-10-12 | none |
 | [Dhall](profiles/dhall.md) | documented_review | 0 | 2026-10-12 | none |
-| [Sun](profiles/sun.md) | partial_review | 3 | 2026-10-12 | none |
-| [Vx](profiles/vx.md) | partial_review | 5 | 2026-10-12 | none |
-| [Kaikai](profiles/kaikai.md) | partial_review | 0 | 2026-10-12 | none |
+| [Sun](profiles/sun.md) | partial_review | 2 | 2026-12-14 | none |
+| [Vx](profiles/vx.md) | partial_review | 4 | 2026-12-14 | none |
+| [Kaikai](profiles/kaikai.md) | partial_review | 0 | 2026-12-14 | none |
 | [Blood](profiles/blood.md) | partial_review | 10 | 2026-12-14 | none |
 
 ## Features F01 to F09
@@ -143,7 +143,7 @@ C = language mechanism; L = library; T = tooling; P = subset/conditional; N = do
 | [Mercury](profiles/mercury.md#feature-detail) | C | P | C | L | P | P | C | P | P |
 | [Hylo](profiles/hylo.md#feature-detail) | C | C | P | P | P | P | P | P | P |
 | [Effekt](profiles/effekt.md#feature-detail) | C | P | P | P | P | P | P | P | P |
-| [Mojo](profiles/mojo.md#feature-detail) | C | C | P | P | P | P | P | ? | C |
+| [Mojo](profiles/mojo.md#feature-detail) | C | C | C | P | P | P | P | ? | C |
 | [Nix](profiles/nix.md#feature-detail) | C | P | P | C | P | P | C | P | C |
 | [Dhall](profiles/dhall.md#feature-detail) | C | P | C | P | P | P | C | P | P |
 | [Sun](profiles/sun.md#feature-detail) | C | C | C | C | L | C | C | P | P |
@@ -310,8 +310,8 @@ C = language mechanism; L = library; T = tooling; P = subset/conditional; N = do
 | [Mojo](profiles/mojo.md#feature-detail) | C | C | P | P | C | P | ? | ? | ? |
 | [Nix](profiles/nix.md#feature-detail) | P | NA | P | NA | P | P | NA | NA | NA |
 | [Dhall](profiles/dhall.md#feature-detail) | P | NA | P | NA | P | P | NA | NA | NA |
-| [Sun](profiles/sun.md#feature-detail) | P | C | L | C | C | ? | P | P | ? |
-| [Vx](profiles/vx.md#feature-detail) | C | P | N | C | L | P | P | ? | ? |
+| [Sun](profiles/sun.md#feature-detail) | P | C | L | C | C | P | P | P | ? |
+| [Vx](profiles/vx.md#feature-detail) | C | C | L | C | L | P | C | C | ? |
 | [Kaikai](profiles/kaikai.md#feature-detail) | P | C | C | C | C | C | C | C | P |
 | [Blood](profiles/blood.md#feature-detail) | P | P | P | P | P | P | ? | P | ? |
 

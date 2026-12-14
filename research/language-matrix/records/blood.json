@@ -112,7 +112,7 @@
     },
     "F05": {
       "support": "partial",
-      "note": "Byte searches and text processing in the tools; the regex engines are not evidence of one standard API or uniform Unicode semantics.",
+      "note": "bfd names std.bytes.find for literal byte searches but pkg/regex for regular expressions. Do not assume both ship in the standard library or have uniform Unicode semantics.",
       "sources": [
         "S4",
         "S6",
@@ -306,7 +306,7 @@
     },
     "F31": {
       "support": "unknown",
-      "note": "Binary packages for the tools are not evidence of a source dependency resolver.",
+      "note": "Application checksums address one distribution step, not a source dependency resolver or a compiler bootstrap chain.",
       "sources": [
         "S1",
         "S3"
@@ -331,8 +331,9 @@
     },
     "F34": {
       "support": "unknown",
-      "note": "A Markdown index and definition hashes do not establish safe edits, stale-result rejection or improved agent task outcomes.",
+      "note": "The Markdown index still listed bfd 0.1.1 and bdu 0.1.0 when the changelog showed 0.1.2 and 0.1.1. Neither agent-readable pages nor definition hashes guarantee freshness or better task outcomes.",
       "sources": [
+        "S3",
         "S9",
         "S10"
       ]

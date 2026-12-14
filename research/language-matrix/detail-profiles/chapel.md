@@ -2,7 +2,7 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/chapel.md) · [Detail owner](../details/chapel.json)
 
-Reviewed: 2026-10-12 UTC. Scope: Mixed official Chapel 2.8/2.9/2.10 documentation (latest release 2.10.0, 24 Sep 2026), not a single tested compiler.
+Reviewed: 2026-10-12 UTC. Scope: Mixed official Chapel 2.8/2.9/2.10 documentation (2.10.0 as of 2026-10-12), not a single tested compiler. The later 2.11 release screen in the broad record does not redate these individual claims.
 
 Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution. 2026-10-12 check: rechecked version scope and the priority-family claims; corrected F15.generic_constraints (language -> partial; interface-constrained generics are future work) and F23.checked_exceptions (language -> partial; bare throws marker); filled 20 priority-family questions (F03 records/tuples/destructuring/enums/variants, F04 sorting, F07 function values/lambdas/capture, F12 interfaces/retroactive, F15.specialization, F23 panic/option) from new record sources S12-S20; no execution.
 

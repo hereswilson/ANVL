@@ -1,8 +1,8 @@
 {
   "id": "mojo",
   "name": "Mojo",
-  "version_scope": "Official documentation served Mojo 1.1.0 (released 2026-09-17; confirmed current stable 2026-10-12, nightly separate); current rolling docs are separate from inherited August access-model research. Since 2026-08-18 the compiler and tooling, not only the standard library, are open source (Apache 2.0 with LLVM exceptions). 2026-10-12 check: F03/F07 notes updated from control-flow and closures pages; no execution.",
-  "reviewed_on": "2026-10-12",
+  "version_scope": "Mojo 1.1.0 documentation reviewed 2026-10-12, separate from August access-model research. 2026-12-14 targeted 1.2.0 update: pattern matching and immutable string views only (S18, S19). No execution or requalification of the other groups.",
+  "reviewed_on": "2026-12-14",
   "sources": [
     {
       "id": "S1",
@@ -122,6 +122,20 @@
       "url": "https://mojolang.org/releases/v0.24.6/",
       "inspected": "Read 2026-10-12: Lifetime and related standard-library types renamed to Origin (AnyLifetime -> Origin); inout and borrowed argument conventions renamed mut and read.",
       "limits": "Historical release note; current spelling of the ownership convention (var) taken from the current Ownership page (S2)."
+    },
+    {
+      "id": "S18",
+      "title": "Mojo 1.2.0, 2026-10-22",
+      "url": "https://mojolang.org/releases/v1.2.0/",
+      "inspected": "Added match/case, tuple and struct patterns, list destructuring, if case and while case. StringSpan now permits only immutable byte access.",
+      "limits": "Release notes, not execution. Immutable access through the span does not prove absence of other aliases."
+    },
+    {
+      "id": "S19",
+      "title": "Mojo control flow after 1.2.0",
+      "url": "https://mojolang.org/docs/manual/control-flow/#the-match-statement",
+      "inspected": "Rechecked 2026-12-14: first matching case wins, alternatives and guards are supported and no match can mean no block runs.",
+      "limits": "Rolling manual supersedes the 1.1.0 absence in S15 for this question. Do not assume universal exhaustiveness checks."
     }
   ],
   "features": {
@@ -141,11 +155,13 @@
       ]
     },
     "F03": {
-      "support": "partial",
-      "note": "Structs/tuples; the 1.1.0 manual states there is no match/switch statement.",
+      "support": "language",
+      "note": "Structs and tuples; 1.2.0 adds pattern matching, alternatives and guards. An unmatched statement can do nothing.",
       "sources": [
         "S11",
-        "S15"
+        "S15",
+        "S18",
+        "S19"
       ]
     },
     "F04": {
@@ -157,9 +173,10 @@
     },
     "F05": {
       "support": "partial",
-      "note": "Strings/bytes; Unicode/regex contract unreviewed.",
+      "note": "Strings/bytes; 1.2.0 restricts StringSpan to immutable byte access. Unicode/regex contract unreviewed.",
       "sources": [
-        "S1"
+        "S1",
+        "S18"
       ]
     },
     "F06": {

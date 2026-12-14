@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/vx.md) · [Research method](../README.md)
 
-State: **partial_review**. Reviewed: 2026-10-12 UTC. Scope: Rolling official website and GitHub main read 2026-10-05; README labels v0.0.2. Pages are not pinned to one compiler revision and the roadmap and README disagree in places. 2026-10-12 check: re-read S1-S4 and read the Vx Book chapters (tour, control flow, ownership, generics, comptime, contracts, unsafe/FFI, topologies, stdlib reference, compiler, editors, print view) and the releases page (S5-S18). The raw main README now shows a v0.0.3 badge while the releases page lists v0.0.2 (2449328, 21 Sep) as latest; the README still calls while loops and RAII destructors 'in development' although the book documents both. Still partial: v0.0.x research compiler without a specification; README/book/roadmap conflicts unresolved; F14, F26, F27, F29 and F34 undocumented. No execution.
+State: **partial_review**. Reviewed: 2026-12-14 UTC. Scope: Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC targeted update: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.
 
 [Source record](../records/vx.json)
 
@@ -14,7 +14,7 @@ Treat residency and execution location as checked program properties, with expli
 
 ## Implementation
 
-Describes a Rust frontend and MLIR/LLVM path. Flat identifiers/arrays and parallel phases are candidates, not measured ANVL speedups [S1](#source-s1), [S2](#source-s2). The book now documents a Rust-like core (traits, generics, ownership with error codes, z3-checked contracts, comptime) and a vxc driver with JIT default, object output, .vxlib interfaces and JSON admission records [S5](#source-s5), [S7](#source-s7), [S8](#source-s8), [S10](#source-s10), [S14](#source-s14).
+Rust frontend and MLIR/LLVM; source confirms while, Drop and Enzyme wrapper integration. Default solver written in Vx; VX_SOLVER=both uses Z3 and warns on disagreement, not consensus [S19](#source-s19), [S21](#source-s21), [S28](#source-s28), [S29](#source-s29), [S34](#source-s34), [S35](#source-s35).
 
 ## Strengths
 
@@ -34,11 +34,11 @@ Compare ordinary CPU storage and explicit host APIs before topology types; compa
 
 ## ANVL implications
 
-research/languages/vx.md routes compiler layout to B8/B10 and placement/resource checks to B2/B5/B6/B7. Reuse existing consumers; LOG005 remains next, with no new prerequisite [S1](#source-s1), [S2](#source-s2), [S3](#source-s3).
+research/languages/vx.md routes compiler layout to B8/B10 and placement/resource checks to B2/B5/B6/B7. Reuse existing consumers; no new implementation prerequisite [S1](#source-s1), [S2](#source-s2), [S3](#source-s3).
 
 ## Experiment
 
-Unrun proposals: unchanged-semantics frontend comparison with compile time/RSS and deterministic outputs; small transfer/capacity model with independent traces, hostile metadata and runtime checks. Include serial control and amortization costs; stop on safety failure or no useful total benefit [S1](#source-s1), [S3](#source-s3).
+Unrun proposals: unchanged-semantics frontend comparison with compile time/RSS and deterministic outputs; small transfer/capacity model with independent traces, hostile metadata and runtime checks. Include serial control and amortization costs; stop on safety failure or no useful total benefit [S1](#source-s1), [S3](#source-s3). Before eliminating a contract check, mutate the value after establishing its fact. A stale proof must not turn a failing check into success [S27](#source-s27), [S28](#source-s28).
 
 ## AI native considerations
 
@@ -46,14 +46,14 @@ Structured diagnostics and visible costs may aid repair, but no comparative AI-a
 
 ## Open questions
 
-Partial source review: the 2026-10-12 pass read the Vx Book chapters and release notes, but the project is a v0.0.x research compiler without a specification. README, book and roadmap disagree on while loops, Drop/RAII, autodiff and version labels (v0.0.3 badge versus v0.0.2 latest release); resolve each against pinned code before using it. Concurrency primitives, recovery, reflection and agent-facing contracts are undocumented; broad soundness, lifecycle, target execution and performance remain unqualified [S2](#source-s2), [S4](#source-s4), [S7](#source-s7), [S16](#source-s16), [S17](#source-s17).
+Partial review: dynamic dispatch, inheritance, reflection and agent-specific guarantees remain unestablished. Check recovery beyond fail-stop, struct invariant preservation and actual lowering before relying on them. Lean checks a model, not compiler correctness [S8](#source-s8), [S23](#source-s23), [S26](#source-s26), [S30](#source-s30), [S33](#source-s33), [S36](#source-s36).
 
 ## Feature detail
 
 | Feature | Availability | Scope and limits | Sources |
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | let (immutable) and let mut bindings, typed top-level const, if as an expression, fn with mandatory parameter/return types, early return and a bare final expression; shadowing and evaluation order are not documented. | [S5](#source-s5), [S6](#source-s6) |
-| [F02](../features/f02.md) | language | loop, break/continue, for over half-open ranges or Iterator values, and loop invariant clauses; the book documents while as loop shorthand while the README says there is no while loop. Sources disagree (2026-10-12). | [S2](#source-s2), [S5](#source-s5), [S6](#source-s6), [S10](#source-s10) |
+| [F02](../features/f02.md) | language | loop, while, break/continue and for over ranges or iterators. The December status and semaphore implementation agree on while, superseding October's conflict. | [S6](#source-s6), [S19](#source-s19), [S21](#source-s21) |
 | [F03](../features/f03.md) | language | Structs, 2-6 element tuples, enums with payload and unit variants, nested destructuring and match over literals, tuples and variants; the general exhaustiveness rule is not stated, there is no if let, and recursive types need Box. | [S5](#source-s5), [S6](#source-s6), [S7](#source-s7) |
 | [F04](../features/f04.md) | language | Array literals are shaped Tensor<T, [dims]> values (? for run-time dimensions, reshape without copy), plus std Vec, HashMap and HashSet; index bounds behaviour and sorting/searching APIs are not documented. | [S1](#source-s1), [S5](#source-s5), [S13](#source-s13) |
 | [F05](../features/f05.md) | partial | std::string String is listed and core::fmt formats integers with width/fill/alignment; encoding, slicing and text operations are not documented in the inspected pages. | [S13](#source-s13), [S16](#source-s16) |
@@ -64,28 +64,28 @@ Partial source review: the 2026-10-12 pass read the Vx Book chapters and release
 | [F10](../features/f10.md) | partial | Structs with impl methods and associated functions and single-owner Box; field visibility and opaque types are not documented. | [S5](#source-s5), [S7](#source-s7) |
 | [F11](../features/f11.md) | language | Methods in impl blocks with explicit self receivers (&T, &mut T or by value) and Type::fn associated functions; there is no implicit self. Operator overloading is not documented. | [S5](#source-s5), [S7](#source-s7) |
 | [F12](../features/f12.md) | language | Traits with required and default methods, impl Trait for Type, inline bounds combined with +, most-specific impl selection; no supertraits yet. | [S8](#source-s8), [S13](#source-s13) |
-| [F13](../features/f13.md) | partial | Generics are monomorphized with no dynamic dispatch 'unless you ask for it', but no syntax is shown and the roadmap describes traits as purely static dispatch; dynamic loading is not documented. | [S4](#source-s4), [S8](#source-s8) |
+| [F13](../features/f13.md) | partial | Static monomorphization is described. The book's opt-in dispatch aside does not establish dynamic syntax or dynamic loading. | [S8](#source-s8), [S36](#source-s36) |
 | [F14](../features/f14.md) | unknown | No class or implementation-inheritance construct appears in the inspected book pages, and the stdlib reference states Vx has no supertraits or subtraits yet; implementation inheritance is documentation silence, not established absence. | [S5](#source-s5), [S13](#source-s13) |
 | [F15](../features/f15.md) | language | Generic structs, enums, impls and functions, trait bounds, const generic parameters, associated-type bindings and monomorphization. | [S5](#source-s5), [S8](#source-s8) |
 | [F16](../features/f16.md) | partial | Placement-qualified types make the same tensor in different memory spaces distinct types; Option for absence. Structural, union and flow-narrowing typing are not documented. | [S1](#source-s1), [S12](#source-s12), [S13](#source-s13) |
 | [F17](../features/f17.md) | partial | Associated types, const generics and linear values that must be consumed exactly once; dependent types are an unchecked roadmap item and GADT/higher-kinded features are not documented. | [S4](#source-s4), [S7](#source-s7), [S8](#source-s8), [S16](#source-s16) |
-| [F18](../features/f18.md) | language | One file per module with import, std:: resolution against the toolchain library, local declarations shadowing imports, and .vxlib interfaces for separate compilation (version-coupled). | [S5](#source-s5), [S14](#source-s14) |
+| [F18](../features/f18.md) | language | One file per module. Functions default to file-private; pkg and pub widen visibility. Explicit package paths and version-coupled .vxlib interfaces. | [S5](#source-s5), [S14](#source-s14), [S31](#source-s31), [S33](#source-s33) |
 | [F19](../features/f19.md) | language | Moves with E4001, any number of & or one &mut borrow, region/variance tracking so borrows cannot outlive referents (E4005), and linear values that cannot be silently dropped; raw pointers opt out. | [S1](#source-s1), [S2](#source-s2), [S7](#source-s7), [S16](#source-s16) |
-| [F20](../features/f20.md) | partial | The book documents impl Drop with reverse-declaration drop order, while the README says RAII destructors are in development and automatic freeing is unfinished; explicit free() remains documented. | [S2](#source-s2), [S7](#source-s7) |
-| [F21](../features/f21.md) | absent | The ownership chapter states Vx has no garbage collector and no mandatory reference counting; memory is managed by ownership and explicit or Drop-based freeing. | [S7](#source-s7) |
+| [F20](../features/f20.md) | language | Drop hooks run at block exit before fields; memory-only values may drop at last use. Permit implements Drop. Task cancellation is masked during cleanup, with bounded channel waits. | [S20](#source-s20), [S21](#source-s21), [S22](#source-s22) |
+| [F21](../features/f21.md) | library | No tracing GC is claimed. Opt-in Arc shares ownership; the final drop releases the value. No mandatory reference counting. | [S7](#source-s7), [S22](#source-s22) |
 | [F22](../features/f22.md) | language | *const/*mut raw pointers outside borrow checking, unsafe blocks and unsafe fn types, extern "C" blocks (unsafe by default, opt-in safe) and std::libc bindings; exporting a C ABI is an unchecked roadmap item. | [S4](#source-s4), [S11](#source-s11), [S13](#source-s13) |
-| [F23](../features/f23.md) | library | core Option and Result with expect, panic/abort/todo/unreachable and never-returning -> ! functions; a ? propagation operator is not documented. | [S5](#source-s5), [S13](#source-s13) |
-| [F24](../features/f24.md) | partial | requires/ensures and loop invariants are proved per function with z3 (E8xxx), seams with --verify-seams, and Verified<T> marks checked values; the prover ignores some conditions, needs z3 installed, and effect tracking is not implemented. | [S2](#source-s2), [S3](#source-s3), [S4](#source-s4), [S10](#source-s10) |
-| [F25](../features/f25.md) | partial | spawn on is a statement that runs a block on a topology; the README calls it sequential by design and there is no Future type or await yet. | [S2](#source-s2), [S12](#source-s12) |
-| [F26](../features/f26.md) | unknown | core::sync::atomic is listed without contents and no thread, channel or lock API is documented in the inspected pages. Documentation silence, not established absence. | [S13](#source-s13) |
-| [F27](../features/f27.md) | unknown | Remote regions over a wire protocol are described, but no failure, retry, supervision or replay semantics are documented. Documentation silence, not established absence. | [S1](#source-s1), [S2](#source-s2) |
+| [F23](../features/f23.md) | library | Option and Result, expect and aborting panic; language-level ? propagates Result with the same error type, not Option. | [S5](#source-s5), [S13](#source-s13), [S25](#source-s25) |
+| [F24](../features/f24.md) | partial | Contracts and loop facts go to a solver written in Vx by default, not necessarily Z3. Struct invariants restrict external mutation but the declaring module still owes preservation. Root conveys safe API rights, not an OS sandbox. | [S26](#source-s26), [S28](#source-s28), [S29](#source-s29), [S31](#source-s31), [S32](#source-s32) |
+| [F25](../features/f25.md) | language | Scoped tasks join at block exit; fallible tasks require handling, with cooperative cancellation. Device spawn on is a separate statement without source-level futures. | [S22](#source-s22), [S24](#source-s24) |
+| [F26](../features/f26.md) | language | Checked task captures, atomic orders, standard channels, select, mutexes and semaphores. Source-level race rules and model results are not backend qualification. | [S20](#source-s20), [S21](#source-s21), [S22](#source-s22), [S23](#source-s23), [S30](#source-s30) |
+| [F27](../features/f27.md) | unknown | Host stops on detected worker loss but can wait on a live, stuck worker. Cancellation or stopping is not demonstrated supervision, restart or durable recovery. | [S22](#source-s22), [S23](#source-s23) |
 | [F28](../features/f28.md) | partial | comptime blocks and closures with stated restrictions, if comptime branch pruning and Topology::Current; v0.0.2 notes add macro_rules in item position; derive is not documented. | [S5](#source-s5), [S9](#source-s9), [S17](#source-s17) |
 | [F29](../features/f29.md) | unknown | Runtime reflection, annotations and dynamic evaluation are not documented in the inspected book pages. Documentation silence, not established absence. | [S9](#source-s9), [S13](#source-s13) |
-| [F30](../features/f30.md) | library | std fs, io, mmap, net (TCP/UDP), time, rand (seeded PRNG per Rng) and libc modules are listed; their item-level contracts were not in the inspected excerpts. | [S13](#source-s13) |
-| [F31](../features/f31.md) | absent | No package manager: the README says it is in progress, the book describes none, and several packages/ directories are empty placeholders. | [S2](#source-s2), [S14](#source-s14), [S16](#source-s16) |
-| [F32](../features/f32.md) | tooling | vx-format, the vx-analyzer LSP server, coded diagnostics with spans, versioned --diagnostics-json admission records, std::googletest assertions and cargo vx-bench; incremental-build correctness is not established. | [S2](#source-s2), [S3](#source-s3), [S14](#source-s14), [S15](#source-s15), [S16](#source-s16) |
+| [F30](../features/f30.md) | library | Root-based files, network and process APIs, command-line words, monotonic time and seeded randomness. Unsafe file APIs need not take Files. | [S13](#source-s13), [S31](#source-s31), [S32](#source-s32) |
+| [F31](../features/f31.md) | absent | The pinned README says no package manager. --package maps a name to a directory, not dependency resolution. | [S19](#source-s19), [S33](#source-s33) |
+| [F32](../features/f32.md) | tooling | Formatter, LSP, versioned JSON admission verdicts, --audit and --no-trusted-code. Auditing source does not inspect opaque .vxlib internals. | [S14](#source-s14), [S15](#source-s15), [S33](#source-s33) |
 | [F33](../features/f33.md) | tooling | vxc defaults to JIT and emits native objects through MLIR/LLVM; NVIDIA PTX and Apple CoreML routes and remote workers are documented with what has run; prebuilt toolchains only for macOS Apple Silicon and Linux x86_64. | [S1](#source-s1), [S2](#source-s2), [S14](#source-s14), [S16](#source-s16) |
-| [F34](../features/f34.md) | unknown | No agent-facing contract or AI task evaluation is documented; structured diagnostics are general tooling and hardware-for-AI positioning is not authoring evidence. Documentation silence, not established absence. | [S1](#source-s1), [S14](#source-s14) |
+| [F34](../features/f34.md) | unknown | General admission and trusted-code diagnostics are not an agent-specific contract or comparative authoring study. | [S1](#source-s1), [S33](#source-s33) |
 
 ## Source S1
 
@@ -230,3 +230,147 @@ Limits: Release notes are author changelogs; the page did not show years; no bin
 Inspected: Chapter index and status statement that Vx is young, under active development, with the language, type checker and MLIR pipeline 'all still moving'.
 
 Limits: Vx Book page read 2026-10-12 through a summarizing fetch; rolling site not bound to a tagged compiler; no execution.
+
+## Source S19
+
+[Vx project status](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/README.md)
+
+Inspected: v0.0.7 label, while, Enzyme, package manager not built and architecture.
+
+Limits: Source snapshot, not necessarily the latest release or proof of stability.
+
+## Source S20
+
+[Vx language semantics](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/docs/lang/semantics.md)
+
+Inspected: Sections 2.4-2.6: data races, atomic orders, last use, Drop order and moved parts.
+
+Limits: Language rules, not proof both code generators follow them.
+
+## Source S21
+
+[Vx semaphore implementation](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/stdlib/std/sync/semaphore.vx)
+
+Inspected: while loops, SeqCst waits and updates; impl Drop for Permit returns a permit.
+
+Limits: Library source is not a fairness proof or an executed cleanup test.
+
+## Source S22
+
+[Vx Book: tasks](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/tasks.md)
+
+Inspected: Scoped spawn, failure joins, cancellation and drop limits, channels, select, mutex, Arc, race detection, no async.
+
+Limits: Task rules are not a general termination or supervision guarantee.
+
+## Source S23
+
+[Vx Book: guarantees](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/guarantees.md)
+
+Inspected: Safe subset, scheduler assumptions and host/worker failures, including live but stuck workers.
+
+Limits: Project-reported models and tests; network failures are not all covered.
+
+## Source S24
+
+[Vx device dispatch](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/docs/spawn_on.md)
+
+Inspected: Statement semantics, synchronization at observable use and rejection of source-level futures.
+
+Limits: Backend overlap depends on the device and implementation.
+
+## Source S25
+
+[Vx Book: errors](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/errors.md)
+
+Inspected: Result propagation, E3063, explicit conversion, map_err issue.
+
+Limits: Book caveat, not a reproduced compiler bug.
+
+## Source S26
+
+[Vx Book: contracts](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/contracts.md)
+
+Inspected: Loop entry, back edges and breaks; module responsibilities for struct invariants.
+
+Limits: Declaring a type invariant is not proof it is preserved.
+
+## Source S27
+
+[What compiling against z3 taught us about trusting provers](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/blog/what-compiling-against-z3-taught-us-about-trusting-provers.html)
+
+Inspected: Nov 13, vxc 0.0.4 and Z3 4.15.4: missing solver, malformed queries, stale facts and repeated process starts.
+
+Limits: Author retrospective, not current defect prevalence or independent timing.
+
+## Source S28
+
+[Vx solver and answer checking](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/docs/solver/README.md)
+
+Inspected: Bit-vector and integer queries, evidence checks, per-worker caching, differential mode.
+
+Limits: Solver evidence cannot establish correctness of the query translation.
+
+## Source S29
+
+[Vx compiler solver selection](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/hir/vx_solver.rs)
+
+Inspected: Choice for default, z3 and both; disagreement reporting and cache path.
+
+Limits: The checking code and native library are trusted components.
+
+## Source S30
+
+[Vx formal memory model](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/formal/memory_model/README.md)
+
+Inspected: Lean 4.35 DRF-SC scope, herd7 comparisons and bounded counterexamples.
+
+Limits: No equivalence theorem for fastData; not a compiler proof. No proofs rerun.
+
+## Source S31
+
+[Vx 0.0.6 release notes](https://github.com/vx-lang/Vx/releases/tag/v0.0.6)
+
+Inspected: Nov 27 afb0f45 via GitHub releases: Root, private functions, pkg, audit and select.
+
+Limits: Historical release notes, not a release inventory.
+
+## Source S32
+
+[Vx Book: files, input and time](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/files-input-time.md)
+
+Inspected: Root rights, unsafe raw APIs, command line, monotonic clocks, TCP, UDP and processes.
+
+Limits: Safe call requirements are not a host sandbox.
+
+## Source S33
+
+[Vx Book: tooling](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/tooling.md)
+
+Inspected: Package paths, trusted-code audits and exclusions, JSON admission output, API diff limits and test programs.
+
+Limits: An opaque library cannot be audited as source.
+
+## Source S34
+
+[Vx Book: autodiff](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/autodiff.md)
+
+Inspected: grad, jvp, vjp and the Enzyme dependency.
+
+Limits: Restricted domain, no derivative oracle run.
+
+## Source S35
+
+[Vx code generation](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/codegen/mod.rs)
+
+Inspected: Forward/reverse Enzyme wrapper names and libm mappings.
+
+Limits: Codegen integration does not establish numerical correctness.
+
+## Source S36
+
+[Vx generics design](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/docs/generics_design.md)
+
+Inspected: Static specialization rationale.
+
+Limits: Not evidence that an opt-in dynamic dispatch syntax works.

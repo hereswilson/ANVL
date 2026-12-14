@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/chapel.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Chapel 2.10.0 is the latest release (24 Sep 2026, GitHub releases; the download page still said 2.9 on 2026-10-12) [S12]. Official rolling docs carry mixed 2.8/2.9/2.10 labels or none; not a single pinned compiler. 2026-10-12 check: F07 filled from the first-class-procedure technote, interfaces/records/unions/sort evidence added; no execution.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: October 12 review: Chapel 2.10.0 plus mixed 2.8/2.9/2.10 rolling documentation (S12). December 14 targeted update: 2.11.0 release and dynamic loading only (S21). No execution or wholesale requalification.
 
 [Source record](../records/chapel.json)
 
@@ -84,7 +84,7 @@ Bounded language/runtime/library/tooling review includes task errors, cleanup an
 | [F30](../features/f30.md) | partial | Files, processes, time/regex; complete network/database suite unreviewed. | [S10](#source-s10) |
 | [F31](../features/f31.md) | tooling | Mason package workflow. | [S6](#source-s6) |
 | [F32](../features/f32.md) | partial | Build/test/docs; complete IDE suite unreviewed. | [S6](#source-s6) |
-| [F33](../features/f33.md) | partial | Distributed/native execution; costs target-dependent. | [S2](#source-s2), [S3](#source-s3) |
+| [F33](../features/f33.md) | partial | Distributed/native execution; costs target-dependent. Chapel 2.11 checks dynamic-library build compatibility at load time. | [S2](#source-s2), [S3](#source-s3), [S21](#source-s21) |
 | [F34](../features/f34.md) | unknown | No measured AI workflow established. | unverified |
 
 ## Source S1
@@ -246,3 +246,11 @@ Limits: The ! nil-check operator was not described on this page. Rolling documen
 Inspected: In-place sort for arrays/lists, stable flag (default false; TimSort for stable non-distributed sorts), key/relative/keyPart comparators, sorted iterator, isSorted, unstable region overload.
 
 Limits: No complexity or auxiliary-memory bounds stated; comparator interfaces marked not yet stable. Rolling documentation without a visible version label; documentary review, no execution.
+
+## Source S21
+
+[Chapel 2.11 release, December 10, 2026](https://chapel-lang.org/blog/posts/announcing-chapel-2.11/)
+
+Inspected: Simpler dynamic loading API and load-time rejection of library build configurations incompatible with host or runtime.
+
+Limits: Chapel-specific configuration checks do not guarantee general ABI safety. No binaries run.

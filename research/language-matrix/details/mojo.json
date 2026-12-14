@@ -1,7 +1,7 @@
 {
   "id": "mojo",
-  "reviewed_on": "2026-10-12",
-  "version_scope": "Current Mojo 1.1.0 manual/std pages (1.1.0 released 2026-09-17, confirmed current stable 2026-10-12; compiler open source since 2026-08-18); older let/fn-era assumptions are not imported.",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "Mojo 1.1.0 manual/std pages reviewed 2026-10-12 (compiler open source since 2026-08-18). F03 matching and destructuring rechecked against 1.2.0 on 2026-12-14; older let/fn-era assumptions are not imported.",
   "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked F03.pattern_matching (absent, explicit manual statement) and the F19 conventions group against 1.1.0 pages (no corrections; history added from v24.6 notes); filled 6 priority-family questions (F07.function_values partial; F07.lambdas, F07.lexical_capture, F07.mutable_capture, F07.higher_order, F23.checked_exceptions language) and recorded F07.escaping_closure as an investigated unknown, from record S9/S13/S14/S15/S17. The errors, traits, structs, generics and collections pages could not be re-read today (fetch rate limits), so F04/F12/F15/F23 claims citing D1-D4/S5/S10 were not re-verified. No execution.",
   "sources": [
     {
@@ -43,7 +43,7 @@
       "id": "D6",
       "title": "Control flow",
       "url": "https://mojolang.org/docs/manual/control-flow/",
-      "inspected": "if/elif/else; while/for; loop else; iterator protocol; ref iteration; lack of match/switch.",
+      "inspected": "1.1.0: if/elif/else; while/for; loop else; iterator protocol; ref iteration; lack of match/switch superseded by S18-S19.",
       "limits": "Targeted documentary review; no new execution."
     }
   ],
@@ -122,13 +122,25 @@
     },
     {
       "ids": [
-        "F03.pattern_matching"
+        "F03.pattern_matching",
+        "F03.or_patterns",
+        "F03.pattern_guards"
       ],
-      "support": "absent",
-      "note": "Current control-flow manual explicitly lacks match/switch. 2026-10-12 recheck: the 1.1.0 control-flow page still says Mojo has no equivalent of a Python match or C switch statement.",
+      "support": "language",
+      "note": "Mojo 1.2.0 adds match/case, alternatives separated by | and guarded arms. The first successful case wins. The older 1.1.0 absence no longer applies.",
       "sources": [
-        "D6",
-        "S15"
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "List patterns can bind a middle segment of a sized, subscriptable collection. This is not a general iterator claim.",
+      "sources": [
+        "S18"
       ]
     },
     {

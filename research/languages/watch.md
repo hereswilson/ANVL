@@ -8,9 +8,9 @@ This page owns watch procedure, not a duplicate feature database.
 
 ## Schedule and authority
 
-The app automation `anvl-language-evolution-watch` was confirmed active on
-2026-12-14, monthly on the fifth. Its stored configuration is the schedule
-authority. This watch is separate from delivery monitoring.
+The app automation `anvl-language-evolution-watch` owns the schedule. Its
+weekly Monday run was confirmed active on 2026-12-14 UTC. This watch is
+separate from delivery monitoring.
 The local computer and app must be available for scheduled local work.
 
 Runs are read-only: report here, with no repository edits, installations,
@@ -18,20 +18,41 @@ benchmarks, agents, approvals, commits, pushes or goal changes. A paused/absent
 implementation goal stays so. Findings propose work for existing consumer owners;
 the watch does not set delivery priorities. Stop at the owner's request.
 
+## Per-project cadence
+
+Use roster IDs. Move an ID between rows to adjust its interval; unlisted IDs
+inherit the default. These are target intervals between successful screens,
+not a guarantee. A decision-time review takes precedence over the calendar.
+
+| Interval | Projects | Reason |
+| --- | --- | --- |
+| Weekly | `blood`, `sun`, `vx`, `kaikai` | Partial reviews with changing interfaces or pending compiler evidence. |
+| Every two weeks | `rust`, `lean`, `zig`, `mojo` | Bootstrap, verification tooling and native comparisons. A release does not change a pin. |
+| Every six weeks | All other active roster IDs | Rotate oldest first, including previously reviewed projects. |
+| Every thirteen weeks | `ada-spark`, `cpp`, `dafny`, `datalog-souffle` | Slower standards or selected assurance comparisons. |
+| At use | `clu`, `interlisp`, `oberon`, `self` | Historical comparisons here, not claims that implementations are inactive. |
+
+Keep a compact last-success date and source ref by cohort in the thread
+digest. Group unchanged projects, split only those that differ. Without a
+prior success, start at the dated review or mark the gap unknown. After an
+inaccessible page, try one official alternative, log the missed interval and
+move on; do not reset the success date. Redistribute attention if a project
+changes pace. No separate timer or checked-in report per language.
+
 ## Coverage and efficiency
 
 - Prefer official release notes, changelogs, accepted proposals and primary
   implementation/experiment reports. Social posts are leads, not proof.
-- Aim for at most 20 minutes, 24 distinct official update pages and three deeper
+- Aim for at most 12 minutes, 24 distinct official update pages and two deeper
   changed items per run. These are work limits, not a claim of exhaustive coverage.
-- Start with Sun, Vx and Kaikai plus comparators relevant to current decisions;
+- Start with due weekly projects plus comparators relevant to current decisions;
   then rotate through the oldest unchecked active subjects. The previous report
   carries checked subjects, dates and the next coverage cursor. If that report is
   unavailable, use the last dated coverage below and say which interval is missing.
   Read the current integrated roster, not an older worker checkout. Name the
   revision used and flag any discrepancy instead of losing new subjects.
 - Distinguish activity verified, activity unknown, unchanged within the inspected
-  range, and inaccessible. Historical/stable material is rechecked at use, not
+  range, and inaccessible. Historical material is rechecked at use, not
   polled as an active toolchain. Never infer abandonment from one quiet interval.
 - Release screening is not a repeated deep dive. Reuse dated evidence unless a
   change could affect a named ANVL choice or material correctness/security risk.
@@ -39,7 +60,7 @@ the watch does not set delivery priorities. Stop at the owner's request.
   every month or that every important update will be caught.
 - Recheck directly before the relevant design is frozen even if no watch alert
   occurred. Security advisories for actual dependencies need separate, timely
-  handling; a monthly language watch is not that service.
+  handling; this language watch is not that service.
 
 ## Required report
 
@@ -51,9 +72,8 @@ check and stop/reopen condition. Distinguish author claims, documentary review,
 independent review and local execution. Do not turn records reviewed into features
 implemented, or marketing/JSON/test counts into a demonstrated advantage.
 
-If nothing material changed, report that only for the inspected scope. The first
-two runs should also report whether the budget produces useful findings or needs
-an owner-approved adjustment. Recurring work must not silently expand its remit.
+If nothing material changed, report that only for the inspected scope.
+Recurring work must not silently expand its remit.
 
 ## Scheduled coverage through December 5, 2026
 
@@ -84,14 +104,28 @@ the October feature records. No implementations were run.
 | Kaikai | [Dec 14, daba499](https://github.com/kaikailang-org/kaikai/commit/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247): filtered v0.207.0 snapshot, newer than the v0.141.0 screen. | Version only. Recheck typed holes and context behavior on the chosen revision before B8 use; no inference of compatibility. |
 | Ada/SPARK | [Dec 14, d63d479](https://github.com/AdaCore/spark2014/commit/d63d47906337c21e2f1014b3ba295784ce95eb50): the inspected SPARK change only removes a comment. | No design action from this commit. It says nothing about other changes or the current Ada or SPARK release. |
 
-**Next cursor:** retain Sun/Vx/Kaikai and rotate to C++, Chapel, Dafny and
-Datalog/Soufflé. The bounded Ada/SPARK retry is above. [Blood](blood.md)
-entered the live roster separately on December 14. When checking incremental
-builds or native performance, check
-the [project tree](https://github.com/anomalyco/blood) for a compiler release
-and the [tool changelog](https://blood-lang.org/changelog.md) for changes since
-December 11. Do not count new CLI binaries as a compiler release or let a
-repeat check displace the rotation.
+### Focused rotation — December 14, 2026 UTC
+
+Source snapshots compared to the October 12 records, not a continuous
+history or a rerun of any external compiler. These selected deltas do not
+redate older evidence. The versioned project notes cover [Sun](sun.md),
+[Vx](vx.md), [Kaikai](kaikai.md) and [Blood](blood.md). For Blood, distinguish
+the [compiler tree](https://github.com/anomalyco/blood) from the December 11
+[application releases](https://blood-lang.org/changelog.md).
+
+| Subject and primary source | What changed or was checked | Decision and smallest useful check |
+| --- | --- | --- |
+| [Chapel 2.11, Dec 10](https://chapel-lang.org/blog/posts/announcing-chapel-2.11/) | Beyond 2.10, the loader rejects a mismatch between the library build and the host or runtime. This is not a general ABI guarantee. | B9/B10: at the next loader change, try a matching artifact then one with a single incompatible target or runtime parameter. Require rejection before any initializer effect. Reuse existing admission checks if sufficient. |
+| [Mojo 1.2.0, Oct 22](https://mojolang.org/releases/v1.2.0/) | Corrected the 1.1 absence of match: 1.2 adds patterns and guards. StringSpan no longer permits mutation. Compiler allocator gains are project measurements, not transferable speedups. | B2/B3: try an unmatched guard; do not assume exhaustiveness. For borrowed text, try owner mutation while a view remains live. Require rejection or an explicit snapshot with measured copy cost. |
+| [Lean releases](https://lean-lang.org/doc/reference/latest/releases/) | 4.36.0 listed alongside 4.37.0-rc2; an RC is not a reason to replace 4.33.1. | B10: retain the pin. The [value correspondence question](lean.md) matters more than a version bump. |
+| [GCC 16 C++ changes](https://gcc.gnu.org/gcc-16/changes.html) | Reconfirmed opt-in P2996 reflection and listed P2900 contracts. No conclusion about final ISO text or other compilers. | B6/B9: defer until staging or contract design; require enabled/disabled compilation and observable failure behavior, not a feature list. |
+| [Dafny releases](https://github.com/dafny-lang/dafny/releases) | 4.11.0 still listed; Dec 13 nightly 2914c3b lacks release notes. | B10: no stable change established. Reopen on a documented verification change or a reproducible discrepancy with the pinned example. |
+| [Soufflé releases](https://github.com/souffle-lang/souffle/releases) | Release listing still shows 2.5. Development activity was not screened. | B8: retain the existing scope. Reopen for a changed incremental analysis decision; compare recursive deletion against a clean recomputation. |
+
+**Next cursor:** apply the intervals above. Start the unseen rotation at
+APL, COBOL, Common Lisp, Eiffel, Elixir, Erlang, Forth, Fortran and Futhark.
+Do not infer intervening coverage from older reviews. Carry forward the
+two scheduled reports separately from these manual checks.
 
 ## Initial coverage baseline
 

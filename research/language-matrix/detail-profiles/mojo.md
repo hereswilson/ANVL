@@ -2,7 +2,7 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/mojo.md) · [Detail owner](../details/mojo.json)
 
-Reviewed: 2026-10-12 UTC. Scope: Current Mojo 1.1.0 manual/std pages (1.1.0 released 2026-09-17, confirmed current stable 2026-10-12; compiler open source since 2026-08-18); older let/fn-era assumptions are not imported.
+Reviewed: 2026-12-14 UTC. Scope: Mojo 1.1.0 manual/std pages reviewed 2026-10-12 (compiler open source since 2026-08-18). F03 matching and destructuring rechecked against 1.2.0 on 2026-12-14; older let/fn-era assumptions are not imported.
 
 Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings. 2026-10-12 check: rechecked F03.pattern_matching (absent, explicit manual statement) and the F19 conventions group against 1.1.0 pages (no corrections; history added from v24.6 notes); filled 6 priority-family questions (F07.function_values partial; F07.lambdas, F07.lexical_capture, F07.mutable_capture, F07.higher_order, F23.checked_exceptions language) and recorded F07.escaping_closure as an investigated unknown, from record S9/S13/S14/S15/S17. The errors, traits, structs, generics and collections pages could not be re-read today (fetch rate limits), so F04/F12/F15/F23 claims citing D1-D4/S5/S10 were not re-verified. No execution.
 
@@ -54,13 +54,13 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.tuples](../detail-features/f03.md#f03tuples) Tuples | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.variants](../detail-features/f03.md#f03variants) Payload carrying variants | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | absent | Current control-flow manual explicitly lacks match/switch. 2026-10-12 recheck: the 1.1.0 control-flow page still says Mojo has no equivalent of a Python match or C switch statement. | [D6](#source-d6), [S15](../profiles/mojo.md#source-s15) |
+| [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | List patterns can bind a middle segment of a sized, subscriptable collection. This is not a general iterator claim. | [S18](../profiles/mojo.md#source-s18) |
+| [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | Mojo 1.2.0 adds match/case, alternatives separated by \| and guarded arms. The first successful case wins. The older 1.1.0 absence no longer applies. | [S18](../profiles/mojo.md#source-s18), [S19](../profiles/mojo.md#source-s19) |
 | [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | language | Mojo 1.2.0 adds match/case, alternatives separated by \| and guarded arms. The first successful case wins. The older 1.1.0 absence no longer applies. | [S18](../profiles/mojo.md#source-s18), [S19](../profiles/mojo.md#source-s19) |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F03.or_patterns](../detail-features/f03.md#f03or_patterns) Alternative patterns | language | Mojo 1.2.0 adds match/case, alternatives separated by \| and guarded arms. The first successful case wins. The older 1.1.0 absence no longer applies. | [S18](../profiles/mojo.md#source-s18), [S19](../profiles/mojo.md#source-s19) |
 | [F03.view_patterns](../detail-features/f03.md#f03view_patterns) Views or active patterns | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F04
@@ -587,6 +587,6 @@ Limits: Targeted documentary review; no new execution.
 
 [Control flow](https://mojolang.org/docs/manual/control-flow/)
 
-Inspected: if/elif/else; while/for; loop else; iterator protocol; ref iteration; lack of match/switch.
+Inspected: 1.1.0: if/elif/else; while/for; loop else; iterator protocol; ref iteration; lack of match/switch superseded by S18-S19.
 
 Limits: Targeted documentary review; no new execution.

@@ -56,7 +56,7 @@ Recheck at a pinned compiler and library release: ownership rejection examples, 
 | [F02](../features/f02.md) | language | Condition-controlled repetition and loops with value-bearing exits. No general iterator protocol inferred. | [S4](#source-s4), [S5](#source-s5), [S7](#source-s7) |
 | [F03](../features/f03.md) | language | Named record, tuple destructuring and variant matches with payloads; exhaustiveness requirements not shown. | [S5](#source-s5), [S7](#source-s7), [S8](#source-s8) |
 | [F04](../features/f04.md) | partial | The path planner pushes keys onto a standard vector. No growth, aliasing or invalidation guarantees established. | [S5](#source-s5) |
-| [F05](../features/f05.md) | partial | Byte searches and text processing in the tools; the regex engines are not evidence of one standard API or uniform Unicode semantics. | [S4](#source-s4), [S6](#source-s6), [S7](#source-s7) |
+| [F05](../features/f05.md) | partial | bfd names std.bytes.find for literal byte searches but pkg/regex for regular expressions. Do not assume both ship in the standard library or have uniform Unicode semantics. | [S4](#source-s4), [S6](#source-s6), [S7](#source-s7) |
 | [F06](../features/f06.md) | partial | Fixed-width unsigned operands and vector masks in search; integer overflow and scalar fallback rules not established. | [S6](#source-s6), [S8](#source-s8) |
 | [F07](../features/f07.md) | partial | Directory code passes a no-argument callback. Escape and capture rules unknown. | [S7](#source-s7) |
 | [F08](../features/f08.md) | unknown | On-demand field splitting in an AWK evaluator does not establish Blood lazy sequences. | [S4](#source-s4) |
@@ -82,10 +82,10 @@ Recheck at a pinned compiler and library release: ownership rejection examples, 
 | [F28](../features/f28.md) | unknown | A query planner written in Blood does not demonstrate compile-time metaprogramming. | [S5](#source-s5) |
 | [F29](../features/f29.md) | unknown | Running AWK bytecode does not imply reflection or dynamic evaluation of Blood. | [S4](#source-s4) |
 | [F30](../features/f30.md) | partial | Named OS and filesystem services and a JSON value API are visible, not a full portability or library contract. | [S5](#source-s5), [S6](#source-s6), [S8](#source-s8) |
-| [F31](../features/f31.md) | unknown | Binary packages for the tools are not evidence of a source dependency resolver. | [S1](#source-s1), [S3](#source-s3) |
+| [F31](../features/f31.md) | unknown | Application checksums address one distribution step, not a source dependency resolver or a compiler bootstrap chain. | [S1](#source-s1), [S3](#source-s3) |
 | [F32](../features/f32.md) | partial | Project claims selective checks and tests by definition plus profiling tools. Invalidation and timing unverified. | [S1](#source-s1), [S6](#source-s6), [S9](#source-s9) |
 | [F33](../features/f33.md) | partial | Native CLI distributions advertised for five target variants; Wasm is a separate target claim without a tested host here. | [S2](#source-s2), [S3](#source-s3) |
-| [F34](../features/f34.md) | unknown | A Markdown index and definition hashes do not establish safe edits, stale-result rejection or improved agent task outcomes. | [S9](#source-s9), [S10](#source-s10) |
+| [F34](../features/f34.md) | unknown | The Markdown index still listed bfd 0.1.1 and bdu 0.1.0 when the changelog showed 0.1.2 and 0.1.1. Neither agent-readable pages nor definition hashes guarantee freshness or better task outcomes. | [S3](#source-s3), [S9](#source-s9), [S10](#source-s10) |
 
 ## Source S1
 

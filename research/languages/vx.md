@@ -3,12 +3,47 @@
 Added 2026-10-05 at owner request. This is a **partial documentary screening**,
 not a compiler audit, executed benchmark or hardware qualification. The
 [source record](../language-matrix/records/vx.json) owns inspected passages and
-limits; the [exact questions](../language-matrix/details/vx.json) classify ten
-subfeatures on 2026-10-05 (91 after the 2026-10-12 check) and leave the rest
-unreviewed. See the [generated profile](../language-matrix/profiles/vx.md).
+limits. The [exact questions](../language-matrix/details/vx.json) went from ten
+classifications on October 5 to 91 on October 12 and 106 on December 14
+(two explicit unknowns, 257 unreviewed). See the [generated profile](../language-matrix/profiles/vx.md).
 No ANVL support, accepted semantics or LOG-005 prerequisite changes.
 
-## Findings and limits
+## 2026-12-14 check (UTC)
+
+The [pinned source](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/README.md) identifies itself as v0.0.7;
+this is not a release or binary check. The December update supersedes the
+October conflicts below only where evidence changed. No Vx or Lean execution.
+
+- **Contracts (B10).** The [November report](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/blog/what-compiling-against-z3-taught-us-about-trusting-provers.html)
+  on vxc 0.0.4 describes missing solver errors, malformed queries and facts
+  outliving the values they described. The [new solver](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/docs/solver/README.md)
+  checks answers; [comparison mode](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/hir/vx_solver.rs)
+  warns on disagreement and uses Z3. Neither checks that the compiler asked
+  the right question. Before ANVL removes a runtime check, compare two paths:
+  establish a positive value, then leave it untouched or set it to zero before
+  the checked use. The first must succeed; the second must reject or trip the
+  check, including after warming the cache. Reject an optimization on any false
+  success; measure runtime savings against proof latency and peak memory only
+  after those controls pass.
+- **Lean (B5/B10).** Vx [compares Lean and herd7](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/formal/memory_model/README.md)
+  on candidate executions. Its race-free interleaving result assumes SC atomics
+  and no fences. The fast array projection lacks an equivalence proof. If ANVL
+  needs a similar model, first require one allowed and one forbidden outcome
+  and a deliberately weakened ordering that changes the verdict. Keep emitted
+  operations and runtime checks independent; a model theorem cannot qualify them.
+- **Authority.** [v0.0.6](https://github.com/vx-lang/Vx/releases/tag/v0.0.6)
+  passes rights through main. [Raw file calls](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/files-input-time.md)
+  can bypass them, and source auditing cannot inspect opaque libraries. Compare
+  denied and granted calls at the actual host boundary, not just the type checker.
+- **October corrections.** [Semaphore source](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/stdlib/std/sync/semaphore.vx)
+  uses both while and Drop. [Tasks](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/tasks.md)
+  support scoped joins, cooperative cancellation and channels independently of
+  device dispatch. Worker loss can stop the host; this is not recovery.
+  [Enzyme wrappers](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/codegen/mod.rs) support the
+  autodiff integration claim, not numerical correctness. Dynamic dispatch,
+  inheritance, reflection and agent-specific advantages remain unestablished.
+
+## October findings and limits
 
 Vx makes memory placement and execution location explicit in its language model.
 Its [overview](https://vxlang.org/) describes machine files, transfer checks and

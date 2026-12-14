@@ -1,19 +1,20 @@
 {
   "id": "vx",
-  "reviewed_on": "2026-10-12",
-  "version_scope": "Rolling official website and GitHub main read 2026-10-05; README labels v0.0.2. Pages are not pinned to one compiler revision and the roadmap and README disagree in places. 2026-10-12 check: re-read S1-S4 and read the Vx Book chapters (tour, control flow, ownership, generics, comptime, contracts, unsafe/FFI, topologies, stdlib reference, compiler, editors, print view) and the releases page (S5-S18). The raw main README now shows a v0.0.3 badge while the releases page lists v0.0.2 (2449328, 21 Sep) as latest; the README still calls while loops and RAII destructors 'in development' although the book documents both. Still partial: v0.0.x research compiler without a specification; README/book/roadmap conflicts unresolved; F26, F27, F29 and F34 undocumented. No execution.",
-  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution.",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC targeted update: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.",
+  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution. 2026-12-14: updated selected control flow, cleanup, proofs, tasks, authority, I/O and tooling questions from pinned sources; other claims keep their earlier dates.",
   "sources": [],
   "claims": [
     {
       "ids": [
         "F02.while"
       ],
-      "support": "partial",
-      "note": "The book documents while as loop shorthand checked before every turn, but the README still lists while loops as in development; exact current parser/semantics unverified.",
+      "support": "language",
+      "note": "Pre-test while is now listed as supported and used in semaphore acquisition.",
       "sources": [
-        "S2",
-        "S6"
+        "S6",
+        "S19",
+        "S21"
       ]
     },
     {
@@ -55,11 +56,12 @@
         "F24.formal_verification"
       ],
       "support": "partial",
-      "note": "requires/ensures and loop invariants are proved per function by shelling out to z3 (E8xxx on failure); seams use --verify-seams; conditions such as division are ignored with a warning, and match-arm and post-loop facts are known gaps.",
+      "note": "The Vx solver path checks answers, but the source-to-query translation remains trusted. Separately Lean models memory orders; DRF-SC requires restriction to SC atomics and no fences.",
       "sources": [
-        "S2",
-        "S3",
-        "S10"
+        "S27",
+        "S28",
+        "S29",
+        "S30"
       ]
     },
     {
@@ -172,11 +174,10 @@
       "ids": [
         "F02.loop_contracts"
       ],
-      "support": "partial",
-      "note": "loop, while and for may carry invariant clauses proved by z3; nothing is known after a loop and loop-counter invariants are an open issue.",
+      "support": "language",
+      "note": "Check invariants at entry and before the next pass. A break can invalidate post-loop facts; retain only facts that hold at every exit.",
       "sources": [
-        "S6",
-        "S10"
+        "S26"
       ]
     },
     {
@@ -586,11 +587,11 @@
       "ids": [
         "F20.destructors"
       ],
-      "support": "partial",
-      "note": "impl Drop runs drop before fields drop in declaration order and block values drop in reverse order; the README says RAII destructors are in development and automatic freeing is unfinished.",
+      "support": "language",
+      "note": "Drop implementors run hooks in reverse local declaration order before their fields drop in field order. Permit returns capacity via Drop; memory-only values can drop earlier.",
       "sources": [
-        "S2",
-        "S7"
+        "S20",
+        "S21"
       ]
     },
     {
@@ -654,9 +655,10 @@
         "F24.contracts"
       ],
       "support": "language",
-      "note": "requires and ensures clauses in signatures are proved at compile time by z3; an unproved condition fails compilation with E8xxx; assert is the run-time counterpart.",
+      "note": "requires and ensures express compile-time obligations; assert is a runtime check. Solver selection is separate.",
       "sources": [
-        "S10"
+        "S26",
+        "S28"
       ]
     },
     {
@@ -664,21 +666,20 @@
         "F24.invariants"
       ],
       "support": "partial",
-      "note": "Only loop invariants are documented; struct or type invariants are not described.",
+      "note": "Struct invariants restrict field changes outside the declaring module (E8014); the module must preserve them, not yet proved by the compiler.",
       "sources": [
-        "S10"
+        "S26"
       ]
     },
     {
       "ids": [
-        "F25.async_await",
-        "F25.futures"
+        "F25.async_await"
       ],
       "support": "absent",
-      "note": "spawn on is a statement; the planned Future-yielding form is not implemented and there is no future type or await.",
+      "note": "Ordinary calls can wait without async or await. Device spawn on does not expose a Future; internal IDs do not imply user-level futures.",
       "sources": [
-        "S12",
-        "S16"
+        "S22",
+        "S24"
       ]
     },
     {
@@ -704,13 +705,10 @@
     },
     {
       "ids": [
-        "F30.files",
-        "F30.sockets",
-        "F30.time",
         "F30.randomness"
       ],
       "support": "partial",
-      "note": "std::fs, std::net (TCP and UDP), std::time and std::rand (seeded PRNG, one stream per Rng) are listed; item-level contracts were not in the inspected excerpts.",
+      "note": "Seeded streams per Rng listed; security properties not established.",
       "sources": [
         "S13"
       ]
@@ -720,11 +718,10 @@
         "F31.package_manager"
       ],
       "support": "absent",
-      "note": "The README says the package manager is in progress, the book describes none, and packages/ directories are placeholders.",
+      "note": "README explicitly says not built. --package name=dir supplies a source path.",
       "sources": [
-        "S2",
-        "S14",
-        "S16"
+        "S19",
+        "S33"
       ]
     },
     {
@@ -754,11 +751,228 @@
         "F32.test_runner"
       ],
       "support": "partial",
-      "note": "std::googletest provides assertions for Vx tests; a Vx test runner command is not documented (the compiler suite runs through cargo test).",
+      "note": "Tests can be ordinary programs using std::googletest assertions and nonzero failure exits; a discovery runner is not established.",
       "sources": [
-        "S13",
-        "S14",
-        "S16"
+        "S33"
+      ]
+    },
+    {
+      "ids": [
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Functions default to file-private; pkg makes them package-visible, pub public.",
+      "sources": [
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "standard_library",
+      "note": "A Mutex guard unlocks at drop and a Semaphore permit releases capacity at drop.",
+      "sources": [
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F20.cancellation_cleanup"
+      ],
+      "support": "partial",
+      "note": "Drop masks cancellation but limits waits on send/recv; not a bound on arbitrary cleanup.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "standard_library",
+      "note": "Cloning an Arc shares ownership. The last drop destroys the value. Moving Arc across tasks requires Send and Sync on T.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F22.atomics"
+      ],
+      "support": "standard_library",
+      "note": "Atomic load, compare_exchange and fetch_add/sub with explicit ordering; semaphore uses SeqCst to avoid missed wakes.",
+      "sources": [
+        "S20",
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "? propagates Result with matching error types, not Option (E3063). The book flags a false E3063 after map_err.",
+      "sources": [
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Safe file, process and network operations require rights supplied through Root. Unsafe open_c_str bypasses Files; no process sandbox implied.",
+      "sources": [
+        "S31",
+        "S32",
+        "S33"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks"
+      ],
+      "support": "language",
+      "note": "tasks scopes bound children and wait for completion. Handles cannot escape; fallible joins must be handled (E3060).",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation"
+      ],
+      "support": "language",
+      "note": "Failing a task cancels siblings. Channel waits and sleep observe cancellation, unlike join and lock.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F26.channels"
+      ],
+      "support": "standard_library",
+      "note": "Channel send returns the value on cancellation, recv reports Cancelled; select2 through select6 combine different source types.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "lock returns a guard without poisoning; lock waits are not cancellable.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "partial",
+      "note": "Safe task captures are checked for sharing conflicts (E3055). Runtime detection covers only exercised paths and cannot qualify unsafe code.",
+      "sources": [
+        "S20",
+        "S22",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "partial",
+      "note": "A host dispatches work to remote workers; a lost connection may be detected while a live hung worker can still stall the host.",
+      "sources": [
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F27.supervision"
+      ],
+      "support": "unknown",
+      "note": "Task cancellation and host termination on detected worker loss do not establish configured restart relationships.",
+      "sources": [
+        "S22",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "Safe opening needs Files; raw C-string and byte operations exist separately under unsafe.",
+      "sources": [
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F30.sockets"
+      ],
+      "support": "standard_library",
+      "note": "TcpListener, TcpStream and UdpSocket use the network right for bind/connect.",
+      "sources": [
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F30.monotonic_clock"
+      ],
+      "support": "standard_library",
+      "note": "Instant::now reads a monotonic clock; elapsed measures a duration.",
+      "sources": [
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F30.cli_arguments"
+      ],
+      "support": "unknown",
+      "note": "main can receive Vec<String> of command-line words separately from Root rights; no option parser implied.",
+      "sources": [
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F30.processes"
+      ],
+      "support": "partial",
+      "note": "Processes.run starts a program, waits and returns a Result distinguishing an exit code from failure to start.",
+      "sources": [
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "partial",
+      "note": "CPU spawn handles carry a later result through join but cannot be stored, returned or passed on. Device spawn on exposes no future.",
+      "sources": [
+        "S22",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F30.time"
+      ],
+      "support": "partial",
+      "note": "Monotonic time is documented; a wall/calendar distinction was not established.",
+      "sources": [
+        "S32"
       ]
     }
   ]

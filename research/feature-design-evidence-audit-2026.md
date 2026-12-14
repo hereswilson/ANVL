@@ -45,7 +45,7 @@ and measured cost (B2/B5/B6/B7/B8/B10). [Kaikai](languages/kaikai.md) contribute
 task/effect/counting composition and local-first compiler context plus small,
 historical negative/null AI-tooling comparisons (B3/B5/B6/B8/B9/B10, P01).
 Their dossiers own unrun discriminators, metrics and stop/reopen triggers.
-The [monthly watch](languages/watch.md) reports upstream changes without
+The [language watch](languages/watch.md) reports upstream changes without
 reopening accepted authority or promoting ANVL support.
 
 2026-12-14: [Blood](languages/blood.md) supplies counterexamples for the next

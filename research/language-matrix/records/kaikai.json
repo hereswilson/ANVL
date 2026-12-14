@@ -1,8 +1,8 @@
 {
   "id": "kaikai",
   "name": "Kaikai",
-  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. Still partial: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution.",
-  "reviewed_on": "2026-10-12",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. At that checkpoint: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution. Targeted recheck 2026-12-14 UTC: 0.207.0 (daba499b6bfc8df8d7e5eca8424a5d60c9ca6247), S24-S38. These pinned sources supersede older claims only on the specified boundaries; no execution.",
+  "reviewed_on": "2026-12-14",
   "sources": [
     {
       "id": "S1",
@@ -164,16 +164,123 @@
       "url": "https://github.com/kaikailang-org/kaikai/blob/main/VERSION",
       "inspected": "Reads 0.141.0 on 2026-10-12.",
       "limits": "Version string only; no release notes or tag inspected."
+    },
+    {
+      "id": "S24",
+      "title": "Kaikai 0.207.0: Version file",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/VERSION",
+      "inspected": "Reads 0.207.0 in snapshot daba499.",
+      "limits": "Not a release binary or evidence of parity."
+    },
+    {
+      "id": "S25",
+      "title": "Kaikai 0.207.0: 0.207.0 release notes",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/CHANGELOG.md",
+      "inspected": "Dec 13: opaque destructors, exported callbacks and releasing a finished fiber’s closure before waking awaiters.",
+      "limits": "Author report, not measured timing or verified fix."
+    },
+    {
+      "id": "S26",
+      "title": "Kaikai 0.207.0: Hole reporting and candidate rules",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/typed-holes.md",
+      "inspected": "Effect-aware suggestions, scope expansion, named holes, strict mode and one preceding-arm witness for pattern holes.",
+      "limits": "An open row admits any effect; not task correctness or authority. Example JSON omits remaining."
+    },
+    {
+      "id": "S27",
+      "title": "Kaikai 0.207.0: Hole report validator",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/scripts/validate_holes_json.py",
+      "inspected": "Checks mandatory keys including remaining and constraints on missing-effect entries.",
+      "limits": "Shape and selected constraints, not proof that candidates fit or witnesses are reachable."
+    },
+    {
+      "id": "S28",
+      "title": "Kaikai 0.207.0: Historical authoring comparisons",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/llm-authorship-baseline.md",
+      "inspected": "April/May 2026 results still report negative/null direction with tool-use and instrumentation limitations.",
+      "limits": "Not a trial on 0.207.0."
+    },
+    {
+      "id": "S29",
+      "title": "Kaikai 0.207.0: Effect rows and resumption",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/effects.md",
+      "inspected": "Open, closed and pure rows, callback generalization, one-shot continuations and limits on polymorphism.",
+      "limits": "Contradicts older book on multi-shot resume. No solver audit."
+    },
+    {
+      "id": "S30",
+      "title": "Kaikai 0.207.0: Nurseries and child effects",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/structured-concurrency.md",
+      "inspected": "Fresh child evidence, runtime suppliers, brand diagnostics and physical copying between threads.",
+      "limits": "Opaque flows can warn only. No race or performance proof."
+    },
+    {
+      "id": "S31",
+      "title": "Kaikai 0.207.0: FFI status and ownership",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/ffi.md",
+      "inspected": "Top-level C exports, optional opaque drop and copied struct pointers.",
+      "limits": "No closure callbacks or guarantee of cleanup on abort."
+    },
+    {
+      "id": "S32",
+      "title": "Kaikai 0.207.0: Package resolver and lock format",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/packages.md",
+      "inspected": "Git and local sources, lexicographic maximum ref, cache layout, deferred workspace and integrity checks.",
+      "limits": "No resolver execution or cache tampering trial."
+    },
+    {
+      "id": "S33",
+      "title": "Kaikai 0.207.0: Compiler and package overview",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/README.md",
+      "inspected": "LLVM when available, C fallback and Git package workflow.",
+      "limits": "Not parity, portability or reliable build evidence."
+    },
+    {
+      "id": "S34",
+      "title": "Kaikai 0.207.0: Bootstrap and rebuild paths",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/build-system.md",
+      "inspected": "Stage 2 from release compiler or frozen C seed.",
+      "limits": "Neither path rebuilt here."
+    },
+    {
+      "id": "S35",
+      "title": "Kaikai 0.207.0: Design and resolved syntax choices",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/design.md",
+      "inspected": "Immutable let versus var mutation, local array masking and one-shot resume.",
+      "limits": "Design, not full implementation audit."
+    },
+    {
+      "id": "S36",
+      "title": "Kaikai 0.207.0: Protocol declarations",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/protocols.md",
+      "inspected": "An operation has no body and every implementation provides every operation.",
+      "limits": "Not a review of law checking."
+    },
+    {
+      "id": "S37",
+      "title": "Kaikai 0.207.0: Integer operators and truthiness",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/core_ops_io.h",
+      "inspected": "Boxed Int operations use unsigned arithmetic for wrap and trap selected division failures. Comments describe short-circuit lowering.",
+      "limits": "Does not establish behavior of every emitted backend or optimization."
+    },
+    {
+      "id": "S38",
+      "title": "Kaikai 0.207.0: Runtime vector index checks",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/perceus_vec.h",
+      "inspected": "kai_vec_get_impl and writes call kai_vec_bounds; kai_fixed_vec_idx checks dynamic indices against fixed length.",
+      "limits": "Not an audit of fused or unchecked lowerings."
     }
   ],
   "features": {
     "F01": {
       "support": "language",
-      "note": "Immutable let with inferred or annotated types, var cells written with :=, inner-scope shadowing (same-scope rebinding is an error), if expressions and fn declarations whose block value is the result; there is no return keyword and short-circuit evaluation of and/or is not stated.",
+      "note": "Immutable let with inferred or annotated types, var cells written with :=, inner-scope shadowing (same-scope rebinding is an error), if expressions and fn declarations whose block value is the result; there is no return keyword and runtime comments describe short-circuit and/or, not independently verified.",
       "sources": [
         "S8",
         "S9",
-        "S12"
+        "S12",
+        "S35",
+        "S37"
       ]
     },
     "F02": {
@@ -195,10 +302,11 @@
     },
     "F04": {
       "support": "language",
-      "note": "Immutable linked lists with literal/spread syntax and lazy ranges; library copy-on-write Vec with buffer-sharing slices, mutable Array, HashMap and HashSet under the Mutable effect, and AVL-ordered Map. List indexing is O(n) via list.nth returning Option; Vec bounds behaviour is not described.",
+      "note": "Immutable linked lists with literal/spread syntax and lazy ranges; library copy-on-write Vec with buffer-sharing slices, mutable Array, HashMap and HashSet under the Mutable effect, and AVL-ordered Map. List indexing is O(n) via list.nth returning Option; inspected Vec get/set helpers trap on invalid indices.",
       "sources": [
         "S10",
-        "S15"
+        "S15",
+        "S38"
       ]
     },
     "F05": {
@@ -211,19 +319,22 @@
     },
     "F06": {
       "support": "language",
-      "note": "Signed 64-bit Int, IEEE double Real, fixed-width Int32/UInt32/UInt64/Int128 (Int32 wraps), opt-in BigInt/Decimal/DecimalBig/Rational, explicit conversions and truncating division; default Int overflow is unspecified. Units of measure are erased type labels.",
+      "note": "Signed 64-bit Int, IEEE double Real, fixed-width Int32/UInt32/UInt64/Int128 (Int32 wraps), opt-in BigInt/Decimal/DecimalBig/Rational, explicit conversions and truncating division; the 0.207.0 runtime wraps Int addition, subtraction and multiplication but traps MIN / -1 and MIN % -1. Units of measure are erased type labels.",
       "sources": [
         "S5",
         "S7",
-        "S9"
+        "S9",
+        "S37"
       ]
     },
     "F07": {
       "support": "language",
-      "note": "First-class lambdas, closures that keep captured values when returned, function types, trailing lambdas, and handler resume as a one-shot continuation value (multi-shot separately). Mutable-capture rules and partial application are not described.",
+      "note": "First-class lambdas, closures that keep captured values when returned, function types, trailing lambdas, and handler resume as a one-shot continuation value (0.207.0 design and effects reference supersede S17 on multi-shot). Mutable-capture rules and partial application are not described.",
       "sources": [
         "S12",
-        "S17"
+        "S17",
+        "S29",
+        "S35"
       ]
     },
     "F08": {
@@ -261,9 +372,10 @@
     },
     "F12": {
       "support": "language",
-      "note": "Protocols with impl ... for, single dispatch on Self resolved statically, [T: P + Q] bounds, one impl per (protocol, type) pair with an orphan rule, and derive for Show/Eq/Ord/Hash/Serialize; default methods and laws are not described.",
+      "note": "Protocols with impl ... for, single dispatch on Self resolved statically, [T: P + Q] bounds, one impl per (protocol, type) pair with an orphan rule, and derive for Show/Eq/Ord/Hash/Serialize; default methods explicitly excluded, laws not assessed.",
       "sources": [
-        "S15"
+        "S15",
+        "S36"
       ]
     },
     "F13": {
@@ -329,11 +441,13 @@
     },
     "F20": {
       "support": "language",
-      "note": "Handler finally clauses run on normal return, abandoned resume and cooperative cancellation; nurseries join children; panic aborts the process without unwinding, and opaque C resources are never freed automatically.",
+      "note": "Handler finally clauses run on normal return, abandoned resume and cooperative cancellation, not panic. As of 0.207.0 an opaque C handle can register a destructor at last reference; otherwise the driver must free the C resource.",
       "sources": [
         "S17",
         "S18",
-        "S21"
+        "S21",
+        "S25",
+        "S31"
       ]
     },
     "F21": {
@@ -347,10 +461,12 @@
     },
     "F22": {
       "support": "language",
-      "note": "extern \"C\" functions carry the Ffi effect, extern \"C\" types cross as C structs and opaque handles are boxed; C callbacks, unions, bitfields and variadics are rejected and the book describes no separate unsafe keyword.",
+      "note": "The Ffi effect marks C imports. In 0.207.0 callbacks accept exported top-level extern functions, not closures. Opaque handles may declare drop; struct pointers are copied. Unions, bitfields and variadics remain unsupported.",
       "sources": [
         "S21",
-        "S22"
+        "S22",
+        "S25",
+        "S31"
       ]
     },
     "F23": {
@@ -365,28 +481,31 @@
     },
     "F24": {
       "support": "language",
-      "note": "Effect rows declared and enforced in signatures, handlers with one-shot resume, second-class named capabilities that cannot escape their handle, and requires/ensures plus refinement types checked by an interval evaluator with runtime asserts kept in release builds.",
+      "note": "Checked pure and closed rows plus explicit effect variables, handlers with one-shot resume, second-class named capabilities that cannot escape their handle, and requires/ensures plus refinement types checked by an interval evaluator with runtime asserts kept in release builds.",
       "sources": [
         "S1",
         "S16",
-        "S17"
+        "S17",
+        "S29"
       ]
     },
     "F25": {
       "support": "language",
-      "note": "Fibers through the Spawn effect, nurseries that join every child, cooperative cancellation at explicit yield points, select and actor receive_timeout; no async/await or Future, and no built-in timeout for arbitrary work. Opaque brand flows may only warn [S3].",
+      "note": "Fibers through the Spawn effect, nurseries that join every child, cooperative cancellation at explicit yield points, select and actor receive_timeout; no async/await or Future, and no built-in timeout for arbitrary work. Opaque brand flows may only warn; parent Clock handlers do not transfer to children [S30].",
       "sources": [
         "S3",
         "S18",
-        "S19"
+        "S19",
+        "S30"
       ]
     },
     "F26": {
       "support": "language",
-      "note": "M:N work-stealing scheduler over per-fiber heaps with copied (or Perceus-moved) messages, stdlib actors with typed mailboxes; races are author-stated to be prevented by construction because fibers share no memory. Channels are not described.",
+      "note": "M:N work-stealing scheduler over per-fiber heaps with physical copies across threads per S30 (do not infer zero-copy from S18), stdlib actors with typed mailboxes; races are author-stated to be prevented by construction because fibers share no memory. Channels are not described.",
       "sources": [
         "S18",
-        "S19"
+        "S19",
+        "S30"
       ]
     },
     "F27": {
@@ -407,10 +526,12 @@
     },
     "F29": {
       "support": "partial",
-      "note": "Typed holes (? and ?name) report expected type, local scope and bounded candidates, emit --holes-json, compile with a warning and panic when reached unless --strict-holes; reflection is not described. Partial (2026-10-12 independent check): typed holes are the only F29 mechanism the book describes.",
+      "note": "Expression holes expose local scope and separate fitting candidates from those needing effects. Pattern holes report one witness against preceding arms. Unfinished builds warn and panic if reached unless strict mode is enabled. Reflection not assessed.",
       "sources": [
         "S2",
-        "S20"
+        "S20",
+        "S26",
+        "S27"
       ]
     },
     "F30": {
@@ -423,11 +544,13 @@
     },
     "F31": {
       "support": "tooling",
-      "note": "kai.toml manifest with git or path dependencies, kai.lock pinning exact commit SHAs, SHA-keyed shared cache, minimum-version selection and no central registry; edition pinning per package. The repository README says git-based dependencies are deferred, which contradicts the book; unresolved as of 2026-10-12.",
+      "note": "0.207.0 README and package reference agree on Git support, resolving the S1/S14 conflict. kai.lock pins Git SHAs, not local paths. Ref comparison is lexical, not semantic. No central registry or shared-lock workspace.",
       "sources": [
         "S1",
         "S14",
-        "S21"
+        "S21",
+        "S32",
+        "S33"
       ]
     },
     "F32": {
@@ -442,33 +565,38 @@
     },
     "F33": {
       "support": "tooling",
-      "note": "Native in-process LLVM backend by default and a portable C backend through cc; binaries are essentially static apart from libc. Cross-compilation and WebAssembly are not described; backend parity remains author-reported.",
+      "note": "In-process LLVM when available; C backend via cc, including fallback. Stage 2 can bootstrap from a previous release or offline C seed. No parity, binary dependency or portability verification.",
       "sources": [
         "S1",
-        "S21"
+        "S21",
+        "S33",
+        "S34"
       ]
     },
     "F34": {
       "support": "partial",
-      "note": "Local-first context and bounded candidates, agent workflow guidance without measured evaluation, plus small historical authoring comparisons with null/negative direction. No demonstrated general AI advantage.",
+      "note": "Local-first context with optional expansion and shallow, effect-aware suggestions; schema validation is not task validation. Two historical comparisons remain negative or null, not current-version productivity evidence.",
       "sources": [
         "S2",
         "S4",
-        "S20"
+        "S20",
+        "S26",
+        "S27",
+        "S28"
       ]
     }
   },
   "review": {
     "design": "Combines effects, isolated tasks and optimized counting with human/agent tooling. These are shared prior-art mechanisms, not automatically unique inventions [S1,S5].",
-    "implementation": "Repository describes self-hosting with C bootstrap and LLVM/native plus C paths. A shared frontend can give both backends the same wrong answer; parity is not an independent semantic proof [S1]. The companion book documents the native in-process LLVM default, the cc-linked C backend and essentially static binaries; parity remains author-reported [S21].",
-    "strengths": "The hole protocol limits candidate depth and exposes additional context on demand. Concurrency documents concrete cross-scope and effect-boundary restrictions and limitations [S2,S3].",
+    "implementation": "Stage 2 boots from an earlier compiler or frozen C seed. LLVM is conditional; a C fallback is not an independent LLVM run. Both backends can inherit the same front-end error [S24,S33,S34].",
+    "strengths": "Hole reports distinguish unavailable effects and unknown versus covered patterns. Nursery documentation identifies which handlers do not cross a spawn [S26,S30].",
     "tradeoffs": "Counting can add churn/retention, isolation can copy payloads, cooperative cancellation depends on yield points, and effect composition adds checker/diagnostic cost. None is a cost-free substitute for ownership or tracing [S1,S3].",
     "boundary": "Proposed checks: hole candidate fits the type but not the task; private name leaks; cancellation meets a non-yielding worker; a handle crosses a sibling nursery through an opaque helper. Distinguish warnings from rejected programs and stop requests from joined completion [S2,S3].",
     "alternatives": "Reuse Koka/Perceus, actor and structured-concurrency evidence before new trials. Compare plain-text diagnostics and established ANVL context with a local-first expandable view; retain mandatory build rejection of unfinished holes [S2,S3,S4].",
     "anvl_action": "research/languages/kaikai.md routes F20/F21/F24/F25/F26 to B5/B6, F32/F34 to B3/B8/P01 and bootstrap parity to B9/B10. No new semantics or LOG005 blocker [S1,S2,S3,S4].",
     "experiment": "At an authorized consumer, compare equivalent correct-change tasks with independently graded tests, matched model/docs/budgets and recorded tool use; measure all tokens/time/repairs. For concurrency compare event/cleanup traces, copy/RC costs and latency tails, not just success counts [S2,S3,S4].",
     "ai_native": "The two historical comparisons did not support a JSON-tooling productivity advantage on their tested slices. Runtime diagnostic tools and source inspection confounded outcomes. Preserve that contrary evidence; an untested slice remains untested [S4].",
-    "open_questions": "Partial review: the 2026-10-12 pass classified every cell from the companion book (validated against 0.139.6) and README/homepage, but the repository reference docs and site pages were refused (HTTP 429), S3 was not re-read and VERSION is now 0.141.0 in an explicitly unstable edition. Book statements still need a reference check: the tour's 'no var' wording versus var cells with :=, Int overflow, Vec bounds, short-circuit and/or, cycles under Perceus, and default protocol methods. No compiler installed/run and no current-version agent trial. Units/regions/refinements and pipe efficiency remain review candidates, not selected ANVL additions [S1,S3,S4,S5,S6,S7,S9,S23]."
+    "open_questions": "Partial 0.207.0 review: confirm emitted short-circuit paths and cycle handling; test multi-shot rejection against the older book, retained callback lifetimes, candidate/witness correctness and cleanup on cancellation. No compiler run, agent trial or cross-backend qualification [S17,S24,S25,S26,S27,S28,S29,S30,S31,S37]."
   },
   "review_status": "partial_review",
   "executed": false

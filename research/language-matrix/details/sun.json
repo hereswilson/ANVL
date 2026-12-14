@@ -1,8 +1,8 @@
 {
   "id": "sun",
-  "reviewed_on": "2026-10-12",
-  "version_scope": "Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision. 2026-10-12 check: re-read S1-S8 and every remaining documentation page except Examples, Semantic Analysis and Code Generation (S9-S27); the repository shows no releases (Debian package sun_0.dev, 706 commits on main). Still partial: no language specification or versioned release binds the docs to a compiler; pages contradict each other on class copy-versus-move semantics, explicit lifetimes, interface inheritance status and scoped threads; contracts/effects, advanced type features and recovery are undocumented (F17, F24, F27 unknown). No execution.",
-  "coverage_note": "Only 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support. 2026-10-12 check: rechecked all 17 existing claims against re-read S1-S6 (no support changes; notes of F19.copy_semantics, F20.destructors, F04.slice and F32.test_runner extended with S9/S14/S17/S18 conflicts and detail); added 129 questions (33 in F03/F04/F07/F12/F15/F23/F24) from record sources S9-S27; no execution.",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "S1-S28: rolling documentation and repository inspected 2026-10-05/12, including namo_complete's older fda0b191180f report. S29 onward: targeted 2026-12-14 source check at namo-robotics/sun e92b06ee277a87f64250d2aa8d500a4c1de399a0; where the accounts differ the pinned notes supersede October. Unrevisited cells remain dated, not validated for this commit. No Sun execution.",
+  "coverage_note": "Only 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support. 2026-10-12 check: rechecked all 17 existing claims against re-read S1-S6 (no support changes; notes of F19.copy_semantics, F20.destructors, F04.slice and F32.test_runner extended with S9/S14/S17/S18 conflicts and detail); added 129 questions (33 in F03/F04/F07/F12/F15/F23/F24) from record sources S9-S27; no execution. 2026-12-14: targeted source corrections on errors, captures, interfaces, arenas and cleanup. Pinned upstream tests were read, not run. No claim of parity across targets.",
   "sources": [],
   "claims": [
     {
@@ -20,10 +20,10 @@
         "F19.copy_semantics"
       ],
       "support": "partial",
-      "note": "Primitive assignment copies; compound strings/classes are documented as moving on assignment, but the classes page calls classes value types passed by value (copied). No clone/Copy contract audited; resolve the conflict against a pinned compiler.",
+      "note": "Primitives copy; assigning a compound or passing an owning class by value moves it. Explicit cloning and all foreign boundaries are outside this check.",
       "sources": [
-        "S2",
-        "S14"
+        "S35",
+        "S36"
       ]
     },
     {
@@ -33,9 +33,10 @@
         "F19.lifetimes"
       ],
       "support": "partial",
-      "note": "Scoped ref/const ref, conservative returned-input borrowing and optional named signature relationships documented. Scalar owner writes and legacy no-lifetime wording prevent assuming Rust-equivalent alias/race guarantees.",
+      "note": "Scoped shared/exclusive access and named lifetime relations constrain storage and escape. Paired callback fixtures support the detailed lifetime rules, not a blanket guarantee: borrowed scalars can still be assigned.",
       "sources": [
-        "S2"
+        "S36",
+        "S38"
       ]
     },
     {
@@ -43,10 +44,12 @@
         "F20.destructors"
       ],
       "support": "language",
-      "note": "deinit and partial-move/drop-flag rules documented; try drops live owners before returning a failure, a failed fallible init drops initialized fields without deinit, and traps terminate without running cleanup.",
+      "note": "Scope cleanup and native unwind paths release owned objects. Owning interface upcast tests expect one concrete destructor; integer abort skips cleanup.",
       "sources": [
-        "S2",
-        "S17"
+        "S29",
+        "S32",
+        "S33",
+        "S43"
       ]
     },
     {
@@ -87,9 +90,11 @@
         "F25.structured_tasks"
       ],
       "support": "partial",
-      "note": "Thread-handle drop joins; borrowed capture handles are frame-bound while capture-free owned-argument handles may move outward. Not a general async/cancellation contract.",
+      "note": "Join on drop and frame restrictions for captured environments, including owned captures. A capture-free worker taking moved arguments has a positive field-storage fixture. Not a general cancellation or race-safety contract.",
       "sources": [
-        "S3"
+        "S39",
+        "S40",
+        "S50"
       ]
     },
     {
@@ -383,11 +388,10 @@
         "F04.bounds_checking"
       ],
       "support": "partial",
-      "note": "Fixed-array indices are not bounds-checked at run time; checked library accessors (e.g. std.simd load/store) return AccessResult instead.",
+      "note": "Fixed-array access has no runtime bounds check; checked SIMD load/store throws IndexOutOfBoundsError and a rejected store leaves the buffer unchanged.",
       "sources": [
-        "S9",
-        "S19",
-        "S25"
+        "S33",
+        "S34"
       ]
     },
     {
@@ -545,10 +549,9 @@
         "F06.checked_arithmetic"
       ],
       "support": "partial",
-      "note": "/ and % trap on zero or signed MIN / -1; checked_div/checked_rem return _Result<T, ArithmeticError>; checked add/sub/mul are not documented.",
+      "note": "Integer / and % abort on zero or signed MIN/-1, including inside unsafe. std.checked_div and std.checked_rem return the promoted integer or throw ArithmeticError, not the October Result form. No general overflow checking established.",
       "sources": [
-        "S9",
-        "S17"
+        "S33"
       ]
     },
     {
@@ -617,10 +620,11 @@
         "F07.lexical_capture"
       ],
       "support": "language",
-      "note": "Capture lists take by-value read-only copies of primitives or ref/const ref borrows; compound values must be captured by ref; globals cannot be captured.",
+      "note": "Scalars copy implicitly; [ref x] and [const ref x] borrow. Explicit [x] can move a compound into the environment despite reference-only wording on the functions page.",
       "sources": [
-        "S8",
-        "S10"
+        "S36",
+        "S37",
+        "S49"
       ]
     },
     {
@@ -628,9 +632,11 @@
         "F07.mutable_capture"
       ],
       "support": "language",
-      "note": "[ref x] captures mutate the original through an exclusive borrow; mutating a by-value capture is a compile error.",
+      "note": "[ref x] mutates the original under an exclusive borrow; an explicitly owned compound may be mutated in the closure. Implicit scalar captures are read-only.",
       "sources": [
-        "S10"
+        "S36",
+        "S37",
+        "S49"
       ]
     },
     {
@@ -638,10 +644,11 @@
         "F07.escaping_closure"
       ],
       "support": "partial",
-      "note": "Capture-list lambdas and bound methods cannot be returned; anonymous callbacks cannot be stored beyond the call unless named lifetimes relate them; a capture-free makeAdder example is not reconciled with the capture rules.",
+      "note": "Environment-free lambdas differ from capture lists and bound methods that depend on a frame. Named lifetimes constrain stored callbacks; paired valid and escaping examples are present upstream.",
       "sources": [
-        "S2",
-        "S10"
+        "S38",
+        "S39",
+        "S49"
       ]
     },
     {
@@ -691,10 +698,11 @@
         "F10.constructors"
       ],
       "support": "language",
-      "note": "init runs after field initializers; init(args) Result<void> makes construction fallible and is called with try; a failed init drops initialized fields without deinit.",
+      "note": "init can declare throws. Callers catch the failure or propagate it; construction no longer uses October's prefix try.",
       "sources": [
-        "S14",
-        "S17"
+        "S29",
+        "S31",
+        "S35"
       ]
     },
     {
@@ -713,10 +721,10 @@
         "F10.value_semantics"
       ],
       "support": "partial",
-      "note": "The classes page says classes are value types passed by value (copied), while the memory-safety page says compound values move on assignment; the governing rule is not established.",
+      "note": "A class has value storage, but passing an owning instance by value moves it rather than creating an independent copy.",
       "sources": [
-        "S2",
-        "S14"
+        "S35",
+        "S36"
       ]
     },
     {
@@ -807,9 +815,11 @@
         "F12.coherence"
       ],
       "support": "partial",
-      "note": "Conflicting defaults require an explicit class implementation; multiple parents and inheritance cycles are rejected; other overlap rules are not described.",
+      "note": "Conflicting defaults need an explicit implementation. Parent resolution and rejection fixtures cover multiple parents, cycles and changed lifetime obligations; not a general coherence claim.",
       "sources": [
-        "S15"
+        "S41",
+        "S42",
+        "S51"
       ]
     },
     {
@@ -817,9 +827,11 @@
         "F13.dynamic_dispatch"
       ],
       "support": "language",
-      "note": "Borrowed ref/const ref Interface values call through one static dispatch table per class and interface.",
+      "note": "Borrowed views and explicitly allocated owners both dispatch through interfaces. Generic methods are not assumed dispatchable.",
       "sources": [
-        "S15"
+        "S41",
+        "S42",
+        "S43"
       ]
     },
     {
@@ -827,9 +839,10 @@
         "F13.type_erasure"
       ],
       "support": "partial",
-      "note": "Different classes can be used through one borrowed interface view, but owning interface values were removed and bare interface types cannot be fields, locals or returns.",
+      "note": "Borrowed interface views coexist with explicit std.mem.create_interface owners. A heterogeneous vector and an owned upcast have fixtures; implicit construction is rejected.",
       "sources": [
-        "S15"
+        "S41",
+        "S43"
       ]
     },
     {
@@ -837,10 +850,9 @@
         "F13.checked_downcast"
       ],
       "support": "absent",
-      "note": "Parent-to-child conversion is unsupported and interface patterns do not downcast.",
+      "note": "Parent-to-child interface conversion is explicitly unsupported.",
       "sources": [
-        "S12",
-        "S15"
+        "S41"
       ]
     },
     {
@@ -848,9 +860,11 @@
         "F14.overriding"
       ],
       "support": "partial",
-      "note": "Classes override interface defaults and a child interface may override inherited methods with matching signatures; class inheritance is not documented.",
+      "note": "Classes override defaults; children can inherit or override one parent's interface methods subject to lifetime and throws checks. No class implementation inheritance inferred.",
       "sources": [
-        "S15"
+        "S41",
+        "S42",
+        "S51"
       ]
     },
     {
@@ -1077,12 +1091,12 @@
       "ids": [
         "F23.result"
       ],
-      "support": "language",
-      "note": "Builtin _Result<T, E> needs no import; library Result<T>, AccessResult and similar types build on it.",
+      "support": "partial",
+      "note": "Payload enums can encode typed success and failure alternatives. The old built-in _Result API is not established at this pin, and prefix try is explicitly rejected.",
       "sources": [
-        "S13",
-        "S17",
-        "S19"
+        "S29",
+        "S31",
+        "S48"
       ]
     },
     {
@@ -1099,13 +1113,13 @@
     },
     {
       "ids": [
-        "F23.exceptions",
-        "F23.checked_exceptions"
+        "F23.exceptions"
       ],
-      "support": "absent",
-      "note": "throws, throw and block-form try/catch are rejected with migration diagnostics; there are no throws declarations.",
+      "support": "language",
+      "note": "Throwing calls can unwind to a typed catch or catch-all. A first matching handler wins; rethrow retains the original exception.",
       "sources": [
-        "S17"
+        "S29",
+        "S32"
       ]
     },
     {
@@ -1113,20 +1127,22 @@
         "F23.error_propagation"
       ],
       "support": "language",
-      "note": "Prefix try evaluates its operand once and returns early, moving the failure into a compatible variant of the caller's result enum.",
+      "note": "A throws declaration permits propagation. Inside a catch, throw; rethrows the original exception; prefix try is rejected.",
       "sources": [
-        "S17"
+        "S29",
+        "S30",
+        "S31"
       ]
     },
     {
       "ids": [
         "F23.panic_abort"
       ],
-      "support": "partial",
-      "note": "Arithmetic traps terminate execution without cleanup, separately from Result errors; panic/abort APIs are not described.",
+      "support": "language",
+      "note": "Invalid integer division and remainder abort without cleanup; checked library helpers throw recoverable ArithmeticError instead.",
       "sources": [
-        "S9",
-        "S17"
+        "S29",
+        "S33"
       ]
     },
     {
@@ -1366,6 +1382,50 @@
       "note": "WebAssembly is listed as a planned roadmap item, not a current target.",
       "sources": [
         "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F19.regions"
+      ],
+      "support": "standard_library",
+      "note": "ArenaAllocator has fixed capacity. Destruction drops objects but does not reclaim slots. Reset requires owner and view borrows to end, including those retained through a collection.",
+      "sources": [
+        "S43",
+        "S44"
+      ]
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "A destructor can catch B during the unwind of A without replacing A. If B escapes the destructor the process terminates.",
+      "sources": [
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "partial",
+      "note": "Calls are checked for a try block or throws declaration, not a declared set of individual exception families.",
+      "sources": [
+        "S29",
+        "S30"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "throws constrains propagation in signatures and overriding; it is not a general effect set or a capability model.",
+      "sources": [
+        "S29",
+        "S30",
+        "S42"
       ]
     }
   ]

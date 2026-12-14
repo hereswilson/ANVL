@@ -103,6 +103,36 @@
     },
     {
       "ids": [
+        "F05.byte_string"
+      ],
+      "support": "partial",
+      "note": "bgrep describes pooled Bytes separately from str. The published layout does not establish a stable source interface or Unicode guarantees.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search"
+      ],
+      "support": "standard_library",
+      "note": "bfd names std.bytes.find for literal searches. This is byte search, not a claim about normalizing or indexing Unicode strings.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F05.regex"
+      ],
+      "support": "partial",
+      "note": "bfd names pkg/regex and compiles a pattern once. The package's distribution, syntax coverage and resource bounds are unverified.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
         "F06.unsigned_integer"
       ],
       "support": "language",
@@ -217,6 +247,16 @@
     },
     {
       "ids": [
+        "F20.failure_cleanup"
+      ],
+      "support": "partial",
+      "note": "The author describes linear descriptor consumption on each path. Consumption could transfer ownership; this does not show exactly one close or panic cleanup.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
         "F21.tracing_gc"
       ],
       "support": "absent",
@@ -305,6 +345,26 @@
       "note": "Directory reads and metadata queries are shown under an explicit OS service, not a portable full filesystem contract.",
       "sources": [
         "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.directory_walk"
+      ],
+      "support": "constructible",
+      "note": "The published bfd traversal includes parallel and single-worker modes with different ordering. No standard walker API established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "partial",
+      "note": "Versioned tool releases link SHA256SUMS files. This is not compiler provenance, authenticated distribution or automatic package verification.",
+      "sources": [
+        "S3"
       ]
     },
     {

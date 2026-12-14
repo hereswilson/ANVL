@@ -223,6 +223,23 @@ Pin the relevant version/target and define an independent oracle, plausible faul
 control, cost measures and stopping rule before execution. Preserve the original
 campaign census as historical; do not count queued names as completed screenings.
 
+### Emerging leads outside the roster — December 14, 2026 UTC
+
+Primary-source screens only. These are not completed profiles, weekly
+assignments or requests for new features. Promote a lead when a concrete
+comparison becomes useful; no outside compiler was run.
+
+| Lead | What distinguishes it | Decision and test before adopting anything |
+| --- | --- | --- |
+| [MoonBit Proof](https://docs.moonbitlang.com/en/latest/language/verification.html) | Source-level contracts lower to Why3 and external solvers. [Typed failures](https://docs.moonbitlang.com/en/latest/language/error-handling.html) also make the error path visible. | Highest priority at the next B10 decision: compare an implementation-linked contract with our separate Lean model on a wrong returned value. List trusted definitions and translation steps. Stop if neither catches more than the independent example test. |
+| [Poly](https://github.com/cognitive-fab/poly) | Proposes finite-state checks plus replay for software written by agents. Exhaustiveness is relative to declared domains, not the outside world. | B7/B8: for a retryable operation, interrupt after an effect but before its acknowledgement. Reject duplicated effects even if the local log replays identically. Defer until a durable-operation use case. |
+| [Dada](https://dada-lang.org/) | Experimental Wasm component language. The project describes an ongoing redesign, not a frozen interface. | B9: wait for a pinned component example; compare an owned value crossing the boundary twice, including release on failure. A Core Wasm module alone does not answer this. |
+
+For a longer-standing contrast, [Austral](https://austral-lang.org/spec/spec.html)
+combines linearity and capabilities. Compare a missing release, double
+release and explicit transfer against [Blood](blood.md) before considering
+stronger ownership requirements. This is prior art, not a new release.
+
 ## Evidence and disposition
 
 ### Post-campaign additions
@@ -249,9 +266,9 @@ service requirements, typed failures and incremental checking. Its
 [individual questions](../language-matrix/detail-profiles/blood.md) distinguish
 published application excerpts from unverified compiler behavior.
 
-The [shared monthly watch](watch.md) prioritizes Sun, Vx and Kaikai and
-rotates through active roster subjects, including Blood.
-Decision-time rechecks remain necessary; neither whole-roster monthly coverage
+The [shared watch](watch.md#per-project-cadence) prioritizes Blood, Sun, Vx
+and Kaikai and rotates through the other subjects at per-project intervals.
+Decision-time rechecks remain necessary; neither whole-roster weekly coverage
 nor automatic implementation is promised.
 
 October 5 integration check for the Vx/Kaikai addition: the 17 existing matrix

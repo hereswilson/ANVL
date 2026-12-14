@@ -7,7 +7,8 @@ ANVL's language rules, support labels and LOG-005 delivery order are unchanged.
 
 [Source-qualified record](../language-matrix/records/sun.json) owns source scope
 and broad findings; [exact subfeatures](../language-matrix/details/sun.json) owns
-the classified questions (21 on 2026-10-05, 150 after the 2026-10-12 check). The
+the classified questions (21 on 2026-10-05, 150 on 2026-10-12, 153 on
+2026-12-14). The
 [generated profile](../language-matrix/profiles/sun.md) and
 [individual-feature view](../language-matrix/detail-profiles/sun.md) leave the
 other questions unknown. Unknown does not mean absent or investigated.
@@ -46,8 +47,42 @@ whole-language deep dive or speed/productivity comparison.
   synchronization, numeric behavior and aliasing remain part of the cost.
 - **Toolchain and application feedback:** run/build/test and inspectable lowering
   are useful workflow comparators. `namo_complete` records version-bound API,
-  borrow, blocked-I/O and linker friction. Its older exception-era workarounds
-  must not be treated as current Result-era compiler defects without checking.
+  borrow, blocked-I/O and linker friction. Recheck workarounds against the
+  exact compiler; Sun's error model changed again after October.
+
+## 2026-12-14 source check
+
+At [e92b06e](https://github.com/namo-robotics/sun/tree/e92b06ee277a87f64250d2aa8d500a4c1de399a0),
+the following supersede October. S29–S51 in the record link to the pinned files.
+These are upstream contracts and test expectations, not local test results.
+
+- **Failures:** `throws` permits unwinding; the compiler checks the call
+  context, not a declared list of exception families. Prefix `try` is rejected.
+  Checked division throws; ordinary invalid division aborts without cleanup.
+  A destructor handling B while unwinding A must preserve A; letting B escape
+  terminates. Use this distinction to test failure and cleanup paths, not as
+  a reason to change ANVL's error model (S29–S34).
+- **Access:** owning classes move when passed by value. Named lifetimes
+  constrain escaping callbacks. Explicit owned captures exist despite narrower
+  wording in the functions guide. Even an owned capture can bind the worker
+  handle to its frame; a capture-free worker taking moved arguments can keep
+  its handle in an object field. Neither rule guarantees progress (S35–S40,
+  S49–S50).
+- **Interfaces:** the analyzer and fixtures support one parent despite the
+  roadmap. Borrowed views differ from explicitly allocated owners. An upstream
+  owning upcast expects dispatch 42 plus one drop worth 100; rejecting an
+  implicit construction does not disprove the explicit path. Arena storage
+  is reclaimed on reset, not each drop; retaining a view blocks reset
+  (S41–S45, S51).
+- **Best transfer, B10:** when changing native type lowering or cache reuse,
+  lower one pointer-bearing payload in two independent LLVM contexts under
+  different layouts, in both orders and concurrently. Sun's fixtures expect
+  16 and 8 bytes sequentially; the concurrent fixture uses one layout
+  (S46–S47). Derive ANVL's own expected offsets, size and alignment first.
+  Compare cold and reused lowering; deliberately reuse the first layout by
+  type alone and require the test to catch it. Reject any cross-context
+  object, mismatch or nondeterminism. Compare wall time and peak memory before
+  keeping extra caching. Synthetic layouts do not replace target runs.
 
 ## Consumer routes and smallest discriminating checks
 
@@ -77,9 +112,8 @@ unchanged evidence; record what changed, which ANVL decision it could affect,
 counterevidence and the smallest next check. Marketing and AI-written summaries
 are leads, not evidence. Historical application feedback retains its own version.
 
-The owner subsequently authorized the [shared monthly language watch](watch.md),
-now scheduled with Sun, Vx and Kaikai as priority comparators and a bounded
-rotation through active subjects. Decision-time rechecks remain required;
+See the [shared language watch](watch.md) for cadence, priority comparators
+and bounded rotation. Decision-time rechecks remain required;
 coverage is reported rather than assumed exhaustive. Stable historical subjects
 are reviewed at use. Actual dependency security needs separate timely handling.
 

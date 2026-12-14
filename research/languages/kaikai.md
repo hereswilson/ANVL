@@ -3,8 +3,9 @@
 Added 2026-10-05 at owner request. **Partial documentary screening; no compiler,
 runtime or agent experiment executed locally.** The
 [source record](../language-matrix/records/kaikai.json) owns scope/version limits;
-[exact questions](../language-matrix/details/kaikai.json) classify twelve
-subfeatures on 2026-10-05 (150 after the 2026-10-12 check), not the whole language. See the [generated profile](../language-matrix/profiles/kaikai.md).
+[exact questions](../language-matrix/details/kaikai.json) cover 12 subfeatures
+on 2026-10-05, 150 on 2026-10-12 and 154 on 2026-12-14, not the whole language.
+See the [generated profile](../language-matrix/profiles/kaikai.md).
 No ANVL support, accepted semantics or LOG-005 prerequisite changes.
 
 ## Findings and counterevidence
@@ -91,3 +92,41 @@ reference manual", in an edition the README calls unstable.
 - Book points to confirm against the reference: the tour's "no `var`" wording
   versus `var` cells with `:=`; default `Int` overflow; `Vec` bounds; whether
   `and`/`or` short-circuit; cycle handling under Perceus.
+
+## 2026-12-14 UTC: targeted 0.207.0 recheck
+
+[Snapshot](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/VERSION) (S24–S38): source inspection only.
+The following supersedes conflicting October notes, not the whole review.
+
+- **B3/B8/P01: compare suggestions, not permissions.** The
+  [hole report](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/typed-holes.md) separates candidates
+  needing effects from immediately usable ones. An open row admits any effect.
+  A pattern hole reports one witness against **earlier** arms, `[]` for none,
+  or `null` for unknown/inapplicable. The example omits `remaining` even though
+  the [validator](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/scripts/validate_holes_json.py) requires it.
+  At the next authoring trial, give the same expected type to a correct pure
+  choice, a wrong pure choice and an effectful choice outside the allowed set.
+  Check the buckets independently, then run the task oracle. Reject any grant
+  expansion or unknown treated as exhaustive. Keep plain diagnostics unless
+  correct first repairs or total repair cost improve at equal safety. The
+  [older comparisons](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/llm-authorship-baseline.md)
+  still show no benefit on their tasks, not a 0.207.0 result.
+- **B5/B6: check the boundary.** [Effect rows](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/effects.md)
+  support callback variables but specify one-shot resume, contrary to the
+  older book. A parent Clock override does not reach
+  [children](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/structured-concurrency.md); observe the
+  child's effects separately. The [FFI](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/ffi.md) now
+  accepts top-level C callbacks, not closures. At a comparable resource
+  boundary, retain an alias through cancellation and check exactly one
+  destructor call after the last release, not just successful return.
+- **B9/B10: verify actual paths.** [Git locks](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/packages.md)
+  exclude local paths; the resolver compares refs lexically. Record the selected backend
+  before claiming parity: C fallback is not LLVM. The inspected runtime
+  [wraps Int addition](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/core_ops_io.h)
+  and [traps invalid Vec indices](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/perceus_vec.h).
+  Keep ANVL's own checked arithmetic oracle.
+
+The reference also confirms mutable `var` cells and no protocol defaults.
+Cycle handling, actual short-circuit code generation and current agent
+performance remain open. Revisit at a relevant consumer or changed contract;
+none is a new implementation gate.

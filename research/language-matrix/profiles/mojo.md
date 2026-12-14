@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/mojo.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Official documentation served Mojo 1.1.0 (released 2026-09-17; confirmed current stable 2026-10-12, nightly separate); current rolling docs are separate from inherited August access-model research. Since 2026-08-18 the compiler and tooling, not only the standard library, are open source (Apache 2.0 with LLVM exceptions). 2026-10-12 check: F03/F07 notes updated from control-flow and closures pages; no execution.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: Mojo 1.1.0 documentation reviewed 2026-10-12, separate from August access-model research. 2026-12-14 targeted 1.2.0 update: pattern matching and immutable string views only (S18, S19). No execution or requalification of the other groups.
 
 [Source record](../records/mojo.json)
 
@@ -54,9 +54,9 @@ Concurrency/supervision and complete service-library contracts remain unknown he
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | Bindings, arithmetic, control and functions. | [S1](#source-s1), [S9](#source-s9) |
 | [F02](../features/f02.md) | language | Loops and early return. | [S1](#source-s1) |
-| [F03](../features/f03.md) | partial | Structs/tuples; the 1.1.0 manual states there is no match/switch statement. | [S11](#source-s11), [S15](#source-s15) |
+| [F03](../features/f03.md) | language | Structs and tuples; 1.2.0 adds pattern matching, alternatives and guards. An unmatched statement can do nothing. | [S11](#source-s11), [S15](#source-s15), [S18](#source-s18), [S19](#source-s19) |
 | [F04](../features/f04.md) | partial | Containers in basics; full collection semantics unreviewed. | [S1](#source-s1) |
-| [F05](../features/f05.md) | partial | Strings/bytes; Unicode/regex contract unreviewed. | [S1](#source-s1) |
+| [F05](../features/f05.md) | partial | Strings/bytes; 1.2.0 restricts StringSpan to immutable byte access. Unicode/regex contract unreviewed. | [S1](#source-s1), [S18](#source-s18) |
 | [F06](../features/f06.md) | partial | Scalar/SIMD-oriented numerics; decimal/bigints unreviewed. | [S1](#source-s1) |
 | [F07](../features/f07.md) | partial | Function values, lambdas and closures with explicit capture lists (imm/mut/var/var^/ref); escaping and storage rules undocumented. | [S9](#source-s9), [S13](#source-s13), [S14](#source-s14) |
 | [F08](../features/f08.md) | unknown | General generator/lazy-sequence contract unreviewed. | unverified |
@@ -222,3 +222,19 @@ Limits: Release index and vendor announcement; build reproducibility of the publ
 Inspected: Read 2026-10-12: Lifetime and related standard-library types renamed to Origin (AnyLifetime -> Origin); inout and borrowed argument conventions renamed mut and read.
 
 Limits: Historical release note; current spelling of the ownership convention (var) taken from the current Ownership page (S2).
+
+## Source S18
+
+[Mojo 1.2.0, 2026-10-22](https://mojolang.org/releases/v1.2.0/)
+
+Inspected: Added match/case, tuple and struct patterns, list destructuring, if case and while case. StringSpan now permits only immutable byte access.
+
+Limits: Release notes, not execution. Immutable access through the span does not prove absence of other aliases.
+
+## Source S19
+
+[Mojo control flow after 1.2.0](https://mojolang.org/docs/manual/control-flow/#the-match-statement)
+
+Inspected: Rechecked 2026-12-14: first matching case wins, alternatives and guards are supported and no match can mean no block runs.
+
+Limits: Rolling manual supersedes the 1.1.0 absence in S15 for this question. Do not assume universal exhaustiveness checks.

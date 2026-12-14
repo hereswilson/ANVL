@@ -1,8 +1,8 @@
 {
   "id": "chapel",
   "name": "Chapel",
-  "version_scope": "Chapel 2.10.0 is the latest release (24 Sep 2026, GitHub releases; the download page still said 2.9 on 2026-10-12) [S12]. Official rolling docs carry mixed 2.8/2.9/2.10 labels or none; not a single pinned compiler. 2026-10-12 check: F07 filled from the first-class-procedure technote, interfaces/records/unions/sort evidence added; no execution.",
-  "reviewed_on": "2026-10-12",
+  "version_scope": "October 12 review: Chapel 2.10.0 plus mixed 2.8/2.9/2.10 rolling documentation (S12). December 14 targeted update: 2.11.0 release and dynamic loading only (S21). No execution or wholesale requalification.",
+  "reviewed_on": "2026-12-14",
   "sources": [
     {
       "id": "S1",
@@ -143,6 +143,13 @@
       "url": "https://chapel-lang.org/docs/modules/standard/Sort.html",
       "inspected": "In-place sort for arrays/lists, stable flag (default false; TimSort for stable non-distributed sorts), key/relative/keyPart comparators, sorted iterator, isSorted, unstable region overload.",
       "limits": "No complexity or auxiliary-memory bounds stated; comparator interfaces marked not yet stable. Rolling documentation without a visible version label; documentary review, no execution."
+    },
+    {
+      "id": "S21",
+      "title": "Chapel 2.11 release, December 10, 2026",
+      "url": "https://chapel-lang.org/blog/posts/announcing-chapel-2.11/",
+      "inspected": "Simpler dynamic loading API and load-time rejection of library build configurations incompatible with host or runtime.",
+      "limits": "Chapel-specific configuration checks do not guarantee general ABI safety. No binaries run."
     }
   ],
   "features": {
@@ -381,10 +388,11 @@
     },
     "F33": {
       "support": "partial",
-      "note": "Distributed/native execution; costs target-dependent.",
+      "note": "Distributed/native execution; costs target-dependent. Chapel 2.11 checks dynamic-library build compatibility at load time.",
       "sources": [
         "S2",
-        "S3"
+        "S3",
+        "S21"
       ]
     },
     "F34": {
