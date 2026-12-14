@@ -1,0 +1,613 @@
+{
+  "id": "dada",
+  "name": "Dada",
+  "version_scope": "Dada experimental compiler and syntax specification at dada-lang/dada 3b6b734230898ba4f8c0ecb4af98df4f9d2179a1 (2026-02-21 merge), inspected 2026-12-14 UTC. Separate author essays are design rationale, not a release contract. Review of source and upstream fixtures, not compiler execution, WIT conformance or a language safety claim.",
+  "reviewed_on": "2026-12-14",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Project premise",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/README.md",
+      "inspected": "Rust-inspired ownership with a friendlier surface and a small runtime, not a kernel target.",
+      "limits": "Exploratory positioning, not a release or implementation inventory."
+    },
+    {
+      "id": "S2",
+      "title": "Declaration grammar",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/spec/src/syntax/items.md",
+      "inspected": "Functions, optional bodies, async and unsafe, visibility, classes vs structs, methods, generics, where constraints, use aliases.",
+      "limits": "Syntax and stated semantics, not proof of backend support."
+    },
+    {
+      "id": "S3",
+      "title": "Statements",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/spec/src/syntax/statements.md",
+      "inspected": "Block value, optional type and initializer, mutable local, statement alternatives.",
+      "limits": "No flow-sensitive initialization contract established."
+    },
+    {
+      "id": "S4",
+      "title": "Expression grammar",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/spec/src/syntax/expressions.md",
+      "inspected": "Branches, returns, call syntax, ownership operations, short circuit and boolean precedence.",
+      "limits": "Conflicts with parser order and a fixture (S5,S6)."
+    },
+    {
+      "id": "S5",
+      "title": "Expression parser",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-parser/src/expr.rs",
+      "inspected": "The precedence array lists AND before OR; the left side descends to the next level first. Also parses ownership operators.",
+      "limits": "Parser evidence only."
+    },
+    {
+      "id": "S6",
+      "title": "Logical regression fixture",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/tests/syntax/expressions/operator_precedence/logical.dada",
+      "inspected": "Mixed operators expect the OR subtree inside AND; checks an AST, not a truth table.",
+      "limits": "Explicitly skips generation. Its choice of literals hides the behavioral difference."
+    },
+    {
+      "id": "S7",
+      "title": "Permissions and places",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/spec/src/syntax/types-and-permissions.md",
+      "inspected": "Exclusive and shared ownership, mutable and immutable access, caller permissions, place lists and permission parameters.",
+      "limits": "A Vec example is not a library contract."
+    },
+    {
+      "id": "S8",
+      "title": "Expression checking",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/exprs.rs",
+      "inspected": "Boolean operators become nested branches; class calls look up new. Literal handling, direct calls and future checks are separate paths.",
+      "limits": "Braced construction and unary negation reach unfinished arms; general callable values unresolved."
+    },
+    {
+      "id": "S9",
+      "title": "Statement checking",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/statements.rs",
+      "inspected": "Fresh type variable without annotation; initializer checked separately from the following scope.",
+      "limits": "Uses placeholder liveness; not proof of borrow or definite assignment checks."
+    },
+    {
+      "id": "S10",
+      "title": "Liveness boundary",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/live_places.rs",
+      "inspected": "The live-place predicate unconditionally returns true in this snapshot.",
+      "limits": "Do not infer precise last-use behavior or a particular miscompilation."
+    },
+    {
+      "id": "S11",
+      "title": "Function signatures",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/signature.rs",
+      "inspected": "Caller sees Future for an async-marked function; signature preparation gathers transitive constraints.",
+      "limits": "A future type does not establish suspension."
+    },
+    {
+      "id": "S12",
+      "title": "Expression lowering",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-codegen/src/cx/generate_expr.rs",
+      "inspected": "Emits direct calls, returns and stores; await evaluates synchronously. Share and byte-literal arms are unfinished.",
+      "limits": "Replacement assignment still notes a missing drop. No memory or scheduling guarantee."
+    },
+    {
+      "id": "S13",
+      "title": "Module construction",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-codegen/src/cx.rs",
+      "inspected": "Reachable function worklist; wasm_encoder::Module with type, function and code sections.",
+      "limits": "No component wrapping, export section or WIT contract in this path."
+    },
+    {
+      "id": "S14",
+      "title": "Function declaration cache",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-codegen/src/cx/generate_fn.rs",
+      "inspected": "Reuses an index by function and generic arguments; new instances get queued.",
+      "limits": "Not a cross-build cache or size measurement."
+    },
+    {
+      "id": "S15",
+      "title": "Wasm layout",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-codegen/src/cx/wasm_repr.rs",
+      "inspected": "Flattens fields; class and struct representations differ. Mutable permissions select a pointer; integer and float kinds map to Wasm scalar carriers.",
+      "limits": "Internal representation, not a public ABI or evidence of numeric overflow semantics."
+    },
+    {
+      "id": "S16",
+      "title": "CLI run path",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-lang/src/main_lib/run.rs",
+      "inspected": "Requests module bytes, reports diagnostics, discards the bytes and returns success on this path.",
+      "limits": "No engine invocation here. Earlier operations can still fail."
+    },
+    {
+      "id": "S17",
+      "title": "CLI compile path",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-lang/src/main_lib/compile.rs",
+      "inspected": "Loads source, checks diagnostics and rejects error-level findings outside debug mode.",
+      "limits": "This path does not emit a runnable artifact."
+    },
+    {
+      "id": "S18",
+      "title": "Probe comparison",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-lang/src/main_lib/test/expected.rs",
+      "inspected": "Variable, expression and AST probes, spec references and diagnostics; optional generation discards its output.",
+      "limits": "Probe agreement does not demonstrate execution or semantic truth."
+    },
+    {
+      "id": "S19",
+      "title": "Machine-readable test results",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-lang/src/main_lib/test.rs",
+      "inspected": "Unexpected recovery from FIXME_ICE fails the expectation. An expected unwind becomes FixmeFailed and porcelain labels it pass with annotations.",
+      "limits": "The annotation matters; the unwind branch does not identify a specific compiler bug."
+    },
+    {
+      "id": "S20",
+      "title": "Braced constructor fixture",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/tests/syntax/expressions/primary/constructor.dada",
+      "inspected": "Requests AST matching; marks both skip_codegen and FIXME_ICE.",
+      "limits": "An expected failure is not an ordinary success or first-hand reproduction."
+    },
+    {
+      "id": "S21",
+      "title": "String rules",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/spec/src/syntax/string-literals.md",
+      "inspected": "Multiple delimiters, escape handling and dedenting. Interpolation carries unimpl markers; conversion is unresolved.",
+      "limits": "Proposed evaluation order is not available runtime behavior."
+    },
+    {
+      "id": "S22",
+      "title": "Bundled prelude",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/libdada/prelude.dada",
+      "inspected": "String fields, unsafe constructor for static bytes and length method. Pointer is generic; async print has an empty body.",
+      "limits": "This prelude alone does not establish real IO, raw address manipulation or a collection suite."
+    },
+    {
+      "id": "S23",
+      "title": "Primitive registry",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/ir/primitive.rs",
+      "inspected": "Signed and unsigned 8/16/32/64, pointer-sized integers, bool, char and f32/f64.",
+      "limits": "Registry, not an arithmetic conformance test."
+    },
+    {
+      "id": "S24",
+      "title": "Compiler interface",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-compiler/src/lib.rs",
+      "inspected": "Virtual filesystem, mutable source inputs, crate discovery, built-in library, diagnostic collection and span-based probes.",
+      "limits": "Not evidence of dependency resolution, persistent checking or correct invalidation."
+    },
+    {
+      "id": "S25",
+      "title": "Codegen entry",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-codegen/src/lib.rs",
+      "inspected": "Salsa-tracked generation from a non-generic main; no main can return None.",
+      "limits": "Emitting a byte vector is not executing it."
+    },
+    {
+      "id": "S26",
+      "title": "Type relations",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/subtype/terms.rs",
+      "inspected": "Named relations check the name then compare arguments according to variance.",
+      "limits": "Do not infer arbitrary structural subtyping from the type-system overview."
+    },
+    {
+      "id": "S27",
+      "title": "Where-clause translation",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/generics.rs",
+      "inspected": "Reference becomes shared and lent; mutable becomes unique and lent.",
+      "limits": "Predicate translation does not establish trait dispatch or full enforcement."
+    },
+    {
+      "id": "S28",
+      "title": "Symbolic types",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/ir/types.rs",
+      "inspected": "Named types, Future, tuple arity, type and permission variables and place-qualified permissions.",
+      "limits": "Internal tuple or permission choices are not evidence of source tuple literals or general unions."
+    },
+    {
+      "id": "S29",
+      "title": "Numeric literal scope",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/spec/src/syntax/literals.md",
+      "inspected": "The spec explicitly leaves numeric inference and overflow behavior open.",
+      "limits": "Cannot infer checked or wrapping behavior from Wasm operations."
+    },
+    {
+      "id": "S30",
+      "title": "Compiler workspace",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/Cargo.toml",
+      "inspected": "Rust workspace, Wasm encoder dependency and Git dependency on Salsa.",
+      "limits": "Compiler dependencies, not a Dada package manager."
+    },
+    {
+      "id": "S31",
+      "title": "Compiler dependency resolution",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/Cargo.lock",
+      "inspected": "Salsa Git source resolves to e34722a3df064c87feed3375cd0b33c175316bf4.",
+      "limits": "A compiler lock does not establish reproducible builds, provenance or user project locking."
+    },
+    {
+      "id": "S32",
+      "title": "Author: Sharing in Dada",
+      "url": "https://smallcultfollowing.com/babysteps/blog/2026/02/14/sharing-in-dada/",
+      "inspected": "Explores field-level shallow copying and reference counts on heap storage.",
+      "limits": "Design exploration; terminology differs from the pinned grammar."
+    },
+    {
+      "id": "S33",
+      "title": "Author: internal references",
+      "url": "https://smallcultfollowing.com/babysteps/blog/2026/02/27/dada-internal-references/",
+      "inspected": "A field may depend on a sibling in the proposed model; larger stack representation avoids duplicating heap contents.",
+      "limits": "Postdates the pin. No claim of implemented self-reference or safe cross-thread transfer."
+    },
+    {
+      "id": "S34",
+      "title": "Project direction",
+      "url": "https://dada-lang.org/",
+      "inspected": "Experimental Wasm components language under redesign.",
+      "limits": "Goal, not proof of a component emitter."
+    },
+    {
+      "id": "S35",
+      "title": "Design goals",
+      "url": "https://dada-lang.org/docs/design_docs/goals/",
+      "inspected": "Separates mutation from sharing; resource destructors may run before lexical scope end.",
+      "limits": "Design guidance, not current drop or exception semantics."
+    },
+    {
+      "id": "S36",
+      "title": "Function and statement parser",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-parser/src/functions.rs",
+      "inspected": "Optional effects with duplicate diagnostics; statement parsing chooses let or expression.",
+      "limits": "No claim of scheduler support or general effect checking."
+    },
+    {
+      "id": "S37",
+      "title": "Automatic constructors",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-ir-sym/src/check/functions.rs",
+      "inspected": "Special body construction for positional class inputs.",
+      "limits": "Different from the unfinished braced constructor expression."
+    },
+    {
+      "id": "S38",
+      "title": "Rule ID validation",
+      "url": "https://github.com/dada-lang/dada/blob/3b6b734230898ba4f8c0ecb4af98df4f9d2179a1/components/dada-lang/src/main_lib/test/spec_validation.rs",
+      "inspected": "Collects specification identifiers and tests references for membership.",
+      "limits": "A valid link cannot detect a test contradicting the rule."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Mutable let bindings, calls, branch values and early returns. The specified operator order conflicts with the parser; braced construction and unary negation reach unfinished checker paths.",
+      "sources": [
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S8"
+      ]
+    },
+    "F02": {
+      "support": "absent",
+      "note": "No dedicated loop forms in this statement and expression grammar or corresponding parser dispatch. Not a claim that repetition is inexpressible.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5",
+        "S36"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Field-bearing classes and structs; automatic positional constructors differ from unfinished braced construction. Tuple IR is not a public tuple or pattern-match contract.",
+      "sources": [
+        "S2",
+        "S8",
+        "S20",
+        "S28",
+        "S37"
+      ]
+    },
+    "F04": {
+      "support": "unknown",
+      "note": "Vec appears as a generic type example. Neither that nor pointer-backed String fields specify a usable collection, sorting or indexing API.",
+      "sources": [
+        "S7",
+        "S22"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String escapes and indentation rules are specified. The checker builds byte data but generation and interpolation remain incomplete.",
+      "sources": [
+        "S8",
+        "S12",
+        "S21",
+        "S22"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Scalar registry and Wasm carriers exist, including integer and float types. No settled numeric overflow contract in this literal chapter.",
+      "sources": [
+        "S15",
+        "S23",
+        "S29"
+      ]
+    },
+    "F07": {
+      "support": "unknown",
+      "note": "Direct function and method calls are distinct from values. The checker explicitly leaves general function-typed calls open; no closure contract established.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Expression alternatives and the sampled prelude do not establish comprehension, streaming or iterator protocols.",
+      "sources": [
+        "S4",
+        "S22"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Positional call lists and an optional permission-qualified receiver. Named constructor fields are not keyword call arguments.",
+      "sources": [
+        "S2",
+        "S4",
+        "S8"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Value structs and reference classes have fields, visibility and construction rules. The class-call path searches for new; the braced path is incomplete.",
+      "sources": [
+        "S2",
+        "S8",
+        "S37"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Method declarations in aggregate bodies, receiver permissions and dot calls; no inference of extension or multiple dispatch semantics.",
+      "sources": [
+        "S2",
+        "S4",
+        "S8"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Permission and ownership predicates constrain generic parameters. The string chapter anticipates a trait mechanism but does not define it.",
+      "sources": [
+        "S2",
+        "S21",
+        "S27"
+      ]
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "The inspected backend emits direct calls by index. No dynamic dispatch contract or plugin ABI follows from this path.",
+      "sources": [
+        "S12",
+        "S13",
+        "S14"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "The specified class and struct productions have no inheritance clause. This scoped syntax finding does not rule out future delegation mechanisms.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic types, functions and permissions, constraints and inference. The emitter keys instances by function and generic arguments; main itself cannot be generic.",
+      "sources": [
+        "S2",
+        "S7",
+        "S9",
+        "S14",
+        "S25",
+        "S27"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Named-type relations and variance-aware argument comparison; permission alternatives in IR do not establish general source unions, null safety or structural compatibility.",
+      "sources": [
+        "S26",
+        "S28"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Place-qualified permission parameters let signatures refer to particular storage. Do not infer dependent typing or the later internal-reference design from the syntax.",
+      "sources": [
+        "S7",
+        "S10",
+        "S28",
+        "S33"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "File modules, private-by-default declarations, crate and external visibility, use aliases. Source visibility is not Wasm export wiring.",
+      "sources": [
+        "S2",
+        "S13",
+        "S24"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Ownership transfer, sharing and leases have source forms and type representations. Liveness is a placeholder and the share lowering arm is unfinished.",
+      "sources": [
+        "S4",
+        "S7",
+        "S10",
+        "S12",
+        "S28"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Goals permit early resource release; assignment lowering still notes missing cleanup of the old value. No reliable unwind or cancellation order established.",
+      "sources": [
+        "S12",
+        "S22",
+        "S35"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Author proposes shallow copies with reference-counted backing storage. The pinned backend does not justify claims of complete reclamation or cycle collection.",
+      "sources": [
+        "S12",
+        "S15",
+        "S32",
+        "S33"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Unsafe declaration syntax and the bundled static-data constructor expose a validity obligation. Wasm carriers are implementation details, not a foreign ABI.",
+      "sources": [
+        "S2",
+        "S15",
+        "S22",
+        "S36"
+      ]
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Compiler diagnostic results and internal Rust panics are not source-level user errors. No general recovery or propagation contract established.",
+      "sources": [
+        "S2",
+        "S4",
+        "S8",
+        "S19"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Async and unsafe markers and access permissions are narrower than a checked set of host effects. No runtime grants follow from them.",
+      "sources": [
+        "S2",
+        "S7",
+        "S11",
+        "S22",
+        "S36"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "The signature checker wraps an async output in Future and await requires a future. The backend evaluates synchronously; no scheduling, suspension or cancellation guarantee.",
+      "sources": [
+        "S4",
+        "S8",
+        "S11",
+        "S12"
+      ]
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "A proposed cross-thread ownership example is not evidence of supported threads, isolation, channels or race freedom.",
+      "sources": [
+        "S10",
+        "S12",
+        "S33"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Neither the future type nor compiler test panic handling establishes runtime supervision, durable recovery or replay.",
+      "sources": [
+        "S11",
+        "S12",
+        "S19"
+      ]
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "Synthesized class constructors are compiler behavior, not evidence of a general user macro or compile-time evaluation facility.",
+      "sources": [
+        "S2",
+        "S37"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Test annotations and AST probes do not establish runtime reflection, dynamic evaluation or source metaprogramming.",
+      "sources": [
+        "S18",
+        "S19",
+        "S38"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "The sampled prelude declares async print with an empty body. Compiler filesystem access is not a Dada file API; no functioning IO suite verified.",
+      "sources": [
+        "S22",
+        "S24"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Compiler discovers source crates and loads a built-in library. Cargo workspace and lock data apply to the compiler, not a source registry or sandbox.",
+      "sources": [
+        "S24",
+        "S30",
+        "S31"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Source checks, incremental query machinery, span probes, rule links and machine-readable test output. Expected failures require reading annotations.",
+      "sources": [
+        "S17",
+        "S18",
+        "S19",
+        "S24",
+        "S25",
+        "S38"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Core Wasm byte generation exists. The inspected module has no export section and run does not execute bytes. A component target remains a stated goal.",
+      "sources": [
+        "S13",
+        "S16",
+        "S25",
+        "S34"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Span probes give agents focused context, but a porcelain pass can mean an expected crash. No edit safety, revision freshness or measured agent advantage established.",
+      "sources": [
+        "S18",
+        "S19",
+        "S20",
+        "S24",
+        "S38"
+      ]
+    }
+  },
+  "review": {
+    "design": "Dada seeks familiar object syntax and explicit ownership without targeting minimal embedded environments. The later owner-and-dependent-field proposal is useful as a design alternative, not a contract of this snapshot [S1,S7,S33,S35].",
+    "implementation": "The compiler reuses a source object by URL and updates its contents. Salsa tracks generation, with a worklist and per-instantiation index cache. Compile checks diagnostics; run obtains bytes without invoking an engine. Neither certifies a Wasm component [S13,S14,S16,S17,S24,S25,S34].",
+    "strengths": "Permission lists can name the source of an alias. A failing fixture can reference a particular specification paragraph and ask about an AST node or inferred type instead of dumping an entire compilation [S7,S18,S24,S38].",
+    "tradeoffs": "The proposed shallow representation saves heap duplication at a potential stack cost. More generic instances can increase compile work and module size; no timings measured. Access qualifiers do not grant host authority. Inspect compiler dependencies at the lock revision separately from any future user-package resolver [S14,S15,S22,S30,S31,S32,S33].",
+    "boundary": "The grammar puts AND inside OR, but the parser and fixture put OR inside AND. For true || false && false those readings predict true and false respectively. The fixture's mixed expression ends in true and would return true under either reading. It checks syntax with generation disabled. This is a source conflict, not a reproduced Dada execution [S4,S5,S6].",
+    "alternatives": "Retain ANVL's explicit read/inout and ownership transfer rather than inferring lifetime guarantees from an unfinished liveness pass. For an owning buffer with internal views, compare checked offsets with copying selected fields before considering place-dependent reference syntax [S7,S10,S33].",
+    "anvl_action": "B8/B9: keep a machine result tied to the exact phase reached. B3/B6: evaluate field-dependent views only when an actual consumer needs retained slices. Do not infer execution from valid references, generated bytes or a test status alone [S13,S16,S18,S19,S33,S38]. See research/languages/dada.md.",
+    "experiment": "B9/B10: at the next backend change reuse ANVL's existing precedence pair. Compare actual target results to hand-derived true and false, check a skipped trap, then force opposite grouping. A missing observation or accepted wrong grouping fails. Compare build latency, peak memory and emitted bytes against the current compiler; stop when an equivalent engine-level check already exists [S4,S5,S6,S16].",
+    "ai_native": "B8: compare raw diagnostics with a revision-bound span and observed phase on the same edits. Include an expected compiler failure, an unrelated failure and a skipped backend. Measure false success, time, tokens and correct first fixes. Reject any false pass even if feedback is faster [S18,S19,S20,S24].",
+    "open_questions": "Scoped documentary review complete for this source snapshot. Reopen affected claims on revisions to the grammar, place liveness, string lowering, runtime, real component exports, test status semantics or a published release. No cross-target, performance, agent or formal safety qualification [S10,S12,S13,S19,S21,S34]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

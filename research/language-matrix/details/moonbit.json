@@ -1,0 +1,1003 @@
+{
+  "id": "moonbit",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "November 26, 2026 MoonBit 1.0 release candidate announcement; December 14 UTC documentation cefdf211, core aeb356bf and Moon d0681e47. Selected implementation and source review, not one matched distribution. Async and proof support are version-sensitive. No MoonBit execution.",
+  "coverage_note": "Source and declaration evidence only. APIs are not available on every target by implication. A release-candidate announcement, later main-line sources and implementation-specific observations are distinguished in the linked sources. Omitted entries are not negative findings.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "let mut permits reassignment; let does not prevent changes through mutable contents.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "const declarations are top level, separate from local immutable bindings.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Functions have explicit signatures at package scope. An if expression selects branches with a common result type.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "A failing guard returns the else result without running the remaining statements.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Local functions may refer to themselves; mutually recursive locals use letrec and and.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "language",
+      "note": "A while loop can exit with break or skip the rest of an iteration with continue.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "State initialization, condition and update are individually optional; omitting the condition permits unbounded iteration.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "for-in consumes an iterable, including ranges and destructurable loop bindings.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Labelled break and continue can address an outer loop, unlike an unqualified inner exit.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value",
+        "F02.loop_else"
+      ],
+      "support": "language",
+      "note": "Normal exhaustion evaluates nobreak; an early break must supply a compatible value for a value-producing loop.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "partial",
+      "note": "Proof mode supports preserved invariants and proof_yield in a restricted fragment, not a general runtime termination guarantee.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Named struct fields can be initialized and updated by a struct update expression. This does not establish deep copying.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Tuple products can be decomposed in patterns, including iteration bindings.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Enum cases may be nullary or carry typed fields. Open or extensible declarations need separate handling.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.pattern_guards",
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "Match supports alternatives with bindings and guard conditions; failure proceeds to other cases.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "For non-exhaustive library enums, clients must cover known cases plus Type::.. for future cases. Regex coverage has its own diagnostic.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "FixedArray has a fixed extent; Array grows. The viewed growth helper tries doubling then falls back to the requested capacity.",
+      "sources": [
+        "S3",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "ArrayView references a half-open region. Read-only access does not freeze the original. MutArrayView permits updates.",
+      "sources": [
+        "S3",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Core Map uses hashing and preserves insertion order; this is not an ordered-key tree.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "ArrayView.get returns None when negative or past the end. The subsequent unsafe_get assumes bounds.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort",
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "MutArrayView.sort_by_key dispatches to an unstable quicksort helper. It rearranges the view, not a promised zero-allocation operation.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort",
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "stable_sort_by delegates to a TimSort helper; documents equal-key stability, worst-case O(n log n) and O(n) auxiliary space.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "ArrayView.search_by returns Some(first matching index) or None, traversing in input order until a match or error.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search",
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "On sorted input the inspected half-open loop halves the interval, converging at the first equal index or insertion point. Ok versus Err distinguishes them. No claim of a public upper-bound guarantee.",
+      "sources": [
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.unicode_text"
+      ],
+      "support": "language",
+      "note": "Bytes is immutable binary data; String holds UTF-16 code units. Character positions and code-unit offsets can differ.",
+      "sources": [
+        "S3",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation"
+      ],
+      "support": "language",
+      "note": "Byte literals can interpolate expressions; this is not a locale-sensitive formatting guarantee.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F05.regex"
+      ],
+      "support": "language",
+      "note": "Pattern literals, regex match and lexing forms distinguish string and byte inputs. No worst-case timing inferred.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search",
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "String.find returns an optional position and view takes optional offsets. Not a grapheme search or a claim about invalid boundaries.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Signed and unsigned integer widths coexist with Float and Double. Integer literals can take a contextual type.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "language",
+      "note": "BigInt literals use the N suffix. No performance or allocation bound reviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F06.shifts"
+      ],
+      "support": "standard_library",
+      "note": "The builtin interface lists left and right shifts for Int32 and UInt32; invalid counts not investigated.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "note": "Anonymous local functions can be used as values; function types can be arguments and results.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "The iterator example retains and updates surrounding Fibonacci state. This does not establish general escape or sharing rules.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Callbacks are values; placeholders abstract selected arguments and preserve the others.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol",
+        "F08.lazy_sequence"
+      ],
+      "support": "language",
+      "note": "Iter supplies lazy or unbounded traversal in for-in and can be limited before collecting.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "Collection comprehensions can materialize a result; iterator comprehensions delay iteration until consumed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.map",
+        "F08.filter"
+      ],
+      "support": "standard_library",
+      "note": "Iter.map and Iter.filter defer transformations and tests to consumption. Traversal costs depend on demand, not a promise of fusion.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.fold"
+      ],
+      "support": "standard_library",
+      "note": "The ArrayView forward fold starts from init and threads each result in iteration order. Empty input preserves init; rev_fold is separate.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Calls can label arguments. Optional arguments can supply a default or use the no-default optional form.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors"
+      ],
+      "support": "language",
+      "note": "Structs can define named custom constructors. Construction permissions depend on visibility.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility",
+        "F10.opaque_types"
+      ],
+      "support": "language",
+      "note": "Abstract types hide representation. Public read-only types can expose data but withhold mutation and construction. Fields can be private.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.operator_overloading"
+      ],
+      "support": "language",
+      "note": "Methods resolve from receiver types and selected operators can be overloaded, including indexing forms.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F11.extension_methods"
+      ],
+      "support": "partial",
+      "note": "Local methods can shadow a method with a warning; attaching selected trait methods with extend is distinct from an impl.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.default_methods"
+      ],
+      "support": "language",
+      "note": "Traits specify methods, allow supertraits and can supply overridable defaults.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "partial",
+      "note": "Public-open traits admit implementations from other packages, unlike sealed ones. This alone does not settle orphan rules.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch",
+        "F13.type_erasure"
+      ],
+      "support": "language",
+      "note": "A trait object hides the concrete representation and dispatches through the trait. Layout not inferred.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Parameterized types such as Array and generic functions can use trait constraints. No commitment to a compilation strategy.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Local function parameters and results are often inferred, not necessarily general whole-program inference.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "partial",
+      "note": "Option explicitly represents absence; the FFI and nullability of all foreign values are not established by that.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F16.flow_narrowing"
+      ],
+      "support": "partial",
+      "note": "is patterns and guard can bind a matched payload in succeeding code, not unrestricted flow typing.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F17.termination_checking"
+      ],
+      "support": "partial",
+      "note": "Experimental proof_decrease can express descent in proof-enabled code. No totality requirement on ordinary functions.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Packages provide namespaces; a module is a publication unit. Internal packages and visibility limit access.",
+      "sources": [
+        "S5",
+        "S30"
+      ]
+    },
+    {
+      "ids": [
+        "F18.signature_files"
+      ],
+      "support": "partial",
+      "note": "Experimental virtual packages use interface files for build-time replacement of plain functions. Not a general dynamic ABI.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow"
+      ],
+      "support": "unknown",
+      "note": "A borrowed FFI argument changes reference-count obligations. No general static shared access guarantee follows from that convention.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F20.defer",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "Defers run in reverse order. errdefer runs on raised error or cancellation, not ordinary return, break or continue. Its own error can replace the first.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F20.async_cleanup",
+        "F20.cancellation_cleanup"
+      ],
+      "support": "partial",
+      "note": "Async cleanup may be cancelled before completing. E0098 warns and recommends protecting only bounded work. Task-group defer accepts nocancel actions.",
+      "sources": [
+        "S3",
+        "S11",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "unknown",
+      "note": "JS and WasmGC reuse host GC. The guide does not specify a tracing algorithm or collection behavior.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "partial",
+      "note": "C and linear Wasm use counted managed values. Calling conventions distinguish borrowed from owned arguments.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F21.finalizers"
+      ],
+      "support": "partial",
+      "note": "C's external object helper accepts a finalizer for the payload. Do not treat this as a deterministic scope exit.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks"
+      ],
+      "support": "language",
+      "note": "Target-dependent foreign calls and callbacks include a closed-function FuncRef requirement. No universal retained callback lifetime.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "language",
+      "note": "Option distinguishes presence from absence; Result carries success or failure as data. A raised error can be captured as Result.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions",
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "raise marks a throwing function with a specific error or a less precise Error. Try/catch can handle propagation; cancellation is distinct.",
+      "sources": [
+        "S6",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "The manual separates panic from recovering raised errors. Platform termination and unwinding policies not generalized.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants",
+        "F24.formal_verification"
+      ],
+      "support": "partial",
+      "note": "Proof-enabled code can express preconditions, postconditions and loop facts passed via Why3. Unbounded integers, imports and axioms limit conclusions.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "language",
+      "note": "Failure and cancellation are distinct: noraise on an async function does not by itself exclude cancellation.",
+      "sources": [
+        "S6",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "language",
+      "note": "raise? tracks the ordinary failure effect of callbacks. This is not general handler or effect-row polymorphism.",
+      "sources": [
+        "S6",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "language",
+      "note": "Async functions suspend at asynchronous calls; the syntax need not contain an await keyword.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "standard_library",
+      "note": "TaskGroup.spawn gives a Task with wait and try_wait. Background spawning need not give such a handle.",
+      "sources": [
+        "S12",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks",
+        "F25.cancellation"
+      ],
+      "support": "standard_library",
+      "note": "Group exit waits for child termination. Failures normally cancel siblings, with distinct background and allowed-failure behavior.",
+      "sources": [
+        "S10",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F25.deadlines"
+      ],
+      "support": "standard_library",
+      "note": "with_timeout and its optional form bound operations through cancellation; cleanup can delay actual return.",
+      "sources": [
+        "S11",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Async Mutex has acquire, try_acquire and release. Neither scheduler fairness nor inter-thread exclusion is inferred.",
+      "sources": [
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F27.restart_policy"
+      ],
+      "support": "partial",
+      "note": "The async group exposes spawn_loop with retry method, fatal-error predicate and retry cap; not durable process supervision.",
+      "sources": [
+        "S13",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "Derive emits constrained implementations such as Eq and Debug. Field types still have to meet trait requirements.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F28.build_authority"
+      ],
+      "support": "partial",
+      "note": "The project describes restricting macros via Wasm. This is not a capability audit of macros or pre-build commands.",
+      "sources": [
+        "S1",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F28.conditional_compilation"
+      ],
+      "support": "tooling",
+      "note": "Package configuration can choose files and conditional imports by target before execution.",
+      "sources": [
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F29.annotations",
+        "F29.serialization_metadata"
+      ],
+      "support": "language",
+      "note": "Attributes configure derivation, including JSON representations. JSON arguments are described as unstable, not a reflection API.",
+      "sources": [
+        "S18",
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.directory_walk"
+      ],
+      "support": "standard_library",
+      "note": "Core async provides open modes, File.close and walk with concurrency and failure options. Filesystem containment is unverified.",
+      "sources": [
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F30.processes",
+        "F30.subprocess_pipes"
+      ],
+      "support": "standard_library",
+      "note": "Core async exposes process spawning with task groups, cancellation and environment options and pipe_between_process. Drain and failure behavior not executed.",
+      "sources": [
+        "S26"
+      ]
+    },
+    {
+      "ids": [
+        "F30.sockets",
+        "F30.tcp",
+        "F30.udp"
+      ],
+      "support": "standard_library",
+      "note": "Core async exposes TCP connection and UDP client operations. Transport security and supported host combinations require separate checks.",
+      "sources": [
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http",
+        "F30.http_client",
+        "F30.http_server",
+        "F30.http_streaming"
+      ],
+      "support": "standard_library",
+      "note": "Core async exposes Client calls, Server.accept, streaming requests and explicit close. Authentication, connection reuse and request limits not inferred.",
+      "sources": [
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F30.json",
+        "F30.serialization"
+      ],
+      "support": "standard_library",
+      "note": "JSON values and derived FromJson/ToJson support structured data. Representation choices are not a stable wire format by default.",
+      "sources": [
+        "S3",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "Moon resolves and publishes modules. The module guide recommends moon.work for local dependencies, not equivalent to a reproducible artifact pin.",
+      "sources": [
+        "S22",
+        "S30"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "moon fmt and moon test are distinct. Snapshot update mode writes expected data rather than verifying its independence.",
+      "sources": [
+        "S19",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F32.property_testing"
+      ],
+      "support": "standard_library",
+      "note": "Properties can generate and shrink inputs using Arbitrary and Shrink. Keep reduced cases as independent regressions.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "The check implementation collects JSON diagnostics and separate hidden counts. Stable codes and offsets across versions were not established.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.wasm"
+      ],
+      "support": "tooling",
+      "note": "Build targets include native, linear Wasm and WasmGC. Inspect host imports, memory representation and target features separately.",
+      "sources": [
+        "S9",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F33.static_binary"
+      ],
+      "support": "unknown",
+      "note": "A C-facing static library can still depend on runtime support. Standalone deployment and the target dependency set were not established.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F33.c_abi"
+      ],
+      "support": "partial",
+      "note": "Selected native static library exports have documented C-facing types and ownership conventions; not a permanent ABI.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F34.semantic_edits"
+      ],
+      "support": "partial",
+      "note": "moon ide rename can compute or apply semantic edits. Recheck results independently; transaction and conflict handling not established.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F34.bounded_context"
+      ],
+      "support": "unknown",
+      "note": "The inspected outline and reference commands focus context; no explicit completeness guarantee under a hard token budget was established.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F34.freshness_checks"
+      ],
+      "support": "partial",
+      "note": "The proof command clears previous per-job reports before launch. This specific stale-result protection does not establish freshness of arbitrary generated edits.",
+      "sources": [
+        "S8"
+      ]
+    }
+  ]
+}

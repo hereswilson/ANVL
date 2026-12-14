@@ -24,6 +24,14 @@ points. The [concurrency comparison plan](../experiments/memory-model-001/concur
 expands F19-F26/P08 and RX-CONCURRENCY-PORTFOLIO; it does not create a competing
 feature register or claim that its planned threaded candidates have run.
 
+The [December handoff](feature-design-evidence-audit-2026.md#december-review-handoff)
+adds controls to the existing comparisons. In particular, [Poly](languages/poly.md)
+reports a case where full checker admission coexisted with wrong outcomes and
+higher token use. For the next change trial, count verified tasks at the
+consumer boundary and all retries, not just successful compiler invocations.
+[MoonBit](languages/moonbit.md) provides a contrasting way to deliver focused
+context; do not assume it saves review time.
+
 ## Product goals
 
 **First, preserve correct programs and the limits on what they can do.** A

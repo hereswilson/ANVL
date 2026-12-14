@@ -1,0 +1,724 @@
+{
+  "id": "poly",
+  "version_scope": "cognitive-fab/poly v1.8.0 release, snapshot 9931dc79481be0204f8f575fb17ee1d7bddab6b6 (2026-12-06), not Poly/ML. State-machine DSL and selected TypeScript compiler, reference checker and host runtime. M3/SR2/SR3 are earlier author reports, not reruns on this release.",
+  "reviewed_on": "2026-12-14",
+  "coverage_note": "Absence claims apply only to the standalone machine grammar, not to arbitrary host TypeScript. No third-party or host APIs are presumed to be DSL primitives. Unlisted cells are unreviewed; no compiler or service was run.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "Handlers bind let locals and pattern names lexically; writes target next-state fields, not local rebinding.",
+      "sources": [
+        "S1",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "An action parameter can hide a state field in v1 with a warning; pre.f disambiguates it. The checker restricts conflicting local names.",
+      "sources": [
+        "S1",
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Handlers select blocks with if/else and can reject on a failed require.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "partial",
+      "note": "The reference evaluator skips the right operand of false &&, true || and false implies. Not a universal ordering guarantee for host code.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.assignment_expression"
+      ],
+      "support": "absent",
+      "note": "No mutable handler locals or assignment as expression. Primed state writes are statements.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "absent",
+      "note": "The machine expression grammar has built-ins, not user-defined function calls or recursive subroutines. Repeated actions are not recursive handlers.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "Inclusive integer loop with bounded high endpoint and restricted body; compilation can duplicate the body up to its static bound.",
+      "sources": [
+        "S2",
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.break",
+        "F02.continue",
+        "F02.infinite_loop"
+      ],
+      "support": "absent",
+      "note": "The handler statement union admits bounded for, not open-ended loops or explicit iteration jumps. Rejection ends the step.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F16.nominal_typing"
+      ],
+      "support": "language",
+      "note": "A named record has all of its fields, no tag and nominal identity. Its lowered object representation does not imply structural typing.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums",
+        "F03.variants"
+      ],
+      "support": "language",
+      "note": "An enum names alternatives without payloads; union constructors may carry distinct finite fields.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "A union match can bind payload fields. Missing cases are diagnosed with PL1501; handler match does not silently fall through.",
+      "sources": [
+        "S1",
+        "S5",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "absent",
+      "note": "Payload literal tests are part of the pattern, but the arm grammar has no arbitrary when/if guard. A branch inside an arm is different.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "partial",
+      "note": "An integer-keyed map over 0..n stores n+1 indexed entries; a nonzero start is refused. This is not a layout or O(1) guarantee.",
+      "sources": [
+        "S2",
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.slice"
+      ],
+      "support": "absent",
+      "note": "The machine type grammar offers total finite maps, not growable vectors or slice views. Host arrays used in lowering do not add DSL operations.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation",
+        "F05.text_slicing",
+        "F05.substring_search",
+        "F05.split_join"
+      ],
+      "support": "absent",
+      "note": "Machine string expressions support equality and membership, not text construction or slicing APIs. Workflow metadata and host handlers have different rules.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer"
+      ],
+      "support": "partial",
+      "note": "Ranges and int admit negatives; the reference evaluator uses host numbers, truncates integer division towards zero and keeps dividend-signed remainder. No fixed-width interpretation assumed.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "unknown",
+      "note": "PL1204 checks a possible zero divisor. This does not establish a general overflow contract or exact large-integer behavior.",
+      "sources": [
+        "S1",
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas",
+        "F07.function_values",
+        "F07.higher_order"
+      ],
+      "support": "absent",
+      "note": "No user lambdas, function values or function parameters in the machine AST. Embedded arrows are syntax translated by a reader.",
+      "sources": [
+        "S2",
+        "S4",
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "language",
+      "note": "Intent and completion payloads permit named arguments; the checker also handles positional argument mapping on selected paths.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types"
+      ],
+      "support": "language",
+      "note": "Principal and Content can be stored and compared within narrow rules, not constructed by arbitrary source literals or dereferenced as host values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "An attached child shares the parent cascade. A detached child is a separate message target.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F11.methods",
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "No declaration for classes, inherited bases or methods on values in the DSL. A machine action is a transition, not method dispatch.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F15.generic_functions"
+      ],
+      "support": "absent",
+      "note": "The declaration grammar lacks user interfaces and polymorphic function definitions. Effect declarations and built-in parameterized types are not those mechanisms.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F16.flow_narrowing"
+      ],
+      "support": "language",
+      "note": "In guards and step/reject properties, a known action exposes its parameters; otherwise a bare name can denote a field.",
+      "sources": [
+        "S1",
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F17.refinement_types"
+      ],
+      "support": "partial",
+      "note": "Integer ranges restrict values. A narrower disclosed check set can still permit drift at runtime and is not a predicate proved over all inputs.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Within a project, use m or use m.M admits qualified machine names. No unqualified alias or general cross-project import.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F18.cyclic_modules"
+      ],
+      "support": "partial",
+      "note": "Cycles between used modules are permitted; self-use is rejected. Not general cyclic value initialization.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Write conflicts to the same field on one path are rejected with exceptions for statically distinct map keys. This is not alias tracking across host references.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F20.cancellation_cleanup"
+      ],
+      "support": "unknown",
+      "note": "A wired stop can reach active children. It does not establish which host resources are cleaned up on cancellation.",
+      "sources": [
+        "S1",
+        "S3",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants"
+      ],
+      "support": "language",
+      "note": "Require guards, state invariants, step, rejection and path properties constrain the transition. A clean instance is not proof that the specification matches user intent.",
+      "sources": [
+        "S1",
+        "S2",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Machine expressions have no direct host calls. A handler accumulates intents, which the host performs separately after acceptance and gating.",
+      "sources": [
+        "S1",
+        "S2",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "The host provides restricted wrappers and an explicit grant list may narrow child authority. Provider behavior and credentials still matter.",
+      "sources": [
+        "S3",
+        "S5",
+        "S14",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F24.formal_verification"
+      ],
+      "support": "tooling",
+      "note": "Reachability and translation checks inspect an explicit finite domain. The graph can hit a cap; selected vacuous implications do not count as clean.",
+      "sources": [
+        "S8",
+        "S9",
+        "S11",
+        "S35"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation"
+      ],
+      "support": "partial",
+      "note": "Explicit timer cancellation and optionally wired parent-terminal stops. Detached delivery is a message, not synchronous forced termination.",
+      "sources": [
+        "S1",
+        "S3",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F25.deadlines"
+      ],
+      "support": "partial",
+      "note": "Lease expiry and attempt timeouts can end the local wait with an unknown remote effect. They cannot prove the remote computation stopped.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors"
+      ],
+      "support": "language",
+      "note": "A detached instance address permits sends without direct state access. Bounded configurations test alternative delivery orders.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F26.isolation"
+      ],
+      "support": "partial",
+      "note": "The kernel assumes a single writer per instance. This is logical state isolation, not proof of OS process separation.",
+      "sources": [
+        "S1",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F27.durable_workflow"
+      ],
+      "support": "partial",
+      "note": "The runtime adds a ledger to a local SQLite transaction beside journal and outbox data. Crash behavior was not executed; no transaction spans external providers.",
+      "sources": [
+        "S1",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F27.deterministic_replay"
+      ],
+      "support": "tooling",
+      "note": "Replay compares recorded steps with reference execution and lowered accepted windows. It reuses recorded model responses, not new provider calls. Archived history may be unavailable.",
+      "sources": [
+        "S1",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F27.idempotency"
+      ],
+      "support": "partial",
+      "note": "Per-instance action IDs and per-intent retry keys serve different scopes. A new emission gets a different key; external deduplication is an explicit assumption.",
+      "sources": [
+        "S1",
+        "S12",
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F27.state_migration"
+      ],
+      "support": "partial",
+      "note": "PT11 describes pure shape migration and a diagnostic for missing expressions. A complete upgrade path was not established in the inspected implementation.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Exploration starts from a specified initial state. Replay and bounded retries do not establish convergence from an arbitrary corrupt state.",
+      "sources": [
+        "S1",
+        "S8",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits"
+      ],
+      "support": "partial",
+      "note": "Reachability exploration can stop with unexpanded states at a state-count cap. This is neither a byte budget nor a universal compiler time limit.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F29.annotations"
+      ],
+      "support": "partial",
+      "note": "Effect labels, class and risk tags carry metadata read by other tools. No general user annotation calculus inferred.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http",
+        "F30.http_client"
+      ],
+      "support": "partial",
+      "note": "A capability delegates a request to a host transport and exposes its response. It is not ambient networking or a standalone DSL HTTP library.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_redirects"
+      ],
+      "support": "partial",
+      "note": "A supplied transport must not auto-follow. The wrapper checks targets at each hop and limits redirects to five. No blanket guarantee for custom transport behavior.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F30.database_transactions"
+      ],
+      "support": "partial",
+      "note": "The runtime extends an existing SQLite transaction with step ledger events. This is internal, not a transaction API for user handlers.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "partial",
+      "note": "Installed handler-package files and manifests enter the certificate, verified against trusted keys on load. Hashing does not establish acceptable dependency behavior.",
+      "sources": [
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter"
+      ],
+      "support": "tooling",
+      "note": "Standalone formatting follows the Poly AST. TypeScript formatting belongs to the embedded host.",
+      "sources": [
+        "S2",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F32.linter"
+      ],
+      "support": "tooling",
+      "note": "Handler lint follows relative imports within the project; dependency contents may be bound without linting them.",
+      "sources": [
+        "S20",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server"
+      ],
+      "support": "partial",
+      "note": "The LSP service runs staged diagnostics and offers typed fixes. No completion or navigation claim.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "tooling",
+      "note": "Versioned JSON diagnostic structure with code, stage and location. Findings can include concrete witness traces and proposed edits.",
+      "sources": [
+        "S2",
+        "S9",
+        "S35"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "partial",
+      "note": "Machine/configuration check reuse includes toolchain identity and report inputs. Admission remains separate; this is not incremental native code generation.",
+      "sources": [
+        "S2",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F33.embedding"
+      ],
+      "support": "platform_api",
+      "note": "A TypeScript host loads a verified build and supplies transports. Not a generic native ABI.",
+      "sources": [
+        "S2",
+        "S14",
+        "S21",
+        "S26"
+      ]
+    },
+    {
+      "ids": [
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "The reference evaluator steps machines for translation validation and replay. Production uses generated modules.",
+      "sources": [
+        "S6",
+        "S7",
+        "S9",
+        "S10",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F34.semantic_edits",
+        "F34.freshness_checks"
+      ],
+      "support": "tooling",
+      "note": "Typed edits validate the target node digest and operation preconditions. Success still requires semantic rechecking.",
+      "sources": [
+        "S2",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F34.stable_identity"
+      ],
+      "support": "partial",
+      "note": "AST path hashes ignore formatting. Inserting a statement can shift sibling indexes; path identity alone is insufficient.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F34.authority_separation"
+      ],
+      "support": "partial",
+      "note": "MCP excludes human approve and accept operations but can expose ordinary admission. A narrow tool list is not absolute host authorization.",
+      "sources": [
+        "S22",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F34.replayable_evidence"
+      ],
+      "support": "partial",
+      "note": "A diagnostic can export a witness, and a seeded defect can require a particular finding. These check a declared property, not intent completeness.",
+      "sources": [
+        "S2",
+        "S33"
+      ]
+    },
+    {
+      "ids": [
+        "F34.provider_independence"
+      ],
+      "support": "partial",
+      "note": "The stdio tool protocol does not require a specific model provider. Task comparability across models is unverified.",
+      "sources": [
+        "S22",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "tooling",
+      "note": "The project reports a controlled four-arm, one-model comparison including scenario failures and token costs. Both Poly arms missed the primary win criterion; a later two-task sample is not a general result.",
+      "sources": [
+        "S28",
+        "S31",
+        "S37"
+      ]
+    }
+  ]
+}

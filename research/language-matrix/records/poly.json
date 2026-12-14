@@ -1,0 +1,596 @@
+{
+  "id": "poly",
+  "name": "Poly",
+  "version_scope": "cognitive-fab/poly v1.8.0 release, snapshot 9931dc79481be0204f8f575fb17ee1d7bddab6b6 (2026-12-06), not Poly/ML. State-machine DSL and selected TypeScript compiler, reference checker and host runtime. M3/SR2/SR3 are earlier author reports, not reruns on this release.",
+  "reviewed_on": "2026-12-14",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Machine semantics",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/04-semantics.md",
+      "inspected": "PS1–5, PS7, PS9–11, PS23: pre-state writes, ordered intents, framed rejection, abstract interpretation boundary, actor composition, kernel and external assumptions.",
+      "limits": "Runtime and provider obligations are premises, not conclusions of checking."
+    },
+    {
+      "id": "S2",
+      "title": "Language and tooling contracts",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/03-technical-spec.md",
+      "inspected": "PT1–4, PT6, PT11–13, PT14a, PT19, PT33: grammar, bounded unrolling, domain modes, witnesses, migration design and limits.",
+      "limits": "Some sections specify a design; implementation claims below cite code separately."
+    },
+    {
+      "id": "S3",
+      "title": "December 6 release",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/release-notes-v1.8.md",
+      "inspected": "Explicit abstention, wired descendant stops, optional narrower grants and a correction to same-named budget lookup across machines.",
+      "limits": "Author reports include environment-related failures, skips and pending tests. A release label is not evidence of universal safety."
+    },
+    {
+      "id": "S4",
+      "title": "Compiler syntax types",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-core/src/ast.ts",
+      "inspected": "Inspected declaration, statement, type and expression unions, handler argument and counted-loop forms.",
+      "limits": "Only the Poly surface, not the TypeScript implementation language."
+    },
+    {
+      "id": "S5",
+      "title": "Core checker",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-core/src/check/check.ts",
+      "inspected": "Inspected map domains, recursive records, possible zero division, overlapping writes, child grants and missing match alternatives.",
+      "limits": "Specific checks, not a proof of totality or arithmetic precision."
+    },
+    {
+      "id": "S6",
+      "title": "Reference evaluator",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-ref/src/eval.ts",
+      "inspected": "Boolean short circuiting, integer quotient, map and record interpretation, named environments.",
+      "limits": "Uses host numbers. Not evidence of arbitrary precision."
+    },
+    {
+      "id": "S7",
+      "title": "Reference step",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-ref/src/step.ts",
+      "inspected": "Handler environment, range iteration, intent accumulation, map writes and pattern payloads.",
+      "limits": "Independent of generated code, but not an independent requirements oracle."
+    },
+    {
+      "id": "S8",
+      "title": "Reachability engine",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-ref/src/explore.ts",
+      "inspected": "Graph retains states, outgoing edges, parent links and a visited index, differentiating escape, bound and collision.",
+      "limits": "Bounded exploration, not evidence of affordable memory use."
+    },
+    {
+      "id": "S9",
+      "title": "Translation check",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-ref/src/tv.ts",
+      "inspected": "Checks lowered verdicts, reasons, state including hidden representation, ordered intents and selected upper endpoints of cut classes against reference semantics.",
+      "limits": "A finite instance check, not global correctness, and not proof of host-handler behavior."
+    },
+    {
+      "id": "S10",
+      "title": "Code generator",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-lower/src/lower.ts",
+      "inspected": "Inspected emitted contract, state-step JS, invariants, effects and fault injection switches including wrong frame and reordered effects.",
+      "limits": "Source inspection only; generated artifacts not executed."
+    },
+    {
+      "id": "S11",
+      "title": "Non-vacuity analysis",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-ref/src/vacuity.ts",
+      "inspected": "Selected implications, conjunctions and quantified members have reachability checks on their premises.",
+      "limits": "Not every nesting is analyzed."
+    },
+    {
+      "id": "S12",
+      "title": "Retry analyzer",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-ref/src/retrysafe.ts",
+      "inspected": "PL4003 unguarded irreversible retries and PL4004 key horizon checks. Timeout and capped backoff computation; modeled delivery witness.",
+      "limits": "The delivery part is constructed, not a trace captured from a remote service."
+    },
+    {
+      "id": "S13",
+      "title": "Effect worker",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-runtime/src/worker.ts",
+      "inspected": "Expired leases, unknown attempts and WindowLapsed. lapsed compares elapsed time since the first matching allowed verdict with the declared window.",
+      "limits": "The observed reference point is the first allow, not a timestamp from the endpoint."
+    },
+    {
+      "id": "S14",
+      "title": "Host wrappers",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-runtime/src/capabilities.ts",
+      "inspected": "Transport injection, network target and redirect checks, keyed writes, method restrictions and credential boundary.",
+      "limits": "Does not establish an OS sandbox, transport trust or endpoint deduplication."
+    },
+    {
+      "id": "S15",
+      "title": "Transaction boundary",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-runtime/src/ledger-store.ts",
+      "inspected": "SQLite store extension records step and associated ledger events inside the existing transaction.",
+      "limits": "No cross-system transaction or general user database API implied."
+    },
+    {
+      "id": "S16",
+      "title": "Replay implementation",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/replay.ts",
+      "inspected": "Source re-evaluation and lowered replay on accepted windows use recorded decisions. Missing archived history and unrun gates are distinguished.",
+      "limits": "Cannot infer an external outcome missing from the journal."
+    },
+    {
+      "id": "S17",
+      "title": "Syntax identities",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-core/src/ids.ts",
+      "inspected": "Names and positional AST paths determine truncated path hashes, independent of formatting.",
+      "limits": "Index shifts can move IDs; not a unique persistent identity guarantee."
+    },
+    {
+      "id": "S18",
+      "title": "Checked fixes",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/fixes.ts",
+      "inspected": "Proposal carries node digest; stale edits are refused; embedded edits are read back and compared to the expected AST.",
+      "limits": "Local checks are not multi-file transactions or validation of intent."
+    },
+    {
+      "id": "S19",
+      "title": "Checker cache",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/cache.ts",
+      "inspected": "Key includes format and toolchain contents. Missing, unparsable or wrong-key entries miss. Admission avoids this cache.",
+      "limits": "A matching key is not authentication of the result payload."
+    },
+    {
+      "id": "S20",
+      "title": "Handler dependency closure",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/handlers.ts",
+      "inspected": "Tracks imports and package bytes including package manifests; lock digest recorded when available.",
+      "limits": "Installed package bytes are hashed, not linted. Trust in dependency behavior remains separate."
+    },
+    {
+      "id": "S21",
+      "title": "Runtime verification",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-runtime/src/load.ts",
+      "inspected": "verifyBuild checks loaded bytes, certificate, trust keys and associated policies.",
+      "limits": "No reproducible build or assurance of the publisher assumed."
+    },
+    {
+      "id": "S22",
+      "title": "Agent interface",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-agent/src/mcp.ts",
+      "inspected": "JSON-RPC command projection over standard streams; only named tool entries are exposed.",
+      "limits": "A transport is not a successful AI task."
+    },
+    {
+      "id": "S23",
+      "title": "Command registry",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/commands.ts",
+      "inspected": "Human approval and acceptance are omitted from agent tools; ordinary admission is exposed. Edit-check and lint handler commands have distinct scopes.",
+      "limits": "Do not infer the server is read-only or every command requires human approval."
+    },
+    {
+      "id": "S24",
+      "title": "Editor service",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-agent/src/lsp.ts",
+      "inspected": "Staged diagnostics, actions and standalone formatting; fuller checks on save.",
+      "limits": "No completion or navigation parity claim."
+    },
+    {
+      "id": "S25",
+      "title": "Embedded Poly",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-embed/src/read.ts",
+      "inspected": "TypeScript compiler API reads specified syntactic forms into Poly nodes; rejects forms outside the subset.",
+      "limits": "Host-language syntax does not extend machine semantics."
+    },
+    {
+      "id": "S26",
+      "title": "Implementation manifest",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/package.json",
+      "inspected": "Private npm workspace with Node >=22, TypeScript build, compiler and vendor packages.",
+      "limits": "These dependencies belong to the toolchain, not a package language in Poly."
+    },
+    {
+      "id": "S27",
+      "title": "Implementation experience",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/examples/language-findings.md",
+      "inspected": "Findings 3, 5, 7 and 16: state size, shadowing, admission reuse and a retracted heap explanation.",
+      "limits": "Local author observations from earlier examples, not comparable benchmarks."
+    },
+    {
+      "id": "S28",
+      "title": "M3 agent comparison",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/m3/report.md",
+      "inspected": "Ten tasks, four arms, five runs each, matched caps and independent scenario tests. Read primary outcomes, baseline floor, deviations and range failures.",
+      "limits": "Vendor-run historic toolchain, single model. A failed scenario is not necessarily a distinct bug."
+    },
+    {
+      "id": "S29",
+      "title": "Strict-domain patch",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/v1/sr/s400-on-b8a8cfb.patch",
+      "inspected": "Default handling for checked action parameters changed in the older toolchain.",
+      "limits": "A historical intervention, not a guarantee about every current input."
+    },
+    {
+      "id": "S30",
+      "title": "SR2 rescoring",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/v1/sr/sr2-report.txt",
+      "inspected": "Range refusals changed failing scenarios to passes on saved deliveries without changing their clean verdicts.",
+      "limits": "Rescoring existing deliveries is not a fresh agent run."
+    },
+    {
+      "id": "S31",
+      "title": "SR3 selected follow-up",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/v1/sr/sr3-report.txt",
+      "inspected": "Twenty T3/T7 task runs in the Poly arms, compared to twenty prior runs; token and primary scenario outcomes by arm.",
+      "limits": "Selected repeat, not all arms or all tasks. No independent rerun."
+    },
+    {
+      "id": "S32",
+      "title": "Prior release limits",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/release-notes-v1.7.md",
+      "inspected": "Rules listing omits embedded modules and is not enforcement. The hand-written refund demo is not a measured baseline.",
+      "limits": "Earlier release; v1.8 carries forward these limitations."
+    },
+    {
+      "id": "S33",
+      "title": "Seeded defect checks",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/defects.ts",
+      "inspected": "In-memory source changes paired with expected findings, distinct from ordinary tests.",
+      "limits": "Only the specified artificial mistakes are exercised."
+    },
+    {
+      "id": "S34",
+      "title": "Runtime integration",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-runtime/src/runtime.ts",
+      "inspected": "Wired child stops, grant narrowing prior to budget checks and certification fault controls.",
+      "limits": "A stop request is not proof of cleanup or timely delivery."
+    },
+    {
+      "id": "S35",
+      "title": "Check pipeline",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/packages/poly-check/src/pipeline.ts",
+      "inspected": "Tracks omitted stages, vacuity and inconclusive verdicts apart from findings.",
+      "limits": "No evidence that all intended requirements were specified."
+    },
+    {
+      "id": "S36",
+      "title": "Layer and trust split",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/02-architecture.md",
+      "inspected": "Poly composes model checking, a reference interpreter, a generated machine, policies and a separate execution kernel.",
+      "limits": "Design scope; do not conflate a modeled action with its handler."
+    },
+    {
+      "id": "S37",
+      "title": "SR3 reported aggregates",
+      "url": "https://github.com/cognitive-fab/poly/blob/9931dc79481be0204f8f575fb17ee1d7bddab6b6/docs/v1/sr/sr3-analysis.json",
+      "inspected": "Read the reported run counts and token components including cache reads.",
+      "limits": "Not independently reproduced and not a bill or measure of source brevity."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lexical lets, if/else, integer operators and guarded transition handlers. Actions are not general function calls.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4",
+        "S6"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "A finite inclusive for expands to guarded copies under a known upper bound; it cannot serve as an unbounded event loop.",
+      "sources": [
+        "S2",
+        "S4",
+        "S7"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Nominal records, enums and tagged alternatives with payload matching. An uncovered union case can be rejected before exploration.",
+      "sources": [
+        "S1",
+        "S2",
+        "S5"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Total finite maps use enum or zero-based range keys; the latter lower to fixed-length JSON arrays. Not arbitrary growable containers.",
+      "sources": [
+        "S2",
+        "S5",
+        "S6"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String inputs have finite check domains. Machine expressions compare for equality or membership rather than offering general text processing.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer ranges and signed quotient/remainder, with a static zero-divisor check. Host number operations do not establish exact unbounded arithmetic.",
+      "sources": [
+        "S1",
+        "S5",
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "absent",
+      "note": "Machine syntax has handlers but no user function values, lambda or capture construct. Embedded TypeScript is a restricted front end.",
+      "sources": [
+        "S2",
+        "S4",
+        "S25"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Configuration properties quantify and aggregate over bounded groups. No general lazy sequence protocol in handler expressions.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Named payload arguments occur in intent/completion forms; not a general variadic function ABI.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "A machine encapsulates state and actions; parent and child machines compose. A detached address is not field access.",
+      "sources": [
+        "S1",
+        "S2",
+        "S34"
+      ]
+    },
+    "F11": {
+      "support": "absent",
+      "note": "The standalone grammar has field projections and action messages, not user methods, properties or extensions.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Typed action surfaces constrain messages but are not general trait implementations with conformance or coherence rules.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "The host supplies transports through runtime interfaces. This is not a machine-level dynamic type or loadable plugin ABI.",
+      "sources": [
+        "S14",
+        "S25"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Composition and signals replace subclassing in the closed machine grammar; no inheritance declaration.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Map and address constructors take types and literals can need an expected type. No user-defined generic functions are exposed by that grammar.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Records are nominal, action guards narrow parameter visibility, and tagged constructors are explicit. Policy Tri is not machine Bool.",
+      "sources": [
+        "S1",
+        "S2",
+        "S6"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Ranges constrain integer values. A narrower check domain may only be an assumption; it is not a universal proof of a dependent type.",
+      "sources": [
+        "S1",
+        "S2",
+        "S5"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Project-local use declarations select qualified machine names. Cycles are permitted but not arbitrary cross-project imports.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Handlers read a snapshot; disjoint map writes can compose, overlapping writes on a path are diagnosed. This is not move or borrow checking.",
+      "sources": [
+        "S1",
+        "S5",
+        "S7"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Explicit timer cancellation, deadlines and optional child stop paths control work. No general destruction-on-scope-exit claim for host resources.",
+      "sources": [
+        "S1",
+        "S3",
+        "S13",
+        "S34"
+      ]
+    },
+    "F21": {
+      "support": "unknown",
+      "note": "The checker retains a graph in a Node process and the kernel persists state. A source-level collector contract or cycle policy was not established.",
+      "sources": [
+        "S8",
+        "S15",
+        "S26"
+      ]
+    },
+    "F22": {
+      "support": "not_applicable",
+      "note": "The reviewed surface is a finite machine DSL with opaque addresses and host messages; native layout and raw pointer control belong outside it.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "A rejected step records its reason without state change. Unhandled actions and effect failure, exhaustion and optional abstention are distinct outcomes.",
+      "sources": [
+        "S1",
+        "S3",
+        "S7"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Declared invariants and path properties constrain pure transition logic. Effects are intents; the policy and runtime mediate actual authority.",
+      "sources": [
+        "S1",
+        "S2",
+        "S14",
+        "S35"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Timer and cancellation intents, worker leases and opt-in parent-terminal stops are not forced cancellation of arbitrary host work.",
+      "sources": [
+        "S1",
+        "S3",
+        "S13",
+        "S34"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Detached actors exchange messages. Configurations explore delivery order under bounds; attached children use a different atomic cascade.",
+      "sources": [
+        "S1",
+        "S2",
+        "S8"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Journaled execution, duplicate-action keys, replay and scoped retries. Provider assumptions and downtime still matter. PT11 specifies migration; delivery unverified.",
+      "sources": [
+        "S1",
+        "S2",
+        "S13",
+        "S15",
+        "S16"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "The compiler unrolls bounded loops and emits contracts and machine modules. This is not arbitrary user-supplied compile-time code.",
+      "sources": [
+        "S2",
+        "S4",
+        "S10"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Effect kinds, labels and risk tags declare inspectable metadata. Not runtime reflection over arbitrary values.",
+      "sources": [
+        "S2",
+        "S3",
+        "S10"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "The host provides transports via checked wrappers. The runtime uses SQLite for journaling and outbox state; neither is ambient SQL/network access in handlers.",
+      "sources": [
+        "S14",
+        "S15",
+        "S26"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Project manifests and installed-package hashes bind dependencies to a build. npm workspaces build Poly itself; hashing is not vetting package behavior.",
+      "sources": [
+        "S2",
+        "S20",
+        "S21",
+        "S26"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Diagnostics, fixes, editor integration, dependency-keyed check reuse and fault seeding. Omitted and vacuous checks must be distinguished from success.",
+      "sources": [
+        "S11",
+        "S18",
+        "S19",
+        "S24",
+        "S33",
+        "S35"
+      ]
+    },
+    "F33": {
+      "support": "tooling",
+      "note": "Node/TypeScript runtime, generated JavaScript machine modules and a restricted embedded front end. No inference about native or Wasm execution.",
+      "sources": [
+        "S10",
+        "S21",
+        "S25",
+        "S26"
+      ]
+    },
+    "F34": {
+      "support": "tooling",
+      "note": "AST-targeted fixes, stale checks, command schemas and recorded agent trials. A grant, admitted build and correct application are separate judgments.",
+      "sources": [
+        "S17",
+        "S18",
+        "S22",
+        "S23",
+        "S28",
+        "S31"
+      ]
+    }
+  },
+  "review": {
+    "design": "Poly makes the agent-authored state transition the subject of checking and execution, leaving the host responsible for external work. State invariants alone cannot rule out repeated intents if state never changes [S1,S2,S36].",
+    "implementation": "The compiler emits a contract, executable JavaScript and property modules. The reference explorer retains reachable states, edges and discovery parents. Translation validation compares outcomes, reasons, state and ordered intents over the checked instance [S7,S8,S9,S10]. A separate loader verifies the artifacts; the ledger extends SQLite transactions [S15,S21].",
+    "strengths": "Executable counterexamples connect a failure to its path. Boundary checks distinguish a type escape, a value outside the finite sample and an exhausted search. Selected properties with unreachable premises do not earn ordinary success [S8,S11,S35].",
+    "tradeoffs": "Reachable configurations multiply with message orders. Even linear storage in the explicit graph can be expensive: a project example exhausted its heap with a wide amount range, but a different reported heap slowdown was retracted after isolating concurrent load. Treat both as upstream observations. Prior checks can be cached, but trust-sensitive admission does not reuse that cache [S8,S19,S27].",
+    "boundary": "Suppose an irreversible request reaches its endpoint, then the worker loses the acknowledgement. Two attempts of 100 ms and one 50 ms backoff give a 250 ms modeled horizon: a 249 ms key window is too short. Even 250 ms cannot cover arbitrary downtime. The worker checks elapsed time from the first allow, and the endpoint must actually honor the key. A new emission has a new identity [S1,S12,S13,S14].",
+    "alternatives": "Compare ordinary typed handlers plus independent scenario tests, a separate finite-state model, or a checked transition language. The first avoids a second representation, the second risks model drift, the third must pay exploration and host-integration costs. A local transaction can be simpler when no external effect crosses its boundary [S15,S28,S36].",
+    "anvl_action": "B8/F32/F34: extend the existing verified-change comparison with stale fixes and a consumer oracle. B10/F24: trial an explicit vacuity control for bounded checks. B5/B7/F27: compare recorded and externally observed effects only at an authorized retryable consumer. See research/languages/poly.md; no proposal to require a new DSL or certificate for ordinary programs [S9,S11,S16,S18].",
+    "experiment": "Unrun: compare a normal patch plus clean recheck with an anchored suggestion and replay. Keep the same user requirement and inputs. Move a line, then change a guard at its old address; reject stale application. Seed a disabled guard and a never-triggered premise. Check exact results, denial and side effects separately. Track latency, peak memory, tokens, human corrections and delivered correct tasks. Reject stale acceptance, scope expansion or cost without improvement [S17,S18,S28,S33].",
+    "ai_native": "In the project's historical M3 study both Poly arms delivered admitted programs but neither won: each used about 3.5 times the tokens per delivery of plain TypeScript, which had zero primary failures. A strict-domain patch fixed selected saved failures; the later two-task repeat reported 0/20 runs with primary failures versus 5/20 previously. Neither demonstrates general superiority. Some commands requiring a person are excluded from MCP, not every action that can change state [S22,S23,S28,S29,S30,S31,S37].",
+    "open_questions": "Documentary review complete for the named DSL snapshot. Revisit when the grammar, admission defaults, retry-window clock, provider guarantees, kernel or study protocol changes. Actual target deduplication, memory bounds, migration support, recovery and productivity remain unqualified here [S1,S2,S13,S27,S28]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

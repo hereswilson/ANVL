@@ -27,9 +27,9 @@ not a guarantee. A decision-time review takes precedence over the calendar.
 | Interval | Projects | Reason |
 | --- | --- | --- |
 | Weekly | `blood`, `sun`, `vx`, `kaikai` | Partial reviews with changing interfaces or pending compiler evidence. |
-| Every two weeks | `rust`, `lean`, `zig`, `mojo` | Bootstrap, verification tooling and native comparisons. A release does not change a pin. |
-| Every six weeks | All other active roster IDs | Rotate oldest first, including previously reviewed projects. |
-| Every thirteen weeks | `ada-spark`, `cpp`, `dafny`, `datalog-souffle` | Slower standards or selected assurance comparisons. |
+| Every two weeks | `rust`, `lean`, `zig`, `mojo`, `moonbit` | Bootstrap, verification tooling, active release candidates and native comparisons. A release does not change a pin. |
+| Every six weeks | `poly` and all other unlisted active roster IDs | Rotate oldest first, including previously reviewed projects. |
+| Every thirteen weeks | `ada-spark`, `cpp`, `dafny`, `datalog-souffle`, `dada`, `austral` | Standards, selected assurance comparisons and less frequent upstream snapshots. |
 | At use | `clu`, `interlisp`, `oberon`, `self` | Historical comparisons here, not claims that implementations are inactive. |
 
 Keep a compact last-success date and source ref by cohort in the thread
@@ -38,6 +38,15 @@ prior success, start at the dated review or mark the gap unknown. After an
 inaccessible page, try one official alternative, log the missed interval and
 move on; do not reset the success date. Redistribute attention if a project
 changes pace. No separate timer or checked-in report per language.
+
+Initial success for the [four December reviews](README.md#december-reviews):
+2026-12-14 UTC. Check MoonBit's release notes plus affected docs/core/Moon
+sources, Poly's domain and agent reports, and Dada and Austral's upstream
+commits. The linked profiles own exact starting revisions. A completed
+review stays in rotation. Report candidate corrections by source, revision
+and affected F/child ID; a later reviewed edit updates only those claims.
+An unchanged screen does not redate a deep review. New IDs inherit the
+default interval without a scheduler edit.
 
 ## Coverage and efficiency
 

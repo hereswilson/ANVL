@@ -25,7 +25,8 @@ new features or cross-language benchmarks.
 
 The owner-requested [deep-review successor and generated matrix](../language-matrix/README.md)
 covers all 49 catalogued language/families, Lean and the twelve queued candidates,
-plus Sun, Vx, Kaikai and [Blood](blood.md): 66 ids in the
+plus Sun, Vx, Kaikai, [Blood](blood.md) and the [four December reviews](#december-reviews):
+70 ids in the
 [roster](../language-matrix/roster.json) as of 2026-12-14.
 Use its live per-language documentary state, source-qualified feature cells and
 ANVL comparison for the expanded work. The original campaign and addition queue
@@ -178,7 +179,8 @@ no prose note in this folder; their generated profiles are
 [Effekt](../language-matrix/profiles/effekt.md), [Mojo](../language-matrix/profiles/mojo.md),
 [Nix](../language-matrix/profiles/nix.md) and [Dhall](../language-matrix/profiles/dhall.md).
 Those 53 prose notes are linked here. The 2026-12-14 addition of
-[Blood](blood.md) brings the total to 54 notes plus the twelve profiles above.
+[Blood](blood.md) brought the total to 54 notes. The four December reviews
+bring it to 58 notes plus the twelve profiles above.
 
 ## Additional language review queue
 
@@ -223,22 +225,24 @@ Pin the relevant version/target and define an independent oracle, plausible faul
 control, cost measures and stopping rule before execution. Preserve the original
 campaign census as historical; do not count queued names as completed screenings.
 
-### Emerging leads outside the roster — December 14, 2026 UTC
+### December reviews
 
-Primary-source screens only. These are not completed profiles, weekly
-assignments or requests for new features. Promote a lead when a concrete
-comparison becomes useful; no outside compiler was run.
+**Complete for these four source snapshots, December 14, 2026 UTC.** The
+[broad matrix](../language-matrix/MATRIX.md) records each as
+`documented_review`. All 34 families were considered for each, including
+explicit unknowns. No external compiler was run. A complete review describes
+what is known at a revision, not the last word on a living project.
 
-| Lead | What distinguishes it | Decision and test before adopting anything |
+| Review | Best transfer to ANVL | Reopen when |
 | --- | --- | --- |
-| [MoonBit Proof](https://docs.moonbitlang.com/en/latest/language/verification.html) | Source-level contracts lower to Why3 and external solvers. [Typed failures](https://docs.moonbitlang.com/en/latest/language/error-handling.html) also make the error path visible. | Highest priority at the next B10 decision: compare an implementation-linked contract with our separate Lean model on a wrong returned value. List trusted definitions and translation steps. Stop if neither catches more than the independent example test. |
-| [Poly](https://github.com/cognitive-fab/poly) | Proposes finite-state checks plus replay for software written by agents. Exhaustiveness is relative to declared domains, not the outside world. | B7/B8: for a retryable operation, interrupt after an effect but before its acknowledgement. Reject duplicated effects even if the local log replays identically. Defer until a durable-operation use case. |
-| [Dada](https://dada-lang.org/) | Experimental Wasm component language. The project describes an ongoing redesign, not a frozen interface. | B9: wait for a pinned component example; compare an owned value crossing the boundary twice, including release on failure. A Core Wasm module alone does not answer this. |
+| [MoonBit](moonbit.md) | Keep checked overflow and proof assumptions visible; report omitted references or diagnostics. | Proof arithmetic, core async, semantic tooling or the final 1.0 distribution changes. |
+| [Poly](poly.md) | Check inputs outside the modeled domain. Count a correct delivery, not just checker acceptance. | Domain defaults, agent study, retry key or expiry rules change. |
+| [Dada](dada.md) | Distinguish checking, code generation and actual execution. Reuse the existing mixed-operator cases. | Grammar and implementation converge, or component emission, liveness or execution becomes available. |
+| [Austral](austral.md) | Make ownership on refusal explicit and test host authority independently of types. | Allocation failure, linearity, built-in access or foreign interfaces change. |
 
-For a longer-standing contrast, [Austral](https://austral-lang.org/spec/spec.html)
-combines linearity and capabilities. Compare a missing release, double
-release and explicit transfer against [Blood](blood.md) before considering
-stronger ownership requirements. This is prior art, not a new release.
+The [watch](watch.md#per-project-cadence) screens for those changes. Keep
+older observations attached to their revisions. A material change reopens
+the affected questions, not every language.
 
 ## Evidence and disposition
 

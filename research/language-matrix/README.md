@@ -5,9 +5,12 @@ The owner requested deeper coverage of all 49 catalogued language/families,
 Lean, and the twelve queued candidates: the original **62-comparator** scope.
 The owner added [Sun](../languages/sun.md), [Vx](../languages/vx.md) and
 [Kaikai](../languages/kaikai.md) on 2026-10-05, then [Blood](../languages/blood.md)
-on 2026-12-14. The [live roster](roster.json) now covers **66 comparators plus
-ANVL**. The four additions are partial screenings, not completed deep
-dives. Frozen campaign hashes, denominators and checkpoint 021 remain historical;
+on 2026-12-14. These first four additions remain partial. The next
+[four reviews](../languages/README.md#december-reviews) are complete for their
+cited snapshots: [MoonBit](profiles/moonbit.md), [Poly](profiles/poly.md),
+[Dada](profiles/dada.md) and [Austral](profiles/austral.md). The
+[live roster](roster.json) now covers **70 comparators plus ANVL**.
+Frozen campaign hashes, denominators and checkpoint 021 remain historical;
 the dated dossiers record additions separately rather than inflating them.
 The earlier Sun progress-ledger annotation could not be written; that frozen
 62-subject ledger is deliberately unchanged here. Do not treat its roster
@@ -285,6 +288,16 @@ redirect, malformed/oversized-body and interrupted-cleanup cases. These are prop
 qualification checks, not experiments executed in this inventory update.
 
 ## Keeping granular research current
+
+Completion is scoped to the cited version and the [review criteria](#deep-review-acceptance).
+Use the existing `documented_review` state for a completed documentary review,
+including explicit limits. A new release is a reason to check affected rows,
+not automatic invalidation or promotion. Preserve dated sources, add the
+new source and identify the rows it supersedes. If a change undermines a
+material conclusion and cannot yet be reconciled, use `partial_review`
+with the conflict and a concrete reopening condition. New projects join via
+the roster, source and detail records, language index and [watch](../languages/watch.md).
+Do not replace snapshot dates on the strength of a release listing alone.
 
 1. Review the question's exact meaning and source version. Check the mechanism,
    limitations and a counterexample before adding a classified claim. Preserve

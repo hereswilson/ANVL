@@ -19,7 +19,7 @@ navigation order, not permission to implement an unapproved design.
 | What actually governs behavior? | [Specification graph](spec/spec-graph.json), its normative assets and accepted decisions indexed below | Research, implementation behavior and historical guide prose cannot override accepted authority. |
 | How do we research, challenge, implement and qualify changes? | [CONTRIBUTING](CONTRIBUTING.md) | One pressure-test checklist plus TDD, oracle, evidence and upkeep rules. Review duties are not all machine-enforced. |
 | Which capabilities exist or are missing? | [Feature inventory](research/language-feature-inventory-2026.md) | Owns F01-F34 and bounded support status; not a parity score. |
-| What do other languages have, what do we want, and what remains in ANVL? | [Individual feature inventory](research/language-matrix/SUBFEATURES.md), [broad language matrix](research/language-matrix/MATRIX.md), [method and research ownership](research/language-matrix/README.md), [generator](tools/language_matrix.py) and [tests](tools/test_language_matrix.py) | The live roster includes ANVL's comparisons with Sun, Vx, Kaikai and Blood outside frozen checkpoint 021. Precise subfeatures retain separate intent, documentary and execution states; unknown children never inherit parent support and candidates do not approve semantics. |
+| What do other languages have, what do we want, and what remains in ANVL? | [Individual feature inventory](research/language-matrix/SUBFEATURES.md), [broad language matrix](research/language-matrix/MATRIX.md), [method and research ownership](research/language-matrix/README.md), [generator](tools/language_matrix.py) and [tests](tools/test_language_matrix.py) | The live roster includes ANVL's comparisons with the [later additions](research/languages/README.md) outside frozen checkpoint 021. Precise subfeatures retain separate intent, documentary and execution states; unknown children never inherit parent support and candidates do not approve semantics. |
 | Which alternatives and prospective ideas should we compare? | [Comparison register](research/feature-comparison-and-prospects-2026.md) | Owns P01-P09 routing and language comparisons; AI/HC/RI catalogs stay linked prior-art inputs. |
 | What have we learned from a particular language? | [Language research records](research/languages/README.md) | The original fifty-record screening and twelve-entry addition queue retain their dated scope; the matrix above owns expanded review states. Findings are not whole-language completion or feature approval; overlapping ideas reuse capability comparisons. |
 | How will the language/history research become development decisions? | [Completed finite language-learning campaign](experiments/process-018/language-campaign.md) and [prioritized handoff](research/feature-comparison-and-prospects-2026.md) | 50 selected-question records, ten batch reviews and 72 routed dispositions; research completion is not feature completion. Explicit development gates remain. |
@@ -47,6 +47,10 @@ The October 5 partial screenings of [Sun](research/languages/sun.md),
 ownership/concurrency, bundles, placement/compiler cost and agent-workflow
 counterevidence into existing consumers. [Blood](research/languages/blood.md)
 adds examples of guarded fast paths and definition-level rechecking.
+[MoonBit](research/languages/moonbit.md), [Poly](research/languages/poly.md),
+[Dada](research/languages/dada.md) and [Austral](research/languages/austral.md) add
+specific checks for arithmetic proofs, real task outcomes, backend execution
+and ownership on failure to the [existing comparisons](research/feature-design-evidence-audit-2026.md).
 The [shared language watch](research/languages/watch.md)
 tracks relevant updates with bounded, explicitly reported coverage. These are
 not executed qualification, approved ANVL features or another LOG prerequisite.

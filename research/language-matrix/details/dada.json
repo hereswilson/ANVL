@@ -1,0 +1,541 @@
+{
+  "id": "dada",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "Dada experimental compiler and syntax specification at dada-lang/dada 3b6b734230898ba4f8c0ecb4af98df4f9d2179a1 (2026-02-21 merge), inspected 2026-12-14 UTC. Separate author essays are design rationale, not a release contract. Review of source and upstream fixtures, not compiler execution, WIT conformance or a language safety claim.",
+  "coverage_note": "Syntax, checker, emitter and proposed runtime properties are distinct. Absent means explicitly unimplemented or outside the enumerated grammar at this pin. No execution. Unlisted questions remain unreviewed.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "The statement grammar distinguishes a mutable local and permits assignment to a place. No enforcement claim for unmarked bindings.",
+      "sources": [
+        "S3",
+        "S4",
+        "S36"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "The checker extends the environment with the new name for following statements, not for its own initializer.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "unknown",
+      "note": "An initializer may be omitted. The declaration rule does not say whether all reads must follow a write.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "An if expression can have else-if and else branches. Blocks use the last expression for their value.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "The specification requires short circuit and checking produces nested branches. Mixed-operator precedence separately conflicts with the implementation.",
+      "sources": [
+        "S4",
+        "S5",
+        "S6",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Named functions accept typed arguments; a return can supply an expression starting on the same line. Direct calls and returns have lowering paths.",
+      "sources": [
+        "S2",
+        "S4",
+        "S8",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.infinite_loop"
+      ],
+      "support": "absent",
+      "note": "No dedicated looping production in the pinned statement and expression grammar or corresponding parser entry points. This does not preclude recursion.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5",
+        "S36"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "absent",
+      "note": "No such control transfer in the listed statement or expression forms at this pin.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5",
+        "S36"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Struct declarations introduce named fields and methods. Do not rely on the unimplemented braced expression for construction.",
+      "sources": [
+        "S2",
+        "S8",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "unknown",
+      "note": "An internal tuple of known arity and an empty tuple for unit do not establish public tuple syntax or destructuring.",
+      "sources": [
+        "S4",
+        "S9",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "unknown",
+      "note": "The type examples mention Vec without defining storage growth or a public collection API.",
+      "sources": [
+        "S7",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation"
+      ],
+      "support": "absent",
+      "note": "The pinned string specification explicitly marks interpolation unimplemented. Conversion rules are unresolved.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "Checker uses the bytes of parsed literal text; the prelude changes a static byte pointer into String. ByteLiteral lowering is unfinished. General string validity and indexing remain open.",
+      "sources": [
+        "S8",
+        "S12",
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.unsigned_integer"
+      ],
+      "support": "language",
+      "note": "Signed and unsigned 8/16/32/64-bit types and pointer-sized integers are registered. Wasm maps narrow values into i32; overflow is a separate question.",
+      "sources": [
+        "S15",
+        "S23",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "partial",
+      "note": "The primitive registry and Wasm layout cover f32 and f64. The literal chapter does not specify source floating-point behavior.",
+      "sources": [
+        "S15",
+        "S23",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "unknown",
+      "note": "The numeric chapter leaves overflow open. Carrier widths do not settle checking or wrapping.",
+      "sources": [
+        "S15",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "unknown",
+      "note": "Checked direct calls do not establish that a function can be passed or returned as a value; the checker flags this distinction as unfinished.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "absent",
+      "note": "The specified call takes an expression list without labels. Labeled fields belong to the distinct constructor form.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Class bodies contain fields and methods. Field visibility is private to the module by default; pub and export have distinct scopes.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors"
+      ],
+      "support": "partial",
+      "note": "A class with positional inputs receives a synthesized constructor. The separate braced expression checker is unfinished and its fixture expects an internal failure.",
+      "sources": [
+        "S2",
+        "S8",
+        "S20",
+        "S37"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "partial",
+      "note": "The specification gives structs value semantics versus classes with reference semantics. Independent runtime copying and cleanup have not been established.",
+      "sources": [
+        "S2",
+        "S12",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Aggregate bodies declare functions, including a permission-qualified receiver; field syntax can name a method followed by a call.",
+      "sources": [
+        "S2",
+        "S4",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "Neither class nor struct syntax lists a parent or base-class list. Restricted to these productions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "Classes, structs and functions accept type and permission parameters. The main function has a separate restriction.",
+      "sources": [
+        "S2",
+        "S7",
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "An unannotated local gets a fresh variable and an assignability requirement when initialized. No inference completeness guarantee.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Where clauses allow permission predicates, translated to combinations such as unique and lent. Not general trait bounds.",
+      "sources": [
+        "S2",
+        "S11",
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "partial",
+      "note": "The same-name subtype relation consults variance for generic arguments; no claim about user-selectable variance.",
+      "sources": [
+        "S26"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "partial",
+      "note": "The Wasm declaration worklist distinguishes function plus generic arguments and reuses an existing index. This does not show all variants produce distinct machine code.",
+      "sources": [
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing"
+      ],
+      "support": "partial",
+      "note": "The checker compares named types by name identity before matching generic arguments. No complete structural compatibility result inferred.",
+      "sources": [
+        "S26",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Files define modules, use can rename an import, and pub is crate scope while export addresses external users. These are not Wasm exports.",
+      "sources": [
+        "S2",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves"
+      ],
+      "support": "partial",
+      "note": "The specified give operation transfers ownership. The emitter loads a representation but that alone cannot certify use-after-transfer rejection.",
+      "sources": [
+        "S4",
+        "S7",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Read and mutable access may carry place restrictions in types and IR. Placeholder liveness prevents inferring precise last-use guarantees from these forms.",
+      "sources": [
+        "S7",
+        "S10",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes"
+      ],
+      "support": "unknown",
+      "note": "The author proposes sibling-dependent views, but the pinned liveness predicate is constant. End-to-end dangling reference rejection has not been shown.",
+      "sources": [
+        "S10",
+        "S33"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors"
+      ],
+      "support": "partial",
+      "note": "Design goals allow early drops for releasing resources. Assignment lowering still calls out a missing drop; scope-exit timing is not established.",
+      "sources": [
+        "S12",
+        "S35"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "partial",
+      "note": "An author design example uses counted heap backing. Sharing is unfinished in the inspected emission path. No cycle or runtime-cost claim.",
+      "sources": [
+        "S12",
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers"
+      ],
+      "support": "partial",
+      "note": "A generic Pointer type occurs in the bundled prelude and the static-data constructor. This is not evidence of general address arithmetic.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "The unsafe function marker is parsed; the literal constructor documents an indefinitely valid buffer. No proof of call-site enforcement.",
+      "sources": [
+        "S2",
+        "S22",
+        "S36"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "An async marker changes the caller-visible result type. It does not establish checked sets of host permissions or all observable effects.",
+      "sources": [
+        "S2",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await",
+        "F25.futures"
+      ],
+      "support": "partial",
+      "note": "The type checker creates and requires a future. Lowering currently evaluates the operand synchronously, not through demonstrated task suspension.",
+      "sources": [
+        "S4",
+        "S8",
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "The supplied compiler test harness compares diagnostics, probes and spec IDs. Generation can be disabled; a pass need not mean execution.",
+      "sources": [
+        "S18",
+        "S19",
+        "S38"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "Porcelain emits structured test results, not a stable type-error code protocol. Inspect expected-failure and phase annotations.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "partial",
+      "note": "A compiler instance can update source contents; generation queries use Salsa. The inspected CLI creates a new compiler per command. No reuse benchmark.",
+      "sources": [
+        "S16",
+        "S17",
+        "S24",
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F33.wasm"
+      ],
+      "support": "partial",
+      "note": "The emitter constructs a Core module from reachable instances. The inspected run path discards bytes, so component linkage and program execution are unverified.",
+      "sources": [
+        "S13",
+        "S14",
+        "S16",
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F34.bounded_context"
+      ],
+      "support": "partial",
+      "note": "Source-span queries can request AST or type observations. No context budget, completeness indicator or guaranteed relevance.",
+      "sources": [
+        "S18",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F34.freshness_checks"
+      ],
+      "support": "partial",
+      "note": "A formerly expected crash that stops happening fails its expectation. A different unwind can still satisfy it, so this is not revision-bound evidence.",
+      "sources": [
+        "S19",
+        "S20"
+      ]
+    }
+  ]
+}

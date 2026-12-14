@@ -44,6 +44,12 @@ review of data-path selection, resource use, service and failure contracts,
 and incremental verification. The [individual claims](language-matrix/detail-profiles/blood.md)
 describe project examples, not new ANVL support.
 
+The [December reviews](languages/README.md#december-reviews) add MoonBit
+(F04/F20/F24/F32), Poly (F24/F27/F34), Dada (F01/F19/F33) and Austral
+(F19/F20/F24) to the live source map. The [comparison handoff](feature-design-evidence-audit-2026.md#december-review-handoff)
+routes their failure cases to existing consumers. No ANVL feature was
+promoted, and the historical comparison tables keep their original scope.
+
 ## Purpose and what already existed
 
 The completed [campaign handoff](feature-comparison-and-prospects-2026.md#completed-campaign-handoff--2026-09-29)

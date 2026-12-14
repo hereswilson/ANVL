@@ -1,0 +1,1026 @@
+{
+  "id": "austral",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "Austral language design and tutorial plus selected OCaml bootstrap, embedded C runtime and Standard library at austral/austral 0962d2a8a5d77f7daacd7f696819520733f4897d (2025-07-28). This is a pinned source comparison, not a release, execution or conformance audit. Follow up on compiler, library or contract changes.",
+  "coverage_note": "Claims are limited to the cited language construct, provider or implementation path. Absence is scoped to explicit exclusions or the pinned grammar. Missing questions are unreviewed, not absent. No external execution.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "var and let are distinct. The checker rejects assignment to immutable locals and their mutable borrowing.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "The type checker pushes and removes local names in a lexical environment.",
+      "sources": [
+        "S5",
+        "S33"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "absent",
+      "note": "The design excludes shadowing. Pushing a local name already present is rejected.",
+      "sources": [
+        "S2",
+        "S33"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "language",
+      "note": "An ordinary local declaration requires an initializing expression. No claim about initialization across unsafe code.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "A named constant differs from a local let; its initializer is checked by a separate predicate.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Both if statements and value-producing if expressions exist.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "partial",
+      "note": "The observed backend emits C && and ||. Earlier transformations of operands with effects were not verified.",
+      "sources": [
+        "S30",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "The project example uses direct calls to a recursively defined Fibonacci function.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Return is a statement, including in branches. The linear checker examines live values on that edge.",
+      "sources": [
+        "S3",
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "absent",
+      "note": "Assignment is a statement in the pinned grammar, not an expression producing a value.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "A Boolean test precedes the while body.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "For-from-to initializes a size_t induction variable and uses an inclusive final comparison in C. Maximum-index behavior not qualified.",
+      "sources": [
+        "S4",
+        "S30",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Grammar permits loop bodies containing loops. The checker tracks depth when a binding crosses a loop boundary.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.loop_else",
+        "F02.goto"
+      ],
+      "support": "absent",
+      "note": "No corresponding statement or loop-production variant in the pinned grammar; return exits the function.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "absent",
+      "note": "While and for are statements, not value-yielding expressions.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Record declarations specify typed slots. Destructuring lets bind named slots, optionally renamed, as in unbox.",
+      "sources": [
+        "S4",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "partial",
+      "note": "Standard.Tuples provides Pair, Triple and numbered records up to Tuple6, not a built-in variadic tuple.",
+      "sources": [
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Union declarations support payload cases such as Some, and nullary alternatives such as ExitSuccess/ExitFailure.",
+      "sources": [
+        "S4",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Case branches bind variant fields. The checker compares the set of constructor names with the when arms; no conclusion about redundant arm detection.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards",
+        "F03.or_patterns"
+      ],
+      "support": "absent",
+      "note": "A when arm takes one constructor and optional bindings; this production has neither a guard nor alternatives.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Standard.Buffer is linear. Capacity doubles on growth, which can abort. Insertion shifts the suffix; no latency measurements.",
+      "sources": [
+        "S19",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "Buffer supplies front/back insertion and first/last removal. This is double-ended access, not a constant-time ring buffer.",
+      "sources": [
+        "S19",
+        "S20",
+        "S35"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "Buffer views are borrowed Span or Span! values. Both endpoints are inclusive and checked against length.",
+      "sources": [
+        "S19",
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Buffer.nth aborts when position is at least size. The C span-index helper also guards byte offset multiplication.",
+      "sources": [
+        "S15",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Buffer.initialize takes a size and repeated initial element of a Free type, not an arbitrary linear owner.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.text_slicing"
+      ],
+      "support": "partial",
+      "note": "Standard.String is itself a heap byte sequence with byte-oriented span views; no distinct validated Unicode string type established.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.unsigned_integer"
+      ],
+      "support": "language",
+      "note": "Built-ins include signed Int and unsigned Nat widths of 8, 16, 32 and 64 bits, with corresponding C translations.",
+      "sources": [
+        "S13",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Float32 and Float64 are represented by C float and double in export wrappers. No rounding or cross-target guarantee inferred.",
+      "sources": [
+        "S13",
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "standard_library",
+      "note": "TrappingArithmetic includes an Int8 add using a checked C builtin; trapping Int8 division checks zero and MIN/-1 and aborts.",
+      "sources": [
+        "S13",
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "standard_library",
+      "note": "ModularArithmetic is distinct from trapping arithmetic. The Nat8 addition body embeds C addition; signed and promoted intermediates require target checks.",
+      "sources": [
+        "S2",
+        "S3",
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "partial",
+      "note": "Typed Fn pointers can be passed to swaps/maps, with an indirect call form. Captures and arbitrary return lifetimes not inferred.",
+      "sources": [
+        "S6",
+        "S19",
+        "S20",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Standard.Buffer accepts Fn[T,U] and applies it to each consumed input. This is a library use of a first-class function pointer.",
+      "sources": [
+        "S19",
+        "S20",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "absent",
+      "note": "No anonymous function expression in the pinned grammar. Named function pointers are separate.",
+      "sources": [
+        "S4",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F08.map"
+      ],
+      "support": "standard_library",
+      "note": "Eager, increasing-index Buffer.map consumes and transforms into another buffer; inPlaceMap updates a borrowed one without changing its element type.",
+      "sources": [
+        "S19",
+        "S20",
+        "S35"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "absent",
+      "note": "No collection-comprehension production in this expression grammar.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "language",
+      "note": "Calls can use an all-named list or a positional list. Named arguments are rejected on function-pointer calls.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread"
+      ],
+      "support": "absent",
+      "note": "Ordinary parameter syntax binds one identifier and type per entry. No default, variadic or argument spread syntax; C varargs are separate.",
+      "sources": [
+        "S4",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors"
+      ],
+      "support": "language",
+      "note": "Nonempty record and union payload constructors take named fields. A fallible library constructor can return Either.",
+      "sources": [
+        "S6",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "An opaque public type may hide the backing record and its fields. Not a claim of independent visibility modifiers per slot.",
+      "sources": [
+        "S6",
+        "S9",
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "absent",
+      "note": "No class declarations in the grammar. Typeclasses describe operations, not objects with base classes.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods"
+      ],
+      "support": "partial",
+      "note": "Typeclass method names are called with explicit argument lists. The inspected grammar does not show arbitrary receiver-dot calls.",
+      "sources": [
+        "S4",
+        "S6",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F11.overload_resolution"
+      ],
+      "support": "language",
+      "note": "Method calls resolve via a constrained dispatch type. Resolution can wait for monomorphization; ordinary function overloading is excluded.",
+      "sources": [
+        "S2",
+        "S6",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.type_classes"
+      ],
+      "support": "language",
+      "note": "A typeclass lists required method signatures separately from instance definitions, e.g. ByteOutputStream for StandardOutput.",
+      "sources": [
+        "S4",
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "The checker validates local overlap and orphan restrictions. Built-in types and named types receive different locality treatment.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "A local class may have an instance on an existing type. For named types, a foreign class and foreign argument type trigger the orphan check.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "absent",
+      "note": "Typeclass method declarations end at the signature. This grammar has no method body there; instance methods are separate.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "partial",
+      "note": "Function pointers permit indirect calls. The inspected typeclass path instead resolves concrete instances through the compiler.",
+      "sources": [
+        "S6",
+        "S11",
+        "S31"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance",
+        "F14.overriding"
+      ],
+      "support": "absent",
+      "note": "Class inheritance and method overrides are not productions in this grammar. Typeclass instances are not overrides.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Parameterized data and generic functions can carry universe and class constraints, e.g. Buffer[T] and printLn constrained by Printable.",
+      "sources": [
+        "S4",
+        "S13",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "partial",
+      "note": "Argument information can determine a generic result despite explicit local annotations. Return-only polymorphism may need an asserted result type.",
+      "sources": [
+        "S2",
+        "S6",
+        "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "tooling",
+      "note": "The compiler creates or retrieves monomorphs for data, functions and instance methods. No size or speed claim.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "partial",
+      "note": "An Address may be null. The memory primitive nullCheck produces Option[Pointer[T]]. This is not global nullable typing.",
+      "sources": [
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F17.linear_types"
+      ],
+      "support": "language",
+      "note": "The checker tracks consumption and branch agreement and checks returns. Mutable references and mutable spans are exceptional at return.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.signature_files",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Interface/body pairs control visible, opaque and private definitions. A body alone is also an accepted input.",
+      "sources": [
+        "S4",
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F18.separate_compilation"
+      ],
+      "support": "absent",
+      "note": "Explicit bootstrap limitation. Interface files alone do not suffice for separate object compilation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves",
+        "F19.affine_ownership"
+      ],
+      "support": "language",
+      "note": "Ordinary linear owners are subject to a stronger rule than at-most-once: passing ownership consumes and losing the owner at normal return is rejected.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.alias_control"
+      ],
+      "support": "language",
+      "note": "The checker distinguishes read and write borrows, allows a second read borrow and rejects consuming while borrowed. Not an alias-soundness proof.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes"
+      ],
+      "support": "language",
+      "note": "A borrow introduces a scoped region. A reference from an anonymous borrow cannot escape its statement under the spec.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "An explicit write reference gives a function mutable access; boxSwap mutates through one and returns the displaced value. Not ANVL copyback semantics.",
+      "sources": [
+        "S5",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "language",
+      "note": "Free values may be reused. Buffer operations that copy an element constrain it to Free; swap accepts a general T and hands the old element back.",
+      "sources": [
+        "S1",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors"
+      ],
+      "support": "absent",
+      "note": "No implicit destructors. The library provides explicit destruction and exchange operations.",
+      "sources": [
+        "S2",
+        "S18",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F20.defer",
+        "F20.finally"
+      ],
+      "support": "absent",
+      "note": "The pinned statement grammar does not include defer or try/finally constructs.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup"
+      ],
+      "support": "unknown",
+      "note": "Abort exits the process; no general precedence rule established for a second error during cleanup.",
+      "sources": [
+        "S15",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "absent",
+      "note": "The design excludes a built-in collector; reusable library ownership schemes were not surveyed.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers"
+      ],
+      "support": "language",
+      "note": "Memory internals expose load, store and offset operations separately from lexical borrowing.",
+      "sources": [
+        "S1",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "An unsafe terminal module explicitly imports C functions; the language specification gives unsafe modules access to FFI facilities.",
+      "sources": [
+        "S1",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi_callbacks"
+      ],
+      "support": "unknown",
+      "note": "A C wrapper can translate a function pointer but the retained-callback lifetime contract was not established.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Pervasive supplies Option for absence and Either for two typed alternatives. makeBox returns the input in the failure branch.",
+      "sources": [
+        "S13",
+        "S18",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "No language exceptions. Returned alternatives and process abort are distinct mechanisms.",
+      "sources": [
+        "S2",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "partial",
+      "note": "Explicit case and return propagate alternatives; no dedicated propagation operator identified.",
+      "sources": [
+        "S4",
+        "S18",
+        "S28"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "standard_library",
+      "note": "abort invokes the C prelude, which prints to stderr and exits without language-level recovery.",
+      "sources": [
+        "S13",
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Standard.IO requires a root borrow to acquire a terminal. Pervasive printing has no such parameter, so this is not complete mediation.",
+      "sources": [
+        "S12",
+        "S13",
+        "S14",
+        "S16",
+        "S17",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "unknown",
+      "note": "Explicit token parameters are evidence of selective authority, not general checked effect signatures.",
+      "sources": [
+        "S13",
+        "S16",
+        "S27"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "absent",
+      "note": "First-class async is excluded; no async/await syntax in the pinned grammar. Third-party APIs not assessed.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "unknown",
+      "note": "Linear ownership checks alone do not establish a thread transfer or race model.",
+      "sources": [
+        "S7",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F27.supervision"
+      ],
+      "support": "unknown",
+      "note": "The sources distinguish ordinary failure and exit but do not establish lifecycle supervision.",
+      "sources": [
+        "S15",
+        "S28",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "support": "partial",
+      "note": "The constant-expression predicate admits selected forms and excludes ordinary function calls. Not a general compile-time interpreter.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros",
+        "F28.procedural_macros"
+      ],
+      "support": "absent",
+      "note": "Macros are explicitly excluded by the language design. This does not restrict external build tools.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "absent",
+      "note": "The feature list explicitly excludes reflection.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.annotations"
+      ],
+      "support": "partial",
+      "note": "Foreign-import metadata and unsafe-module pragmas have specific roles. Not general user-defined runtime annotations.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F30.cli_arguments"
+      ],
+      "support": "partial",
+      "note": "Pervasive provides count and indexed access without a capability. The C prelude checks index and aborts on arguments longer than 10 KiB when accessed. No flag or subcommand parser established.",
+      "sources": [
+        "S13",
+        "S14",
+        "S15",
+        "S29"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.sockets"
+      ],
+      "support": "unknown",
+      "note": "The spec illustrates capabilities for files and networking. The selected library build lists terminal and byte streams, not proof of file or socket APIs.",
+      "sources": [
+        "S1",
+        "S16",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "unknown",
+      "note": "The pinned compiler plans a package manager and builds the library by listing modules. Independent ecosystem support not established.",
+      "sources": [
+        "S3",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "The JSON renderer includes category, message, optional source span and context. Stable message identifiers were not established.",
+      "sources": [
+        "S25"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "partial",
+      "note": "Upstream scripts run compiler, end-to-end and library tests. Not a general test discovery tool for downstream projects.",
+      "sources": [
+        "S26",
+        "S34"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "The bootstrap emits C for host compilation. No target throughput or toolchain comparison run.",
+      "sources": [
+        "S3",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F33.c_abi"
+      ],
+      "support": "partial",
+      "note": "Export wrappers translate selected scalar, address and function-pointer forms; named values, references and spans are rejected here.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F34.semantic_edits",
+        "F34.ai_task_evaluation"
+      ],
+      "support": "unknown",
+      "note": "JSON error structure and upstream tests do not establish validated semantic edits or comparative agent outcomes.",
+      "sources": [
+        "S25",
+        "S26"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Generated from the linked owners. This is a question-by-question inventory, not 
 
 [Broad matrix](MATRIX.md) · [Method and meanings](README.md) · [Question catalogue](subfeatures.json) · [ANVL detail](detail-profiles/anvl.md)
 
-365 subfeatures under 34 existing groups; 66 comparators plus ANVL. 8111/24090 classified comparator cells; 15979 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
+365 subfeatures under 34 existing groups; 70 comparators plus ANVL. 8501/25550 classified comparator cells; 17049 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
 
 Unknown children do not inherit a parent's support. ANVL intent is separate from implementation; unselected is not rejection, and no comparator finding approves ANVL semantics.
 
@@ -118,3 +118,7 @@ Unknown children do not inherit a parent's support. ANVL intent is separate from
 | [Vx](detail-profiles/vx.md) | 106 | 259 | 2026-12-14 |
 | [Kaikai](detail-profiles/kaikai.md) | 154 | 211 | 2026-12-14 |
 | [Blood](detail-profiles/blood.md) | 46 | 319 | 2026-12-14 |
+| [MoonBit](detail-profiles/moonbit.md) | 143 | 222 | 2026-12-14 |
+| [Poly](detail-profiles/poly.md) | 83 | 282 | 2026-12-14 |
+| [Dada](detail-profiles/dada.md) | 53 | 312 | 2026-12-14 |
+| [Austral](detail-profiles/austral.md) | 111 | 254 | 2026-12-14 |
