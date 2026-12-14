@@ -173,8 +173,12 @@ Release tools with one read-only text argument accept `--batch` or
 request starts **one fresh worker**. The parent checks the new handshake,
 sandbox acknowledgement, deadline, outcome, stream silence and exit status
 before returning that reply. It never runs application code itself.
-Portable launchers verify the full image once and stage a worker per request.
-Installed launchers keep the opened, sealed worker for the stream.
+Portable launchers verify the full image once. On the first valid request
+they try to seal one private copy of the worker executable in memory and
+verify its contents by reading it back. If executable memfds or sealing are
+unavailable, they stage a file in each request's private directory as usual.
+A verification failure stops the batch. Installed launchers already hold
+a sealed copy. Neither mode shares a running worker between requests.
 
 Each request on stdin is a four-byte unsigned little-endian byte count and
 that many UTF-8 bytes (0–65,536). No path or command can be supplied in a
@@ -340,3 +344,7 @@ ANVL_RELEASE_LAUNCHER="$out/build/launcher" cargo test --locked \
 ANVL_NATIVE_TOOLS="$out/anvl-tools-linux-x86_64" \
   python3 -B -m unittest discover -s examples/native-tools -p 'test_*.py'
 ```
+
+Set `ANVL_NATIVE_STRACE` to a trusted `strace` executable as well to check
+the process, resource limits and filter installation for each request on
+a Linux host supporting executable memfds and syscall tracing.

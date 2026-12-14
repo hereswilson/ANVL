@@ -132,7 +132,7 @@ mod launcher {
     fn batch(
         mut input: impl BufRead,
         mut output: impl Write,
-        execute: impl Fn(String) -> Result<String, String>,
+        mut execute: impl FnMut(String) -> Result<String, String>,
     ) -> Result<(), String> {
         let io_error = |e: io::Error| format!("batch I/O failed: {e}");
         while !input.fill_buf().map_err(io_error)?.is_empty() {
@@ -164,7 +164,7 @@ mod launcher {
     pub(super) fn run() -> Result<(), String> {
         // This is a compile-time selection. A portable binary always checks
         // its complete v3 image, regardless of the environment at launch.
-        let bundle = if option_env!("ANVL_SESSION_TEMPLATE").is_some() {
+        let mut bundle = if option_env!("ANVL_SESSION_TEMPLATE").is_some() {
             Release::session()
         } else {
             Release::current()
@@ -177,7 +177,7 @@ mod launcher {
         let parameters = bundle
             .parameters()
             .map_err(|e| format!("standalone admission failed: {e:?}"))?;
-        let execute = |input: MachineInput, unwrap| {
+        let execute = |bundle: &Release, input: MachineInput, unwrap| {
             let result = bundle
                 .execute(&input)
                 .map_err(|e| format!("native execution failed: {e:?}"))?;
@@ -194,15 +194,20 @@ mod launcher {
             if parameters != [PrimitiveType::Text] {
                 return Err("batch requires one read-only text parameter".into());
             }
+            let mut first = true;
             return batch(io::stdin().lock(), io::stdout().lock(), |text| {
-                execute(
-                    machine_input([RuntimeValue::Text(text.into_boxed_str())])?,
-                    unwrap,
-                )
+                let input = machine_input([RuntimeValue::Text(text.into_boxed_str())])?;
+                if first {
+                    bundle
+                        .prepare_batch()
+                        .map_err(|e| format!("batch staging failed: {e:?}"))?;
+                    first = false;
+                }
+                execute(&bundle, input, unwrap)
             });
         }
         let (input, unwrap) = arguments(&parameters, args)?;
-        let output = execute(input, unwrap)?;
+        let output = execute(&bundle, input, unwrap)?;
         println!("{output}");
         Ok(())
     }

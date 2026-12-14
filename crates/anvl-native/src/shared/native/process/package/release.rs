@@ -358,7 +358,7 @@ impl LinkedProgram<'_> {
 
 enum Image {
     Portable(Standalone),
-    Session {
+    Sealed {
         payload: Vec<u8>,
         worker: fs::File,
         contract: [u8; 32],
@@ -368,7 +368,7 @@ impl Image {
     fn payload(&self) -> &[u8] {
         match self {
             Self::Portable(bundle) => bundle.payload(),
-            Self::Session { payload, .. } => payload,
+            Self::Sealed { payload, .. } => payload,
         }
     }
 }
@@ -415,6 +415,21 @@ impl Release {
     pub fn metadata(&self) -> &[u8] {
         &self.bundle.payload()[self.display.clone()]
     }
+    /// Stage the already verified portable worker at most once per batch
+    /// on hosts with executable memfds. Installed sessions are already sealed.
+    pub fn prepare_batch(&mut self) -> Result<(), NativeError> {
+        if let Image::Portable(bundle) = &self.bundle
+            && let Some(worker) = session::batch_worker(bundle.worker())?
+        {
+            self.bundle = Image::Sealed {
+                payload: bundle.payload().to_vec(),
+                worker,
+                contract: bundle.contract,
+            };
+        }
+        Ok(())
+    }
+
     /// Share only the immutable, admitted image and interface. Each request
     /// gets a new private directory, sandboxed worker and validated exchange.
     pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
@@ -423,7 +438,7 @@ impl Release {
                 let (dir, path) = bundle.stage()?;
                 (dir, path, bundle.contract)
             }
-            Image::Session {
+            Image::Sealed {
                 worker, contract, ..
             } => {
                 // Keep this exact sealed descriptor open through spawn.
@@ -439,6 +454,64 @@ impl Release {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn batch_preserves_metadata_contract_and_the_same_sealed_worker() {
+        use rustix::io::{FdFlags, fcntl_getfd};
+        use std::os::unix::fs::MetadataExt;
+
+        // Synthetic image for staging only. No worker is executed.
+        let mut release = Release {
+            bundle: Image::Portable(Standalone {
+                bytes: b"metadata\x7fELFtail".to_vec(),
+                payload: 0..8,
+                worker: 8..12,
+                contract: [17; 32],
+            }),
+            interface: Interface {
+                parameters: vec![None],
+                result: Kind(Repr::scalar(ScalarType::Bool)),
+                layouts: BTreeMap::new(),
+                panics: BTreeMap::new(),
+            },
+            display: 0..8,
+        };
+        let mut identity = None;
+        for _ in 0..2 {
+            release.prepare_batch().unwrap();
+            assert_eq!(release.metadata(), b"metadata");
+            let Image::Sealed {
+                worker, contract, ..
+            } = &release.bundle
+            else {
+                // A host that creates non-executable memfds should keep
+                // the original portable image. Don't accept that fallback
+                // silently on a host where executable memfds work.
+                use rustix::fs::{Access, MemfdFlags, access, memfd_create};
+                let probe = memfd_create("probe", MemfdFlags::ALLOW_SEALING).unwrap();
+                assert!(
+                    access(
+                        format!("/proc/self/fd/{}", probe.as_raw_fd()),
+                        Access::EXEC_OK
+                    )
+                    .is_err()
+                );
+                assert!(identity.is_none());
+                return;
+            };
+            assert_eq!(contract, &[17; 32]);
+            let m = worker.metadata().unwrap();
+            assert_eq!(m.len(), 4);
+            assert_eq!(m.mode() & 0o777, 0o500);
+            assert!(fcntl_getfd(worker).unwrap().contains(FdFlags::CLOEXEC));
+            assert!(worker.write_at(b"x", 0).is_err());
+            let mut bytes = [0; 4];
+            worker.read_exact_at(&mut bytes, 0).unwrap();
+            assert_eq!(&bytes, b"\x7fELF");
+            let id = (m.dev(), m.ino());
+            assert_eq!(*identity.get_or_insert(id), id);
+        }
+    }
 
     #[test]
     fn reject_dangling_result_layouts_and_invalid_arguments_before_launch() {

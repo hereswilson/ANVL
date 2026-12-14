@@ -64,6 +64,81 @@ def frames(*bodies):
 
 @unittest.skipUnless(os.environ.get("ANVL_NATIVE_TOOLS"), "requires a freshly built Linux archive")
 class BatchLaunchers(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("ANVL_NATIVE_STRACE"), "requires Linux strace")
+    def test_staging_is_shared_but_each_valid_request_is_isolated(self):
+        folder = Path(os.environ["ANVL_NATIVE_TOOLS"]).resolve()
+        pin = hashlib.sha256((folder / "SHA256SUMS").read_bytes()).hexdigest()
+        for mode in ("portable", "installed", "no-memfd"):
+            with installed(folder, pin if mode == "installed" else None, ["anvl-wc"]) as tools:
+                for requests, count, code in [(b"", 0, 0), (frames(b"\xff"), 0, 1),
+                                              (frames(b"x", b"x", b"x"), 3, 0),
+                                              (frames(b"x", b"\xff", b"y"), 1, 1)]:
+                    with self.subTest(mode=mode, requests=requests):
+                        self.check_trace(tools["anvl-wc"], mode, requests, count, code)
+
+    @unittest.skipUnless(os.environ.get("ANVL_NATIVE_STRACE"), "requires Linux strace")
+    def test_boundary_failure_stops_before_input_and_never_retries(self):
+        folder = Path(os.environ["ANVL_NATIVE_TOOLS"]).resolve()
+        pin = hashlib.sha256((folder / "SHA256SUMS").read_bytes()).hexdigest()
+        for digest in (None, pin):
+            with installed(folder, digest, ["anvl-wc"]) as tools:
+                for i, op in enumerate(("PR_SET_NO_NEW_PRIVS", "PR_SET_SECCOMP"), 1):
+                    with self.subTest(installed=digest is not None, operation=op):
+                        result, logs = self.trace(tools["anvl-wc"], frames(b"x", b"y"),
+                                                  f"prctl:error=EPERM:when={i}")
+                        self.assertEqual((result.returncode, result.stdout), (1, b""))
+                        self.assertIn(b"native execution failed", result.stderr)
+                        self.assertEqual(len(logs), 2)
+                        worker, = [log for log in logs if "PR_SET_NO_NEW_PRIVS" in log]
+                        # Confirm which call failed, even if a future libc
+                        # changes the number of prctl calls at startup.
+                        self.assertRegex(worker, rf"{op},.* = -1 EPERM.*INJECTED")
+                        self.assertNotIn("recvfrom(", worker)
+
+    @staticmethod
+    def trace(exe, requests, fault=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = [os.environ["ANVL_NATIVE_STRACE"], "-ff", "-qq", "-yy",
+                   "-s", "0", "-o", str(Path(tmp) / "log")]
+            if fault:
+                cmd += ["-e", f"inject={fault}"]
+            result = subprocess.run([*cmd, "--", exe, "--batch"],
+                                    input=requests, capture_output=True, timeout=15,
+                                    env={"PATH": "/no-toolchain", "LC_ALL": "C"})
+            # -ff also writes logs for the portable image hashing threads.
+            logs = [log for p in Path(tmp).glob("log.*")
+                    if "execve(" in (log := p.read_text(errors="replace"))]
+            return result, logs
+
+    def check_trace(self, exe, mode, requests, count, code):
+        fault = "memfd_create:error=ENOSYS" if mode == "no-memfd" else None
+        result, logs = self.trace(exe, requests, fault)
+        reply = b"Counts { bytes: 1, scalars: 1, words: 1 }\n"
+        self.assertEqual((result.returncode, result.stdout), (code, frames(reply) * count),
+                         result.stderr)
+        if code:
+            self.assertIn(b"valid UTF-8", result.stderr)
+        else:
+            self.assertEqual(result.stderr, b"")
+        self.assertEqual(len(logs), count + 1)
+        workers = [log for log in logs if "PR_SET_SECCOMP" in log]
+        self.assertEqual(len(workers), count)
+        directories = {line.split('"')[1] for log in workers for line in log.splitlines()
+                       if line.startswith('chdir("') and line.endswith("= 0")}
+        self.assertEqual(len(directories), count)
+        for log in workers:
+            self.assertRegex(log, r"execve\(.* = 0\n")
+            for limit in ("AS", "STACK", "CPU", "NOFILE"):
+                self.assertRegex(log, rf"RLIMIT_{limit}, \{{rlim_cur=.* = 0\n")
+            self.assertRegex(log, r"PR_SET_NO_NEW_PRIVS, 1,.* = 0\n")
+            self.assertRegex(log, r"PR_SET_SECCOMP, SECCOMP_MODE_FILTER,.* = 0\n")
+            self.assertLess(log.index("PR_SET_SECCOMP"), log.index("recvfrom("))
+        parent, = [log for log in logs if "PR_SET_SECCOMP" not in log]
+        self.assertEqual(parent.count("F_ADD_SEALS"), int(mode == "portable" and count > 0))
+        staged = [line for line in parent.splitlines()
+                  if line.startswith("write(") and "/program.exe>" in line]
+        self.assertEqual(bool(staged), mode == "no-memfd" and count > 0)
+
     def test_portable_and_sealed_launchers(self):
         folder = Path(os.environ["ANVL_NATIVE_TOOLS"]).resolve()
         # Only this integration test trusts its own fresh build's manifest.

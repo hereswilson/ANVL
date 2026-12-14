@@ -1,18 +1,69 @@
-//! The trusted installer holds both sealed files open for the session.
-//! File seals establish immutability. Authentication is the installer's
-//! pinned manifest check before publishing either descriptor.
+//! File seals establish immutability. Installed sessions use the installer's
+//! pinned manifest check. Portable batches still verify their full v3 image.
 use super::*;
-use rustix::fs::{SealFlags, fcntl_get_seals};
+use rustix::fs::{
+    Access, MemfdFlags, SealFlags, access, fcntl_add_seals, fcntl_get_seals, memfd_create,
+};
 use std::os::unix::fs::MetadataExt;
 
+fn required_seals() -> SealFlags {
+    SealFlags::WRITE | SealFlags::SHRINK | SealFlags::GROW | SealFlags::SEAL
+}
+
 fn check(file: &fs::File, dev: u64, ino: u64, size: usize) -> Result<(), NativeError> {
-    let required = SealFlags::WRITE | SealFlags::SHRINK | SealFlags::GROW | SealFlags::SEAL;
-    if !fcntl_get_seals(file).is_ok_and(|flags| flags.contains(required)) {
+    if !fcntl_get_seals(file).is_ok_and(|flags| flags.contains(required_seals())) {
         return Err(CORRUPT);
     }
     let m = file.metadata().map_err(io_error)?;
     if !m.is_file() || (m.dev(), m.ino(), m.len()) != (dev, ino, size as u64) {
         return Err(CORRUPT);
+    }
+    Ok(())
+}
+
+// This is optional staging only. Decide on unsupported hosts before
+// processing the first request, and never retry an execution.
+pub(super) fn batch_worker(bytes: &[u8]) -> Result<Option<fs::File>, NativeError> {
+    let flags = MemfdFlags::ALLOW_SEALING | MemfdFlags::CLOEXEC;
+    let Ok(fd) = memfd_create("anvl-batch-worker", flags) else {
+        return Ok(None);
+    };
+    stage_batch(fs::File::from(fd), bytes)
+}
+
+fn stage_batch(mut file: fs::File, bytes: &[u8]) -> Result<Option<fs::File>, NativeError> {
+    let original = file.metadata().map_err(io_error)?;
+    let path = format!("/proc/self/fd/{}", file.as_raw_fd());
+    // Respect the host's noexec policy. Only narrow the default permissions.
+    if original.mode() & 0o100 == 0
+        || file
+            .set_permissions(fs::Permissions::from_mode(0o500))
+            .is_err()
+        || access(path.as_str(), Access::EXEC_OK).is_err()
+    {
+        return Ok(None);
+    }
+    file.write_all(bytes).map_err(io_error)?;
+    if fcntl_add_seals(&file, required_seals()).is_err() {
+        return Ok(None);
+    }
+    // Keep only a read-only descriptor. Once sealed, identity or byte
+    // mismatches are fatal, even on a host supporting ordinary staging.
+    let worker = fs::File::open(path).map_err(io_error)?;
+    verify_copy(&worker, &original, bytes)?;
+    Ok(Some(worker))
+}
+
+fn verify_copy(file: &fs::File, original: &fs::Metadata, bytes: &[u8]) -> Result<(), NativeError> {
+    check(file, original.dev(), original.ino(), bytes.len())?;
+    let mut buf = [0; 64 * 1024];
+    for pos in (0..bytes.len()).step_by(buf.len()) {
+        let len = buf.len().min(bytes.len() - pos);
+        file.read_exact_at(&mut buf[..len], pos as u64)
+            .map_err(io_error)?;
+        if buf[..len] != bytes[pos..pos + len] {
+            return Err(CORRUPT);
+        }
     }
     Ok(())
 }
@@ -47,7 +98,7 @@ pub(super) fn open() -> Result<Image, NativeError> {
     image
         .read_exact_at(&mut payload, (end - n) as u64)
         .map_err(io_error)?;
-    Ok(Image::Session {
+    Ok(Image::Sealed {
         payload,
         worker,
         contract: footer[..32].try_into().map_err(|_| CORRUPT)?,
@@ -57,7 +108,32 @@ pub(super) fn open() -> Result<Image, NativeError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rustix::fs::{MemfdFlags, fcntl_add_seals, memfd_create};
+
+    #[test]
+    fn batch_checks_the_sealed_bytes_including_the_last_partial_chunk() {
+        let file = fs::File::from(memfd_create("worker", MemfdFlags::ALLOW_SEALING).unwrap());
+        let mut expected = vec![0x7e; 65_537];
+        file.write_all_at(&expected, 0).unwrap();
+        let m = file.metadata().unwrap();
+        assert_eq!(verify_copy(&file, &m, &expected), Err(CORRUPT));
+        fcntl_add_seals(
+            &file,
+            SealFlags::SEAL | SealFlags::WRITE | SealFlags::SHRINK | SealFlags::GROW,
+        )
+        .unwrap();
+        verify_copy(&file, &m, &expected).unwrap();
+        assert_eq!(verify_copy(&file, &m, &expected[..65_536]), Err(CORRUPT));
+        expected[65_536] ^= 1;
+        assert_eq!(verify_copy(&file, &m, &expected), Err(CORRUPT));
+    }
+
+    #[test]
+    fn batch_does_not_enable_execution_on_a_non_executable_file() {
+        let file = fs::File::from(memfd_create("worker", MemfdFlags::ALLOW_SEALING).unwrap());
+        file.set_permissions(fs::Permissions::from_mode(0o600))
+            .unwrap();
+        assert!(stage_batch(file, b"test").unwrap().is_none());
+    }
 
     #[test]
     fn partial_seals_and_replaced_workers_are_rejected() {
