@@ -50,9 +50,12 @@ impl Operands {
 pub enum Target {
     WindowsX64V2,
     LinuxX64V2,
-    /// Experimental ELF object emission only. No matching execution SDK.
+    /// Experimental ELF and hosted IR export. No matching execution SDK.
     #[cfg(feature = "native-arm64")]
     LinuxArm64,
+    /// Hosted IR export only. No local Apple SDK or execution authority.
+    DarwinX64V2,
+    DarwinArm64,
     /// Scalar-only LLVM export. Never admits a host SDK or runtime.
     Freestanding(llvm::Platform),
 }
@@ -61,7 +64,6 @@ pub enum Target {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RegisterConvention {
     SysV64,
-    #[cfg(feature = "native-arm64")]
     Aapcs64,
     PlatformC,
 }
@@ -79,12 +81,15 @@ impl Target {
             Self::LinuxX64V2 => "x86_64-unknown-linux-gnu",
             #[cfg(feature = "native-arm64")]
             Self::LinuxArm64 => "aarch64-unknown-linux-gnu",
+            Self::DarwinX64V2 => "x86_64-apple-darwin",
+            Self::DarwinArm64 => "aarch64-apple-darwin",
             Self::Freestanding(platform) => platform.triple(),
         }
     }
     pub const fn cpu(self) -> &'static str {
         match self {
-            Self::WindowsX64V2 | Self::LinuxX64V2 => "x86-64-v2",
+            Self::WindowsX64V2 | Self::LinuxX64V2 | Self::DarwinX64V2 => "x86-64-v2",
+            Self::DarwinArm64 => "armv8-a",
             #[cfg(feature = "native-arm64")]
             Self::LinuxArm64 => "armv8-a",
             Self::Freestanding(_) => "llvm-target-default",
@@ -104,7 +109,8 @@ impl Target {
     }
     pub const fn register_convention(self) -> RegisterConvention {
         match self {
-            Self::WindowsX64V2 | Self::LinuxX64V2 => RegisterConvention::SysV64,
+            Self::WindowsX64V2 | Self::LinuxX64V2 | Self::DarwinX64V2 => RegisterConvention::SysV64,
+            Self::DarwinArm64 => RegisterConvention::Aapcs64,
             #[cfg(feature = "native-arm64")]
             Self::LinuxArm64 => RegisterConvention::Aapcs64,
             Self::Freestanding(_) => RegisterConvention::PlatformC,

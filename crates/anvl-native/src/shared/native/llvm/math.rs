@@ -1,7 +1,9 @@
-//! Integer and scalar operations on the shared verifier's established paths.
+//! Scalar operations on the shared verifier's established paths.
 use super::*;
 use anvl_runtime::{BinaryOperator as B, UnaryOperator as U};
 use anvl_type::ConversionPolicy as C;
+
+mod numeric;
 
 pub(super) fn declarations(out: &mut String) {
     for n in [8, 16, 32, 64] {
@@ -16,10 +18,23 @@ pub(super) fn declarations(out: &mut String) {
 }
 
 fn width(k: ScalarType) -> Result<u16, NativeError> {
-    if k.float() || !matches!(k.bits(), 8 | 16 | 32 | 64) {
+    if !matches!(k.bits(), 8 | 16 | 32 | 64 | 128) {
         return Err(NativeError::Unsupported("LLVM scalar type"));
     }
     Ok(k.bits())
+}
+
+fn runtime_conversion(source: ScalarType, target: ScalarType, policy: C) -> bool {
+    // Text extents already have the exact unsigned representation needed
+    // for their capacity check. Wrapping integer conversions resize raw bits.
+    if policy == C::Wrapping
+        || (matches!(policy, C::Checked | C::Exact)
+            && source == ScalarType::Unsigned(128)
+            && target == ScalarType::Usize)
+    {
+        return false;
+    }
+    source.float() || target.float() || source.bits() == 128 || target.bits() == 128
 }
 
 fn binary_name(op: B, signed: bool) -> &'static str {
@@ -97,6 +112,19 @@ impl Emitter<'_> {
                 left,
                 right,
             } => {
+                let kind = self.math_kind(left)?;
+                if kind.bits() == 128 {
+                    let slot = format!("%checked{check}");
+                    self.numeric(
+                        &slot,
+                        codegen::binary_code(operation),
+                        left,
+                        Some(right),
+                        kind,
+                        C::Exact,
+                    )?;
+                    return Ok(self.numeric_valid(&slot));
+                }
                 let (k, a) = self.math_load(left)?;
                 let (_, b) = self.math_load(right)?;
                 let n = k.bits();
@@ -124,22 +152,19 @@ impl Emitter<'_> {
             Predicate::ConversionFits {
                 source,
                 target,
-                policy: C::Exact,
-            } => self.math_fits(source, target)?,
-            Predicate::ConversionFits { .. } => {
-                return Err(NativeError::Unsupported("LLVM conversion policy"));
-            }
+                policy,
+            } => self.math_fits(source, target, policy, &format!("%checked{check}"))?,
         })
     }
 
     fn math_negation_fits(&mut self, r: Reg) -> Result<String, NativeError> {
         let (k, v) = self.math_load(r)?;
         let n = k.bits();
-        let min = -(1i128 << (n - 1));
+        let min = 1u128 << (n - 1);
         Ok(self.inst(format_args!("icmp ne i{n} {v}, {min}")))
     }
 
-    // A signed intermediate wide enough for every admitted input, including u64::MAX.
+    // A signed intermediate wide enough for integer inputs through u64::MAX.
     // Only comparisons and selects use this width. The wire representation is unchanged.
     fn math_range(&mut self, k: ScalarType, v: String, target: ScalarType) -> (String, i128, i128) {
         let (lo, hi) = if target == ScalarType::Char {
@@ -153,9 +178,22 @@ impl Emitter<'_> {
         (self.math_resize(k, v, 128), lo, hi)
     }
 
-    fn math_fits(&mut self, source: Reg, target: ScalarType) -> Result<String, NativeError> {
+    fn math_fits(
+        &mut self,
+        source: Reg,
+        target: ScalarType,
+        policy: C,
+        slot: &str,
+    ) -> Result<String, NativeError> {
         width(target)?;
+        if runtime_conversion(self.math_kind(source)?, target, policy) {
+            self.numeric(slot, 64, source, None, target, policy)?;
+            return Ok(self.numeric_valid(slot));
+        }
         let (k, v) = self.math_load(source)?;
+        if k == ScalarType::Unsigned(128) && target == ScalarType::Usize {
+            return Ok(self.inst(format_args!("icmp ule i128 {v}, {}", target.mask())));
+        }
         let (x, lo, hi) = self.math_range(k, v, target);
         let lower = self.inst(format_args!("icmp sge i128 {x}, {lo}"));
         let upper = self.inst(format_args!("icmp sle i128 {x}, {hi}"));
@@ -174,8 +212,19 @@ impl Emitter<'_> {
         source: Reg,
         target: ScalarType,
         policy: C,
+        guarded: Option<String>,
     ) -> Result<String, NativeError> {
         let n = width(target)?;
+        if runtime_conversion(self.math_kind(source)?, target, policy) {
+            let slot = if let Some(slot) = guarded {
+                slot
+            } else {
+                let slot = self.fresh();
+                self.numeric(&slot, 64, source, None, target, policy)?;
+                slot
+            };
+            return Ok(self.load(&format!("i{n}"), &slot));
+        }
         let (k, v) = self.math_load(source)?;
         Ok(match policy {
             C::Exact | C::Checked | C::Wrapping => self.math_resize(k, v, n),
@@ -193,8 +242,21 @@ impl Emitter<'_> {
     }
 
     fn math_binary(&mut self, op: B, left: Reg, right: Reg) -> Result<String, NativeError> {
-        if self.math_kind(left)? == ScalarType::Unit {
+        let kind = self.math_kind(left)?;
+        if kind == ScalarType::Unit {
             return Ok(u8::from(op == B::Equal).to_string());
+        }
+        if kind.bits() == 128 && matches!(op, B::Divide | B::Remainder) {
+            let slot = self.fresh();
+            self.numeric(
+                &slot,
+                codegen::binary_code(op),
+                left,
+                Some(right),
+                kind,
+                C::Exact,
+            )?;
+            return Ok(self.load("i128", &slot));
         }
         let (k, a) = self.math_load(left)?;
         let (other, b) = self.math_load(right)?;
@@ -210,40 +272,25 @@ impl Emitter<'_> {
         })
     }
 
-    // TextExtent carries an extra word so the capacity check can see any carry.
-    // Only the verified success path may narrow that value to usize.
-    fn math_extent(&mut self, r: Reg, target: ScalarType) -> Result<Option<String>, NativeError> {
-        Ok(
-            (target == ScalarType::Usize && self.math_kind(r)? == ScalarType::Unsigned(128))
-                .then(|| self.load("i128", &reg(r))),
-        )
-    }
-
     pub(super) fn math(&mut self, op: &Op) -> Result<(), NativeError> {
         let (result, v) = match *op {
+            Op::CanonicalNaN { result, source } => (result, self.math_canonical_nan(source)?),
             Op::FitsConversion {
                 result,
                 source,
                 target,
             } => {
-                let fits = if let Some(size) = self.math_extent(source, target)? {
-                    self.inst(format_args!("icmp ule i128 {size}, {}", target.mask()))
-                } else {
-                    self.math_fits(source, target)?
-                };
+                let fits = self.math_fits(source, target, C::Checked, &format!("%cast{result}"))?;
                 (result, self.inst(format_args!("zext i1 {fits} to i8")))
             }
             Op::CheckedCast {
                 result,
                 source,
                 target,
-                ..
+                guard,
             } => {
-                let cast = if let Some(size) = self.math_extent(source, target)? {
-                    self.inst(format_args!("trunc i128 {size} to i64"))
-                } else {
-                    self.math_cast(source, target, C::Checked)?
-                };
+                let cast =
+                    self.math_cast(source, target, C::Checked, Some(format!("%cast{guard}")))?;
                 (result, cast)
             }
             Op::Primitive {
@@ -253,17 +300,26 @@ impl Emitter<'_> {
                 ref guards,
             } => {
                 let left = arguments[0];
+                let kind = self.math_kind(left)?;
                 let v = match *primitive {
-                    Primitive::Convert { target, policy, .. } => {
-                        self.math_cast(left, target, policy)?
-                    }
+                    Primitive::Convert { target, policy, .. } => self.math_cast(
+                        left,
+                        target,
+                        policy,
+                        guards.first().map(|id| format!("%checked{id}")),
+                    )?,
+                    _ if kind.float() => self.math_float(kind, primitive, arguments)?,
                     // Each check has one definition and its success edge dominates this use.
                     Primitive::Binary(B::Add | B::Subtract | B::Multiply) => {
-                        let n = width(self.math_kind(left)?)?;
+                        let n = width(kind)?;
                         let check = guards[0];
-                        self.inst(format_args!(
-                            "extractvalue {{ i{n}, i1 }} %checked{check}, 0"
-                        ))
+                        if n == 128 {
+                            self.load("i128", &format!("%checked{check}"))
+                        } else {
+                            self.inst(format_args!(
+                                "extractvalue {{ i{n}, i1 }} %checked{check}, 0"
+                            ))
+                        }
                     }
                     Primitive::Binary(op) => self.math_binary(op, left, arguments[1])?,
                     Primitive::Unary(op) => {

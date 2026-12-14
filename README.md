@@ -165,13 +165,17 @@ panic. To check the 11 small programs against their expected answers, run
 Check that the test suite ran the hosted cases on a machine with the SDK.
 
 The [experimental adapter](crates/anvl-native/src/shared/native/llvm/mod.rs)
-supports checked integer operations through 64 bits, branches, loops,
-recursive and indirect calls, records, tuples, enums, arrays, text and boxes.
-It uses the existing allocation protocol, isolated worker and standalone
-packaging. The `--std` library exercises growable collections. Floating-point
-operations and general 128-bit arithmetic remain unsupported. An unsupported
-LLVM comparison fails explicitly. Cross-target object and IR exports have
-separate interfaces.
+supports checked integers through 128 bits, `f32`, `f64`, numeric conversions,
+branches, loops, recursive and indirect calls, records, tuples, enums,
+arrays, text and boxes. It uses the existing allocation protocol, isolated
+worker and standalone packaging. The `--std` library exercises growable
+collections. An unsupported LLVM comparison fails explicitly.
+
+Large plain arrays and records can share stack storage when their lifetimes
+permit it. A saved copy that the program reads later must retain its original
+value. The [storage analysis](crates/anvl-native/src/shared/native/llvm/slots.rs)
+keeps separate slots if there are more than 128 candidates in a function or
+if it cannot finish within 32 passes.
 
 `--native-opt none` selects Clang `-O0` and `speed` selects `-O2` (default).
 Both retain the source checks. This route adds a Clang process and SDK
@@ -435,12 +439,33 @@ workers. Set `ARM64_KERNEL` to a bootable Arm64 Linux kernel image.
 ```sh
 cargo test --locked -p anvl-elaborate --features native-arm64 --test arm64 -- --include-ignored
 python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL"
+python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL" --llvm
 ```
 
 The tests default to `aarch64-linux-gnu-gcc`, `qemu-aarch64` and
 `qemu-system-aarch64`. Override executable paths with `AARCH64_CC`,
 `QEMU_AARCH64` and `QEMU_SYSTEM_AARCH64`. If you set `CARGO_TARGET_DIR`,
-substitute its `debug/anvl` path in both examples.
+substitute its `debug/anvl` path in these examples. The last command also
+needs Clang with an AArch64 backend. It tests the same worker protocol and
+adds four cases for a program combining aggregates, floating-point arithmetic,
+128-bit returns and allocation.
+
+For cross-target testing, `--emit-hosted-llvm` writes IR that depends on
+ANVL's private runtime. The Linux Arm64 target requires `native-arm64`.
+Both Mac targets work with the `cli` feature alone. The following checks
+use Clang to inspect the generated Mach-O objects without an Apple SDK.
+
+```sh
+anvl build crates/anvl-elaborate/tests/hosted_llvm/mixed.anvl --native \
+  --emit-hosted-llvm aarch64-apple-darwin -o mixed.ll
+python3 crates/anvl-elaborate/tests/hosted_llvm/darwin.py target/debug/anvl --target aarch64-apple-darwin --objects-only
+python3 crates/anvl-elaborate/tests/hosted_llvm/darwin.py target/debug/anvl --target x86_64-apple-darwin --objects-only
+```
+
+On a matching Mac, omit `--objects-only` to link and execute a fixed trusted
+fixture with a [test driver](crates/anvl-elaborate/tests/hosted_llvm/driver.c).
+This check provides no sandbox for arbitrary programs. Native CLI execution
+and standalone packaging on macOS remain open.
 
 Native primitive, helper and ABI conformance uses separate AOT test processes
 and the same pinned SDK. Run the regular suite with

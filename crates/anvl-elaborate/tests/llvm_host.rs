@@ -57,6 +57,79 @@ fn hosted_llvm_requires_native_execution_and_excludes_cross_exports() {
     fs::remove_dir(dir).unwrap();
 }
 
+#[test]
+fn hosted_export_keeps_checks_and_reuses_a_single_array_without_an_execution_sdk() {
+    let dir = work_dir("cross");
+    let source = "../../examples/basics/programs/03_insertion_sort.anvl";
+    for target in [
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        #[cfg(feature = "native-arm64")]
+        "aarch64-unknown-linux-gnu",
+    ] {
+        let path = dir.join(format!("{target}.ll"));
+        let export = || {
+            let mut cmd = cli("build", source);
+            cmd.args(["--native", "--emit-hosted-llvm", target, "-o"])
+                .arg(&path);
+            cmd
+        };
+        let output = export().output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let ir = fs::read_to_string(&path).unwrap();
+        assert!(ir.starts_with(&format!("target triple = \"{target}\"")));
+        assert_eq!(ir.contains("x86_64_sysvcc"), target.starts_with("x86_64"));
+        assert!(ir.contains("call void @anvl_panic("));
+        assert!(ir.contains("call { i64, i1 } @llvm.uadd.with.overflow.i64("));
+        // One 500-element u64 array, no full-array snapshots in the sort loop.
+        assert_eq!(ir.matches("alloca i8, i64 4000,").count(), 1);
+        assert!(
+            !ir.lines()
+                .any(|l| l.contains("memmove") && l.contains("i64 4000,"))
+        );
+        rejected(&mut export(), "cannot write LLVM IR");
+        assert_eq!(fs::read_to_string(&path).unwrap(), ir);
+        fs::remove_file(path).unwrap();
+    }
+    let out = dir.join("no.ll");
+    rejected(
+        cli("build", source)
+            .args(["--native", "--emit-hosted-llvm", "thumbv7m-none-eabi", "-o"])
+            .arg(&out),
+        "unsupported hosted LLVM target",
+    );
+    rejected(
+        cli("build", source)
+            .args([
+                "--native",
+                "--emit-hosted-llvm",
+                "aarch64-apple-darwin",
+                "--native-opt",
+                "none",
+                "-o",
+            ])
+            .arg(&out),
+        "--native-opt",
+    );
+    assert!(!out.exists());
+    let mixed = cli("build", "tests/hosted_llvm/mixed.anvl")
+        .args([
+            "--native",
+            "--emit-hosted-llvm",
+            "aarch64-apple-darwin",
+            "-o",
+        ])
+        .arg(&out)
+        .output()
+        .unwrap();
+    assert!(mixed.status.success(), "{mixed:?}");
+    let ir = fs::read_to_string(&out).unwrap();
+    // Scale has a 128-bit first field and is passed by address.
+    assert!(ir.contains("alloca i8, i64 32, align 16"));
+    fs::remove_file(out).unwrap();
+    fs::remove_dir(dir).unwrap();
+}
+
 #[cfg(not(anvl_llvm_sdk))]
 #[test]
 fn llvm_needs_the_pinned_sdk_even_when_comparing_with_the_interpreter() {
@@ -82,27 +155,198 @@ mod hosted {
     use std::env::consts::EXE_SUFFIX;
 
     #[test]
-    fn unsupported_scalars_never_fall_back_or_write_a_program() {
+    fn unsupported_entry_does_not_fall_back_or_write_a_program() {
         let dir = work_dir("rejected");
         let app = dir.join(format!("app{EXE_SUFFIX}"));
-        for source in [
-            "../../examples/basics/17_float_mul.anvl",
-            "../../examples/basics/main_args/twins/05_u128_bounds.anvl",
-        ] {
-            for mode in ["--native", "--compare-native"] {
-                rejected(
-                    cli("run", source).args([mode, "--llvm"]),
-                    "LLVM scalar type",
-                );
-            }
+        let source = dir.join("two_words.anvl");
+        fs::write(
+            &source,
+            "module main; fn main(a: text, b: text) -> usize !{panic} { text::byte_len(a) + text::byte_len(b) }",
+        )
+        .unwrap();
+        expect(cli("run", &source).args(["é", "cat"]), "", Ok("5"));
+        for mode in ["--native", "--compare-native"] {
             rejected(
-                cli("build", source)
-                    .args(["--native", "--llvm", "-o"])
-                    .arg(&app),
-                "LLVM scalar type",
+                cli("run", &source).args([mode, "--llvm", "é", "cat"]),
+                "native text entry requires one text argument",
             );
-            assert!(!app.exists());
         }
+        rejected(
+            cli("build", &source)
+                .args(["--native", "--llvm", "-o"])
+                .arg(&app),
+            "native entry requires read-only scalars or text",
+        );
+        assert!(!app.exists());
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn scalar_results_and_conversion_boundaries_match() {
+        let basics = Path::new("../../examples/basics");
+        for (source, expected) in [
+            ("17_float_mul.anvl", Ok("3.0")),
+            (
+                "main_args/twins/05_u128_bounds.anvl",
+                Ok("340282366920938463463374607431768211455"),
+            ),
+            // Each bit in the conversion fixtures denotes an independently checked result.
+            ("conversions/12_wide_128.anvl", Ok("8191")),
+            ("conversions/24_int_to_float_rounding.anvl", Ok("4095")),
+            ("conversions/25_float_width.anvl", Ok("1023")),
+            ("conversions/18_float_nan_panics.anvl", Err("Overflow")),
+            ("conversions/36_round_overflow_panics.anvl", Err("Overflow")),
+        ] {
+            compare(basics.join(source), &[], expected);
+        }
+    }
+
+    #[test]
+    fn float_pair_preserves_nan_signed_zero_and_rounding() {
+        let dir = work_dir("floats");
+        let source = dir.join("ratio.anvl");
+        fs::write(
+            &source,
+            r#"module main;
+fn ratio(a: f32, b: f64) -> (f32, f64) !{panic} { (a / a, b / (b - b)) }
+fn main(n: i16) -> (f32, f64, f64, bool, i8) !{panic} {
+    let z = 0.0_f64 * f64(n);
+    match ratio(f32(n), f64(n)) {
+        (x, y) => (x, y, z, x != x, i8::round_from(f64(n) / 2.0_f64)),
+    }
+}"#,
+        )
+        .unwrap();
+        compare(&source, &["0"], Ok("(NaN, NaN, 0.0, true, 0)"));
+        compare(&source, &["-5"], Ok("(1.0, -inf, -0.0, false, -3)"));
+        // 127.5 rounds away from zero before the i8 range check.
+        compare(&source, &["255"], Err("Overflow"));
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn indirect_mixed_arguments_and_direct_wide_return_preserve_both_limbs() {
+        let dir = work_dir("mixed");
+        let source = dir.join("combine.anvl");
+        fs::write(
+            &source,
+            r#"module main;
+fn combine(x: u128, m: f32, d: f64, s: i8) -> u128 !{panic} {
+    x * u128::trunc_from(m) + u128::floor_from(d) + u128(-s)
+}
+fn apply(f: fn(u128, f32, f64, i8) -> u128 !{panic}, x: u128) -> u128 !{panic} {
+    f(x, 3.5_f32, 2.5_f64, -3_i8)
+}
+fn main(x: u128) -> u128 !{panic} { apply(combine, x) }"#,
+        )
+        .unwrap();
+        // 3 * (2^64 - 1) + 5 crosses the limb boundary on the last addition.
+        compare(
+            &source,
+            &["18446744073709551615"],
+            Ok("55340232221128654850"),
+        );
+        compare(
+            &source,
+            &["18446744073709551617"],
+            Ok("55340232221128654856"),
+        );
+        compare(
+            &source,
+            &["340282366920938463463374607431768211455"],
+            Err("Overflow"),
+        );
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn signed_wide_division_checks_the_high_limb_before_dividing() {
+        let dir = work_dir("wide");
+        let source = dir.join("divide.anvl");
+        fs::write(
+            &source,
+            r#"module main;
+fn main(a: i128, b: i128, r: bool) -> i128 !{panic} {
+    if r { a % b } else { a / b }
+}"#,
+        )
+        .unwrap();
+        let n = "-18446744073709551617";
+        let min = "-170141183460469231731687303715884105728";
+        compare(&source, &[n, "3", "false"], Ok("-6148914691236517205"));
+        compare(&source, &[n, "3", "true"], Ok("-2"));
+        compare(&source, &[min, "-1", "false"], Err("Overflow"));
+        compare(&source, &[min, "-1", "true"], Err("Overflow"));
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn wide_array_update_preserves_both_limbs_and_the_old_value() {
+        let dir = work_dir("wide-update");
+        let source = dir.join("wide.anvl");
+        fs::write(
+            &source,
+            r#"module main;
+fn main(i: usize) -> (u128, u128, u128) !{panic} {
+    var a = [7_u128; 3];
+    let old = a;
+    a[i] = 18446744073709551617_u128;
+    (old[1_usize], a[1_usize], a[2_usize])
+}"#,
+        )
+        .unwrap();
+        compare(&source, &["1"], Ok("(7, 18446744073709551617, 7)"));
+        compare(&source, &["3"], Err("Bounds"));
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn large_array_updates_preserve_live_copies_across_calls_and_loops() {
+        let dir = work_dir("snapshots");
+        let source = dir.join("arrays.anvl");
+        fs::write(
+            &source,
+            r#"module main;
+fn bump(inout a: [u32; 4096], i: usize) -> u32 !{panic} {
+    let old = a;
+    a[i] = a[4095_usize] + 1_u32;
+    old[i]
+}
+fn advance(a: [u32; 4096], i: usize) -> [u32; 4096] !{panic} {
+    var changed = a;
+    changed[i] = a[i] + 10_u32;
+    changed
+}
+fn main(i: usize) -> (u32, u32, u32, u32, u32, u32) !{panic} {
+    var a = [2_u32; 4096];
+    var b = a;
+    let frozen = a;
+    b[0_usize] = 99_u32;
+    var trace = 0_u32;
+    var step = 0_usize;
+    while step < 3_usize {
+        let before = a;
+        let saved = bump(inout a, i);
+        b[i] = b[i] + a[i];
+        a = advance(a, i);
+        assert(before[i] == saved);
+        trace = trace * 100_u32 + saved;
+        step = step + 1_usize;
+    };
+    (trace, frozen[i], a[i], b[i], a[0_usize], b[0_usize])
+}"#,
+        )
+        .unwrap();
+        // Before each bump the last cell holds 2, 13, 24. The second array
+        // accumulates 2 + 3 + 14 + 25 and alone owns the change at index zero.
+        compare(&source, &["4095"], Ok("(21324, 2, 35, 44, 2, 99)"));
+        compare(&source, &["4096"], Err("Bounds"));
+        fs::remove_file(source).unwrap();
         fs::remove_dir(dir).unwrap();
     }
 

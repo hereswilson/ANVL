@@ -156,7 +156,9 @@ impl<'a> Emitter<'a> {
                 let offset = self.inst(format!("mul i64 {i}, {}", array.stride));
                 if let Op::ArraySet { value, .. } = *op {
                     let dst = reg(result);
-                    self.copy(&dst, &reg(base), self.repr(base));
+                    if self.slots.root(result) != self.slots.root(base) {
+                        self.copy(&dst, &reg(base), self.repr(base));
+                    }
                     let element = self.inst(format!("getelementptr i8, ptr {dst}, i64 {offset}"));
                     self.copy(&element, &reg(value), array.element);
                 } else {

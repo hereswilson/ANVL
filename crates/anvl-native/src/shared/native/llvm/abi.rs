@@ -1,26 +1,31 @@
-//! Private SysV calls on both x64 hosts. The runtime bridge and helpers
+//! Private SysV calls on x64 and native register conventions on ARM64. The runtime bridge and helpers
 //! use the platform C ABI. Address results are written into caller storage.
 use super::*;
 
-const PAIR: &str = "{ i64, i64 }";
-
-fn result_type(wire: &WireValue) -> &'static str {
-    match wire.lanes {
-        [Some(_), Some(_)] => PAIR,
-        [Some(_), None] => "i64",
-        _ => "void",
+fn lane_type(k: ScalarType) -> &'static str {
+    match k {
+        ScalarType::F32 => "float",
+        ScalarType::F64 => "double",
+        _ => "i64",
     }
 }
 
-fn supported(r: Repr) -> Result<(), NativeError> {
-    if r.scalar_kind().is_some_and(|k| k.float() || k.bits() > 64) {
-        Err(NativeError::Unsupported("LLVM scalar type"))
-    } else {
-        Ok(())
+fn result_type(wire: &WireValue) -> String {
+    match wire.lanes {
+        [Some((a, _)), Some((b, _))] => format!("{{ {}, {} }}", lane_type(a), lane_type(b)),
+        [Some((k, _)), None] => lane_type(k).into(),
+        _ => "void".into(),
     }
 }
 
 impl Emitter<'_> {
+    fn convention(&self) -> &'static str {
+        match self.p.target.register_convention() {
+            RegisterConvention::SysV64 => "x86_64_sysvcc",
+            _ => "ccc",
+        }
+    }
+
     // A small union carries a tag and zero-padded payload. Read only the
     // payload bytes present in the layout, even for odd-sized payloads.
     fn cells(&self, repr: Repr, wire: &WireValue) -> Result<Vec<layout::Cell>, NativeError> {
@@ -30,7 +35,6 @@ impl Emitter<'_> {
                 c.indirect.is_some()
                     || !(1..=8).contains(&c.bytes)
                     || c.offset + c.bytes > self.size(repr)
-                    || c.ty.is_float()
             })
         {
             return Err(NativeError::Unsupported("LLVM register layout"));
@@ -48,7 +52,7 @@ impl Emitter<'_> {
         // bytes in the source must never be loaded, even to mask them off.
         let scratch;
         let src = if self.tagged_id(repr).is_some() {
-            scratch = self.slot(self.size(repr));
+            scratch = self.slot(self.size(repr), self.alignment(repr));
             self.zero(&scratch, self.size(repr));
             self.copy(&scratch, src, repr);
             &scratch
@@ -56,12 +60,16 @@ impl Emitter<'_> {
             src
         };
         let mut words = Vec::new();
-        for (cell, (_, ext)) in self
+        for (cell, (kind, ext)) in self
             .cells(repr, wire)?
             .iter()
             .zip(wire.lanes.iter().flatten())
         {
             let ptr = self.offset(src, cell.offset);
+            if kind.float() {
+                words.push(self.load(lane_type(*kind), &ptr));
+                continue;
+            }
             let ty = format!("i{}", cell.bytes * 8);
             let value = self.load(&ty, &ptr);
             words.push(if cell.bytes == 8 {
@@ -92,8 +100,12 @@ impl Emitter<'_> {
         if repr.aggregate_id().is_some() {
             self.zero(dst, self.size(repr));
         }
-        for (cell, word) in cells.iter().zip(words) {
+        for ((cell, word), (kind, _)) in cells.iter().zip(words).zip(wire.lanes.iter().flatten()) {
             let ptr = self.offset(dst, cell.offset);
+            if kind.float() {
+                self.store(lane_type(*kind), word, &ptr);
+                continue;
+            }
             let ty = format!("i{}", cell.bytes * 8);
             let value = if cell.bytes == 8 {
                 word.clone()
@@ -107,7 +119,6 @@ impl Emitter<'_> {
 
     pub(super) fn parameters(&mut self, ir: &mut String) -> Result<(), NativeError> {
         let sig = &self.f.signature;
-        supported(sig.result)?;
         let mut args = Vec::new();
         if sig.result_wire.class == WireClass::Address {
             args.push("ptr %return".to_owned());
@@ -118,7 +129,6 @@ impl Emitter<'_> {
             .operands(self.f.blocks[0].parameters)
             .map_err(|_| NativeError::Invalid("entry parameters"))?;
         for (&r, &(repr, mode, ref wire)) in params.iter().zip(&sig.parameters) {
-            supported(repr)?;
             if wire.class == WireClass::Address {
                 let name = if mode == ParameterMode::Inout {
                     let v = format!("%inout{inout}");
@@ -131,9 +141,9 @@ impl Emitter<'_> {
                 self.copy(&reg(r), &name, repr);
             } else {
                 let mut words = Vec::new();
-                for _ in wire.lanes.iter().flatten() {
+                for (kind, _) in wire.lanes.iter().flatten() {
                     let v = self.fresh();
-                    args.push(format!("i64 {v}"));
+                    args.push(format!("{} {v}", lane_type(*kind)));
                     words.push(v);
                 }
                 self.decode(repr, wire, &reg(r), &words)?;
@@ -141,7 +151,8 @@ impl Emitter<'_> {
         }
         writeln!(
             ir,
-            "define internal x86_64_sysvcc {} @f{}({}) {{\nentry:",
+            "define internal {} {} @f{}({}) {{\nentry:",
+            self.convention(),
             result_type(&sig.result_wire),
             self.id,
             args.join(", ")
@@ -157,13 +168,18 @@ impl Emitter<'_> {
             self.out.push_str("  ret void\n");
         } else {
             let words = self.encode(sig.result, &sig.result_wire, &reg(r))?;
+            let ty = result_type(&sig.result_wire);
             match words.as_slice() {
                 [] => self.out.push_str("  ret void\n"),
-                [v] => writeln!(self.out, "  ret i64 {v}").unwrap(),
+                [v] => writeln!(self.out, "  ret {ty} {v}").unwrap(),
                 [lo, hi] => {
-                    let a = self.inst(format!("insertvalue {PAIR} zeroinitializer, i64 {lo}, 0"));
-                    let b = self.inst(format!("insertvalue {PAIR} {a}, i64 {hi}, 1"));
-                    writeln!(self.out, "  ret {PAIR} {b}").unwrap();
+                    let [a, b] = sig
+                        .result_wire
+                        .lanes
+                        .map(|lane| lane_type(lane.expect("verified pair").0));
+                    let first = self.inst(format!("insertvalue {ty} zeroinitializer, {a} {lo}, 0"));
+                    let pair = self.inst(format!("insertvalue {ty} {first}, {b} {hi}, 1"));
+                    writeln!(self.out, "  ret {ty} {pair}").unwrap();
                 }
                 _ => return Err(NativeError::Invalid("LLVM result words")),
             }
@@ -206,8 +222,12 @@ impl Emitter<'_> {
             if wire.class == WireClass::Address {
                 args.push(format!("ptr {}", self.load("ptr", &value)));
             } else {
-                for word in self.encode(*repr, wire, &value)? {
-                    args.push(format!("i64 {word}"));
+                for (word, (kind, _)) in self
+                    .encode(*repr, wire, &value)?
+                    .into_iter()
+                    .zip(wire.lanes.iter().flatten())
+                {
+                    args.push(format!("{} {word}", lane_type(*kind)));
                 }
             }
         }
@@ -226,7 +246,11 @@ impl Emitter<'_> {
             args.insert(0, format!("ptr {dst}"));
         }
         let ty = result_type(wire);
-        let call = format!("call x86_64_sysvcc {ty} {name}({})", args.join(", "));
+        let call = format!(
+            "call {} {ty} {name}({})",
+            self.convention(),
+            args.join(", ")
+        );
         if ty == "void" {
             writeln!(self.out, "  {call}").unwrap();
             if wire.class != WireClass::Address {
@@ -235,10 +259,10 @@ impl Emitter<'_> {
             return Ok(());
         }
         let value = self.inst(call);
-        let words = if ty == PAIR {
+        let words = if wire.lanes[1].is_some() {
             vec![
-                self.inst(format!("extractvalue {PAIR} {value}, 0")),
-                self.inst(format!("extractvalue {PAIR} {value}, 1")),
+                self.inst(format!("extractvalue {ty} {value}, 0")),
+                self.inst(format!("extractvalue {ty} {value}, 1")),
             ]
         } else {
             vec![value]
@@ -264,27 +288,42 @@ impl Emitter<'_> {
             }
             if wire.class != WireClass::Erased {
                 let raw = self.inst(format!("call i64 @anvl_argument_low(i64 {i})"));
-                let word = self.slot(8);
+                let word = self.slot(self.size(*repr).max(8), self.alignment(*repr));
                 self.store("i64", &raw, &word);
-                for v in self.encode(*repr, wire, &word)? {
-                    args.push(format!("i64 {v}"));
+                if wire.lanes[1].is_some() {
+                    let high = self.inst(format!("call i64 @anvl_argument_high(i64 {i})"));
+                    let ptr = self.offset(&word, 8);
+                    self.store("i64", &high, &ptr);
+                }
+                for (v, (kind, _)) in self
+                    .encode(*repr, wire, &word)?
+                    .into_iter()
+                    .zip(wire.lanes.iter().flatten())
+                {
+                    args.push(format!("{} {v}", lane_type(*kind)));
                 }
             }
         }
-        let result = self.slot(self.size(sig.result));
+        let result = self.slot(self.size(sig.result), self.alignment(sig.result));
         self.invoke(&format!("@f{}", self.id), sig, args, &result)?;
         if let Some(k) = sig.result.scalar_kind() {
             let low = match k.bits() {
                 0 => "0".to_owned(),
-                64 => self.load("i64", &result),
+                64 | 128 => self.load("i64", &result),
                 n => {
                     let value = self.load(&format!("i{n}"), &result);
                     self.inst(format!("zext i{n} {value} to i64"))
                 }
             };
+            let high = if k.bits() == 128 {
+                let ptr = self.offset(&result, 8);
+                self.load("i64", &ptr)
+            } else {
+                "0".to_owned()
+            };
             writeln!(
                 self.out,
-                "  call void @anvl_return_scalar(i64 {}, i64 {low}, i64 0)",
+                "  call void @anvl_return_scalar(i64 {}, i64 {low}, i64 {high})",
                 scalar_code(k)
             )
             .unwrap();

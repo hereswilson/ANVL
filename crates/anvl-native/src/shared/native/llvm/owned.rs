@@ -28,7 +28,7 @@ impl Emitter<'_> {
         let scalar = self.load("i32", &reg(r));
         let scalar = self.inst(format!("zext i32 {scalar} to i64"));
         let bytes = if encode {
-            let buffer = self.slot(4);
+            let buffer = self.slot(4, 1);
             self.inst(format!("ptrtoint ptr {buffer} to i64"))
         } else {
             "0".to_owned()

@@ -57,6 +57,7 @@ fn run() -> Result<(), String> {
     let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
     let mut object_target = None;
+    let mut hosted_ir = false;
     let mut explicit_optimization = false;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
@@ -128,6 +129,7 @@ fn run() -> Result<(), String> {
                     | "--std"
                     | "--emit-object"
                     | "--emit-llvm"
+                    | "--emit-hosted-llvm"
             )
         {
             return Err(usage());
@@ -156,7 +158,16 @@ fn run() -> Result<(), String> {
                 shared::llvm::target(triple.to_str().ok_or_else(usage)?)
                     .map_err(|_| "unsupported LLVM target triple".to_owned()),
             );
-        } else if matches!(text, "--emit-object" | "--emit-llvm") {
+        } else if command == "build" && text == "--emit-hosted-llvm" && object_target.is_none() {
+            let triple = arguments.next().ok_or_else(usage)?;
+            hosted_ir = true;
+            object_target = Some(match triple.to_str().ok_or_else(usage)? {
+                "aarch64-unknown-linux-gnu" => build::object_target(&triple),
+                "aarch64-apple-darwin" => Ok(shared::Target::DarwinArm64),
+                "x86_64-apple-darwin" => Ok(shared::Target::DarwinX64V2),
+                _ => Err("unsupported hosted LLVM target".into()),
+            });
+        } else if matches!(text, "--emit-object" | "--emit-llvm" | "--emit-hosted-llvm") {
             return Err(usage());
         } else if command == "run" && text == "--input" && input_path.is_none() {
             input_path = Some(arguments.next().ok_or_else(usage)?);
@@ -263,6 +274,9 @@ fn run() -> Result<(), String> {
     {
         return Err(usage());
     }
+    if hosted_ir && explicit_optimization {
+        return Err("--native-opt is unavailable for hosted LLVM export. Select the optimization level with Clang.".into());
+    }
     if matches!(object_target, Some(shared::Target::Freestanding(_))) && explicit_optimization {
         return Err("--native-opt selects Cranelift optimization. Optimize the emitted IR with LLVM instead.".into());
     }
@@ -346,7 +360,7 @@ fn run() -> Result<(), String> {
     };
     if let Some(output) = output {
         let program = shared.as_ref().ok_or("native lowering is unsupported")?;
-        if matches!(program.target(), shared::Target::Freestanding(_)) {
+        if hosted_ir || matches!(program.target(), shared::Target::Freestanding(_)) {
             return build::emit_llvm(program, Path::new(&output));
         }
         let options = shared::native::Options {
@@ -1034,7 +1048,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--llvm | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native [--llvm] (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--llvm | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native [--llvm] (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

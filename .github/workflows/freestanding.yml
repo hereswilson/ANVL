@@ -70,3 +70,7 @@ jobs:
           $python = if ($IsWindows) { "python" } else { "python3" }
           $cli = if ($IsWindows) { "target/debug/anvl.exe" } else { "target/debug/anvl" }
           & $python crates/anvl-elaborate/tests/freestanding/host.py $cli --target $env:EXPECTED_TARGET
+      - name: Check trusted hosted LLVM fixtures on the matching Mac
+        if: runner.os == 'macOS'
+        shell: pwsh
+        run: python3 crates/anvl-elaborate/tests/hosted_llvm/darwin.py target/debug/anvl --target $env:EXPECTED_TARGET

@@ -148,6 +148,36 @@ fn nested_copy_arrays_preserve_value_independence() {
 }
 
 #[test]
+fn numeric_array_updates_preserve_copies_on_both_pointer_widths() {
+    let source = br#"module main;
+fn main() -> u128 !{panic} {
+    var wide = [7_u128; 3];
+    let old = wide;
+    wide[1_usize] = 18446744073709551617_u128;
+    var fractions = [0.0_f32; 2];
+    fractions[0_usize] = 1.5_f32;
+    var signed = [0_i16; 2];
+    signed[1_usize] = -5_i16;
+    assert(fractions[0_usize] == 1.5_f32);
+    assert(signed[1_usize] == -5_i16);
+    assert(old[1_usize] == 7_u128);
+    assert(wide[2_usize] == 7_u128);
+    wide[1_usize]
+}"#;
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let direct = run_checked(compile_source(source, target).unwrap(), []);
+        assert!(direct.complete());
+        assert_eq!(
+            direct.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W128,
+                value: (1_u128 << 64) + 1,
+            }))
+        );
+    }
+}
+
+#[test]
 fn array_write_failure_preserves_prior_mutation_and_nested_copyback() {
     for (index, expected_second, expected_count, panics) in [(1, 11, 9, false), (2, 2, 7, true)] {
         let source = format!(

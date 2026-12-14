@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 969,
+    "code_files": 974,
     "exact_change_mentions": 207,
-    "declared_scope_only": 762,
+    "declared_scope_only": 767,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 423,
-  "linked_files": 1313,
+  "linked_files": 1317,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/feature-comparison-and-prospects-2026.md",
@@ -1492,6 +1492,42 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/tests/hosted_llvm/darwin.py",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/hosted_llvm/driver.c",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/hosted_llvm/mixed.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/tests/index_read_optimization.rs",
       "exact_evidence": [
         "LOG-003",
@@ -2753,6 +2789,14 @@
       ]
     },
     {
+      "path": "crates/anvl-native/src/shared/native/llvm/math/numeric.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/shared/native/llvm/mod.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -2762,6 +2806,14 @@
     },
     {
       "path": "crates/anvl-native/src/shared/native/llvm/owned.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/native/llvm/slots.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -14169,6 +14221,11 @@
           "path": "crates/anvl-runtime/src/lib.rs",
           "expected": "8f6eae5cb3acccc9949db105dc2db37259d50eea5fb358e14e5de76a94ae4e69",
           "missing": false
+        },
+        {
+          "path": "crates/anvl-ssa/src/lib.rs",
+          "expected": "c92986ab954e5c57a1bacdcd705b2d13849912cb25399787134c95f94cf3fea0",
+          "missing": false
         }
       ],
       "unverified": [],
@@ -14186,6 +14243,11 @@
         {
           "path": "crates/anvl-runtime/src/lib.rs",
           "expected": "8f6eae5cb3acccc9949db105dc2db37259d50eea5fb358e14e5de76a94ae4e69",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-ssa/src/lib.rs",
+          "expected": "c92986ab954e5c57a1bacdcd705b2d13849912cb25399787134c95f94cf3fea0",
           "missing": false
         }
       ],

@@ -399,7 +399,7 @@ fn dominance<'a>(
     })
 }
 
-fn result(op: &Op) -> Option<Reg> {
+pub(super) fn result(op: &Op) -> Option<Reg> {
     match op {
         Op::Function { result, .. }
         | Op::FunctionView { result, .. }

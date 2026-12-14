@@ -7,6 +7,7 @@ mod abi;
 mod aggregate;
 mod math;
 mod owned;
+mod slots;
 
 pub fn compile_llvm<'a>(
     program: &'a VerifiedLoweredProgram,
@@ -18,12 +19,50 @@ pub fn compile_llvm<'a>(
         return Err(NativeError::Unsupported("LLVM host target"));
     }
     let (contract, site_starts) = codegen::artifact_identity(p)?;
+    let ir = module(p, &contract, &site_starts)?;
+    let llvm = started.elapsed();
+    let started = Instant::now();
+    let object = process::llvm_object(p.target, &ir, options.optimization)?;
+    Ok(Artifact {
+        program,
+        object,
+        contract,
+        site_starts,
+        times: CompileTimes {
+            llvm,
+            object: started.elapsed(),
+            ..CompileTimes::default()
+        },
+    })
+}
+
+/// Export an unlinked worker module for cross-target conformance testing.
+/// Target selection never picks an executable, a runtime or a launcher.
+pub fn emit_hosted_llvm(program: &VerifiedLoweredProgram) -> Result<String, NativeError> {
+    let p = &program.program;
+    match p.target {
+        Target::DarwinX64V2 | Target::DarwinArm64 => {}
+        #[cfg(feature = "native-arm64")]
+        Target::LinuxArm64 => {}
+        _ => return Err(NativeError::Unsupported("hosted LLVM export target")),
+    }
+    let (contract, site_starts) = codegen::artifact_identity(p)?;
+    module(p, &contract, &site_starts)
+}
+
+fn module(
+    p: &LoweredProgram,
+    contract: &[u8; 32],
+    site_starts: &[u32],
+) -> Result<String, NativeError> {
     let layouts = layout::collect(p)?;
     let tagged = aggregate::tagged_layouts(p);
     let mut ir = format!("target triple = \"{}\"\n", p.target.triple());
     ir.push_str(
         "declare i64 @anvl_argument_low(i64)
 declare i64 @anvl_argument_text()
+declare i64 @anvl_argument_high(i64)
+declare void @anvl_numeric(i64, i64, i64, i64, i64, i64, i64, i64, ptr)
 declare void @anvl_return_scalar(i64, i64, i64) noreturn
 declare void @anvl_return_value(i64, ptr) noreturn
 declare void @anvl_panic(i64, i64, i64, ptr, i64) noreturn
@@ -36,7 +75,7 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
     );
     math::declarations(&mut ir);
     let (types, fields) = layout::descriptors(p);
-    bytes(&mut ir, "anvl_program_contract", &contract);
+    bytes(&mut ir, "anvl_program_contract", contract);
     bytes(&mut ir, "anvl_native_types", &types);
     bytes(&mut ir, "anvl_native_fields", &fields);
     for (name, count) in [
@@ -70,6 +109,7 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
             layouts: &layouts,
             tagged: &tagged,
             drop_budget: Limits::default().blocks,
+            slots: slots::Slots::default(),
             out: String::new(),
             allocas: String::new(),
             next: 0,
@@ -83,20 +123,7 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
             emitter().entry(&mut ir)?;
         }
     }
-    let llvm = started.elapsed();
-    let started = Instant::now();
-    let object = process::llvm_object(p.target, &ir, options.optimization)?;
-    Ok(Artifact {
-        program,
-        object,
-        contract,
-        site_starts,
-        times: CompileTimes {
-            llvm,
-            object: started.elapsed(),
-            ..CompileTimes::default()
-        },
-    })
+    Ok(ir)
 }
 
 fn bytes(out: &mut String, name: &str, data: &[u8]) {
@@ -121,6 +148,7 @@ struct Emitter<'a> {
     layouts: &'a [layout::ValueLayout],
     tagged: &'a [bool],
     drop_budget: usize,
+    slots: slots::Slots,
     out: String,
     allocas: String,
     next: usize,
@@ -137,6 +165,9 @@ impl Emitter<'_> {
         } else {
             repr.size(&self.p.layouts)
         }
+    }
+    fn alignment(&self, repr: Repr) -> usize {
+        repr.value().map_or(8, |r| r.alignment(&self.p.layouts))
     }
     fn fresh(&mut self) -> String {
         self.next += 1;
@@ -178,18 +209,21 @@ impl Emitter<'_> {
         }
     }
     // Even a temporary used on a loop backedge is allocated exactly once.
-    fn allocate(&mut self, address: &str, size: usize) {
+    fn allocate(&mut self, address: &str, size: usize, alignment: usize) {
         let bytes = size.max(1);
-        self.stack = self.stack.saturating_add(bytes.saturating_add(7) & !7);
+        let align = alignment.max(8);
+        self.stack = self
+            .stack
+            .saturating_add(bytes.saturating_add(align - 1) & !(align - 1));
         writeln!(
             self.allocas,
-            "  {address} = alloca i8, i64 {bytes}, align 8"
+            "  {address} = alloca i8, i64 {bytes}, align {align}"
         )
         .unwrap();
     }
-    fn slot(&mut self, size: usize) -> String {
+    fn slot(&mut self, size: usize, alignment: usize) -> String {
         let v = self.fresh();
-        self.allocate(&v, size);
+        self.allocate(&v, size, alignment);
         v
     }
     fn finish(self, ir: &mut String) -> Result<(), NativeError> {
@@ -202,16 +236,23 @@ impl Emitter<'_> {
         Ok(())
     }
     fn function(mut self, ir: &mut String, first_site: u32) -> Result<(), NativeError> {
+        self.slots = slots::Slots::plan(self.f, self.p, self.tagged)?;
         for (i, repr) in self.f.types.iter().enumerate() {
             if let Some(r) = repr {
-                if r.scalar_kind().is_some_and(ScalarType::float) {
-                    return Err(NativeError::Unsupported("LLVM scalar type"));
+                let slot = self.slots.root(i as Reg);
+                if slot != i as Reg {
+                    writeln!(
+                        self.allocas,
+                        "  %r{i} = getelementptr i8, ptr %r{slot}, i64 0"
+                    )
+                    .unwrap();
+                } else {
+                    self.allocate(&reg(i as Reg), self.size(*r), self.alignment(*r));
                 }
-                self.allocate(&reg(i as Reg), self.size(*r));
             }
         }
         for (i, r) in self.f.locals.iter().enumerate() {
-            self.allocate(&format!("%local{i}"), self.size(*r));
+            self.allocate(&format!("%local{i}"), self.size(*r), self.alignment(*r));
         }
         self.parameters(ir)?;
         self.out.push_str("  br label %b0\n");
@@ -231,9 +272,6 @@ impl Emitter<'_> {
                     .repr(result)
                     .scalar_kind()
                     .ok_or(NativeError::Invalid("constant type"))?;
-                if k.bits() > 64 {
-                    return Err(NativeError::Unsupported("LLVM scalar type"));
-                }
                 if k.bits() != 0 {
                     self.store(
                         &format!("i{}", k.bits()),
@@ -243,7 +281,9 @@ impl Emitter<'_> {
                 }
             }
             Op::Copy { result, source } | Op::FunctionView { result, source } => {
-                self.copy(&reg(result), &reg(source), self.repr(result))
+                if self.slots.root(result) != self.slots.root(source) {
+                    self.copy(&reg(result), &reg(source), self.repr(result))
+                }
             }
             Op::Function { result, function } => {
                 self.store("ptr", &format!("@f{function}"), &reg(result))
@@ -276,10 +316,10 @@ impl Emitter<'_> {
             }
             Op::Release { .. } => {}
             Op::Impossible { .. } => self.out.push_str("  call void @llvm.trap()\n"),
-            Op::Primitive { .. } | Op::CheckedCast { .. } | Op::FitsConversion { .. } => {
-                self.math(op)?
-            }
-            Op::CanonicalNaN { .. } => return Err(NativeError::Unsupported("LLVM scalar type")),
+            Op::Primitive { .. }
+            | Op::CheckedCast { .. }
+            | Op::FitsConversion { .. }
+            | Op::CanonicalNaN { .. } => self.math(op)?,
             Op::Repeat { .. }
             | Op::Index { .. }
             | Op::ArraySet { .. }
@@ -354,9 +394,9 @@ impl Emitter<'_> {
             // its block arguments, including aggregates and inout addresses.
             let mut copies = Vec::new();
             for (&src, &dst) in args.iter().zip(params) {
-                if src != dst {
+                if self.slots.root(src) != self.slots.root(dst) {
                     let repr = self.repr(src);
-                    let tmp = self.slot(self.size(repr));
+                    let tmp = self.slot(self.size(repr), self.alignment(repr));
                     self.copy(&tmp, &reg(src), repr);
                     copies.push((dst, tmp, repr));
                 }

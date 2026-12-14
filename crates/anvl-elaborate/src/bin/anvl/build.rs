@@ -20,7 +20,12 @@ pub(super) fn emit_llvm(
     output: &Path,
 ) -> Result<(), String> {
     use std::io::Write;
-    let module = shared::llvm::emit(program).map_err(|e| format!("LLVM export failed: {e:?}"))?;
+    let module = if matches!(program.target(), shared::Target::Freestanding(_)) {
+        shared::llvm::emit(program).map_err(|e| format!("LLVM export failed: {e:?}"))?
+    } else {
+        native::emit_hosted_llvm(program)
+            .map_err(|e| format!("hosted LLVM export failed: {e:?}"))?
+    };
     std::fs::File::create_new(output)
         .and_then(|mut file| file.write_all(module.as_bytes()))
         .map_err(|e| format!("cannot write LLVM IR {}: {e}", output.display()))

@@ -910,13 +910,25 @@
       "id": "A152",
       "path": "crates/anvl-native/src/shared/native/llvm/mod.rs",
       "kind": "implementation",
-      "inspected": "Opt-in x86-64 LLVM emission from verified shared lowering using the native worker and runtime protocol."
+      "inspected": "Opt-in hosted LLVM emission from verified shared lowering, including cross-target IR for the Linux Arm64 and macOS test drivers."
     },
     {
       "id": "A153",
       "path": "crates/anvl-elaborate/tests/llvm_host.rs",
       "kind": "test",
-      "inspected": "Checked arithmetic, inout updates, nested moves, panics and standalone execution. The explicit release suite compares 11 small programs and UTF-8 word frequency at two LLVM optimization levels."
+      "inspected": "Checked wide arithmetic, floats, array snapshots, inout updates, nested moves, panics and standalone execution. The explicit release suite compares 11 small programs and UTF-8 word frequency at two LLVM optimization levels."
+    },
+    {
+      "id": "A154",
+      "path": "crates/anvl-elaborate/tests/arm64/guest.py",
+      "kind": "test",
+      "inspected": "The emulated Linux Arm64 guest exercises the real worker with Cranelift and optionally Clang at both optimization levels."
+    },
+    {
+      "id": "A155",
+      "path": "crates/anvl-elaborate/tests/hosted_llvm/darwin.py",
+      "kind": "test",
+      "inspected": "Checks Mach-O object headers for both Mac architectures and supports a separate execution check on a matching Mac."
     }
   ],
   "claims": [
@@ -5519,7 +5531,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "Cranelift and optional hosted LLVM compile native workers on Windows and Ubuntu x86-64. LLVM comparisons cover the 11 small programs and a growable collection application. Floating-point operations and general 128-bit arithmetic remain outside this LLVM subset.",
+      "note": "Cranelift and optional hosted LLVM compile native workers on Windows and Ubuntu x86-64. LLVM comparisons cover the 11 small programs, a growable collection application, array snapshots, floating-point operations and checked 128-bit arithmetic.",
       "sources": [
         "A17",
         "A138",
@@ -5565,14 +5577,16 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "In addition to restricted Wasm, the CLI exports LLVM IR for a closed set of targets. Clang produced 13 target objects for one validator. Linux Arm64, RISC-V 64 and two firmware configurations ran under emulation. Host production qualification remains open.",
+      "note": "Clang produced 13 target objects for one freestanding validator. Linux Arm64, RISC-V 64 and two firmware configurations ran under emulation. Hosted LLVM separately ran Linux Arm64 workers under emulation and produced Intel and Apple Silicon Mach-O objects. Mac execution and host production qualification remain open.",
       "sources": [
         "A31",
         "A32",
         "A17",
         "A148",
         "A149",
-        "A150"
+        "A150",
+        "A154",
+        "A155"
       ],
       "remaining": "At M2/M3 target gates, run the same independently checked source on the actual claimed host/ISA; distinguish emission, admission and execution."
     },

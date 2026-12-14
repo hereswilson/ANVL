@@ -592,9 +592,15 @@ The opt-in [hosted LLVM adapter](crates/anvl-native/src/shared/native/llvm/mod.r
 consumes the same verified guards, private argument layouts and panic sites as
 Cranelift. It uses the pinned Clang driver, existing linker and isolated worker
 on Windows and Ubuntu x86-64. [Differential tests](crates/anvl-elaborate/tests/llvm_host.rs)
-exercise both optimization levels, checked arithmetic, aggregate and owned
-values, standalone execution and small applications. The runtime cost of
-aggregate copies and the extra compile step need measurement.
+exercise both optimization levels, checked 128-bit arithmetic, floating-point
+calls, aggregate and owned values, standalone execution and small applications.
+The [slot planner](crates/anvl-native/src/shared/native/llvm/slots.rs) can
+reuse storage for plain arrays and records after the last use of every
+alias. Tagged values, values requiring destruction and addressable storage
+stay separate. The [Linux Arm64 guest](crates/anvl-elaborate/tests/arm64/guest.py)
+exercises real workers under emulation. The [Mac fixture](crates/anvl-elaborate/tests/hosted_llvm/darwin.py)
+separates object inspection from execution on matching hardware. Broader
+runtime and build-cost comparisons remain open.
 **Reasoning/evidence:** [portable architecture](experiments/portable-backend-001/proposal.md),
 [Wasm validation](experiments/wasm-validation-001/README.md),
 [Component implementation](experiments/component-projection-001/README.md),
