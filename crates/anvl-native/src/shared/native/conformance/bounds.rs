@@ -60,6 +60,71 @@ fn an_unsigned_branch_proves_only_its_own_index_on_the_bounded_path() {
 }
 
 #[test]
+fn a_guard_does_not_prove_a_changed_or_rebound_index() {
+    for (body, panics) in [
+        ("var i = x; if i < 4_usize { xs[i] } else { 0_u32 }", false),
+        (
+            "var i = x; if i < 4_usize { i = 4_usize; xs[i] } else { 0_u32 }",
+            true,
+        ),
+        (
+            "var i = x; if i < 4_usize { replace(inout i); xs[i] } else { 0_u32 }",
+            true,
+        ),
+        (
+            "var i = x;
+             if i < 4_usize {
+                 loop {
+                     let value = xs[i];
+                     if i == 4_usize { break value; };
+                     i = 4_usize;
+                 }
+             } else { 0_u32 }",
+            true,
+        ),
+        // NAM-005 forbids active-path shadowing. These scopes do not overlap.
+        (
+            "if { let i = x; i < 4_usize } { let i = 4_usize; xs[i] } else { 0_u32 }",
+            true,
+        ),
+    ] {
+        let p = lowered(&format!(
+            "module main;
+             fn replace(inout i:usize) {{ i = 4_usize; }}
+             fn main(x:usize)->u32 !{{panic}} {{
+                 let xs = [11_u32,13_u32,17_u32,19_u32]; {body}
+             }}"
+        ));
+        let artifact = compile(&p, &Options::default()).unwrap();
+        assert_eq!(panic_calls(&artifact), usize::from(panics), "{body}");
+        let linked = artifact.link(NonZeroUsize::MIN).unwrap();
+        let machine = index(3);
+        let result = linked.execute(&machine).unwrap();
+        if panics {
+            assert!(
+                matches!(result.observation.outcome(),
+                    Some(Outcome::Panic(info)) if info.payload() == &PanicPayload::Bounds),
+                "{body}"
+            );
+        } else {
+            assert_eq!(
+                result.observation.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value: 19,
+                })),
+                "{body}"
+            );
+        }
+        assert_eq!(
+            result.observation,
+            interpret_with_input(&p, &machine, ExecutionLimits::default()).unwrap(),
+            "{body}"
+        );
+    }
+}
+
+#[test]
 fn proven_constant_and_masked_indices_need_no_panic_branch() {
     let p = lowered(
         "module main; fn main(x:usize)->u32 !{panic} {
