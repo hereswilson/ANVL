@@ -20,7 +20,12 @@ use std::time::Instant;
 mod array_tests;
 pub(super) mod arrays;
 mod bounds;
+mod scan;
+#[cfg(test)]
+mod scan_tests;
 pub(super) mod storage;
+#[cfg(test)]
+mod test_support;
 mod text;
 
 type Values = SmallVec<[Value; 4]>;
@@ -2138,6 +2143,7 @@ fn build_function(
         }
     }
     let mut incoming = bounds::incoming(f);
+    let mut scan_budget = 2;
     for index in order.into_iter().rev() {
         let block = &f.blocks[index];
         build.b.switch_to_block(build.blocks[index]);
@@ -2152,6 +2158,9 @@ fn build_function(
                 .any(|op| matches!(op, Op::TextScalar { .. }))
         {
             build.prepare_text()?;
+        }
+        if build.input_text.is_some() && index != 0 && scan_budget > 0 {
+            build.try_scan(index, &mut scan_budget)?;
         }
         for i in block.operations.clone() {
             let origin = f.source_origins[f.origins[i] as usize];
