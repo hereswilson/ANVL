@@ -5,6 +5,10 @@ mod conformance;
 mod layout;
 mod object;
 mod process;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod scan_plan;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+use scan_plan::{ScanField, ScanPlan};
 mod value;
 
 use super::*;

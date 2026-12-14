@@ -1,7 +1,12 @@
-//! Derive the transition table for one in-bounds ASCII iteration of a
-//! verified loop. Positions and counts stay symbolic. The runtime range
-//! guards cover exactly one checked increment of each per iteration.
+//! Symbolically execute a bounded text scan. The vectorizer proves one
+//! ASCII step behind range guards. The standalone plan additionally proves
+//! the entry, all Unicode steps and the exit for every possible flag state.
 use super::*;
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+mod whole;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(in crate::shared::native) use whole::whole_scan;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Symbol {
@@ -14,6 +19,8 @@ enum Symbol {
     Number(u64),
     Raw(u8),
     Variant(u32, u8),
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    Exit(whole::Tail),
 }
 use Symbol::*;
 
@@ -157,42 +164,47 @@ fn iteration(
             let (result, value) = eval(f, op, regs, byte)?;
             regs[result as usize] = value;
         }
-        let edge = match &block.end {
-            End::Jump(edge) => edge,
-            End::Branch { condition, yes, no } => match regs[*condition as usize] {
-                Number(1) => yes,
-                Number(0) => no,
-                _ => return None,
-            },
-            End::Guard { check, yes, .. } => {
-                let Predicate::BinaryFits {
-                    operation: B::Add,
-                    left,
-                    right,
-                } = f.checks[*check as usize].predicate
-                else {
-                    return None;
-                };
-                increment(regs[left as usize], regs[right as usize])?;
-                yes
-            }
-            _ => return None,
-        };
-        index = edge.target as usize;
-        let args = f.operands(edge.arguments).ok()?;
-        let params = f.operands(f.blocks[index].parameters).ok()?;
-        // Block arguments are parallel assignments, including on backedges.
-        let mut values = [Unknown; 8];
-        for (v, &r) in values.get_mut(..args.len())?.iter_mut().zip(args) {
-            *v = regs[r as usize];
-        }
-        for (&r, v) in params.iter().zip(values) {
-            regs[r as usize] = v;
-        }
+        index = advance(f, regs, &block.end)?;
         if index == header {
             return Some(());
         }
     }
+}
+
+fn advance(f: &Function, regs: &mut [Symbol], end: &End) -> Option<usize> {
+    let edge = match end {
+        End::Jump(edge) => edge,
+        End::Branch { condition, yes, no } => match regs[*condition as usize] {
+            Number(1) => yes,
+            Number(0) => no,
+            _ => return None,
+        },
+        End::Guard { check, yes, .. } => {
+            let Predicate::BinaryFits {
+                operation: B::Add,
+                left,
+                right,
+            } = f.checks[*check as usize].predicate
+            else {
+                return None;
+            };
+            increment(regs[left as usize], regs[right as usize])?;
+            yes
+        }
+        _ => return None,
+    };
+    let index = edge.target as usize;
+    let args = f.operands(edge.arguments).ok()?;
+    let params = f.operands(f.blocks[index].parameters).ok()?;
+    // Block arguments are parallel assignments, including on backedges.
+    let mut values = [Unknown; 8];
+    for (v, &r) in values.get_mut(..args.len())?.iter_mut().zip(args) {
+        *v = regs[r as usize];
+    }
+    for (&r, v) in params.iter().zip(values) {
+        regs[r as usize] = v;
+    }
+    Some(index)
 }
 
 // One bit per ASCII character for each output of an incoming Boolean state.
@@ -202,7 +214,26 @@ struct Row {
     flags: [u128; 3],
 }
 
-pub(super) fn prove(f: &Function, header: usize) -> Option<Plan> {
+struct Header<'a> {
+    text: Reg,
+    pos: Reg,
+    count: Reg,
+    flags: &'a [Reg],
+}
+
+impl Header<'_> {
+    fn seed(&self, regs: &mut [Symbol], state: usize) {
+        regs.fill(Unknown);
+        regs[self.text as usize] = Text;
+        regs[self.pos as usize] = Pos;
+        regs[self.count as usize] = Count;
+        for (i, &r) in self.flags.iter().enumerate() {
+            regs[r as usize] = Number(((state >> i) & 1) as u64);
+        }
+    }
+}
+
+fn parameters(f: &Function, header: usize) -> Option<Header<'_>> {
     // Bound compiler work even for large functions with many branches.
     if f.blocks.len() > 128 || f.types.len() > 512 || f.operations.len() > 512 {
         return None;
@@ -221,19 +252,28 @@ pub(super) fn prove(f: &Function, header: usize) -> Option<Plan> {
     {
         return None;
     }
+    Some(Header {
+        text,
+        pos,
+        count,
+        flags,
+    })
+}
+
+pub(super) fn prove(f: &Function, header: usize) -> Option<Plan> {
+    let params @ Header {
+        text,
+        pos,
+        count,
+        flags,
+    } = parameters(f, header)?;
     let mut rows = Vec::new();
     let excluded = outside(f, header);
     let mut regs = vec![Unknown; f.types.len()];
     for state in 0..1_usize << flags.len() {
         let mut row = Row::default();
         for byte in 0..128 {
-            regs.fill(Unknown);
-            regs[text as usize] = Text;
-            regs[pos as usize] = Pos;
-            regs[count as usize] = Count;
-            for (i, &r) in flags.iter().enumerate() {
-                regs[r as usize] = Number(((state >> i) & 1) as u64);
-            }
+            params.seed(&mut regs, state);
             iteration(f, header, &mut regs, byte, excluded)?;
             if regs[text as usize] != Text || regs[pos as usize] != NextPos {
                 return None;

@@ -155,13 +155,13 @@ The installer checks the pinned manifest, launcher template and each selected
 portable image, verifies the complete v3 transcript and separates its linked
 worker. It seals the worker and a dedicated launcher containing the original
 metadata, contract, and both file identities. It reads both back before
-publishing their handles. The launcher checks the seals, identities and lengths,
-then spawns the already opened worker with the usual private working directory,
+publishing their handles. The launcher checks the seals, identities and lengths.
+By default it spawns the already opened worker with the usual private working directory,
 input checks, protocol, OS boundary and outcome validation. Ordinary portable
 launchers retain their full checks. Neither mode accepts a worker path argument.
 
-Installation runs before warmup and outside the timer. Each sample still starts
-a new launcher and child. Keep the session command in the foreground. Handles
+Installation runs before warmup and outside the timer. Each sample starts
+a new launcher. Keep the session command in the foreground. Handles
 expire on exit, and the next session verifies the images again. This does not
 install a daemon, distribute signing keys or enforce a persistent update policy.
 Use the portable commands without `--session-pin` on unsupported hosts.
@@ -341,12 +341,35 @@ also omits the function-address table used to serialize those values.
 Development builds retain the table for ABI testing. Each execution still
 checks input-dependent bounds, arithmetic, contracts and results.
 
-Both paths run ANVL's source, SSA and native verification at build time.
+To try a single process for proven text scans, use a fresh output directory.
+
+```sh
+bash examples/native-tools/build.sh "$out" --static-session --minimal --single-process
+"$out/build/anvl" build examples/word_count.anvl --native --release --single-process -o "$out/wc"
+```
+
+`--single-process` is an opt-in build preference for one-shot commands.
+The compiler must prove the entire function, including initial values, the
+effect of each input scalar on every Boolean state, and the result at EOF.
+Each step advances once and increments a counter at most once. The input
+limit bounds both counters. Word count and search qualify. Unproved programs
+and every batch or prewarmed request still use the sandboxed worker.
+
+For a proven scan the launcher validates a table with at most eight states
+and 129 input classes, then evaluates it in safe Rust. It checks UTF-8,
+input length, table dimensions, transitions, result types and output limits.
+It sets no-new-privileges and caps CPU time, address space, stack and file
+descriptors. An invalid plan fails admission. The table has no instructions
+for calls, host access, allocation or arbitrary jumps. This path trusts the
+launcher for the calculation and has no separate child or worker seccomp
+filter. Omit the flag to require that isolation on every invocation.
+
+All builds run ANVL's source, SSA and native verification at build time.
 The packager records the checksum field's offset and strips unused sections
-and symbols from the release worker. Each launch verifies the entire file
-before staging the worker directly from the verified bytes. The release launcher checks the
-worker contract, inputs, sandbox handshake and outcome. The program runs in the
-same isolated child process with the same checked arithmetic and resources.
+and symbols from the release worker. Each portable launch verifies the entire
+file, including any table and the worker. Generated machine code runs only
+in an isolated child. The launcher checks the worker contract, inputs,
+sandbox handshake and outcome on that path.
 Release packaging accepts the existing read-only integer or boolean inputs
 or a single read-only text input. Function-valued output is unsupported.
 The private package metadata is versioned with the launcher and is not a

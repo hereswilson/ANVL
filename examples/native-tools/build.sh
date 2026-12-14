@@ -2,7 +2,7 @@
 # Build the trusted runtime first, then compile its bytes into the packager.
 set -euo pipefail
 usage() {
-    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline] [--static-session] [--minimal]' >&2
+    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline] [--static-session] [--minimal] [--single-process]' >&2
     exit 2
 }
 [[ $# -ge 1 && $1 != --* ]] || usage
@@ -13,7 +13,10 @@ for option in "${@:2}"; do
     case "$option" in
         --baseline) baseline=true ;;
         --static-session) session_flags=(-- -C target-feature=+crt-static) ;;
-        --minimal) release_flags=(--release --minimal) ;;
+        --minimal|--single-process)
+            [[ " ${release_flags[*]} " != *" $option "* ]] || usage
+            release_flags+=("$option")
+            ;;
         *) usage ;;
     esac
 done

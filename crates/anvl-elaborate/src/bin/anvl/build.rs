@@ -49,13 +49,14 @@ pub(super) fn emit(
     source: &[u8],
     release: Option<&anvl_elaborate::Compilation<()>>,
     minimal: bool,
+    single_process: bool,
     output: &Path,
     options: native::Options,
 ) -> Result<(), String> {
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     {
         #[cfg(not(anvl_release_launcher))]
-        if release.is_some() {
+        if release.is_some() || single_process {
             return Err(
                 "release launcher unavailable. Build the CLI with examples/native-tools/build.sh"
                     .into(),
@@ -89,7 +90,7 @@ pub(super) fn emit(
             }
             let template = include_bytes!(env!("ANVL_RELEASE_LAUNCHER"));
             return linked
-                .save_release(template, output, |visible, writer| {
+                .save_release_with_scan(template, output, single_process, |visible, writer| {
                     serde_json::to_writer(
                         writer,
                         &(
@@ -107,7 +108,15 @@ pub(super) fn emit(
     }
     #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
     {
-        let _ = (program, source, release, minimal, output, options);
+        let _ = (
+            program,
+            source,
+            release,
+            minimal,
+            single_process,
+            output,
+            options,
+        );
         Err("standalone native build requires Linux x86-64".into())
     }
 }

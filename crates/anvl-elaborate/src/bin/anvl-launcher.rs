@@ -258,7 +258,10 @@ mod launcher {
             return Ok(());
         }
         let (input, unwrap) = arguments(&parameters, args)?;
-        let output = execute(&bundle, input, unwrap)?;
+        let result = bundle
+            .execute_once(&input)
+            .map_err(|e| format!("native execution failed: {e:?}"))?;
+        let output = runtime::render_outcome(&result.observation, &display, &instances, unwrap)?;
         println!("{output}");
         Ok(())
     }
