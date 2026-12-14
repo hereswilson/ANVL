@@ -1,0 +1,355 @@
+{
+  "id": "blood",
+  "name": "Blood",
+  "version_scope": "Selected documentation for Kit Langton's Blood (anomalyco/blood), not similarly named projects. Rolling project pages and CLI excerpts: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. No pinned language release, compiler source review or execution in this pass.",
+  "reviewed_on": "2026-12-14",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Blood project repository",
+      "url": "https://github.com/anomalyco/blood/tree/5a34411bb54248d821159028fedd37de91f726ec",
+      "inspected": "Public tree, compiler publication notice, lexical ownership, service and failure declarations and definition-addressed builds.",
+      "limits": "Project statements, not the compiler, standard library or validation of the self-hosting claim."
+    },
+    {
+      "id": "S2",
+      "title": "Language overview",
+      "url": "https://blood-lang.org/",
+      "inspected": "Native and Wasm target, bounds, typed effects and memory claims; links to the five tools.",
+      "limits": "Not a specification. A tool's target list cannot establish the language's portability or safety."
+    },
+    {
+      "id": "S3",
+      "title": "Release history",
+      "url": "https://blood-lang.org/changelog.md",
+      "inspected": "December 10–11 tool versions, Windows path handling, nested input fixes and packaging.",
+      "limits": "Application releases, not a version of the language. Earlier benchmarks and later fixes are not the same build."
+    },
+    {
+      "id": "S4",
+      "title": "bawk: execution plans and limits",
+      "url": "https://blood-lang.org/bawk",
+      "inspected": "Fast-plan excerpt, VM fallback, lazy fields, compatibility, memory and startup notes.",
+      "limits": "AWK facilities are not Blood language constructs. Timings and equivalence are author reports."
+    },
+    {
+      "id": "S5",
+      "title": "bjq: selecting a field path",
+      "url": "https://blood-lang.org/bjq",
+      "inspected": "FastPath and planner excerpt, duplicate keys, optional steps, input limits and buffering.",
+      "limits": "Partial program; headline timing uses 0.1.0 and selected inputs, not the displayed 0.1.1 release."
+    },
+    {
+      "id": "S6",
+      "title": "bgrep: prefilter and ordering",
+      "url": "https://blood-lang.org/bgrep",
+      "inspected": "Vector tail loop, linear descriptor, test providers, bounded output ordering and profiler description.",
+      "limits": "No compiler proof inspected. Search table uses 0.1.5; the 0.1.7 release fixes a Windows Unicode failure."
+    },
+    {
+      "id": "S7",
+      "title": "bfd: directory workers",
+      "url": "https://blood-lang.org/bfd",
+      "inspected": "Work-stealing loop excerpt, transfer, relaxed stop check, output and file matching.",
+      "limits": "Omitted branches; not an atomic memory model or cancellation guarantee. Sorted parity hides order."
+    },
+    {
+      "id": "S8",
+      "title": "bdu: directory metadata",
+      "url": "https://blood-lang.org/bdu",
+      "inspected": "Typed OS boundary, constrained function, tuple result, error handling and hard-link accounting.",
+      "limits": "Excerpts only. Equal aggregate sizes need not imply equal per-directory results."
+    },
+    {
+      "id": "S9",
+      "title": "Blood project Markdown overview",
+      "url": "https://blood-lang.org/index.md",
+      "inspected": "One hash per definition and advertised single-edit recheck latency.",
+      "limits": "No reproducible graph, invalidation contract, cold cost or missed-dependency control in this overview."
+    },
+    {
+      "id": "S10",
+      "title": "Blood documentation index",
+      "url": "https://blood-lang.org/llms.txt",
+      "inspected": "Agent-readable links, versions and update feed.",
+      "limits": "Discoverability only; not evidence of a semantic edit protocol or measured agent benefit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Named functions, branches, local mutation and early returns in the planners and vector search. Arithmetic policy unknown.",
+      "sources": [
+        "S4",
+        "S5",
+        "S6"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Condition-controlled repetition and loops with value-bearing exits. No general iterator protocol inferred.",
+      "sources": [
+        "S4",
+        "S5",
+        "S7"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Named record, tuple destructuring and variant matches with payloads; exhaustiveness requirements not shown.",
+      "sources": [
+        "S5",
+        "S7",
+        "S8"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "The path planner pushes keys onto a standard vector. No growth, aliasing or invalidation guarantees established.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Byte searches and text processing in the tools; the regex engines are not evidence of one standard API or uniform Unicode semantics.",
+      "sources": [
+        "S4",
+        "S6",
+        "S7"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed-width unsigned operands and vector masks in search; integer overflow and scalar fallback rules not established.",
+      "sources": [
+        "S6",
+        "S8"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Directory code passes a no-argument callback. Escape and capture rules unknown.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "On-demand field splitting in an AWK evaluator does not establish Blood lazy sequences.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "A tuple result carries two values. No named, default or variadic argument rules inferred.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Value semantics are advertised; copying costs and alias rules are unspecified here.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Receiver-style calls on vectors and workers; method lookup and extension rules not shown.",
+      "sources": [
+        "S5",
+        "S7"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "A walker parameter is constrained by WalkSink. Its conformance and dispatch model is unclear.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "No runtime polymorphism or plugin contract established by a generic constraint.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Inheritance and delegation not established in the inspected excerpts.",
+      "sources": []
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Parameterized types and a bounded generic walker are visible; code sharing and specialization are unverified.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "A payload match does not establish structural typing or general flow refinement.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Compile-time bounds refinements and linear OS handles are claimed; proof limits and enforcement unknown.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Private declarations and qualified standard names appear; package and export rules unresolved.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Explicit ownership transfer through a worker loop; borrow and lifetime rules unverified.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "The descriptor example requires consumption on every path. This alone does not establish cleanup after a panic.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "The project describes a runtime without GC. Cycle handling and reclamation costs are open.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Relaxed load in a worker and typed OS primitives in a directory walk. No general ABI, memory ordering or unsafe-boundary proof.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Typed absence, success/error alternatives, propagation and a local error handler appear. Panic behavior not derived.",
+      "sources": [
+        "S5",
+        "S7",
+        "S8"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Services and possible failures are separate declarations. Tests substitute a filesystem; this is not an OS isolation guarantee.",
+      "sources": [
+        "S1",
+        "S6",
+        "S8"
+      ]
+    },
+    "F25": {
+      "support": "unknown",
+      "note": "Polling a stop flag is not evidence of structured task cancellation.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Parallel directory traversal with work stealing, shared stop state and coordinated output; not a race-freedom claim.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No supervised restart or convergence semantics established.",
+      "sources": []
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "A query planner written in Blood does not demonstrate compile-time metaprogramming.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Running AWK bytecode does not imply reflection or dynamic evaluation of Blood.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Named OS and filesystem services and a JSON value API are visible, not a full portability or library contract.",
+      "sources": [
+        "S5",
+        "S6",
+        "S8"
+      ]
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Binary packages for the tools are not evidence of a source dependency resolver.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Project claims selective checks and tests by definition plus profiling tools. Invalidation and timing unverified.",
+      "sources": [
+        "S1",
+        "S6",
+        "S9"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native CLI distributions advertised for five target variants; Wasm is a separate target claim without a tested host here.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "A Markdown index and definition hashes do not establish safe edits, stale-result rejection or improved agent task outcomes.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    }
+  },
+  "review": {
+    "design": "Compare three separate questions: which services a program needs, how it can fail, and which work is safe to skip after an edit [S1,S8,S9].",
+    "implementation": "The visible artifacts are tools and selected excerpts. An AWK interpreter recognizes common program shapes; a JSON query planner admits only simple field chains. These are application algorithms, not automatic Blood compiler optimizations [S4,S5].",
+    "strengths": "The project exposes fallback conditions, output checks and losing cases as well as throughput. These can inform ANVL tests before a compiler is available [S3,S4,S5].",
+    "tradeoffs": "A reported parallel filter saved time but nearly quadrupled peak RSS. Tiny invocations can lose on startup. Matching sorted output or a disk total can hide ordering or attribution errors [S4,S7,S8].",
+    "boundary": "For an object with two occurrences of the same key, reading the first match may give a different answer from the full evaluator. An optional selector can also change which errors are observable. Check both before timing [S5].",
+    "alternatives": "Use the full evaluator as a control plus independent literal answers. Compare selective checks to clean rebuilds and explicit service parameters to typed requirements; no new ANVL semantics implied [S1,S5,S8,S9].",
+    "anvl_action": "Reuse the existing B2/B10 data and native comparisons, B5/B6 resource and failure cases, and B8 incremental edit controls. See research/languages/blood.md. Keep the current checked path until a consumer shows a benefit [S4,S5,S6,S8,S9].",
+    "experiment": "At the next scan optimization, compare a qualifying scan and a near miss against independent outputs and an unoptimized run. Force an incorrect plan in the test control. Reject mismatches, memory regressions outside budget or gains lost to startup [S4,S5].",
+    "ai_native": "On the next incremental compiler comparison, change a callee's required effects without changing its return type. A fast recheck that misses the caller fails. Measure correct edits through acceptance, not the published recheck alone [S1,S9,S10].",
+    "open_questions": "Recheck at a pinned compiler and library release: ownership rejection examples, refinement handling at boundaries, invalidation keys, self-hosting reproducibility and Wasm host imports. No evidence here of superiority to Rust or ANVL [S1,S2,S6,S9]."
+  },
+  "review_status": "partial_review",
+  "executed": false
+}

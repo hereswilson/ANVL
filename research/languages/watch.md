@@ -8,16 +8,15 @@ This page owns watch procedure, not a duplicate feature database.
 
 ## Schedule and authority
 
-The app automation `anvl-language-evolution-watch` is active in this thread:
-monthly on the fifth at 09:00 in the configured local timezone
-(America/Chicago at creation). Its stored configuration is the schedule authority.
-It is separate from the unchanged four-hour delivery-progress monitor.
+The app automation `anvl-language-evolution-watch` was confirmed active on
+2026-12-14, monthly on the fifth. Its stored configuration is the schedule
+authority. This watch is separate from delivery monitoring.
 The local computer and app must be available for scheduled local work.
 
 Runs are read-only: report here, with no repository edits, installations,
 benchmarks, agents, approvals, commits, pushes or goal changes. A paused/absent
 implementation goal stays so. Findings propose work for existing consumer owners;
-LOG-005 remains the delivery finish line. Stop the watch at the owner's request.
+the watch does not set delivery priorities. Stop at the owner's request.
 
 ## Coverage and efficiency
 
@@ -28,7 +27,9 @@ LOG-005 remains the delivery finish line. Stop the watch at the owner's request.
 - Start with Sun, Vx and Kaikai plus comparators relevant to current decisions;
   then rotate through the oldest unchecked active subjects. The previous report
   carries checked subjects, dates and the next coverage cursor. If that report is
-  unavailable, say so and reset transparently rather than inventing history.
+  unavailable, use the last dated coverage below and say which interval is missing.
+  Read the current integrated roster, not an older worker checkout. Name the
+  revision used and flag any discrepancy instead of losing new subjects.
 - Distinguish activity verified, activity unknown, unchanged within the inspected
   range, and inaccessible. Historical/stable material is rechecked at use, not
   polled as an active toolchain. Never infer abandonment from one quiet interval.
@@ -54,15 +55,52 @@ If nothing material changed, report that only for the inspected scope. The first
 two runs should also report whether the budget produces useful findings or needs
 an owner-approved adjustment. Recurring work must not silently expand its remit.
 
+## Scheduled coverage through December 5, 2026
+
+Reconciled 2026-12-14 from the two completed reports in the ANVL integration
+thread. A release check is not a new review of every feature. Dates in the
+[matrix](../language-matrix/MATRIX.md) refer to the underlying reviews.
+
+| Report window | Sources reached, including version-only checks | Attempted but activity unverified |
+| --- | --- | --- |
+| Oct 12–Nov 5 | Rust, Vx, Gleam, Go, Swift, Zig, Lean, Koka (release listing predates window) | Sun, Kaikai |
+| Nov 5–Dec 5 | Vx, Rust, C#, Bend 2, C (Clang development notes only) | Sun, Kaikai, Ada/SPARK |
+
+Across both reports: 14 distinct subjects attempted out of the then 65;
+11 reached, 3 unresolved, 51 not attempted. This measures only those two
+scheduled screens. It excludes manual follow-ups and is not a completeness
+score. Stable historical material is revisited when used.
+
+### Manual follow-up — December 14, 2026 UTC
+
+The three unresolved subjects all show activity **after** the last window.
+This spot check used commit history where release pages were stale or empty.
+It does not retroactively establish activity in earlier windows or refresh
+the October feature records. No implementations were run.
+
+| Subject | Dated primary evidence | Disposition |
+| --- | --- | --- |
+| Sun | [Dec 7, e92b06e](https://github.com/namo-robotics/sun/commit/e92b06ee277a87f64250d2aa8d500a4c1de399a0): the resolver treats completed semantic types as read-only and owns LLVM layouts per context. | B10: at the next layout-cache change, lower the same payload type in two target contexts in both orders. Check offsets against independent target expectations and a cold build. Reject leaked layouts; do not assume a speedup. |
+| Kaikai | [Dec 14, daba499](https://github.com/kaikailang-org/kaikai/commit/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247): filtered v0.207.0 snapshot, newer than the v0.141.0 screen. | Version only. Recheck typed holes and context behavior on the chosen revision before B8 use; no inference of compatibility. |
+| Ada/SPARK | [Dec 14, d63d479](https://github.com/AdaCore/spark2014/commit/d63d47906337c21e2f1014b3ba295784ce95eb50): the inspected SPARK change only removes a comment. | No design action from this commit. It says nothing about other changes or the current Ada or SPARK release. |
+
+**Next cursor:** retain Sun/Vx/Kaikai and rotate to C++, Chapel, Dafny and
+Datalog/Soufflé. The bounded Ada/SPARK retry is above. [Blood](blood.md)
+entered the live roster separately on December 14. When checking incremental
+builds or native performance, check
+the [project tree](https://github.com/anomalyco/blood) for a compiler release
+and the [tool changelog](https://blood-lang.org/changelog.md) for changes since
+December 11. Do not count new CLI binaries as a compiler release or let a
+repeat check displace the rotation.
+
 ## Initial coverage baseline
 
 The October 5 reviews establish selected documentary baselines for
 [Sun](sun.md), [Vx](vx.md) and [Kaikai](kaikai.md), not a release-history scan of the
 entire roster. Their source records list inspected passages and limitations.
 Other subjects retain their existing review dates; none is marked freshly watched
-by this setup. No watch run has yet been completed. (2026-10-12: this repository
-snapshot still records no completed scheduled run; the screen below was made by
-the research check, not by the automation, whose state was not inspected.)
+by this setup. As of the October 12 snapshot no scheduled run was recorded;
+the screen below was manual.
 
 ## Status screen — 2026-10-12
 

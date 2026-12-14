@@ -1,0 +1,364 @@
+{
+  "id": "blood",
+  "reviewed_on": "2026-12-14",
+  "version_scope": "Selected documentation for Kit Langton's Blood (anomalyco/blood), not similarly named projects. Rolling project pages and CLI excerpts: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. No pinned language release, compiler source review or execution in this pass.",
+  "coverage_note": "Selected excerpts and explicit project statements only. No tool run, compiler audit, language ranking or ANVL support change. Unlisted questions are unreviewed, not negative results.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "The prefilter declares a mutable mask and reassigns it after inspecting each bit.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.conditionals",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "The AWK planner takes typed arguments and can return immediately when its guard rules out specialization.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "The vector prefilter checks remaining length before each block, then loops over candidates while the mask is nonzero.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F02.infinite_loop",
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "The field-chain planner repeats unconditionally until a matching arm breaks or returns.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "language",
+      "note": "A worker assigns the final optional job from a loop whose break transfers that value.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "The planner declares a FastPath struct with a named vector field; no fixed ABI inferred.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "An OS helper returns an entry and an integer as a pair, destructured by the walker.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "A match distinguishes a pipe with two fields from a field selection or identity. The example has a fallback arm.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "std.Vec.new and push accumulate nodes; resizing costs and invalidation policy not shown.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer"
+      ],
+      "support": "language",
+      "note": "Examples use u8, u32 and u64 with comparisons or masks; overflow semantics not inferred.",
+      "sources": [
+        "S6",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F06.simd"
+      ],
+      "support": "partial",
+      "note": "std.simd offers 32-byte vector loads and comparison masks in the search example; no target parity established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "note": "A no-argument anonymous callback is passed to the job selector; capture restrictions unknown.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "The metadata helper returns one positional pair, not evidence of a separate multi-return calling convention.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods"
+      ],
+      "support": "partial",
+      "note": "Receiver calls include chain.push and w.next_job. Lookup and dispatch rules unresolved.",
+      "sources": [
+        "S5",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "language",
+      "note": "The field-chain planner instantiates vectors over strings and node IDs.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "The directory processing function binds S with a WalkSink constraint. Constraint resolution not established.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F17.refinement_types"
+      ],
+      "support": "partial",
+      "note": "Project attributes checked vector load bounds to compile-time reasoning. Unknown what is proved or rejected for other indices.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F17.linear_types"
+      ],
+      "support": "partial",
+      "note": "The project describes a linear descriptor obligation on every path. No negative example executed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F18.visibility"
+      ],
+      "support": "partial",
+      "note": "Private struct and function markers appear; the visibility boundary and exceptions need a reference.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves"
+      ],
+      "support": "language",
+      "note": "The traversal loop explicitly moves its active job on recurrence or exit. Exact use-after-move diagnostics unverified.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "absent",
+      "note": "The project explicitly describes this runtime as having no garbage collector. Not independently verified; says nothing about allocation rates.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F22.atomics"
+      ],
+      "support": "partial",
+      "note": "The shared stop check uses a relaxed atomic load. No other ordering inferred.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "The planner returns std.Option of a fast path, with None for ineligible queries.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "partial",
+      "note": "The walker handles Ok and Err variants on directory open. Library identity and full result contract not shown.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "A fallible directory read uses ? under a declared Errno failure; the metadata helper instead catches the OS error locally.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "A function declares a Libc dependency and an Errno failure separately. Transitive enforcement and inference need negative tests.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "The search tests substitute filesystem and environment providers. Absence of other access paths not verified.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads"
+      ],
+      "support": "partial",
+      "note": "Directory workers share a stop indicator. Thread lifetime and memory model unknown.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "partial",
+      "note": "Directory reads and metadata queries are shown under an explicit OS service, not a portable full filesystem contract.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "partial",
+      "note": "The project describes definition-level reuse for checks and test selection. No dependency invalidation specification or local replay.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.profiler"
+      ],
+      "support": "partial",
+      "note": "The search page describes allocation and proof reporting and Linux sampling; tool availability not verified.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "partial",
+      "note": "Native applications are distributed for specific desktop and server targets, not a publicly reproduced toolchain build.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.wasm"
+      ],
+      "support": "partial",
+      "note": "The site names Wasm and SIMD support; no reproduced module, host interface or memory requirements.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F34.stable_identity"
+      ],
+      "support": "unknown",
+      "note": "A hash per definition is advertised, but identity across renames and edits is not specified in the overview.",
+      "sources": [
+        "S9"
+      ]
+    }
+  ]
+}

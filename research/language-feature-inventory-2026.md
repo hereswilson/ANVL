@@ -34,10 +34,15 @@ and consumer gates.
 
 2026-10-05: partial screenings of [Sun](languages/sun.md), [Vx](languages/vx.md)
 and [Kaikai](languages/kaikai.md) add scoped ownership/concurrency, packaging,
-placement/compiler-layout and agent-tooling comparisons. The live roster is now
+placement/compiler-layout and agent-tooling comparisons. This brought the roster to
 65; frozen 62-subject campaign counts remain historical. The [shared watch](languages/watch.md)
 tracks relevant changes. These additions change no ANVL feature support or
 implementation prerequisites.
+
+2026-12-14: [Blood](languages/blood.md) joins the live roster as a partial
+review of data-path selection, resource use, service and failure contracts,
+and incremental verification. The [individual claims](language-matrix/detail-profiles/blood.md)
+describe project examples, not new ANVL support.
 
 ## Purpose and what already existed
 

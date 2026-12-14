@@ -48,6 +48,10 @@ Their dossiers own unrun discriminators, metrics and stop/reopen triggers.
 The [monthly watch](languages/watch.md) reports upstream changes without
 reopening accepted authority or promoting ANVL support.
 
+2026-12-14: [Blood](languages/blood.md) supplies counterexamples for the next
+guarded scan (B2/B10), resource and service boundary (B4–B7) and stale edit
+comparison (B8, P03/P06). These are unrun checks, not new implementation gates.
+
 The **Design pressure-test checkpoint** in [CONTRIBUTING](../CONTRIBUTING.md)
 owns the process; this audit owns coverage/gap routing, not a duplicate checklist.
 Use that process in each existing task/experiment before a difficult-to-reverse

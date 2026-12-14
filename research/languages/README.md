@@ -25,8 +25,8 @@ new features or cross-language benchmarks.
 
 The owner-requested [deep-review successor and generated matrix](../language-matrix/README.md)
 covers all 49 catalogued language/families, Lean and the twelve queued candidates,
-plus the October 5 additions Sun, Vx and Kaikai: 65 ids in its
-[roster](../language-matrix/roster.json) (count checked 2026-10-12).
+plus Sun, Vx, Kaikai and [Blood](blood.md): 66 ids in the
+[roster](../language-matrix/roster.json) as of 2026-12-14.
 Use its live per-language documentary state, source-qualified feature cells and
 ANVL comparison for the expanded work. The original campaign and addition queue
 below retain their dated scope; neither is relabelled as comprehensive deep review.
@@ -177,7 +177,8 @@ no prose note in this folder; their generated profiles are
 [Mercury](../language-matrix/profiles/mercury.md), [Hylo](../language-matrix/profiles/hylo.md),
 [Effekt](../language-matrix/profiles/effekt.md), [Mojo](../language-matrix/profiles/mojo.md),
 [Nix](../language-matrix/profiles/nix.md) and [Dhall](../language-matrix/profiles/dhall.md).
-All 53 prose notes here (49 + Lean + Sun/Vx/Kaikai) are linked from this page.
+Those 53 prose notes are linked here. The 2026-12-14 addition of
+[Blood](blood.md) brings the total to 54 notes plus the twelve profiles above.
 
 ## Additional language review queue
 
@@ -242,8 +243,14 @@ bounded compiler context and historical AI-tooling counterevidence to B3/B5/B6/B
 Both remain partial and unexecuted. Dossiers supply proposed controls and metrics;
 the generated matrices preserve omitted questions as unknown.
 
-The [shared monthly watch](watch.md) is now scheduled, including all three as
-priority comparators and a bounded rotation through active roster subjects.
+2026-12-14: [Blood](blood.md) adds a partial comparison of guarded fast paths,
+service requirements, typed failures and incremental checking. Its
+[profile](../language-matrix/profiles/blood.md) and
+[individual questions](../language-matrix/detail-profiles/blood.md) distinguish
+published application excerpts from unverified compiler behavior.
+
+The [shared monthly watch](watch.md) prioritizes Sun, Vx and Kaikai and
+rotates through active roster subjects, including Blood.
 Decision-time rechecks remain necessary; neither whole-roster monthly coverage
 nor automatic implementation is promised.
 

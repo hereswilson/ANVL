@@ -4,13 +4,14 @@ This is the live successor to the completed September 29 screening campaign.
 The owner requested deeper coverage of all 49 catalogued language/families,
 Lean, and the twelve queued candidates: the original **62-comparator** scope.
 The owner added [Sun](../languages/sun.md), [Vx](../languages/vx.md) and
-[Kaikai](../languages/kaikai.md) on 2026-10-05, making the live roster
-**65 comparators plus ANVL**. These are partial screenings, not completed deep
+[Kaikai](../languages/kaikai.md) on 2026-10-05, then [Blood](../languages/blood.md)
+on 2026-12-14. The [live roster](roster.json) now covers **66 comparators plus
+ANVL**. The four additions are partial screenings, not completed deep
 dives. Frozen campaign hashes, denominators and checkpoint 021 remain historical;
 the dated dossiers record additions separately rather than inflating them.
 The earlier Sun progress-ledger annotation could not be written; that frozen
 62-subject ledger is deliberately unchanged here. Do not treat its roster
-path/hash or counters as today's 65-subject coverage. Generated views derive
+path/hash or counters as today's coverage. Generated views derive
 current totals from the live owners. The [shared watch](../languages/watch.md)
 screens upstream changes without granting implementation or support promotion.
 The historical campaign remains complete within its original scope; it is not
