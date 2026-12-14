@@ -18,7 +18,7 @@ static uint64_t value_bytes,value_elements;
 static uint64_t value_limit_bytes,value_limit_elements,value_limit_depth;
 
 static void value_flush(void) {
-    if (value_used) {header(value_used,14);write_all(report,value_used);value_used=0;}
+    if (value_used) {send_report(value_used,14);value_used=0;}
 }
 static void value_write(const unsigned char *bytes,uint64_t count) {
     if (count>value_limit_bytes-value_bytes) infrastructure(20);
@@ -91,8 +91,8 @@ static void visit_value(uint64_t id,const unsigned char *bytes,uint64_t depth) {
     } else infrastructure(24);
 }
 _Noreturn void anvl_return_value(uint64_t type,const unsigned char *bytes) {
-    put64(report,elapsed_ns());put64(report+8,type);header(16,13);write_all(report,16);
+    put64(report,elapsed_ns());put64(report+8,type);send_report(16,13);
     value_used=0;value_bytes=0;value_elements=0;
-    visit_value(type,bytes,1);value_flush();owned_drop(type,(unsigned char *)bytes);owned_normal_exit();header(0,15);finish(0);
+    visit_value(type,bytes,1);value_flush();owned_drop(type,(unsigned char *)bytes);owned_normal_exit();send_report(0,15);finish(0);
 }
 #endif

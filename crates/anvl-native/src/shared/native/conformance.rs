@@ -992,7 +992,7 @@ fn ordinary_recording_spike() {
     if (operation>6 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
     put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
     put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
-    header(24,ALLOC_REQUEST);write_all(report,24);
+    send_report(24,ALLOC_REQUEST);
     uint32_t length=response(ALLOC_RESPONSE);
     if (length!=16 || get64(report)!=allocation_ordinal || get32(report+8)>1 || get32(report+12)) infrastructure(35);
     uint64_t receipt=(allocation_ordinal<<1)|get32(report+8);
@@ -1393,7 +1393,7 @@ fn worker_output_on_either_stream_invalidates_a_successful_result() {
             "native_runtime.c",
             "    owned_normal_exit();",
             &format!(
-                "    if (write({fd}, report, sizeof report) <= 0) _Exit(94);\n    owned_normal_exit();"
+                "    if (write({fd}, report, FRAME_MAX) <= 0) _Exit(94);\n    owned_normal_exit();"
             ),
         );
         let result = artifact

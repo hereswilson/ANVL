@@ -247,8 +247,11 @@ python3 profile_launch.py --baseline ../previous/anvl-wc --bawk /path/to/bawk \
 * `traced` comes from additional launches after timing. Each successful
   exec counts once, including the original tool. Threads count successful
   thread clones. File byte totals count completed reads and writes on
-  matching descriptors, including ANVL's temporary `program.exe`. Socket
-  bytes count sends once. These counters exclude memory-mapped loads and
+  matching descriptors, including ANVL's temporary `program.exe`.
+  `socket_sends` counts calls that transferred data in either direction.
+  `socket_send_bytes` counts the bytes once, on the sending side. A short
+  send followed by a successful retry therefore counts as two calls.
+  These counters exclude memory-mapped loads and
   say nothing about physical disk traffic. Raw traces are discarded.
 * `seccomp_install_us` lists elapsed microseconds for successful filter
   installations in each traced launch. Tracing and scheduling can inflate

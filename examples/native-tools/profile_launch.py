@@ -89,7 +89,7 @@ def measure(cases, samples, counters=usage):
 
 def summarize_trace(lines, binary, source):
     counts = dict(execs=0, threads=0, input_reads=0, input_read_bytes=0,
-                  image_read_bytes=0, worker_write_bytes=0, socket_send_bytes=0,
+                  image_read_bytes=0, worker_write_bytes=0, socket_sends=0, socket_send_bytes=0,
                   seccomp_install_us=[])
     for line in lines:
         # -ff gives each task a separate stream. Count successful transfers,
@@ -111,7 +111,8 @@ def summarize_trace(lines, binary, source):
                 counts["seccomp_install_us"].append(round(float(duration[1]) * 1e6))
         elif call in ("clone", "clone3") and n and "CLONE_THREAD" in args:
             counts["threads"] += 1
-        elif call in ("sendto", "sendmsg"):
+        elif n and call in ("sendto", "sendmsg"):
+            counts["socket_sends"] += 1
             counts["socket_send_bytes"] += n
         # strace -yy marks unlinked files after the closing angle bracket.
         elif n and (fd := re.match(r"\d+<([^>]+)>(?:\(deleted\))?,", args)):

@@ -99,6 +99,18 @@ class ProfileTests(unittest.TestCase):
         ], "/portable/wc", "/input")
         self.assertEqual(counts["image_read_bytes"], 65553)
 
+    def test_socket_sends_count_partial_transfers_and_exclude_retries(self):
+        counts = profile.summarize_trace([
+            'execve("/wc", [], []) = 0',
+            'sendto(0, ""..., 68, 0, NULL, 0) = 12',
+            'sendto(0, ""..., 56, 0, NULL, 0) = -1 EINTR',
+            'sendmsg(0, {...}, 0) = 56',
+            'sendto(0, "", 0, 0, NULL, 0) = 0',
+            'recvfrom(3, ""..., 68, 0, NULL, NULL) = 68',
+        ], "/wc", "/input")
+        self.assertEqual(counts["socket_sends"], 2)
+        self.assertEqual(counts["socket_send_bytes"], 68)
+
     def test_rejects_missing_trace_and_no_successful_exec(self):
         for lines in [[], ['execve("/wc", [], []) = -1 ENOENT (No such file)']]:
             with self.assertRaisesRegex(ValueError, "successful exec"):

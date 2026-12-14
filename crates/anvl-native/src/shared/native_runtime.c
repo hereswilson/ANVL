@@ -27,6 +27,7 @@ typedef int channel_t;
 #endif
 
 #define FRAME_MAX (4u * 1024u * 1024u)
+#define FRAME_HEADER 16u
 #define ARGUMENT_MAX 128u
 #define RUNTIME_VERSION 1u
 enum frame_kind {
@@ -47,7 +48,10 @@ static uint64_t arguments[ARGUMENT_MAX][2];
 static unsigned char start_frame[72 + 65536];
 static uint64_t input_scalars;
 static uint64_t input_descriptor[3];
-static unsigned char report[FRAME_MAX];
+/* Reserve the header before the entire payload so even a full aggregate
+   chunk can be sent with one write_all and no additional copy. */
+static unsigned char report_frame[FRAME_HEADER + FRAME_MAX];
+static unsigned char *const report = report_frame + FRAME_HEADER;
 static uint64_t started;
 #ifdef _WIN32
 static uint64_t clock_frequency;
@@ -125,19 +129,22 @@ static void read_all(unsigned char *p, size_t n) {
         p += count; n -= (size_t)count;
     }
 }
-static void header(uint32_t length, uint32_t kind) {
-    unsigned char bytes[16];
+static void encode_header(uint32_t length, uint32_t kind) {
+    unsigned char *bytes = report_frame;
     if (length > FRAME_MAX || kind > UINT16_MAX || next_ordinal == UINT64_MAX)
         transport_failure();
     put32(bytes, length);
     bytes[4] = 1; bytes[5] = 0;
     bytes[6] = (unsigned char)kind; bytes[7] = (unsigned char)(kind >> 8);
     put64(bytes + 8, next_ordinal++);
-    write_all(bytes, sizeof bytes);
+}
+static void send_report(uint32_t length, uint32_t kind) {
+    encode_header(length, kind);
+    write_all(report_frame, FRAME_HEADER + length);
 }
 static _Noreturn void infrastructure(uint32_t reason);
 static uint32_t response(uint32_t kind) {
-    unsigned char bytes[16];
+    unsigned char bytes[FRAME_HEADER];
     read_all(bytes, sizeof bytes);
     uint32_t length = get32(bytes);
     if (length > FRAME_MAX || bytes[4] != 1 || bytes[5] != 0 ||
@@ -166,7 +173,7 @@ static _Noreturn void finish(int status) {
 }
 static _Noreturn void infrastructure(uint32_t reason) {
     put32(report, reason);
-    header(4, INFRASTRUCTURE_FAILURE); write_all(report, 4);
+    send_report(4, INFRASTRUCTURE_FAILURE);
     finish(127);
 }
 
@@ -188,7 +195,7 @@ _Noreturn void anvl_return_scalar(uint64_t type, uint64_t low, uint64_t high) {
     if (type > UINT32_MAX) infrastructure(2);
     put64(report, elapsed_ns()); put32(report + 8, (uint32_t)type);
     put64(report + 12, low); put64(report + 20, high);
-    header(28, RETURN); write_all(report, 28); finish(0);
+    send_report(28, RETURN); finish(0);
 }
 _Noreturn void anvl_panic(uint64_t site, uint64_t tag, uint64_t data,
                           const unsigned char *text, uint64_t length) {
@@ -197,16 +204,20 @@ _Noreturn void anvl_panic(uint64_t site, uint64_t tag, uint64_t data,
     put64(report, elapsed_ns()); put64(report + 8, site);
     put32(report + 16, (uint32_t)tag); put64(report + 20, data);
     put32(report + 28, (uint32_t)length);
-    header(32, PANIC); write_all(report, 32);
+    send_report(32, PANIC);
     while (length) {
         uint32_t chunk=length>FRAME_MAX?FRAME_MAX:(uint32_t)length;
-        header(chunk,PANIC_TEXT);write_all(text,chunk);text+=chunk;length-=chunk;
+        /* Panic text already lives outside the report buffer. */
+        encode_header(chunk, PANIC_TEXT);
+        write_all(report_frame, FRAME_HEADER);
+        write_all(text, chunk);
+        text += chunk; length -= chunk;
     }
     finish(101);
 }
 _Noreturn void anvl_out_of_memory(void) {
     put64(report, elapsed_ns()); put32(report + 8, 1);
-    header(12, RESOURCE_ABORT); write_all(report, 12); finish(102);
+    send_report(12, RESOURCE_ABORT); finish(102);
 }
 
 static unsigned hex_digit(char c) {
@@ -293,7 +304,7 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < 16; ++i)
         report[36 + i] = (unsigned char)((hex_digit(nonce[2*i]) << 4) |
                                         hex_digit(nonce[2*i+1]));
-    header(52, HELLO); write_all(report, 52);
+    send_report(52, HELLO);
     uint32_t length = response(START);
     const unsigned char *start = start_frame;
     if (length < 72 || get32(start) != 0 || (get32(start + 8) & ~1u) ||
@@ -329,7 +340,7 @@ int main(int argc, char **argv) {
 #else
     put32(report + 4, 2);
 #endif
-    put32(report + 8, 31); header(12, 11); write_all(report, 12);
+    put32(report + 8, 31); send_report(12, 11);
     /* Descriptor requires gradual underflow and round-to-nearest, ties-to-even. */
     _mm_setcsr(_mm_getcsr() & ~((3u << 13) | (1u << 15) | (1u << 6)));
 #ifdef _WIN32

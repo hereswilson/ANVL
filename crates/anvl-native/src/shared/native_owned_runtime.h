@@ -78,7 +78,7 @@ static uint64_t owned_request(uint64_t operation,uint64_t extent) {
     if (operation>6 || allocation_ordinal>UINT64_MAX/2) infrastructure(35);
     put64(report,allocation_ordinal);put32(report+8,(uint32_t)operation);
     put32(report+12,(uint32_t)(operation&1));put64(report+16,extent);
-    header(24,ALLOC_REQUEST);write_all(report,24);
+    send_report(24,ALLOC_REQUEST);
     uint32_t length=response(ALLOC_RESPONSE);
     if (length!=16 || get64(report)!=allocation_ordinal || get32(report+8)>1 || get32(report+12)) infrastructure(35);
     uint64_t receipt=(allocation_ordinal<<1)|get32(report+8);
