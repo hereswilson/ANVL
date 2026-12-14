@@ -9,7 +9,37 @@ python examples/basics/run.py target/release/anvl --dir <this folder>
 python examples/basics/run.py target/release/anvl --dir <this folder>/twins
 ```
 
-## What the spec and code say
+## Application feedback on numeric input
+
+The [margin probe](16_f64_margin.anvl) starts one point behind and adds
+2.5, for a 1.5-point lead. All three halves are exactly representable.
+From the repo root, run both commands with the same freshly built CLI.
+
+```sh
+target/release/anvl run examples/basics/main_args/16_f64_margin.anvl --compare-lowered -- 22.5 23.5
+target/release/anvl run examples/basics/main_args/twins/16_f64_margin.anvl --compare-lowered
+```
+
+At `fbdc63e` the first invocation rejects the arguments before execution.
+The [literal control](twins/16_f64_margin.anvl) prints `1.5` with both
+interpreters in agreement. Numeric input is a feature request. Keep both
+cases provisional until the owner settles the CLI format. If accepted,
+also test reversed inputs (3.5), negative values, malformed input and
+the policy for non-finite values. Fixed tenths remain suitable for
+applications with one-decimal ratings.
+
+The public [viewing score example](https://github.com/hereswilson/cfb-ratings/blob/e32e9915ba1c64342c81491c5541404c34dc6144/scripts/guide.anvl)
+also exposes a separate workflow question. A host launches the CLI once
+per matchup to preserve checked execution with `--compare-lowered`.
+Should one checked program accept multiple independent scalar argument
+lists per invocation? The current `run` command accepts one list.
+For a future comparison, use `--unwrap --compare-lowered` on separate
+rows `3 7 138 13` (95), `21 27 128 4` (90) and `0 7 138 13`
+(`Error::Rank`). Require each result and error to stay attached to its
+input in both orders. Measure startup and execution separately before
+claiming any improvement. No new flag or failure policy is specified here.
+
+## What the spec and code said at the original checkpoint
 
 - The guide, rules, grammar and decisions say nothing about entry-point
   parameters or command-line argument text. The only written format is the
