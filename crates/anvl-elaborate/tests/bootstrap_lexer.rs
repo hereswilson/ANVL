@@ -9,8 +9,8 @@ use anvl_elaborate::{
     Compilation, CompilationLimits, compile_source_with_admission_and_compilation_limits,
 };
 use anvl_runtime::{
-    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
-    TargetPointerWidth, ValidatedValue,
+    AllocationOperation, IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome,
+    RuntimeValue, TargetPointerWidth, ValidatedValue,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
@@ -70,6 +70,22 @@ fn run_with_limits(
     limit: usize,
     limits: MachineLimits,
 ) -> String {
+    measure(compiled, src, limit, limits).0
+}
+
+#[derive(Debug)]
+struct Allocations {
+    requests: usize,
+    boxes: usize,
+    text_bytes: u64,
+}
+
+fn measure(
+    compiled: &Compilation,
+    src: &str,
+    limit: usize,
+    limits: MachineLimits,
+) -> (String, Allocations) {
     let ctx = compiled.program.nominal_context().unwrap();
     let entry = compiled.program.entry();
     let CanonicalType::Function { parameters, .. } = ctx.function_type(entry).unwrap() else {
@@ -108,7 +124,105 @@ fn run_with_limits(
             result.outcome()
         );
     };
-    stream.to_string()
+    // Language-level requests, independent of the backing host allocator.
+    let mut costs = Allocations {
+        requests: result.allocation_events().len(),
+        boxes: 0,
+        text_bytes: 0,
+    };
+    for event in result.allocation_events() {
+        let request = event.request();
+        match request.operation() {
+            AllocationOperation::Box | AllocationOperation::TryBox => costs.boxes += 1,
+            _ => costs.text_bytes += request.logical_extent(),
+        }
+    }
+    (stream.to_string(), costs)
+}
+
+#[test]
+fn builder_allocation_budget() {
+    let compiled = compile(
+        r#"module main;
+        fn main(src: text, tail: usize) -> text !{alloc, panic} {
+            var out = builder_new();
+            var i = 0_usize;
+            while i < text::byte_len(src) {
+                out = builder_append_owned(take out, "λ");
+                out = builder_append(take out, "");
+                out = builder_append(take out, "ab");
+                out = builder_append_owned(take out, "cd");
+                out = builder_append(take out, "🦀");
+                i = i + 1_usize;
+            };
+            assert(builder_byte_len(out) == i * 10_usize);
+            if tail > 0_usize { out = builder_append(take out, "x"); };
+            if tail > 1_usize { out = builder_append_owned(take out, "y"); };
+            if tail > 2_usize { out = builder_append(take out, "z"); };
+            assert(builder_byte_len(out) == i * 10_usize + tail);
+            builder_finish(take out)
+        }"#,
+    );
+    // Finish with each possible combination of the two pending slots.
+    for n in [0, 1, 3, 7] {
+        for tail in 0..=3 {
+            let expected = "λabcd🦀".repeat(n) + &"xyz"[..tail];
+            assert_eq!(run(&compiled, &"x".repeat(n), tail), expected);
+        }
+    }
+    let (output, costs) = measure(&compiled, &"x".repeat(16), 0, whole_source_limits());
+    assert_eq!(output, "λabcd🦀".repeat(16));
+    // 64 nonempty fragments. No clones for the borrowed second halves,
+    // at most one box per four fragments, six levels of balanced joins.
+    assert!(
+        costs.boxes <= 16 && costs.requests <= 79 && costs.text_bytes <= 960,
+        "{costs:?}"
+    );
+}
+
+#[test]
+fn short_token_records_avoid_intermediate_allocations() {
+    let compiled = scanner();
+    let src = "x ".repeat(64);
+    let (output, costs) = measure(&compiled, &src, 65536, whole_source_limits());
+    let records = "token identifier 1\ntrivia horizontal_whitespace 1\n".repeat(64);
+    assert_eq!(output, format!("{records}token eof 0"));
+    // 128 joins including EOF, up to 32 boxes. Seven full levels plus EOF.
+    assert!(
+        costs.requests <= 160 && costs.text_bytes <= 25_611,
+        "{costs:?}"
+    );
+}
+
+#[test]
+#[ignore = "whole-source allocation profile in two interpreters, run in release mode"]
+fn frontend_allocation_budgets() {
+    // Leave room for small changes to these examples. Before batching,
+    // requests were 331/4366, 179/2921 and 237/3671 respectively.
+    for (mode, quickstart, calculator) in [
+        ("scan", 220, 2900),
+        ("values", 120, 1950),
+        ("parse", 160, 2450),
+    ] {
+        let compiled = compile(&bootstrap::program(mode));
+        for (name, src, ceiling) in [
+            (
+                "quickstart",
+                include_str!("../../../examples/quickstart.anvl"),
+                quickstart,
+            ),
+            (
+                "calculator",
+                include_str!("../../../examples/calculator.anvl"),
+                calculator,
+            ),
+        ] {
+            let (output, costs) = measure(&compiled, src, 65536, whole_source_limits());
+            assert_eq!(output, bootstrap::reference(mode, src).unwrap());
+            eprintln!("{mode} {name} {costs:?}");
+            assert!(costs.requests <= ceiling, "{mode} {name} {costs:?}");
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -333,6 +447,7 @@ fn normalized_values_preserve_byte_offsets_and_skip_invalid_tokens() {
     assert_eq!(values("let x = e\u{301}"), "4 1;8 2:é");
     assert_eq!(values(r#""é" "\u{e9}""#), "0 2;5 2:é");
     assert_eq!(values("0xFF_u8"), "0 8:16 ff u8");
+    assert_eq!(values("0x1_f 0_usize"), "0 7:16 1f -6 10:10 0 usize");
     assert_eq!(values("1_0.0E-2_f64"), "0 11:10.0e-2 f64");
     assert_eq!(values(r#""\0\n:" "" '#'"#), "0 3:\0\n:8 0:11 1:#");
     assert_eq!(values(r#""\q" 128_i8 ok"#), "12 2;");
@@ -346,6 +461,8 @@ fn normalized_values_preserve_byte_offsets_and_skip_invalid_tokens() {
         r#""e\u{301}" '\u{1F600}' 'x' "\t\"\'\\\r\0" /*ignored*/"#,
         r#"0b10_01_u16 0o777_usize 0xA_FF 0x0_F32 001 1.02 1E+4_f32"#,
         "1__2 0x 256_u8 127_i8 128_i8 1e+ 1_f32 3.14_i32 '\0' '' 'ab'",
+        "1_i8 2_i16 3_i32 4_i64 5_i128 6_u8 7_u16 8_u32 9_u64 0_u128 1_usize",
+        "a ab abc abcd abcde abcdef abcdefg abcdefgh abcdefghi abcdefghij abcdefghijk abcdefghijkl abcdefghijklm",
         "340282366920938463463374607431768211455_u128 340282366920938463463374607431768211456",
         "/* abc */ foo \"unterminated",
         include_str!("../../../examples/quickstart.anvl"),
@@ -374,6 +491,8 @@ fn parser_matches_completed_nodes_and_rejects_bad_input() {
         "struct A<T> { x: Option<Result<T, u8>>, } enum E { A, B(u8), }",
         "fn f(v: Option<u8>) -> u8 { match v { Option::Some(x) => x, Option::None => 0_u8, } }",
         "fn f() { var a = [0_u8; 3_usize]; a[1_usize] = 1_u8; }",
+        "use a::{b, c as d,}; fn f(x: a::X) { a::b(x.y, c()); a::X { field: x } }",
+        "fn f() requires a && b; { a * b + c << d & e ^ f | g < h == i && j || k }",
         include_str!("../../../examples/quickstart.anvl"),
     ] {
         let expected = bootstrap::reference("parse", src).expect("Rust must accept fixture");

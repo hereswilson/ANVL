@@ -33,16 +33,40 @@ fn ascii_step(count: usize, inout cur: Cursor) !{panic} {
     cur = Cursor { pos: cur.pos + count, offset: cur.offset + count };
 }
 
-fn emit(take out: StringBuilder, label: text, begin: usize, end: usize) -> StringBuilder !{alloc, panic} {
-    // Keep the common case to one concatenation per record. EOF is always
-    // last and has no trailing newline.
-    let fields = match u64(end - begin) {
+// Use complete, immutable records for frequent widths. A dynamic record
+// otherwise costs at least one allocation before it reaches the builder.
+fn item_record(label: text, width: usize) -> text !{alloc, panic} {
+    if width == 1_usize {
+        if label == "trivia horizontal_whitespace" { return "trivia horizontal_whitespace 1\n"; };
+        if label == "trivia line_break" { return "trivia line_break 1\n"; };
+        if label == "token comma" { return "token comma 1\n"; };
+        if label == "token semicolon" { return "token semicolon 1\n"; };
+        if label == "token left_paren" { return "token left_paren 1\n"; };
+        if label == "token right_paren" { return "token right_paren 1\n"; };
+        if label == "token left_brace" { return "token left_brace 1\n"; };
+        if label == "token right_brace" { return "token right_brace 1\n"; };
+        if label == "token assign" { return "token assign 1\n"; };
+    };
+    if width == 2_usize {
+        if label == "trivia line_break" { return "trivia line_break 2\n"; };
+        if label == "token path_separator" { return "token path_separator 2\n"; };
+        if label == "token fat_arrow" { return "token fat_arrow 2\n"; };
+    };
+    if label == "token identifier" && width <= 8_usize {
+        return match u64(width) {
+            1_u64 => "token identifier 1\n", 2_u64 => "token identifier 2\n",
+            3_u64 => "token identifier 3\n", 4_u64 => "token identifier 4\n",
+            5_u64 => "token identifier 5\n", 6_u64 => "token identifier 6\n",
+            7_u64 => "token identifier 7\n", _ => "token identifier 8\n",
+        };
+    };
+    let fields = match u64(width) {
         1_u64 => " 1\n", 2_u64 => " 2\n", 3_u64 => " 3\n",
         4_u64 => " 4\n", 5_u64 => " 5\n", 6_u64 => " 6\n",
         7_u64 => " 7\n", 8_u64 => " 8\n", 9_u64 => " 9\n",
-        _ => text::concat(" ", text::concat(builder_decimal(u64(end - begin)), "\n")),
+        _ => text::concat(" ", text::concat(builder_decimal(u64(width)), "\n")),
     };
-    builder_append_owned(take out, text::concat(label, fields))
+    text::concat(label, fields)
 }
 
 fn diagnostic_text(label: text, begin: usize, end: usize) -> text !{alloc, panic} {
@@ -83,9 +107,8 @@ fn ascii_word(src: text, begin: usize, end: usize, word: text) -> bool !{panic} 
     true
 }
 
-fn identifier(src: text, inout cur: Cursor) -> text !{panic} {
+fn identifier(src: text, first: char, inout cur: Cursor) -> text !{panic} {
     let begin = cur.pos;
-    let first = at(src, begin);
     advance(first, inout cur);
     loop {
         let c = at(src, cur.pos);
@@ -173,18 +196,19 @@ fn number_radix(src: text, start: usize) -> u32 !{panic} {
 
 // Zero means the spelling is not an integer suffix. The lexical limit for
 // usize is independent of the target. Width checks follow during typing.
-fn integer_limit(suffix: text) -> u128 {
-    if text::byte_len(suffix) == 0_usize { return 0_u128; };
-    if suffix == "i8" { return 127_u128; };
-    if suffix == "i16" { return 32767_u128; };
-    if suffix == "i32" { return 2147483647_u128; };
-    if suffix == "i64" { return 9223372036854775807_u128; };
-    if suffix == "i128" { return 170141183460469231731687303715884105727_u128; };
-    if suffix == "u8" { return 255_u128; };
-    if suffix == "u16" { return 65535_u128; };
-    if suffix == "u32" { return 4294967295_u128; };
-    if suffix == "u64" { return 18446744073709551615_u128; };
-    if suffix == "u128" || suffix == "usize" { return u128::MAX; };
+fn integer_limit(src: text, begin: usize, end: usize) -> u128 !{panic} {
+    let first = at(src, begin);
+    if first != 'i' && first != 'u' { return 0_u128; };
+    if ascii_word(src, begin, end, "i8") { return 127_u128; };
+    if ascii_word(src, begin, end, "i16") { return 32767_u128; };
+    if ascii_word(src, begin, end, "i32") { return 2147483647_u128; };
+    if ascii_word(src, begin, end, "i64") { return 9223372036854775807_u128; };
+    if ascii_word(src, begin, end, "i128") { return 170141183460469231731687303715884105727_u128; };
+    if ascii_word(src, begin, end, "u8") { return 255_u128; };
+    if ascii_word(src, begin, end, "u16") { return 65535_u128; };
+    if ascii_word(src, begin, end, "u32") { return 4294967295_u128; };
+    if ascii_word(src, begin, end, "u64") { return 18446744073709551615_u128; };
+    if ascii_word(src, begin, end, "u128") || ascii_word(src, begin, end, "usize") { return u128::MAX; };
     0_u128
 }
 
@@ -225,7 +249,7 @@ fn number_error(src: text, begin: usize, stop: usize, radix: u32, limit: u128, f
     if overflow { 12_u8 } else { 0_u8 }
 }
 
-fn number(src: text, start: usize) -> Number !{alloc, panic} {
+fn number(src: text, start: usize) -> Number !{panic} {
     let radix = number_radix(src, start);
     let decimal = radix == 10_u32;
     var end = start;
@@ -250,16 +274,10 @@ fn number(src: text, start: usize) -> Number !{alloc, panic} {
         end = end + 1_usize;
     };
 
-    var suffix = "";
-    if separator != start && end - separator <= 6_usize {
-        var i = separator + 1_usize;
-        while i < end {
-            suffix = text::concat(suffix, text::from_char(at(src, i)));
-            i = i + 1_usize;
-        };
-    };
-    let limit = integer_limit(suffix);
-    let float_suffix = suffix == "f32" || suffix == "f64";
+    let suffix = if separator == start { end } else { separator + 1_usize };
+    let limit = if suffix == end { 0_u128 } else { integer_limit(src, suffix, end) };
+    let float_suffix = end - suffix == 3_usize &&
+        (ascii_word(src, suffix, end, "f32") || ascii_word(src, suffix, end, "f64"));
     let stop = if limit > 0_u128 || float_suffix { separator } else { end };
     let floating = decimal && (float_suffix || (marker != start && marker < stop));
     let error = if (floating && limit > 0_u128) || (!decimal && float_suffix) {
@@ -383,7 +401,6 @@ fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilde
 fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
     let start = cur.offset;
     let c = at(src, cur.pos);
-    let next = at(src, cur.pos + 1_usize);
     if c == ' ' || c == '\t' {
         loop {
             ascii_step(1_usize, inout cur);
@@ -393,11 +410,9 @@ fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text,
         return ("trivia horizontal_whitespace", take events);
     };
     if c == '\r' || c == '\n' {
-        ascii_step(if c == '\r' && next == '\n' { 2_usize } else { 1_usize }, inout cur);
+        let crlf = c == '\r' && at(src, cur.pos + 1_usize) == '\n';
+        ascii_step(if crlf { 2_usize } else { 1_usize }, inout cur);
         return ("trivia line_break", take events);
-    };
-    if c == '/' && (next == '/' || next == '*') {
-        return comment(src, next, inout cur, take events);
     };
     if c == '"' || c == '\'' {
         return quoted(src, c, inout cur, take events);
@@ -414,9 +429,13 @@ fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text,
         let label = if num.floating { "token float_literal" } else { "token integer_literal" };
         return (take label, take out);
     };
-    if identifier_char(c, true) || (c == '_' && identifier_char(next, false)) {
-        let label = identifier(src, inout cur);
+    if identifier_char(c, true) || (c == '_' && identifier_char(at(src, cur.pos + 1_usize), false)) {
+        let label = identifier(src, c, inout cur);
         return (take label, take events);
+    };
+    let next = at(src, cur.pos + 1_usize);
+    if c == '/' && (next == '/' || next == '*') {
+        return comment(src, next, inout cur, take events);
     };
     let two = pair(c, next);
     if text::byte_len(two) > 0_usize {
@@ -436,7 +455,7 @@ fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text,
 fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
     let start = cur.offset;
     match read_item(src, inout cur, take events) {
-        (label, out) => emit(take out, label, start, cur.offset),
+        (label, out) => builder_append_owned(take out, item_record(label, cur.offset - start)),
     }
 }
 
@@ -483,7 +502,7 @@ fn lex(src: text, max_bytes: usize) -> text !{alloc, panic} {
     if bom { return builder_finish(take out); };
     if size > max_bytes {
         out = diagnostic(take out, "error L1013", 0_usize, size);
-        out = emit(take out, "token error", 0_usize, size);
+        out = builder_append_owned(take out, item_record("token error", size));
     } else {
         var cur = Cursor { pos: 0_usize, offset: 0_usize };
         while cur.offset < size {

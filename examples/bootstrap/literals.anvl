@@ -29,6 +29,20 @@ fn literal_quoted(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
     builder_finish(take out)
 }
 
+// A validated number needs only these ASCII characters. Normalize case
+// and reuse a static text fragment instead of allocating for each scalar.
+fn literal_digit(c: char) -> text !{panic} {
+    match c {
+        '0' => "0", '1' => "1", '2' => "2", '3' => "3", '4' => "4",
+        '5' => "5", '6' => "6", '7' => "7", '8' => "8", '9' => "9",
+        'a' => "a", 'b' => "b", 'c' => "c", 'd' => "d", 'e' => "e", 'f' => "f",
+        'A' => "a", 'B' => "b", 'C' => "c", 'D' => "d", 'E' => "e", 'F' => "f",
+        'i' => "i", 'u' => "u", 's' => "s", 'z' => "z",
+        '.' => ".", '+' => "+", '-' => "-",
+        _ => panic("unexpected character in validated number"),
+    }
+}
+
 fn literal_number(src: text, begin: usize, end: usize, floating: bool) -> text !{alloc, panic} {
     var out = builder_new();
     var pos = begin;
@@ -44,22 +58,16 @@ fn literal_number(src: text, begin: usize, end: usize, floating: bool) -> text !
     while pos < end {
         let c = at(src, pos);
         pos = pos + 1_usize;
-        if c == '_' {
-            // In a valid integer, f after a separator is a hex digit.
+        let digit = if c == '_' {
+            // A suffix starts with i/u or, for floats only, f.
             let next = at(src, pos);
-            if next == 'i' || next == 'u' || (floating && next == 'f') {
-                out = builder_append_owned(take out, " ");
-                suffix = true;
-            };
+            if next != 'i' && next != 'u' && (!floating || next != 'f') { continue; };
+            suffix = true;
+            " "
         } else {
-            // Keep leading zeros and exponent signs. Lowercase both hex
-            // digits and the decimal exponent marker.
-            let digit = match c {
-                'A' => 'a', 'B' => 'b', 'C' => 'c', 'D' => 'd',
-                'E' => 'e', 'F' => 'f', _ => c,
-            };
-            out = builder_append_char(take out, digit);
+            literal_digit(c)
         };
+        out = builder_append_owned(take out, take digit);
     };
     if !suffix { out = builder_append_owned(take out, " -"); };
     builder_finish(take out)

@@ -12,9 +12,9 @@ fn parse(src: text) -> text !{alloc, panic} {
     var p = Parser { cur: cur, kind: take first };
     var out = builder_new();
     if consume(src, inout p, "token kw_module") {
-        out = parse_path(src, inout p, take out, false);
+        out = parse_path_prefix(src, inout p, take out, false);
         expect(src, inout p, "token semicolon");
-        out = builder_append_owned(take out, "module_decl\n");
+        out = builder_append_owned(take out, "identifier\npath\nmodule_decl\n");
     };
     var imports = true;
     while p.kind != "token eof" && p.kind != "token error" {
@@ -58,21 +58,26 @@ fn parse_name(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBu
     builder_append_owned(take nodes, "identifier\n")
 }
 
-fn parse_path(src: text, inout p: Parser, take nodes: StringBuilder, group: bool) -> StringBuilder !{alloc, panic} {
-    var out = parse_name(src, inout p, take nodes);
+// Consume a whole path. The caller emits its final identifier and path
+// together with the enclosing node when there are no more children.
+fn parse_path_prefix(src: text, inout p: Parser, take nodes: StringBuilder, group: bool) -> StringBuilder !{alloc, panic} {
+    expect(src, inout p, "token identifier");
+    var out = take nodes;
     while p.kind == "token path_separator" {
         if group {
             var cur = p.cur;
             if next_token(src, inout cur) == "token left_brace" { break; };
         };
         bump(src, inout p);
-        out = parse_name(src, inout p, take out);
+        out = builder_append_owned(take out, "identifier\n");
+        expect(src, inout p, "token identifier");
     };
-    builder_append_owned(take out, "path\n")
+    take out
 }
 
 fn parse_use(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
-    var out = parse_path(src, inout p, take nodes, true);
+    var out = parse_path_prefix(src, inout p, take nodes, true);
+    out = builder_append_owned(take out, "identifier\npath\n");
     if consume(src, inout p, "token kw_as") {
         out = parse_name(src, inout p, take out);
     } else if consume(src, inout p, "token path_separator") {
@@ -166,7 +171,11 @@ fn parse_type(src: text, inout p: Parser, take nodes: StringBuilder, depth: usiz
         return builder_append_owned(take out, "function_type\ntype\n");
     };
     if p.kind == "token identifier" {
-        out = parse_path(src, inout p, take out, false);
+        out = parse_path_prefix(src, inout p, take out, false);
+        if p.kind != "token less" {
+            return builder_append_owned(take out, "identifier\npath\nprimary_type\ntype\n");
+        };
+        out = builder_append_owned(take out, "identifier\npath\n");
         out = parse_angles(src, inout p, take out, next, false);
     } else if consume(src, inout p, "token left_paren") {
         if p.kind != "token right_paren" {
@@ -423,8 +432,9 @@ fn parse_primary(src: text, inout p: Parser, take nodes: StringBuilder, depth: u
     if literal_kind(p.kind) {
         out = parse_literal(src, inout p, take out);
     } else if p.kind == "token identifier" {
-        out = parse_path(src, inout p, take out, false);
+        out = parse_path_prefix(src, inout p, take out, false);
         if record && consume(src, inout p, "token left_brace") {
+            out = builder_append_owned(take out, "identifier\npath\n");
             while p.kind != "token right_brace" {
                 out = parse_name(src, inout p, take out);
                 if consume(src, inout p, "token colon") {
@@ -434,9 +444,9 @@ fn parse_primary(src: text, inout p: Parser, take nodes: StringBuilder, depth: u
                 if !consume(src, inout p, "token comma") { break; };
             };
             expect(src, inout p, "token right_brace");
-            out = builder_append_owned(take out, "record_initializer\n");
+            return builder_append_owned(take out, "record_initializer\npath_primary\nprimary\n");
         };
-        out = builder_append_owned(take out, "path_primary\n");
+        return builder_append_owned(take out, "identifier\npath\npath_primary\nprimary\n");
     } else if consume(src, inout p, "token left_paren") {
         while p.kind != "token right_paren" {
             out = parse_expression(src, inout p, take out, depth, true);
@@ -480,20 +490,20 @@ fn parse_operand(src: text, inout p: Parser, take nodes: StringBuilder, depth: u
     var out = parse_primary(src, inout p, take nodes, depth, record);
     loop {
         if consume(src, inout p, "token left_paren") {
-            if p.kind != "token right_paren" {
+            let arguments = p.kind != "token right_paren";
+            if arguments {
                 loop {
                     consume(src, inout p, "token kw_inout");
                     out = parse_expression(src, inout p, take out, depth, true);
                     out = builder_append_owned(take out, "argument\n");
                     if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
                 };
-                out = builder_append_owned(take out, "argument_list\n");
             };
             expect(src, inout p, "token right_paren");
-            out = builder_append_owned(take out, "call_suffix\n");
+            out = builder_append_owned(take out, if arguments { "argument_list\ncall_suffix\n" } else { "call_suffix\n" });
         } else if consume(src, inout p, "token dot") {
-            out = parse_name(src, inout p, take out);
-            out = builder_append_owned(take out, "field_suffix\n");
+            expect(src, inout p, "token identifier");
+            out = builder_append_owned(take out, "identifier\nfield_suffix\n");
         } else if consume(src, inout p, "token left_bracket") {
             out = parse_expression(src, inout p, take out, depth, true);
             expect(src, inout p, "token right_bracket");
@@ -528,7 +538,19 @@ fn close_levels(take nodes: StringBuilder, high: u8, low: u8) -> StringBuilder !
     };
     var out = take nodes;
     var i = high;
+    // A comparison or logical operator closes the arithmetic and bitwise
+    // levels together. A complete arithmetic expression ends in the same run.
+    if i == 10_u8 && low <= 4_u8 {
+        out = builder_append_owned(take out, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\n");
+        i = 4_u8;
+    } else if i == 9_u8 && low <= 4_u8 {
+        out = builder_append_owned(take out, "additive\nshift\nbit_and\nbit_xor\nbit_or\n");
+        i = 4_u8;
+    };
     while i > low {
+        if i == 4_u8 && low == 0_u8 {
+            return builder_append_owned(take out, "comparison\nequality\nlogical_and\nlogical_or\n");
+        };
         let label = match i {
             10_u8 => "multiplicative\n", 9_u8 => "additive\n", 8_u8 => "shift\n",
             7_u8 => "bit_and\n", 6_u8 => "bit_xor\n", 5_u8 => "bit_or\n",

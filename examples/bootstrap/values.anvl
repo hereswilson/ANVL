@@ -1,16 +1,36 @@
+// Short widths use a complete field, including delimiters. Longer
+// payloads still use the full decimal formatter.
+fn value_width(width: usize) -> text !{alloc, panic} {
+    match u64(width) {
+        0_u64 => " 0:", 1_u64 => " 1:", 2_u64 => " 2:", 3_u64 => " 3:",
+        4_u64 => " 4:", 5_u64 => " 5:", 6_u64 => " 6:", 7_u64 => " 7:",
+        8_u64 => " 8:", 9_u64 => " 9:", 10_u64 => " 10:", 11_u64 => " 11:",
+        _ => text::concat(" ", text::concat(builder_decimal(u64(width)), ":")),
+    }
+}
+
+fn source_width(width: usize) -> text !{alloc, panic} {
+    match u64(width) {
+        1_u64 => " 1;", 2_u64 => " 2;", 3_u64 => " 3;", 4_u64 => " 4;",
+        5_u64 => " 5;", 6_u64 => " 6;", 7_u64 => " 7;", 8_u64 => " 8;",
+        9_u64 => " 9;", 10_u64 => " 10;", 11_u64 => " 11;", 12_u64 => " 12;",
+        _ => text::concat(text::concat(" ", builder_decimal(u64(width))), ";"),
+    }
+}
+
 // Expose only values that exist. The original byte offset links each value
 // to its token. Length framing preserves NUL, line breaks and empty strings.
 fn value_record(take out: StringBuilder, start: usize, value: text) -> StringBuilder !{alloc, panic} {
-    let left = text::concat(builder_decimal(u64(start)), " ");
-    let right = text::concat(builder_decimal(u64(text::byte_len(value))), ":");
+    let left = builder_decimal(u64(start));
+    let right = value_width(text::byte_len(value));
     builder_append_owned(take out, text::concat(text::concat(left, right), value))
 }
 
 // Reuse source bytes for unchanged values. A semicolon references the
 // original spelling. Text references exclude the two quote bytes.
 fn source_record(take out: StringBuilder, start: usize, width: usize) -> StringBuilder !{alloc, panic} {
-    let left = text::concat(builder_decimal(u64(start)), " ");
-    let right = text::concat(builder_decimal(u64(width)), ";");
+    let left = builder_decimal(u64(start));
+    let right = source_width(width);
     builder_append_owned(take out, text::concat(left, right))
 }
 
