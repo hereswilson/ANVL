@@ -81,6 +81,7 @@ impl Slots {
         };
         let mut ops = Vec::with_capacity(f.operations.len());
         let mut preferences = Vec::new();
+        let mut initial_values = vec![None; f.types.len()];
         for op in &f.operations {
             let def = verify::result(op).map_or(0, mask);
             let uses = match *op {
@@ -99,7 +100,23 @@ impl Slots {
                 | Op::Payload { base, .. }
                 | Op::ReadTag { base, .. } => mask(base),
                 Op::Store { value, .. } | Op::Drop { value, .. } => mask(value),
-                Op::LocalAddress { initial, .. } | Op::NewBox { initial, .. } => mask(initial),
+                Op::LocalAddress {
+                    initial, result, ..
+                } => {
+                    initial_values[result as usize] = Some(initial);
+                    mask(initial)
+                }
+                Op::Load { address, .. } => {
+                    // As with a loop edge, the reloaded value may reuse the
+                    // initial storage only when no snapshot is live across it.
+                    if def != 0
+                        && let Some(old) = initial_values[address as usize]
+                    {
+                        preferences.push((def, mask(old)));
+                    }
+                    0
+                }
+                Op::NewBox { initial, .. } => mask(initial),
                 Op::Repeat { seed, .. } => mask(seed),
                 Op::Variant { payload, .. } => payload.map_or(0, mask),
                 Op::Compose { fields, .. } => {
@@ -130,7 +147,6 @@ impl Slots {
                 | Op::Primitive { .. }
                 | Op::CanonicalNaN { .. }
                 | Op::ParameterAddress { .. }
-                | Op::Load { .. }
                 | Op::Release { .. } => 0,
             };
             ops.push((def, uses));

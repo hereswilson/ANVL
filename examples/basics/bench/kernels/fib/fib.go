@@ -1,7 +1,11 @@
 // Recursive Fibonacci: function-call overhead.
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+	"strconv"
+)
 
 func fib(n uint64) uint64 {
 	if n < 2 {
@@ -11,6 +15,12 @@ func fib(n uint64) uint64 {
 }
 
 func main() {
-	n := uint64({{N}})
+	if len(os.Args) != 2 {
+		os.Exit(2)
+	}
+	n, err := strconv.ParseUint(os.Args[1], 10, 64)
+	if err != nil {
+		os.Exit(2)
+	}
 	fmt.Println(fib(n))
 }

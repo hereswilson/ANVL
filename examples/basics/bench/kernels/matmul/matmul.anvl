@@ -2,12 +2,13 @@ module main;
 
 // Naive N x N integer matrix product over flat arrays; returns the sum of the
 // product's entries.
-fn main() -> u64 !{panic} {
+fn main(n: usize) -> u64 !{panic} {
     var a = [0_u64; {{NN}}];
     var b = [0_u64; {{NN}}];
+    let cells = n * n;
     var seed = 9_u64;
     var i = 0_usize;
-    while i < {{NN}}_usize {
+    while i < cells {
         seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
         a[i] = seed % 10_u64;
         seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
@@ -16,13 +17,13 @@ fn main() -> u64 !{panic} {
     };
     var total = 0_u64;
     var row = 0_usize;
-    while row < {{N}}_usize {
+    while row < n {
         var col = 0_usize;
-        while col < {{N}}_usize {
+        while col < n {
             var cell = 0_u64;
             var k = 0_usize;
-            while k < {{N}}_usize {
-                cell = cell + a[row * {{N}}_usize + k] * b[k * {{N}}_usize + col];
+            while k < n {
+                cell = cell + a[row * n + k] * b[k * n + col];
                 k = k + 1_usize;
             };
             total = total + cell;

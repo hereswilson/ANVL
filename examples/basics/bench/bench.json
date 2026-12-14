@@ -3,13 +3,14 @@
     "Each kernel exists in ANVL, C, Rust, Zig, Go and Python with the same algorithm and data layout: no parallelism, no unsafe tricks, no SIMD intrinsics.",
     "Sources are templates: {{N}}-style placeholders are filled in from the chosen size.",
     "No kernel overflows, so ANVL's always-checked arithmetic and Rust's unchecked release arithmetic produce the same answers.",
-    "Rust inputs pass through std::hint::black_box so the optimizer cannot precompute the answer; ANVL's native compiler must not either (pass N as a program argument once ANVL supports that).",
+    "Rust uses std::hint::black_box. ANVL and Go receive kernel sizes at runtime through args. Fixed array capacities remain in the source.",
     "Sizes: small is a smoke test; medium is for interpreters (ANVL's and CPython), taking CPython roughly 0.1-1 s; full is for compiled code and takes CPython minutes.",
-    "The Zig versions were written for Zig 0.15 (with a 0.14 fallback for stdout) and have not been compiled yet; check them on first use."
+    "The Zig templates use the Zig 0.17 stdout API."
   ],
   "kernels": [
     {
       "name": "fib",
+      "args": ["{N}"],
       "measures": "function-call overhead",
       "anvl_needs": [],
       "sizes": {
@@ -31,6 +32,7 @@
     },
     {
       "name": "sieve",
+      "args": ["{N}"],
       "measures": "large array writes and branches",
       "anvl_needs": [
         "unary !",
@@ -56,6 +58,7 @@
     },
     {
       "name": "collatz",
+      "args": ["{N}"],
       "measures": "tight integer loops and calls",
       "anvl_needs": [
         "no fixed interpreter step cap"
@@ -79,6 +82,7 @@
     },
     {
       "name": "matmul",
+      "args": ["{N}"],
       "measures": "nested loops over flat arrays",
       "anvl_needs": [
         "arrays updated in place"
@@ -105,6 +109,7 @@
     },
     {
       "name": "heapsort",
+      "args": ["{N}"],
       "measures": "inout array access, swaps, loop/break",
       "anvl_needs": [
         "loop/break",
@@ -130,6 +135,7 @@
     },
     {
       "name": "particles",
+      "args": ["{P}", "{S}"],
       "measures": "records in arrays, signed arithmetic",
       "anvl_needs": [
         "signed integers",
@@ -363,7 +369,7 @@
     },
     "anvl-interp": {
       "language": "anvl",
-      "note": "Today's interpreters. 'build' is `anvl check` (parse, type-check, lower), the closest thing to compile time that exists today.",
+      "note": "Interpreter mode uses anvl check for frontend timing.",
       "build": [
         "{anvl}",
         "check",
@@ -377,16 +383,35 @@
     },
     "anvl-dev": {
       "language": "anvl",
-      "note": "Fill in once the dev backend exists, e.g. [\"{anvl}\", \"build\", \"{src}\", \"-o\", \"{out}\"].",
-      "build": null,
+      "note": "Cranelift standalone with native optimization disabled.",
+      "build": [
+        "{anvl}",
+        "build",
+        "{src}",
+        "--native",
+        "--native-opt",
+        "none",
+        "-o",
+        "{out}"
+      ],
       "run": [
         "{out}"
       ]
     },
     "anvl-release": {
       "language": "anvl",
-      "note": "Fill in once the LLVM release backend exists, e.g. [\"{anvl}\", \"build\", \"--release\", \"{src}\", \"-o\", \"{out}\"].",
-      "build": null,
+      "note": "Experimental checked LLVM standalone. Timing includes the trusted parent and worker startup.",
+      "build": [
+        "{anvl}",
+        "build",
+        "{src}",
+        "--native",
+        "--llvm",
+        "--native-opt",
+        "speed",
+        "-o",
+        "{out}"
+      ],
       "run": [
         "{out}"
       ]

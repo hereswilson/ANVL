@@ -4,22 +4,103 @@ Six kernels written in ANVL, C, Rust, Zig, Go and Python with the same
 algorithm and data layout, plus a generated program for compile-time
 measurement. Targets and build modes are in `../PERFORMANCE-GOALS.md`.
 
-| Kernel | Measures | ANVL status at commit 7056dd8 |
+| Kernel | Measures | Full workload |
 |---|---|---|
-| fib | function-call overhead | runs at small size |
-| sieve | large array writes, branches | reference interpreter's array limit |
-| collatz | tight integer loops, calls | 1,000,000-step limit |
-| matmul | nested loops over flat arrays | runs at small size |
-| heapsort | inout arrays, swaps, loop/break | reference interpreter's array limit |
-| particles | records in arrays, signed arithmetic | runs at small size |
+| fib | function-call overhead | recursive Fibonacci of 40 |
+| sieve | large array writes, branches | primes below 50,000,000 |
+| collatz | tight integer loops, calls | starting values below 1,000,000 |
+| matmul | nested loops over flat arrays | two 600 × 600 matrices |
+| heapsort | inout arrays, swaps, loop/break | 2,000,000 elements |
+| particles | records in arrays, signed arithmetic | 10,000 particles × 10,000 steps |
 
-Deferred until ANVL has the features: nbody (f64), text scanning (text building,
-file input), hash counting (maps), binary trees (allocation at scale).
+All six run with the experimental ANVL LLVM backend on x86-64 Windows
+and Ubuntu. The n-body, text scanning, hash counting and binary tree
+workloads are still proposals.
+
+## Windows x64, December 13, 2026
+
+[Samples and versions](results/2026-12-13_windows-x64.json) from an Intel Core
+Ultra 9 185H on AC power. Times are median milliseconds from process launch
+to exit. The last two ratios use checked Rust as the denominator. GM is the
+geometric mean of the six ratios. Lower is faster.
+
+| Compiler | fib | sieve | collatz | matmul | heapsort | particles | GM | Worst | Median KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| anvl-release | 789.4 | 683.4 | 598.4 | 676.0 | 766.6 | 500.7 | 1.82 | 3.10 | 18346 |
+| rust-release-checked | 510.4 | 393.4 | 287.0 | 374.9 | 653.4 | 161.4 | 1.00 | 1.00 | 129 |
+| c-release-checked | 515.6 | 378.8 | 245.6 | 279.1 | 592.5 | 146.1 | 0.89 | 1.01 | 141 |
+| zig-release-safe | 472.9 | 386.0 | 266.7 | 341.2 | 486.7 | 158.7 | 0.91 | 0.98 | 965 |
+| rust-release | 392.8 | 365.3 | 166.8 | 249.0 | 653.0 | 147.9 | 0.80 | 1.00 | 129 |
+| c-release | 375.7 | 361.9 | 158.0 | 140.9 | 372.6 | 127.9 | 0.63 | 0.92 | 141 |
+| zig-release-fast | 354.6 | 380.8 | 162.9 | 155.2 | 495.6 | 126.2 | 0.67 | 0.97 | 853 |
+| go-release | 595.6 | 367.3 | 238.4 | 247.5 | 432.4 | 186.5 | 0.88 | 1.17 | 2455 |
+
+All 48 release cases passed one warm-up and eight timed runs apiece.
+The independent reference matched all 18 original answers across the three
+sizes. The full ANVL and Go executables also produced the small answers when
+given the small inputs. For this run an external driver rotated toolchain
+order, reversed kernel order on alternate rounds and checked file hashes
+across pauses. Each sample started below 20% system CPU with at least 2 GiB
+available. Load changed during some runs, peaking at 85%. The first and
+second four rounds gave 1.88× and 1.75× for ANVL. Treat close rankings
+as uncertain. The standard runner below groups repeats by executable.
+
+**Where to improve.** ANVL missed both [runtime targets](../PERFORMANCE-GOALS.md#targets)
+of 1.10× overall and 1.50× worst. Heapsort was closest at 1.17×.
+Particles had the largest gap at 3.10×. Start by profiling the trusted
+launcher, package checks and worker startup. The same six ANVL binaries
+took 311–342 ms on small inputs (three timed launches each). Their median
+size was 17.9 MiB, about 7.5× Go's. Preserve validation and isolation when
+testing a smaller launcher.
+
+Five separate profiled ANVL runs per kernel after warm-up measured medians
+of 547, 417, 271, 423, 471 and 208 ms inside the worker, in table order.
+These samples use freshly built workers. The differences from standalone
+times are estimates and include run-to-run variation. Recheck particles
+and matrix multiplication with equivalent in-process controls before
+attributing the remaining gaps to arithmetic, bounds checks or code generation.
+Whole-process memory for the parent and worker together remains unmeasured.
+
+**Dev runtime limits.** Cranelift passed all six small kernels. At full size
+fib and collatz matched. Sieve, matmul and heapsort exceeded its stack
+storage budget. Particles exceeded a 40 s diagnostic timeout. No full dev
+geometric mean is available. Investigate array copies in Cranelift before
+attempting a dev comparison with Go.
+
+### Generated programs
+
+Times in ms. The 1,000-function dev columns show medians of five passes
+with rotating order. Edit + run sums each rebuild and the following launch
+through exit, then takes the median. The 10,000-function columns show one
+pass. Each clean build used a fresh work folder with global caches available.
+Every initial and edited answer matched. A first pass under severe CPU
+contention is retained separately in the JSON. The reported passes checked
+load before each build. Some still encountered contention during compilation.
+
+| Dev toolchain | 1k clean | 1k edit | 1k edit + run | 10k clean | 10k edit | 10k edit + run |
+|---|---:|---:|---:|---:|---:|---:|
+| ANVL | 575 | 490 | 1463 | 3439 | 3405 | 6651 |
+| C | 352 | 342 | 430 | 2320 | 1965 | 2395 |
+| Go | 698 | 661 | 891 | 2541 | 2337 | 2750 |
+| Rust | 1040 | 865 | 968 | 9008 | 5621 | 6234 |
+| Zig | 2981 | 3213 | 3249 | 6929 | 6762 | 6793 |
+
+ANVL's 1k edits ranged from 439 to 1,400 ms. Even the fastest missed
+300 ms and took 1.30 s with execution. The median clean build beat Go
+and trailed C at 1k. Both were faster at 10k. The observed 6.0× increase
+in clean build time needs repeated 10k samples before assessing scaling.
+The similar clean and edit times make reuse of unchanged work worth
+profiling. Separately, the median edited 1k launch took 973 ms.
+
+In a single 1k release pass, ANVL built in 2.93 s, Rust in 6.00 s
+(4.52 s checked), Clang in 0.51 s (0.60 s trapping overflow), Go in
+0.82 s and Zig in 11.41 s (15.46 s ReleaseSafe). Repeat before claiming
+a release build advantage.
 
 ## Why these languages
 
-- **C (clang)**: the speed ceiling with the same LLVM backend ANVL plans to use,
-  plus a checked build (overflow traps) for the like-for-like comparison.
+- **C (clang)** uses LLVM at `-O3`. The checked build traps integer overflow
+  and still relies on the source for array bounds.
 - **Rust**: the stated runtime target, with and without overflow checks.
 - **Zig**: ReleaseFast and ReleaseSafe are almost exactly ANVL's proposed release
   mode without and with checks, and Debug uses Zig's own fast backend, the
@@ -50,21 +131,34 @@ From this folder, pass the CLI you just built with
 in [TOOLCHAINS.md](TOOLCHAINS.md).
 
 ```
-python bench.py run --size full                                        # compiled languages
+python bench.py --anvl ../../../target/release/anvl.exe --require-all run --size full --warmup 1 --repeat 8 --baseline rust-release-checked
 python bench.py run --size medium --toolchains python,anvl-interp --baseline python
 python bench.py run --size small --toolchains rust-release,anvl-interp  # smoke test
-python bench.py compile --functions 1000                                # dev and release builds
+python bench.py --anvl ../../../target/release/anvl.exe --require-all compile --functions 1000 --toolchains anvl-dev,c-dev,go-dev,rust-dev,zig-debug,anvl-release,c-release,c-release-checked,go-release,rust-release,rust-release-checked,zig-release-fast,zig-release-safe
+python bench.py --anvl ../../../target/release/anvl.exe --require-all compile --functions 10000 --toolchains c-dev,rust-dev,zig-debug,go-dev,anvl-dev
 python bench.py compile --functions 10 --toolchains anvl-interp
 ```
 
-`run` reports build time, median run time over `--repeat` runs, peak memory and
-binary size for each kernel and toolchain, checks every answer, and prints each
-toolchain's geometric-mean speed relative to `--baseline` (default `rust-release`).
+`run` checks each warm-up and measured answer. The JSON keeps individual
+wall times and arguments. Ratios use the median for each kernel and require
+all selected kernels to pass. `--require-all` also rejects missing selections
+before timing. Use a fresh work folder, AC power and an idle machine.
+
+The timed command launches a compiled executable. ANVL's standalone includes
+source admission, package checks, worker staging and sandbox startup on each
+launch. Its size includes the trusted parent. The memory column samples the
+parent process only and cannot establish total worker memory. To isolate
+ANVL's kernel, set `ANVL_PROFILE_COMPILE=1` and run the generated source with
+`anvl run FILE --native --llvm --native-opt speed ARGS`. Keep these internal
+times separate from the cross-language process comparison.
 
 `compile` generates N small functions (at least two) in each language,
 times a clean build, changes one constant in the middle function, times the
 rebuild, and checks both answers. Choose a different `--functions` count if
-the edit would leave the answer unchanged.
+the edit would leave the answer unchanged. Clean builds start with a fresh
+local work folder. Global compiler and dependency caches can be warm. Each
+ANVL build uses a fresh executable name so rebuilds preserve the previous
+artifact and never overwrite it.
 
 Both commands exit unsuccessfully when no benchmarks run or any measured
 case fails. Missing toolchains are listed as skipped. Check the toolchain
@@ -96,19 +190,17 @@ object writing and linking.
 | Zig | `zig-release-fast` | `zig-release-safe` | `zig-debug` |
 | Go | `go-release` | (Go never checks overflow) | `go-dev` (optimizations off) |
 | Python | `python` (no build step) | | |
-| ANVL | `anvl-release` (fill in later) | | `anvl-dev` (fill in later); `anvl-interp` today |
+| ANVL | | `anvl-release` (LLVM speed) | `anvl-dev` (Cranelift none), `anvl-interp` |
 
 ## Rules for the kernels
 
 - Same algorithm and data layout in every language; no parallelism, unsafe code
   or SIMD intrinsics.
 - No arithmetic overflow, so checked and unchecked builds give the same answer.
-- Compiled inputs are hidden from the optimizer (`black_box` in Rust, `volatile`
-  in C and Zig) so the answer can't be precomputed. ANVL's compiler must not
-  precompute it either (pass N as an argument once ANVL supports that).
-- Expected answers come from `reference.py` (independent Python versions). For
-  `particles` at full size, the Rust and Go versions agree with each other, and
-  Python confirmed them at a smaller step count.
+- ANVL and Go read dimensions from arguments. ANVL keeps fixed capacities
+  in the generated source. Rust uses `black_box`, C and Zig use volatile reads.
+- Check each expected answer independently with `python reference.py`.
+  The particle model unfolds each reflection into straight-line motion.
 
 ## Status on October 10, 2026 (2-vCPU Linux cloud VM)
 

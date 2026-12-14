@@ -26,8 +26,10 @@ as `--transitions` and `--value-elements` and [displays aggregates](../../crates
 The [match probe](47_match_break_arm_first.anvl) and [generic helpers](programs/11_generic_helpers.anvl)
 passed in the December 13 replay. Reproduce remaining limits on current inputs.
 Keep [clean builds](bench/README.md) separate from incremental and edit-to-run
-measurements. The [benchmark configuration](bench/bench.json) still has empty
-build commands for `anvl-dev` and `anvl-release`. Report those skips explicitly.
+measurements. The [benchmark configuration](bench/bench.json) uses Cranelift
+for `anvl-dev` and experimental hosted LLVM for `anvl-release`. See the
+[Windows comparison](bench/README.md#windows-x64-december-13-2026) for measured
+costs and remaining gaps. Use `--require-all` to reject missing toolchains.
 
 ## Original proposal
 

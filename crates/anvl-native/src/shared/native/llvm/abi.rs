@@ -138,7 +138,9 @@ impl Emitter<'_> {
                     self.fresh()
                 };
                 args.push(format!("ptr {name}"));
-                self.copy(&reg(r), &name, repr);
+                if self.arrays.parameter != Some(self.slots.root(r)) {
+                    self.copy(&reg(r), &name, repr);
+                }
             } else {
                 let mut words = Vec::new();
                 for (kind, _) in wire.lanes.iter().flatten() {

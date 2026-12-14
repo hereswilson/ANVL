@@ -155,6 +155,77 @@ mod hosted {
     use std::env::consts::EXE_SUFFIX;
 
     #[test]
+    fn large_arrays_in_the_worker_keep_initializers_and_storage_limits() {
+        let dir = work_dir("large-entry");
+        let source = dir.join("large.anvl");
+        let program = |count| {
+            format!(
+                "module main; fn main(i: usize) -> u8 !{{panic}} {{ var a = [7_u8; {count}]; a[i] = 42_u8; a[0_usize] + a[i] }}"
+            )
+        };
+        fs::write(&source, program(50_000_000)).unwrap();
+        expect(
+            cli("run", &source).args(["--native", "--llvm", "49999999"]),
+            "",
+            Ok("49"),
+        );
+        fs::write(&source, program(64 * 1024 * 1024 + 1)).unwrap();
+        rejected(
+            cli("run", &source).args(["--native", "--llvm", "0"]),
+            "native stack storage budget",
+        );
+        fs::write(&source, "module main; fn main(i: usize) -> u8 !{panic} { var a = [7_u8; 50000000]; a[i] = 42_u8; if i == 0_usize { a[i] } else { main(0_usize) + a[i] } }").unwrap();
+        rejected(
+            cli("run", &source).args(["--native", "--llvm", "1"]),
+            "native stack storage budget",
+        );
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn large_arrays_use_exclusive_access_only_for_committed_writes() {
+        let dir = work_dir("large-inout");
+        let source = dir.join("borrow.anvl");
+        fs::write(
+            &source,
+            r#"module main;
+fn update(inout a: [u64; 2000000], i: usize) -> unit !{panic} {
+    a[i] = a[i] + 1_u64;
+}
+fn main(i: usize) -> u64 !{panic} {
+    var a = [7_u64; 2000000];
+    update(inout a, i);
+    a[i] + a[0_usize]
+}"#,
+        )
+        .unwrap();
+        expect(
+            cli("run", &source).args(["--native", "--llvm", "1999999"]),
+            "",
+            Ok("15"),
+        );
+        fs::write(
+            &source,
+            r#"module main;
+fn local_only(inout a: [u64; 16]) -> u64 !{panic} {
+    var local = a;
+    local[0_usize] = 42_u64;
+    local[0_usize]
+}
+fn main() -> (u64, u64) !{panic} {
+    var a = [7_u64; 16];
+    let result = local_only(inout a);
+    (result, a[0_usize])
+}"#,
+        )
+        .unwrap();
+        compare(&source, &[], Ok("(42, 7)"));
+        fs::remove_file(source).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
     fn unsupported_entry_does_not_fall_back_or_write_a_program() {
         let dir = work_dir("rejected");
         let app = dir.join(format!("app{EXE_SUFFIX}"));

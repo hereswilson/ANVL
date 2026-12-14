@@ -5,6 +5,7 @@ use std::{fmt::Write, time::Instant};
 
 mod abi;
 mod aggregate;
+mod arrays;
 mod math;
 mod owned;
 mod slots;
@@ -110,6 +111,7 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
             tagged: &tagged,
             drop_budget: Limits::default().blocks,
             slots: slots::Slots::default(),
+            arrays: arrays::Arrays::default(),
             out: String::new(),
             allocas: String::new(),
             next: 0,
@@ -149,6 +151,7 @@ struct Emitter<'a> {
     tagged: &'a [bool],
     drop_budget: usize,
     slots: slots::Slots,
+    arrays: arrays::Arrays,
     out: String,
     allocas: String,
     next: usize,
@@ -227,7 +230,7 @@ impl Emitter<'_> {
         v
     }
     fn finish(self, ir: &mut String) -> Result<(), NativeError> {
-        if self.stack > 16 * 1024 * 1024 {
+        if self.stack > arrays::STACK_LIMIT {
             return Err(NativeError::Unsupported("native stack storage budget"));
         }
         ir.push_str(&self.allocas);
@@ -237,6 +240,7 @@ impl Emitter<'_> {
     }
     fn function(mut self, ir: &mut String, first_site: u32) -> Result<(), NativeError> {
         self.slots = slots::Slots::plan(self.f, self.p, self.tagged)?;
+        self.arrays = self.array_storage(ir)?;
         for (i, repr) in self.f.types.iter().enumerate() {
             if let Some(r) = repr {
                 let slot = self.slots.root(i as Reg);
@@ -246,13 +250,27 @@ impl Emitter<'_> {
                         "  %r{i} = getelementptr i8, ptr %r{slot}, i64 0"
                     )
                     .unwrap();
+                } else if self.arrays.parameter == Some(slot) {
+                    writeln!(
+                        self.allocas,
+                        "  %r{i} = getelementptr i8, ptr %inout0, i64 0"
+                    )
+                    .unwrap();
+                } else if self.arrays.large == Some(slot) {
+                    writeln!(
+                        self.allocas,
+                        "  %r{i} = getelementptr i8, ptr @entry_array, i64 0"
+                    )
+                    .unwrap();
                 } else {
                     self.allocate(&reg(i as Reg), self.size(*r), self.alignment(*r));
                 }
             }
         }
         for (i, r) in self.f.locals.iter().enumerate() {
-            self.allocate(&format!("%local{i}"), self.size(*r), self.alignment(*r));
+            if self.arrays.locals[i].is_none() {
+                self.allocate(&format!("%local{i}"), self.size(*r), self.alignment(*r));
+            }
         }
         self.parameters(ir)?;
         self.out.push_str("  br label %b0\n");
@@ -299,18 +317,29 @@ impl Emitter<'_> {
                 slot,
                 initial,
             } => {
-                let local = format!("%local{slot}");
-                self.copy(&local, &reg(initial), self.repr(initial));
+                let local = if let Some(root) = self.arrays.locals[slot as usize] {
+                    reg(root)
+                } else {
+                    let local = format!("%local{slot}");
+                    self.copy(&local, &reg(initial), self.repr(initial));
+                    local
+                };
                 self.store("ptr", &local, &reg(result));
             }
             Op::ParameterAddress { result, ordinal } => {
                 self.store("ptr", &format!("%inout{ordinal}"), &reg(result))
             }
             Op::Load { result, address } => {
+                if self.arrays.reloaded.contains(&result) {
+                    return Ok(());
+                }
                 let from = self.load("ptr", &reg(address));
                 self.copy(&reg(result), &from, self.repr(result));
             }
             Op::Store { address, value } => {
+                if self.arrays.parameter == Some(self.slots.root(value)) {
+                    return Ok(());
+                }
                 let to = self.load("ptr", &reg(address));
                 self.copy(&to, &reg(value), self.repr(value));
             }

@@ -1,7 +1,11 @@
 // Longest Collatz chain below N: tight integer loops and calls.
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+	"strconv"
+)
 
 func chainLength(start uint64) uint64 {
 	n, steps := start, uint64(0)
@@ -17,7 +21,13 @@ func chainLength(start uint64) uint64 {
 }
 
 func main() {
-	limit := uint64({{N}})
+	if len(os.Args) != 2 {
+		os.Exit(2)
+	}
+	limit, err := strconv.ParseUint(os.Args[1], 10, 64)
+	if err != nil {
+		os.Exit(2)
+	}
 	bestStart, bestLength := uint64(1), uint64(0)
 	for start := uint64(1); start < limit; start++ {
 		if length := chainLength(start); length > bestLength {

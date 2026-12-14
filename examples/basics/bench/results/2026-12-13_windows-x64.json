@@ -1,0 +1,613 @@
+{
+  "date": "2026-12-13",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel Core Ultra 9 185H",
+    "logical_processors": 22,
+    "architecture": "x86_64"
+  },
+  "compilers": {
+    "rust": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "clang": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+    "zig": "0.17.0",
+    "go": "go version go1.27.2 windows/amd64"
+  },
+  "anvl": {
+    "base_revision": "df4974c",
+    "features": "native-arm64",
+    "sha256": "f49088d85e3aee475e4bdb39dafecc64be4fa05c48e508972e09cca0e4de85ce",
+    "mode": "--native --llvm --native-opt speed"
+  },
+  "units": "Milliseconds unless indicated. Sizes are bytes.",
+  "size": "full",
+  "baseline": "rust-release-checked",
+  "method": "One checked warm-up and eight timed runs per binary on AC. Reused the same standalone binaries. Rotated starting compiler and reversed kernel order on alternate rounds. Each result was checked, including warm-ups. Geometric mean of per-kernel median wall-time ratios. Each internal kernel sample uses a fresh native run with profiling after one warm-up. Parent memory excludes worker processes.",
+  "expected": {
+    "fib": "102334155",
+    "sieve": "3001134",
+    "collatz": "837799",
+    "matmul": "4329635588",
+    "heapsort": "1075380295998932447",
+    "particles": "199404978"
+  },
+  "config_sha256": "73b125619f3caeffc2ff352af3efa3cd65b5bf0f5ad72cf705258bbb1225e7b7",
+  "environment": {
+    "max_preflight_cpu_percent": 19.9,
+    "min_preflight_available_MiB": 3765,
+    "median_system_cpu_percent_during": 19.85,
+    "maximum_system_cpu_percent_during": 85.4
+  },
+  "run": {
+    "anvl-release": {
+      "fib": {
+        "wall_ms": [639.0448, 732.6475, 806.7439, 1885.0708, 838.8607, 1358.78, 772.017, 760.5783],
+        "cpu_percent_during": [15.1, 18.7, 23.1, 19.7, 35.5, 34.1, 27.0, 26.0],
+        "binary_bytes": 18785569,
+        "peak_parent_bytes": 81809408
+      },
+      "sieve": {
+        "wall_ms": [605.3739, 650.679, 662.8902, 684.0515, 773.2565, 1263.4837, 758.5375, 682.8247],
+        "cpu_percent_during": [10.9, 18.9, 16.4, 22.0, 19.2, 33.2, 21.8, 20.2],
+        "binary_bytes": 18786341,
+        "peak_parent_bytes": 81805312
+      },
+      "collatz": {
+        "wall_ms": [447.0364, 435.9679, 769.6536, 618.3966, 521.5581, 1039.5612, 637.732, 578.5004],
+        "cpu_percent_during": [11.9, 12.3, 37.8, 26.7, 19.7, 25.6, 27.7, 25.3],
+        "binary_bytes": 18786564,
+        "peak_parent_bytes": 81993728
+      },
+      "matmul": {
+        "wall_ms": [598.2406, 634.3777, 701.8947, 786.0838, 556.2823, 1103.567, 670.7175, 681.2092],
+        "cpu_percent_during": [16.4, 21.7, 19.9, 17.4, 15.0, 37.0, 22.9, 31.5],
+        "binary_bytes": 18786863,
+        "peak_parent_bytes": 82010112
+      },
+      "heapsort": {
+        "wall_ms": [598.4119, 616.3113, 1078.0786, 1035.559, 542.888, 1342.052, 766.1209, 766.993],
+        "cpu_percent_during": [18.5, 12.5, 32.3, 22.9, 11.9, 28.5, 28.6, 22.0],
+        "binary_bytes": 18788124,
+        "peak_parent_bytes": 82366464
+      },
+      "particles": {
+        "wall_ms": [456.2782, 471.3605, 558.7601, 934.5233, 450.0915, 704.5032, 436.176, 530.1088],
+        "cpu_percent_during": [18.1, 24.2, 28.5, 32.4, 15.7, 18.5, 22.3, 27.4],
+        "binary_bytes": 18788513,
+        "peak_parent_bytes": 82493440
+      }
+    },
+    "rust-release-checked": {
+      "fib": {
+        "wall_ms": [402.8737, 437.0394, 562.389, 492.8557, 655.6949, 827.0082, 499.1878, 521.6938],
+        "cpu_percent_during": [8.9, 28.7, 21.5, 31.2, 25.0, 27.3, 24.8, 23.0],
+        "binary_bytes": 131072,
+        "peak_parent_bytes": 4538368
+      },
+      "sieve": {
+        "wall_ms": [413.3433, 337.9716, 353.2689, 347.1959, 417.4948, 652.2046, 401.2435, 385.6504],
+        "cpu_percent_during": [16.0, 17.5, 13.5, 19.6, 21.5, 24.9, 15.7, 18.0],
+        "binary_bytes": 131584,
+        "peak_parent_bytes": 53944320
+      },
+      "collatz": {
+        "wall_ms": [256.3317, 258.1614, 329.9572, 283.6847, 312.0821, 407.8257, 236.188, 290.2668],
+        "cpu_percent_during": [8.4, 14.7, 18.3, 14.4, 21.0, 19.6, 12.2, 25.1],
+        "binary_bytes": 131584,
+        "peak_parent_bytes": 3891200
+      },
+      "matmul": {
+        "wall_ms": [267.3909, 258.8975, 1421.2767, 589.6188, 443.8231, 629.6487, 286.4315, 305.9623],
+        "cpu_percent_during": [8.4, 9.3, 17.3, 15.5, 22.9, 23.2, 11.6, 18.7],
+        "binary_bytes": 132608,
+        "peak_parent_bytes": 9707520
+      },
+      "heapsort": {
+        "wall_ms": [583.2166, 555.4012, 711.2731, 652.2166, 420.4125, 1045.9065, 866.2309, 654.5195],
+        "cpu_percent_during": [21.3, 17.5, 20.5, 14.8, 10.5, 24.8, 31.6, 25.0],
+        "binary_bytes": 133120,
+        "peak_parent_bytes": 19988480
+      },
+      "particles": {
+        "wall_ms": [164.0622, 114.2305, 130.6732, 288.9112, 131.0175, 306.9956, 158.6485, 167.7215],
+        "cpu_percent_during": [21.7, 11.0, 21.7, 28.6, 10.8, 29.1, 35.6, 22.2],
+        "binary_bytes": 133120,
+        "peak_parent_bytes": 4530176
+      }
+    },
+    "c-release-checked": {
+      "fib": {
+        "wall_ms": [448.7043, 486.1481, 600.1979, 653.205, 511.552, 743.6459, 470.3473, 519.7361],
+        "cpu_percent_during": [8.8, 22.1, 25.6, 28.0, 28.1, 20.2, 21.0, 34.7],
+        "binary_bytes": 144384,
+        "peak_parent_bytes": 4087808
+      },
+      "sieve": {
+        "wall_ms": [310.6485, 336.0699, 343.227, 361.8787, 425.268, 687.1073, 428.5689, 395.6842],
+        "cpu_percent_during": [8.3, 15.3, 14.0, 20.3, 22.3, 26.3, 21.4, 21.8],
+        "binary_bytes": 144384,
+        "peak_parent_bytes": 53542912
+      },
+      "collatz": {
+        "wall_ms": [202.8535, 221.0639, 347.2094, 267.2018, 280.7583, 528.5047, 216.1548, 224.0435],
+        "cpu_percent_during": [9.2, 10.4, 36.8, 20.8, 32.7, 26.3, 14.4, 20.3],
+        "binary_bytes": 143872,
+        "peak_parent_bytes": 3538944
+      },
+      "matmul": {
+        "wall_ms": [231.673, 238.9334, 499.7576, 408.9437, 310.8394, 534.0292, 234.6078, 247.2978],
+        "cpu_percent_during": [9.2, 9.0, 27.6, 16.8, 19.9, 20.0, 9.8, 19.2],
+        "binary_bytes": 144896,
+        "peak_parent_bytes": 9306112
+      },
+      "heapsort": {
+        "wall_ms": [314.0861, 370.9208, 712.0623, 568.3146, 372.7898, 643.8942, 616.7583, 753.3157],
+        "cpu_percent_during": [9.8, 12.3, 26.2, 14.3, 12.3, 13.5, 20.0, 26.1],
+        "binary_bytes": 146432,
+        "peak_parent_bytes": 19546112
+      },
+      "particles": {
+        "wall_ms": [139.6967, 151.1208, 136.1579, 263.9832, 114.5463, 245.2121, 141.0079, 153.1947],
+        "cpu_percent_during": [20.3, 19.3, 20.4, 19.7, 9.0, 15.7, 18.5, 21.4],
+        "binary_bytes": 144896,
+        "peak_parent_bytes": 3866624
+      }
+    },
+    "zig-release-safe": {
+      "fib": {
+        "wall_ms": [378.5275, 492.3412, 459.2922, 722.9912, 509.5024, 466.8006, 461.7392, 479.0478],
+        "cpu_percent_during": [9.1, 23.2, 22.2, 85.4, 36.6, 18.0, 28.9, 38.1],
+        "binary_bytes": 987136,
+        "peak_parent_bytes": 3477504
+      },
+      "sieve": {
+        "wall_ms": [331.8657, 346.3017, 440.7924, 368.1233, 443.3041, 399.3811, 372.5312, 400.5482],
+        "cpu_percent_during": [10.1, 18.1, 28.5, 30.1, 25.2, 20.3, 15.1, 24.0],
+        "binary_bytes": 987648,
+        "peak_parent_bytes": 53391360
+      },
+      "collatz": {
+        "wall_ms": [277.4115, 204.1492, 891.9149, 267.0661, 294.0229, 266.2559, 237.3593, 238.9975],
+        "cpu_percent_during": [18.2, 12.3, 57.2, 19.1, 31.1, 18.1, 16.9, 19.4],
+        "binary_bytes": 987136,
+        "peak_parent_bytes": 3362816
+      },
+      "matmul": {
+        "wall_ms": [274.3131, 320.5387, 968.6176, 262.8099, 385.8536, 507.3504, 361.939, 303.8251],
+        "cpu_percent_during": [17.7, 14.2, 43.1, 13.6, 24.7, 18.4, 28.6, 18.7],
+        "binary_bytes": 988160,
+        "peak_parent_bytes": 9158656
+      },
+      "heapsort": {
+        "wall_ms": [594.0337, 570.2065, 468.0551, 483.1615, 406.038, 458.5811, 550.0478, 490.277],
+        "cpu_percent_during": [24.5, 21.8, 16.0, 13.9, 11.8, 19.5, 22.5, 19.8],
+        "binary_bytes": 988160,
+        "peak_parent_bytes": 19398656
+      },
+      "particles": {
+        "wall_ms": [180.224, 140.5824, 150.2492, 195.3393, 120.2893, 169.4948, 135.6375, 167.0526],
+        "cpu_percent_during": [20.7, 9.3, 18.1, 26.1, 15.8, 28.6, 16.0, 28.4],
+        "binary_bytes": 988160,
+        "peak_parent_bytes": 3715072
+      }
+    },
+    "rust-release": {
+      "fib": {
+        "wall_ms": [285.2536, 297.4567, 490.6885, 409.8084, 375.7369, 509.4614, 322.6685, 410.6842],
+        "cpu_percent_during": [8.9, 13.9, 30.2, 27.2, 23.1, 21.2, 18.3, 24.2],
+        "binary_bytes": 130560,
+        "peak_parent_bytes": 3891200
+      },
+      "sieve": {
+        "wall_ms": [320.2173, 333.2664, 362.3962, 336.198, 417.9873, 603.2662, 441.1372, 368.2395],
+        "cpu_percent_during": [8.9, 18.3, 22.1, 20.2, 21.6, 16.1, 23.3, 21.2],
+        "binary_bytes": 131584,
+        "peak_parent_bytes": 53948416
+      },
+      "collatz": {
+        "wall_ms": [137.0147, 141.5663, 193.6167, 159.3121, 174.3116, 271.5104, 180.3457, 156.3111],
+        "cpu_percent_during": [9.3, 9.2, 7.9, 14.4, 18.8, 24.7, 23.4, 16.3],
+        "binary_bytes": 130560,
+        "peak_parent_bytes": 3887104
+      },
+      "matmul": {
+        "wall_ms": [170.0724, 182.718, 459.2018, 406.6673, 222.282, 426.9019, 200.4812, 275.6201],
+        "cpu_percent_during": [10.0, 9.3, 19.8, 20.6, 19.2, 19.9, 15.0, 19.2],
+        "binary_bytes": 132096,
+        "peak_parent_bytes": 9695232
+      },
+      "heapsort": {
+        "wall_ms": [665.9772, 640.0417, 703.6712, 629.6992, 540.368, 948.641, 779.5037, 504.6839],
+        "cpu_percent_during": [19.5, 20.0, 26.0, 14.3, 14.5, 24.4, 24.1, 22.0],
+        "binary_bytes": 132096,
+        "peak_parent_bytes": 19968000
+      },
+      "particles": {
+        "wall_ms": [102.0614, 143.7136, 169.4744, 259.2604, 143.0469, 243.7896, 109.0564, 151.9988],
+        "cpu_percent_during": [16.9, 16.4, 14.9, 26.4, 12.5, 17.1, 20.4, 25.9],
+        "binary_bytes": 132096,
+        "peak_parent_bytes": 4280320
+      }
+    },
+    "c-release": {
+      "fib": {
+        "wall_ms": [368.7542, 314.5699, 409.8728, 466.0713, 382.618, 630.3932, 325.1429, 340.5816],
+        "cpu_percent_during": [20.0, 18.8, 30.3, 24.7, 35.8, 22.9, 23.1, 23.3],
+        "binary_bytes": 144384,
+        "peak_parent_bytes": 3538944
+      },
+      "sieve": {
+        "wall_ms": [365.9719, 352.1358, 351.5659, 348.6806, 408.8406, 620.9021, 380.3477, 357.8922],
+        "cpu_percent_during": [16.1, 17.6, 18.9, 17.8, 19.7, 20.7, 14.0, 17.7],
+        "binary_bytes": 144384,
+        "peak_parent_bytes": 53542912
+      },
+      "collatz": {
+        "wall_ms": [145.7494, 150.7942, 196.6742, 142.4929, 165.2207, 236.1909, 144.211, 165.4739],
+        "cpu_percent_during": [8.6, 8.5, 27.7, 19.6, 32.1, 19.6, 9.5, 33.2],
+        "binary_bytes": 143872,
+        "peak_parent_bytes": 3538944
+      },
+      "matmul": {
+        "wall_ms": [116.9168, 131.2105, 150.0513, 340.3225, 131.7803, 336.9149, 109.5647, 167.5844],
+        "cpu_percent_during": [11.0, 10.0, 24.0, 13.3, 20.7, 21.2, 19.1, 28.0],
+        "binary_bytes": 144896,
+        "peak_parent_bytes": 9310208
+      },
+      "heapsort": {
+        "wall_ms": [298.4988, 305.5097, 439.5934, 588.1413, 274.8216, 751.53, 293.1343, 518.8698],
+        "cpu_percent_during": [15.6, 12.3, 31.6, 14.9, 12.8, 43.9, 12.5, 20.8],
+        "binary_bytes": 146432,
+        "peak_parent_bytes": 19546112
+      },
+      "particles": {
+        "wall_ms": [107.6151, 103.9349, 139.5739, 247.7041, 108.487, 247.4508, 127.5667, 128.3017],
+        "cpu_percent_during": [16.5, 13.9, 18.1, 15.9, 19.3, 20.8, 36.0, 29.6],
+        "binary_bytes": 144896,
+        "peak_parent_bytes": 3870720
+      }
+    },
+    "zig-release-fast": {
+      "fib": {
+        "wall_ms": [288.8527, 300.6948, 313.2345, 495.6558, 356.0512, 360.5591, 353.2463, 370.1198],
+        "cpu_percent_during": [10.2, 25.6, 21.2, 35.5, 23.8, 36.9, 30.7, 22.0],
+        "binary_bytes": 872448,
+        "peak_parent_bytes": 3604480
+      },
+      "sieve": {
+        "wall_ms": [376.6108, 347.7523, 424.1029, 381.5114, 468.2606, 471.4573, 380.1635, 369.831],
+        "cpu_percent_during": [15.3, 16.3, 22.8, 21.0, 23.4, 21.7, 15.9, 19.1],
+        "binary_bytes": 873472,
+        "peak_parent_bytes": 53616640
+      },
+      "collatz": {
+        "wall_ms": [166.6504, 136.8553, 183.5696, 186.446, 162.4016, 163.3733, 153.7369, 154.7064],
+        "cpu_percent_during": [20.1, 11.5, 20.2, 24.2, 24.0, 19.1, 14.8, 19.1],
+        "binary_bytes": 872960,
+        "peak_parent_bytes": 3739648
+      },
+      "matmul": {
+        "wall_ms": [129.931, 128.265, 247.1213, 140.2655, 173.9096, 214.9537, 155.1478, 155.2766],
+        "cpu_percent_during": [18.4, 8.4, 44.7, 12.3, 19.8, 29.1, 18.6, 20.9],
+        "binary_bytes": 873472,
+        "peak_parent_bytes": 9383936
+      },
+      "heapsort": {
+        "wall_ms": [471.8898, 585.9208, 471.1098, 428.5278, 369.8769, 519.3989, 554.2948, 685.1776],
+        "cpu_percent_during": [21.0, 26.4, 18.1, 13.5, 10.0, 24.6, 25.2, 33.1],
+        "binary_bytes": 872448,
+        "peak_parent_bytes": 19607552
+      },
+      "particles": {
+        "wall_ms": [96.1119, 122.1644, 159.9346, 175.7086, 100.8923, 130.3185, 115.9762, 133.092],
+        "cpu_percent_during": [17.8, 11.4, 24.1, 30.5, 16.8, 27.5, 29.2, 27.9],
+        "binary_bytes": 873472,
+        "peak_parent_bytes": 3928064
+      }
+    },
+    "go-release": {
+      "fib": {
+        "wall_ms": [483.7809, 592.4226, 520.652, 612.1218, 576.054, 611.3018, 734.5357, 598.7748],
+        "cpu_percent_during": [11.2, 24.5, 17.9, 18.0, 28.2, 24.3, 35.4, 33.3],
+        "binary_bytes": 2513920,
+        "peak_parent_bytes": 8302592
+      },
+      "sieve": {
+        "wall_ms": [308.8336, 328.9604, 356.2241, 383.653, 401.8297, 564.6779, 371.1019, 363.4678],
+        "cpu_percent_during": [9.1, 17.2, 18.7, 28.7, 20.1, 20.7, 15.4, 18.4],
+        "binary_bytes": 2513920,
+        "peak_parent_bytes": 57421824
+      },
+      "collatz": {
+        "wall_ms": [224.6925, 231.8414, 223.016, 310.8625, 275.2714, 351.9549, 221.2571, 245.0245],
+        "cpu_percent_during": [19.3, 10.7, 11.4, 23.4, 31.9, 18.6, 19.0, 28.6],
+        "binary_bytes": 2513920,
+        "peak_parent_bytes": 6213632
+      },
+      "matmul": {
+        "wall_ms": [194.9972, 197.2705, 209.053, 329.2661, 248.0011, 367.9526, 247.0794, 322.7386],
+        "cpu_percent_during": [12.5, 17.3, 14.2, 13.8, 18.2, 25.4, 15.9, 25.8],
+        "binary_bytes": 2513920,
+        "peak_parent_bytes": 13217792
+      },
+      "heapsort": {
+        "wall_ms": [374.5559, 286.4185, 419.8652, 450.7616, 319.4067, 475.3233, 444.9019, 448.0134],
+        "cpu_percent_during": [21.3, 9.0, 18.5, 16.7, 13.0, 22.2, 23.0, 26.9],
+        "binary_bytes": 2514944,
+        "peak_parent_bytes": 23388160
+      },
+      "particles": {
+        "wall_ms": [185.1771, 165.8946, 196.5803, 340.9427, 166.8911, 380.2767, 164.3319, 187.8581],
+        "cpu_percent_during": [15.8, 14.1, 15.6, 23.1, 9.9, 37.3, 18.2, 18.4],
+        "binary_bytes": 2514432,
+        "peak_parent_bytes": 6553600
+      }
+    }
+  },
+  "anvl_profile": {
+    "fib": {
+      "native kernel": [466.127, 590.143, 576.755, 546.668, 461.45],
+      "native child": [883.021, 829.742, 810.725, 779.246, 651.47],
+      "clean native build": [737.854, 322.413, 377.55, 398.304, 323.183],
+      "native object": [319.987, 150.819, 153.037, 183.932, 149.179],
+      "native SDK verification": [168.905, 91.942, 124.422, 117.523, 91.326],
+      "native link": [237.99, 71.053, 85.277, 83.204, 72.105],
+      "full_binary_small_input": [337.237, 324.5573, 309.7994]
+    },
+    "sieve": {
+      "native kernel": [373.694, 458.117, 411.707, 417.018, 471.736],
+      "native child": [572.002, 692.548, 638.143, 633.779, 678.011],
+      "clean native build": [378.847, 385.005, 399.688, 423.487, 340.458],
+      "native object": [157.643, 186.566, 184.368, 194.288, 148.391],
+      "native SDK verification": [118.416, 96.709, 130.68, 129.54, 95.201],
+      "native link": [89.159, 87.297, 68.427, 85.314, 86.393],
+      "full_binary_small_input": [357.4434, 338.3379, 341.4053]
+    },
+    "collatz": {
+      "native kernel": [271.444, 339.375, 219.772, 266.966, 297.649],
+      "native child": [486.368, 583.87, 427.689, 492.12, 519.428],
+      "clean native build": [379.411, 371.628, 382.777, 374.552, 415.724],
+      "native object": [185.529, 152.473, 169.237, 160.637, 155.712],
+      "native SDK verification": [99.082, 122.149, 122.453, 122.444, 154.663],
+      "native link": [82.442, 82.826, 75.368, 80.422, 90.409],
+      "full_binary_small_input": [312.1374, 431.4916, 341.894]
+    },
+    "matmul": {
+      "native kernel": [502.265, 424.767, 392.573, 422.936, 291.483],
+      "native child": [745.721, 653.816, 603.117, 614.903, 485.82],
+      "clean native build": [369.542, 1539.601, 387.743, 401.481, 359.591],
+      "native object": [182.89, 639.438, 167.015, 193.661, 191.922],
+      "native SDK verification": [99.413, 405.756, 118.239, 127.141, 87.069],
+      "native link": [76.55, 481.744, 85.467, 71.367, 65.765],
+      "full_binary_small_input": [348.8854, 307.0236, 310.8154]
+    },
+    "heapsort": {
+      "native kernel": [416.213, 480.996, 531.782, 390.935, 470.797],
+      "native child": [621.32, 709.029, 755.271, 604.138, 666.148],
+      "clean native build": [354.235, 400.792, 408.28, 385.492, 386.701],
+      "native object": [166.355, 185.398, 201.541, 189.275, 190.419],
+      "native SDK verification": [94.45, 121.908, 108.066, 106.273, 108.802],
+      "native link": [80.452, 77.849, 80.52, 76.371, 71.035],
+      "full_binary_small_input": [338.3855, 329.7875, 318.6952]
+    },
+    "particles": {
+      "native kernel": [203.571, 243.417, 208.401, 145.899, 226.153],
+      "native child": [410.032, 1017.078, 438.428, 342.843, 429.202],
+      "clean native build": [379.074, 859.798, 342.767, 356.042, 347.906],
+      "native object": [182.262, 370.318, 153.018, 164.722, 168.304],
+      "native SDK verification": [104.27, 213.131, 98.566, 98.693, 96.751],
+      "native link": [78.847, 259.726, 77.973, 81.092, 73.083],
+      "full_binary_small_input": [331.8439, 324.8677, 419.9027]
+    }
+  },
+  "compile_method": "Each clean build used a fresh local workspace. Global caches could be warm. Compile contains five 1k dev passes with rotated order and one 1k release and 10k dev pass. Each build started below 20% system CPU on AC. Edit and launch sums the one-constant rebuild and the immediately following process time. All original and edited answers checked. The initial pass encountered severe background load after preflight and is excluded from the comparisons.",
+  "initial_compile_under_contention": {
+    "1000": {
+      "anvl-dev": {
+        "clean_ms": [633.1094],
+        "edit_ms": [588.4157]
+      },
+      "c-dev": {
+        "clean_ms": [590.3853],
+        "edit_ms": [429.1262]
+      },
+      "go-dev": {
+        "clean_ms": [9940.2001],
+        "edit_ms": [5157.2181]
+      },
+      "rust-dev": {
+        "clean_ms": [2532.3639],
+        "edit_ms": [2200.9736]
+      },
+      "zig-debug": {
+        "clean_ms": [23526.2622],
+        "edit_ms": [10438.7597]
+      },
+      "anvl-release": {
+        "clean_ms": [7220.2525],
+        "edit_ms": [7301.4458]
+      },
+      "c-release": {
+        "clean_ms": [1369.2321],
+        "edit_ms": [1774.8988]
+      },
+      "c-release-checked": {
+        "clean_ms": [2113.6751],
+        "edit_ms": [1704.6278]
+      },
+      "go-release": {
+        "clean_ms": [13494.6351],
+        "edit_ms": [9623.4247]
+      },
+      "rust-release": {
+        "clean_ms": [13517.817],
+        "edit_ms": [20230.5751]
+      },
+      "rust-release-checked": {
+        "clean_ms": [13685.3946],
+        "edit_ms": [18461.793]
+      },
+      "zig-release-fast": {
+        "clean_ms": [26023.5103],
+        "edit_ms": [21944.7153]
+      },
+      "zig-release-safe": {
+        "clean_ms": [28779.16],
+        "edit_ms": [32488.9737]
+      }
+    },
+    "10000": {
+      "anvl-dev": {
+        "clean_ms": [6250.5721],
+        "edit_ms": [7100.0683]
+      },
+      "c-dev": {
+        "clean_ms": [5444.7254],
+        "edit_ms": [3796.2632]
+      },
+      "go-dev": {
+        "clean_ms": [4745.8198],
+        "edit_ms": [6486.7863]
+      },
+      "rust-dev": {
+        "clean_ms": [29682.2257],
+        "edit_ms": [28151.1]
+      },
+      "zig-debug": {
+        "clean_ms": [52639.4457],
+        "edit_ms": [25333.2022]
+      }
+    }
+  },
+  "compile": {
+    "1000": {
+      "anvl-dev": {
+        "clean_ms": [3576.601, 575.378, 547.525, 580.093, 437.393],
+        "edit_ms": [1399.833, 537.782, 489.871, 458.304, 439.496],
+        "edited_run_ms": [1735.577, 1063.957, 972.978, 909.594, 860.385],
+        "clean_cpu_percent": [45.7, 23.2, 26.7, 25.6, 14.2],
+        "edit_cpu_percent": [53.0, 19.7, 18.6, 15.4, 18.1]
+      },
+      "c-dev": {
+        "clean_ms": [1477.26, 384.445, 351.495, 308.045, 315.955],
+        "edit_ms": [719.811, 346.739, 342.052, 307.414, 309.842],
+        "edited_run_ms": [132.999, 83.823, 87.952, 69.409, 74.597],
+        "clean_cpu_percent": [40.6, 19.3, 12.6, 12.6, 12.5],
+        "edit_cpu_percent": [39.2, 15.6, 12.2, 15.5, 16.1]
+      },
+      "go-dev": {
+        "clean_ms": [1638.802, 882.595, 697.914, 639.874, 604.524],
+        "edit_ms": [5151.699, 830.088, 661.153, 589.057, 604.591],
+        "edited_run_ms": [536.735, 324.891, 229.861, 215.73, 220.878],
+        "clean_cpu_percent": [52.9, 31.3, 20.0, 12.7, 14.4],
+        "edit_cpu_percent": [63.0, 35.9, 18.9, 15.4, 24.7]
+      },
+      "rust-dev": {
+        "clean_ms": [3245.522, 1337.354, 1039.739, 905.779, 842.202],
+        "edit_ms": [1836.601, 916.463, 864.876, 627.351, 626.989],
+        "edited_run_ms": [181.941, 107.836, 102.652, 88.958, 90.758],
+        "clean_cpu_percent": [85.1, 39.2, 18.7, 15.2, 10.0],
+        "edit_cpu_percent": [76.0, 23.7, 32.7, 10.5, 9.9]
+      },
+      "zig-debug": {
+        "clean_ms": [5070.381, 3573.939, 2980.497, 2873.478, 2889.837],
+        "edit_ms": [3998.321, 3234.499, 3213.317, 2751.585, 2674.833],
+        "edited_run_ms": [32.621, 33.515, 36.018, 30.341, 24.149],
+        "clean_cpu_percent": [39.0, 24.5, 13.4, 15.6, 15.3],
+        "edit_cpu_percent": [28.3, 17.0, 16.6, 11.4, 8.8]
+      },
+      "anvl-release": {
+        "clean_ms": [2933.43],
+        "edit_ms": [2673.011],
+        "edited_run_ms": [965.259],
+        "clean_cpu_percent": [20.4],
+        "edit_cpu_percent": [17.1]
+      },
+      "c-release": {
+        "clean_ms": [506.974],
+        "edit_ms": [493.729],
+        "edited_run_ms": [38.232],
+        "clean_cpu_percent": [16.0],
+        "edit_cpu_percent": [16.2]
+      },
+      "c-release-checked": {
+        "clean_ms": [601.569],
+        "edit_ms": [630.034],
+        "edited_run_ms": [47.887],
+        "clean_cpu_percent": [17.1],
+        "edit_cpu_percent": [17.0]
+      },
+      "go-release": {
+        "clean_ms": [816.358],
+        "edit_ms": [709.255],
+        "edited_run_ms": [216.206],
+        "clean_cpu_percent": [20.2],
+        "edit_cpu_percent": [23.8]
+      },
+      "rust-release": {
+        "clean_ms": [5997.243],
+        "edit_ms": [6345.349],
+        "edited_run_ms": [43.366],
+        "clean_cpu_percent": [12.7],
+        "edit_cpu_percent": [16.8]
+      },
+      "rust-release-checked": {
+        "clean_ms": [4521.137],
+        "edit_ms": [4833.733],
+        "edited_run_ms": [52.869],
+        "clean_cpu_percent": [13.0],
+        "edit_cpu_percent": [15.2]
+      },
+      "zig-release-fast": {
+        "clean_ms": [11409.589],
+        "edit_ms": [11879.288],
+        "edited_run_ms": [30.738],
+        "clean_cpu_percent": [23.9],
+        "edit_cpu_percent": [24.3]
+      },
+      "zig-release-safe": {
+        "clean_ms": [15460.495],
+        "edit_ms": [14973.798],
+        "edited_run_ms": [29.254],
+        "clean_cpu_percent": [26.0],
+        "edit_cpu_percent": [25.5]
+      }
+    },
+    "10000": {
+      "anvl-dev": {
+        "clean_ms": [3438.688],
+        "edit_ms": [3404.625],
+        "edited_run_ms": [3246.642],
+        "clean_cpu_percent": [31.2],
+        "edit_cpu_percent": [27.0]
+      },
+      "c-dev": {
+        "clean_ms": [2319.892],
+        "edit_ms": [1965.492],
+        "edited_run_ms": [429.822],
+        "clean_cpu_percent": [26.3],
+        "edit_cpu_percent": [18.5]
+      },
+      "go-dev": {
+        "clean_ms": [2541.281],
+        "edit_ms": [2336.754],
+        "edited_run_ms": [413.181],
+        "clean_cpu_percent": [32.1],
+        "edit_cpu_percent": [28.2]
+      },
+      "rust-dev": {
+        "clean_ms": [9007.824],
+        "edit_ms": [5620.483],
+        "edited_run_ms": [613.126],
+        "clean_cpu_percent": [18.3],
+        "edit_cpu_percent": [13.7]
+      },
+      "zig-debug": {
+        "clean_ms": [6928.483],
+        "edit_ms": [6761.832],
+        "edited_run_ms": [31.326],
+        "clean_cpu_percent": [13.6],
+        "edit_cpu_percent": [12.2]
+      }
+    }
+  }
+}

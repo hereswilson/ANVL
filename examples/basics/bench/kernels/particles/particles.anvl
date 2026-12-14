@@ -13,11 +13,11 @@ fn next(seed: i64) -> i64 !{panic} {
     (seed * 1103515245_i64 + 12345_i64) % 2147483648_i64
 }
 
-fn main() -> i64 !{panic} {
+fn main(count: usize, steps: u64) -> i64 !{panic} {
     var ps = [Particle { x: 0_i64, y: 0_i64, vx: 0_i64, vy: 0_i64 }; {{P}}];
     var seed = 5_i64;
     var i = 0_usize;
-    while i < {{P}}_usize {
+    while i < count {
         seed = next(seed);
         let x = seed % 10000_i64;
         seed = next(seed);
@@ -30,9 +30,9 @@ fn main() -> i64 !{panic} {
         i = i + 1_usize;
     };
     var step = 0_u64;
-    while step < {{S}}_u64 {
+    while step < steps {
         var k = 0_usize;
-        while k < {{P}}_usize {
+        while k < count {
             var p = ps[k];
             p.x = p.x + p.vx;
             p.y = p.y + p.vy;
@@ -47,7 +47,7 @@ fn main() -> i64 !{panic} {
     };
     var checksum = 0_i64;
     var m = 0_usize;
-    while m < {{P}}_usize {
+    while m < count {
         checksum = checksum + ps[m].x * 3_i64 + ps[m].y;
         m = m + 1_usize;
     };

@@ -65,7 +65,7 @@ The evidence below is scoped to the linked workloads.
 | Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
 | Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
-| Competitive builds and execution | [Targets](examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows clean builds](examples/basics/bench/README.md) beat the remeasured C and Go medians at 1k functions and trail both at 10k. [Hosted LLVM](crates/anvl-elaborate/tests/llvm_host.rs) matches the 11 programs and eliminates full-array copies in the insertion sort loop. Compare clean builds, edits and execution separately across the benchmark kernels, with checked Rust as the release control. |
+| Competitive builds and execution | [Targets](examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows x64](examples/basics/bench/README.md#windows-x64-december-13-2026) matched all six full workloads with experimental LLVM. Standalone time was 1.82× checked Rust on geometric mean and 3.10× on particles. At 1k functions the median dev rebuild took 490 ms and edit through exit took 1.46 s. Profile launch costs and reuse of unchanged work. Cranelift still needs full-size array support. |
 | Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
 
 **When goals conflict**, keep the simpler working default if evidence is
@@ -201,8 +201,9 @@ levels matched all 370 executable settled probes, including 313 values
 and 57 panics. The other 126 settled probes check rejection. The
 [array regression](crates/anvl-elaborate/tests/llvm_host.rs) checks
 that the insertion sort uses one 4,000-byte array slot and keeps bounds
-checks. This addresses one source of copying. Costs on other programs,
-including the extra Clang invocation, still need measurement.
+checks. Full sieve and heapsort now run on both x64 hosts. The
+[Windows measurements](examples/basics/bench/README.md#windows-x64-december-13-2026)
+separate process time from worker execution and clean builds.
 Clang produced hosted Mach-O objects for Intel and Apple Silicon at both
 levels. The [Mac driver](crates/anvl-elaborate/tests/hosted_llvm/driver.c)
 still needs native execution on each architecture.
@@ -318,7 +319,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-native/tests/native_scalar.rs 28BF405DF2A2E8AC6AF4F299CDC02226235A7AD44CE5FEA1D9D4BC3AD7A22DAF -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 718C2F196E94B19841C5EA3E43342507A3015746B09E96EA6CF3ACEFE5FBC7FA -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
-<!-- test crates/anvl-elaborate/tests/llvm_host.rs 7335A58ADFFD8AFBC2F4B784FB2D6C64082DCA50717E56744B565BB192BA85AE -->
+<!-- test crates/anvl-elaborate/tests/llvm_host.rs 56568D4B3132D1139222D6A70E4B63C23A6D7A79EE82339428DCB0ABC2DAFCE8 -->
 <!-- test crates/anvl-elaborate/tests/llvm.rs 613F88159FAA94639236A0F1BBAB3479E4C61BBE777C67DE953F99CF45CA6FBD -->
 <!-- test crates/anvl-elaborate/tests/programs.rs 41D662E5C7F48A79D695A95E31182B5055F42297D9D18BE145AE41D5909324B3 -->
 

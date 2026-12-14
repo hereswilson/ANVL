@@ -20,22 +20,23 @@ fn sift_down(inout xs: [u64; {{N}}], start: usize, end: usize) -> unit !{panic} 
     };
 }
 
-fn main() -> u64 !{panic} {
+fn main(n: usize) -> u64 !{panic} {
     var xs = [0_u64; {{N}}];
     var seed = 42_u64;
     var i = 0_usize;
-    while i < {{N}}_usize {
+    while i < n {
         seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
         xs[i] = seed;
         i = i + 1_usize;
     };
-    var start = ({{N}}_usize - 2_usize) / 2_usize;
+    var start = (n - 2_usize) / 2_usize;
+    let last = n - 1_usize;
     loop {
-        sift_down(inout xs, start, {{N}}_usize - 1_usize);
+        sift_down(inout xs, start, last);
         if start == 0_usize { break; };
         start = start - 1_usize;
     };
-    var end = {{N}}_usize - 1_usize;
+    var end = last;
     while end > 0_usize {
         let t = xs[end];
         xs[end] = xs[0_usize];
@@ -46,7 +47,7 @@ fn main() -> u64 !{panic} {
     var checksum = 0_u64;
     var weight = 1_u64;
     var p = 0_usize;
-    while p < {{N}}_usize {
+    while p < n {
         if p > 0_usize && xs[p - 1_usize] > xs[p] { return 0_u64; };
         checksum = checksum + xs[p] * weight;
         weight = if weight == 1000_u64 { 1_u64 } else { weight + 1_u64 };

@@ -596,11 +596,18 @@ exercise both optimization levels, checked 128-bit arithmetic, floating-point
 calls, aggregate and owned values, standalone execution and small applications.
 The [slot planner](crates/anvl-native/src/shared/native/llvm/slots.rs) can
 reuse storage for plain arrays and records after the last use of every
-alias. Tagged values, values requiring destruction and addressable storage
-stay separate. The [Linux Arm64 guest](crates/anvl-elaborate/tests/arm64/guest.py)
+alias. Tagged values and values requiring destruction stay separate.
+[Exclusive array calls](crates/anvl-native/src/shared/native/llvm/arrays.rs)
+can reuse storage when a single reload replaces the original and direct
+writes match the verified commits. A leaf entry in the single-use x64 worker
+can use one private zero-initialized region of at most 64 MiB for an oversized
+array. Source initialization, runtime limits and recursive frames retain
+their usual behavior. The [Linux Arm64 guest](crates/anvl-elaborate/tests/arm64/guest.py)
 exercises real workers under emulation. The [Mac fixture](crates/anvl-elaborate/tests/hosted_llvm/darwin.py)
-separates object inspection from execution on matching hardware. Broader
-runtime and build-cost comparisons remain open.
+separates object inspection from execution on matching hardware.
+The [Windows comparison](examples/basics/bench/README.md)
+covers six full kernels, clean builds and one-function edits. Timing on
+other hosts and peak memory across the parent and worker remain open.
 **Reasoning/evidence:** [portable architecture](experiments/portable-backend-001/proposal.md),
 [Wasm validation](experiments/wasm-validation-001/README.md),
 [Component implementation](experiments/component-projection-001/README.md),

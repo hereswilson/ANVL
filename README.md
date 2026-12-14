@@ -177,6 +177,13 @@ value. The [storage analysis](crates/anvl-native/src/shared/native/llvm/slots.rs
 keeps separate slots if there are more than 128 candidates in a function or
 if it cannot finish within 32 passes.
 
+The [array lowering](crates/anvl-native/src/shared/native/llvm/arrays.rs)
+also avoids copying a plain array across an exclusive call when every write
+can be committed directly. A single-use Windows or Linux x64 worker whose
+entry makes no calls can put one array larger than 16 MiB in up to 64 MiB
+of private static storage. The 16 MiB per-function stack budget still applies.
+See the [benchmarks](examples/basics/bench/README.md) for full-size workloads.
+
 `--native-opt none` selects Clang `-O0` and `speed` selects `-O2` (default).
 Both retain the source checks. This route adds a Clang process and SDK
 checks to each build. Set `ANVL_PROFILE_COMPILE=1` for a native run to see
