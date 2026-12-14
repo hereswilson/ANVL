@@ -52,6 +52,13 @@
       "url": "https://r7rs.org/",
       "inspected": "States the small language was completed in 2013 and that development of the large language is ongoing; links official PDF, errata and drafts.",
       "limits": "Status page, not report text."
+    },
+    {
+      "id": "S8",
+      "title": "R6RS 2007 base library",
+      "url": "https://r6rs.org/final/html/r6rs/r6rs-Z-H-14.html",
+      "inspected": "2026-12-14 focused check: Sections 11.4.4, 11.4.6 and 11.14: immutable-binding assignment syntax violation; LETREC/LETREC* initialization-reference detection and &assertion; ASSERT runtime exception.",
+      "limits": "R6RS is a distinct report, not an R7RS-small guarantee. Selected sections only; no dialect execution."
     }
   ],
   "features": {
@@ -206,9 +213,11 @@
       ]
     },
     "F24": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the complete contracts/effects/authority family in the inspected scope.",
-      "sources": []
+      "support": "partial",
+      "note": "R6RS assert raises an exception on false. This distinct dialect’s runtime assertion is not an R7RS-small contract, effect system or proof.",
+      "sources": [
+        "S8"
+      ]
     },
     "F25": {
       "support": "partial",

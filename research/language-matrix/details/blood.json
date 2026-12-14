@@ -1,8 +1,8 @@
 {
   "id": "blood",
   "reviewed_on": "2026-12-14",
-  "version_scope": "Selected documentation for Kit Langton's Blood (anomalyco/blood), not similarly named projects. Rolling project pages and CLI excerpts: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. No pinned language release, compiler source review or execution in this pass.",
-  "coverage_note": "Selected excerpts and explicit project statements only. No tool run, compiler audit, language ranking or ANVL support change. Unlisted questions are unreviewed, not negative results.",
+  "version_scope": "Kit Langton's Blood (anomalyco/blood 5a34411), project design and five application implementation studies. Site release history: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. Separate distribution evidence: tap c314bee (bgrep 0.1.8, blood-tools 0.2.1). No published compiler source at the inspected pin, tested binaries or verified language release.",
+  "coverage_note": "Project design, application studies, release packaging code and corrections only. No compiler inspection, execution or ANVL support change. Unlisted questions remain unreviewed.",
   "sources": [],
   "claims": [
     {
@@ -359,12 +359,44 @@
     },
     {
       "ids": [
+        "F30.json"
+      ],
+      "support": "partial",
+      "note": "bjq uses std.json.Value for duplicate handling and std.json.put_str to escape output. The excerpts do not define all number, error or malformed-input behavior.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F30.cli_arguments"
+      ],
+      "support": "unknown",
+      "note": "A documented difference between grep and bgrep flags shows application parsing, not a reusable Blood options API.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F30.compression"
+      ],
+      "support": "partial",
+      "note": "bgrep -z streams compressed input in chunks and names a gzip decoder. No public stream API or decompressed-output budget is established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
         "F31.artifact_integrity"
       ],
       "support": "partial",
-      "note": "Versioned tool releases link SHA256SUMS files. This is not compiler provenance, authenticated distribution or automatic package verification.",
+      "note": "The installer compares SHA-256 before extraction using a manifest from the same host. The Homebrew recipe pins per-target hashes separately. This covers application archives, not source dependency authentication.",
       "sources": [
-        "S3"
+        "S11",
+        "S12",
+        "S13"
       ]
     },
     {
@@ -412,12 +444,35 @@
     },
     {
       "ids": [
+        "F33.c_abi"
+      ],
+      "support": "unknown",
+      "note": "A linked C terminal helper does not establish how Blood libraries export callable C functions.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
         "F34.stable_identity"
       ],
       "support": "unknown",
       "note": "A hash per definition is advertised, but identity across renames and edits is not specified in the overview.",
       "sources": [
         "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F34.freshness_checks"
+      ],
+      "support": "unknown",
+      "note": "The exported version in bdu fell behind, as did tool versions in the Markdown index. Neither a version check nor a hash establishes stale-edit rejection.",
+      "sources": [
+        "S3",
+        "S9",
+        "S13",
+        "S15"
       ]
     }
   ]

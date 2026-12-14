@@ -1,8 +1,8 @@
 {
   "id": "racket",
   "name": "Racket",
-  "version_scope": "Racket 9.3 (August 2026 release; download page and 9.3-labelled rolling Guide/Reference rechecked 2026-10-12) and selected Typed Racket dialect docs; Racket CS is the only distributed implementation since 8.18, BC distinctions retained for documentation/embedding; no executable release pin. 2026-10-12 check: version and implementation status updated, F26/implementation text extended for 8.18.0.2+ parallel thread pools; no execution.",
-  "reviewed_on": "2026-10-12",
+  "version_scope": "Racket 9.3 (August 2026 release; download page and 9.3-labelled rolling Guide/Reference rechecked 2026-10-12) and selected Typed Racket dialect docs; Racket CS is the only distributed implementation since 8.18, BC distinctions retained for documentation/embedding; no executable release pin. 2026-10-12 check: version and implementation status updated, F26/implementation text extended for 8.18.0.2+ parallel thread pools; no execution. 2026-12-14: reconciled F17 and F27 with the Typed Racket, distributed-places and serialization manuals; no general release refresh.",
+  "reviewed_on": "2026-12-14",
   "sources": [
     {
       "id": "S1",
@@ -157,6 +157,27 @@
       "url": "https://blog.racket-lang.org/",
       "inspected": "v8.18 (20 Aug 2025: website no longer distributes Racket BC bundles), v9.0 (22 Nov 2025: parallel threads), v9.1 (Feb 2026), v9.2 (27 May 2026: match checks repeated ...-variables for equal values) and v9.3 (13 Aug 2026).",
       "limits": "Release-note summaries; detailed semantics come from the reference pages."
+    },
+    {
+      "id": "S23",
+      "title": "Distributed places and restarters",
+      "url": "https://docs.racket-lang.org/distributed-places/index.html",
+      "inspected": "2026-12-14 targeted recheck (D124): Distributed-place restarter retry count, delay, reset interval and final failure action.",
+      "limits": "Component restart alone says nothing about durable effects or replay."
+    },
+    {
+      "id": "S24",
+      "title": "Racket serializable structures and migrations",
+      "url": "https://docs.racket-lang.org/reference/serialization.html",
+      "inspected": "2026-12-14 targeted recheck (D127): Version-specific deserializers and point conversion, not live process upgrade.",
+      "limits": "Selected rolling reference only. No release-wide recheck or execution."
+    },
+    {
+      "id": "S25",
+      "title": "Typed Racket experimental refinements",
+      "url": "https://docs.racket-lang.org/ts-reference/Experimental_Features.html",
+      "inspected": "2026-12-14 focused check: Refinement, Refine propositions, linear arithmetic, dependent arrows and safe-ref example; define-new-subtype.",
+      "limits": "Explicitly experimental; restricted logical language and no runtime discrimination for new subtypes."
     }
   ],
   "features": {
@@ -280,9 +301,11 @@
       ]
     },
     "F17": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the complete advanced type relations family in the inspected scope.",
-      "sources": []
+      "support": "partial",
+      "note": "Experimental Typed Racket dependent arrows can relate a vector index to its length. This is not unrestricted dependent typing in base Racket.",
+      "sources": [
+        "S25"
+      ]
     },
     "F18": {
       "support": "language",
@@ -360,9 +383,12 @@
       ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "No sufficient fresh evidence for the complete distributed recovery family in the inspected scope.",
-      "sources": []
+      "support": "partial",
+      "note": "Distributed places supports bounded restarts and a final failure action. Versioned structure readers can migrate saved data. Neither establishes durable workflow replay, idempotent effects or live upgrade.",
+      "sources": [
+        "S23",
+        "S24"
+      ]
     },
     "F28": {
       "support": "language",
@@ -429,7 +455,7 @@
     "anvl_action": "B6/F24/F28 and B9/F18/F31 require a concrete schema consumer before adding staging, with expansion dependencies in build identity. B7/F20/F22 keeps foreign authority/cleanup explicit. B8/F32/F34 preserves source mappings and data-only diagnostics; B4/F16 examines mutation-safe refinement. This is candidate evidence, not approval of a new ANVL dialect or runtime.",
     "experiment": "Freeze one schema adapter with name capture, duplicate argument effects, wrong phase, denied IO and hostile-printer faults; independent outputs/effect traces judge behavior before usability. Add a lying typed import, mutable refinement and generator terminal/abandonment cases. Compare plain libraries, checked generators and macros under the same frozen oracle; measure clean versus warm builds outside the instrumented IDE [S3,S7,S12,S14,S15,S18].",
     "ai_native": "Task-specific notation can reduce repeated glue, but context must include phase, package identity and enforcement mode. An agent must not infer that typed code, catalog publication or sandbox-returned values are universally trusted [S7,S11,S18]. B8 uses separate semantic/authority oracles; no model or Racket-to-ANVL productivity win is claimed.",
-    "open_questions": "Broad documentary review now covers core data/control/objects, phases, contracts, Typed Racket boundary choices, GC/FFI, concurrency, packages and testing. Full dependent/type-family facilities, distributed supervision, all library costs and backend-specific embedding/security audits remain bounded follow-ups. Current pages are labelled 9.3 but no runtime/version artifact was executed; documentary support is not production or AI performance qualification."
+    "open_questions": "Broad documentary review now covers core data/control/objects, phases, contracts, Typed Racket boundary choices, GC/FFI, concurrency, packages and testing. Full dependent/type-family facilities, crash-durable workflow recovery, all library costs and backend-specific embedding/security audits remain bounded follow-ups. The October pages were labelled 9.3 but no runtime/version artifact was executed; documentary support is not production or AI performance qualification."
   },
   "review_status": "documented_review",
   "executed": false

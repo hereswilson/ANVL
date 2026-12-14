@@ -42,11 +42,11 @@ or delete bound research/results merely to tidy directories. If records conflict
 record the discrepancy and resolve authority/status rather than selecting the
 newest prose automatically. Older experiment text retains its original context.
 
-The October 5 partial screenings of [Sun](research/languages/sun.md),
-[Vx](research/languages/vx.md) and [Kaikai](research/languages/kaikai.md) route
-ownership/concurrency, bundles, placement/compiler cost and agent-workflow
-counterevidence into existing consumers. [Blood](research/languages/blood.md)
-adds examples of guarded fast paths and definition-level rechecking.
+The December reviews of [Sun](research/languages/sun.md) and
+[Vx](research/languages/vx.md) identify when cached artifacts and editor
+results need rechecking. [Kaikai](research/languages/kaikai.md) adds cases for
+text offsets and cleanup on skipped branches. [Blood](research/languages/blood.md)
+adds guarded fast paths and command compatibility checks.
 [MoonBit](research/languages/moonbit.md), [Poly](research/languages/poly.md),
 [Dada](research/languages/dada.md) and [Austral](research/languages/austral.md) add
 specific checks for arithmetic proofs, real task outcomes, backend execution

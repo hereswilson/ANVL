@@ -1,7 +1,7 @@
 {
   "id": "kaikai",
   "name": "Kaikai",
-  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. At that checkpoint: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution. Targeted recheck 2026-12-14 UTC: 0.207.0 (daba499b6bfc8df8d7e5eca8424a5d60c9ca6247), S24-S38. These pinned sources supersede older claims only on the specified boundaries; no execution.",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. At that checkpoint: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution. Targeted recheck 2026-12-14 UTC: 0.207.0 (daba499b6bfc8df8d7e5eca8424a5d60c9ca6247), S24-S38. These pinned sources supersede older claims only on the specified boundaries; no execution. Documentary completion (same pin and date): S39-S52 replace the earlier short-circuit, text, list, region, actor, JSON and HTTP boundaries. Other book-era statements retain their original scope.",
   "reviewed_on": "2026-12-14",
   "sources": [
     {
@@ -269,18 +269,119 @@
       "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/perceus_vec.h",
       "inspected": "kai_vec_get_impl and writes call kai_vec_bounds; kai_fixed_vec_idx checks dynamic indices against fixed length.",
       "limits": "Not an audit of fused or unchecked lowerings."
+    },
+    {
+      "id": "S39",
+      "title": "Kaikai 0.207.0: Skipped-edge release",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/compiler/perceus_payer.kai",
+      "inspected": "pbl_plant_sc and pbl_sc_paid place a drop on the branch that does not evaluate the read, preserving the RHS position.",
+      "limits": "A compiler rewrite, not proof of every emitted path."
+    },
+    {
+      "id": "S40",
+      "title": "Kaikai 0.207.0: Match payload regression",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/examples/perceus/short_circuit_read_2146.kai",
+      "inspected": "and_cond, or_arg, nested guards, fall-through and recursion where a read may never execute.",
+      "limits": "Fixture inspected, not executed."
+    },
+    {
+      "id": "S41",
+      "title": "Kaikai 0.207.0: Regression harness",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/Makefile",
+      "inspected": "test-perceus-arm-branch-read builds C, compares stdout and requires leaked < 100 with one worker. test-region-1123 checks allocation routing.",
+      "limits": "The leak threshold permits a small residual; neither exact accounting nor native parity follows."
+    },
+    {
+      "id": "S42",
+      "title": "Kaikai 0.207.0: Region runtime",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/heap.h",
+      "inspected": "Arena-allocated values carry the saturated count. kai_arena_free frees chunks and separately accounts for the arena live count.",
+      "limits": "Bulk reclamation is not a general cycle collector or a proof of escape safety."
+    },
+    {
+      "id": "S43",
+      "title": "Kaikai 0.207.0: Core text",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/core/string.kai",
+      "inspected": "slice, byte_slice, char_slice, indexing, iteration, split/join and radix parsing. Repeated char_slice walks from the start.",
+      "limits": "Contracts and wrappers inspected; no exhaustive Unicode or external builtin audit."
+    },
+    {
+      "id": "S44",
+      "title": "Kaikai 0.207.0: List algorithms",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/core/list.kai",
+      "inspected": "Stable merge with left-first ties, sort_by, index_of_loop and order-preserving partition.",
+      "limits": "No measured throughput or invalid-comparator guarantees."
+    },
+    {
+      "id": "S45",
+      "title": "Kaikai 0.207.0: Library boundaries",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/stdlib-layout.md",
+      "inspected": "Separates actor primitives from ahu restart policy; describes net.http, net.url and JSON derivation for sums.",
+      "limits": "Design map includes proposals; checked selected APIs against actual modules. No ahu qualification."
+    },
+    {
+      "id": "S46",
+      "title": "Kaikai 0.207.0: Actor delivery",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/actors.md",
+      "inspected": "Bounded policies, sender cancellation, no drop signal, links and monitors.",
+      "limits": "Not proof of progress or successful processing."
+    },
+    {
+      "id": "S47",
+      "title": "Kaikai 0.207.0: Mailbox API",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/actor.kai",
+      "inspected": "Overflow variants, code mapping and mailbox allocation.",
+      "limits": "Not a scheduler audit."
+    },
+    {
+      "id": "S48",
+      "title": "Kaikai 0.207.0: HTTP client and helpers",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/net/http.kai",
+      "inspected": "request, read_request, http_follow_loop, method rewrites, origin comparison, credentials and plaintext limits.",
+      "limits": "No live network use, TLS qualification or protocol conformance claim."
+    },
+    {
+      "id": "S49",
+      "title": "Kaikai 0.207.0: URL resolution",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/net/url.kai",
+      "inspected": "RFC 3986 references, encoded components and explicit exclusions from WHATWG behavior.",
+      "limits": "Not the parser used for HTTP redirects."
+    },
+    {
+      "id": "S50",
+      "title": "Kaikai 0.207.0: Socket waits",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/net/tcp.kai",
+      "inspected": "Blocking operations and distinct recv_bytes_timeout operation.",
+      "limits": "Lower-layer timeout availability does not bound HTTP."
+    },
+    {
+      "id": "S51",
+      "title": "Kaikai 0.207.0: JSON binding",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/encoding/json_bind.kai",
+      "inspected": "Unknown record keys versus unknown sum tags and the located tag error.",
+      "limits": "Runtime helpers, not an audit of generated code."
+    },
+    {
+      "id": "S52",
+      "title": "Kaikai 0.207.0: Erased units",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/units-of-measure.md",
+      "inspected": "Units as checked type labels erased before emission; no runtime introspection.",
+      "limits": "Implementation report, not measured zero cost."
     }
   ],
   "features": {
     "F01": {
       "support": "language",
-      "note": "Immutable let with inferred or annotated types, var cells written with :=, inner-scope shadowing (same-scope rebinding is an error), if expressions and fn declarations whose block value is the result; there is no return keyword and runtime comments describe short-circuit and/or, not independently verified.",
+      "note": "Immutable let with inferred or annotated types, var cells written with :=, inner-scope shadowing (same-scope rebinding is an error), if expressions and fn declarations whose block value is the result; there is no return keyword. The compiler accounts for and/or skipping their right operand, including the lifetime of a payload read only there.",
       "sources": [
         "S8",
         "S9",
         "S12",
         "S35",
-        "S37"
+        "S37",
+        "S39",
+        "S40",
+        "S41"
       ]
     },
     "F02": {
@@ -302,19 +403,21 @@
     },
     "F04": {
       "support": "language",
-      "note": "Immutable linked lists with literal/spread syntax and lazy ranges; library copy-on-write Vec with buffer-sharing slices, mutable Array, HashMap and HashSet under the Mutable effect, and AVL-ordered Map. List indexing is O(n) via list.nth returning Option; inspected Vec get/set helpers trap on invalid indices.",
+      "note": "Immutable linked lists with literal/spread syntax and lazy ranges; library copy-on-write Vec with buffer-sharing slices, mutable Array, HashMap and HashSet under the Mutable effect, and AVL-ordered Map. List indexing is O(n) via list.nth returning Option; inspected Vec get/set helpers trap on invalid indices. List sorting uses a stable merge; index_of scans forward.",
       "sources": [
         "S10",
         "S15",
-        "S38"
+        "S38",
+        "S44"
       ]
     },
     "F05": {
       "support": "partial",
-      "note": "String is Unicode text and Char is distinct; #{} interpolation; slice counts codepoints and clamps out-of-range indices, returning a String, while byte_slice counts bytes and returns an Option (corrected 2026-10-12). Format specifiers, graphemes, normalization and a general parse API are not described.",
+      "note": "Unicode String and distinct Char with interpolation. In 0.207.0 slice clamps byte endpoints but panics inside a multibyte character; byte_slice returns Option, char_slice counts codepoints. Integer radix parsing is explicit. Graphemes and normalization unassessed.",
       "sources": [
         "S9",
-        "S10"
+        "S10",
+        "S43"
       ]
     },
     "F06": {
@@ -324,7 +427,8 @@
         "S5",
         "S7",
         "S9",
-        "S37"
+        "S37",
+        "S52"
       ]
     },
     "F07": {
@@ -419,7 +523,8 @@
       "sources": [
         "S5",
         "S15",
-        "S16"
+        "S16",
+        "S52"
       ]
     },
     "F18": {
@@ -432,11 +537,13 @@
     },
     "F19": {
       "support": "partial",
-      "note": "No borrow checker or lifetime annotations: records/lists/strings are immutable, Vec is copy-on-write, Array/Ref mutation is visible through aliases under Mutable, fibers share no pointers, and opt-in region blocks free an arena wholesale.",
+      "note": "No borrow checker or lifetime annotations: records/lists/strings are immutable, Vec is copy-on-write, Array/Ref mutation is visible through aliases under Mutable, fibers share no pointers, and opt-in region blocks free an arena wholesale. The arena skips ordinary per-value counting but accounts for the group at release.",
       "sources": [
         "S5",
         "S10",
-        "S18"
+        "S18",
+        "S41",
+        "S42"
       ]
     },
     "F20": {
@@ -452,11 +559,14 @@
     },
     "F21": {
       "support": "language",
-      "note": "Perceus inserts reference-count decrements at last use, frees at zero and reuses memory in place; counting is per fiber without synchronization and there is no garbage collector. Cycles and weak references are not described.",
+      "note": "Perceus counts references, accounts for skipped reads and can reuse unique storage. The book describes no tracing GC. Region teardown is distinct; general strong-cycle reclamation is unresolved.",
       "sources": [
         "S1",
         "S5",
-        "S18"
+        "S18",
+        "S39",
+        "S41",
+        "S42"
       ]
     },
     "F22": {
@@ -491,12 +601,14 @@
     },
     "F25": {
       "support": "language",
-      "note": "Fibers through the Spawn effect, nurseries that join every child, cooperative cancellation at explicit yield points, select and actor receive_timeout; no async/await or Future, and no built-in timeout for arbitrary work. Opaque brand flows may only warn; parent Clock handlers do not transfer to children [S30].",
+      "note": "Fibers through the Spawn effect, nurseries that join every child, cooperative cancellation at explicit yield points, select and actor receive_timeout; no async/await or Future, and no built-in timeout for arbitrary work. Opaque brand flows may only warn; parent Clock handlers do not transfer to children [S30]. A full bounded mailbox can suspend a sender or silently drop a message.",
       "sources": [
         "S3",
         "S18",
         "S19",
-        "S30"
+        "S30",
+        "S46",
+        "S47"
       ]
     },
     "F26": {
@@ -505,23 +617,29 @@
       "sources": [
         "S18",
         "S19",
-        "S30"
+        "S30",
+        "S46",
+        "S47"
       ]
     },
     "F27": {
       "support": "partial",
-      "note": "Links, monitors and trap-exit support user-written supervision; no supervisor trees, restart policies, distribution or durable state are described.",
+      "note": "Actor links, monitors and trap-exit support user supervision. The design assigns configured restart trees to ahu, not the mailbox. Its implementation, restart limits and durability remain unverified.",
       "sources": [
-        "S19"
+        "S19",
+        "S45",
+        "S46"
       ]
     },
     "F28": {
       "support": "partial",
-      "note": "#[derive(...)] for the five stdlib protocols on records and #[derive(Json)] for records; editions with kai migrate AST rewriting. Macros and compile-time evaluation are not described.",
+      "note": "Record derivation includes Show/Eq/Ord/Hash/Serialize. In 0.207.0 Json derivation also covers tagged sums. Editions use kai migrate AST rewriting. General macros and compile-time evaluation unassessed.",
       "sources": [
         "S7",
         "S15",
-        "S21"
+        "S21",
+        "S45",
+        "S51"
       ]
     },
     "F29": {
@@ -536,10 +654,15 @@
     },
     "F30": {
       "support": "library",
-      "note": "Stdlib effects for stdio, Env, File, Log/Trace, wall and monotonic Clock, Random versus SecureRandom, TCP/Unix/UDP sockets, DNS, Process and Signal, plus encoding.json; no HTTP effect is in the catalog.",
+      "note": "Standard effects include files, processes, sockets, DNS, clocks and randomness. Libraries include JSON, URI references and plaintext HTTP/1.1 over NetTcp with optional redirect following and minimal server helpers. A Cancel annotation does not interrupt a blocking receive.",
       "sources": [
         "S14",
-        "S22"
+        "S22",
+        "S45",
+        "S48",
+        "S49",
+        "S50",
+        "S51"
       ]
     },
     "F31": {
@@ -589,15 +712,15 @@
   "review": {
     "design": "Combines effects, isolated tasks and optimized counting with human/agent tooling. These are shared prior-art mechanisms, not automatically unique inventions [S1,S5].",
     "implementation": "Stage 2 boots from an earlier compiler or frozen C seed. LLVM is conditional; a C fallback is not an independent LLVM run. Both backends can inherit the same front-end error [S24,S33,S34].",
-    "strengths": "Hole reports distinguish unavailable effects and unknown versus covered patterns. Nursery documentation identifies which handlers do not cross a spawn [S26,S30].",
+    "strengths": "Hole reports distinguish unavailable effects and unknown versus covered patterns. Nursery documentation identifies which handlers do not cross a spawn [S26,S30]. The ownership pass treats a read behind a Boolean condition as optional, not as proof the reference is always consumed [S39,S40].",
     "tradeoffs": "Counting can add churn/retention, isolation can copy payloads, cooperative cancellation depends on yield points, and effect composition adds checker/diagnostic cost. None is a cost-free substitute for ownership or tracing [S1,S3].",
-    "boundary": "Proposed checks: hole candidate fits the type but not the task; private name leaks; cancellation meets a non-yielding worker; a handle crosses a sibling nursery through an opaque helper. Distinguish warnings from rejected programs and stop requests from joined completion [S2,S3].",
+    "boundary": "Proposed checks: hole candidate fits the type but not the task; private name leaks; cancellation meets a non-yielding worker; a handle crosses a sibling nursery through an opaque helper. Distinguish warnings from rejected programs and stop requests from joined completion [S2,S3]. A payload used only on the right of false and … is still owed one release. The fixture checks output and a leak threshold, not exact balance [S39,S40,S41].",
     "alternatives": "Reuse Koka/Perceus, actor and structured-concurrency evidence before new trials. Compare plain-text diagnostics and established ANVL context with a local-first expandable view; retain mandatory build rejection of unfinished holes [S2,S3,S4].",
-    "anvl_action": "research/languages/kaikai.md routes F20/F21/F24/F25/F26 to B5/B6, F32/F34 to B3/B8/P01 and bootstrap parity to B9/B10. No new semantics or LOG005 blocker [S1,S2,S3,S4].",
-    "experiment": "At an authorized consumer, compare equivalent correct-change tasks with independently graded tests, matched model/docs/budgets and recorded tool use; measure all tokens/time/repairs. For concurrency compare event/cleanup traces, copy/RC costs and latency tails, not just success counts [S2,S3,S4].",
+    "anvl_action": "research/languages/kaikai.md routes text traversal to B2/B10, branch cleanup and task boundaries to B5/B6/B10, redirect authority to B7, repairs to B3/B8/P01 and bootstrap parity to B9/B10. No new semantics or LOG005 blocker [S26,S30,S34,S39,S43,S48].",
+    "experiment": "At an authorized consumer, compare equivalent correct-change tasks with independently graded tests, matched model/docs/budgets and recorded tool use; measure all tokens/time/repairs. For concurrency compare event/cleanup traces, copy/RC costs and latency tails, not just success counts [S2,S3,S4]. For mixed-width text compare repeated scalar lookup with a forward scan; count bytes visited, temporary memory and logical charges separately [S43].",
     "ai_native": "The two historical comparisons did not support a JSON-tooling productivity advantage on their tested slices. Runtime diagnostic tools and source inspection confounded outcomes. Preserve that contrary evidence; an untested slice remains untested [S4].",
-    "open_questions": "Partial 0.207.0 review: confirm emitted short-circuit paths and cycle handling; test multi-shot rejection against the older book, retained callback lifetimes, candidate/witness correctness and cleanup on cancellation. No compiler run, agent trial or cross-backend qualification [S17,S24,S25,S26,S27,S28,S29,S30,S31,S37]."
+    "open_questions": "Still unresolved: arbitrary strong cycles, full emitted-backend agreement, restart implementation, retained callback lifetimes, candidate correctness and cancellation cleanup. No compiler run, new agent trial or cross-backend qualification [S26,S28,S30,S31,S39,S41,S42,S45]."
   },
-  "review_status": "partial_review",
+  "review_status": "documented_review",
   "executed": false
 }

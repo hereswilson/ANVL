@@ -32,6 +32,12 @@ consumer boundary and all retries, not just successful compiler invocations.
 [MoonBit](languages/moonbit.md) provides a contrasting way to deliver focused
 context; do not assume it saves review time.
 
+The companion reviews add failure cases to the same comparisons. A proposed
+edit can be stale even when a diagnostic had a version (Sun); no diagnostics
+can mean an incomplete check (Vx). Correct output can hide a missed release
+(Kaikai), and a successful exit can hide the wrong command semantics (Blood).
+Check these outcomes against an independent expectation before comparing cost.
+
 ## Product goals
 
 **First, preserve correct programs and the limits on what they can do.** A

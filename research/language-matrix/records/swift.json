@@ -122,6 +122,13 @@
       "url": "https://www.swift.org/blog/swift-6.4-released/",
       "inspected": "Read 2026-10-12: Swift 6.4 released 2026-09-15; ownership/noncopyable additions (UniqueArray, UniqueBox, Ref/MutableRef, noncopyable Equatable/Comparable/Hashable), async defer, cancellation shields, Embedded Swift existentials and untyped throws.",
       "limits": "Release summary; proposal texts carry the normative detail. No Swift execution."
+    },
+    {
+      "id": "S18",
+      "title": "Apple WWDC25 SwiftData migration examples",
+      "url": "https://developer.apple.com/videos/play/wwdc2025/291/",
+      "inspected": "Reused D145 from the detailed review; not a new release check. Transcript custom willMigrate/didMigrate, VersionedSchema, ordered SchemaMigrationPlan and iOS 26 lightweight stage.",
+      "limits": "Selected primary sections inspected on 2026-10-03; no runtime execution or whole-provider audit."
     }
   ],
   "features": {
@@ -319,9 +326,11 @@
       ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "Durable recovery/supervision not established.",
-      "sources": []
+      "support": "partial",
+      "note": "Apple SwiftData can migrate persistent schemas in ordered stages. This platform mechanism is neither live code upgrade nor a general supervision policy.",
+      "sources": [
+        "S18"
+      ]
     },
     "F28": {
       "support": "language",

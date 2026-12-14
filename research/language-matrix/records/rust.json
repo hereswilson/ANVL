@@ -115,6 +115,13 @@
       "url": "https://blog.rust-lang.org/releases/",
       "inspected": "Read 2026-10-12: release index (1.99.0 dated 2026-10-01 is newest) and the 1.95.0-1.99.0 posts: if-let guards and cfg_select! (1.95), Range types (1.96), no language changes in 1.97/1.98, C-variadic definitions (1.99).",
       "limits": "Announcements summarize stabilizations; normative rules remain the Reference/std pages. No execution."
+    },
+    {
+      "id": "S17",
+      "title": "Ractor configured supervision policies",
+      "url": "https://docs.rs/ractor-supervisor/latest/ractor_supervisor/",
+      "inspected": "Reused D158 from the detailed review; not a new release check. ractor-supervisor 0.2.0: static/dynamic/task supervisors, OneForOne/OneForAll/RestForOne, restart modes, max_restarts/max_window meltdown and named spawn requirements.",
+      "limits": "Provider policy; meltdown is abnormal shutdown, not recovery from arbitrary corrupted persistent state."
     }
   ],
   "features": {
@@ -316,9 +323,11 @@
       ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "Not established in this source review; see open_questions before using this capability.",
-      "sources": []
+      "support": "partial",
+      "note": "The external ractor-supervisor crate offers restart strategies with limits. This is not a Rust standard-library supervision or durable replay guarantee.",
+      "sources": [
+        "S17"
+      ]
     },
     "F28": {
       "support": "language",

@@ -309,14 +309,14 @@
       "id": "S44",
       "title": "Sun Library contracts",
       "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/stdlib.mdx",
-      "inspected": "Arena capacity, retained borrows and reset, collection lookup and optional values.",
+      "inspected": "Arena capacity, retained borrows and reset, collection lookup and optional values. XML, IPv4 resolver and HTTP server limits.",
       "limits": "No allocator performance or thread-safety claim."
     },
     {
       "id": "S45",
       "title": "Sun Dated roadmap",
       "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/roadmap.mdx",
-      "inspected": "Interface inheritance unchecked despite fixtures; constant evaluation and array-size limitations.",
+      "inspected": "Interface inheritance unchecked despite fixtures; constant evaluation and array-size limitations. Editor navigation, generic values, WebAssembly and DDS.",
       "limits": "Planning status alone cannot establish support."
     },
     {
@@ -360,6 +360,97 @@
       "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/semantic_analysis/interface_analysis/interface_analyzer.cpp",
       "inspected": "Resolves and merges a parent and checks cycles.",
       "limits": "Not a proof of every dispatch or conversion path."
+    },
+    {
+      "id": "S52",
+      "title": "Sun Module identities",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/modules.mdx",
+      "inspected": "Package and entrypoint identity; names, aliases and labels versus compatibility.",
+      "limits": "Renaming or hashing is not ABI qualification."
+    },
+    {
+      "id": "S53",
+      "title": "Sun Compatibility contract",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/abi/compatibility.mdx",
+      "inspected": "Reader, target and layout checks; advisory provenance versus required rules.",
+      "limits": "Producer contract, not a promise of cross-version support."
+    },
+    {
+      "id": "S54",
+      "title": "Sun Import compatibility checker",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/abi/abi_compatibility_checker.cpp",
+      "inspected": "Import sets, compatible revisions, required capabilities, target mismatch and experimental fingerprints.",
+      "limits": "Not a proof of native-link compatibility or trust."
+    },
+    {
+      "id": "S55",
+      "title": "Sun Import pipeline",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/driver/pipeline/analysis.cpp",
+      "inspected": "Validation before scope import; content deduplication, hidden dependencies and name collisions.",
+      "limits": "Not a runtime loader or audit of every link path."
+    },
+    {
+      "id": "S56",
+      "title": "Sun Build and distribution",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/build-system.mdx",
+      "inspected": "Workspace providers, artifacts, Git, preparation steps, host tools, target selection and cache reuse.",
+      "limits": "Configuration contract; no installation, cache or sandbox test."
+    },
+    {
+      "id": "S57",
+      "title": "Sun Editor navigation",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/server/navigation.cpp",
+      "inspected": "Hover, definition, references and WorkspaceEdit changes grouped by URI.",
+      "limits": "No document versions in this returned edit."
+    },
+    {
+      "id": "S58",
+      "title": "Sun Symbol rename",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/rename.cpp",
+      "inspected": "Resolved member groups, site selection, identifier validation and refusal for library declarations and builtin interfaces.",
+      "limits": "Not proof of post-edit resolution or collision safety."
+    },
+    {
+      "id": "S59",
+      "title": "Sun Editor diagnostics",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/server/analysis.cpp",
+      "inspected": "Structured diagnostics, fallback ranges and path/content cache.",
+      "limits": "No stable diagnostic code contract established."
+    },
+    {
+      "id": "S60",
+      "title": "Sun Editor document events",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/server/documents.cpp",
+      "inspected": "Clears caches on changes and saves and publishes diagnostics with document version.",
+      "limits": "Does not establish freshness for every out-of-band dependency change."
+    },
+    {
+      "id": "S61",
+      "title": "Sun Semantic analysis",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/architecture/semantic-analysis.mdx",
+      "inspected": "Concrete signatures, pending bodies, definition-site visibility and specialization reuse.",
+      "limits": "Architecture description, not correctness evidence for every instantiation."
+    },
+    {
+      "id": "S62",
+      "title": "Sun Code generation",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/architecture/codegen.mdx",
+      "inspected": "Checked decisions into LLVM IR, JIT or native linking.",
+      "limits": "Shared IR is not independent evidence of backend parity."
+    },
+    {
+      "id": "S63",
+      "title": "Sun Generics",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/generics.mdx",
+      "inspected": "Type-parameter inference, constraints and examples.",
+      "limits": "No conclusion on advanced type systems from missing examples."
+    },
+    {
+      "id": "S64",
+      "title": "Sun TLS and HTTPS",
+      "url": "https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/tls.mdx",
+      "inspected": "Client framing, verification, lack of redirect and pooling support; separate TLS server operations.",
+      "limits": "Not a transport audit or target run."
     }
   ],
   "features": {
@@ -494,11 +585,11 @@
     },
     "F15": {
       "support": "language",
-      "note": "Generic functions, classes, interfaces and enums with trait/interface bounds checked at use sites, type-argument inference from parameters and monomorphization; generic value parameters are planned.",
+      "note": "Generic functions, classes, interfaces and enums; constraints checked at use sites. Concrete signatures precede queued bodies resolved at definition scope. Repeated specializations can reuse work; generic value parameters remain planned.",
       "sources": [
-        "S13",
-        "S16",
-        "S23"
+        "S45",
+        "S61",
+        "S63"
       ]
     },
     "F16": {
@@ -512,18 +603,22 @@
     },
     "F17": {
       "support": "unknown",
-      "note": "The inspected docs do not describe associated types, GADTs, higher-kinded, dependent or refinement types; lifetime parameters exist but are not type parameters, and generic value parameters are only planned. Documentation silence, not established absence.",
+      "note": "The reviewed generic constraints, interfaces and signature lifetimes do not establish associated types, GADTs, higher-kinded, dependent or refinement types. Silence is not absence.",
       "sources": [
-        "S16",
-        "S23"
+        "S41",
+        "S49",
+        "S61",
+        "S63"
       ]
     },
     "F18": {
       "support": "language",
-      "note": "Nested modules with qualified names, per-file using, public as the only visibility modifier, entrypoint manifests and separately compiled .moon bundles, with exact binary-hash pinning described as coming soon.",
+      "note": "Nested modules, scoped using and public visibility. Package and entrypoint names select providers; aliases do not change type identity. Distinct revisions can be ABI-compatible. The driver validates imports, deduplicates content and checks visible name collisions.",
       "sources": [
-        "S4",
-        "S24"
+        "S52",
+        "S53",
+        "S54",
+        "S55"
       ]
     },
     "F19": {
@@ -607,10 +702,11 @@
     },
     "F27": {
       "support": "unknown",
-      "note": "No supervision, durable-workflow or replay facility is documented; custom DDS middleware is a roadmap item. Documentation silence, not established absence.",
+      "note": "Library error handling and joins are not supervision, durable replay or self-stabilization. DDS is a roadmap item; no recovery guarantee established.",
       "sources": [
-        "S1",
-        "S23"
+        "S29",
+        "S45",
+        "S50"
       ]
     },
     "F28": {
@@ -633,29 +729,33 @@
     },
     "F30": {
       "support": "library",
-      "note": "std.io files/directories/streams/event loops, Command/Child processes, env/args, monotonic and wall clocks, TCP/UDP (IPv4 only), single-connection HTTP/1.1 server, JSON, optional tls.moon HTTPS client and built-in proto3 support.",
+      "note": "Files, processes, events, JSON, UTF-8 XML without DTDs, IPv4 networking, sequential HTTP/1.1 without request-body parsing. Separate OpenSSL bundle for HTTPS, compiler support for proto3.",
       "sources": [
-        "S19",
-        "S26",
-        "S27"
+        "S27",
+        "S44",
+        "S64"
       ]
     },
     "F31": {
       "support": "partial",
-      "note": "Config-owned dependencies and SHA256-pinned target bundles documented; future Moon manager and full sandbox/offline/reproducibility scope unqualified. 2026-10-12: Moon is still described as a package manager 'coming soon'; no lockfile is described.",
+      "note": "sun-config.json workspaces, Git sources and checksum-pinned remote artifacts; local providers take precedence. Hashing declared inputs cannot ensure hermetic builds. General lockfile, offline closure and sandbox guarantees remain unverified.",
       "sources": [
-        "S4"
+        "S52",
+        "S56"
       ]
     },
     "F32": {
       "support": "tooling",
-      "note": "sun test runner, sun fmt formatter, the sun-lsp language server, --debug AST/scope/IR artifacts and input hashing to skip unchanged builds; lldb stepping is a roadmap item and machine-readable diagnostics are not documented.",
+      "note": "sun test, sun fmt, build reuse and structured editor diagnostics. Source supports semantic hover, definition, references and rename; autocomplete remains planned. Stable diagnostic codes not established.",
       "sources": [
-        "S1",
-        "S4",
         "S18",
         "S22",
-        "S23"
+        "S45",
+        "S56",
+        "S57",
+        "S58",
+        "S59",
+        "S60"
       ]
     },
     "F33": {
@@ -663,35 +763,39 @@
       "note": "Documented JIT and native output sharing one frontend, --target configuration, static musl linkage on Linux and optional CUDA; WebAssembly is a roadmap item. No local cross-target/hardware execution. The pinned backend isolates LLVM type resolution by context; upstream fixtures vary synthetic layouts separately from concurrent contexts.",
       "sources": [
         "S1",
-        "S4",
         "S6",
-        "S23",
-        "S24",
+        "S45",
         "S46",
-        "S47"
+        "S47",
+        "S56",
+        "S62"
       ]
     },
     "F34": {
       "support": "partial",
-      "note": "Human/agent intelligibility is a stated goal, not a measured agent advantage; application feedback offers version-bound counterevidence.",
+      "note": "Declaration-aware rename can refuse unavailable definitions, but returned edits carry no document versions. Publishing versioned diagnostics is distinct from validating stale edits. No human or agent productivity advantage measured.",
       "sources": [
         "S1",
-        "S7"
+        "S7",
+        "S57",
+        "S58",
+        "S59",
+        "S60"
       ]
     }
   },
   "review": {
     "design": "Sun aims for familiar syntax with explicit ownership and allocation. At the pin, ordinary arithmetic can wrap or abort while recoverable errors use checked throws and unwinding, superseding October's Result-first documentation [S1,S17,S29,S30,S31,S33,S35].",
-    "implementation": "LLVM lowering separates semantic types from context-local LLVM state. Upstream fixtures check context identity, wide then narrow layouts and concurrent contexts. Source inspected, not compiled or run; no measured cost or correctness guarantee [S46,S47].",
-    "strengths": "Concrete examples for conservative borrowing, exact compiled dependency identity, explicit accelerator transfers and a cohesive toolchain. A real application records upgrade friction and platform failures rather than hiding workarounds [S2,S4,S6,S7].",
-    "tradeoffs": "Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Exact artifact identity and bundled native archives create rebuild/version/linker obligations [S2,S3,S4,S7]. Fixed arrays are not bounds-checked at run time, unmatched integer matches fall through silently, traps skip cleanup and only acquire/release atomics are offered [S9,S12,S17,S21]. Exception storage is bounded but catch and destructor records can still cost stack space on nonthrowing paths [S29].",
+    "implementation": "LLVM lowering separates semantic types from context-local LLVM state. Upstream fixtures check context identity, wide then narrow layouts and concurrent contexts. Source inspected, not compiled or run; no measured cost or correctness guarantee [S46,S47]. Specialization queues preserve definition-site lookup; code generation consumes checked decisions. Reusing bodies can save work but risks retaining stale dependencies [S61,S62].",
+    "strengths": "Concrete examples for conservative borrowing, separating compiled content from compatibility, explicit accelerator transfers and a cohesive toolchain. A real application records upgrade friction and platform failures rather than hiding workarounds [S2,S6,S7,S52,S53,S54,S55].",
+    "tradeoffs": "Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Bundled native archives create linker obligations. Git branches can move, local workspace providers can override remote sources and preparation steps execute tools; checksums do not authorize their behavior [S2,S3,S7,S53,S56]. Fixed arrays are not bounds-checked at run time, unmatched integer matches fall through silently, traps skip cleanup and only acquire/release atomics are offered [S9,S12,S17,S21]. Exception storage is bounded but catch and destructor records can still cost stack space on nonthrowing paths [S29].",
     "boundary": "An explicit child interface owner moves to a parent; the upstream program expects 42 from dispatch and 100 from exactly one drop, not 42 or 242. An implicit concrete conversion is a different negative case. An arena cannot reset while an owner or view survives. These are test expectations, not local results [S41,S42,S43,S44].",
     "alternatives": "Keep ANVL's accepted short-lived read/inout contract as ownership control; compare ordinary scoped joins and explicit cancellation/guarded sharing. Compare source builds/cached interfaces with precompiled packages, and ordinary CPU arrays with optional accelerators. No Sun syntax, GC policy, runtime or package format selected [S2,S3,S4,S6].",
     "anvl_action": "See research/languages/sun.md for consumer routing: B3/B5/B6 ownership/task cleanup; B9/B7/B10 bundle/target integrity; B2/B7 numerical storage/transfer; B8 and existing LOG/Performance Lab/FORGE path for diagnostics and version-bound application feedback. Preserve accepted decisions and LOG005 priority; no new prerequisite [S1,S2,S3,S4,S5,S6,S7]. At B10, check context and layout isolation before sharing lowering state [S46,S47].",
     "experiment": "B10: reuse one semantic payload under distinct LLVM contexts/layouts, both orders and concurrent. Compare against independently derived sizes, alignment and offsets; force a type-only cache hit across layouts to verify detection. Track wall time and peak memory versus fresh contexts. Stop on mismatches or no useful benefit; see research/languages/sun.md for activation and other controls [S46,S47].",
-    "ai_native": "Readable conventions, small dependency surfaces and inspectable lowering are hypotheses for lower correct-change cost. Compare version-pinned human/agent tasks under existing approval, counting repair attempts, total tokens, compiler time and review effort. Neither AI application code nor marketing proves agent authoring benefit [S1,S7,S8].",
-    "open_questions": "Older conflicts on class moves, explicit lifetimes, single-parent interfaces and frame-bound handles now have more specific pinned evidence. The remaining gaps include general contracts, advanced typing, recovery, cancellation and race analysis; exact package identity, target behavior and tool productivity were not requalified. Reopen on relevant source change or consumer activation [S35,S36,S38,S39,S40,S41,S42,S45,S51]."
+    "ai_native": "Readable conventions, small dependency surfaces and inspectable lowering are hypotheses for lower correct-change cost. Compare version-pinned human/agent tasks under existing approval, counting repair attempts, total tokens, compiler time and review effort. Neither AI application code nor marketing proves agent authoring benefit [S1,S7,S8]. Declaration-aware rename is useful, but a resolved site can go stale. Compare against textual edits with a shadowed identifier and an intervening change; require revalidation before applying [S57,S58,S59,S60].",
+    "open_questions": "Older conflicts on class moves, explicit lifetimes, single-parent interfaces and frame-bound handles now have more specific pinned evidence. The remaining gaps include general contracts, advanced typing, recovery, cancellation and race analysis; ABI decisions, deployment and editor changes were inspected but not exercised. Reopen on relevant source change or consumer activation [S35,S36,S38,S39,S40,S41,S42,S45,S51,S54,S57]."
   },
-  "review_status": "partial_review",
+  "review_status": "documented_review",
   "executed": false
 }

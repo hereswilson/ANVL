@@ -1,11 +1,11 @@
 # Vx research and consumer checks
 
-Added 2026-10-05 at owner request. This is a **partial documentary screening**,
+Added 2026-10-05 at owner request. This is a **scoped documentary review**,
 not a compiler audit, executed benchmark or hardware qualification. The
 [source record](../language-matrix/records/vx.json) owns inspected passages and
 limits. The [exact questions](../language-matrix/details/vx.json) went from ten
-classifications on October 5 to 91 on October 12 and 106 on December 14
-(two explicit unknowns, 257 unreviewed). See the [generated profile](../language-matrix/profiles/vx.md).
+classifications on October 5 to 91 on October 12 and 110 on December 14
+(six explicit unknowns, 249 unreviewed). See the [generated profile](../language-matrix/profiles/vx.md).
 No ANVL support, accepted semantics or LOG-005 prerequisite changes.
 
 ## 2026-12-14 check (UTC)
@@ -42,6 +42,39 @@ October conflicts below only where evidence changed. No Vx or Lean execution.
   [Enzyme wrappers](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/codegen/mod.rs) support the
   autodiff integration claim, not numerical correctness. Dynamic dispatch,
   inheritance, reflection and agent-specific advantages remain unestablished.
+- **Language boundaries.** The [closure chapter](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/closures.md)
+  and [capture fixture](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/tests/backend/pass/book_closures_capture.vx)
+  distinguish copying a scalar, borrowing a record and mutating a captured
+  local. Consuming a struct restricts repeat calls; a closure capturing a local
+  cannot escape. These are not general heap closures. [E3020](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/error-index.md)
+  requires enum coverage even in statement position, whereas other matches
+  need a fallback in value position. Keep missing-arm and fall-through probes
+  separate when testing ANVL's own rules.
+
+## Two failure cases worth reusing
+
+1. **B8/F32/F34, next editor or agent repair.** The [analysis helper](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/ide/mod.rs)
+   can return an empty diagnostic list when staging fails. The [CLI verdict](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/diagnostics_json.rs)
+   is a separate result. This is not evidence that an editor accepted bad code.
+   In [ANVL service tests](../../crates/anvl-service/tests/protocol_service.rs),
+   start with valid text, make a known type error, then interrupt analysis.
+   Neither an empty list nor the previous revision can approve the edit. A fresh
+   check must reject it. Compare ordinary diagnostics with revision-bound results
+   under equal budgets; count correct repairs, retries, tokens and latency. Reject
+   any stale success. Keep the simpler path if there is no repeatable gain.
+2. **B8/B9, next library change check.** Vx [compares names](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/api_diff.rs)
+   because IDs depend on paths. Its comparison omits generic bounds, among
+   other things. A [format version](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/metadata.rs)
+   is not artifact authentication. When comparing interfaces in
+   [verified changes](../../crates/anvl-change/tests/verified_change.rs), move
+   an unchanged library to a new root, then separately tighten a bound that an
+   existing client cannot meet. A clean client rebuild must pass the move and
+   reject the new constraint. Compare a summary plus fallback against rebuilding:
+   count missed breaks, false alarms, wall time and peak memory. Fall back when
+   coverage is incomplete; drop the shortcut on any miss or no net saving.
+
+Both are unrun fault controls for existing consumers, not new gates. Revisit
+when those consumers change or Vx changes what it checks.
 
 ## October findings and limits
 
@@ -94,7 +127,7 @@ AI-authoring advantage. Frozen checkpoint 021 retains its original scope.
 Re-read the overview, README, memory-algebra analysis and roadmap, and read the
 Vx Book (tour, control flow, ownership, generics, comptime, contracts,
 unsafe/FFI, topologies, standard library reference, compiler and editor pages,
-print view) plus the releases page. No execution. The record stays a **partial
+print view) plus the releases page. No execution. The record then remained a **partial
 review**: Vx is a v0.0.x research compiler without a specification, and its
 README, book and roadmap still disagree.
 

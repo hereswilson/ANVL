@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/sun.md) · [Research method](../README.md)
 
-State: **partial_review**. Reviewed: 2026-12-14 UTC. Scope: S1-S28: rolling documentation and repository inspected 2026-10-05/12, including namo_complete's older fda0b191180f report. S29 onward: targeted 2026-12-14 source check at namo-robotics/sun e92b06ee277a87f64250d2aa8d500a4c1de399a0; where the accounts differ the pinned notes supersede October. Unrevisited cells remain dated, not validated for this commit. No Sun execution.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: S1-S28: rolling documentation and repository inspected 2026-10-05/12, including namo_complete's older fda0b191180f report. S29 onward: targeted 2026-12-14 source check at namo-robotics/sun e92b06ee277a87f64250d2aa8d500a4c1de399a0; where the accounts differ the pinned notes supersede October. Unrevisited cells remain dated, not validated for this commit. No Sun execution.
 
 [Source record](../records/sun.json)
 
@@ -14,15 +14,15 @@ Sun aims for familiar syntax with explicit ownership and allocation. At the pin,
 
 ## Implementation
 
-LLVM lowering separates semantic types from context-local LLVM state. Upstream fixtures check context identity, wide then narrow layouts and concurrent contexts. Source inspected, not compiled or run; no measured cost or correctness guarantee [S46](#source-s46), [S47](#source-s47).
+LLVM lowering separates semantic types from context-local LLVM state. Upstream fixtures check context identity, wide then narrow layouts and concurrent contexts. Source inspected, not compiled or run; no measured cost or correctness guarantee [S46](#source-s46), [S47](#source-s47). Specialization queues preserve definition-site lookup; code generation consumes checked decisions. Reusing bodies can save work but risks retaining stale dependencies [S61](#source-s61), [S62](#source-s62).
 
 ## Strengths
 
-Concrete examples for conservative borrowing, exact compiled dependency identity, explicit accelerator transfers and a cohesive toolchain. A real application records upgrade friction and platform failures rather than hiding workarounds [S2](#source-s2), [S4](#source-s4), [S6](#source-s6), [S7](#source-s7).
+Concrete examples for conservative borrowing, separating compiled content from compatibility, explicit accelerator transfers and a cohesive toolchain. A real application records upgrade friction and platform failures rather than hiding workarounds [S2](#source-s2), [S6](#source-s6), [S7](#source-s7), [S52](#source-s52), [S53](#source-s53), [S54](#source-s54), [S55](#source-s55).
 
 ## Tradeoffs
 
-Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Exact artifact identity and bundled native archives create rebuild/version/linker obligations [S2](#source-s2), [S3](#source-s3), [S4](#source-s4), [S7](#source-s7). Fixed arrays are not bounds-checked at run time, unmatched integer matches fall through silently, traps skip cleanup and only acquire/release atomics are offered [S9](#source-s9), [S12](#source-s12), [S17](#source-s17), [S21](#source-s21). Exception storage is bounded but catch and destructor records can still cost stack space on nonthrowing paths [S29](#source-s29).
+Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Bundled native archives create linker obligations. Git branches can move, local workspace providers can override remote sources and preparation steps execute tools; checksums do not authorize their behavior [S2](#source-s2), [S3](#source-s3), [S7](#source-s7), [S53](#source-s53), [S56](#source-s56). Fixed arrays are not bounds-checked at run time, unmatched integer matches fall through silently, traps skip cleanup and only acquire/release atomics are offered [S9](#source-s9), [S12](#source-s12), [S17](#source-s17), [S21](#source-s21). Exception storage is bounded but catch and destructor records can still cost stack space on nonthrowing paths [S29](#source-s29).
 
 ## Worked boundary
 
@@ -42,11 +42,11 @@ B10: reuse one semantic payload under distinct LLVM contexts/layouts, both order
 
 ## AI native considerations
 
-Readable conventions, small dependency surfaces and inspectable lowering are hypotheses for lower correct-change cost. Compare version-pinned human/agent tasks under existing approval, counting repair attempts, total tokens, compiler time and review effort. Neither AI application code nor marketing proves agent authoring benefit [S1](#source-s1), [S7](#source-s7), [S8](#source-s8).
+Readable conventions, small dependency surfaces and inspectable lowering are hypotheses for lower correct-change cost. Compare version-pinned human/agent tasks under existing approval, counting repair attempts, total tokens, compiler time and review effort. Neither AI application code nor marketing proves agent authoring benefit [S1](#source-s1), [S7](#source-s7), [S8](#source-s8). Declaration-aware rename is useful, but a resolved site can go stale. Compare against textual edits with a shadowed identifier and an intervening change; require revalidation before applying [S57](#source-s57), [S58](#source-s58), [S59](#source-s59), [S60](#source-s60).
 
 ## Open questions
 
-Older conflicts on class moves, explicit lifetimes, single-parent interfaces and frame-bound handles now have more specific pinned evidence. The remaining gaps include general contracts, advanced typing, recovery, cancellation and race analysis; exact package identity, target behavior and tool productivity were not requalified. Reopen on relevant source change or consumer activation [S35](#source-s35), [S36](#source-s36), [S38](#source-s38), [S39](#source-s39), [S40](#source-s40), [S41](#source-s41), [S42](#source-s42), [S45](#source-s45), [S51](#source-s51).
+Older conflicts on class moves, explicit lifetimes, single-parent interfaces and frame-bound handles now have more specific pinned evidence. The remaining gaps include general contracts, advanced typing, recovery, cancellation and race analysis; ABI decisions, deployment and editor changes were inspected but not exercised. Reopen on relevant source change or consumer activation [S35](#source-s35), [S36](#source-s36), [S38](#source-s38), [S39](#source-s39), [S40](#source-s40), [S41](#source-s41), [S42](#source-s42), [S45](#source-s45), [S51](#source-s51), [S54](#source-s54), [S57](#source-s57).
 
 ## Feature detail
 
@@ -66,10 +66,10 @@ Older conflicts on class moves, explicit lifetimes, single-parent interfaces and
 | [F12](../features/f12.md) | language | Explicit interface conformance, requirements and defaults, generic bounds and one parent. Inheritance analysis and test cases outweigh an unchecked roadmap item. | [S41](#source-s41), [S42](#source-s42), [S45](#source-s45), [S51](#source-s51) |
 | [F13](../features/f13.md) | partial | Borrowed interface views and explicitly allocated move-only owners both dispatch dynamically. Implicit concrete-to-owner conversion and parent-to-child downcast are unsupported. No general dynamic-loader finding. | [S41](#source-s41), [S42](#source-s42), [S43](#source-s43) |
 | [F14](../features/f14.md) | partial | Single-parent interface inheritance, overrides and inherited lifetime requirements have analysis and fixtures. This does not establish class implementation inheritance. | [S41](#source-s41), [S42](#source-s42), [S51](#source-s51) |
-| [F15](../features/f15.md) | language | Generic functions, classes, interfaces and enums with trait/interface bounds checked at use sites, type-argument inference from parameters and monomorphization; generic value parameters are planned. | [S13](#source-s13), [S16](#source-s16), [S23](#source-s23) |
+| [F15](../features/f15.md) | language | Generic functions, classes, interfaces and enums; constraints checked at use sites. Concrete signatures precede queued bodies resolved at definition scope. Repeated specializations can reuse work; generic value parameters remain planned. | [S45](#source-s45), [S61](#source-s61), [S63](#source-s63) |
 | [F16](../features/f16.md) | partial | Nominal classes/enums (an enum with a u8 storage type stays distinct from u8) and library Option<T> for absence; structural, union, flow-narrowing and gradual typing are not documented. | [S13](#source-s13), [S15](#source-s15), [S19](#source-s19) |
-| [F17](../features/f17.md) | unknown | The inspected docs do not describe associated types, GADTs, higher-kinded, dependent or refinement types; lifetime parameters exist but are not type parameters, and generic value parameters are only planned. Documentation silence, not established absence. | [S16](#source-s16), [S23](#source-s23) |
-| [F18](../features/f18.md) | language | Nested modules with qualified names, per-file using, public as the only visibility modifier, entrypoint manifests and separately compiled .moon bundles, with exact binary-hash pinning described as coming soon. | [S4](#source-s4), [S24](#source-s24) |
+| [F17](../features/f17.md) | unknown | The reviewed generic constraints, interfaces and signature lifetimes do not establish associated types, GADTs, higher-kinded, dependent or refinement types. Silence is not absence. | [S41](#source-s41), [S49](#source-s49), [S61](#source-s61), [S63](#source-s63) |
+| [F18](../features/f18.md) | language | Nested modules, scoped using and public visibility. Package and entrypoint names select providers; aliases do not change type identity. Distinct revisions can be ABI-compatible. The driver validates imports, deduplicates content and checks visible name collisions. | [S52](#source-s52), [S53](#source-s53), [S54](#source-s54), [S55](#source-s55) |
 | [F19](../features/f19.md) | partial | Owning classes move; named signature lifetimes constrain escaping references despite blanket comparison wording. Borrowed scalar writes remain legal. Arena owners and views restrict reset. | [S36](#source-s36), [S38](#source-s38), [S43](#source-s43), [S44](#source-s44) |
 | [F20](../features/f20.md) | language | Normal ownership cleanup and native exception unwinding differ from integer aborts. A destructor can handle a nested failure without replacing the outer one; an escaping nested failure terminates. A thread join can block destruction. | [S29](#source-s29), [S32](#source-s32), [S33](#source-s33), [S50](#source-s50) |
 | [F21](../features/f21.md) | library | Ownership frees values at scope exit; library Unique<T> and Shared<T> (atomic owner count plus mutex). No tracing GC, weak references or cycle handling is documented. | [S2](#source-s2), [S3](#source-s3), [S19](#source-s19) |
@@ -78,14 +78,14 @@ Older conflicts on class moves, explicit lifetimes, single-parent interfaces and
 | [F24](../features/f24.md) | partial | The compiler checks whether a throwing call is handled or may propagate. A throws marker does not specify a checked set of exception families or constrain general I/O or allocation; broader contracts and effects remain unverified. | [S29](#source-s29), [S30](#source-s30), [S42](#source-s42) |
 | [F25](../features/f25.md) | partial | Capturing workers can be frame-bound. A capture-free worker can receive moved arguments and its handle can live in a field. Drop joins; event loops are separate. Cancellation and progress remain unverified. | [S19](#source-s19), [S39](#source-s39), [S40](#source-s40), [S50](#source-s50) |
 | [F26](../features/f26.md) | partial | OS threads with 8MiB stacks, Mutex, AtomicBool, Shared/SharedGuard and futex intrinsics; mutable captures are exclusive, but the testing docs call unsynchronized writes to a shared module variable a data race, so no blanket race freedom is claimed. | [S3](#source-s3), [S18](#source-s18), [S19](#source-s19), [S21](#source-s21) |
-| [F27](../features/f27.md) | unknown | No supervision, durable-workflow or replay facility is documented; custom DDS middleware is a roadmap item. Documentation silence, not established absence. | [S1](#source-s1), [S23](#source-s23) |
+| [F27](../features/f27.md) | unknown | Library error handling and joins are not supervision, durable replay or self-stabilization. DDS is a roadmap item; no recovery guarantee established. | [S29](#source-s29), [S45](#source-s45), [S50](#source-s50) |
 | [F28](../features/f28.md) | partial | Target selection, protobuf generation and constant evaluation. The roadmap describes pure-function evaluation but marks some array-size call contexts and generic value parameters incomplete. | [S8](#source-s8), [S21](#source-s21), [S27](#source-s27), [S45](#source-s45) |
 | [F29](../features/f29.md) | partial | Compile-time type queries (_is<T>, _sizeof, _return_type_of) only; protobuf support explicitly avoids runtime reflection, and runtime reflection, annotations and eval are not documented. | [S21](#source-s21), [S27](#source-s27) |
-| [F30](../features/f30.md) | library | std.io files/directories/streams/event loops, Command/Child processes, env/args, monotonic and wall clocks, TCP/UDP (IPv4 only), single-connection HTTP/1.1 server, JSON, optional tls.moon HTTPS client and built-in proto3 support. | [S19](#source-s19), [S26](#source-s26), [S27](#source-s27) |
-| [F31](../features/f31.md) | partial | Config-owned dependencies and SHA256-pinned target bundles documented; future Moon manager and full sandbox/offline/reproducibility scope unqualified. 2026-10-12: Moon is still described as a package manager 'coming soon'; no lockfile is described. | [S4](#source-s4) |
-| [F32](../features/f32.md) | tooling | sun test runner, sun fmt formatter, the sun-lsp language server, --debug AST/scope/IR artifacts and input hashing to skip unchanged builds; lldb stepping is a roadmap item and machine-readable diagnostics are not documented. | [S1](#source-s1), [S4](#source-s4), [S18](#source-s18), [S22](#source-s22), [S23](#source-s23) |
-| [F33](../features/f33.md) | tooling | Documented JIT and native output sharing one frontend, --target configuration, static musl linkage on Linux and optional CUDA; WebAssembly is a roadmap item. No local cross-target/hardware execution. The pinned backend isolates LLVM type resolution by context; upstream fixtures vary synthetic layouts separately from concurrent contexts. | [S1](#source-s1), [S4](#source-s4), [S6](#source-s6), [S23](#source-s23), [S24](#source-s24), [S46](#source-s46), [S47](#source-s47) |
-| [F34](../features/f34.md) | partial | Human/agent intelligibility is a stated goal, not a measured agent advantage; application feedback offers version-bound counterevidence. | [S1](#source-s1), [S7](#source-s7) |
+| [F30](../features/f30.md) | library | Files, processes, events, JSON, UTF-8 XML without DTDs, IPv4 networking, sequential HTTP/1.1 without request-body parsing. Separate OpenSSL bundle for HTTPS, compiler support for proto3. | [S27](#source-s27), [S44](#source-s44), [S64](#source-s64) |
+| [F31](../features/f31.md) | partial | sun-config.json workspaces, Git sources and checksum-pinned remote artifacts; local providers take precedence. Hashing declared inputs cannot ensure hermetic builds. General lockfile, offline closure and sandbox guarantees remain unverified. | [S52](#source-s52), [S56](#source-s56) |
+| [F32](../features/f32.md) | tooling | sun test, sun fmt, build reuse and structured editor diagnostics. Source supports semantic hover, definition, references and rename; autocomplete remains planned. Stable diagnostic codes not established. | [S18](#source-s18), [S22](#source-s22), [S45](#source-s45), [S56](#source-s56), [S57](#source-s57), [S58](#source-s58), [S59](#source-s59), [S60](#source-s60) |
+| [F33](../features/f33.md) | tooling | Documented JIT and native output sharing one frontend, --target configuration, static musl linkage on Linux and optional CUDA; WebAssembly is a roadmap item. No local cross-target/hardware execution. The pinned backend isolates LLVM type resolution by context; upstream fixtures vary synthetic layouts separately from concurrent contexts. | [S1](#source-s1), [S6](#source-s6), [S45](#source-s45), [S46](#source-s46), [S47](#source-s47), [S56](#source-s56), [S62](#source-s62) |
+| [F34](../features/f34.md) | partial | Declaration-aware rename can refuse unavailable definitions, but returned edits carry no document versions. Publishing versioned diagnostics is distinct from validating stale edits. No human or agent productivity advantage measured. | [S1](#source-s1), [S7](#source-s7), [S57](#source-s57), [S58](#source-s58), [S59](#source-s59), [S60](#source-s60) |
 
 ## Source S1
 
@@ -435,7 +435,7 @@ Limits: Expected behavior, not a local allocator test.
 
 [Sun Library contracts](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/stdlib.mdx)
 
-Inspected: Arena capacity, retained borrows and reset, collection lookup and optional values.
+Inspected: Arena capacity, retained borrows and reset, collection lookup and optional values. XML, IPv4 resolver and HTTP server limits.
 
 Limits: No allocator performance or thread-safety claim.
 
@@ -443,7 +443,7 @@ Limits: No allocator performance or thread-safety claim.
 
 [Sun Dated roadmap](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/roadmap.mdx)
 
-Inspected: Interface inheritance unchecked despite fixtures; constant evaluation and array-size limitations.
+Inspected: Interface inheritance unchecked despite fixtures; constant evaluation and array-size limitations. Editor navigation, generic values, WebAssembly and DDS.
 
 Limits: Planning status alone cannot establish support.
 
@@ -494,3 +494,107 @@ Limits: Introductory scope claim is too broad.
 Inspected: Resolves and merges a parent and checks cycles.
 
 Limits: Not a proof of every dispatch or conversion path.
+
+## Source S52
+
+[Sun Module identities](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/modules.mdx)
+
+Inspected: Package and entrypoint identity; names, aliases and labels versus compatibility.
+
+Limits: Renaming or hashing is not ABI qualification.
+
+## Source S53
+
+[Sun Compatibility contract](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/abi/compatibility.mdx)
+
+Inspected: Reader, target and layout checks; advisory provenance versus required rules.
+
+Limits: Producer contract, not a promise of cross-version support.
+
+## Source S54
+
+[Sun Import compatibility checker](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/abi/abi_compatibility_checker.cpp)
+
+Inspected: Import sets, compatible revisions, required capabilities, target mismatch and experimental fingerprints.
+
+Limits: Not a proof of native-link compatibility or trust.
+
+## Source S55
+
+[Sun Import pipeline](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/driver/pipeline/analysis.cpp)
+
+Inspected: Validation before scope import; content deduplication, hidden dependencies and name collisions.
+
+Limits: Not a runtime loader or audit of every link path.
+
+## Source S56
+
+[Sun Build and distribution](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/build-system.mdx)
+
+Inspected: Workspace providers, artifacts, Git, preparation steps, host tools, target selection and cache reuse.
+
+Limits: Configuration contract; no installation, cache or sandbox test.
+
+## Source S57
+
+[Sun Editor navigation](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/server/navigation.cpp)
+
+Inspected: Hover, definition, references and WorkspaceEdit changes grouped by URI.
+
+Limits: No document versions in this returned edit.
+
+## Source S58
+
+[Sun Symbol rename](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/rename.cpp)
+
+Inspected: Resolved member groups, site selection, identifier validation and refusal for library declarations and builtin interfaces.
+
+Limits: Not proof of post-edit resolution or collision safety.
+
+## Source S59
+
+[Sun Editor diagnostics](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/server/analysis.cpp)
+
+Inspected: Structured diagnostics, fallback ranges and path/content cache.
+
+Limits: No stable diagnostic code contract established.
+
+## Source S60
+
+[Sun Editor document events](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/src/lsp/server/documents.cpp)
+
+Inspected: Clears caches on changes and saves and publishes diagnostics with document version.
+
+Limits: Does not establish freshness for every out-of-band dependency change.
+
+## Source S61
+
+[Sun Semantic analysis](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/architecture/semantic-analysis.mdx)
+
+Inspected: Concrete signatures, pending bodies, definition-site visibility and specialization reuse.
+
+Limits: Architecture description, not correctness evidence for every instantiation.
+
+## Source S62
+
+[Sun Code generation](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/architecture/codegen.mdx)
+
+Inspected: Checked decisions into LLVM IR, JIT or native linking.
+
+Limits: Shared IR is not independent evidence of backend parity.
+
+## Source S63
+
+[Sun Generics](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/generics.mdx)
+
+Inspected: Type-parameter inference, constraints and examples.
+
+Limits: No conclusion on advanced type systems from missing examples.
+
+## Source S64
+
+[Sun TLS and HTTPS](https://github.com/namo-robotics/sun/blob/e92b06ee277a87f64250d2aa8d500a4c1de399a0/docs/pages/tls.mdx)
+
+Inspected: Client framing, verification, lack of redirect and pooling support; separate TLS server operations.
+
+Limits: Not a transport audit or target run.

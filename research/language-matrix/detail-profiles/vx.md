@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/vx.md) · [Detail owner](../details/vx.json)
 
-Reviewed: 2026-12-14 UTC. Scope: Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC targeted update: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.
+Reviewed: 2026-12-14 UTC. Scope: Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC documentary review: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.
 
-Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution. 2026-12-14: updated selected control flow, cleanup, proofs, tasks, authority, I/O and tooling questions from pinned sources; other claims keep their earlier dates.
+Scoped documentary review; exact-question coverage is selective. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution. 2026-12-14: updated selected control flow, cleanup, proofs, tasks, authority, I/O and tooling questions from pinned sources; other claims keep their earlier dates. S37-S47 refine patterns, callables, operators, derivation, deployment and tool failure boundaries at the same pin. Unestablished mechanisms remain unknown.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -56,7 +56,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F03.enums](../detail-features/f03.md#f03enums) Enumerations | language | enum variants may carry data or be unit variants; data-carrying enums are a tag plus payload. | [S5](../profiles/vx.md#source-s5) |
 | [F03.destructuring](../detail-features/f03.md#f03destructuring) Destructuring bindings | language | let and match destructure tuples and enum variants with nested patterns and _; match arms run in order and can produce values. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
 | [F03.pattern_matching](../detail-features/f03.md#f03pattern_matching) Pattern matching | language | let and match destructure tuples and enum variants with nested patterns and _; match arms run in order and can produce values. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
-| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | partial | For tuple matches the last arm must match every value; a general exhaustiveness rule for enums is not stated. | [S5](../profiles/vx.md#source-s5), [S6](../profiles/vx.md#source-s6) |
+| [F03.exhaustiveness](../detail-features/f03.md#f03exhaustiveness) Exhaustiveness checking | language | E3020 requires all enum variants or a wildcard, including for statement matches. Non-enum scrutinees require a fallback in value position, including a trailing match. | [S6](../profiles/vx.md#source-s6), [S39](../profiles/vx.md#source-s39) |
 | [F03.pattern_guards](../detail-features/f03.md#f03pattern_guards) Pattern guards | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F03.recursive_data](../detail-features/f03.md#f03recursive_data) Recursive data types | partial | Recursive types must use Box so the compiler can size nominal types without cross-module fixpoints. | [S7](../profiles/vx.md#source-s7), [S8](../profiles/vx.md#source-s8) |
 | [F03.record_update](../detail-features/f03.md#f03record_update) Record update expressions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -140,14 +140,14 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Closure literals lower to core::ops callable types (Closure0/1/2) that APIs accept; closure literals cannot yet return void. | [S9](../profiles/vx.md#source-s9), [S13](../profiles/vx.md#source-s13) |
-| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | partial | Closure literals lower to core::ops callable types (Closure0/1/2) that APIs accept; closure literals cannot yet return void. | [S9](../profiles/vx.md#source-s9), [S13](../profiles/vx.md#source-s13) |
-| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | partial | Closures can capture variables (a capturing comptime closure keeps its call), but capture modes are not documented. | [S7](../profiles/vx.md#source-s7), [S9](../profiles/vx.md#source-s9) |
-| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | partial | A closure holding a reference cannot be returned or stored (E4005); escaping by-value closures are not documented. | [S7](../profiles/vx.md#source-s7) |
+| [F07.function_values](../detail-features/f07.md#f07function_values) First class function values | partial | Named functions can be stored in fields and passed as fn values. Calling a field needs a temporary; unsafe fn is not interchangeable with safe fn. Returning named functions was not verified. | [S37](../profiles/vx.md#source-s37) |
+| [F07.lambdas](../detail-features/f07.md#f07lambdas) Anonymous functions | language | Expression and typed block closures have closure types distinct from named function pointers. A spawn in a closure is rejected. | [S37](../profiles/vx.md#source-s37), [S38](../profiles/vx.md#source-s38) |
+| [F07.lexical_capture](../detail-features/f07.md#f07lexical_capture) Lexical closure capture | language | A closure reading an outer number or bool keeps a copy; reading a struct or tensor borrows it until last use. Moving a struct consumes it. | [S37](../profiles/vx.md#source-s37), [S38](../profiles/vx.md#source-s38) |
+| [F07.mutable_capture](../detail-features/f07.md#f07mutable_capture) Mutable captured state | language | Updating a local captures an exclusive borrow until last use. The book example calls the same closure twice and then reads the updated total. | [S37](../profiles/vx.md#source-s37), [S38](../profiles/vx.md#source-s38) |
+| [F07.escaping_closure](../detail-features/f07.md#f07escaping_closure) Escaping closures | partial | A capture-free closure can be returned. A closure using a local cannot be returned or stored through an incoming reference (E4005). | [S37](../profiles/vx.md#source-s37) |
 | [F07.higher_order](../detail-features/f07.md#f07higher_order) Higher order APIs | standard_library | Iterator adaptors such as map and filter are ordinary generic functions taking closures. | [S8](../profiles/vx.md#source-s8), [S13](../profiles/vx.md#source-s13) |
 | [F07.partial_application](../detail-features/f07.md#f07partial_application) Partial application | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F07.once_callable](../detail-features/f07.md#f07once_callable) Consumption constrained callables | partial | A struct-consuming closure rejects a repeated or loop call (E4001); copying, passing or returning it is restricted (E4017). This is not a general first-class once-callable interface. | [S37](../profiles/vx.md#source-s37) |
 | [F07.continuations](../detail-features/f07.md#f07continuations) First class or delimited continuations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
 ## F08
@@ -195,7 +195,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F11.methods](../detail-features/f11.md#f11methods) Receiver methods | language | impl blocks declare methods with explicit self receivers; methods without self are associated functions called with ::. | [S5](../profiles/vx.md#source-s5) |
 | [F11.properties](../detail-features/f11.md#f11properties) Computed properties | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.extension_methods](../detail-features/f11.md#f11extension_methods) Extension methods | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F11.operator_overloading](../detail-features/f11.md#f11operator_overloading) Operator overloading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F11.operator_overloading](../detail-features/f11.md#f11operator_overloading) Operator overloading | language | A user-defined type implements the corresponding trait: Add for +, Neg for unary minus and PartialEq for ==. | [S40](../profiles/vx.md#source-s40) |
 | [F11.overload_resolution](../detail-features/f11.md#f11overload_resolution) Function overloading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.multiple_dispatch](../detail-features/f11.md#f11multiple_dispatch) Multiple dispatch | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F11.indexer](../detail-features/f11.md#f11indexer) Custom indexing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -216,7 +216,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F13.dynamic_dispatch](../detail-features/f13.md#f13dynamic_dispatch) Runtime dispatch | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F13.dynamic_dispatch](../detail-features/f13.md#f13dynamic_dispatch) Runtime dispatch | unknown | Function pointers allow indirect calls. No syntax or implementation for opt-in dynamic trait dispatch was established by the generic chapter or design. | [S8](../profiles/vx.md#source-s8), [S36](../profiles/vx.md#source-s36), [S37](../profiles/vx.md#source-s37) |
 | [F13.type_erasure](../detail-features/f13.md#f13type_erasure) Existential or erased packages | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F13.dynamic_loading](../detail-features/f13.md#f13dynamic_loading) Dynamic code loading | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F13.plugin_abi](../detail-features/f13.md#f13plugin_abi) Stable plugin ABI | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -227,7 +227,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
-| [F14.single_inheritance](../detail-features/f14.md#f14single_inheritance) Single implementation inheritance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F14.single_inheritance](../detail-features/f14.md#f14single_inheritance) Single implementation inheritance | unknown | The inspected parser and Program represent traits and copied default bodies; these do not establish classes with base classes. | [S41](../profiles/vx.md#source-s41), [S42](../profiles/vx.md#source-s42) |
 | [F14.multiple_inheritance](../detail-features/f14.md#f14multiple_inheritance) Multiple implementation inheritance | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F14.overriding](../detail-features/f14.md#f14overriding) Method overriding | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F14.mixins](../detail-features/f14.md#f14mixins) Mixins | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -415,7 +415,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F28.text_macros](../detail-features/f28.md#f28text_macros) Textual preprocessing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.hygienic_macros](../detail-features/f28.md#f28hygienic_macros) Hygienic macros | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.procedural_macros](../detail-features/f28.md#f28procedural_macros) Programmatic syntax transformation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F28.derivation](../detail-features/f28.md#f28derivation) Automatic derivation | partial | The compiler derives Send and Sync from fields, with unsafe overrides. Item-level #[derive(Clone)] and #[derive(Copy)] are explicitly rejected. | [S39](../profiles/vx.md#source-s39), [S41](../profiles/vx.md#source-s41) |
 | [F28.staging](../detail-features/f28.md#f28staging) Typed staging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.compile_time_limits](../detail-features/f28.md#f28compile_time_limits) Compile time resource limits | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F28.build_authority](../detail-features/f28.md#f28build_authority) Compile time authority restrictions | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -426,7 +426,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | Subfeature | Availability | Exact mechanism and limits | Evidence |
 | --- | --- | --- | --- |
 | [F29.runtime_reflection](../detail-features/f29.md#f29runtime_reflection) Runtime reflection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F29.annotations](../detail-features/f29.md#f29annotations) Annotations and attributes | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F29.annotations](../detail-features/f29.md#f29annotations) Annotations and attributes | unknown | The pinned parser rejects #[...] attributes. Alternative declaration metadata mechanisms were not established. | [S41](../profiles/vx.md#source-s41) |
 | [F29.dynamic_eval](../detail-features/f29.md#f29dynamic_eval) Dynamic evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F29.dynamic_members](../detail-features/f29.md#f29dynamic_members) Dynamic member access | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F29.serialization_metadata](../detail-features/f29.md#f29serialization_metadata) Serialization metadata | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -492,7 +492,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F31.lockfile](../detail-features/f31.md#f31lockfile) Dependency lockfiles | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.workspace](../detail-features/f31.md#f31workspace) Multi package workspaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.reproducible_build](../detail-features/f31.md#f31reproducible_build) Reproducible build support | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F31.artifact_integrity](../detail-features/f31.md#f31artifact_integrity) Artifact integrity verification | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F31.artifact_integrity](../detail-features/f31.md#f31artifact_integrity) Artifact integrity verification | unknown | The interface decoder checks the format magic and version. Neither establishes whether distribution artifacts are checked against trusted signatures or hashes. | [S33](../profiles/vx.md#source-s33), [S44](../profiles/vx.md#source-s44) |
 | [F31.offline_build](../detail-features/f31.md#f31offline_build) Offline builds | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.vulnerability_audit](../detail-features/f31.md#f31vulnerability_audit) Dependency vulnerability auditing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.build_sandbox](../detail-features/f31.md#f31build_sandbox) Build sandboxing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -508,8 +508,8 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F32.fuzzing](../detail-features/f32.md#f32fuzzing) Coverage guided fuzzing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.debugger](../detail-features/f32.md#f32debugger) Debugging | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.profiler](../detail-features/f32.md#f32profiler) Profiling | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F32.language_server](../detail-features/f32.md#f32language_server) Editor language services | partial | vx-analyzer speaks LSP for VS Code and other clients; its feature set is not documented. | [S14](../profiles/vx.md#source-s14), [S15](../profiles/vx.md#source-s15) |
-| [F32.structured_diagnostics](../detail-features/f32.md#f32structured_diagnostics) Machine readable diagnostics | partial | Diagnostics carry a code and source span; --diagnostics-json writes the admission verdict as a versioned JSON record. A JSON schema for all compiler diagnostics is not documented. | [S2](../profiles/vx.md#source-s2), [S3](../profiles/vx.md#source-s3), [S14](../profiles/vx.md#source-s14), [S16](../profiles/vx.md#source-s16) |
+| [F32.language_server](../detail-features/f32.md#f32language_server) Editor language services | partial | vx-analyzer speaks LSP. Analysis has hover, definition and diagnostic operations. Scratch-file failure can produce an empty list; completion and end-to-end protocol behavior remain unverified. | [S15](../profiles/vx.md#source-s15), [S46](../profiles/vx.md#source-s46) |
+| [F32.structured_diagnostics](../detail-features/f32.md#f32structured_diagnostics) Machine readable diagnostics | tooling | vx-diagnostics-v1 carries a verdict and counts. Diagnostic codes may be null; file and line/column can be omitted. Warnings need not block admission. | [S33](../profiles/vx.md#source-s33), [S45](../profiles/vx.md#source-s45) |
 | [F32.incremental_compilation](../detail-features/f32.md#f32incremental_compilation) Incremental compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F32.repl](../detail-features/f32.md#f32repl) Interactive evaluation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 

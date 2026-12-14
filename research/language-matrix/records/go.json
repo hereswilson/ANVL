@@ -94,6 +94,13 @@
       "url": "https://go.dev/doc/go1.26",
       "inspected": "2026-10-12: new(expr), self-referential generic type constraints, errors.AsType, reflect iterators, Green Tea collector enabled by default (GOEXPERIMENT=nogreenteagc opt-out).",
       "limits": "Release summary; no execution or benchmark."
+    },
+    {
+      "id": "S14",
+      "title": "Suture failure supervision",
+      "url": "https://pkg.go.dev/github.com/thejerf/suture/v4",
+      "inspected": "Reused D80 from the detailed review; not a new release check. Suture v4.0.6: Service.Serve, child supervisors, error/panic restart, Spec decay/threshold/backoff/timeout, termination propagation and stop reports.",
+      "limits": "Context cancellation is cooperative; timeout can leave an uncooperative service running, not forcibly killed."
     }
   ],
   "features": {
@@ -285,9 +292,11 @@
       ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "Distributed supervision/upgrade not examined in these sources.",
-      "sources": []
+      "support": "partial",
+      "note": "Suture v4 supplies nested supervisors and restart policies for Go services. Stopping remains cooperative. Neither the language nor this mechanism promises durable delivery.",
+      "sources": [
+        "S14"
+      ]
     },
     "F28": {
       "support": "partial",

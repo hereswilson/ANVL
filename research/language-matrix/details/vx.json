@@ -1,8 +1,8 @@
 {
   "id": "vx",
   "reviewed_on": "2026-12-14",
-  "version_scope": "Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC targeted update: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.",
-  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution. 2026-12-14: updated selected control flow, cleanup, proofs, tasks, authority, I/O and tooling questions from pinned sources; other claims keep their earlier dates.",
+  "version_scope": "Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC documentary review: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.",
+  "coverage_note": "Scoped documentary review; exact-question coverage is selective. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 7 existing claims against re-read S1-S4 and new book pages; corrected 3 (F02.for_counted, F04.multidimensional_array, F19.moves partial->language) and split F33.aot_native/jit (partial->tooling) from F33.cross_compile/gpu; added 81 questions (32 in F03/F04/F07/F12/F15/F23/F24) from record sources S5-S17; README/book conflicts kept explicit; no execution. 2026-12-14: updated selected control flow, cleanup, proofs, tasks, authority, I/O and tooling questions from pinned sources; other claims keep their earlier dates. S37-S47 refine patterns, callables, operators, derivation, deployment and tool failure boundaries at the same pin. Unestablished mechanisms remain unknown.",
   "sources": [],
   "claims": [
     {
@@ -68,13 +68,11 @@
       "ids": [
         "F32.structured_diagnostics"
       ],
-      "support": "partial",
-      "note": "Diagnostics carry a code and source span; --diagnostics-json writes the admission verdict as a versioned JSON record. A JSON schema for all compiler diagnostics is not documented.",
+      "support": "tooling",
+      "note": "vx-diagnostics-v1 carries a verdict and counts. Diagnostic codes may be null; file and line/column can be omitted. Warnings need not block admission.",
       "sources": [
-        "S2",
-        "S3",
-        "S14",
-        "S16"
+        "S33",
+        "S45"
       ]
     },
     {
@@ -227,11 +225,11 @@
       "ids": [
         "F03.exhaustiveness"
       ],
-      "support": "partial",
-      "note": "For tuple matches the last arm must match every value; a general exhaustiveness rule for enums is not stated.",
+      "support": "language",
+      "note": "E3020 requires all enum variants or a wildcard, including for statement matches. Non-enum scrutinees require a fallback in value position, including a trailing match.",
       "sources": [
-        "S5",
-        "S6"
+        "S6",
+        "S39"
       ]
     },
     {
@@ -332,25 +330,24 @@
     },
     {
       "ids": [
-        "F07.lambdas",
-        "F07.function_values"
+        "F07.lambdas"
       ],
-      "support": "partial",
-      "note": "Closure literals lower to core::ops callable types (Closure0/1/2) that APIs accept; closure literals cannot yet return void.",
+      "support": "language",
+      "note": "Expression and typed block closures have closure types distinct from named function pointers. A spawn in a closure is rejected.",
       "sources": [
-        "S9",
-        "S13"
+        "S37",
+        "S38"
       ]
     },
     {
       "ids": [
         "F07.lexical_capture"
       ],
-      "support": "partial",
-      "note": "Closures can capture variables (a capturing comptime closure keeps its call), but capture modes are not documented.",
+      "support": "language",
+      "note": "A closure reading an outer number or bool keeps a copy; reading a struct or tensor borrows it until last use. Moving a struct consumes it.",
       "sources": [
-        "S7",
-        "S9"
+        "S37",
+        "S38"
       ]
     },
     {
@@ -358,9 +355,9 @@
         "F07.escaping_closure"
       ],
       "support": "partial",
-      "note": "A closure holding a reference cannot be returned or stored (E4005); escaping by-value closures are not documented.",
+      "note": "A capture-free closure can be returned. A closure using a local cannot be returned or stored through an incoming reference (E4005).",
       "sources": [
-        "S7"
+        "S37"
       ]
     },
     {
@@ -740,10 +737,10 @@
         "F32.language_server"
       ],
       "support": "partial",
-      "note": "vx-analyzer speaks LSP for VS Code and other clients; its feature set is not documented.",
+      "note": "vx-analyzer speaks LSP. Analysis has hover, definition and diagnostic operations. Scratch-file failure can produce an empty list; completion and end-to-end protocol behavior remain unverified.",
       "sources": [
-        "S14",
-        "S15"
+        "S15",
+        "S46"
       ]
     },
     {
@@ -973,6 +970,102 @@
       "note": "Monotonic time is documented; a wall/calendar distinction was not established.",
       "sources": [
         "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "partial",
+      "note": "Named functions can be stored in fields and passed as fn values. Calling a field needs a temporary; unsafe fn is not interchangeable with safe fn. Returning named functions was not verified.",
+      "sources": [
+        "S37"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Updating a local captures an exclusive borrow until last use. The book example calls the same closure twice and then reads the updated total.",
+      "sources": [
+        "S37",
+        "S38"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "partial",
+      "note": "A struct-consuming closure rejects a repeated or loop call (E4001); copying, passing or returning it is restricted (E4017). This is not a general first-class once-callable interface.",
+      "sources": [
+        "S37"
+      ]
+    },
+    {
+      "ids": [
+        "F11.operator_overloading"
+      ],
+      "support": "language",
+      "note": "A user-defined type implements the corresponding trait: Add for +, Neg for unary minus and PartialEq for ==.",
+      "sources": [
+        "S40"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "unknown",
+      "note": "Function pointers allow indirect calls. No syntax or implementation for opt-in dynamic trait dispatch was established by the generic chapter or design.",
+      "sources": [
+        "S8",
+        "S36",
+        "S37"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance"
+      ],
+      "support": "unknown",
+      "note": "The inspected parser and Program represent traits and copied default bodies; these do not establish classes with base classes.",
+      "sources": [
+        "S41",
+        "S42"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "partial",
+      "note": "The compiler derives Send and Sync from fields, with unsafe overrides. Item-level #[derive(Clone)] and #[derive(Copy)] are explicitly rejected.",
+      "sources": [
+        "S39",
+        "S41"
+      ]
+    },
+    {
+      "ids": [
+        "F29.annotations"
+      ],
+      "support": "unknown",
+      "note": "The pinned parser rejects #[...] attributes. Alternative declaration metadata mechanisms were not established.",
+      "sources": [
+        "S41"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "unknown",
+      "note": "The interface decoder checks the format magic and version. Neither establishes whether distribution artifacts are checked against trusted signatures or hashes.",
+      "sources": [
+        "S33",
+        "S44"
       ]
     }
   ]

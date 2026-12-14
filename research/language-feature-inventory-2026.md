@@ -27,8 +27,8 @@ it. Imported research is not a fresh review or a completed language assessment.
 The [additional-language review queue](languages/README.md#additional-language-review-queue)
 adds seven screening targets and five older research consolidations on 2026-10-02.
 Those entries were pending at that checkpoint. Their expanded source reviews now
-live in the [language matrix](language-matrix/README.md), with current partial
-and documented states. They do not retrospectively expand the completed tables
+live in the [language matrix](language-matrix/README.md). They do not
+retrospectively expand the completed tables
 below or change F01-F34 support. Their questions reuse existing comparison batches
 and consumer gates.
 
@@ -39,10 +39,11 @@ placement/compiler-layout and agent-tooling comparisons. This brought the roster
 tracks relevant changes. These additions change no ANVL feature support or
 implementation prerequisites.
 
-2026-12-14: [Blood](languages/blood.md) joins the live roster as a partial
-review of data-path selection, resource use, service and failure contracts,
-and incremental verification. The [individual claims](language-matrix/detail-profiles/blood.md)
-describe project examples, not new ANVL support.
+2026-12-14: the completed source reviews add checks for bundle identity and
+stale edits (Sun, Vx: F31–F34), text indexing and skipped reads (Kaikai:
+F05/F19/F20), and search semantics and target selection ([Blood](languages/blood.md):
+F05/F31/F33). The [Blood claims](language-matrix/detail-profiles/blood.md)
+describe published examples and packaging, not verified compiler enforcement.
 
 The [December reviews](languages/README.md#december-reviews) add MoonBit
 (F04/F20/F24/F32), Poly (F24/F27/F34), Dada (F01/F19/F33) and Austral

@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/blood.md) · [Research method](../README.md)
 
-State: **partial_review**. Reviewed: 2026-12-14 UTC. Scope: Selected documentation for Kit Langton's Blood (anomalyco/blood), not similarly named projects. Rolling project pages and CLI excerpts: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. No pinned language release, compiler source review or execution in this pass.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: Kit Langton's Blood (anomalyco/blood 5a34411), project design and five application implementation studies. Site release history: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. Separate distribution evidence: tap c314bee (bgrep 0.1.8, blood-tools 0.2.1). No published compiler source at the inspected pin, tested binaries or verified language release.
 
 [Source record](../records/blood.json)
 
@@ -14,7 +14,7 @@ Compare three separate questions: which services a program needs, how it can fai
 
 ## Implementation
 
-The visible artifacts are tools and selected excerpts. An AWK interpreter recognizes common program shapes; a JSON query planner admits only simple field chains. These are application algorithms, not automatic Blood compiler optimizations [S4](#source-s4), [S5](#source-s5).
+The AWK plan falls back to its VM; the JSON plan rejects optional steps. bgrep filters 32 candidate offsets but checks full matches. The installer verifies an archive hash before extraction. These are application and delivery mechanisms, not automatic compiler transformations [S4](#source-s4), [S5](#source-s5), [S6](#source-s6), [S11](#source-s11).
 
 ## Strengths
 
@@ -26,7 +26,7 @@ A reported parallel filter saved time but nearly quadrupled peak RSS. Tiny invoc
 
 ## Worked boundary
 
-For an object with two occurrences of the same key, reading the first match may give a different answer from the full evaluator. An optional selector can also change which errors are observable. Check both before timing [S5](#source-s5).
+For an object with two occurrences of the same key, reading the first match may give a different answer from the full evaluator. An optional selector can also change which errors are observable. Check both before timing [S5](#source-s5). A separate bgrep report shows that two successful exits can conceal different flag meanings and bytes [S16](#source-s16).
 
 ## Alternatives
 
@@ -38,7 +38,7 @@ Reuse the existing B2/B10 data and native comparisons, B5/B6 resource and failur
 
 ## Experiment
 
-At the next scan optimization, compare a qualifying scan and a near miss against independent outputs and an unoptimized run. Force an incorrect plan in the test control. Reject mismatches, memory regressions outside budget or gains lost to startup [S4](#source-s4), [S5](#source-s5).
+For a native scan change compare eligible and almost-eligible programs, including 31/32/33 candidate starts and a false match, against literal answers and the general path. Force a wrong shortcut; reject any mismatch. Compare latency distributions, RSS and size by target, including startup [S4](#source-s4), [S5](#source-s5), [S6](#source-s6), [S13](#source-s13).
 
 ## AI native considerations
 
@@ -46,7 +46,7 @@ On the next incremental compiler comparison, change a callee's required effects 
 
 ## Open questions
 
-Recheck at a pinned compiler and library release: ownership rejection examples, refinement handling at boundaries, invalidation keys, self-hosting reproducibility and Wasm host imports. No evidence here of superiority to Rust or ANVL [S1](#source-s1), [S2](#source-s2), [S6](#source-s6), [S9](#source-s9).
+At compiler publication, pin the source and test ownership rejection, refinement boundaries, invalidation, bootstrap and Wasm imports. A C terminal helper in bdu leaves FFI and dependency questions open. CLI hash checks and version text do not prove correct behavior or build provenance [S1](#source-s1), [S11](#source-s11), [S13](#source-s13), [S15](#source-s15), [S16](#source-s16).
 
 ## Feature detail
 
@@ -65,7 +65,7 @@ Recheck at a pinned compiler and library release: ownership rejection examples, 
 | [F11](../features/f11.md) | partial | Receiver-style calls on vectors and workers; method lookup and extension rules not shown. | [S5](#source-s5), [S7](#source-s7) |
 | [F12](../features/f12.md) | partial | A walker parameter is constrained by WalkSink. Its conformance and dispatch model is unclear. | [S8](#source-s8) |
 | [F13](../features/f13.md) | unknown | No runtime polymorphism or plugin contract established by a generic constraint. | [S8](#source-s8) |
-| [F14](../features/f14.md) | unknown | Inheritance and delegation not established in the inspected excerpts. | unverified |
+| [F14](../features/f14.md) | unknown | Inheritance and delegation not established in the inspected excerpts. | [S1](#source-s1), [S5](#source-s5) |
 | [F15](../features/f15.md) | partial | Parameterized types and a bounded generic walker are visible; code sharing and specialization are unverified. | [S5](#source-s5), [S8](#source-s8) |
 | [F16](../features/f16.md) | unknown | A payload match does not establish structural typing or general flow refinement. | [S7](#source-s7) |
 | [F17](../features/f17.md) | partial | Compile-time bounds refinements and linear OS handles are claimed; proof limits and enforcement unknown. | [S2](#source-s2), [S6](#source-s6) |
@@ -78,13 +78,13 @@ Recheck at a pinned compiler and library release: ownership rejection examples, 
 | [F24](../features/f24.md) | partial | Services and possible failures are separate declarations. Tests substitute a filesystem; this is not an OS isolation guarantee. | [S1](#source-s1), [S6](#source-s6), [S8](#source-s8) |
 | [F25](../features/f25.md) | unknown | Polling a stop flag is not evidence of structured task cancellation. | [S7](#source-s7) |
 | [F26](../features/f26.md) | partial | Parallel directory traversal with work stealing, shared stop state and coordinated output; not a race-freedom claim. | [S6](#source-s6), [S7](#source-s7) |
-| [F27](../features/f27.md) | unknown | No supervised restart or convergence semantics established. | unverified |
+| [F27](../features/f27.md) | unknown | No supervised restart or convergence semantics established. | [S7](#source-s7), [S8](#source-s8) |
 | [F28](../features/f28.md) | unknown | A query planner written in Blood does not demonstrate compile-time metaprogramming. | [S5](#source-s5) |
 | [F29](../features/f29.md) | unknown | Running AWK bytecode does not imply reflection or dynamic evaluation of Blood. | [S4](#source-s4) |
-| [F30](../features/f30.md) | partial | Named OS and filesystem services and a JSON value API are visible, not a full portability or library contract. | [S5](#source-s5), [S6](#source-s6), [S8](#source-s8) |
-| [F31](../features/f31.md) | unknown | Application checksums address one distribution step, not a source dependency resolver or a compiler bootstrap chain. | [S1](#source-s1), [S3](#source-s3) |
+| [F30](../features/f30.md) | partial | OS and filesystem services, JSON string emission and a gzip search pipeline are visible. Do not assume a portable compression API or POSIX utility compatibility. | [S3](#source-s3), [S5](#source-s5), [S6](#source-s6), [S8](#source-s8), [S16](#source-s16) |
+| [F31](../features/f31.md) | partial | Installer checks archive bytes before unpacking; the tap separately pins hashes by target. Neither establishes a Blood dependency solver, signed source provenance or reproducible compiler bootstrap. | [S11](#source-s11), [S12](#source-s12), [S13](#source-s13), [S14](#source-s14) |
 | [F32](../features/f32.md) | partial | Project claims selective checks and tests by definition plus profiling tools. Invalidation and timing unverified. | [S1](#source-s1), [S6](#source-s6), [S9](#source-s9) |
-| [F33](../features/f33.md) | partial | Native CLI distributions advertised for five target variants; Wasm is a separate target claim without a tested host here. | [S2](#source-s2), [S3](#source-s3) |
+| [F33](../features/f33.md) | partial | Native CLI bundles have distinct CPU variants. bdu links a C helper despite the earlier description. Wasm is a separate target claim, not a tested host here. | [S2](#source-s2), [S12](#source-s12), [S13](#source-s13), [S15](#source-s15) |
 | [F34](../features/f34.md) | unknown | The Markdown index still listed bfd 0.1.1 and bdu 0.1.0 when the changelog showed 0.1.2 and 0.1.1. Neither agent-readable pages nor definition hashes guarantee freshness or better task outcomes. | [S3](#source-s3), [S9](#source-s9), [S10](#source-s10) |
 
 ## Source S1
@@ -166,3 +166,51 @@ Limits: No reproducible graph, invalidation contract, cold cost or missed-depend
 Inspected: Agent-readable links, versions and update feed.
 
 Limits: Discoverability only; not evidence of a semantic edit protocol or measured agent benefit.
+
+## Source S11
+
+[bgrep shell installer](https://blood-lang.org/install-bgrep.sh)
+
+Inspected: Target-specific archive name, HTTPS base, matching SHA-256 entry, format and equality checks before unpacking.
+
+Limits: Read only. A digest from the archive host is not independent authentication.
+
+## Source S12
+
+[bgrep 0.1.7 release manifest](https://blood-lang.org/releases/bgrep/v0.1.7/SHA256SUMS.txt)
+
+Inspected: Five digests including distinct Linux x86-64 baseline and optimized archives.
+
+Limits: No binaries fetched or hashed. Do not apply this manifest to 0.1.8.
+
+## Source S13
+
+[bgrep 0.1.8 distribution recipe](https://github.com/anomalyco/homebrew-tap/blob/c314bee153c402cb4c5d896fd7297186c62f4ff0/bgrep.rb)
+
+Inspected: Linux x64 selects by AVX2 support; separate baseline, ARM and target-specific digests. Test checks version text.
+
+Limits: Homebrew targets only. No option compatibility, code-generation or reproducibility check.
+
+## Source S14
+
+[blood-tools 0.2.1 distribution recipe](https://github.com/anomalyco/homebrew-tap/blob/c314bee153c402cb4c5d896fd7297186c62f4ff0/blood-tools.rb)
+
+Inspected: Five command dependencies and PATH shims, per-target archives and hashes.
+
+Limits: Utility switcher, not a source-level package manager or compiler release.
+
+## Source S15
+
+[bdu: implementation corrections](https://github.com/anomalyco/blood/issues/7)
+
+Inspected: Reported stale export version and hard-link attribution; collaborator confirms 0.1.2 version fix, wording issue and linked C terminal restoration helper.
+
+Limits: Does not specify a general FFI or show that Blood code itself is unsafe.
+
+## Source S16
+
+[bgrep: which command is the reference?](https://github.com/anomalyco/blood/issues/13)
+
+Inspected: Reporter shows two different outputs at exit zero. Collaborator identifies ripgrep, not grep, as the intended flag contract.
+
+Limits: Reported commands, not reproduced; no claim of general ripgrep parity.

@@ -75,7 +75,7 @@ R7RS-small is not R6RS, Racket or every Scheme. Package compatibility, broader O
 | [F21](../features/f21.md) | partial | Chez generational collection and backreferences. | [S2](#source-s2) |
 | [F22](../features/f22.md) | partial | Chez FFI requires pinned/locked foreign references. | [S3](#source-s3) |
 | [F23](../features/f23.md) | language | Exceptions and continuation-based control. | [S1](#source-s1) |
-| [F24](../features/f24.md) | unknown | No sufficient fresh evidence for the complete contracts/effects/authority family in the inspected scope. | unverified |
+| [F24](../features/f24.md) | partial | R6RS assert raises an exception on false. This distinct dialect’s runtime assertion is not an R7RS-small contract, effect system or proof. | [S8](#source-s8) |
 | [F25](../features/f25.md) | partial | Chez threads; structured cancellation unreviewed. | [S4](#source-s4) |
 | [F26](../features/f26.md) | library | Chez mutexes and condition variables. | [S4](#source-s4) |
 | [F27](../features/f27.md) | unknown | No sufficient fresh evidence for the complete distributed recovery family in the inspected scope. | unverified |
@@ -142,3 +142,11 @@ Limits: Unofficial texi2any HTML rendering of the R7RS-small text used as a read
 Inspected: States the small language was completed in 2013 and that development of the large language is ongoing; links official PDF, errata and drafts.
 
 Limits: Status page, not report text.
+
+## Source S8
+
+[R6RS 2007 base library](https://r6rs.org/final/html/r6rs/r6rs-Z-H-14.html)
+
+Inspected: 2026-12-14 focused check: Sections 11.4.4, 11.4.6 and 11.14: immutable-binding assignment syntax violation; LETREC/LETREC* initialization-reference detection and &assertion; ASSERT runtime exception.
+
+Limits: R6RS is a distinct report, not an R7RS-small guarantee. Selected sections only; no dialect execution.

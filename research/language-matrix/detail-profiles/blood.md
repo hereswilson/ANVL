@@ -2,9 +2,9 @@
 
 [Detailed inventory](../SUBFEATURES.md) · [Broad research and inherited sources](../profiles/blood.md) · [Detail owner](../details/blood.json)
 
-Reviewed: 2026-12-14 UTC. Scope: Selected documentation for Kit Langton's Blood (anomalyco/blood), not similarly named projects. Rolling project pages and CLI excerpts: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. No pinned language release, compiler source review or execution in this pass.
+Reviewed: 2026-12-14 UTC. Scope: Kit Langton's Blood (anomalyco/blood 5a34411), project design and five application implementation studies. Site release history: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. Separate distribution evidence: tap c314bee (bgrep 0.1.8, blood-tools 0.2.1). No published compiler source at the inspected pin, tested binaries or verified language release.
 
-Selected excerpts and explicit project statements only. No tool run, compiler audit, language ranking or ANVL support change. Unlisted questions are unreviewed, not negative results.
+Project design, application studies, release packaging code and corrections only. No compiler inspection, execution or ANVL support change. Unlisted questions remain unreviewed.
 
 No new runtime execution is asserted by this documentary refinement. All missing claims are explicit unknowns.
 
@@ -441,7 +441,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F30.processes](../detail-features/f30.md#f30processes) Process APIs | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.sockets](../detail-features/f30.md#f30sockets) Socket networking | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.http](../detail-features/f30.md#f30http) HTTP clients and servers | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F30.json](../detail-features/f30.md#f30json) JSON processing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F30.json](../detail-features/f30.md#f30json) JSON processing | partial | bjq uses std.json.Value for duplicate handling and std.json.put_str to escape output. The excerpts do not define all number, error or malformed-input behavior. | [S5](../profiles/blood.md#source-s5) |
 | [F30.database](../detail-features/f30.md#f30database) Database access | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.time](../detail-features/f30.md#f30time) Time and clocks | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.randomness](../detail-features/f30.md#f30randomness) Randomness | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -455,7 +455,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F30.temporary_files](../detail-features/f30.md#f30temporary_files) Temporary files and directories | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.atomic_file_replace](../detail-features/f30.md#f30atomic_file_replace) Atomic file replacement | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.file_watching](../detail-features/f30.md#f30file_watching) File change notifications | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F30.cli_arguments](../detail-features/f30.md#f30cli_arguments) Command line parsing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F30.cli_arguments](../detail-features/f30.md#f30cli_arguments) Command line parsing | unknown | A documented difference between grep and bgrep flags shows application parsing, not a reusable Blood options API. | [S16](../profiles/blood.md#source-s16) |
 | [F30.subprocess_pipes](../detail-features/f30.md#f30subprocess_pipes) Subprocess streams and lifecycle | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.tcp](../detail-features/f30.md#f30tcp) TCP connections and listeners | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.udp](../detail-features/f30.md#f30udp) UDP datagrams | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -473,7 +473,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F30.csv](../detail-features/f30.md#f30csv) CSV processing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.xml](../detail-features/f30.md#f30xml) XML processing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.toml](../detail-features/f30.md#f30toml) TOML processing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F30.compression](../detail-features/f30.md#f30compression) Compression streams | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F30.compression](../detail-features/f30.md#f30compression) Compression streams | partial | bgrep -z streams compressed input in chunks and names a gzip decoder. No public stream API or decompressed-output budget is established. | [S3](../profiles/blood.md#source-s3) |
 | [F30.archives](../detail-features/f30.md#f30archives) Archive processing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.database_driver_api](../detail-features/f30.md#f30database_driver_api) Database driver interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F30.embedded_database](../detail-features/f30.md#f30embedded_database) Embedded database access | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -492,7 +492,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F31.lockfile](../detail-features/f31.md#f31lockfile) Dependency lockfiles | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.workspace](../detail-features/f31.md#f31workspace) Multi package workspaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.reproducible_build](../detail-features/f31.md#f31reproducible_build) Reproducible build support | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F31.artifact_integrity](../detail-features/f31.md#f31artifact_integrity) Artifact integrity verification | partial | Versioned tool releases link SHA256SUMS files. This is not compiler provenance, authenticated distribution or automatic package verification. | [S3](../profiles/blood.md#source-s3) |
+| [F31.artifact_integrity](../detail-features/f31.md#f31artifact_integrity) Artifact integrity verification | partial | The installer compares SHA-256 before extraction using a manifest from the same host. The Homebrew recipe pins per-target hashes separately. This covers application archives, not source dependency authentication. | [S11](../profiles/blood.md#source-s11), [S12](../profiles/blood.md#source-s12), [S13](../profiles/blood.md#source-s13) |
 | [F31.offline_build](../detail-features/f31.md#f31offline_build) Offline builds | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.vulnerability_audit](../detail-features/f31.md#f31vulnerability_audit) Dependency vulnerability auditing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F31.build_sandbox](../detail-features/f31.md#f31build_sandbox) Build sandboxing | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
@@ -524,7 +524,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F33.cross_compile](../detail-features/f33.md#f33cross_compile) Cross compilation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.static_binary](../detail-features/f33.md#f33static_binary) Standalone or static distribution | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.embedding](../detail-features/f33.md#f33embedding) In process embedding | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F33.c_abi](../detail-features/f33.md#f33c_abi) C ABI exports | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F33.c_abi](../detail-features/f33.md#f33c_abi) C ABI exports | unknown | A linked C terminal helper does not establish how Blood libraries export callable C functions. | [S15](../profiles/blood.md#source-s15) |
 | [F33.gpu](../detail-features/f33.md#f33gpu) GPU execution | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F33.interpreter](../detail-features/f33.md#f33interpreter) Source or intermediate interpreter | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 
@@ -538,7 +538,7 @@ No new runtime execution is asserted by this documentary refinement. All missing
 | [F34.bounded_context](../detail-features/f34.md#f34bounded_context) Bounded semantic context | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.authority_separation](../detail-features/f34.md#f34authority_separation) Agent authority separation | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.replayable_evidence](../detail-features/f34.md#f34replayable_evidence) Replayable change evidence | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
-| [F34.freshness_checks](../detail-features/f34.md#f34freshness_checks) Stale evidence rejection | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
+| [F34.freshness_checks](../detail-features/f34.md#f34freshness_checks) Stale evidence rejection | unknown | The exported version in bdu fell behind, as did tool versions in the Markdown index. Neither a version check nor a hash establishes stale-edit rejection. | [S3](../profiles/blood.md#source-s3), [S9](../profiles/blood.md#source-s9), [S13](../profiles/blood.md#source-s13), [S15](../profiles/blood.md#source-s15) |
 | [F34.provider_independence](../detail-features/f34.md#f34provider_independence) Provider independent agent interfaces | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.ai_task_evaluation](../detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |
 | [F34.recovery](../detail-features/f34.md#f34recovery) Recoverable agent tool state | unknown | No subfeature claim reviewed; unknown is not absence. | unreviewed |

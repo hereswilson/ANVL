@@ -68,7 +68,7 @@ F27 distributed supervision remains an unselected library contract, not a Clojur
 | [F14](../features/f14.md) | partial | Host class extension exists; composition/protocol extension differs from a native class hierarchy. | [S8](#source-s8) |
 | [F15](../features/f15.md) | partial | Dynamic function reuse and Java type hints support generic operations, not a proved static specialization contract. | [S3](#source-s3), [S8](#source-s8) |
 | [F16](../features/f16.md) | partial | Dynamic heterogeneous values and nil model alternatives; static union narrowing is not established by those mechanisms. | [S2](#source-s2), [S8](#source-s8) |
-| [F17](../features/f17.md) | unknown | Advanced static associated/GADT/type-computation relationships are not established by dynamic type hints or runtime dispatch. | unverified |
+| [F17](../features/f17.md) | partial | Historical core.typed documents type functions and union difference. This is optional checker evidence, not a current Clojure language guarantee. | [S14](#source-s14) |
 | [F18](../features/f18.md) | language | Namespaced vars and private metadata provide module-level organization. | [S3](#source-s3) |
 | [F19](../features/f19.md) | partial | Persistent values reduce alias mutation; mutable Java objects remain reachable. | [S1](#source-s1), [S8](#source-s8) |
 | [F20](../features/f20.md) | partial | with-open and try/finally scope cleanup; lazy work must not outlive resources. | [S3](#source-s3), [S6](#source-s6) |
@@ -78,7 +78,7 @@ F27 distributed supervision remains an unselected library contract, not a Clojur
 | [F24](../features/f24.md) | partial | Runtime pre/post conditions depend on assertions; io! guards marked side effects, not global effect safety. | [S3](#source-s3), [S4](#source-s4) |
 | [F25](../features/f25.md) | partial | Agents provide asynchronous state actions; a complete structured cancellation model not established. | [S1](#source-s1) |
 | [F26](../features/f26.md) | language | Refs/transactions and agents distinguish coordinated state from independent asynchronous updates. | [S1](#source-s1), [S4](#source-s4) |
-| [F27](../features/f27.md) | unknown | Actor-style supervision, distributed recovery and upgrade protocols were not reviewed. | unverified |
+| [F27](../features/f27.md) | partial | The external Temporal Clojure SDK documents version-aware branching and continuing a workflow in a new run. Neither is Clojure-level supervision or arbitrary live upgrade. | [S13](#source-s13) |
 | [F28](../features/f28.md) | language | Macros transform forms and macroexpand exposes results; compile/load and reader evaluation can execute code, so generated forms are authority-bearing. | [S6](#source-s6), [S9](#source-s9), [S11](#source-s11) |
 | [F29](../features/f29.md) | language | Metadata and JVM reflective access enable dynamic adaptation. | [S3](#source-s3), [S8](#source-s8) |
 | [F30](../features/f30.md) | partial | Java interoperability exposes host libraries; concrete driver/security API semantics not inspected. | [S8](#source-s8) |
@@ -182,3 +182,19 @@ Limits: Selected documentary review, no runtime execution.
 Inspected: Stable 1.12.6 (2026-09-02); development 1.13.0-alpha9.
 
 Limits: Release listing only.
+
+## Source S13
+
+[Temporal Clojure workflow contracts](https://github.com/manetu/temporal-clojure-sdk/blob/master/doc/workflows.md)
+
+Inspected: Reused D103 from the detailed review; not a new release check. History-driven recovery, determinism restrictions, workflow-ID conflict/reuse, get-version and continue-as-new.
+
+Limits: External Manetu SDK rolling master plus Temporal Java SDK/server; not a release-pinned chapter or blanket side-effect deduplication guarantee.
+
+## Source S14
+
+[Historical core.typed type grammar](https://clojure.github.io/core.typed/)
+
+Inspected: Reused D68 from the detailed review; not a new release check. 0.3.25 in-development reference: All, I, U, HMap, TFn, Val, CountRange/ExactCount, Difference/Assoc/Get.
+
+Limits: Historical provider evidence only; no current 1.3.0/1.4.0 or Clojure 1.12 compatibility inferred.

@@ -78,7 +78,7 @@ Scoped language, GC, memory, foreign and tooling mechanisms are documented. Indi
 | [F24](../features/f24.md) | partial | Synchronization obligations; static effects/authority unestablished. | [S2](#source-s2) |
 | [F25](../features/f25.md) | partial | Goroutines; structured cancellation is API discipline. | [S4](#source-s4) |
 | [F26](../features/f26.md) | language | Channels/select and explicit synchronization. | [S1](#source-s1), [S2](#source-s2) |
-| [F27](../features/f27.md) | unknown | Distributed supervision/upgrade not examined in these sources. | unverified |
+| [F27](../features/f27.md) | partial | Suture v4 supplies nested supervisors and restart policies for Go services. Stopping remains cooperative. Neither the language nor this mechanism promises durable delivery. | [S14](#source-s14) |
 | [F28](../features/f28.md) | partial | Constant expressions; general staged metaprogramming unestablished. | [S1](#source-s1) |
 | [F29](../features/f29.md) | library | Type/Value reflection with runtime validity checks. | [S9](#source-s9) |
 | [F30](../features/f30.md) | library | Standard file/process/network/time/crypto and database interfaces. | [S8](#source-s8) |
@@ -190,3 +190,11 @@ Limits: Release summary; the specification remains the normative text.
 Inspected: 2026-10-12: new(expr), self-referential generic type constraints, errors.AsType, reflect iterators, Green Tea collector enabled by default (GOEXPERIMENT=nogreenteagc opt-out).
 
 Limits: Release summary; no execution or benchmark.
+
+## Source S14
+
+[Suture failure supervision](https://pkg.go.dev/github.com/thejerf/suture/v4)
+
+Inspected: Reused D80 from the detailed review; not a new release check. Suture v4.0.6: Service.Serve, child supervisors, error/panic restart, Spec decay/threshold/backoff/timeout, termination propagation and stop reports.
+
+Limits: Context cancellation is cooperative; timeout can leave an uncooperative service running, not forcibly killed.

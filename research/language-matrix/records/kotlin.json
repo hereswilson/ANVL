@@ -136,6 +136,13 @@
       "url": "https://kotlinlang.org/docs/whatsnew24.html",
       "inspected": "Language feature stability table (context parameters stable except context arguments and callable references; explicit context arguments, collection literals, improved constants and returnsResultOf contract Experimental); stdlib Uuid stable; Wasm incremental compilation stable.",
       "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution."
+    },
+    {
+      "id": "S20",
+      "title": "Apache Pekko 1.7.0 typed supervision",
+      "url": "https://pekko.apache.org/docs/pekko/current/typed/fault-tolerance.html",
+      "inspected": "Reused D148 from the detailed review; not a new release check. Page identifies 1.7.0: Java DSL restart/resume/stop, withLimit, child shutdown, PreRestart/PostStop and watch/ChildFailed escalation.",
+      "limits": "Selected primary sections inspected on 2026-10-03; no runtime execution or whole-provider audit."
     }
   ],
   "features": {
@@ -333,9 +340,11 @@
       ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence.",
-      "sources": []
+      "support": "partial",
+      "note": "On the JVM, Apache Pekko’s Java DSL supplies configurable child restart limits. This is an external actor library, not a Kotlin-wide recovery contract.",
+      "sources": [
+        "S20"
+      ]
     },
     "F28": {
       "support": "tooling",

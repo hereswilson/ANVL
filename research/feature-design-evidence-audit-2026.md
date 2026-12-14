@@ -69,15 +69,17 @@ guidance from README milestone history without moving bound evidence paths.
 
 ### December review handoff
 
-Source review complete for the [four December snapshots](languages/README.md#december-reviews).
+Source review complete for the [eight December snapshots](languages/README.md#december-reviews).
 These comparisons reuse existing cases. The proposed variants are **not**
 executed results or additional delivery gates.
 
 | Trigger | Reuse | Distinguishing check and stopping rule |
 | --- | --- | --- |
-| B8/F32/F34, next agent-assisted edit | [MoonBit](languages/moonbit.md), [Poly](languages/poly.md), [verified change](../crates/anvl-change/tests/verified_change.rs) | Compare search with revision-bound references and explicit omissions. Change one endpoint, leave a namesake alone and interrupt a recheck. A stale success, changed test oracle or missed boundary loses regardless of tokens saved. |
+| B8/F32/F34, next agent-assisted edit | [MoonBit](languages/moonbit.md), [Poly](languages/poly.md), [Sun](languages/sun.md), [Vx](languages/vx.md), [verified change](../crates/anvl-change/tests/verified_change.rs) | Compare search with revision-bound references and explicit omissions. Change a second file after planning; leave a namesake alone. Interrupt checking a known error. Neither a stale result nor an empty list can substitute for a completed check. Reject missed boundaries or changed oracles regardless of tokens saved. |
+| B9/B10, next package or interface cache | [Sun](languages/sun.md), [Vx](languages/vx.md) | Preserve timestamps but change bytes, then change only the target or runtime. Separately move an unchanged library and tighten a constraint that breaks a client. Require clean-build decisions and unchanged authority; measure reuse time and storage. Fall back on incomplete summaries. |
+| B2/B10, next text or search optimization | [Kaikai](languages/kaikai.md), [Blood](languages/blood.md), [text cases](../crates/anvl-elaborate/tests/source_text_queries.rs) | Distinguish scalar and byte positions in mixed text. Test 31/32/33 candidate starts, a false candidate and a hit at the last legal start. Compare literal answers and the general path under the same CLI rules and CPU target before measuring bytes visited, latency and peak memory. |
 | B2/B10, collection or proof optimization | [MoonBit](languages/moonbit.md), [unsigned boundaries](../crates/anvl-elaborate/tests/source_unsigned.rs), [Lean](languages/lean.md) | Require checked counter overflow even with a mathematical proof. Check duplicates, missing keys and temporary bytes separately. Keep the checked path on inconclusive proof or no measured benefit. |
-| B1/B9/B10, next backend change | [Dada](languages/dada.md), [short circuit cases](../crates/anvl-wasm/tests/delivery_vertical.rs) | Reuse the two different Boolean groupings and the skipped trap on the actual target. Distinguish a codec round trip from execution; reject wrong output, unexpected traps or skipped execution presented as success. |
+| B1/B5/B9/B10, next backend change | [Dada](languages/dada.md), [Kaikai](languages/kaikai.md), [short circuit cases](../crates/anvl-wasm/tests/delivery_vertical.rs) | Reuse the two Boolean groupings and skipped trap on the actual target. When a sole owner is read only on the right, expect zero skipped reads and one eventual release. Force eager evaluation and a missed release separately. Reject both, or skipped execution presented as success. |
 | B5/B6/B7, next recoverable transfer | [Austral](languages/austral.md), [MoonBit](languages/moonbit.md), [grant controls](../crates/anvl-host/tests/contract.rs) | Refuse before acceptance, then cancel after acquisition. Compare returning the original value with delaying transfer. Require one owner, one eventual release and no effect without a valid grant. |
 | B7/F27, if an external action becomes retryable | [Poly](languages/poly.md) | Lose the acknowledgement. Use endpoint observations, not replay alone; check expiry and an ignored retry key. Do not blindly retry an unresolved operation. |
 

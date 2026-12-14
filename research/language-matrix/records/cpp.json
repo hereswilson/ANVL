@@ -157,6 +157,20 @@
       "url": "https://isocpp.org/blog/2026/04/gcc-16.1",
       "inspected": "2026-10-12: GCC 16.1 implements P2996R13 reflection (-std=c++26 -freflection) with annotations, function-parameter reflection and expansion statements, P2900R14 contracts and P2795R5 erroneous behaviour; experimental std::inplace_vector.",
       "limits": "Compiler release announcement; no installed compiler or execution."
+    },
+    {
+      "id": "S23",
+      "title": "systemd v258 unit relationships",
+      "url": "https://raw.githubusercontent.com/systemd/systemd/v258/man/systemd.unit.xml",
+      "inspected": "Reused D186 from the detailed review; not a new release check. PartOf one-way stop/restart, Upholds continuous restart with rate limits, OnFailure handler example, StartLimitIntervalSec/Burst/Action.",
+      "limits": "Fixed v258 configuration; restart relationships do not establish fault-state convergence."
+    },
+    {
+      "id": "S24",
+      "title": "VS Code agent approvals",
+      "url": "https://code.visualstudio.com/docs/agents/run/approvals",
+      "inspected": "Reused D334 from the detailed review; not a new release check. Manual/default permissions, per-tool approval, terminal rules and bypass/sandbox limitations.",
+      "limits": "Rolling documentation inspected 2026-10-03; configuration-dependent policy, not language security."
     }
   ],
   "features": {
@@ -361,9 +375,11 @@
       ]
     },
     "F27": {
-      "support": "unknown",
-      "note": "Not established in this source review; see open_questions before using this capability.",
-      "sources": []
+      "support": "partial",
+      "note": "On Linux, systemd v258 can restart a dependent service with rate limits. This is platform process management, not durable workflow recovery in the language.",
+      "sources": [
+        "S23"
+      ]
     },
     "F28": {
       "support": "partial",
@@ -414,9 +430,11 @@
       ]
     },
     "F34": {
-      "support": "unknown",
-      "note": "Not established in this source review; see open_questions before using this capability.",
-      "sources": []
+      "support": "partial",
+      "note": "The VS Code agent host offers per-tool approval settings. They are editor policy, not source-level authority or evidence of better repairs.",
+      "sources": [
+        "S24"
+      ]
     }
   },
   "review": {

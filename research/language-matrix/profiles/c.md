@@ -76,16 +76,16 @@ Fresh C23 access is resolved. Precise provenance interpretations, vendor ABI con
 | [F22](../features/f22.md) | partial | Layout, pointers, atomics, freestanding; ABI target-specific. | [S1](#source-s1) |
 | [F23](../features/f23.md) | partial | Return codes, errno, nonlocal jumps; contracts differ. | [S1](#source-s1) |
 | [F24](../features/f24.md) | partial | Assertions; effects/authority checking unestablished. | [S1](#source-s1) |
-| [F25](../features/f25.md) | unknown | Not established in this source review; see open_questions before using this capability. | unverified |
+| [F25](../features/f25.md) | partial | Closing a third-party libdill bundle cancels contained coroutines and waits for exit. Not a C language lifetime guarantee. | [S12](#source-s12) |
 | [F26](../features/f26.md) | partial | Threads/atomics; ordering and race obligations manual. | [S1](#source-s1), [S6](#source-s6) |
-| [F27](../features/f27.md) | unknown | Not established in this source review; see open_questions before using this capability. | unverified |
+| [F27](../features/f27.md) | partial | On Linux, systemd v258 can restart a dependent service with rate limits. This is platform process management, not durable workflow recovery in the language. | [S13](#source-s13) |
 | [F28](../features/f28.md) | partial | Preprocessor and constant expressions, not typed macros. | [S1](#source-s1) |
 | [F29](../features/f29.md) | partial | Type/size/alignment queries; no general runtime reflection. | [S6](#source-s6) |
 | [F30](../features/f30.md) | partial | File/time/environment library; full service suite unreviewed. | [S1](#source-s1) |
 | [F31](../features/f31.md) | partial | External CMake packaging; no universal language package resolver. | [S7](#source-s7) |
 | [F32](../features/f32.md) | tooling | GCC diagnostics and Clang runtime checks; wider workflow unreviewed. | [S2](#source-s2), [S3](#source-s3) |
 | [F33](../features/f33.md) | partial | Native/freestanding model; portability requires target contracts. | [S1](#source-s1), [S4](#source-s4) |
-| [F34](../features/f34.md) | unknown | Not established in this source review; see open_questions before using this capability. | unverified |
+| [F34](../features/f34.md) | partial | The VS Code agent host offers per-tool approval settings. They are editor policy, not source-level authority or evidence of better repairs. | [S14](#source-s14) |
 
 ## Source S1
 
@@ -174,3 +174,27 @@ Limits: Later 2026 drafts were not inspected.
 Inspected: 2026-10-12: 'Programming languages - C - Defer, a mechanism for general purpose, lexical scope-based undo'; under development, stage 20.00, approved and registered 2025-06-25.
 
 Limits: ISO project metadata; the TS draft text was not read and is not part of C23 or the C2y drafts inspected.
+
+## Source S12
+
+[libdill coroutine bundles](https://sustrik.github.io/libdill/bundle.html)
+
+Inspected: Reused D137 from the detailed review; not a new release check. Bundle ownership, hclose cancellation through ECANCELED and wait until all contained coroutines exit.
+
+Limits: Author-hosted unversioned documentation; explicit handle lifetime, not static lexical enforcement.
+
+## Source S13
+
+[systemd v258 unit relationships](https://raw.githubusercontent.com/systemd/systemd/v258/man/systemd.unit.xml)
+
+Inspected: Reused D150 from the detailed review; not a new release check. PartOf one-way stop/restart, Upholds continuous restart with rate limits, OnFailure handler example, StartLimitIntervalSec/Burst/Action.
+
+Limits: Fixed v258 configuration; restart relationships do not establish fault-state convergence.
+
+## Source S14
+
+[VS Code agent approvals](https://code.visualstudio.com/docs/agents/run/approvals)
+
+Inspected: Reused D271 from the detailed review; not a new release check. Manual/default permissions, per-tool approval, terminal rules and bypass/sandbox limitations.
+
+Limits: Rolling documentation inspected 2026-10-03; configuration-dependent policy, not language security.

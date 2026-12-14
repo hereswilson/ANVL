@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/racket.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-10-12 UTC. Scope: Racket 9.3 (August 2026 release; download page and 9.3-labelled rolling Guide/Reference rechecked 2026-10-12) and selected Typed Racket dialect docs; Racket CS is the only distributed implementation since 8.18, BC distinctions retained for documentation/embedding; no executable release pin. 2026-10-12 check: version and implementation status updated, F26/implementation text extended for 8.18.0.2+ parallel thread pools; no execution.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: Racket 9.3 (August 2026 release; download page and 9.3-labelled rolling Guide/Reference rechecked 2026-10-12) and selected Typed Racket dialect docs; Racket CS is the only distributed implementation since 8.18, BC distinctions retained for documentation/embedding; no executable release pin. 2026-10-12 check: version and implementation status updated, F26/implementation text extended for 8.18.0.2+ parallel thread pools; no execution. 2026-12-14: reconciled F17 and F27 with the Typed Racket, distributed-places and serialization manuals; no general release refresh.
 
 [Source record](../records/racket.json)
 
@@ -46,7 +46,7 @@ Task-specific notation can reduce repeated glue, but context must include phase,
 
 ## Open questions
 
-Broad documentary review now covers core data/control/objects, phases, contracts, Typed Racket boundary choices, GC/FFI, concurrency, packages and testing. Full dependent/type-family facilities, distributed supervision, all library costs and backend-specific embedding/security audits remain bounded follow-ups. Current pages are labelled 9.3 but no runtime/version artifact was executed; documentary support is not production or AI performance qualification.
+Broad documentary review now covers core data/control/objects, phases, contracts, Typed Racket boundary choices, GC/FFI, concurrency, packages and testing. Full dependent/type-family facilities, crash-durable workflow recovery, all library costs and backend-specific embedding/security audits remain bounded follow-ups. The October pages were labelled 9.3 but no runtime/version artifact was executed; documentary support is not production or AI performance qualification.
 
 ## Feature detail
 
@@ -68,7 +68,7 @@ Broad documentary review now covers core data/control/objects, phases, contracts
 | [F14](../features/f14.md) | language | Inheritance, mixins and traits. | [S4](#source-s4) |
 | [F15](../features/f15.md) | partial | Dynamic reusable abstractions; selected Typed Racket parameterized structures/inference are separate dialect mechanisms, not automatic base-Racket checking. | [S4](#source-s4), [S12](#source-s12) |
 | [F16](../features/f16.md) | partial | Typed Racket supports unions and predicate-driven occurrence narrowing; mutable variables and open REPL bindings restrict refinement. | [S12](#source-s12) |
-| [F17](../features/f17.md) | unknown | No sufficient fresh evidence for the complete advanced type relations family in the inspected scope. | unverified |
+| [F17](../features/f17.md) | partial | Experimental Typed Racket dependent arrows can relate a vector index to its length. This is not unrestricted dependent typing in base Racket. | [S25](#source-s25) |
 | [F18](../features/f18.md) | language | Modules and phase-specific imports. | [S1](#source-s1), [S3](#source-s3) |
 | [F19](../features/f19.md) | partial | Immutable data and place/resource isolation offer alias boundaries; Typed Racket disables refinements invalidated by mutation, not a general borrow checker. | [S5](#source-s5), [S6](#source-s6), [S9](#source-s9), [S12](#source-s12) |
 | [F20](../features/f20.md) | partial | Custodians and FFI allocator/deallocator wrappers handle resources; GC finalization is not deterministic release of scarce resources. | [S5](#source-s5), [S10](#source-s10) |
@@ -78,7 +78,7 @@ Broad documentary review now covers core data/control/objects, phases, contracts
 | [F24](../features/f24.md) | partial | Contracts and sandbox controls; Typed Racket Deep/Shallow/Optional enforce different boundaries, not identical static authority guarantees. | [S2](#source-s2), [S7](#source-s7), [S18](#source-s18) |
 | [F25](../features/f25.md) | partial | Threads/custodians; structured cancellation policy requires library-specific review. | [S5](#source-s5) |
 | [F26](../features/f26.md) | library | Channels, synchronizable events and places; since base 8.18.0.2 (Racket 9.0 announcement) threads may join parallel thread pools on CS, while BC runs them as coroutine threads. Shared memory still needs explicit synchronization. | [S5](#source-s5), [S6](#source-s6), [S21](#source-s21), [S22](#source-s22) |
-| [F27](../features/f27.md) | unknown | No sufficient fresh evidence for the complete distributed recovery family in the inspected scope. | unverified |
+| [F27](../features/f27.md) | partial | Distributed places supports bounded restarts and a final failure action. Versioned structure readers can migrate saved data. Neither establishes durable workflow replay, idempotent effects or live upgrade. | [S23](#source-s23), [S24](#source-s24) |
 | [F28](../features/f28.md) | language | Macros with phase-specific bindings and expansion. | [S3](#source-s3) |
 | [F29](../features/f29.md) | partial | Class adaptation and impersonator/custom behavior; full reflection unreviewed. | [S4](#source-s4), [S7](#source-s7) |
 | [F30](../features/f30.md) | partial | Resource-managed IO examples; broad system suite unreviewed. | [S5](#source-s5), [S7](#source-s7) |
@@ -262,3 +262,27 @@ Limits: Rolling 9.3-labelled reference; no measured parallel speedup or race-fre
 Inspected: v8.18 (20 Aug 2025: website no longer distributes Racket BC bundles), v9.0 (22 Nov 2025: parallel threads), v9.1 (Feb 2026), v9.2 (27 May 2026: match checks repeated ...-variables for equal values) and v9.3 (13 Aug 2026).
 
 Limits: Release-note summaries; detailed semantics come from the reference pages.
+
+## Source S23
+
+[Distributed places and restarters](https://docs.racket-lang.org/distributed-places/index.html)
+
+Inspected: 2026-12-14 targeted recheck (D124): Distributed-place restarter retry count, delay, reset interval and final failure action.
+
+Limits: Component restart alone says nothing about durable effects or replay.
+
+## Source S24
+
+[Racket serializable structures and migrations](https://docs.racket-lang.org/reference/serialization.html)
+
+Inspected: 2026-12-14 targeted recheck (D127): Version-specific deserializers and point conversion, not live process upgrade.
+
+Limits: Selected rolling reference only. No release-wide recheck or execution.
+
+## Source S25
+
+[Typed Racket experimental refinements](https://docs.racket-lang.org/ts-reference/Experimental_Features.html)
+
+Inspected: 2026-12-14 focused check: Refinement, Refine propositions, linear arithmetic, dependent arrows and safe-ref example; define-new-subtype.
+
+Limits: Explicitly experimental; restricted logical language and no runtime discrimination for new subtypes.

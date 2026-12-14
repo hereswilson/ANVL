@@ -78,7 +78,7 @@ Version compatibility across rolling 2.4 contracts/reflection and KSP 2.3.10 mus
 | [F24](../features/f24.md) | partial | Experimental contracts describe calls-in-place and conditional facts; this is not a universal I/O-effect or authority system. | [S10](#source-s10) |
 | [F25](../features/f25.md) | library | Structured coroutine scopes and cooperative cancellation through kotlinx.coroutines. | [S5](#source-s5), [S6](#source-s6) |
 | [F26](../features/f26.md) | partial | Concurrent execution available; shared-state/isolation contracts not guaranteed by suspend. | [S5](#source-s5) |
-| [F27](../features/f27.md) | unknown | Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence. | unverified |
+| [F27](../features/f27.md) | partial | On the JVM, Apache Pekko’s Java DSL supplies configurable child restart limits. This is an external actor library, not a Kotlin-wide recovery contract. | [S20](#source-s20) |
 | [F28](../features/f28.md) | tooling | KSP inspects declarations/types and generates new source; it cannot inspect function bodies or rewrite existing source. | [S12](#source-s12) |
 | [F29](../features/f29.md) | partial | Class/callable reflection is available; JVM needs kotlin-reflect for full facilities and JS coverage is limited. | [S11](#source-s11) |
 | [F30](../features/f30.md) | partial | Host libraries available through target/build integration; no complete multi-target parity claim. | [S8](#source-s8) |
@@ -238,3 +238,11 @@ Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime exec
 Inspected: Language feature stability table (context parameters stable except context arguments and callable references; explicit context arguments, collection literals, improved constants and returnsResultOf contract Experimental); stdlib Uuid stable; Wasm incremental compilation stable.
 
 Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution.
+
+## Source S20
+
+[Apache Pekko 1.7.0 typed supervision](https://pekko.apache.org/docs/pekko/current/typed/fault-tolerance.html)
+
+Inspected: Reused D148 from the detailed review; not a new release check. Page identifies 1.7.0: Java DSL restart/resume/stop, withLimit, child shutdown, PreRestart/PostStop and watch/ChildFailed escalation.
+
+Limits: Selected primary sections inspected on 2026-10-03; no runtime execution or whole-provider audit.

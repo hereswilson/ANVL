@@ -1,7 +1,7 @@
 {
   "id": "blood",
   "name": "Blood",
-  "version_scope": "Selected documentation for Kit Langton's Blood (anomalyco/blood), not similarly named projects. Rolling project pages and CLI excerpts: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. No pinned language release, compiler source review or execution in this pass.",
+  "version_scope": "Kit Langton's Blood (anomalyco/blood 5a34411), project design and five application implementation studies. Site release history: bgrep 0.1.7, bfd 0.1.2, bdu/bjq/bawk 0.1.1. Separate distribution evidence: tap c314bee (bgrep 0.1.8, blood-tools 0.2.1). No published compiler source at the inspected pin, tested binaries or verified language release.",
   "reviewed_on": "2026-12-14",
   "sources": [
     {
@@ -73,6 +73,48 @@
       "url": "https://blood-lang.org/llms.txt",
       "inspected": "Agent-readable links, versions and update feed.",
       "limits": "Discoverability only; not evidence of a semantic edit protocol or measured agent benefit."
+    },
+    {
+      "id": "S11",
+      "title": "bgrep shell installer",
+      "url": "https://blood-lang.org/install-bgrep.sh",
+      "inspected": "Target-specific archive name, HTTPS base, matching SHA-256 entry, format and equality checks before unpacking.",
+      "limits": "Read only. A digest from the archive host is not independent authentication."
+    },
+    {
+      "id": "S12",
+      "title": "bgrep 0.1.7 release manifest",
+      "url": "https://blood-lang.org/releases/bgrep/v0.1.7/SHA256SUMS.txt",
+      "inspected": "Five digests including distinct Linux x86-64 baseline and optimized archives.",
+      "limits": "No binaries fetched or hashed. Do not apply this manifest to 0.1.8."
+    },
+    {
+      "id": "S13",
+      "title": "bgrep 0.1.8 distribution recipe",
+      "url": "https://github.com/anomalyco/homebrew-tap/blob/c314bee153c402cb4c5d896fd7297186c62f4ff0/bgrep.rb",
+      "inspected": "Linux x64 selects by AVX2 support; separate baseline, ARM and target-specific digests. Test checks version text.",
+      "limits": "Homebrew targets only. No option compatibility, code-generation or reproducibility check."
+    },
+    {
+      "id": "S14",
+      "title": "blood-tools 0.2.1 distribution recipe",
+      "url": "https://github.com/anomalyco/homebrew-tap/blob/c314bee153c402cb4c5d896fd7297186c62f4ff0/blood-tools.rb",
+      "inspected": "Five command dependencies and PATH shims, per-target archives and hashes.",
+      "limits": "Utility switcher, not a source-level package manager or compiler release."
+    },
+    {
+      "id": "S15",
+      "title": "bdu: implementation corrections",
+      "url": "https://github.com/anomalyco/blood/issues/7",
+      "inspected": "Reported stale export version and hard-link attribution; collaborator confirms 0.1.2 version fix, wording issue and linked C terminal restoration helper.",
+      "limits": "Does not specify a general FFI or show that Blood code itself is unsafe."
+    },
+    {
+      "id": "S16",
+      "title": "bgrep: which command is the reference?",
+      "url": "https://github.com/anomalyco/blood/issues/13",
+      "inspected": "Reporter shows two different outputs at exit zero. Collaborator identifies ripgrep, not grep, as the intended flag contract.",
+      "limits": "Reported commands, not reproduced; no claim of general ripgrep parity."
     }
   ],
   "features": {
@@ -180,7 +222,10 @@
     "F14": {
       "support": "unknown",
       "note": "Inheritance and delegation not established in the inspected excerpts.",
-      "sources": []
+      "sources": [
+        "S1",
+        "S5"
+      ]
     },
     "F15": {
       "support": "partial",
@@ -279,7 +324,10 @@
     "F27": {
       "support": "unknown",
       "note": "No supervised restart or convergence semantics established.",
-      "sources": []
+      "sources": [
+        "S7",
+        "S8"
+      ]
     },
     "F28": {
       "support": "unknown",
@@ -297,19 +345,23 @@
     },
     "F30": {
       "support": "partial",
-      "note": "Named OS and filesystem services and a JSON value API are visible, not a full portability or library contract.",
+      "note": "OS and filesystem services, JSON string emission and a gzip search pipeline are visible. Do not assume a portable compression API or POSIX utility compatibility.",
       "sources": [
+        "S3",
         "S5",
         "S6",
-        "S8"
+        "S8",
+        "S16"
       ]
     },
     "F31": {
-      "support": "unknown",
-      "note": "Application checksums address one distribution step, not a source dependency resolver or a compiler bootstrap chain.",
+      "support": "partial",
+      "note": "Installer checks archive bytes before unpacking; the tap separately pins hashes by target. Neither establishes a Blood dependency solver, signed source provenance or reproducible compiler bootstrap.",
       "sources": [
-        "S1",
-        "S3"
+        "S11",
+        "S12",
+        "S13",
+        "S14"
       ]
     },
     "F32": {
@@ -323,10 +375,12 @@
     },
     "F33": {
       "support": "partial",
-      "note": "Native CLI distributions advertised for five target variants; Wasm is a separate target claim without a tested host here.",
+      "note": "Native CLI bundles have distinct CPU variants. bdu links a C helper despite the earlier description. Wasm is a separate target claim, not a tested host here.",
       "sources": [
         "S2",
-        "S3"
+        "S12",
+        "S13",
+        "S15"
       ]
     },
     "F34": {
@@ -341,16 +395,16 @@
   },
   "review": {
     "design": "Compare three separate questions: which services a program needs, how it can fail, and which work is safe to skip after an edit [S1,S8,S9].",
-    "implementation": "The visible artifacts are tools and selected excerpts. An AWK interpreter recognizes common program shapes; a JSON query planner admits only simple field chains. These are application algorithms, not automatic Blood compiler optimizations [S4,S5].",
+    "implementation": "The AWK plan falls back to its VM; the JSON plan rejects optional steps. bgrep filters 32 candidate offsets but checks full matches. The installer verifies an archive hash before extraction. These are application and delivery mechanisms, not automatic compiler transformations [S4,S5,S6,S11].",
     "strengths": "The project exposes fallback conditions, output checks and losing cases as well as throughput. These can inform ANVL tests before a compiler is available [S3,S4,S5].",
     "tradeoffs": "A reported parallel filter saved time but nearly quadrupled peak RSS. Tiny invocations can lose on startup. Matching sorted output or a disk total can hide ordering or attribution errors [S4,S7,S8].",
-    "boundary": "For an object with two occurrences of the same key, reading the first match may give a different answer from the full evaluator. An optional selector can also change which errors are observable. Check both before timing [S5].",
+    "boundary": "For an object with two occurrences of the same key, reading the first match may give a different answer from the full evaluator. An optional selector can also change which errors are observable. Check both before timing [S5]. A separate bgrep report shows that two successful exits can conceal different flag meanings and bytes [S16].",
     "alternatives": "Use the full evaluator as a control plus independent literal answers. Compare selective checks to clean rebuilds and explicit service parameters to typed requirements; no new ANVL semantics implied [S1,S5,S8,S9].",
     "anvl_action": "Reuse the existing B2/B10 data and native comparisons, B5/B6 resource and failure cases, and B8 incremental edit controls. See research/languages/blood.md. Keep the current checked path until a consumer shows a benefit [S4,S5,S6,S8,S9].",
-    "experiment": "At the next scan optimization, compare a qualifying scan and a near miss against independent outputs and an unoptimized run. Force an incorrect plan in the test control. Reject mismatches, memory regressions outside budget or gains lost to startup [S4,S5].",
+    "experiment": "For a native scan change compare eligible and almost-eligible programs, including 31/32/33 candidate starts and a false match, against literal answers and the general path. Force a wrong shortcut; reject any mismatch. Compare latency distributions, RSS and size by target, including startup [S4,S5,S6,S13].",
     "ai_native": "On the next incremental compiler comparison, change a callee's required effects without changing its return type. A fast recheck that misses the caller fails. Measure correct edits through acceptance, not the published recheck alone [S1,S9,S10].",
-    "open_questions": "Recheck at a pinned compiler and library release: ownership rejection examples, refinement handling at boundaries, invalidation keys, self-hosting reproducibility and Wasm host imports. No evidence here of superiority to Rust or ANVL [S1,S2,S6,S9]."
+    "open_questions": "At compiler publication, pin the source and test ownership rejection, refinement boundaries, invalidation, bootstrap and Wasm imports. A C terminal helper in bdu leaves FFI and dependency questions open. CLI hash checks and version text do not prove correct behavior or build provenance [S1,S11,S13,S15,S16]."
   },
-  "review_status": "partial_review",
+  "review_status": "documented_review",
   "executed": false
 }

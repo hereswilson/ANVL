@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/mojo.md) · [Research method](../README.md)
 
-State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: Mojo 1.1.0 documentation reviewed 2026-10-12, separate from August access-model research. 2026-12-14 targeted 1.2.0 update: pattern matching and immutable string views only (S18, S19). No execution or requalification of the other groups.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: Mojo 1.1.0 documentation reviewed 2026-10-12, separate from August access-model research. 2026-12-14 targeted 1.2.0 update: pattern matching and immutable string views (S18, S19); also reconciled the for protocol with the rolling manual. No execution or requalification of the other groups.
 
 [Source record](../records/mojo.json)
 
@@ -59,7 +59,7 @@ Concurrency/supervision and complete service-library contracts remain unknown he
 | [F05](../features/f05.md) | partial | Strings/bytes; 1.2.0 restricts StringSpan to immutable byte access. Unicode/regex contract unreviewed. | [S1](#source-s1), [S18](#source-s18) |
 | [F06](../features/f06.md) | partial | Scalar/SIMD-oriented numerics; decimal/bigints unreviewed. | [S1](#source-s1) |
 | [F07](../features/f07.md) | partial | Function values, lambdas and closures with explicit capture lists (imm/mut/var/var^/ref); escaping and storage rules undocumented. | [S9](#source-s9), [S13](#source-s13), [S14](#source-s14) |
-| [F08](../features/f08.md) | unknown | General generator/lazy-sequence contract unreviewed. | unverified |
+| [F08](../features/f08.md) | language | for requests an iterator via __iter__; the returned type provides __next__ and __len__. This does not establish generators or general lazy streams. | [S15](#source-s15), [S19](#source-s19) |
 | [F09](../features/f09.md) | language | Keyword/default/variadic calls. | [S9](#source-s9) |
 | [F10](../features/f10.md) | language | Value structs and constructors. | [S11](#source-s11) |
 | [F11](../features/f11.md) | language | Methods and trait implementations. | [S5](#source-s5), [S11](#source-s11) |
@@ -235,6 +235,6 @@ Limits: Release notes, not execution. Immutable access through the span does not
 
 [Mojo control flow after 1.2.0](https://mojolang.org/docs/manual/control-flow/#the-match-statement)
 
-Inspected: Rechecked 2026-12-14: first matching case wins, alternatives and guards are supported and no match can mean no block runs.
+Inspected: Rechecked 2026-12-14: first matching case wins, alternatives and guards are supported and no match can mean no block runs. The same control-flow chapter specifies the iterator protocol and ref iteration.
 
 Limits: Rolling manual supersedes the 1.1.0 absence in S15 for this question. Do not assume universal exhaustiveness checks.

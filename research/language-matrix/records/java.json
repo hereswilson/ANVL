@@ -87,6 +87,13 @@
       "url": "https://www.oracle.com/java/technologies/javase/27-relnote-issues.html",
       "inspected": "Release notes dated 2026-09-15 and JEP list: 532 primitive patterns fifth preview, 531 lazy constants third preview, 533 structured concurrency seventh preview, 537 Vector API twelfth incubator, 523 G1 default everywhere, 534 compact object headers by default, 527 post-quantum TLS key exchange. No JEP 401 or scoped-values entry.",
       "limits": "Fetched 2026-10-12; documentary review only, no compiler or runtime execution."
+    },
+    {
+      "title": "JDK 25 java launcher",
+      "url": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html",
+      "inspected": "2026-12-14 focused check: Launch modes and arguments, including source-file mode.",
+      "limits": "JDK 25 manual, not an execution check.",
+      "id": "S13"
     }
   ],
   "features": {
@@ -324,9 +331,9 @@
     },
     "F32": {
       "support": "partial",
-      "note": "Versioned specifications/API and launcher tools; complete editor/test workflow not audited.",
+      "note": "The JDK 25 launcher distinguishes class, JAR, module and source-file modes. No editor or test workflow guarantee follows.",
       "sources": [
-        "S6"
+        "S13"
       ]
     },
     "F33": {

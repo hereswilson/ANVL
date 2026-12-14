@@ -1,7 +1,7 @@
 {
   "id": "mojo",
   "name": "Mojo",
-  "version_scope": "Mojo 1.1.0 documentation reviewed 2026-10-12, separate from August access-model research. 2026-12-14 targeted 1.2.0 update: pattern matching and immutable string views only (S18, S19). No execution or requalification of the other groups.",
+  "version_scope": "Mojo 1.1.0 documentation reviewed 2026-10-12, separate from August access-model research. 2026-12-14 targeted 1.2.0 update: pattern matching and immutable string views (S18, S19); also reconciled the for protocol with the rolling manual. No execution or requalification of the other groups.",
   "reviewed_on": "2026-12-14",
   "sources": [
     {
@@ -134,7 +134,7 @@
       "id": "S19",
       "title": "Mojo control flow after 1.2.0",
       "url": "https://mojolang.org/docs/manual/control-flow/#the-match-statement",
-      "inspected": "Rechecked 2026-12-14: first matching case wins, alternatives and guards are supported and no match can mean no block runs.",
+      "inspected": "Rechecked 2026-12-14: first matching case wins, alternatives and guards are supported and no match can mean no block runs. The same control-flow chapter specifies the iterator protocol and ref iteration.",
       "limits": "Rolling manual supersedes the 1.1.0 absence in S15 for this question. Do not assume universal exhaustiveness checks."
     }
   ],
@@ -196,9 +196,12 @@
       ]
     },
     "F08": {
-      "support": "unknown",
-      "note": "General generator/lazy-sequence contract unreviewed.",
-      "sources": []
+      "support": "language",
+      "note": "for requests an iterator via __iter__; the returned type provides __next__ and __len__. This does not establish generators or general lazy streams.",
+      "sources": [
+        "S15",
+        "S19"
+      ]
     },
     "F09": {
       "support": "language",

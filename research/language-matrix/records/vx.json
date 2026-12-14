@@ -1,7 +1,7 @@
 {
   "id": "vx",
   "name": "Vx",
-  "version_scope": "Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC targeted update: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.",
+  "version_scope": "Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC documentary review: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.",
   "reviewed_on": "2026-12-14",
   "sources": [
     {
@@ -255,6 +255,83 @@
       "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/docs/generics_design.md",
       "inspected": "Static specialization rationale.",
       "limits": "Not evidence that an opt-in dynamic dispatch syntax works."
+    },
+    {
+      "id": "S37",
+      "title": "Vx Book: closures",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/closures.md",
+      "inspected": "Copy and borrow rules, consuming closures, E4001/E4005/E4017, named function pointers, unsafe values and task restrictions.",
+      "limits": "No general escaping environment or dynamic trait dispatch inferred."
+    },
+    {
+      "id": "S38",
+      "title": "Vx capture example",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/tests/backend/pass/book_closures_capture.vx",
+      "inspected": "FileCheck expectations for default and legacy lowering: read, update and copy captured locals.",
+      "limits": "Inspected expected outputs only; neither compiler was run."
+    },
+    {
+      "id": "S39",
+      "title": "Vx Book: diagnostic index",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/error-index.md",
+      "inspected": "E3020 distinguishes enum coverage from non-enum value positions. E3053 describes field-derived Send and Sync and unsafe overrides.",
+      "limits": "Not a proof of arbitrary nested pattern coverage or thread safety."
+    },
+    {
+      "id": "S40",
+      "title": "Vx Book: operators and standard traits",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/operators-and-traits.md",
+      "inspected": "Add, Neg and PartialEq mapping, Money example and generic bounds.",
+      "limits": "Not arbitrary operator creation or unconstrained overload selection."
+    },
+    {
+      "id": "S41",
+      "title": "Vx declaration parser",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/parser/decl.rs",
+      "inspected": "Item dispatch for struct, enum, trait and impl. Attribute rejection and special guidance for derive(Clone) and derive(Copy).",
+      "limits": "Rules out this attribute syntax at this pin, not all generation mechanisms."
+    },
+    {
+      "id": "S42",
+      "title": "Vx declaration representation",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/syntax/decl.rs",
+      "inspected": "Program declaration lists, ImplBlock.copied_defaults and MethodSignature.default_body.",
+      "limits": "Trait defaults are not evidence of a class hierarchy."
+    },
+    {
+      "id": "S43",
+      "title": "Vx library interface comparison",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/api_diff.rs",
+      "inspected": "Name matching versus path-sensitive GIDs, unsafe transitions and explicit NOT_COMPARED list.",
+      "limits": "The result cannot establish that existing consumers still compile."
+    },
+    {
+      "id": "S44",
+      "title": "Vx library metadata",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/metadata.rs",
+      "inspected": "Registry interface serialization and decoding: magic, format version and return provenance.",
+      "limits": "Format checks do not authenticate a publisher or qualify an opaque binary."
+    },
+    {
+      "id": "S45",
+      "title": "Vx diagnostics renderer",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/diagnostics_json.rs",
+      "inspected": "vx-diagnostics-v1 verdict from error count, optional file and span, nullable code, traffic and resident sets.",
+      "limits": "An admitted warning is possible. Counts and projected traffic do not measure latency."
+    },
+    {
+      "id": "S46",
+      "title": "Vx editor analysis",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/ide/mod.rs",
+      "inspected": "Analysis snapshots, hover, definition lookup and diagnostics staging; no text or no scratch file can return an empty list.",
+      "limits": "This helper is not the admission renderer. No end-to-end IDE failure observed."
+    },
+    {
+      "id": "S47",
+      "title": "Vx Book: linking",
+      "url": "https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/linking.md",
+      "inspected": "Runtime, dispatch and libffi dependencies; link failures versus runtime loader lookup.",
+      "limits": "Linking an object is not evidence of a standalone executable or a general plugin ABI."
     }
   ],
   "features": {
@@ -277,11 +354,12 @@
     },
     "F03": {
       "support": "language",
-      "note": "Structs, 2-6 element tuples, enums with payload and unit variants, nested destructuring and match over literals, tuples and variants; the general exhaustiveness rule is not stated, there is no if let, and recursive types need Box.",
+      "note": "Structs, tuples, enums and nested patterns. E3020 requires enum variant coverage or a wildcard even in statement position; other scrutinees need a fallback in value position. Recursive data needs indirection.",
       "sources": [
         "S5",
         "S6",
-        "S7"
+        "S7",
+        "S39"
       ]
     },
     "F04": {
@@ -310,12 +388,11 @@
       ]
     },
     "F07": {
-      "support": "partial",
-      "note": "Closure literals exist (core::ops callable types, comptime closures, iterator adaptors take closures); a closure holding a reference cannot be returned or stored (E4005) and closure literals cannot yet return void. Capture modes are not documented.",
+      "support": "language",
+      "note": "Named function pointers and closures are distinct. Captures copy scalar reads, borrow aggregate reads or mutably borrow updates; moving a struct restricts repeat calls. Only closures without captured locals can be returned.",
       "sources": [
-        "S7",
-        "S9",
-        "S13"
+        "S37",
+        "S38"
       ]
     },
     "F08": {
@@ -335,18 +412,20 @@
     },
     "F10": {
       "support": "partial",
-      "note": "Structs with impl methods and associated functions and single-owner Box; field visibility and opaque types are not documented.",
+      "note": "Structs with impl methods, associated functions and single-owner Box. The API comparison counts types without visibility levels; field hiding and general opaque types remain unverified.",
       "sources": [
         "S5",
-        "S7"
+        "S7",
+        "S33"
       ]
     },
     "F11": {
       "support": "language",
-      "note": "Methods in impl blocks with explicit self receivers (&T, &mut T or by value) and Type::fn associated functions; there is no implicit self. Operator overloading is not documented.",
+      "note": "Explicit self receivers and associated functions. Implement core::ops traits such as Add for user-defined arithmetic; equality uses PartialEq.",
       "sources": [
         "S5",
-        "S7"
+        "S7",
+        "S40"
       ]
     },
     "F12": {
@@ -359,18 +438,21 @@
     },
     "F13": {
       "support": "partial",
-      "note": "Static monomorphization is described. The book's opt-in dispatch aside does not establish dynamic syntax or dynamic loading.",
+      "note": "Generic dispatch specializes statically. Named function pointers can be passed and called indirectly, but the generic chapter’s opt-in aside does not establish dynamic trait objects. Device dispatch uses a separate library.",
       "sources": [
         "S8",
-        "S36"
+        "S36",
+        "S37",
+        "S47"
       ]
     },
     "F14": {
       "support": "unknown",
-      "note": "No class or implementation-inheritance construct appears in the inspected book pages, and the stdlib reference states Vx has no supertraits or subtraits yet; implementation inheritance is documentation silence, not established absence.",
+      "note": "The pinned parser and Program represent structs, traits and impls. Copying a default method into an impl is not class inheritance; no base-class relation established.",
       "sources": [
-        "S5",
-        "S13"
+        "S13",
+        "S41",
+        "S42"
       ]
     },
     "F15": {
@@ -495,19 +577,21 @@
     },
     "F28": {
       "support": "partial",
-      "note": "comptime blocks and closures with stated restrictions, if comptime branch pruning and Topology::Current; v0.0.2 notes add macro_rules in item position; derive is not documented.",
+      "note": "comptime, branch pruning and item macros. The parser rejects #[derive(...)]; field-based Send/Sync derivation is a narrower, compiler-provided mechanism.",
       "sources": [
-        "S5",
         "S9",
-        "S17"
+        "S17",
+        "S39",
+        "S41",
+        "S42"
       ]
     },
     "F29": {
       "support": "unknown",
-      "note": "Runtime reflection, annotations and dynamic evaluation are not documented in the inspected book pages. Documentation silence, not established absence.",
+      "note": "The parser explicitly rejects #[...] item attributes. Runtime reflection and dynamic evaluation remain unverified; serialized compiler interfaces do not imply either.",
       "sources": [
-        "S9",
-        "S13"
+        "S41",
+        "S44"
       ]
     },
     "F30": {
@@ -521,37 +605,44 @@
     },
     "F31": {
       "support": "absent",
-      "note": "The pinned README says no package manager. --package maps a name to a directory, not dependency resolution.",
+      "note": "The pinned README says no package manager. --package maps a name to a directory. A .vxlib format version is not a lockfile or a publisher identity.",
       "sources": [
         "S19",
-        "S33"
+        "S33",
+        "S44"
       ]
     },
     "F32": {
       "support": "tooling",
-      "note": "Formatter, LSP, versioned JSON admission verdicts, --audit and --no-trusted-code. Auditing source does not inspect opaque .vxlib internals.",
+      "note": "Versioned admission JSON and trusted-code audits, formatter, LSP and interface diff. Empty editor diagnostics are not a verdict. Opaque library bodies and changes to generic bounds escape these source or interface checks.",
       "sources": [
         "S14",
         "S15",
-        "S33"
+        "S33",
+        "S43",
+        "S45",
+        "S46"
       ]
     },
     "F33": {
       "support": "tooling",
-      "note": "vxc defaults to JIT and emits native objects through MLIR/LLVM; NVIDIA PTX and Apple CoreML routes and remote workers are documented with what has run; prebuilt toolchains only for macOS Apple Silicon and Linux x86_64.",
+      "note": "vxc defaults to JIT and emits native objects through MLIR/LLVM; NVIDIA PTX and Apple CoreML routes and remote workers are documented with what has run; prebuilt toolchains only for macOS Apple Silicon and Linux x86_64. Native linking may still require runtime and dispatch libraries.",
       "sources": [
         "S1",
         "S2",
         "S14",
-        "S16"
+        "S16",
+        "S47"
       ]
     },
     "F34": {
       "support": "unknown",
-      "note": "General admission and trusted-code diagnostics are not an agent-specific contract or comparative authoring study.",
+      "note": "A CLI verdict, a partial API comparison and editor analysis are distinct. None demonstrates a revision-bound agent workflow or better repairs.",
       "sources": [
-        "S1",
-        "S33"
+        "S33",
+        "S43",
+        "S45",
+        "S46"
       ]
     }
   },
@@ -562,11 +653,11 @@
     "tradeoffs": "Static placement adds model maintenance and annotation/checking cost. Missing startup latency and contention can invalidate performance estimates; source-level guarantees still depend on lowering and hardware [S3].",
     "boundary": "Proposed falsifiers: inaccessible-device read, absent transfer path, capacity exceeded, stale machine declaration and a lowering that omits synchronization. Independent transfer/event traces and real hardware obligations must remain separate [S1,S3].",
     "alternatives": "Compare ordinary CPU storage and explicit host APIs before topology types; compare the current compiler layout with a flat arena/index representation only after profiling. No backend or memory-family replacement selected [S1,S3].",
-    "anvl_action": "research/languages/vx.md routes compiler layout to B8/B10 and placement/resource checks to B2/B5/B6/B7. Reuse existing consumers; no new implementation prerequisite [S1,S2,S3].",
+    "anvl_action": "research/languages/vx.md routes frontend and proof checks to B8/B10, placement checks to B2/B5/B6/B7 and interface omission controls to B8/B9. Reuse existing consumers; no implementation prerequisite [S3,S27,S43,S46].",
     "experiment": "Unrun proposals: unchanged-semantics frontend comparison with compile time/RSS and deterministic outputs; small transfer/capacity model with independent traces, hostile metadata and runtime checks. Include serial control and amortization costs; stop on safety failure or no useful total benefit [S1,S3]. Before eliminating a contract check, mutate the value after establishing its fact. A stale proof must not turn a failing check into success [S27,S28].",
-    "ai_native": "Structured diagnostics and visible costs may aid repair, but no comparative AI-authoring study was inspected. Hardware for AI workloads is distinct from evidence of better AI-assisted programming [S1,S2].",
-    "open_questions": "Partial review: dynamic dispatch, inheritance, reflection and agent-specific guarantees remain unestablished. Check recovery beyond fail-stop, struct invariant preservation and actual lowering before relying on them. Lean checks a model, not compiler correctness [S8,S23,S26,S30,S33,S36]."
+    "ai_native": "B8: compare ordinary diagnostics against revision-bound results under equal edit and token budgets. Force analysis failure after a bad edit; an empty IDE list must never count as admission. Measure correct repairs, stale accepts, retries and latency. No comparative study or agent advantage established [S45,S46].",
+    "open_questions": "Scoped review only. Dynamic trait dispatch, inheritance, reflection, durable recovery and AI productivity remain unestablished. Recheck on concrete syntax, an implemented recovery contract or comparable trials. Lean checks a model, not compiler correctness [S8,S23,S30,S36,S41,S42,S46]."
   },
-  "review_status": "partial_review",
+  "review_status": "documented_review",
   "executed": false
 }

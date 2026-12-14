@@ -26,7 +26,7 @@ not a guarantee. A decision-time review takes precedence over the calendar.
 
 | Interval | Projects | Reason |
 | --- | --- | --- |
-| Weekly | `blood`, `sun`, `vx`, `kaikai` | Partial reviews with changing interfaces or pending compiler evidence. |
+| Weekly | `blood`, `sun`, `vx`, `kaikai` | Fast-changing interfaces and pending compiler evidence. Use the [revision-specific triggers](README.md#december-reviews). |
 | Every two weeks | `rust`, `lean`, `zig`, `mojo`, `moonbit` | Bootstrap, verification tooling, active release candidates and native comparisons. A release does not change a pin. |
 | Every six weeks | `poly` and all other unlisted active roster IDs | Rotate oldest first, including previously reviewed projects. |
 | Every thirteen weeks | `ada-spark`, `cpp`, `dafny`, `datalog-souffle`, `dada`, `austral` | Standards, selected assurance comparisons and less frequent upstream snapshots. |
@@ -120,7 +120,13 @@ history or a rerun of any external compiler. These selected deltas do not
 redate older evidence. The versioned project notes cover [Sun](sun.md),
 [Vx](vx.md), [Kaikai](kaikai.md) and [Blood](blood.md). For Blood, distinguish
 the [compiler tree](https://github.com/anomalyco/blood) from the December 11
-[application releases](https://blood-lang.org/changelog.md).
+[application releases](https://blood-lang.org/changelog.md) and the newer
+[distribution recipes](https://github.com/anomalyco/homebrew-tap/blob/c314bee153c402cb4c5d896fd7297186c62f4ff0/bgrep.rb).
+The subsequent reviews used Sun e92b06e, Vx b674257, Kaikai 0.207.0
+(daba499) and Blood 5a34411 plus tap c314bee. Compare intervening changes
+against those sources, not the original partial screenings. Blood compiler
+publication reopens ownership, refinement and cache-invalidation claims;
+a utility version bump alone does not.
 
 | Subject and primary source | What changed or was checked | Decision and smallest useful check |
 | --- | --- | --- |

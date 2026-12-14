@@ -2,7 +2,7 @@
   "id": "sun",
   "reviewed_on": "2026-12-14",
   "version_scope": "S1-S28: rolling documentation and repository inspected 2026-10-05/12, including namo_complete's older fda0b191180f report. S29 onward: targeted 2026-12-14 source check at namo-robotics/sun e92b06ee277a87f64250d2aa8d500a4c1de399a0; where the accounts differ the pinned notes supersede October. Unrevisited cells remain dated, not validated for this commit. No Sun execution.",
-  "coverage_note": "Only 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support. 2026-10-12 check: rechecked all 17 existing claims against re-read S1-S6 (no support changes; notes of F19.copy_semantics, F20.destructors, F04.slice and F32.test_runner extended with S9/S14/S17/S18 conflicts and detail); added 129 questions (33 in F03/F04/F07/F12/F15/F23/F24) from record sources S9-S27; no execution. 2026-12-14: targeted source corrections on errors, captures, interfaces, arenas and cleanup. Pinned upstream tests were read, not run. No claim of parity across targets.",
+  "coverage_note": "Initially 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support. 2026-10-12 check: rechecked all 17 existing claims against re-read S1-S6 (no support changes; notes of F19.copy_semantics, F20.destructors, F04.slice and F32.test_runner extended with S9/S14/S17/S18 conflicts and detail); added 129 questions (33 in F03/F04/F07/F12/F15/F23/F24) from record sources S9-S27; no execution. 2026-12-14: targeted source corrections on errors, captures, interfaces, arenas and cleanup. Pinned upstream tests were read, not run. No claim of parity across targets. The completed broad review also checked ABI validation, specialization scope, build inputs, editor freshness and library boundaries. Unrevisited answers retain their original dates.",
   "sources": [],
   "claims": [
     {
@@ -124,9 +124,10 @@
         "F31.artifact_integrity"
       ],
       "support": "tooling",
-      "note": "Downloaded target-specific .moon dependencies name a SHA256 in config; complete download/archive/verification implementation not audited.",
+      "note": "SHA-256 for downloaded Moon and binary dependencies; validation reuse depends on bytes, compiler, runtime libraries, target and compilation settings, not timestamps. Neither mechanism establishes trust.",
       "sources": [
-        "S4"
+        "S54",
+        "S56"
       ]
     },
     {
@@ -145,9 +146,9 @@
         "F32.incremental_compilation"
       ],
       "support": "partial",
-      "note": "Unchanged config builds skip compilation; fine-grained incremental parsing/checking and invalidation correctness not established.",
+      "note": "Builds reuse unchanged artifacts, distinguish test-only edits and cache payload validation. Not proof of fine-grained front-end incrementality or correct invalidation.",
       "sources": [
-        "S1"
+        "S56"
       ]
     },
     {
@@ -158,7 +159,8 @@
       "support": "tooling",
       "note": "sun -c emits a native executable and sun file.sun performs JIT execution according to documentation; no local run.",
       "sources": [
-        "S1"
+        "S1",
+        "S62"
       ]
     },
     {
@@ -169,7 +171,8 @@
       "note": "--target and target-specific library configuration documented; no cross-target artifacts executed here and bundles are not universal binaries.",
       "sources": [
         "S1",
-        "S4"
+        "S4",
+        "S56"
       ]
     },
     {
@@ -897,7 +900,8 @@
       "support": "language",
       "note": "Parameters may be bounded by builtin traits (_Numeric, _Integer, _Float) or interfaces, checked at use sites; unconstrained member access is an error.",
       "sources": [
-        "S16"
+        "S16",
+        "S63"
       ]
     },
     {
@@ -905,10 +909,10 @@
         "F15.specialization"
       ],
       "support": "language",
-      "note": "All generics are monomorphized per type combination; constraint-only overloads are a roadmap item.",
+      "note": "Monomorphization prepares signatures then checks queued bodies in definition scope. Recognized compiled instances and repeated requests can reuse work.",
       "sources": [
-        "S16",
-        "S23"
+        "S61",
+        "S63"
       ]
     },
     {
@@ -919,7 +923,8 @@
       "note": "Builtin array<T, N> carries a compile-time size, but user generic value parameters (array<T, const N>) are only planned.",
       "sources": [
         "S9",
-        "S23"
+        "S23",
+        "S45"
       ]
     },
     {
@@ -951,9 +956,9 @@
         "F18.namespaces"
       ],
       "support": "language",
-      "note": "Dotted names declare nested modules reached by qualified names; using imports names for one source file; the entrypoint manifest declares dependencies.",
+      "note": "Dotted declarations define nested modules. A using directive applies within its file, function or module scope; loading libraries is separate.",
       "sources": [
-        "S4"
+        "S52"
       ]
     },
     {
@@ -963,7 +968,7 @@
       "support": "language",
       "note": "public is the only modifier; private items are reachable in the declaring module and its children.",
       "sources": [
-        "S4"
+        "S52"
       ]
     },
     {
@@ -971,10 +976,12 @@
         "F18.separate_compilation"
       ],
       "support": "tooling",
-      "note": ".moon bundles carry compiled code and type metadata, pin exact binary hash and compiler version, and must be rebuilt after format changes.",
+      "note": "Moon imports are checked against target and required capabilities. Content identity is not ABI equivalence; different revisions can be compatible and a changed experimental fingerprint alone need not reject.",
       "sources": [
-        "S4",
-        "S24"
+        "S52",
+        "S53",
+        "S54",
+        "S55"
       ]
     },
     {
@@ -1243,7 +1250,8 @@
       "support": "partial",
       "note": "HttpServer serves HTTP/1.1 one connection at a time, parses headers but not bodies and always closes the connection.",
       "sources": [
-        "S19"
+        "S19",
+        "S44"
       ]
     },
     {
@@ -1252,9 +1260,9 @@
         "F30.tls"
       ],
       "support": "partial",
-      "note": "Optional first-party tls.moon embeds static OpenSSL with always-on certificate and hostname verification against the system CA store; HttpsClient get/post decode Content-Length or chunked bodies; IPv4 only.",
+      "note": "OpenSSL-backed tls bundle verifies chain and hostname, GET/POST decode Content-Length or chunked bodies. Trust defaults to system CA store, with environment overrides.",
       "sources": [
-        "S26"
+        "S64"
       ]
     },
     {
@@ -1265,7 +1273,8 @@
       "support": "absent",
       "note": "HttpsClient does not follow redirects (301/302 are returned) and opens one connection per request without reuse.",
       "sources": [
-        "S26"
+        "S26",
+        "S64"
       ]
     },
     {
@@ -1325,10 +1334,9 @@
         "F31.package_manager"
       ],
       "support": "partial",
-      "note": "sun-config.json dependencies take git URLs with versions, configs or paths, and downloaded bundles need SHA-256 hashes; the Moon package manager is 'coming soon'.",
+      "note": "Configuration selects local, Git and artifact dependencies. sun dep install supports dry-run; resolving a dependency can itself download or build it. This does not establish a registry or universal version solver.",
       "sources": [
-        "S1",
-        "S4"
+        "S56"
       ]
     },
     {
@@ -1336,9 +1344,9 @@
         "F31.reproducible_build"
       ],
       "support": "partial",
-      "note": "Moon pins exact binary hash and compiler version and 'prioritizes reproducibility'; the full input/environment set is not specified.",
+      "note": "Declared inputs, tools and outputs are hashed for preparation steps; Git can name moving branches as well as commits. Not proof of reproducible artifacts.",
       "sources": [
-        "S4"
+        "S56"
       ]
     },
     {
@@ -1355,12 +1363,13 @@
       "ids": [
         "F32.language_server"
       ],
-      "support": "partial",
-      "note": "sun-lsp ships with the compiler and the VS Code extension uses it for formatting and test discovery; completion/navigation/diagnostic features are not documented.",
+      "support": "tooling",
+      "note": "sun-lsp supplies hover, definition, references, rename and diagnostics. Autocomplete remains a roadmap item.",
       "sources": [
-        "S1",
-        "S18",
-        "S22"
+        "S45",
+        "S57",
+        "S58",
+        "S59"
       ]
     },
     {
@@ -1381,7 +1390,8 @@
       "support": "absent",
       "note": "WebAssembly is listed as a planned roadmap item, not a current target.",
       "sources": [
-        "S23"
+        "S23",
+        "S45"
       ]
     },
     {
@@ -1426,6 +1436,70 @@
         "S29",
         "S30",
         "S42"
+      ]
+    },
+    {
+      "ids": [
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "projects selects workspace members. A matching local provider wins over a remote dependency; local build failure does not silently switch providers.",
+      "sources": [
+        "S56"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "LSP publishes severity, source, message and range with document version. Fallback ranges can point to the start of the file; no stable code contract established.",
+      "sources": [
+        "S59",
+        "S60"
+      ]
+    },
+    {
+      "ids": [
+        "F34.semantic_edits"
+      ],
+      "support": "partial",
+      "note": "Rename resolves declarations and occurrences, refuses library or builtin interface cases and validates identifiers. Not evidence that the resulting program is rechecked.",
+      "sources": [
+        "S57",
+        "S58"
+      ]
+    },
+    {
+      "ids": [
+        "F34.freshness_checks"
+      ],
+      "support": "partial",
+      "note": "Edits and saves clear analysis caches; diagnostics publish a version. Returned rename edits use unversioned URI ranges, so stale apply rejection is not established.",
+      "sources": [
+        "S57",
+        "S59",
+        "S60"
+      ]
+    },
+    {
+      "ids": [
+        "F30.dns"
+      ],
+      "support": "partial",
+      "note": "resolve_host_ipv4 selects the first A record in network byte order and throws on lookup failure or no IPv4 address. Cache and cancellation policy unverified.",
+      "sources": [
+        "S44"
+      ]
+    },
+    {
+      "ids": [
+        "F30.xml"
+      ],
+      "support": "standard_library",
+      "note": "UTF-8 parsing into owned trees or events over a borrowed complete string, writing and namespaces. DTDs and custom entities rejected. Not an assurance about arbitrary resource limits.",
+      "sources": [
+        "S44"
       ]
     }
   ]

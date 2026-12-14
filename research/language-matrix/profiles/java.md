@@ -83,7 +83,7 @@ Pin collector, package repository/plugin authority and deployment target for con
 | [F29](../features/f29.md) | partial | java.lang.reflect and annotation APIs expose runtime metadata for adapters; erased generic information and module access constrain use. | [S1](#source-s1), [S6](#source-s6) |
 | [F30](../features/f30.md) | library | I/O, networking, time and cryptographic APIs; database coverage outside java.base review. | [S6](#source-s6) |
 | [F31](../features/f31.md) | tooling | Maven resolves transitive artifacts with nearest-definition mediation; package tooling is not part of Java semantics. | [S8](#source-s8) |
-| [F32](../features/f32.md) | partial | Versioned specifications/API and launcher tools; complete editor/test workflow not audited. | [S6](#source-s6) |
+| [F32](../features/f32.md) | partial | The JDK 25 launcher distinguishes class, JAR, module and source-file modes. No editor or test workflow guarantee follows. | [S13](#source-s13) |
 | [F33](../features/f33.md) | partial | Runtime image and foreign integration documented; portable/native cost not measured. | [S6](#source-s6) |
 | [F34](../features/f34.md) | partial | Static APIs and exact dependency selection support tooling; stale declarations/foreign contracts still need runtime validation. | [S1](#source-s1), [S6](#source-s6), [S8](#source-s8) |
 
@@ -182,3 +182,11 @@ Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime exec
 Inspected: Release notes dated 2026-09-15 and JEP list: 532 primitive patterns fifth preview, 531 lazy constants third preview, 533 structured concurrency seventh preview, 537 Vector API twelfth incubator, 523 G1 default everywhere, 534 compact object headers by default, 527 post-quantum TLS key exchange. No JEP 401 or scoped-values entry.
 
 Limits: Fetched 2026-10-12; documentary review only, no compiler or runtime execution.
+
+## Source S13
+
+[JDK 25 java launcher](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)
+
+Inspected: 2026-12-14 focused check: Launch modes and arguments, including source-file mode.
+
+Limits: JDK 25 manual, not an execution check.

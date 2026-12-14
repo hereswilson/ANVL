@@ -78,7 +78,7 @@ Documentation covers the scoped type, memory, library, staging and build boundar
 | [F24](../features/f24.md) | partial | Safety/trait obligations; general effects/authority not established. | [S2](#source-s2), [S5](#source-s5) |
 | [F25](../features/f25.md) | partial | Async capture/Future; executor and cancellation policies separate. | [S1](#source-s1), [S4](#source-s4) |
 | [F26](../features/f26.md) | library | Threads, channels, locks and atomics. | [S4](#source-s4) |
-| [F27](../features/f27.md) | unknown | Not established in this source review; see open_questions before using this capability. | unverified |
+| [F27](../features/f27.md) | partial | The external ractor-supervisor crate offers restart strategies with limits. This is not a Rust standard-library supervision or durable replay guarantee. | [S17](#source-s17) |
 | [F28](../features/f28.md) | language | Declarative/procedural macros; compile-time host authority remains. | [S13](#source-s13), [S14](#source-s14) |
 | [F29](../features/f29.md) | partial | Any/metadata facilities, not complete runtime reflection. | [S4](#source-s4) |
 | [F30](../features/f30.md) | partial | Files/network/process/time; database/crypto not full std suite. | [S4](#source-s4) |
@@ -214,3 +214,11 @@ Limits: Targeted rules, not an exhaustiveness algorithm proof.
 Inspected: Read 2026-10-12: release index (1.99.0 dated 2026-10-01 is newest) and the 1.95.0-1.99.0 posts: if-let guards and cfg_select! (1.95), Range types (1.96), no language changes in 1.97/1.98, C-variadic definitions (1.99).
 
 Limits: Announcements summarize stabilizations; normative rules remain the Reference/std pages. No execution.
+
+## Source S17
+
+[Ractor configured supervision policies](https://docs.rs/ractor-supervisor/latest/ractor_supervisor/)
+
+Inspected: Reused D158 from the detailed review; not a new release check. ractor-supervisor 0.2.0: static/dynamic/task supervisors, OneForOne/OneForAll/RestForOne, restart modes, max_restarts/max_window meltdown and named spawn requirements.
+
+Limits: Provider policy; meltdown is abnormal shutdown, not recovery from arbitrary corrupted persistent state.

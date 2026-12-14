@@ -25,7 +25,7 @@ new features or cross-language benchmarks.
 
 The owner-requested [deep-review successor and generated matrix](../language-matrix/README.md)
 covers all 49 catalogued language/families, Lean and the twelve queued candidates,
-plus Sun, Vx, Kaikai, [Blood](blood.md) and the [four December reviews](#december-reviews):
+plus the [eight additions reviewed in December](#december-reviews):
 70 ids in the
 [roster](../language-matrix/roster.json) as of 2026-12-14.
 Use its live per-language documentary state, source-qualified feature cells and
@@ -179,7 +179,7 @@ no prose note in this folder; their generated profiles are
 [Effekt](../language-matrix/profiles/effekt.md), [Mojo](../language-matrix/profiles/mojo.md),
 [Nix](../language-matrix/profiles/nix.md) and [Dhall](../language-matrix/profiles/dhall.md).
 Those 53 prose notes are linked here. The 2026-12-14 addition of
-[Blood](blood.md) brought the total to 54 notes. The four December reviews
+[Blood](blood.md) brought the total to 54 notes. MoonBit, Poly, Dada and Austral
 bring it to 58 notes plus the twelve profiles above.
 
 ## Additional language review queue
@@ -227,7 +227,7 @@ campaign census as historical; do not count queued names as completed screenings
 
 ### December reviews
 
-**Complete for these four source snapshots, December 14, 2026 UTC.** The
+**Complete for these eight source snapshots, December 14, 2026 UTC.** The
 [broad matrix](../language-matrix/MATRIX.md) records each as
 `documented_review`. All 34 families were considered for each, including
 explicit unknowns. No external compiler was run. A complete review describes
@@ -239,10 +239,31 @@ what is known at a revision, not the last word on a living project.
 | [Poly](poly.md) | Check inputs outside the modeled domain. Count a correct delivery, not just checker acceptance. | Domain defaults, agent study, retry key or expiry rules change. |
 | [Dada](dada.md) | Distinguish checking, code generation and actual execution. Reuse the existing mixed-operator cases. | Grammar and implementation converge, or component emission, liveness or execution becomes available. |
 | [Austral](austral.md) | Make ownership on refusal explicit and test host authority independently of types. | Allocation failure, linearity, built-in access or foreign interfaces change. |
+| [Sun](sun.md) | Invalidate a package after target, runtime or content changes, even with an unchanged timestamp. Recheck rename inputs. | Bundle validation, cache keys or edit preconditions change. |
+| [Vx](vx.md) | Separate missing diagnostics from completed checking. Test a tightened constraint against an existing client. | Staging errors or interface comparison rules change. |
+| [Kaikai](kaikai.md) | Distinguish byte and scalar offsets. On a skipped branch, check both the missing read and the required release. | Text operations, ownership lowering or resource accounting change. |
+| [Blood](blood.md) | Check exact command semantics before timing a shortcut. Test a false candidate and the last legal offset. | Compiler or library source appears, or the plan guards, CPU selection or CLI contract change. |
 
 The [watch](watch.md#per-project-cadence) screens for those changes. Keep
 older observations attached to their revisions. A material change reopens
 the affected questions, not every language.
+
+### Coverage check
+
+On December 14 UTC, the earlier 66 reviews were checked against their
+recorded scope, references, boundary cases and proposed ANVL comparisons.
+We compared broad unknown/absent rows with the more precise child claims.
+A library or operating system feature can coexist with a language-level
+absence. The review found stale summaries, not grounds to discard a whole
+review. Corrections include [Mojo iteration](../language-matrix/profiles/mojo.md),
+[Racket restarts](../language-matrix/profiles/racket.md) and the
+[Java launcher citation](../language-matrix/profiles/java.md). Recovery
+examples in Go, Rust and Kotlin are explicitly external libraries.
+
+This was a record-level check with selected primary-source rechecks, **not**
+a reread of every URL or a test of each compiler. The [detailed matrix](../language-matrix/README.md)
+keeps investigated unknowns separate from questions nobody has reviewed yet.
+Use the current source and a real consumer test before relying on a mechanism.
 
 ## Evidence and disposition
 
@@ -261,10 +282,10 @@ The same dated addition now includes [Vx](vx.md) and [Kaikai](kaikai.md), bringi
 the live roster to 65. Vx routes placement/cost-model and compiler-layout questions
 to existing B2/B5/B6/B7/B8/B10 gates; Kaikai routes task/effect/memory composition,
 bounded compiler context and historical AI-tooling counterevidence to B3/B5/B6/B8/B9/B10.
-Both remain partial and unexecuted. Dossiers supply proposed controls and metrics;
+Both were partial and unexecuted at that checkpoint. Dossiers supply proposed controls and metrics;
 the generated matrices preserve omitted questions as unknown.
 
-2026-12-14: [Blood](blood.md) adds a partial comparison of guarded fast paths,
+2026-12-14: [Blood](blood.md) adds a scoped comparison of guarded fast paths,
 service requirements, typed failures and incremental checking. Its
 [profile](../language-matrix/profiles/blood.md) and
 [individual questions](../language-matrix/detail-profiles/blood.md) distinguish
@@ -280,7 +301,7 @@ tests pass, all 201 generated views pass freshness, and 843 local file links in
 11 edited source documents resolve (fragment targets were not checked). Vx has
 10 classified questions and 355 unreviewed; Kaikai has 12 and 353. These are
 documentary classifications, not features executed or independently qualified.
-The live matrix has 61 documented and four partial broad reviews, with no pending
+The October 5 matrix had 61 documented and four partial broad reviews, with no pending
 record shells; that is not comprehensive research completion. ANVL support and
 intent owners are unchanged.
 

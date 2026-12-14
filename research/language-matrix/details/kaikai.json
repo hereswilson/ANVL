@@ -1,8 +1,8 @@
 {
   "id": "kaikai",
   "reviewed_on": "2026-12-14",
-  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. At that checkpoint: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution. Targeted recheck 2026-12-14 UTC: 0.207.0 (daba499b6bfc8df8d7e5eca8424a5d60c9ca6247), S24-S38. These pinned sources supersede older claims only on the specified boundaries; no execution.",
-  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 10 existing claims against re-read S1, S2, S4, S5 and the companion book (S3 not re-read, HTTP 429); corrected 7 keys: 6 partial->language (F21.reference_counting, F24.effect_types/effect_handlers, F25.structured_tasks/cancellation, F26.isolation) and F33.aot_native partial->tooling; added 138 questions (44 in F03/F04/F07/F12/F15/F23/F24) from book sources S6-S22; no execution. 2026-12-14: S24-S38 recheck selected questions at 0.207.0; added F12.default_methods, F20.destructors, F31.workspace and F31.artifact_integrity. Corrected callback, purity, effect variable and wrapping support. Historical sources remain dated, not refreshed wholesale.",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun. 2026-10-12 check: repository VERSION now reads 0.141.0 (Hanga Roa edition, explicitly unstable before the Orongo edition) and the main branch page shows a single commit, so the earlier pin may no longer be browsable; re-read S1, S2, S4 and S5 and read the companion book source (chapters 1-9, 11-16 and appendix D, validated against 0.139.6) as S6-S23. At that checkpoint: the repository reference docs (design.md, effects.md, structured-concurrency.md) and the kaikai-lang.org book pages could not be fetched (HTTP 429), so classifications rest on the book, which calls itself a reading book rather than a reference, plus README/homepage; S3 was not re-read. No execution. Targeted recheck 2026-12-14 UTC: 0.207.0 (daba499b6bfc8df8d7e5eca8424a5d60c9ca6247), S24-S38. These pinned sources supersede older claims only on the specified boundaries; no execution. Documentary completion (same pin and date): S39-S52 replace the earlier short-circuit, text, list, region, actor, JSON and HTTP boundaries. Other book-era statements retain their original scope.",
+  "coverage_note": "Scoped documentary review. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes. 2026-10-12 check: rechecked all 10 existing claims against re-read S1, S2, S4, S5 and the companion book (S3 not re-read, HTTP 429); corrected 7 keys: 6 partial->language (F21.reference_counting, F24.effect_types/effect_handlers, F25.structured_tasks/cancellation, F26.isolation) and F33.aot_native partial->tooling; added 138 questions (44 in F03/F04/F07/F12/F15/F23/F24) from book sources S6-S22; no execution. 2026-12-14: S24-S38 recheck selected questions at 0.207.0; added F12.default_methods, F20.destructors, F31.workspace and F31.artifact_integrity. Corrected callback, purity, effect variable and wrapping support. Historical sources remain dated, not refreshed wholesale. Same-pin completion: S39-S52 correct mixed-era slicing, derivation, list stability, region accounting and capability boundaries. General cycles and restart policy remain explicitly unresolved.",
   "sources": [],
   "claims": [
     {
@@ -383,11 +383,12 @@
         "F04.sort_comparator"
       ],
       "support": "standard_library",
-      "note": "Lists are immutable, so list.sort and list.sort_by(xs, cmp) return sorted lists; comparators are passed explicitly. Stability and invalid-comparator behaviour are not stated.",
+      "note": "Immutable list.sort and list.sort_by return sorted lists using stable merge sort. The comparator returns an integer whose sign determines ordering; malformed comparators unassessed.",
       "sources": [
         "S5",
         "S10",
-        "S15"
+        "S15",
+        "S44"
       ]
     },
     {
@@ -405,9 +406,10 @@
         "F05.text_slicing"
       ],
       "support": "standard_library",
-      "note": "slice counts codepoints and byte_slice counts bytes, both returning Option.",
+      "note": "0.207.0 slice clamps byte endpoints and panics on a split codepoint; byte_slice returns None for invalid boundaries. char_slice counts codepoints and clamps. This supersedes both October descriptions.",
       "sources": [
-        "S10"
+        "S10",
+        "S43"
       ]
     },
     {
@@ -435,9 +437,10 @@
         "F05.numeric_conversion"
       ],
       "support": "partial",
-      "note": "Explicit conversion functions such as int_to_real and int_to_int32; a general string-to-number parser is not described.",
+      "note": "to_int parses decimal; to_int_radix documents bases 2–36 with None on invalid digits, bad radix or overflow. Formatting, locale and float round trips not established.",
       "sources": [
-        "S9"
+        "S9",
+        "S43"
       ]
     },
     {
@@ -834,11 +837,13 @@
       "ids": [
         "F19.regions"
       ],
-      "support": "partial",
-      "note": "Opt-in region blocks allocate in an arena freed wholesale without counters; detailed rules are deferred to another chapter.",
+      "support": "language",
+      "note": "Opt-in lexical arena blocks bulk-free chunks. Saturated counts bypass ordinary per-object release; teardown subtracts the arena live count. General escape safety not established.",
       "sources": [
         "S5",
-        "S18"
+        "S18",
+        "S41",
+        "S42"
       ]
     },
     {
@@ -846,10 +851,11 @@
         "F19.copy_semantics"
       ],
       "support": "partial",
-      "note": "Values crossing fibers are copied unless Perceus can move them; Vec copies only when shared.",
+      "note": "Vec may reuse unique storage. S30 specifies physical cross-thread copies; S18's move description is not proof of zero-copy transfer.",
       "sources": [
         "S10",
-        "S18"
+        "S18",
+        "S30"
       ]
     },
     {
@@ -1075,9 +1081,11 @@
         "F25.backpressure"
       ],
       "support": "standard_library",
-      "note": "Bounded actor mailboxes with BlockSender make producers wait; DropOldest/DropNewest drop without notifying.",
+      "note": "Bounded actor mailboxes can suspend a sender at a cancellation point, evict the oldest or drop the new message. Neither drop policy notifies the sender.",
       "sources": [
-        "S19"
+        "S19",
+        "S46",
+        "S47"
       ]
     },
     {
@@ -1115,9 +1123,11 @@
         "F27.supervision"
       ],
       "support": "partial",
-      "note": "Links, monitors and trap-exit let user code implement supervision; no supervisor trees or restart policies are provided.",
+      "note": "Links, monitors and trap-exit support user supervision. S45 puts configurable restart trees in ahu rather than the standard actor primitive; implementation not verified.",
       "sources": [
-        "S19"
+        "S19",
+        "S45",
+        "S46"
       ]
     },
     {
@@ -1125,10 +1135,12 @@
         "F28.derivation"
       ],
       "support": "language",
-      "note": "#[derive(...)] generates Show/Eq/Ord/Hash/Serialize impls for records whose fields implement them; #[derive(Json)] works on records but not sum types.",
+      "note": "Record derivation includes Show/Eq/Ord/Hash/Serialize. Unlike the earlier book, 0.207.0 describes Json derivation for both records and tagged sums, with runtime helpers for variant errors.",
       "sources": [
         "S7",
-        "S15"
+        "S15",
+        "S45",
+        "S51"
       ]
     },
     {
@@ -1214,10 +1226,12 @@
         "F30.json"
       ],
       "support": "standard_library",
-      "note": "encoding.json module and #[derive(Json)] for records.",
+      "note": "JSON binding supports records and sums. Extra record keys are ignored, but an unrecognized sum tag produces a located error.",
       "sources": [
         "S14",
-        "S15"
+        "S15",
+        "S45",
+        "S51"
       ]
     },
     {
@@ -1378,6 +1392,167 @@
       "note": "A Git commit identifies source in the cache, not publisher trust. The package reference defers separate SHA-256 checking of the cloned tree; no signature verification established.",
       "sources": [
         "S32"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "Compiler rewrites preserve skipping the RHS of and/or, including releasing the payload on the skipped edge. C regression fixture inspected, not run.",
+      "sources": [
+        "S37",
+        "S39",
+        "S40",
+        "S41"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "The list merge takes the left element on ties so list.sort_by preserves equal-key input order.",
+      "sources": [
+        "S44"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "index_of_loop scans until the first predicate match and returns Some(index), otherwise None.",
+      "sources": [
+        "S44"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "list.partition calls the predicate once per item and returns two lists in input order, not an in-place rearrangement.",
+      "sources": [
+        "S44"
+      ]
+    },
+    {
+      "ids": [
+        "F05.scalar_iteration"
+      ],
+      "support": "standard_library",
+      "note": "chars and char_indices traverse codepoints into lists. Repeating char_slice by index instead restarts a prefix walk on each call.",
+      "sources": [
+        "S43"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search"
+      ],
+      "support": "standard_library",
+      "note": "index_of returns a byte offset, char_index_of a codepoint position. Both use Some(0) for empty needle and None for absence. No normalization inferred.",
+      "sources": [
+        "S43"
+      ]
+    },
+    {
+      "ids": [
+        "F05.split_join"
+      ],
+      "support": "standard_library",
+      "note": "split returns a list, preserves empty edge fields, rejects empty separators and uses non-overlapping matches. join builds one string; allocation count unmeasured.",
+      "sources": [
+        "S43"
+      ]
+    },
+    {
+      "ids": [
+        "F21.cycle_collection"
+      ],
+      "support": "unknown",
+      "note": "Neither last-use decrements nor bulk freeing a scoped arena establish recovery of arbitrary unreachable strong cycles.",
+      "sources": [
+        "S18",
+        "S39",
+        "S42"
+      ]
+    },
+    {
+      "ids": [
+        "F27.restart_policy"
+      ],
+      "support": "unknown",
+      "note": "The design names a separate ahu layer for restart policy but does not establish its actual rate limits, escalation and shutdown behavior.",
+      "sources": [
+        "S45",
+        "S46"
+      ]
+    },
+    {
+      "ids": [
+        "F30.url_processing"
+      ],
+      "support": "standard_library",
+      "note": "net.url handles RFC 3986 references, retaining encoded components and supporting resolution. Not WHATWG; the HTTP module has a different parser.",
+      "sources": [
+        "S45",
+        "S48",
+        "S49"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http",
+        "F30.http_client"
+      ],
+      "support": "standard_library",
+      "note": "net.http issues plaintext HTTP/1.1 requests over NetTcp and returns status, headers and a buffered body. It opens a fresh connection per request and rejects https.",
+      "sources": [
+        "S48"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_server"
+      ],
+      "support": "partial",
+      "note": "read_request accepts a connection and a byte cap. These request helpers do not establish routing or a production server.",
+      "sources": [
+        "S48"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_redirects"
+      ],
+      "support": "standard_library",
+      "note": "request is single-hop. follow caps hops, rewrites selected POSTs and filters known credentials on origin changes. Custom secret headers and destination authorization remain caller concerns.",
+      "sources": [
+        "S48"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_timeouts"
+      ],
+      "support": "partial",
+      "note": "The socket API has timed receives, but http_exchange uses untimed reads. A Cancel effect cannot interrupt the documented blocking syscall; a total HTTP deadline remains unestablished.",
+      "sources": [
+        "S48",
+        "S50"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_pooling"
+      ],
+      "support": "partial",
+      "note": "net.http request opens and closes its own connection. Pooling is assigned to ahu as policy, not established here.",
+      "sources": [
+        "S45",
+        "S48"
       ]
     }
   ]

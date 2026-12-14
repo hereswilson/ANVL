@@ -78,7 +78,7 @@ Source access gaps are resolved for packages, macros, exclusivity and C++ bridgi
 | [F24](../features/f24.md) | partial | Assertions/preconditions; full effects/authority system unestablished. | [S1](#source-s1) |
 | [F25](../features/f25.md) | language | Async/task groups; cooperative cancellation. | [S3](#source-s3) |
 | [F26](../features/f26.md) | language | Actors and isolation; reentrancy remains. | [S3](#source-s3), [S5](#source-s5) |
-| [F27](../features/f27.md) | unknown | Durable recovery/supervision not established. | unverified |
+| [F27](../features/f27.md) | partial | Apple SwiftData can migrate persistent schemas in ordered stages. This platform mechanism is neither live code upgrade nor a general supervision policy. | [S18](#source-s18) |
 | [F28](../features/f28.md) | language | Typed macro expansion via SwiftSyntax. | [S12](#source-s12) |
 | [F29](../features/f29.md) | partial | Compile-time syntax structure; runtime reflection unreviewed. | [S12](#source-s12) |
 | [F30](../features/f30.md) | partial | Foundation service/data libraries; platform coverage differs. | [S16](#source-s16) |
@@ -222,3 +222,11 @@ Limits: Platform library availability differs; not every Apple API portable.
 Inspected: Read 2026-10-12: Swift 6.4 released 2026-09-15; ownership/noncopyable additions (UniqueArray, UniqueBox, Ref/MutableRef, noncopyable Equatable/Comparable/Hashable), async defer, cancellation shields, Embedded Swift existentials and untyped throws.
 
 Limits: Release summary; proposal texts carry the normative detail. No Swift execution.
+
+## Source S18
+
+[Apple WWDC25 SwiftData migration examples](https://developer.apple.com/videos/play/wwdc2025/291/)
+
+Inspected: Reused D145 from the detailed review; not a new release check. Transcript custom willMigrate/didMigrate, VersionedSchema, ordered SchemaMigrationPlan and iOS 26 lightweight stage.
+
+Limits: Selected primary sections inspected on 2026-10-03; no runtime execution or whole-provider audit.

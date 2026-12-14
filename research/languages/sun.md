@@ -1,17 +1,20 @@
-# Sun: focused screening and watch entry
+# Sun: documentary review and watch entry
 
-Added 2026-10-05 at owner request. **Partial documentary review; no Sun compiler,
-application, cross-target or GPU experiment executed.** This is a dated addition
+Added 2026-10-05 at owner request. **Scoped documentary review completed
+2026-12-14 UTC; no compiler, application, cross-target or GPU experiment
+executed.** This is a dated addition
 to the live roster, not an expansion or completion of frozen checkpoint 021.
 ANVL's language rules, support labels and LOG-005 delivery order are unchanged.
 
 [Source-qualified record](../language-matrix/records/sun.json) owns source scope
 and broad findings; [exact subfeatures](../language-matrix/details/sun.json) owns
-the classified questions (21 on 2026-10-05, 150 on 2026-10-12, 153 on
+the classified questions (21 on 2026-10-05, 150 on 2026-10-12, 159 on
 2026-12-14). The
 [generated profile](../language-matrix/profiles/sun.md) and
 [individual-feature view](../language-matrix/detail-profiles/sun.md) leave the
-other questions unknown. Unknown does not mean absent or investigated.
+other questions unknown. All 34 groups have scoped findings. Advanced typing
+and distributed recovery remain unresolved; lifetimes do not establish proof
+types, and planned middleware does not establish supervised recovery.
 
 ## What is useful, and what is not established
 
@@ -53,7 +56,7 @@ whole-language deep dive or speed/productivity comparison.
 ## 2026-12-14 source check
 
 At [e92b06e](https://github.com/namo-robotics/sun/tree/e92b06ee277a87f64250d2aa8d500a4c1de399a0),
-the following supersede October. S29–S51 in the record link to the pinned files.
+the following supersede October. S29–S64 in the record link to the pinned files.
 These are upstream contracts and test expectations, not local test results.
 
 - **Failures:** `throws` permits unwinding; the compiler checks the call
@@ -83,6 +86,32 @@ These are upstream contracts and test expectations, not local test results.
   type alone and require the test to catch it. Reject any cross-context
   object, mismatch or nondeterminism. Compare wall time and peak memory before
   keeping extra caching. Synthetic layouts do not replace target runs.
+- **Package reuse, B9/B10:** a name chooses a provider; bytes identify an
+  artifact; neither establishes compatibility. The driver checks imports
+  before exposing scopes, including target and required capabilities. A
+  different experimental compiler fingerprint alone need not reject a bundle.
+  Workspace providers can override downloads; Git branches can move. A
+  checksum neither pins the build environment nor authorizes build hooks
+  (S52–S56). When reusing native artifacts, compare clean checks to cached
+  checks: preserve name and timestamp but change the bytes, then change only
+  target or runtime. Require fresh validation and the same decision as the
+  clean path, including rejection of incompatible inputs. Include an unchanged
+  hit and a deliberately stale result. Measure rebuild time and cache bytes.
+  This does not relax ANVL’s existing SDK or exact-identity requirements.
+- **Editor repair, B8:** Sun resolves rename sites and refuses certain library
+  edits. Versioned diagnostics do not make the returned edits versioned
+  (S57–S60). When comparing semantic rename to text replacement, hand-label a
+  declaration, use and unrelated shadow. Change a second file between proposal
+  and apply. Only the first two sites may change on a fresh input; a stale
+  proposal must stop or be rechecked before writing anything. Track wrong
+  edits, repair time and review effort, not the presence of a JSON interface.
+- **Generics, F15:** Sun queues specialized bodies after preparing signatures.
+  Bodies see the definition’s scope; LLVM generation consumes checked decisions
+  (S61–S63). At the generics design, compare fresh and reused specialization
+  with two callers shadowing a helper. For definition-site lookup, both must
+  select the original helper regardless of order; changing that helper must
+  invalidate both. Compare compile time, peak memory and binary size. This is
+  a candidate test, not selection of an ANVL generics model.
 
 ## Consumer routes and smallest discriminating checks
 
@@ -142,14 +171,14 @@ remain unchanged; this dossier and the matrix README record the separate live
 addition. Do not silently repin the old campaign or count these classifications
 as independently reviewed/accepted checkpoint021 research.
 
-## 2026-10-12 check
+## Historical 2026-10-12 check (superseded where noted above)
 
 Re-read S1-S8 (all inspected statements still present) and read the remaining
 documentation pages: builtin types, functions, control flow, match, enums,
 classes, interfaces, generics, errors, testing, standard library, C FFI,
 intrinsics, formatter, roadmap, architecture, SIMD, TLS and protobuf. No
 execution. No earlier classification was contradicted; notes were extended.
-The record stays a **partial review**: there is still no specification or
+The record then remained a **partial review**: there was no specification or
 versioned release (the package is `sun_0.dev`, the repository has no releases),
 and F17, F24 and F27 are undocumented.
 

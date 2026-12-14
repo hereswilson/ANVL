@@ -1,10 +1,12 @@
 # Kaikai research and consumer checks
 
-Added 2026-10-05 at owner request. **Partial documentary screening; no compiler,
-runtime or agent experiment executed locally.** The
+Added 2026-10-05 at owner request. **Documentary review completed 2026-12-14 UTC
+across F01–F34; no compiler, runtime or agent experiment executed locally.** The
 [source record](../language-matrix/records/kaikai.json) owns scope/version limits;
 [exact questions](../language-matrix/details/kaikai.json) cover 12 subfeatures
-on 2026-10-05, 150 on 2026-10-12 and 154 on 2026-12-14, not the whole language.
+on 2026-10-05, 150 on 2026-10-12 and 168 classified on 2026-12-14, plus two
+investigated but unresolved. Uncited questions and unrefreshed book-era
+examples are not claims about the current release.
 See the [generated profile](../language-matrix/profiles/kaikai.md).
 No ANVL support, accepted semantics or LOG-005 prerequisite changes.
 
@@ -47,8 +49,8 @@ These are unrun extensions to existing comparisons, not new prerequisites.
 | B5/B6, next memory/task consumer | Current single-owner/scoped-join controls versus counting plus isolated task scopes. Independent event/drop histories cover cross-scope handles through helpers/containers, child effects, failed siblings and non-yielding cancellation. | Copy bytes, counting/retention, peak memory and latency tails. Distinguish cancellation requested, observed and joined. Stop on safety/progress failures; warnings cannot be silently counted as rejections. |
 | B9/B10, next bootstrap or backend-parity gate | Existing bootstrap/reference controls versus self-host/C/native paths. Require independent literal semantic expectations and seeded wrong-lowering faults, not only matching outputs. | Build/rebuild time, memory and reproducibility with pinned inputs. Self-host fixed points and shared-frontend parity cannot establish complete correctness. |
 
-Units, regions, refinements and pipe-family ergonomics were only seen at overview
-level. They remain unreviewed comparison leads; no full implementation or
+The initial screening saw units, regions, refinements and pipe-family ergonomics
+only at overview level. See dated updates below. No full implementation or
 performance claims follow. At each activated owner, pin the implementation and
 check current limitations before execution. Reopen for changed semantics,
 measured user friction or a new real consumer, not a release number alone.
@@ -74,7 +76,7 @@ commit, so the earlier v0.130.0 pin may no longer be browsable.
 Not read (HTTP 429 from the fetch proxy): the kaikai-lang.org book pages
 (`/en/book/ch03`-`ch06`), `llms.txt`, and the repository reference docs
 `docs/design.md`, `docs/effects.md` and `docs/structured-concurrency.md` (S3).
-The record therefore stays a **partial review**: every broad cell now has a
+The record then remained a **partial review**: every broad cell had a
 classification, but it rests on a book that calls itself "a reading book, not a
 reference manual", in an edition the README calls unstable.
 
@@ -127,6 +129,39 @@ The following supersedes conflicting October notes, not the whole review.
   Keep ANVL's own checked arithmetic oracle.
 
 The reference also confirms mutable `var` cells and no protocol defaults.
-Cycle handling, actual short-circuit code generation and current agent
-performance remain open. Revisit at a relevant consumer or changed contract;
-none is a new implementation gate.
+
+## Same-pin completion: what changes for ANVL
+
+- **B2/B10, text traversal.** Both October slicing descriptions are obsolete.
+  In [core.string](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/core/string.kai), `slice` uses byte offsets and
+  panics on a split codepoint; `byte_slice` can return `None`. Repeated
+  `char_slice` calls walk from the start. Reuse ANVL's
+  [text cases](../../crates/anvl-elaborate/tests/source_text_queries.rs):
+  in `aé🦀`, the crab starts at byte 3, scalar 2. If repeated scalar queries
+  become hot, compare indexed lookup with a forward scan on doubling inputs.
+  Measure bytes visited, elapsed time and peak scratch space. Reject a mixed-up
+  index, altered logical read charge or no useful end-to-end gain.
+- **B5/B10, ownership during lowering.** The [compiler pass](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/compiler/perceus_payer.kai)
+  releases a payload on a skipped edge when only the right operand reads it.
+  The [fixture](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/examples/perceus/short_circuit_read_2146.kai) and
+  [C harness](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/Makefile) check output and tolerate fewer than
+  100 reported leaks, not exact balance. At the next related lowering change,
+  compare a guarded read with explicit branching. Require zero reads when
+  skipped, one when taken and one eventual release either way for a sole owner.
+  Force eager evaluation and omit the skipped release separately; reject a
+  test that misses either. Compare retained bytes and build/runtime cost.
+- **B7, only if outbound HTTP is authorized.** [net.http](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/net/http.kai)
+  layers redirects over sockets. Origin checks strip named credentials but
+  not custom secret headers; a cancellation annotation cannot interrupt the
+  default blocking read. Against single-hop denial, simulate a redirect to
+  an ungranted origin. Require zero second sends, even with credentials removed.
+  Stop on an escaped effect. No host grant or networking feature is proposed.
+
+The same pin also documents [stable list sorting](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/core/list.kai),
+[tagged JSON sums](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stdlib/encoding/json_bind.kai) and
+[bulk arena release](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/stage2/runtime/heap.h). The latter does not settle
+arbitrary strong cycles. The [library map](https://github.com/kaikailang-org/kaikai/blob/daba499b6bfc8df8d7e5eca8424a5d60c9ca6247/docs/stdlib-layout.md) assigns
+restart trees to `ahu`; actual escalation limits remain unverified. Reopen
+those questions at a relevant consumer or a changed implementation contract.
+Neither source inspection nor the dated author study qualifies emitted backend
+behavior, performance or current agent productivity.

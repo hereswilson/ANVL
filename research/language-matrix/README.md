@@ -5,11 +5,10 @@ The owner requested deeper coverage of all 49 catalogued language/families,
 Lean, and the twelve queued candidates: the original **62-comparator** scope.
 The owner added [Sun](../languages/sun.md), [Vx](../languages/vx.md) and
 [Kaikai](../languages/kaikai.md) on 2026-10-05, then [Blood](../languages/blood.md)
-on 2026-12-14. These first four additions remain partial. The next
-[four reviews](../languages/README.md#december-reviews) are complete for their
-cited snapshots: [MoonBit](profiles/moonbit.md), [Poly](profiles/poly.md),
-[Dada](profiles/dada.md) and [Austral](profiles/austral.md). The
-[live roster](roster.json) now covers **70 comparators plus ANVL**.
+on 2026-12-14. The [December reviews](../languages/README.md#december-reviews)
+close those four screenings and cover [MoonBit](profiles/moonbit.md),
+[Poly](profiles/poly.md), [Dada](profiles/dada.md) and [Austral](profiles/austral.md).
+The [live roster](roster.json) now covers **70 comparators plus ANVL**.
 Frozen campaign hashes, denominators and checkpoint 021 remain historical;
 the dated dossiers record additions separately rather than inflating them.
 The earlier Sun progress-ledger annotation could not be written; that frozen
@@ -18,8 +17,9 @@ path/hash or counters as today's coverage. Generated views derive
 current totals from the live owners. The [shared watch](../languages/watch.md)
 screens upstream changes without granting implementation or support promotion.
 The historical campaign remains complete within its original scope; it is not
-relabelled as comprehensive research. This successor remains in progress until
-the actual source reviews and reconciliation below are complete.
+relabelled as comprehensive research. The live **broad documentary** pass is
+complete for the cited snapshots. Individual questions, release freshness
+and executable comparisons remain separate; see the [coverage check](../languages/README.md#coverage-check).
 
 The retained [comprehensive campaign](../../experiments/process-018/comparative-research-campaign.md)
 reconciles these questions with historical, AI, architecture, ecosystem and

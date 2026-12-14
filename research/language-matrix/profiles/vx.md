@@ -4,7 +4,7 @@ Generated from the linked research record; no new runtime qualification.
 
 [Matrix](../MATRIX.md) · [Individual subfeatures](../detail-profiles/vx.md) · [Research method](../README.md)
 
-State: **partial_review**. Reviewed: 2026-12-14 UTC. Scope: Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC targeted update: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.
+State: **documented_review**. Reviewed: 2026-12-14 UTC. Scope: Oct 5 and Oct 12 rolling S1-S18 findings retained where not superseded. Dec 14 UTC documentary review: Nov 13 report (v0.0.4), v0.0.6 release notes and Vx source b6742579c91d394e434c0f532d1858e8ae7bce90 (README v0.0.7; not a tag or binary check). No execution.
 
 [Source record](../records/vx.json)
 
@@ -34,7 +34,7 @@ Compare ordinary CPU storage and explicit host APIs before topology types; compa
 
 ## ANVL implications
 
-research/languages/vx.md routes compiler layout to B8/B10 and placement/resource checks to B2/B5/B6/B7. Reuse existing consumers; no new implementation prerequisite [S1](#source-s1), [S2](#source-s2), [S3](#source-s3).
+research/languages/vx.md routes frontend and proof checks to B8/B10, placement checks to B2/B5/B6/B7 and interface omission controls to B8/B9. Reuse existing consumers; no implementation prerequisite [S3](#source-s3), [S27](#source-s27), [S43](#source-s43), [S46](#source-s46).
 
 ## Experiment
 
@@ -42,11 +42,11 @@ Unrun proposals: unchanged-semantics frontend comparison with compile time/RSS a
 
 ## AI native considerations
 
-Structured diagnostics and visible costs may aid repair, but no comparative AI-authoring study was inspected. Hardware for AI workloads is distinct from evidence of better AI-assisted programming [S1](#source-s1), [S2](#source-s2).
+B8: compare ordinary diagnostics against revision-bound results under equal edit and token budgets. Force analysis failure after a bad edit; an empty IDE list must never count as admission. Measure correct repairs, stale accepts, retries and latency. No comparative study or agent advantage established [S45](#source-s45), [S46](#source-s46).
 
 ## Open questions
 
-Partial review: dynamic dispatch, inheritance, reflection and agent-specific guarantees remain unestablished. Check recovery beyond fail-stop, struct invariant preservation and actual lowering before relying on them. Lean checks a model, not compiler correctness [S8](#source-s8), [S23](#source-s23), [S26](#source-s26), [S30](#source-s30), [S33](#source-s33), [S36](#source-s36).
+Scoped review only. Dynamic trait dispatch, inheritance, reflection, durable recovery and AI productivity remain unestablished. Recheck on concrete syntax, an implemented recovery contract or comparable trials. Lean checks a model, not compiler correctness [S8](#source-s8), [S23](#source-s23), [S30](#source-s30), [S36](#source-s36), [S41](#source-s41), [S42](#source-s42), [S46](#source-s46).
 
 ## Feature detail
 
@@ -54,18 +54,18 @@ Partial review: dynamic dispatch, inheritance, reflection and agent-specific gua
 | --- | --- | --- | --- |
 | [F01](../features/f01.md) | language | let (immutable) and let mut bindings, typed top-level const, if as an expression, fn with mandatory parameter/return types, early return and a bare final expression; shadowing and evaluation order are not documented. | [S5](#source-s5), [S6](#source-s6) |
 | [F02](../features/f02.md) | language | loop, while, break/continue and for over ranges or iterators. The December status and semaphore implementation agree on while, superseding October's conflict. | [S6](#source-s6), [S19](#source-s19), [S21](#source-s21) |
-| [F03](../features/f03.md) | language | Structs, 2-6 element tuples, enums with payload and unit variants, nested destructuring and match over literals, tuples and variants; the general exhaustiveness rule is not stated, there is no if let, and recursive types need Box. | [S5](#source-s5), [S6](#source-s6), [S7](#source-s7) |
+| [F03](../features/f03.md) | language | Structs, tuples, enums and nested patterns. E3020 requires enum variant coverage or a wildcard even in statement position; other scrutinees need a fallback in value position. Recursive data needs indirection. | [S5](#source-s5), [S6](#source-s6), [S7](#source-s7), [S39](#source-s39) |
 | [F04](../features/f04.md) | language | Array literals are shaped Tensor<T, [dims]> values (? for run-time dimensions, reshape without copy), plus std Vec, HashMap and HashSet; index bounds behaviour and sorting/searching APIs are not documented. | [S1](#source-s1), [S5](#source-s5), [S13](#source-s13) |
 | [F05](../features/f05.md) | partial | std::string String is listed and core::fmt formats integers with width/fill/alignment; encoding, slicing and text operations are not documented in the inspected pages. | [S13](#source-s13), [S16](#source-s16) |
 | [F06](../features/f06.md) | language | i8-i64, u8-u64, f16/f32/f64 with no implicit conversions (explicit as) and correctly rounded core::libm functions including f16/bf16 variants; run-time overflow behaviour is not documented. | [S5](#source-s5), [S13](#source-s13) |
-| [F07](../features/f07.md) | partial | Closure literals exist (core::ops callable types, comptime closures, iterator adaptors take closures); a closure holding a reference cannot be returned or stored (E4005) and closure literals cannot yet return void. Capture modes are not documented. | [S7](#source-s7), [S9](#source-s9), [S13](#source-s13) |
+| [F07](../features/f07.md) | language | Named function pointers and closures are distinct. Captures copy scalar reads, borrow aggregate reads or mutably borrow updates; moving a struct restricts repeat calls. Only closures without captured locals can be returned. | [S37](#source-s37), [S38](#source-s38) |
 | [F08](../features/f08.md) | library | core::iter Iterator/IntoIterator/DoubleEndedIterator with map, filter, fold, zip, enumerate and collect adaptors; for walks any Iterator; Range is i64-only. | [S6](#source-s6), [S13](#source-s13) |
 | [F09](../features/f09.md) | partial | Tuples carry multiple results (divmod example); named, default and variadic Vx parameters are not documented. | [S5](#source-s5) |
-| [F10](../features/f10.md) | partial | Structs with impl methods and associated functions and single-owner Box; field visibility and opaque types are not documented. | [S5](#source-s5), [S7](#source-s7) |
-| [F11](../features/f11.md) | language | Methods in impl blocks with explicit self receivers (&T, &mut T or by value) and Type::fn associated functions; there is no implicit self. Operator overloading is not documented. | [S5](#source-s5), [S7](#source-s7) |
+| [F10](../features/f10.md) | partial | Structs with impl methods, associated functions and single-owner Box. The API comparison counts types without visibility levels; field hiding and general opaque types remain unverified. | [S5](#source-s5), [S7](#source-s7), [S33](#source-s33) |
+| [F11](../features/f11.md) | language | Explicit self receivers and associated functions. Implement core::ops traits such as Add for user-defined arithmetic; equality uses PartialEq. | [S5](#source-s5), [S7](#source-s7), [S40](#source-s40) |
 | [F12](../features/f12.md) | language | Traits with required and default methods, impl Trait for Type, inline bounds combined with +, most-specific impl selection; no supertraits yet. | [S8](#source-s8), [S13](#source-s13) |
-| [F13](../features/f13.md) | partial | Static monomorphization is described. The book's opt-in dispatch aside does not establish dynamic syntax or dynamic loading. | [S8](#source-s8), [S36](#source-s36) |
-| [F14](../features/f14.md) | unknown | No class or implementation-inheritance construct appears in the inspected book pages, and the stdlib reference states Vx has no supertraits or subtraits yet; implementation inheritance is documentation silence, not established absence. | [S5](#source-s5), [S13](#source-s13) |
+| [F13](../features/f13.md) | partial | Generic dispatch specializes statically. Named function pointers can be passed and called indirectly, but the generic chapter’s opt-in aside does not establish dynamic trait objects. Device dispatch uses a separate library. | [S8](#source-s8), [S36](#source-s36), [S37](#source-s37), [S47](#source-s47) |
+| [F14](../features/f14.md) | unknown | The pinned parser and Program represent structs, traits and impls. Copying a default method into an impl is not class inheritance; no base-class relation established. | [S13](#source-s13), [S41](#source-s41), [S42](#source-s42) |
 | [F15](../features/f15.md) | language | Generic structs, enums, impls and functions, trait bounds, const generic parameters, associated-type bindings and monomorphization. | [S5](#source-s5), [S8](#source-s8) |
 | [F16](../features/f16.md) | partial | Placement-qualified types make the same tensor in different memory spaces distinct types; Option for absence. Structural, union and flow-narrowing typing are not documented. | [S1](#source-s1), [S12](#source-s12), [S13](#source-s13) |
 | [F17](../features/f17.md) | partial | Associated types, const generics and linear values that must be consumed exactly once; dependent types are an unchecked roadmap item and GADT/higher-kinded features are not documented. | [S4](#source-s4), [S7](#source-s7), [S8](#source-s8), [S16](#source-s16) |
@@ -79,13 +79,13 @@ Partial review: dynamic dispatch, inheritance, reflection and agent-specific gua
 | [F25](../features/f25.md) | language | Scoped tasks join at block exit; fallible tasks require handling, with cooperative cancellation. Device spawn on is a separate statement without source-level futures. | [S22](#source-s22), [S24](#source-s24) |
 | [F26](../features/f26.md) | language | Checked task captures, atomic orders, standard channels, select, mutexes and semaphores. Source-level race rules and model results are not backend qualification. | [S20](#source-s20), [S21](#source-s21), [S22](#source-s22), [S23](#source-s23), [S30](#source-s30) |
 | [F27](../features/f27.md) | unknown | Host stops on detected worker loss but can wait on a live, stuck worker. Cancellation or stopping is not demonstrated supervision, restart or durable recovery. | [S22](#source-s22), [S23](#source-s23) |
-| [F28](../features/f28.md) | partial | comptime blocks and closures with stated restrictions, if comptime branch pruning and Topology::Current; v0.0.2 notes add macro_rules in item position; derive is not documented. | [S5](#source-s5), [S9](#source-s9), [S17](#source-s17) |
-| [F29](../features/f29.md) | unknown | Runtime reflection, annotations and dynamic evaluation are not documented in the inspected book pages. Documentation silence, not established absence. | [S9](#source-s9), [S13](#source-s13) |
+| [F28](../features/f28.md) | partial | comptime, branch pruning and item macros. The parser rejects #[derive(...)]; field-based Send/Sync derivation is a narrower, compiler-provided mechanism. | [S9](#source-s9), [S17](#source-s17), [S39](#source-s39), [S41](#source-s41), [S42](#source-s42) |
+| [F29](../features/f29.md) | unknown | The parser explicitly rejects #[...] item attributes. Runtime reflection and dynamic evaluation remain unverified; serialized compiler interfaces do not imply either. | [S41](#source-s41), [S44](#source-s44) |
 | [F30](../features/f30.md) | library | Root-based files, network and process APIs, command-line words, monotonic time and seeded randomness. Unsafe file APIs need not take Files. | [S13](#source-s13), [S31](#source-s31), [S32](#source-s32) |
-| [F31](../features/f31.md) | absent | The pinned README says no package manager. --package maps a name to a directory, not dependency resolution. | [S19](#source-s19), [S33](#source-s33) |
-| [F32](../features/f32.md) | tooling | Formatter, LSP, versioned JSON admission verdicts, --audit and --no-trusted-code. Auditing source does not inspect opaque .vxlib internals. | [S14](#source-s14), [S15](#source-s15), [S33](#source-s33) |
-| [F33](../features/f33.md) | tooling | vxc defaults to JIT and emits native objects through MLIR/LLVM; NVIDIA PTX and Apple CoreML routes and remote workers are documented with what has run; prebuilt toolchains only for macOS Apple Silicon and Linux x86_64. | [S1](#source-s1), [S2](#source-s2), [S14](#source-s14), [S16](#source-s16) |
-| [F34](../features/f34.md) | unknown | General admission and trusted-code diagnostics are not an agent-specific contract or comparative authoring study. | [S1](#source-s1), [S33](#source-s33) |
+| [F31](../features/f31.md) | absent | The pinned README says no package manager. --package maps a name to a directory. A .vxlib format version is not a lockfile or a publisher identity. | [S19](#source-s19), [S33](#source-s33), [S44](#source-s44) |
+| [F32](../features/f32.md) | tooling | Versioned admission JSON and trusted-code audits, formatter, LSP and interface diff. Empty editor diagnostics are not a verdict. Opaque library bodies and changes to generic bounds escape these source or interface checks. | [S14](#source-s14), [S15](#source-s15), [S33](#source-s33), [S43](#source-s43), [S45](#source-s45), [S46](#source-s46) |
+| [F33](../features/f33.md) | tooling | vxc defaults to JIT and emits native objects through MLIR/LLVM; NVIDIA PTX and Apple CoreML routes and remote workers are documented with what has run; prebuilt toolchains only for macOS Apple Silicon and Linux x86_64. Native linking may still require runtime and dispatch libraries. | [S1](#source-s1), [S2](#source-s2), [S14](#source-s14), [S16](#source-s16), [S47](#source-s47) |
+| [F34](../features/f34.md) | unknown | A CLI verdict, a partial API comparison and editor analysis are distinct. None demonstrates a revision-bound agent workflow or better repairs. | [S33](#source-s33), [S43](#source-s43), [S45](#source-s45), [S46](#source-s46) |
 
 ## Source S1
 
@@ -374,3 +374,91 @@ Limits: Codegen integration does not establish numerical correctness.
 Inspected: Static specialization rationale.
 
 Limits: Not evidence that an opt-in dynamic dispatch syntax works.
+
+## Source S37
+
+[Vx Book: closures](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/closures.md)
+
+Inspected: Copy and borrow rules, consuming closures, E4001/E4005/E4017, named function pointers, unsafe values and task restrictions.
+
+Limits: No general escaping environment or dynamic trait dispatch inferred.
+
+## Source S38
+
+[Vx capture example](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/tests/backend/pass/book_closures_capture.vx)
+
+Inspected: FileCheck expectations for default and legacy lowering: read, update and copy captured locals.
+
+Limits: Inspected expected outputs only; neither compiler was run.
+
+## Source S39
+
+[Vx Book: diagnostic index](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/error-index.md)
+
+Inspected: E3020 distinguishes enum coverage from non-enum value positions. E3053 describes field-derived Send and Sync and unsafe overrides.
+
+Limits: Not a proof of arbitrary nested pattern coverage or thread safety.
+
+## Source S40
+
+[Vx Book: operators and standard traits](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/operators-and-traits.md)
+
+Inspected: Add, Neg and PartialEq mapping, Money example and generic bounds.
+
+Limits: Not arbitrary operator creation or unconstrained overload selection.
+
+## Source S41
+
+[Vx declaration parser](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/parser/decl.rs)
+
+Inspected: Item dispatch for struct, enum, trait and impl. Attribute rejection and special guidance for derive(Clone) and derive(Copy).
+
+Limits: Rules out this attribute syntax at this pin, not all generation mechanisms.
+
+## Source S42
+
+[Vx declaration representation](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/syntax/decl.rs)
+
+Inspected: Program declaration lists, ImplBlock.copied_defaults and MethodSignature.default_body.
+
+Limits: Trait defaults are not evidence of a class hierarchy.
+
+## Source S43
+
+[Vx library interface comparison](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/api_diff.rs)
+
+Inspected: Name matching versus path-sensitive GIDs, unsafe transitions and explicit NOT_COMPARED list.
+
+Limits: The result cannot establish that existing consumers still compile.
+
+## Source S44
+
+[Vx library metadata](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/metadata.rs)
+
+Inspected: Registry interface serialization and decoding: magic, format version and return provenance.
+
+Limits: Format checks do not authenticate a publisher or qualify an opaque binary.
+
+## Source S45
+
+[Vx diagnostics renderer](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/diagnostics_json.rs)
+
+Inspected: vx-diagnostics-v1 verdict from error count, optional file and span, nullable code, traffic and resident sets.
+
+Limits: An admitted warning is possible. Counts and projected traffic do not measure latency.
+
+## Source S46
+
+[Vx editor analysis](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/src/ide/mod.rs)
+
+Inspected: Analysis snapshots, hover, definition lookup and diagnostics staging; no text or no scratch file can return an empty list.
+
+Limits: This helper is not the admission renderer. No end-to-end IDE failure observed.
+
+## Source S47
+
+[Vx Book: linking](https://github.com/vx-lang/Vx/blob/b6742579c91d394e434c0f532d1858e8ae7bce90/www/book/src/linking.md)
+
+Inspected: Runtime, dispatch and libffi dependencies; link failures versus runtime loader lookup.
+
+Limits: Linking an object is not evidence of a standalone executable or a general plugin ABI.
