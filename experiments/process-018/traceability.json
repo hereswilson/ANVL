@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 980,
+    "code_files": 983,
     "exact_change_mentions": 207,
-    "declared_scope_only": 773,
+    "declared_scope_only": 776,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
@@ -1355,6 +1355,18 @@
       "declared_outputs": [
         "M1F-004",
         "PROCESS-018"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/bootstrap_lexer.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
       ],
       "declared_changes": [
         "M1-CLOSE-001",
@@ -3698,6 +3710,21 @@
         "M1D-002",
         "M1E-001",
         "M1F-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-syntax/examples/lexer_xid.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1A-001",
+        "M1A-002",
+        "M1A-003",
+        "M1A-004",
+        "M1A-005",
+        "M1B-005",
+        "M1E-001"
       ]
     },
     {
@@ -10361,6 +10388,14 @@
     },
     {
       "path": "examples/basics/visibility/twins/14_private_type_in_pub_fn.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/lexer.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [

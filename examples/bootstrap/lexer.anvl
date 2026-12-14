@@ -1,0 +1,487 @@
+module main;
+
+// Token and trivia widths partition the original UTF-8 bytes, ending with
+// zero-width EOF. Diagnostics carry independent half-open byte ranges.
+// Keep the input for spelling and later normalization.
+fn main(src: text) -> text !{alloc, panic} {
+    lex(src, 65536_usize)
+}
+
+struct Cursor { pos: usize, offset: usize, }
+
+// NUL is also a legal input scalar. Only use the sentinel in lookahead
+// where NUL cannot match. Test the byte offset for actual end of input.
+fn at(src: text, pos: usize) -> char {
+    match text::scalar_at(src, pos) {
+        Option::Some(c) => c,
+        Option::None => '\0',
+    }
+}
+
+fn width_utf8(c: char) -> usize {
+    if c < '\u{80}' { return 1_usize; };
+    if c < '\u{800}' { return 2_usize; };
+    if c < '\u{10000}' { return 3_usize; };
+    4_usize
+}
+
+fn advance(c: char, inout cur: Cursor) !{panic} {
+    cur = Cursor { pos: cur.pos + 1_usize, offset: cur.offset + width_utf8(c) };
+}
+
+fn ascii_step(count: usize, inout cur: Cursor) !{panic} {
+    cur = Cursor { pos: cur.pos + count, offset: cur.offset + count };
+}
+
+fn emit(take out: StringBuilder, label: text, begin: usize, end: usize) -> StringBuilder !{alloc, panic} {
+    // Keep the common case to one concatenation per record. EOF is always
+    // last and has no trailing newline.
+    let fields = match u64(end - begin) {
+        1_u64 => " 1\n", 2_u64 => " 2\n", 3_u64 => " 3\n",
+        4_u64 => " 4\n", 5_u64 => " 5\n", 6_u64 => " 6\n",
+        7_u64 => " 7\n", 8_u64 => " 8\n", 9_u64 => " 9\n",
+        _ => text::concat(" ", text::concat(builder_decimal(u64(end - begin)), "\n")),
+    };
+    builder_append_owned(take out, text::concat(label, fields))
+}
+
+fn diagnostic_text(label: text, begin: usize, end: usize) -> text !{alloc, panic} {
+    let left = text::concat(" ", builder_decimal(u64(begin)));
+    let right = text::concat(" ", builder_decimal(u64(end)));
+    text::concat(label, text::concat(left, right))
+}
+
+fn diagnostic(take out: StringBuilder, label: text, begin: usize, end: usize) -> StringBuilder !{alloc, panic} {
+    let line = diagnostic_text(label, begin, end);
+    builder_append_owned(take out, text::concat(line, "\n"))
+}
+
+fn ascii_digit(c: char) -> bool { c >= '0' && c <= '9' }
+
+fn hex_value(c: char) -> u32 !{panic} {
+    if ascii_digit(c) { return u32(c) - u32('0'); };
+    if c >= 'a' && c <= 'f' { return u32(c) - u32('a') + 10_u32; };
+    if c >= 'A' && c <= 'F' { return u32(c) - u32('A') + 10_u32; };
+    16_u32
+}
+
+fn identifier_char(c: char, first: bool) -> bool !{panic} {
+    if c >= '\u{80}' { return unicode_xid(c, first); };
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+        (!first && (c == '_' || ascii_digit(c)))
+}
+
+// Keywords have ASCII spellings. Compare in place without building a copy
+// of each identifier or treating non-ASCII byte widths as scalar counts.
+fn ascii_word(src: text, begin: usize, end: usize, word: text) -> bool !{panic} {
+    if end - begin != text::byte_len(word) { return false; };
+    var i = begin;
+    while i < end {
+        if at(src, i) != at(word, i - begin) { return false; };
+        i = i + 1_usize;
+    };
+    true
+}
+
+fn identifier(src: text, inout cur: Cursor) -> text !{panic} {
+    let begin = cur.pos;
+    let first = at(src, begin);
+    advance(first, inout cur);
+    loop {
+        let c = at(src, cur.pos);
+        if !identifier_char(c, false) { break; };
+        advance(c, inout cur);
+    };
+    if first == 'a' && ascii_word(src, begin, cur.pos, "as") { return "token kw_as"; };
+    if first == 'a' && ascii_word(src, begin, cur.pos, "assert") { return "token kw_assert"; };
+    if first == 'b' && ascii_word(src, begin, cur.pos, "break") { return "token kw_break"; };
+    if first == 'c' && ascii_word(src, begin, cur.pos, "const") { return "token kw_const"; };
+    if first == 'c' && ascii_word(src, begin, cur.pos, "continue") { return "token kw_continue"; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "else") { return "token kw_else"; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "ensures") { return "token kw_ensures"; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "enum") { return "token kw_enum"; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "false") { return "token kw_false"; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "fn") { return "token kw_fn"; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "if") { return "token kw_if"; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "inout") { return "token kw_inout"; };
+    if first == 'l' && ascii_word(src, begin, cur.pos, "let") { return "token kw_let"; };
+    if first == 'l' && ascii_word(src, begin, cur.pos, "loop") { return "token kw_loop"; };
+    if first == 'm' && ascii_word(src, begin, cur.pos, "match") { return "token kw_match"; };
+    if first == 'm' && ascii_word(src, begin, cur.pos, "module") { return "token kw_module"; };
+    if first == 'p' && ascii_word(src, begin, cur.pos, "panic") { return "token kw_panic"; };
+    if first == 'p' && ascii_word(src, begin, cur.pos, "pub") { return "token kw_pub"; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "read") { return "token kw_read"; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "requires") { return "token kw_requires"; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "return") { return "token kw_return"; };
+    if first == 's' && ascii_word(src, begin, cur.pos, "struct") { return "token kw_struct"; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "take") { return "token kw_take"; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "true") { return "token kw_true"; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "type") { return "token kw_type"; };
+    if first == 'u' && ascii_word(src, begin, cur.pos, "use") { return "token kw_use"; };
+    if first == 'v' && ascii_word(src, begin, cur.pos, "var") { return "token kw_var"; };
+    if first == 'w' && ascii_word(src, begin, cur.pos, "while") { return "token kw_while"; };
+    "token identifier"
+}
+
+fn pair(c: char, next: char) -> text {
+    match (c, next) {
+        (':', ':') => "token path_separator", ('.', '.') => "token dot_dot",
+        ('-', '>') => "token thin_arrow", ('=', '>') => "token fat_arrow",
+        ('|', '|') => "token logical_or", ('&', '&') => "token logical_and",
+        ('=', '=') => "token equal_equal", ('!', '=') => "token bang_equal",
+        ('<', '=') => "token less_equal", ('>', '=') => "token greater_equal",
+        ('<', '<') => "token shift_left", ('>', '>') => "token shift_right",
+        _ => "",
+    }
+}
+
+fn punctuation(c: char) -> text {
+    match c {
+        '_' => "token underscore",
+        '(' => "token left_paren", ')' => "token right_paren",
+        '{' => "token left_brace", '}' => "token right_brace",
+        '[' => "token left_bracket", ']' => "token right_bracket",
+        ',' => "token comma", ';' => "token semicolon", ':' => "token colon",
+        '.' => "token dot", '=' => "token assign", '<' => "token less", '>' => "token greater",
+        '|' => "token pipe", '^' => "token caret", '&' => "token ampersand",
+        '+' => "token plus", '-' => "token minus", '*' => "token star", '/' => "token slash",
+        '%' => "token percent", '!' => "token bang", '~' => "token tilde", '?' => "token question",
+        _ => "token error",
+    }
+}
+
+fn bidi(c: char) -> bool {
+    c == '\u{61c}' || c == '\u{200e}' || c == '\u{200f}' ||
+        (c >= '\u{202a}' && c <= '\u{202e}') || (c >= '\u{2066}' && c <= '\u{2069}')
+}
+
+struct Number {
+    end: usize,
+    floating: bool,
+    error: u8,
+}
+
+fn number_radix(src: text, start: usize) -> u32 !{panic} {
+    if at(src, start) != '0' { return 10_u32; };
+    match at(src, start + 1_usize) {
+        'x' => 16_u32, 'X' => 16_u32,
+        'b' => 2_u32, 'B' => 2_u32,
+        'o' => 8_u32, 'O' => 8_u32,
+        _ => 10_u32,
+    }
+}
+
+// Zero means the spelling is not an integer suffix. The lexical limit for
+// usize is independent of the target. Width checks follow during typing.
+fn integer_limit(suffix: text) -> u128 {
+    if text::byte_len(suffix) == 0_usize { return 0_u128; };
+    if suffix == "i8" { return 127_u128; };
+    if suffix == "i16" { return 32767_u128; };
+    if suffix == "i32" { return 2147483647_u128; };
+    if suffix == "i64" { return 9223372036854775807_u128; };
+    if suffix == "i128" { return 170141183460469231731687303715884105727_u128; };
+    if suffix == "u8" { return 255_u128; };
+    if suffix == "u16" { return 65535_u128; };
+    if suffix == "u32" { return 4294967295_u128; };
+    if suffix == "u64" { return 18446744073709551615_u128; };
+    if suffix == "u128" || suffix == "usize" { return u128::MAX; };
+    0_u128
+}
+
+fn number_error(src: text, begin: usize, stop: usize, radix: u32, limit: u128, floating: bool) -> u8 !{panic} {
+    var pos = begin;
+    var value = 0_u128;
+    var overflow = false;
+    var after_digit = false;
+    var fraction = false;
+    var exponent = false;
+    while pos < stop {
+        let c = at(src, pos);
+        let d = hex_value(c);
+        pos = pos + 1_usize;
+        if d < radix {
+            if !floating && !overflow {
+                // Check before multiplying. Keep scanning so malformed digits
+                // take precedence over an earlier range overflow.
+                overflow = value > (limit - u128(d)) / u128(radix);
+                if !overflow { value = value * u128(radix) + u128(d); };
+            };
+            after_digit = true;
+        } else {
+            if !after_digit { return 7_u8; };
+            after_digit = false;
+            if c == '_' { continue; };
+            if !floating { return 7_u8; };
+            if c == '.' && !fraction && !exponent {
+                fraction = true;
+            } else if (c == 'e' || c == 'E') && !exponent {
+                exponent = true;
+                let sign = at(src, pos);
+                if sign == '+' || sign == '-' { pos = pos + 1_usize; };
+            } else { return 7_u8; };
+        };
+    };
+    if !after_digit || (floating && !fraction && !exponent) { return 7_u8; };
+    if overflow { 12_u8 } else { 0_u8 }
+}
+
+fn number(src: text, start: usize) -> Number !{alloc, panic} {
+    let radix = number_radix(src, start);
+    let decimal = radix == 10_u32;
+    var end = start;
+    var separator = start;
+    // Remember the first decimal marker. The 'e' in _usize is outside the body.
+    var marker = start;
+    loop {
+        let c = at(src, end);
+        let letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        if c == '_' {
+            separator = end;
+        } else if !letter && !ascii_digit(c) {
+            if !decimal { break; };
+            if c == '.' {
+                if !ascii_digit(at(src, end + 1_usize)) { break; };
+            } else if c == '+' || c == '-' {
+                let prev = at(src, end - 1_usize);
+                if prev != 'e' && prev != 'E' { break; };
+            } else { break; };
+        };
+        if marker == start && (c == '.' || c == 'e' || c == 'E') { marker = end; };
+        end = end + 1_usize;
+    };
+
+    var suffix = "";
+    if separator != start && end - separator <= 6_usize {
+        var i = separator + 1_usize;
+        while i < end {
+            suffix = text::concat(suffix, text::from_char(at(src, i)));
+            i = i + 1_usize;
+        };
+    };
+    let limit = integer_limit(suffix);
+    let float_suffix = suffix == "f32" || suffix == "f64";
+    let stop = if limit > 0_u128 || float_suffix { separator } else { end };
+    let floating = decimal && (float_suffix || (marker != start && marker < stop));
+    let error = if (floating && limit > 0_u128) || (!decimal && float_suffix) {
+        7_u8
+    } else {
+        let begin = if decimal { start } else { start + 2_usize };
+        let max = if limit == 0_u128 { u128::MAX } else { limit };
+        number_error(src, begin, stop, radix, max, floating)
+    };
+    Number { end: end, floating: floating, error: error }
+}
+
+// Consume one escape or its malformed candidate, stopping before any
+// closing delimiter or line boundary in a braced Unicode escape.
+fn escape(src: text, inout cur: Cursor) -> bool !{panic} {
+    ascii_step(1_usize, inout cur);
+    if cur.offset == text::byte_len(src) { return false; };
+    let c = at(src, cur.pos);
+    advance(c, inout cur);
+    if c != 'u' || at(src, cur.pos) != '{' {
+        return c == '\\' || c == '"' || c == '\'' || c == 'n' || c == 'r' || c == 't' || c == '0';
+    };
+    ascii_step(1_usize, inout cur);
+    let begin = cur.offset;
+    var value = 0_u32;
+    var valid = true;
+    while cur.offset < text::byte_len(src) {
+        let ch = at(src, cur.pos);
+        if ch == '"' || ch == '\'' || ch == '\r' || ch == '\n' { break; };
+        advance(ch, inout cur);
+        if ch == '}' {
+            return valid && cur.offset - begin > 1_usize && value <= 0x10ffff_u32 &&
+                (value < 0xd800_u32 || value > 0xdfff_u32);
+        };
+        let d = hex_value(ch);
+        if d == 16_u32 || cur.offset - begin > 6_usize { valid = false; };
+        if valid { value = value * 16_u32 + d; };
+    };
+    false
+}
+
+fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+    let start = cur.offset;
+    ascii_step(1_usize, inout cur);
+    var out = take events;
+    var chars = 0_usize;
+    var valid = true;
+    var closed = false;
+    while cur.offset < text::byte_len(src) {
+        let c = at(src, cur.pos);
+        if c == '\n' || c == '\r' { break; };
+        if c == delim {
+            ascii_step(1_usize, inout cur);
+            closed = true;
+            break;
+        };
+        if c == '\\' {
+            let begin = cur.offset;
+            if !escape(src, inout cur) {
+                valid = false;
+                out = diagnostic(take out, "error L1010", begin, cur.offset);
+            };
+        } else {
+            advance(c, inout cur);
+        };
+        chars = chars + 1_usize;
+    };
+    if !closed {
+        let reason = if delim == '"' { "error L1008" } else { "error L1009" };
+        out = diagnostic(take out, reason, start, cur.offset);
+    } else if valid && delim == '\'' && chars != 1_usize {
+        out = diagnostic(take out, "error L1011", start, cur.offset);
+    };
+    let label = if delim == '"' { "token text_literal" } else { "token character_literal" };
+    emit(take out, label, start, cur.offset)
+}
+
+fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+    let start = cur.offset;
+    ascii_step(2_usize, inout cur);
+    let doc = at(src, cur.pos) == marker && at(src, cur.pos + 1_usize) != marker;
+    if marker == '/' {
+        while cur.offset < text::byte_len(src) {
+            let c = at(src, cur.pos);
+            if c == '\r' || c == '\n' { break; };
+            advance(c, inout cur);
+        };
+        let label = if doc { "trivia documentation_line_comment" } else { "trivia line_comment" };
+        return emit(take events, label, start, cur.offset);
+    };
+
+    var depth = 1_usize;
+    while depth > 0_usize && cur.offset < text::byte_len(src) {
+        let c = at(src, cur.pos);
+        if c == '/' && at(src, cur.pos + 1_usize) == '*' {
+            depth = depth + 1_usize;
+            ascii_step(2_usize, inout cur);
+        } else if c == '*' && at(src, cur.pos + 1_usize) == '/' {
+            depth = depth - 1_usize;
+            ascii_step(2_usize, inout cur);
+        } else {
+            advance(c, inout cur);
+        };
+    };
+    var out = take events;
+    if depth > 0_usize { out = diagnostic(take out, "error L1006", start, cur.offset); };
+    let label = if doc { "trivia documentation_block_comment" } else { "trivia block_comment" };
+    emit(take out, label, start, cur.offset)
+}
+
+fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+    let start = cur.offset;
+    let c = at(src, cur.pos);
+    let next = at(src, cur.pos + 1_usize);
+    if c == ' ' || c == '\t' {
+        loop {
+            ascii_step(1_usize, inout cur);
+            let ch = at(src, cur.pos);
+            if ch != ' ' && ch != '\t' { break; };
+        };
+        return emit(take events, "trivia horizontal_whitespace", start, cur.offset);
+    };
+    if c == '\r' || c == '\n' {
+        ascii_step(if c == '\r' && next == '\n' { 2_usize } else { 1_usize }, inout cur);
+        return emit(take events, "trivia line_break", start, cur.offset);
+    };
+    if c == '/' && (next == '/' || next == '*') {
+        return comment(src, next, inout cur, take events);
+    };
+    if c == '"' || c == '\'' {
+        return quoted(src, c, inout cur, take events);
+    };
+    if ascii_digit(c) {
+        let num = number(src, cur.pos);
+        let count = num.end - cur.pos;
+        ascii_step(count, inout cur);
+        var out = take events;
+        if num.error != 0_u8 {
+            let code = if num.error == 12_u8 { "error L1012" } else { "error L1007" };
+            out = diagnostic(take out, code, start, cur.offset);
+        };
+        let label = if num.floating { "token float_literal" } else { "token integer_literal" };
+        return emit(take out, label, start, cur.offset);
+    };
+    if identifier_char(c, true) || (c == '_' && identifier_char(next, false)) {
+        let label = identifier(src, inout cur);
+        return emit(take events, label, start, cur.offset);
+    };
+    let two = pair(c, next);
+    if text::byte_len(two) > 0_usize {
+        ascii_step(2_usize, inout cur);
+        return emit(take events, two, start, cur.offset);
+    };
+    advance(c, inout cur);
+    let label = punctuation(c);
+    var out = take events;
+    if label == "token error" {
+        let code = if bidi(c) { "error L1002" } else { "error L1005" };
+        out = diagnostic(take out, code, start, cur.offset);
+    };
+    emit(take out, label, start, cur.offset)
+}
+
+// Source diagnostics apply even inside comments and over the lexical limit.
+// Input has already passed the host's UTF-8 check.
+fn source_diagnostics(src: text, bom: bool) -> StringBuilder !{alloc, panic} {
+    var cur = Cursor { pos: 0_usize, offset: 0_usize };
+    var out = builder_new();
+    if bom { out = builder_append_owned(take out, "error L1003 0 3"); };
+    while cur.offset < text::byte_len(src) {
+        let c = at(src, cur.pos);
+        advance(c, inout cur);
+        if c == '\r' && at(src, cur.pos) != '\n' {
+            // A rejected source ends with its last diagnostic instead of EOF.
+            let line = diagnostic_text("warning L1004", cur.offset - 1_usize, cur.offset);
+            let part = if bom { text::concat("\n", line) } else { text::concat(line, "\n") };
+            out = builder_append_owned(take out, take part);
+        };
+    };
+    take out
+}
+
+fn lex(src: text, max_bytes: usize) -> text !{alloc, panic} {
+    let size = text::byte_len(src);
+    let bom = at(src, 0_usize) == '\u{feff}';
+    var out = source_diagnostics(src, bom);
+    if bom { return builder_finish(take out); };
+    if size > max_bytes {
+        out = diagnostic(take out, "error L1013", 0_usize, size);
+        out = emit(take out, "token error", 0_usize, size);
+    } else {
+        var cur = Cursor { pos: 0_usize, offset: 0_usize };
+        while cur.offset < size {
+            let before = cur.offset;
+            out = scan_item(src, inout cur, take out);
+            if cur.offset <= before { panic("lexer made no progress"); };
+        };
+    };
+    builder_finish(builder_append_owned(take out, "token eof 0"))
+}
+
+// Regenerate the data with cargo run --locked -p anvl-syntax --example lexer_xid.
+// See LICENSE-UNICODE for the Unicode data license.
+// Classify non-ASCII scalars by Unicode 17 XID property. Each edge is the
+// first scalar of a new class. The leading '-' covers everything before
+// the first edge. 's' permits both positions, 'c' only continuation.
+fn unicode_xid(c: char, first: bool) -> bool !{panic} {
+    let edges = "\u{aa}\u{ab}\u{b5}\u{b6}\u{b7}\u{b8}\u{ba}\u{bb}\u{c0}\u{d7}\u{d8}\u{f7}\u{f8}\u{2c2}\u{2c6}\u{2d2}\u{2e0}\u{2e5}\u{2ec}\u{2ed}\u{2ee}\u{2ef}\u{300}\u{370}\u{375}\u{376}\u{378}\u{37b}\u{37e}\u{37f}\u{380}\u{386}\u{387}\u{388}\u{38b}\u{38c}\u{38d}\u{38e}\u{3a2}\u{3a3}\u{3f6}\u{3f7}\u{482}\u{483}\u{488}\u{48a}\u{530}\u{531}\u{557}\u{559}\u{55a}\u{560}\u{589}\u{591}\u{5be}\u{5bf}\u{5c0}\u{5c1}\u{5c3}\u{5c4}\u{5c6}\u{5c7}\u{5c8}\u{5d0}\u{5eb}\u{5ef}\u{5f3}\u{610}\u{61b}\u{620}\u{64b}\u{66a}\u{66e}\u{670}\u{671}\u{6d4}\u{6d5}\u{6d6}\u{6dd}\u{6df}\u{6e5}\u{6e7}\u{6e9}\u{6ea}\u{6ee}\u{6f0}\u{6fa}\u{6fd}\u{6ff}\u{700}\u{710}\u{711}\u{712}\u{730}\u{74b}\u{74d}\u{7a6}\u{7b1}\u{7b2}\u{7c0}\u{7ca}\u{7eb}\u{7f4}\u{7f6}\u{7fa}\u{7fb}\u{7fd}\u{7fe}\u{800}\u{816}\u{81a}\u{81b}\u{824}\u{825}\u{828}\u{829}\u{82e}\u{840}\u{859}\u{85c}\u{860}\u{86b}\u{870}\u{888}\u{889}\u{890}\u{897}\u{8a0}\u{8ca}\u{8e2}\u{8e3}\u{904}\u{93a}\u{93d}\u{93e}\u{950}\u{951}\u{958}\u{962}\u{964}\u{966}\u{970}\u{971}\u{981}\u{984}\u{985}\u{98d}\u{98f}\u{991}\u{993}\u{9a9}\u{9aa}\u{9b1}\u{9b2}\u{9b3}\u{9b6}\u{9ba}\u{9bc}\u{9bd}\u{9be}\u{9c5}\u{9c7}\u{9c9}\u{9cb}\u{9ce}\u{9cf}\u{9d7}\u{9d8}\u{9dc}\u{9de}\u{9df}\u{9e2}\u{9e4}\u{9e6}\u{9f0}\u{9f2}\u{9fc}\u{9fd}\u{9fe}\u{9ff}\u{a01}\u{a04}\u{a05}\u{a0b}\u{a0f}\u{a11}\u{a13}\u{a29}\u{a2a}\u{a31}\u{a32}\u{a34}\u{a35}\u{a37}\u{a38}\u{a3a}\u{a3c}\u{a3d}\u{a3e}\u{a43}\u{a47}\u{a49}\u{a4b}\u{a4e}\u{a51}\u{a52}\u{a59}\u{a5d}\u{a5e}\u{a5f}\u{a66}\u{a72}\u{a75}\u{a76}\u{a81}\u{a84}\u{a85}\u{a8e}\u{a8f}\u{a92}\u{a93}\u{aa9}\u{aaa}\u{ab1}\u{ab2}\u{ab4}\u{ab5}\u{aba}\u{abc}\u{abd}\u{abe}\u{ac6}\u{ac7}\u{aca}\u{acb}\u{ace}\u{ad0}\u{ad1}\u{ae0}\u{ae2}\u{ae4}\u{ae6}\u{af0}\u{af9}\u{afa}\u{b00}\u{b01}\u{b04}\u{b05}\u{b0d}\u{b0f}\u{b11}\u{b13}\u{b29}\u{b2a}\u{b31}\u{b32}\u{b34}\u{b35}\u{b3a}\u{b3c}\u{b3d}\u{b3e}\u{b45}\u{b47}\u{b49}\u{b4b}\u{b4e}\u{b55}\u{b58}\u{b5c}\u{b5e}\u{b5f}\u{b62}\u{b64}\u{b66}\u{b70}\u{b71}\u{b72}\u{b82}\u{b83}\u{b84}\u{b85}\u{b8b}\u{b8e}\u{b91}\u{b92}\u{b96}\u{b99}\u{b9b}\u{b9c}\u{b9d}\u{b9e}\u{ba0}\u{ba3}\u{ba5}\u{ba8}\u{bab}\u{bae}\u{bba}\u{bbe}\u{bc3}\u{bc6}\u{bc9}\u{bca}\u{bce}\u{bd0}\u{bd1}\u{bd7}\u{bd8}\u{be6}\u{bf0}\u{c00}\u{c05}\u{c0d}\u{c0e}\u{c11}\u{c12}\u{c29}\u{c2a}\u{c3a}\u{c3c}\u{c3d}\u{c3e}\u{c45}\u{c46}\u{c49}\u{c4a}\u{c4e}\u{c55}\u{c57}\u{c58}\u{c5b}\u{c5c}\u{c5e}\u{c60}\u{c62}\u{c64}\u{c66}\u{c70}\u{c80}\u{c81}\u{c84}\u{c85}\u{c8d}\u{c8e}\u{c91}\u{c92}\u{ca9}\u{caa}\u{cb4}\u{cb5}\u{cba}\u{cbc}\u{cbd}\u{cbe}\u{cc5}\u{cc6}\u{cc9}\u{cca}\u{cce}\u{cd5}\u{cd7}\u{cdc}\u{cdf}\u{ce0}\u{ce2}\u{ce4}\u{ce6}\u{cf0}\u{cf1}\u{cf3}\u{cf4}\u{d00}\u{d04}\u{d0d}\u{d0e}\u{d11}\u{d12}\u{d3b}\u{d3d}\u{d3e}\u{d45}\u{d46}\u{d49}\u{d4a}\u{d4e}\u{d4f}\u{d54}\u{d57}\u{d58}\u{d5f}\u{d62}\u{d64}\u{d66}\u{d70}\u{d7a}\u{d80}\u{d81}\u{d84}\u{d85}\u{d97}\u{d9a}\u{db2}\u{db3}\u{dbc}\u{dbd}\u{dbe}\u{dc0}\u{dc7}\u{dca}\u{dcb}\u{dcf}\u{dd5}\u{dd6}\u{dd7}\u{dd8}\u{de0}\u{de6}\u{df0}\u{df2}\u{df4}\u{e01}\u{e31}\u{e32}\u{e33}\u{e3b}\u{e40}\u{e47}\u{e4f}\u{e50}\u{e5a}\u{e81}\u{e83}\u{e84}\u{e85}\u{e86}\u{e8b}\u{e8c}\u{ea4}\u{ea5}\u{ea6}\u{ea7}\u{eb1}\u{eb2}\u{eb3}\u{ebd}\u{ebe}\u{ec0}\u{ec5}\u{ec6}\u{ec7}\u{ec8}\u{ecf}\u{ed0}\u{eda}\u{edc}\u{ee0}\u{f00}\u{f01}\u{f18}\u{f1a}\u{f20}\u{f2a}\u{f35}\u{f36}\u{f37}\u{f38}\u{f39}\u{f3a}\u{f3e}\u{f40}\u{f48}\u{f49}\u{f6d}\u{f71}\u{f85}\u{f86}\u{f88}\u{f8d}\u{f98}\u{f99}\u{fbd}\u{fc6}\u{fc7}\u{1000}\u{102b}\u{103f}\u{1040}\u{104a}\u{1050}\u{1056}\u{105a}\u{105e}\u{1061}\u{1062}\u{1065}\u{1067}\u{106e}\u{1071}\u{1075}\u{1082}\u{108e}\u{108f}\u{109e}\u{10a0}\u{10c6}\u{10c7}\u{10c8}\u{10cd}\u{10ce}\u{10d0}\u{10fb}\u{10fc}\u{1249}\u{124a}\u{124e}\u{1250}\u{1257}\u{1258}\u{1259}\u{125a}\u{125e}\u{1260}\u{1289}\u{128a}\u{128e}\u{1290}\u{12b1}\u{12b2}\u{12b6}\u{12b8}\u{12bf}\u{12c0}\u{12c1}\u{12c2}\u{12c6}\u{12c8}\u{12d7}\u{12d8}\u{1311}\u{1312}\u{1316}\u{1318}\u{135b}\u{135d}\u{1360}\u{1369}\u{1372}\u{1380}\u{1390}\u{13a0}\u{13f6}\u{13f8}\u{13fe}\u{1401}\u{166d}\u{166f}\u{1680}\u{1681}\u{169b}\u{16a0}\u{16eb}\u{16ee}\u{16f9}\u{1700}\u{1712}\u{1716}\u{171f}\u{1732}\u{1735}\u{1740}\u{1752}\u{1754}\u{1760}\u{176d}\u{176e}\u{1771}\u{1772}\u{1774}\u{1780}\u{17b4}\u{17d4}\u{17d7}\u{17d8}\u{17dc}\u{17dd}\u{17de}\u{17e0}\u{17ea}\u{180b}\u{180e}\u{180f}\u{181a}\u{1820}\u{1879}\u{1880}\u{18a9}\u{18aa}\u{18ab}\u{18b0}\u{18f6}\u{1900}\u{191f}\u{1920}\u{192c}\u{1930}\u{193c}\u{1946}\u{1950}\u{196e}\u{1970}\u{1975}\u{1980}\u{19ac}\u{19b0}\u{19ca}\u{19d0}\u{19db}\u{1a00}\u{1a17}\u{1a1c}\u{1a20}\u{1a55}\u{1a5f}\u{1a60}\u{1a7d}\u{1a7f}\u{1a8a}\u{1a90}\u{1a9a}\u{1aa7}\u{1aa8}\u{1ab0}\u{1abe}\u{1abf}\u{1ade}\u{1ae0}\u{1aec}\u{1b00}\u{1b05}\u{1b34}\u{1b45}\u{1b4d}\u{1b50}\u{1b5a}\u{1b6b}\u{1b74}\u{1b80}\u{1b83}\u{1ba1}\u{1bae}\u{1bb0}\u{1bba}\u{1be6}\u{1bf4}\u{1c00}\u{1c24}\u{1c38}\u{1c40}\u{1c4a}\u{1c4d}\u{1c50}\u{1c5a}\u{1c7e}\u{1c80}\u{1c8b}\u{1c90}\u{1cbb}\u{1cbd}\u{1cc0}\u{1cd0}\u{1cd3}\u{1cd4}\u{1ce9}\u{1ced}\u{1cee}\u{1cf4}\u{1cf5}\u{1cf7}\u{1cfa}\u{1cfb}\u{1d00}\u{1dc0}\u{1e00}\u{1f16}\u{1f18}\u{1f1e}\u{1f20}\u{1f46}\u{1f48}\u{1f4e}\u{1f50}\u{1f58}\u{1f59}\u{1f5a}\u{1f5b}\u{1f5c}\u{1f5d}\u{1f5e}\u{1f5f}\u{1f7e}\u{1f80}\u{1fb5}\u{1fb6}\u{1fbd}\u{1fbe}\u{1fbf}\u{1fc2}\u{1fc5}\u{1fc6}\u{1fcd}\u{1fd0}\u{1fd4}\u{1fd6}\u{1fdc}\u{1fe0}\u{1fed}\u{1ff2}\u{1ff5}\u{1ff6}\u{1ffd}\u{200c}\u{200e}\u{203f}\u{2041}\u{2054}\u{2055}\u{2071}\u{2072}\u{207f}\u{2080}\u{2090}\u{209d}\u{20d0}\u{20dd}\u{20e1}\u{20e2}\u{20e5}\u{20f1}\u{2102}\u{2103}\u{2107}\u{2108}\u{210a}\u{2114}\u{2115}\u{2116}\u{2118}\u{211e}\u{2124}\u{2125}\u{2126}\u{2127}\u{2128}\u{2129}\u{212a}\u{213a}\u{213c}\u{2140}\u{2145}\u{214a}\u{214e}\u{214f}\u{2160}\u{2189}\u{2c00}\u{2ce5}\u{2ceb}\u{2cef}\u{2cf2}\u{2cf4}\u{2d00}\u{2d26}\u{2d27}\u{2d28}\u{2d2d}\u{2d2e}\u{2d30}\u{2d68}\u{2d6f}\u{2d70}\u{2d7f}\u{2d80}\u{2d97}\u{2da0}\u{2da7}\u{2da8}\u{2daf}\u{2db0}\u{2db7}\u{2db8}\u{2dbf}\u{2dc0}\u{2dc7}\u{2dc8}\u{2dcf}\u{2dd0}\u{2dd7}\u{2dd8}\u{2ddf}\u{2de0}\u{2e00}\u{3005}\u{3008}\u{3021}\u{302a}\u{3030}\u{3031}\u{3036}\u{3038}\u{303d}\u{3041}\u{3097}\u{3099}\u{309b}\u{309d}\u{30a0}\u{30a1}\u{30fb}\u{30fc}\u{3100}\u{3105}\u{3130}\u{3131}\u{318f}\u{31a0}\u{31c0}\u{31f0}\u{3200}\u{3400}\u{4dc0}\u{4e00}\u{a48d}\u{a4d0}\u{a4fe}\u{a500}\u{a60d}\u{a610}\u{a620}\u{a62a}\u{a62c}\u{a640}\u{a66f}\u{a670}\u{a674}\u{a67e}\u{a67f}\u{a69e}\u{a6a0}\u{a6f0}\u{a6f2}\u{a717}\u{a720}\u{a722}\u{a789}\u{a78b}\u{a7dd}\u{a7f1}\u{a802}\u{a803}\u{a806}\u{a807}\u{a80b}\u{a80c}\u{a823}\u{a828}\u{a82c}\u{a82d}\u{a840}\u{a874}\u{a880}\u{a882}\u{a8b4}\u{a8c6}\u{a8d0}\u{a8da}\u{a8e0}\u{a8f2}\u{a8f8}\u{a8fb}\u{a8fc}\u{a8fd}\u{a8ff}\u{a90a}\u{a926}\u{a92e}\u{a930}\u{a947}\u{a954}\u{a960}\u{a97d}\u{a980}\u{a984}\u{a9b3}\u{a9c1}\u{a9cf}\u{a9d0}\u{a9da}\u{a9e0}\u{a9e5}\u{a9e6}\u{a9f0}\u{a9fa}\u{a9ff}\u{aa00}\u{aa29}\u{aa37}\u{aa40}\u{aa43}\u{aa44}\u{aa4c}\u{aa4e}\u{aa50}\u{aa5a}\u{aa60}\u{aa77}\u{aa7a}\u{aa7b}\u{aa7e}\u{aab0}\u{aab1}\u{aab2}\u{aab5}\u{aab7}\u{aab9}\u{aabe}\u{aac0}\u{aac1}\u{aac2}\u{aac3}\u{aadb}\u{aade}\u{aae0}\u{aaeb}\u{aaf0}\u{aaf2}\u{aaf5}\u{aaf7}\u{ab01}\u{ab07}\u{ab09}\u{ab0f}\u{ab11}\u{ab17}\u{ab20}\u{ab27}\u{ab28}\u{ab2f}\u{ab30}\u{ab5b}\u{ab5c}\u{ab6a}\u{ab70}\u{abe3}\u{abeb}\u{abec}\u{abee}\u{abf0}\u{abfa}\u{ac00}\u{d7a4}\u{d7b0}\u{d7c7}\u{d7cb}\u{d7fc}\u{f900}\u{fa6e}\u{fa70}\u{fada}\u{fb00}\u{fb07}\u{fb13}\u{fb18}\u{fb1d}\u{fb1e}\u{fb1f}\u{fb29}\u{fb2a}\u{fb37}\u{fb38}\u{fb3d}\u{fb3e}\u{fb3f}\u{fb40}\u{fb42}\u{fb43}\u{fb45}\u{fb46}\u{fbb2}\u{fbd3}\u{fc5e}\u{fc64}\u{fd3e}\u{fd50}\u{fd90}\u{fd92}\u{fdc8}\u{fdf0}\u{fdfa}\u{fe00}\u{fe10}\u{fe20}\u{fe30}\u{fe33}\u{fe35}\u{fe4d}\u{fe50}\u{fe71}\u{fe72}\u{fe73}\u{fe74}\u{fe77}\u{fe78}\u{fe79}\u{fe7a}\u{fe7b}\u{fe7c}\u{fe7d}\u{fe7e}\u{fe7f}\u{fefd}\u{ff10}\u{ff1a}\u{ff21}\u{ff3b}\u{ff3f}\u{ff40}\u{ff41}\u{ff5b}\u{ff65}\u{ff66}\u{ff9e}\u{ffa0}\u{ffbf}\u{ffc2}\u{ffc8}\u{ffca}\u{ffd0}\u{ffd2}\u{ffd8}\u{ffda}\u{ffdd}\u{10000}\u{1000c}\u{1000d}\u{10027}\u{10028}\u{1003b}\u{1003c}\u{1003e}\u{1003f}\u{1004e}\u{10050}\u{1005e}\u{10080}\u{100fb}\u{10140}\u{10175}\u{101fd}\u{101fe}\u{10280}\u{1029d}\u{102a0}\u{102d1}\u{102e0}\u{102e1}\u{10300}\u{10320}\u{1032d}\u{1034b}\u{10350}\u{10376}\u{1037b}\u{10380}\u{1039e}\u{103a0}\u{103c4}\u{103c8}\u{103d0}\u{103d1}\u{103d6}\u{10400}\u{1049e}\u{104a0}\u{104aa}\u{104b0}\u{104d4}\u{104d8}\u{104fc}\u{10500}\u{10528}\u{10530}\u{10564}\u{10570}\u{1057b}\u{1057c}\u{1058b}\u{1058c}\u{10593}\u{10594}\u{10596}\u{10597}\u{105a2}\u{105a3}\u{105b2}\u{105b3}\u{105ba}\u{105bb}\u{105bd}\u{105c0}\u{105f4}\u{10600}\u{10737}\u{10740}\u{10756}\u{10760}\u{10768}\u{10780}\u{10786}\u{10787}\u{107b1}\u{107b2}\u{107bb}\u{10800}\u{10806}\u{10808}\u{10809}\u{1080a}\u{10836}\u{10837}\u{10839}\u{1083c}\u{1083d}\u{1083f}\u{10856}\u{10860}\u{10877}\u{10880}\u{1089f}\u{108e0}\u{108f3}\u{108f4}\u{108f6}\u{10900}\u{10916}\u{10920}\u{1093a}\u{10940}\u{1095a}\u{10980}\u{109b8}\u{109be}\u{109c0}\u{10a00}\u{10a01}\u{10a04}\u{10a05}\u{10a07}\u{10a0c}\u{10a10}\u{10a14}\u{10a15}\u{10a18}\u{10a19}\u{10a36}\u{10a38}\u{10a3b}\u{10a3f}\u{10a40}\u{10a60}\u{10a7d}\u{10a80}\u{10a9d}\u{10ac0}\u{10ac8}\u{10ac9}\u{10ae5}\u{10ae7}\u{10b00}\u{10b36}\u{10b40}\u{10b56}\u{10b60}\u{10b73}\u{10b80}\u{10b92}\u{10c00}\u{10c49}\u{10c80}\u{10cb3}\u{10cc0}\u{10cf3}\u{10d00}\u{10d24}\u{10d28}\u{10d30}\u{10d3a}\u{10d40}\u{10d4a}\u{10d66}\u{10d69}\u{10d6e}\u{10d6f}\u{10d86}\u{10e80}\u{10eaa}\u{10eab}\u{10ead}\u{10eb0}\u{10eb2}\u{10ec2}\u{10ec8}\u{10efa}\u{10f00}\u{10f1d}\u{10f27}\u{10f28}\u{10f30}\u{10f46}\u{10f51}\u{10f70}\u{10f82}\u{10f86}\u{10fb0}\u{10fc5}\u{10fe0}\u{10ff7}\u{11000}\u{11003}\u{11038}\u{11047}\u{11066}\u{11071}\u{11073}\u{11075}\u{11076}\u{1107f}\u{11083}\u{110b0}\u{110bb}\u{110c2}\u{110c3}\u{110d0}\u{110e9}\u{110f0}\u{110fa}\u{11100}\u{11103}\u{11127}\u{11135}\u{11136}\u{11140}\u{11144}\u{11145}\u{11147}\u{11148}\u{11150}\u{11173}\u{11174}\u{11176}\u{11177}\u{11180}\u{11183}\u{111b3}\u{111c1}\u{111c5}\u{111c9}\u{111cd}\u{111ce}\u{111da}\u{111db}\u{111dc}\u{111dd}\u{11200}\u{11212}\u{11213}\u{1122c}\u{11238}\u{1123e}\u{1123f}\u{11241}\u{11242}\u{11280}\u{11287}\u{11288}\u{11289}\u{1128a}\u{1128e}\u{1128f}\u{1129e}\u{1129f}\u{112a9}\u{112b0}\u{112df}\u{112eb}\u{112f0}\u{112fa}\u{11300}\u{11304}\u{11305}\u{1130d}\u{1130f}\u{11311}\u{11313}\u{11329}\u{1132a}\u{11331}\u{11332}\u{11334}\u{11335}\u{1133a}\u{1133b}\u{1133d}\u{1133e}\u{11345}\u{11347}\u{11349}\u{1134b}\u{1134e}\u{11350}\u{11351}\u{11357}\u{11358}\u{1135d}\u{11362}\u{11364}\u{11366}\u{1136d}\u{11370}\u{11375}\u{11380}\u{1138a}\u{1138b}\u{1138c}\u{1138e}\u{1138f}\u{11390}\u{113b6}\u{113b7}\u{113b8}\u{113c1}\u{113c2}\u{113c3}\u{113c5}\u{113c6}\u{113c7}\u{113cb}\u{113cc}\u{113d1}\u{113d2}\u{113d3}\u{113d4}\u{113e1}\u{113e3}\u{11400}\u{11435}\u{11447}\u{1144b}\u{11450}\u{1145a}\u{1145e}\u{1145f}\u{11462}\u{11480}\u{114b0}\u{114c4}\u{114c6}\u{114c7}\u{114c8}\u{114d0}\u{114da}\u{11580}\u{115af}\u{115b6}\u{115b8}\u{115c1}\u{115d8}\u{115dc}\u{115de}\u{11600}\u{11630}\u{11641}\u{11644}\u{11645}\u{11650}\u{1165a}\u{11680}\u{116ab}\u{116b8}\u{116b9}\u{116c0}\u{116ca}\u{116d0}\u{116e4}\u{11700}\u{1171b}\u{1171d}\u{1172c}\u{11730}\u{1173a}\u{11740}\u{11747}\u{11800}\u{1182c}\u{1183b}\u{118a0}\u{118e0}\u{118ea}\u{118ff}\u{11907}\u{11909}\u{1190a}\u{1190c}\u{11914}\u{11915}\u{11917}\u{11918}\u{11930}\u{11936}\u{11937}\u{11939}\u{1193b}\u{1193f}\u{11940}\u{11941}\u{11942}\u{11944}\u{11950}\u{1195a}\u{119a0}\u{119a8}\u{119aa}\u{119d1}\u{119d8}\u{119da}\u{119e1}\u{119e2}\u{119e3}\u{119e4}\u{119e5}\u{11a00}\u{11a01}\u{11a0b}\u{11a33}\u{11a3a}\u{11a3b}\u{11a3f}\u{11a47}\u{11a48}\u{11a50}\u{11a51}\u{11a5c}\u{11a8a}\u{11a9a}\u{11a9d}\u{11a9e}\u{11ab0}\u{11af9}\u{11b60}\u{11b68}\u{11bc0}\u{11be1}\u{11bf0}\u{11bfa}\u{11c00}\u{11c09}\u{11c0a}\u{11c2f}\u{11c37}\u{11c38}\u{11c40}\u{11c41}\u{11c50}\u{11c5a}\u{11c72}\u{11c90}\u{11c92}\u{11ca8}\u{11ca9}\u{11cb7}\u{11d00}\u{11d07}\u{11d08}\u{11d0a}\u{11d0b}\u{11d31}\u{11d37}\u{11d3a}\u{11d3b}\u{11d3c}\u{11d3e}\u{11d3f}\u{11d46}\u{11d47}\u{11d48}\u{11d50}\u{11d5a}\u{11d60}\u{11d66}\u{11d67}\u{11d69}\u{11d6a}\u{11d8a}\u{11d8f}\u{11d90}\u{11d92}\u{11d93}\u{11d98}\u{11d99}\u{11da0}\u{11daa}\u{11db0}\u{11ddc}\u{11de0}\u{11dea}\u{11ee0}\u{11ef3}\u{11ef7}\u{11f00}\u{11f02}\u{11f03}\u{11f04}\u{11f11}\u{11f12}\u{11f34}\u{11f3b}\u{11f3e}\u{11f43}\u{11f50}\u{11f5b}\u{11fb0}\u{11fb1}\u{12000}\u{1239a}\u{12400}\u{1246f}\u{12480}\u{12544}\u{12f90}\u{12ff1}\u{13000}\u{13430}\u{13440}\u{13441}\u{13447}\u{13456}\u{13460}\u{143fb}\u{14400}\u{14647}\u{16100}\u{1611e}\u{1613a}\u{16800}\u{16a39}\u{16a40}\u{16a5f}\u{16a60}\u{16a6a}\u{16a70}\u{16abf}\u{16ac0}\u{16aca}\u{16ad0}\u{16aee}\u{16af0}\u{16af5}\u{16b00}\u{16b30}\u{16b37}\u{16b40}\u{16b44}\u{16b50}\u{16b5a}\u{16b63}\u{16b78}\u{16b7d}\u{16b90}\u{16d40}\u{16d6d}\u{16d70}\u{16d7a}\u{16e40}\u{16e80}\u{16ea0}\u{16eb9}\u{16ebb}\u{16ed4}\u{16f00}\u{16f4b}\u{16f4f}\u{16f50}\u{16f51}\u{16f88}\u{16f8f}\u{16f93}\u{16fa0}\u{16fe0}\u{16fe2}\u{16fe3}\u{16fe4}\u{16fe5}\u{16ff0}\u{16ff2}\u{16ff7}\u{17000}\u{18cd6}\u{18cff}\u{18d1f}\u{18d80}\u{18df3}\u{1aff0}\u{1aff4}\u{1aff5}\u{1affc}\u{1affd}\u{1afff}\u{1b000}\u{1b123}\u{1b132}\u{1b133}\u{1b150}\u{1b153}\u{1b155}\u{1b156}\u{1b164}\u{1b168}\u{1b170}\u{1b2fc}\u{1bc00}\u{1bc6b}\u{1bc70}\u{1bc7d}\u{1bc80}\u{1bc89}\u{1bc90}\u{1bc9a}\u{1bc9d}\u{1bc9f}\u{1ccf0}\u{1ccfa}\u{1cf00}\u{1cf2e}\u{1cf30}\u{1cf47}\u{1d165}\u{1d16a}\u{1d16d}\u{1d173}\u{1d17b}\u{1d183}\u{1d185}\u{1d18c}\u{1d1aa}\u{1d1ae}\u{1d242}\u{1d245}\u{1d400}\u{1d455}\u{1d456}\u{1d49d}\u{1d49e}\u{1d4a0}\u{1d4a2}\u{1d4a3}\u{1d4a5}\u{1d4a7}\u{1d4a9}\u{1d4ad}\u{1d4ae}\u{1d4ba}\u{1d4bb}\u{1d4bc}\u{1d4bd}\u{1d4c4}\u{1d4c5}\u{1d506}\u{1d507}\u{1d50b}\u{1d50d}\u{1d515}\u{1d516}\u{1d51d}\u{1d51e}\u{1d53a}\u{1d53b}\u{1d53f}\u{1d540}\u{1d545}\u{1d546}\u{1d547}\u{1d54a}\u{1d551}\u{1d552}\u{1d6a6}\u{1d6a8}\u{1d6c1}\u{1d6c2}\u{1d6db}\u{1d6dc}\u{1d6fb}\u{1d6fc}\u{1d715}\u{1d716}\u{1d735}\u{1d736}\u{1d74f}\u{1d750}\u{1d76f}\u{1d770}\u{1d789}\u{1d78a}\u{1d7a9}\u{1d7aa}\u{1d7c3}\u{1d7c4}\u{1d7cc}\u{1d7ce}\u{1d800}\u{1da00}\u{1da37}\u{1da3b}\u{1da6d}\u{1da75}\u{1da76}\u{1da84}\u{1da85}\u{1da9b}\u{1daa0}\u{1daa1}\u{1dab0}\u{1df00}\u{1df1f}\u{1df25}\u{1df2b}\u{1e000}\u{1e007}\u{1e008}\u{1e019}\u{1e01b}\u{1e022}\u{1e023}\u{1e025}\u{1e026}\u{1e02b}\u{1e030}\u{1e06e}\u{1e08f}\u{1e090}\u{1e100}\u{1e12d}\u{1e130}\u{1e137}\u{1e13e}\u{1e140}\u{1e14a}\u{1e14e}\u{1e14f}\u{1e290}\u{1e2ae}\u{1e2af}\u{1e2c0}\u{1e2ec}\u{1e2fa}\u{1e4d0}\u{1e4ec}\u{1e4fa}\u{1e5d0}\u{1e5ee}\u{1e5f0}\u{1e5f1}\u{1e5fb}\u{1e6c0}\u{1e6df}\u{1e6e0}\u{1e6e3}\u{1e6e4}\u{1e6e6}\u{1e6e7}\u{1e6ee}\u{1e6f0}\u{1e6f5}\u{1e6f6}\u{1e6fe}\u{1e700}\u{1e7e0}\u{1e7e7}\u{1e7e8}\u{1e7ec}\u{1e7ed}\u{1e7ef}\u{1e7f0}\u{1e7ff}\u{1e800}\u{1e8c5}\u{1e8d0}\u{1e8d7}\u{1e900}\u{1e944}\u{1e94b}\u{1e94c}\u{1e950}\u{1e95a}\u{1ee00}\u{1ee04}\u{1ee05}\u{1ee20}\u{1ee21}\u{1ee23}\u{1ee24}\u{1ee25}\u{1ee27}\u{1ee28}\u{1ee29}\u{1ee33}\u{1ee34}\u{1ee38}\u{1ee39}\u{1ee3a}\u{1ee3b}\u{1ee3c}\u{1ee42}\u{1ee43}\u{1ee47}\u{1ee48}\u{1ee49}\u{1ee4a}\u{1ee4b}\u{1ee4c}\u{1ee4d}\u{1ee50}\u{1ee51}\u{1ee53}\u{1ee54}\u{1ee55}\u{1ee57}\u{1ee58}\u{1ee59}\u{1ee5a}\u{1ee5b}\u{1ee5c}\u{1ee5d}\u{1ee5e}\u{1ee5f}\u{1ee60}\u{1ee61}\u{1ee63}\u{1ee64}\u{1ee65}\u{1ee67}\u{1ee6b}\u{1ee6c}\u{1ee73}\u{1ee74}\u{1ee78}\u{1ee79}\u{1ee7d}\u{1ee7e}\u{1ee7f}\u{1ee80}\u{1ee8a}\u{1ee8b}\u{1ee9c}\u{1eea1}\u{1eea4}\u{1eea5}\u{1eeaa}\u{1eeab}\u{1eebc}\u{1fbf0}\u{1fbfa}\u{20000}\u{2a6e0}\u{2a700}\u{2b81e}\u{2b820}\u{2ceae}\u{2ceb0}\u{2ebe1}\u{2ebf0}\u{2ee5e}\u{2f800}\u{2fa1e}\u{30000}\u{3134b}\u{31350}\u{3347a}\u{e0100}\u{e01f0}";
+    let classes = "-s-s-c-s-s-s-s-s-s-s-s-cs-s-s-s-scs-s-s-s-s-c-s-s-s-s-c-c-c-c-c-s-s-c-sc-scs-sc-csc-cscs-s-scsc-scs-cscs-s-c-scscscsc-sc-s-s-s-csc-cscscscsc-c-sc-s-s-s-s-s-s-csc-c-cs-c-s-sc-cs-s-c-c-s-s-s-s-s-s-s-c-c-c-c-c-s-s-csc-c-s-s-s-s-s-s-csc-c-c-s-sc-c-sc-c-s-s-s-s-s-s-csc-c-c-c-s-sc-c-s-cs-s-s-s-s-s-s-s-s-s-c-c-c-s-c-c-cs-s-s-s-csc-c-c-c-s-s-sc-c-sc-s-s-s-s-s-csc-c-c-c-s-sc-c-sc-cs-s-scsc-c-cs-sc-sc-c-s-c-s-s-s-s-s-c-c-c-c-c-c-scsc-sc-c-s-s-s-s-s-scscs-s-s-c-c-s-s-c-c-c-c-c-cs-s-c-csc-c-c-scsc-scscscscscscsc-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-c-c-s-s-s-s-s-s-s-s-sc-sc-sc-s-s-c-sc-s-sc-c-c-c-s-scs-s-s-c-c-cs-s-s-s-c-sc-sc-c-c-c-s-c-c-c-cscs-c-c-cscscsc-sc-c-scs-s-s-s-c-cscscscs-scs-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-c-c-c-s-s-s-c-c-c-s-s-s-s-s-s-s-s-s-s-s-s-s-s-scs-s-s-s-s-s-cs-s-s-s-s-s-s-s-s-c-s-sc-s-s-s-c-s-scs-s-s-s-s-s-s-s-s-scs-sc-c-scsc-s-s-s-scscscsc-c-s-csc-c-cs-s-scsc-sc-s-csc-sc-scscs-sc-scsc-c-s-scscscscscscs-s-sc-sc-s-s-s-s-s-s-s-sc-c-c-s-s-s-s-s-s-s-scs-s-s-s-s-s-s-s-s-s-s-s-c-c-c-c-s-s-s-s-s-s-s-c-s-c-s-cscs-s-s-s-s-s-s-s-s-s-s-s-s-c-s-s-c-s-s-sc-s-s-s-s-s-c-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-sc-c-cs-s-s-c-c-s-s-s-sc-s-s-s-s-s-s-s-sc-c-cs-c-s-s-c-s-s-cs-s-sc-sc-s-s-csc-cscs-csc-c-s-c-csc-c-scs-sc-s-cscs-c-cs-s-s-sc-csc-s-s-s-s-s-sc-c-c-s-s-s-s-s-s-csc-c-c-s-c-sc-c-c-s-s-s-s-sc-c-c-c-cscs-c-scs-c-cs-scs-s-c-sc-c-sc-sc-s-c-scs-c-c-s-c-c-s-sc-sc-s-s-s-s-sc-c-cscsc-c-s-sc-cs-sc-scscsc-c-scsc-s-s-c-s-c-s-sc-cs-c-s-c-c-s-s-sc-c-c-csc-c-s-s-sc-c-cs-c-s-c-sc-cscs-sc-c-c-s-s-s-s-s-s-csc-s-s-sc-s-s-c-s-c-s-c-sc-s-c-s-s-s-c-s-s-s-s-csc-cs-s-sc-cs-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-c-c-c-c-c-c-c-c-c-c-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-c-c-c-c-c-c-c-s-s-c-c-c-c-c-s-c-s-cs-c-s-sc-sc-sc-scsc-s-scscscsc-s-s-s-s-s-s-c-scs-c-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-s-c-s-s-s-s-s-s-s-s-c-";
+    // Count the edges <= c. The ASCII class string has one extra entry.
+    var lo = 0_usize;
+    var hi = text::byte_len(classes) - 1_usize;
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2_usize;
+        let edge = match text::scalar_at(edges, mid) {
+            Option::Some(x) => x,
+            Option::None => panic("missing XID edge"),
+        };
+        if edge <= c { lo = mid + 1_usize; } else { hi = mid; };
+    };
+    match text::scalar_at(classes, lo) {
+        Option::Some(k) => k == 's' || (!first && k == 'c'),
+        Option::None => panic("missing XID class"),
+    }
+}
