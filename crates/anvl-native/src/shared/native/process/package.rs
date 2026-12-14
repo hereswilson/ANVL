@@ -291,6 +291,12 @@ impl Standalone {
         // The 64 KiB prefix scratch must fit even with a small RUST_MIN_STACK.
         let verifier = || thread::Builder::new().stack_size(256 * 1024);
         let (head, middle, end) = thread::scope(|scope| {
+            // When both tail halves fit in one prefix chunk, there's little
+            // work to overlap with a helper. Reuse the serial fallback below.
+            #[cfg(target_os = "linux")]
+            if tail <= 64 * 1024 && tail <= slot / 2 {
+                return (None, first(a), Some(last(b)));
+            }
             let head = verifier().spawn_scoped(scope, prefix).ok();
             // With a small worker, one thread can verify both tail halves
             // while the other streams the much larger launcher.
@@ -501,6 +507,45 @@ mod tests {
         assert_eq!(decode(23).unwrap().payload().len(), 23);
         for length in [24, 28] {
             assert!(matches!(decode(length), Err(CORRUPT)));
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn small_tails_stay_on_the_caller_and_all_three_regions_are_checked() {
+        let slot = 2 * 65_536 + 7;
+        let owner = thread::current().id();
+        for tail in [65_535, 65_536, 65_537] {
+            let mut worker = header(false, true);
+            // The fixture has 56 bytes of slot and padding, three source
+            // bytes and a 40-byte footer in addition to the worker.
+            worker.resize(tail - 99, 0);
+            let (mut bytes, digest) = fixture(slot, 3, &worker);
+            let decode = |image: &[u8]| {
+                Standalone::decode(
+                    |out, offset| {
+                        if tail <= 65_536 && thread::current().id() != owner {
+                            return Err(std::io::Error::other("off-thread small image read"));
+                        }
+                        reader(image)(out, offset)
+                    },
+                    image.len(),
+                    slot,
+                    digest,
+                )
+            };
+            let admitted = decode(&bytes).unwrap();
+            assert_eq!(admitted.worker(), worker);
+            assert_eq!(admitted.payload(), b"src");
+            let split = slot + tail / 2;
+            for i in [slot - 1, slot, slot + 32, split - 1, split, slot + tail - 1] {
+                bytes[i] ^= 1;
+                assert!(
+                    matches!(decode(&bytes), Err(CORRUPT)),
+                    "tail {tail}, byte {i}"
+                );
+                bytes[i] ^= 1;
+            }
         }
     }
 
