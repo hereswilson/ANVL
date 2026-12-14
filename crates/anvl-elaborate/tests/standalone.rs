@@ -41,14 +41,132 @@ fn packaged(app: &Path) -> Command {
     command
 }
 
-fn build(source: &Path, app: &Path) -> std::process::Output {
+fn build(source: &Path, app: &Path, flags: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .env("TMPDIR", app.parent().unwrap())
         .arg("build")
         .arg(source)
-        .args(["--native", "-o"])
+        .arg("--native")
+        .args(flags)
+        .arg("-o")
         .arg(app)
         .output()
         .unwrap()
+}
+
+#[cfg(not(anvl_release_launcher))]
+#[test]
+fn release_without_a_template_cannot_fall_back_to_a_dev_package() {
+    let work = work_dir("missing launcher");
+    let app = work.join(format!("program{EXE_SUFFIX}"));
+    let out = build(
+        Path::new("../../examples/quickstart.anvl"),
+        &app,
+        &["--release"],
+    );
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("release launcher unavailable"),
+        "{out:?}"
+    );
+    assert!(!app.exists());
+    fs::remove_dir(work).unwrap();
+}
+
+#[cfg(anvl_release_launcher)]
+#[test]
+fn compact_package_omits_source_and_checks_arguments_panics_and_integrity() {
+    let work = work_dir("compact standalone");
+    let source = work.join("divide.anvl");
+    let app = work.join(format!("compact quotient{EXE_SUFFIX}"));
+    let ordinary = work.join(format!("ordinary quotient{EXE_SUFFIX}"));
+    let marker = "standalone-source-only-bd097ec52c";
+    let code = "module main; fn main(n: i8, d: i8) -> i8 !{panic} { n / d }";
+    fs::write(
+        &source,
+        format!("// {marker}\n{code}\nstruct UnusedDisplayName {{ private_field: u32, }}"),
+    )
+    .unwrap();
+
+    // Compare identical workloads and backends. Prefer LLVM when the pinned SDK is present.
+    let mut flags = Vec::new();
+    if cfg!(anvl_llvm_sdk) {
+        flags.push("--llvm");
+    }
+    let dev = build(&source, &ordinary, &flags);
+    assert!(dev.status.success(), "{dev:?}");
+    flags.push("--release");
+    let release = build(&source, &app, &flags);
+    assert!(release.status.success(), "{release:?}");
+    let mut image = fs::read(&app).unwrap();
+    assert!((image.len() as u64) < fs::metadata(&ordinary).unwrap().len());
+    for forbidden in [
+        marker,
+        code,
+        "UnusedDisplayName",
+        "private_field",
+        "usage: anvl check FILE.anvl",
+        ".debug_line\0",
+    ] {
+        assert!(
+            !image
+                .windows(forbidden.len())
+                .any(|s| s == forbidden.as_bytes()),
+            "retained {forbidden}"
+        );
+    }
+
+    // A stale source file or an attempted rebuild must not change the admitted worker.
+    fs::write(&source, "module main; fn main() -> u8 { 42_u8 }").unwrap();
+    let overwrite = build(&source, &app, &flags);
+    assert_eq!(overwrite.status.code(), Some(1), "{overwrite:?}");
+    assert!(
+        String::from_utf8_lossy(&overwrite.stderr).contains("output already exists"),
+        "{overwrite:?}"
+    );
+    let run = |args: &[&str]| {
+        packaged(&app)
+            .current_dir(&work)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let out = run(&["-128", "1"]);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"-128\n");
+    assert!(out.stderr.is_empty(), "{out:?}");
+    fs::remove_file(source).unwrap();
+    fs::remove_file(ordinary).unwrap();
+    let out = run(&["127", "-2"]);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"-63\n");
+    assert!(out.stderr.is_empty(), "{out:?}");
+    let rejected = |args: &[&str], reason: &str| {
+        let out = run(args);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        assert!(out.stdout.is_empty(), "{out:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains(reason),
+            "{out:?}"
+        );
+    };
+    rejected(&["128", "1"], "argument admission failed: TypeMismatch");
+    rejected(&["-129", "1"], "argument admission failed: TypeMismatch");
+    rejected(
+        &["7"],
+        "arguments must match read-only scalar entry parameters",
+    );
+    rejected(&["--native", "7", "2"], "standalone options are");
+    rejected(&["-128", "-1"], "program panicked: Overflow");
+    rejected(&["9", "0"], "program panicked: DivideByZero");
+
+    // Flip a contract byte without changing the image size or either footer length.
+    let contract = image.len() - 40;
+    image[contract] ^= 1;
+    fs::write(&app, image).unwrap();
+    rejected(&["127", "-2"], "corrupt standalone executable");
+    fs::remove_file(app).unwrap();
+    fs::remove_dir(work).unwrap();
 }
 
 #[test]
@@ -96,8 +214,8 @@ fn text_examples_match_both_native_modes_and_run_standalone() {
         assert!(built.status.success(), "{source}: {built:?}");
         #[cfg(anvl_release_launcher)]
         let release = {
-            let path = work.join("release");
-            let built = build_release(&examples.join(source), &path);
+            let path = work.join(format!("release{EXE_SUFFIX}"));
+            let built = build(&examples.join(source), &path, &["--release"]);
             assert!(built.status.success(), "{source}: {built:?}");
             path
         };
@@ -131,26 +249,6 @@ fn text_examples_match_both_native_modes_and_run_standalone() {
     }
     fs::remove_file(nul).unwrap();
     fs::remove_dir(work).unwrap();
-}
-
-#[cfg(any(windows, anvl_release_launcher))]
-fn build_release(source: &Path, app: &Path) -> std::process::Output {
-    build_release_with(source, app, &[])
-}
-
-#[cfg(any(windows, anvl_release_launcher))]
-fn build_release_with(source: &Path, app: &Path, options: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_anvl"))
-        // Removing the test directory must also detect leaked linker inputs.
-        .env("TMPDIR", app.parent().unwrap())
-        .arg("build")
-        .arg(source)
-        .args(["--native", "--release"])
-        .args(options)
-        .arg("-o")
-        .arg(app)
-        .output()
-        .unwrap()
 }
 
 #[test]
@@ -194,7 +292,7 @@ fn minimal_requires_a_native_release_build() {
     }
 }
 
-#[cfg(anvl_release_launcher)]
+#[cfg(all(target_os = "linux", anvl_release_launcher))]
 #[test]
 fn minimal_shrinks_checked_code_and_preserves_full_workers_for_required_helpers() {
     // Compare the ELF workers alone, excluding the launcher and display data.
@@ -206,8 +304,7 @@ fn minimal_shrinks_checked_code_and_preserves_full_workers_for_required_helpers(
         elf
     }
 
-    let work = std::env::temp_dir().join(format!("anvl-minimal-{}", std::process::id()));
-    fs::DirBuilder::new().mode(0o700).create(&work).unwrap();
+    let work = work_dir("minimal");
     let source = work.join("input.anvl");
     let normal = work.join("normal");
     let preferred = work.join("preferred");
@@ -245,8 +342,11 @@ fn minimal_shrinks_checked_code_and_preserves_full_workers_for_required_helpers(
         ),
     ] {
         fs::write(&source, code).unwrap();
-        for (app, flags) in [(&normal, &[][..]), (&preferred, &["--minimal"][..])] {
-            let built = build_release_with(&source, app, flags);
+        for (app, flags) in [
+            (&normal, &["--release"][..]),
+            (&preferred, &["--release", "--minimal"][..]),
+        ] {
+            let built = build(&source, app, flags);
             assert!(built.status.success(), "{code}: {built:?}");
             let out = packaged(app).arg("256").output().unwrap();
             assert!(out.status.success(), "{code}: {out:?}");
@@ -279,8 +379,8 @@ fn minimal_shrinks_checked_code_and_preserves_full_workers_for_required_helpers(
 fn release_word_count_admits_utf8_and_enforces_the_file_limit() {
     let work = work_dir("release wc");
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/word_count.anvl");
-    let app = work.join("count");
-    let built = build_release(&source, &app);
+    let app = work.join(format!("count{EXE_SUFFIX}"));
+    let built = build(&source, &app, &["--release"]);
     assert!(built.status.success(), "{built:?}");
     let input = work.join("words.txt");
     for (bytes, expected) in [
@@ -329,7 +429,7 @@ fn packaged_text_input_enforces_the_utf8_byte_limit() {
         "module main; fn main(t: text) -> usize !{} { text::byte_len(t) }",
     )
     .unwrap();
-    let built = build(&source, &app);
+    let built = build(&source, &app, &[]);
     assert!(built.status.success(), "{built:?}");
     fs::remove_file(source).unwrap();
 
@@ -352,22 +452,6 @@ fn packaged_text_input_enforces_the_utf8_byte_limit() {
     );
     fs::remove_file(input).unwrap();
     fs::remove_file(app).unwrap();
-    fs::remove_dir(work).unwrap();
-}
-
-#[cfg(windows)]
-#[test]
-fn release_never_falls_back_to_a_dev_package_on_windows() {
-    let work = work_dir("unsupported release");
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/quickstart.anvl");
-    let app = work.join("program.exe");
-    let result = build_release(&source, &app);
-    assert_eq!(result.status.code(), Some(1), "{result:?}");
-    assert_eq!(
-        result.stderr,
-        b"anvl: standalone --release requires Linux x86-64\n"
-    );
-    assert!(!app.exists());
     fs::remove_dir(work).unwrap();
 }
 
@@ -423,9 +507,9 @@ fn check_division_package(release: bool) {
     let build_package = || {
         #[cfg(anvl_release_launcher)]
         if release {
-            return build_release(&source, &app);
+            return build(&source, &app, &["--release"]);
         }
-        build(&source, &app)
+        build(&source, &app, &[])
     };
     let mut invalid = Command::new(env!("CARGO_BIN_EXE_anvl"));
     invalid.arg("build").arg(&source);
@@ -507,7 +591,7 @@ fn check_division_package(release: bool) {
     if release {
         // A length check alone cannot catch this same-size change.
         let mut image = fs::read(&app).unwrap();
-        let marker = b"ANVL.release.v3!\x01";
+        let marker = b"ANVL.release.v4!\x01";
         let digest = image
             .windows(marker.len())
             .position(|bytes| bytes == marker)

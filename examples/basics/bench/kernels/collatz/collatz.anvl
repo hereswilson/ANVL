@@ -11,11 +11,11 @@ fn chain_length(start: u64) -> u64 !{panic} {
     steps
 }
 
-fn main() -> u64 !{panic} {
+fn main(limit: u64) -> u64 !{panic} {
     var best_start = 1_u64;
     var best_length = 0_u64;
     var start = 1_u64;
-    while start < {{N}}_u64 {
+    while start < limit {
         let length = chain_length(start);
         if length > best_length {
             best_length = length;

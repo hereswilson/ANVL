@@ -201,6 +201,152 @@ before reaching the input limit.
 Host calls and unsupported result types such as boxes fail at compilation.
 The restricted Core and Component commands retain their own admission rules.
 
+## Run a hosted program with LLVM
+
+On Windows or Ubuntu x86-64, add `--llvm` to an explicit native run,
+comparison or standalone build. The default native backend remains Cranelift.
+Use the CLI built with the `cli` feature and the pinned SDK described below.
+
+```sh
+anvl run examples/quickstart.anvl --native --llvm
+anvl run examples/word_frequency.anvl --std --compare-native --llvm -- "blue red blue"
+anvl build examples/basics/programs/09_calculator.anvl --native --llvm -o calculator-demo
+cargo test --release --locked -p anvl-elaborate --features cli --test llvm_host -- --include-ignored
+```
+
+The first command returns `42`. The comparison checks the two interpreters
+and both LLVM optimization levels, including the identity and payload of a
+panic. To check the 11 small programs against their expected answers, run
+`python examples/basics/run.py PATH_TO_ANVL --dir programs --compare-native --llvm`.
+Check that the test suite ran the hosted cases on a machine with the SDK.
+
+The [experimental adapter](crates/anvl-native/src/shared/native/llvm/mod.rs)
+supports checked integers through 128 bits, `f32`, `f64`, numeric conversions,
+branches, loops, recursive and indirect calls, records, tuples, enums,
+arrays, text and boxes. It uses the existing allocation protocol, isolated
+worker and standalone packaging. The `--std` library exercises growable
+collections. An unsupported LLVM comparison fails explicitly.
+
+Large plain arrays and records can share stack storage when their lifetimes
+permit it. A saved copy that the program reads later must retain its original
+value. The [storage analysis](crates/anvl-native/src/shared/native/llvm/slots.rs)
+keeps separate slots if there are more than 128 candidates in a function or
+if it cannot finish within 32 passes.
+
+The [array lowering](crates/anvl-native/src/shared/native/llvm/arrays.rs)
+also avoids copying a plain array across an exclusive call when every write
+can be committed directly. A single-use Windows or Linux x64 worker whose
+entry makes no calls can put one array larger than 16 MiB in up to 64 MiB
+of private static storage. The 16 MiB per-function stack budget still applies.
+See the [benchmarks](examples/basics/bench/README.md) for full-size workloads.
+
+`--native-opt none` selects Clang `-O0` and `speed` selects `-O2` (default).
+Both retain the source checks. This route adds a Clang process and SDK
+checks to each build. Set `ANVL_PROFILE_COMPILE=1` for a native run to see
+IR generation, object compilation, linking and kernel timings separately.
+Source-level debug lines, production qualification and a performance
+advantage remain open.
+
+### Build a compact executable
+
+On a Windows or Linux x64 host with the [pinned SDK](crates/anvl-native/src/shared/native-sdk.json),
+build the standalone launcher and compiler together. Use the CLI path the
+[helper](tools/build_compact.py) prints. For example, with the default Cargo
+target directory on Windows, run
+
+```powershell
+python tools/build_compact.py
+./target/release/anvl.exe build examples/quickstart.anvl --native --llvm --release -o quickstart.exe
+./quickstart.exe
+```
+
+The last command prints `42`. On Linux use `python3` and drop the `.exe`
+suffixes. For Cranelift omit `--llvm`. Use a fresh output name for each build.
+Pass `--native-arm64` to the helper to keep the optional ARM64 object exporter.
+
+Cargo reuses the size-optimized launcher across unchanged builds. The helper
+embeds it into the CLI at compiler build time. An ordinary Cargo build of the
+CLI can replace that binary, so rerun the helper after changing the compiler.
+Without the embedded launcher a `--release` build fails explicitly.
+
+The compiler verifies the source and lowered program at build time. It ships
+the linked worker, a checked description of its arguments, results and panic
+sites, and the names needed to display them. The compact executable has no
+source compiler or worker cache. Each launch verifies the package, checks the
+arguments, starts a fresh isolated worker and validates the handshake and
+result. The digest detects corruption. It does not authenticate the publisher.
+Function-valued results and metadata over 4 MiB are unsupported. Omit
+`--release` for the existing development package with source rechecking.
+
+## Export a freestanding function with LLVM
+
+Use a freshly built CLI with the `cli` feature. This experimental path shares
+verified native lowering with Cranelift. The CLI writes LLVM IR to a new file.
+Clang selects the optimization level and produces the target object. For
+example, build an Apple Silicon object without linking an Apple SDK.
+
+```sh
+anvl build examples/telemetry-validation/validator.anvl --native --emit-llvm aarch64-apple-darwin -o validator.ll
+clang --target=aarch64-apple-darwin -mmacosx-version-min=11.0 -ffreestanding -O2 -c validator.ll -o validator.o
+llvm-nm --extern-only validator.o
+```
+
+Pass the **same triple** to both commands. Clang can override the module
+target and may print a normalized triple or add a platform version. See
+[the object checks](crates/anvl-elaborate/tests/freestanding/targets.py) for all 13 accepted triples.
+The host CLI never links or executes the IR. Ordinary `--native` builds and
+the existing `--emit-object` command still use the development backend.
+
+The initial subset accepts acyclic scalar code with direct calls, branches,
+comparisons, constants and bitwise operations. It rejects effects, recursion,
+loops, mutable storage, aggregates, `usize`, floating point and operations that
+need a panic path. Use booleans and fixed-width 8, 16 or 32-bit integers.
+The experimental C entry point takes and returns a `uint32_t` per value.
+Use the low bits, two's complement for signed values and 0 or 1 for booleans.
+For the [validator](examples/telemetry-validation/validator.anvl) the prototype is
+
+```c
+#include <stdint.h>
+uint32_t anvl_entry(uint32_t reading, uint32_t low, uint32_t high,
+                    uint32_t valid, uint32_t enabled);
+```
+
+### Reproduce the portability checks
+
+Replace `target/debug/anvl` with the CLI you just built. The first command
+requires a native C toolchain and runs an independent exhaustive C oracle.
+Add `--timings` for six paired runs after warmup. Times include startup and
+the same optimized oracle in both cases. The second uses Clang, llvm-nm and
+llvm-readobj with all listed targets enabled. The final two use Linux,
+ld.lld and QEMU user or system emulators respectively.
+
+```sh
+python3 -B crates/anvl-elaborate/tests/freestanding/host.py target/debug/anvl
+python3 -B crates/anvl-elaborate/tests/freestanding/targets.py target/debug/anvl
+python3 -B crates/anvl-elaborate/tests/freestanding/targets.py target/debug/anvl --linux-qemu
+python3 -B crates/anvl-elaborate/tests/freestanding/boards.py target/debug/anvl
+```
+
+To keep the tested `-O2` objects, LLVM IR, static libraries and C header,
+append `--libraries target/telemetry-libs` to the `targets.py` command.
+Choose a new directory. This also builds a universal macOS library using
+`llvm-ar` and `llvm-lipo` (override with `LLVM_AR` and `LLVM_LIPO`).
+Use one library per application and link it with the target SDK.
+
+| Target | What the checks exercise |
+| --- | --- |
+| Windows, macOS and Linux on x64 and Arm64 | Cross-objects on any test host. The [manual workflow](.github/workflows/freestanding.yml) checks one or all six matching hosts, including interpreter results and C-linked execution. |
+| Linux Arm64 and RISC-V 64 | A static Linux test executable under QEMU. RISC-V also checks 32-bit results with the high bit set. |
+| Cortex-M3 and RISC-V 32 | Firmware on QEMU MPS2 AN385 and virt. Startup, UART and reset belong to the test driver. No OS, allocator or writable globals. |
+| iOS Arm64, Android Arm64, FreeBSD x64 and Linux musl x64 | Cross-objects only. Device integration and platform SDKs remain untested. |
+
+The board harness limits the image to 16 KiB and reserves 1 KiB for the
+stack. It checks the serial transcript, static frame sizes and a stack
+canary. These budgets apply to this fixture. They do not establish interrupt
+safety, deadlines, power consumption, production ABI stability or general
+platform support. The [roadmap](PROGRESS.md#original-roadmap) separates this
+evidence from host SDK, launcher and release qualification.
+
 ## Try the collections library
 
 The [word frequency program](examples/word_frequency.anvl) counts exact
@@ -321,7 +467,7 @@ or its bundled C code. The single `ALLOCATOR` declaration
 in `crates/anvl-elaborate/src/bin/anvl.rs` can be replaced when an ANVL allocator
 is available (owner approval, 2026-10-18).
 
-The CLI also enables the opt-in Cranelift adapter. Cargo checks the compiler,
+The CLI also enables the opt-in native adapters. Cargo checks the compiler,
 linker and libraries against [`native-sdk.json`](crates/anvl-native/src/shared/native-sdk.json).
 Windows uses Clang 23.1.3 with MSVC 14.44.35207 and UCRT 10.0.26100.0.
 Ubuntu 24.04 uses `gcc-13-x86-64-linux-gnu` and `libgcc-13-dev` at
@@ -331,6 +477,11 @@ check produce a warning. The CLI still supports `check`, `impact` and
 interpreted `run`, and native requests report the SDK failure. Once the checks pass,
 building the native runtime requires the listed C headers. Library builds
 without `native-dev` skip the runtime.
+
+Hosted LLVM uses the same pinned Windows Clang. Ubuntu uses the pinned
+GCC runtime build plus an optional Clang 18.1.3 driver, libclang-cpp and
+libLLVM from Ubuntu 24.04. A missing or mismatched LLVM installation on
+Ubuntu leaves Cranelift available. A packaged worker runs without Clang.
 
 Even a package update within GCC 13 can change the driver or startup objects.
 For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)
@@ -394,12 +545,33 @@ workers. Set `ARM64_KERNEL` to a bootable Arm64 Linux kernel image.
 ```sh
 cargo test --locked -p anvl-elaborate --features native-arm64 --test arm64 -- --include-ignored
 python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL"
+python3 crates/anvl-elaborate/tests/arm64/guest.py target/debug/anvl "$ARM64_KERNEL" --llvm
 ```
 
 The tests default to `aarch64-linux-gnu-gcc`, `qemu-aarch64` and
 `qemu-system-aarch64`. Override executable paths with `AARCH64_CC`,
 `QEMU_AARCH64` and `QEMU_SYSTEM_AARCH64`. If you set `CARGO_TARGET_DIR`,
-substitute its `debug/anvl` path in both examples.
+substitute its `debug/anvl` path in these examples. The last command also
+needs Clang with an AArch64 backend. It tests the same worker protocol and
+adds four cases for a program combining aggregates, floating-point arithmetic,
+128-bit returns and allocation.
+
+For cross-target testing, `--emit-hosted-llvm` writes IR that depends on
+ANVL's private runtime. The Linux Arm64 target requires `native-arm64`.
+Both Mac targets work with the `cli` feature alone. The following checks
+use Clang to inspect the generated Mach-O objects without an Apple SDK.
+
+```sh
+anvl build crates/anvl-elaborate/tests/hosted_llvm/mixed.anvl --native \
+  --emit-hosted-llvm aarch64-apple-darwin -o mixed.ll
+python3 crates/anvl-elaborate/tests/hosted_llvm/darwin.py target/debug/anvl --target aarch64-apple-darwin --objects-only
+python3 crates/anvl-elaborate/tests/hosted_llvm/darwin.py target/debug/anvl --target x86_64-apple-darwin --objects-only
+```
+
+On a matching Mac, omit `--objects-only` to link and execute a fixed trusted
+fixture with a [test driver](crates/anvl-elaborate/tests/hosted_llvm/driver.c).
+This check provides no sandbox for arbitrary programs. Native CLI execution
+and standalone packaging on macOS remain open.
 
 Native primitive, helper and ABI conformance uses separate AOT test processes
 and the same pinned SDK. Run the regular suite with

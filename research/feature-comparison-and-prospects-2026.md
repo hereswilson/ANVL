@@ -43,7 +43,7 @@ The evidence below is scoped to the linked workloads.
 | Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](../crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
 | Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](../README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](../experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
-| Competitive builds and execution | [Targets](../examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Windows clean builds](../examples/basics/bench/README.md) beat the remeasured C and Go medians at 1k functions and trail both at 10k. Check cached answers against fresh ones. Measure native modes only after they actually run and agree. |
+| Competitive builds and execution | [Targets](../examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Compact Windows packages](../examples/basics/bench/README.md#compact-packages-december-13-2026) were 95.7% smaller at the median and took 16.5% less time across the six kernels. The 809 kB median beats Go's size. Time remains 1.53× checked Rust overall and 2.60× on particles. Profile the remaining launch cost and reuse of unchanged work. Cranelift still needs full-size array support. |
 | Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](../experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
 
 **When goals conflict**, keep the simpler working default if evidence is
@@ -84,7 +84,7 @@ choices outside the milestone and selected-feature counts.
 | M1E Agent service · W5 | Demonstrated | [Protocol tests](../crates/anvl-service/tests/protocol_service.rs) exercise bounded queries and checked edits. The [100-task study](../experiments/agent-usability-001/results.json) ran. A general reviewer benefit remains unproven. | Repeat controlled comparisons before promoting a new workflow. See the AI-native outcomes below. |
 | M1F Independent semantics | Demonstrated | An [independent model](../crates/anvl-ssa/tests/independent_semantics.rs) checks a subset. [Independent release review](../tasks/RELEASE-001.json) remains open. | Extend the independent oracle with new semantics and obtain the separate review before public release. |
 | M2 Portable backend · W6 | Demonstrated | [Core Wasm emission](../crates/anvl-wasm/tests/emitter.rs), [Component packaging](../crates/anvl-wasm/tests/component.rs) and [source cases](../crates/anvl-wasm/tests/component_source.rs) have bounded coverage. [M2-006](../tasks/M2-006.json) records a specific portability exercise. | Recheck actual engines, host limits and each target for expanded programs. No general target or safety qualification follows. |
-| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the original LLVM plan. [CLI](../crates/anvl-elaborate/tests/cli.rs), [native execution](../crates/anvl-native/tests/native_scalar.rs) and [standalone builds](../crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. [Linux Arm64 objects](../crates/anvl-elaborate/tests/arm64.rs) run under emulation. | Qualify a pinned Arm64 SDK, host execution and packaging. Check Linux and Windows on physical Arm64 hardware. Release code generation, translation validation and target tiers remain open. |
+| M3 Native baseline · W7 | Partial | [Scalar](../crates/anvl-native/tests/shared_scalar.rs), [function](../crates/anvl-native/tests/shared_function.rs) and [aggregate](../crates/anvl-native/tests/shared_aggregate.rs) tests exercise shared lowering. [0053](../spec/decisions/0053-cranelift-dev-backend.md) and [0054](../spec/decisions/0054-shared-native-lowering.md) refine the LLVM plan. [CLI](../crates/anvl-elaborate/tests/cli.rs), [native execution](../crates/anvl-native/tests/native_scalar.rs) and [standalone builds](../crates/anvl-elaborate/tests/standalone.rs) cover Windows MSVC and Ubuntu x86-64. [Linux Arm64 objects](../crates/anvl-elaborate/tests/arm64.rs) run under emulation. [Hosted LLVM](../crates/anvl-elaborate/tests/llvm_host.rs) compares checked integers through 128 bits, floats, aggregates and owned values at two optimization levels on both x64 hosts. [LLVM export](../crates/anvl-elaborate/tests/llvm.rs) covers a freestanding scalar subset. | Run the [hosted Mac fixture](../crates/anvl-elaborate/tests/hosted_llvm/darwin.py) on each architecture. Qualify Arm64 and macOS SDKs, worker isolation and packaging. General release code generation, translation validation and target tiers remain open. |
 | M4 Bootstrap foundation · W8 | Partial | [Program tests](../crates/anvl-elaborate/tests/programs.rs) run vectors, ordered maps, a string builder and [word frequency](../examples/word_frequency.anvl). The compiler is still Rust. | Show a reproducible Stage-1 compiler building a meaningful subset of ANVL. |
 | M5 Self-hosting · W9 | Planned | [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) sets the bootstrap direction. No Stage-2/3 certificate is recorded here. | After Stage 1, compare successive builds and exercise a diverse build path. |
 | M6 Core-1 lab · W10 | Planned | The [memory and concurrency plan](../experiments/memory-model-001/concurrency-comparison-plan.md) describes candidates. The portfolio and profile decisions remain open. | Compare memory, traits, concurrency and FFI candidates against distinct workloads and formal obligations before selection. |
@@ -93,8 +93,8 @@ choices outside the milestone and selected-feature counts.
 | MIG1 Translation pilot | Planned | The pilot still needs a selected source subset and an independent differential harness. | Compare outputs and failures on original and translated programs. |
 | MIG2 Mixed builds | Planned | Cross-language dependency tracking, generated adapters and rollback remain open. | Rebuild a mixed project, change a boundary and demonstrate rollback. |
 | MIG3 Safety lifting | Planned | No reviewed migration discharges the safety obligations here. | Check a rewrite against an independent oracle and retain unresolved obligations. |
-| LEAN0 Runtime composition | Planned | A working backend alone leaves freestanding, reachability-based runtime selection open. | Verify which runtime pieces a minimal program pulls in and reject undeclared dependencies. |
-| LEAN1 Footprint evidence | Planned | The [kernel benchmarks](../examples/basics/bench/README.md) give starting workloads. Size budgets and explanations remain open. | Attribute artifact bytes, startup and memory to required features and enforce measured budgets. |
+| LEAN0 Runtime composition | Partial | The restricted [LLVM export](../crates/anvl-elaborate/tests/llvm.rs) rejects effects and recursion. [Object checks](../crates/anvl-elaborate/tests/freestanding/targets.py) verify zero imports for the telemetry validator. | Derive runtime dependencies across more programs, including operations that need runtime services. |
+| LEAN1 Footprint evidence | Partial | [Telemetry tests](../crates/anvl-elaborate/tests/llvm.rs) check for runtime imports. The opt-in [firmware test](../crates/anvl-elaborate/tests/freestanding/boards.py) checks image and stack budgets on two emulated boards. The [kernel benchmarks](../examples/basics/bench/README.md) cover other workloads. | Measure physical devices and attribute bytes, startup and memory to required features. |
 | DOM0 Domain pilots | Planned | The guide's reference applications are candidates. Two qualified packs for different profiles remain open. | Reproduce two useful vertical slices against their respective profile limits. |
 | COMP0 Cross-language comparison | Planned | [M1E-004](../tasks/M1E-004.json) compares workflows inside ANVL. A version-pinned comparison across languages is outstanding. | Freeze matched correction tasks and report correctness, costs, latency, memory, failures, security, maintainability and review burden. |
 | ADOPT0 Developer preview | Planned | The [agent workflow pilot](../experiments/agent-workflow-closure-001/README.md) leaves the preview bundle and external pilots open. | Test versioned documentation and skills against a no-skill control across agents, then report startup, enterprise and regulated pilots. |
@@ -127,6 +127,35 @@ settled basic probes and all 11 programs (600-second per-program timeout
 for the debug build). It rejected `--native` as expected. The Arm64 PE
 header was checked, with execution still unverified.
 
+**Hosted LLVM, December 13, 2026.** On Ubuntu x86-64, both optimization
+levels matched all 370 executable settled probes, including 313 values
+and 57 panics. The other 126 settled probes check rejection. The
+[array regression](../crates/anvl-elaborate/tests/llvm_host.rs) checks
+that the insertion sort uses one 4,000-byte array slot and keeps bounds
+checks. Full sieve and heapsort now run on both x64 hosts. The
+[Windows measurements](../examples/basics/bench/README.md#compact-packages-december-13-2026)
+separate process time from worker execution and clean builds.
+Clang produced hosted Mach-O objects for Intel and Apple Silicon at both
+levels. The [Mac driver](../crates/anvl-elaborate/tests/hosted_llvm/driver.c)
+still needs native execution on each architecture.
+
+**Freestanding LLVM, December 13, 2026.** The [same validator](../examples/telemetry-validation/validator.anvl)
+passed all 67,108,864 input tuples against an independent [C oracle](../crates/anvl-elaborate/tests/freestanding/host.py)
+at both `-O0` and `-O2` on Windows x64 and Ubuntu x64. Clang 23.1.3 and
+18.1.3 each produced 26 objects across 13 targets with no runtime imports.
+The [cross-target checks](../crates/anvl-elaborate/tests/freestanding/targets.py) distinguish object
+inspection from Linux user-mode QEMU execution on Arm64 and RISC-V 64.
+
+The [board harness](../crates/anvl-elaborate/tests/freestanding/boards.py)
+also ran 5,120 readings per board per level with Ubuntu LLVM 18 and QEMU 8.2.2.
+The Cortex-M3 image used 572 and 300 bytes at the two levels, the RISC-V 32
+image 692 and 302 bytes. Summed static frames were 140 and 24 bytes on Cortex-M3,
+192 and 64 bytes on RISC-V 32. Figures include the driver and exclude ELF
+container overhead. All four stack canaries survived. These are bounded
+examples. No inference about physical deadlines, interrupts, energy, general
+stack bounds or an LLVM-wide speedup follows. [Reproduction commands](../README.md#reproduce-the-portability-checks)
+include the remaining execution gaps.
+
 **Linux Arm64 object emission, December 13, 2026.** The opt-in
 `native-arm64` feature emits Armv8-A ELF objects. The [C test driver](../crates/anvl-elaborate/tests/arm64/checked_pair.c)
 ran two programs with QEMU's Cortex-A53 model at `none` and `speed`.
@@ -139,7 +168,9 @@ The [full-system test](../crates/anvl-elaborate/tests/arm64/guest.py)
 boots a Linux kernel without network adapters or shared drives. A
 [test parent](../crates/anvl-elaborate/tests/arm64/guest.c) checks the real
 worker's startup protocol, sandbox readiness, output and exit. Both modes
-passed the quickstart and all ten telemetry cases. Run the [explicit emulator
+passed the quickstart and all ten telemetry cases with Cranelift and LLVM.
+LLVM also passed four [mixed numeric and allocation cases](../crates/anvl-elaborate/tests/hosted_llvm/mixed.anvl)
+per level. Run the [explicit emulator
 commands](../README.md#five-minute-quickstart) to repeat these results.
 Ordinary CLI tests do not boot a guest. Hardware execution, performance,
 Arm64 standalone packaging and the general correctness of generated code
@@ -289,7 +320,7 @@ from the working tree. The recommendations remain open unless marked fixed.
 | Fixed · Make failures legible | In the [service](../crates/anvl-service/src/lib.rs), replacing `1` in `x + 1` with `false` produced a rejected, complete validation receipt. Its removed list included `program:effect:panic` and the interface count fell from one to zero. Replacing `1` with `2` kept both. Validation blocked the invalid edit. | [Regression tests](../crates/anvl-service/tests/protocol_service.rs) require a build reason and `comparison:unavailable` for syntax and type failures. Replacing `x + 1` with `x` reports a real removal. A build that succeeds but adds undeclared I/O still reports the addition and rejects the edit. |
 | Fixed · Test behavior at the boundary | Raising only the positive [stats limit](../examples/stats/main.anvl) by one let `[2147483648]` succeed. The original stats test passed both versions. Lowered execution agreed with each version. | The [updated test](../crates/anvl-elaborate/tests/programs.rs) accepts both endpoints and requires `OutOfRange(1)` for `[2147483648]` and `OutOfRange(2)` for `[-2147483649]`. Widening either limit by one in isolation failed the corresponding check. |
 | Before another agent comparison · Equal inputs | The [old benchmark checker](../crates/anvl-service/src/bin/anvl-benchmark-mcp.rs) accepted `module task` and rejected `module main` for a function returning 42. The CLI did the reverse. Three nested pairs of parentheses exceeded the old checker's limits. The [later pilot](../experiments/agent-workflow-closure-001/README.md) already switched the ordinary check for both arms. | Freeze the assigned module path and limits for both arms. Test valid, invalid and budget-limited variants before scoring. Keep the original results historical. |
-| Before a speed claim · Name what ran | Selecting only `anvl-dev,anvl-release` in the [benchmark](../examples/basics/bench/bench.json) skipped both and exited 1. Their commands remain empty. The separate [`anvl-native` option](../examples/basics/bench/bench.py) builds Linux x86-64 executables. The [isolated SDK rerun](../PROGRESS.md#reading-the-native-and-application-plans) covered calculator and stats in both native modes and standalone, including panic and rejection cases. | Separate skipped, unsupported, failed and matched counts. Time build, startup and execution separately. |
+| Before a speed claim · Name what ran | The [benchmark](../examples/basics/bench/bench.json) now builds both native modes. All 48 [Windows release cases](../examples/basics/bench/README.md#windows-x64-december-13-2026) matched across ANVL, Rust, C, Zig and Go. Warm-ups and measured answers are checked. | Use `--require-all` for comparisons. Keep the experimental LLVM measurements separate from Cranelift dev, and compare worker execution with equivalent controls before assigning costs to code generation. |
 | Fixed here · Refresh order | After a temporary claim downgrade, `-Verify` detected drift. A direct `-Write` then paired the new input hash with the old 72/85 count. Full matrix validation caught it. | The [matrix](../tools/language_matrix.py) now records the exact inputs it parsed. [Dashboard tests](../tools/progress.tests.ps1) require stale reads and writes to fail and preserve the prior file. |
 
 ### Where to spend the next effort

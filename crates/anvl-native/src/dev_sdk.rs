@@ -15,11 +15,17 @@ pub(crate) struct Pin {
     sha256: String,
 }
 #[derive(Clone, Deserialize)]
+pub(crate) struct Llvm {
+    pub driver: Pin,
+    pub libraries: BTreeMap<String, String>,
+}
+#[derive(Clone, Deserialize)]
 pub(crate) struct Sdk {
     pub target: String,
     cpu: String,
     pub runtime: String,
     pub compiler: Pin,
+    pub llvm: Option<Llvm>,
     pub linker: Pin,
     includes: Vec<String>,
     compile_args: Vec<String>,
@@ -104,6 +110,29 @@ impl Sdk {
     }
     pub fn check_compiler(&self) -> Result<(), String> {
         self.compiler.check()
+    }
+    // The Windows SDK already uses Clang. Ubuntu uses GCC for the runtime
+    // and a separately pinned Clang driver and shared libraries for IR.
+    pub fn llvm_compiler(&self) -> Result<PathBuf, String> {
+        if self.target == "x86_64-pc-windows-msvc" {
+            self.check_compiler()?;
+            return Ok(self.compiler.path());
+        }
+        let llvm = self.llvm.as_ref().ok_or("missing LLVM SDK")?;
+        llvm.driver.check()?;
+        for (path, hash) in &llvm.libraries {
+            check(Path::new(path), hash)?;
+        }
+        Ok(llvm.driver.path())
+    }
+    /// Keep the pinned linker, libraries, stack and unwind settings. Only
+    /// development workers need source-level debugging information.
+    pub fn link_args(&self, debug: bool) -> impl Iterator<Item = &str> {
+        self.link_before
+            .iter()
+            .map(String::as_str)
+            .filter(move |arg| debug || *arg != "/debug:dwarf")
+            .chain((!debug && self.target == "x86_64-unknown-linux-gnu").then_some("--strip-all"))
     }
     pub fn check_link_inputs(&self) -> Result<(), String> {
         self.linker.check()?;

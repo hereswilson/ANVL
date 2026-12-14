@@ -1,0 +1,19 @@
+module main;
+
+struct Scale { base: u128, multiplier: f64, }
+
+fn weighted(scale: Scale, input: f64) -> u128 !{panic} {
+    if scale.multiplier * input == 3.0_f64 { scale.base + 7_u128 } else { scale.base }
+}
+
+fn main(n: u8) -> u128 !{panic, alloc} {
+    // Overflow must precede the allocation. Both successful paths carry
+    // from the low limb into the high limb through different additions.
+    let count = n + 1_u8;
+    let scale = Scale { base: 18446744073709551614_u128, multiplier: 1.5_f64 };
+    var slots = [0_u8; 3];
+    slots[1_usize] = count;
+    let value = slots[1_usize];
+    let result = box(weighted(scale, f64(value)) + u128(value));
+    unbox(take result)
+}

@@ -1,16 +1,21 @@
-//! Source-free Linux packages. Only the verified linker result can supply a worker.
+//! Source-free native packages. Only the verified linker result can supply a worker.
 //! The manifest describes the wire boundary. It cannot construct a lowered program.
 use super::*;
 use crate::shared::native::value::{Output, Outputs};
 use anvl_runtime::ContractPhase;
 use anvl_type::PrimitiveType;
+#[cfg(target_os = "linux")]
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(target_os = "linux")]
 use std::os::fd::AsRawFd;
+#[cfg(target_os = "linux")]
 mod session;
 
-const TAG: [u8; 16] = *b"ANVL.release.v3!";
+// The panic-row manifest needs a matching template. The v3 image checksum
+// and footer layout are unchanged, but a v3 launcher cannot read these rows.
+const TAG: [u8; 16] = *b"ANVL.release.v4!";
 static MARKER: Slot = Slot {
     tag: TAG,
     armed: AtomicU8::new(0),
@@ -121,16 +126,21 @@ impl Output for Reply {
 }
 
 #[derive(Serialize, Deserialize)]
-struct PanicSite {
+struct FunctionSites {
     subject: Id,
-    node: u32,
-    tag: u64,
-    data: u64,
+    // Offsets match the worker's site numbering. Calls occupy a slot but
+    // cannot report a panic. The subject digest is shared by the whole row.
+    sites: Vec<Option<PanicSite>>,
 }
+
+/// Wire tuple of source node, payload tag and payload data.
+#[derive(Serialize, Deserialize)]
+struct PanicSite(u32, u64, u64);
 impl PanicSite {
     fn payload(&self) -> Result<PanicPayload, NativeError> {
         use PanicPayload::*;
-        Ok(match (self.tag, self.data) {
+        let Self(_, tag, data) = *self;
+        Ok(match (tag, data) {
             (0, 0) => Explicit("".into()), // dynamic bytes arrive with the outcome
             (1, 0) => Overflow,
             (2, 0) => DivideByZero,
@@ -156,7 +166,10 @@ struct Interface {
     parameters: Vec<Option<Kind>>,
     result: Kind,
     layouts: BTreeMap<u32, Reply>,
-    panics: BTreeMap<u32, PanicSite>,
+    // Reject incompatible per-site manifests even when both maps are empty.
+    #[serde(rename = "panic_rows_v1")]
+    panics: BTreeMap<u32, FunctionSites>,
+    #[cfg(target_os = "linux")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     scan_v1: Option<ScanPlan>,
 }
@@ -207,26 +220,33 @@ impl Interface {
         }
         let mut panics = BTreeMap::new();
         for (f, &base) in p.functions.iter().zip(&linked.site_starts) {
-            for (offset, site) in f.sites.iter().enumerate() {
-                if let Some(payload) = &site.payload {
-                    let (tag, data) = panic_code(payload);
-                    panics.insert(
-                        base + offset as u32,
-                        PanicSite {
-                            subject: Id(f.subject.clone()),
-                            node: site.node,
-                            tag,
-                            data,
-                        },
-                    );
-                }
+            if f.sites.iter().all(|site| site.payload.is_none()) {
+                continue;
             }
+            let sites = f
+                .sites
+                .iter()
+                .map(|site| {
+                    site.payload.as_ref().map(|payload| {
+                        let (tag, data) = panic_code(payload);
+                        PanicSite(site.node, tag, data)
+                    })
+                })
+                .collect();
+            panics.insert(
+                base,
+                FunctionSites {
+                    subject: Id(f.subject.clone()),
+                    sites,
+                },
+            );
         }
         Ok(Self {
             parameters,
             result,
             layouts,
             panics,
+            #[cfg(target_os = "linux")]
             scan_v1: None,
         })
     }
@@ -249,6 +269,7 @@ impl Interface {
             Ok(())
         };
         check(self.result)?;
+        #[cfg(target_os = "linux")]
         if let Some(plan) = &self.scan_v1 {
             let usize_type = Repr::scalar(ScalarType::Usize);
             let arity = match self.result.0.aggregate_id() {
@@ -284,8 +305,17 @@ impl Interface {
                 }
             }
         }
-        for site in self.panics.values() {
-            site.payload()?;
+        let mut end = 0;
+        for (&base, row) in &self.panics {
+            if base < end || row.sites.is_empty() {
+                return Err(CORRUPT);
+            }
+            end = base
+                .checked_add(u32::try_from(row.sites.len()).map_err(|_| CORRUPT)?)
+                .ok_or(CORRUPT)?;
+            for site in row.sites.iter().flatten() {
+                site.payload()?;
+            }
         }
         Ok(())
     }
@@ -334,11 +364,17 @@ impl WorkerContract for Interface {
         self.result.0
     }
     fn panic_site(&self, index: u32) -> Result<(DigestDescriptor, u32, PanicPayload), NativeError> {
-        let site = self
+        let (&base, row) = self
             .panics
-            .get(&index)
+            .range(..=index)
+            .next_back()
             .ok_or(NativeError::Protocol("panic site"))?;
-        Ok((site.subject.0.clone(), site.node, site.payload()?))
+        let site = row
+            .sites
+            .get((index - base) as usize)
+            .and_then(Option::as_ref)
+            .ok_or(NativeError::Protocol("panic site"))?;
+        Ok((row.subject.0.clone(), site.0, site.payload()?))
     }
 }
 
@@ -369,9 +405,21 @@ impl LinkedProgram<'_> {
             return Err(NativeError::Unsupported("standalone executable size"));
         }
         let slot = digest_offset(template, &TAG)?;
-        let mut interface = Interface::project(self)?;
+        let interface = Interface::project(self)?;
+        #[cfg(target_os = "linux")]
+        let interface = if single_process {
+            Interface {
+                scan_v1: codegen::whole_scan(self.program),
+                ..interface
+            }
+        } else {
+            interface
+        };
+        #[cfg(not(target_os = "linux"))]
         if single_process {
-            interface.scan_v1 = codegen::whole_scan(self.program);
+            return Err(NativeError::Unsupported(
+                "single-process scans require Linux x86-64",
+            ));
         }
         interface.check()?;
         let visible = interface
@@ -396,6 +444,7 @@ impl LinkedProgram<'_> {
 
 enum Image {
     Portable(Standalone),
+    #[cfg(target_os = "linux")]
     Sealed {
         payload: Vec<u8>,
         worker: fs::File,
@@ -406,6 +455,7 @@ impl Image {
     fn payload(&self) -> &[u8] {
         match self {
             Self::Portable(bundle) => bundle.payload(),
+            #[cfg(target_os = "linux")]
             Self::Sealed { payload, .. } => payload,
         }
     }
@@ -425,6 +475,7 @@ impl Release {
         Self::admit(Image::Portable(bundle))
     }
     /// Entry point for the separate sealed launch template only.
+    #[cfg(target_os = "linux")]
     pub fn session() -> Result<Self, NativeError> {
         Self::admit(session::open()?)
     }
@@ -455,6 +506,7 @@ impl Release {
     }
     /// Stage the already verified portable worker at most once per batch
     /// on hosts with executable memfds. Installed sessions are already sealed.
+    #[cfg(target_os = "linux")]
     pub fn prepare_batch(&mut self) -> Result<(), NativeError> {
         if let Image::Portable(bundle) = &self.bundle
             && let Some(worker) = session::batch_worker(bundle.worker())?
@@ -474,6 +526,7 @@ impl Release {
                 let (dir, path) = bundle.stage()?;
                 (dir, path, bundle.contract)
             }
+            #[cfg(target_os = "linux")]
             Image::Sealed {
                 worker, contract, ..
             } => {
@@ -495,6 +548,7 @@ impl Release {
     /// Final operation of a one-shot launcher only. A data-only scan
     /// permanently narrows the launcher's own resource limits. No generated
     /// code may execute here. All native code still runs via execute_worker.
+    #[cfg(target_os = "linux")]
     pub fn execute_once(self, input: &MachineInput) -> Result<Execution, NativeError> {
         let Some(plan) = &self.interface.scan_v1 else {
             return self.execute(input);
@@ -550,6 +604,7 @@ impl Release {
 
     /// Authenticate one sandboxed child before the caller supplies input.
     /// No ANVL code has run. Dropping the reservation cancels it.
+    #[cfg(target_os = "linux")]
     pub fn prewarm(&self) -> Result<PreparedWorker<'_>, NativeError> {
         let (dir, path, contract) = self.stage()?;
         Ok(PreparedWorker {
@@ -560,6 +615,7 @@ impl Release {
     }
 }
 
+#[cfg(target_os = "linux")]
 fn restrict_scan() -> Result<(), NativeError> {
     use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
     rustix::thread::set_no_new_privs(true).map_err(|e| io_error(e.into()))?;
@@ -586,12 +642,14 @@ fn restrict_scan() -> Result<(), NativeError> {
 
 /// Bound to one release and consumed by exactly one exchange. Drop the
 /// child before removing its private directory, including on input errors.
+#[cfg(target_os = "linux")]
 pub struct PreparedWorker<'a> {
     worker: Worker,
     _directory: Directory,
     interface: &'a Interface,
 }
 
+#[cfg(target_os = "linux")]
 fn wait_pipe(file: &fs::File, events: PollFlags, deadline: Instant) -> std::io::Result<()> {
     loop {
         let left = deadline.saturating_duration_since(Instant::now());
@@ -608,6 +666,7 @@ fn wait_pipe(file: &fs::File, events: PollFlags, deadline: Instant) -> std::io::
     }
 }
 
+#[cfg(target_os = "linux")]
 impl PreparedWorker<'_> {
     /// The launcher uses dedicated, unbuffered batch pipes. Account for
     /// readiness delivery and partial input against the same worker deadline.
@@ -638,6 +697,7 @@ impl PreparedWorker<'_> {
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn reject_malformed_scan_before_evaluation() {
         let mut interface = Interface {
@@ -706,6 +766,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn prewarm_deadline_is_absolute_even_with_input_pending() {
         let (reader, writer) = rustix::pipe::pipe().unwrap();
@@ -716,6 +777,7 @@ mod tests {
         assert_eq!(error.kind(), std::io::ErrorKind::TimedOut);
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn batch_preserves_metadata_contract_and_the_same_sealed_worker() {
         use rustix::io::{FdFlags, fcntl_getfd};
@@ -734,6 +796,7 @@ mod tests {
                 result: Kind(Repr::scalar(ScalarType::Bool)),
                 layouts: BTreeMap::new(),
                 panics: BTreeMap::new(),
+                #[cfg(target_os = "linux")]
                 scan_v1: None,
             },
             display: 0..8,
@@ -776,12 +839,41 @@ mod tests {
     }
 
     #[test]
+    fn panic_ranges_preserve_call_holes_and_reject_overlap() {
+        let row = |digit: &str| FunctionSites {
+            subject: Id::try_from(("definition-v2".into(), digit.repeat(64))).unwrap(),
+            sites: vec![None, Some(PanicSite(19, 2, 0))],
+        };
+        let mut interface = Interface {
+            parameters: vec![],
+            result: Kind(Repr::scalar(ScalarType::Unit)),
+            layouts: BTreeMap::new(),
+            #[cfg(target_os = "linux")]
+            scan_v1: None,
+            panics: BTreeMap::from([(1, row("a")), (5, row("b"))]),
+        };
+        interface.check().unwrap();
+        for index in [0, 1, 3, 4, 5, 7, u32::MAX] {
+            assert!(interface.panic_site(index).is_err());
+        }
+        for (index, digit) in [(2, "a"), (6, "b")] {
+            let (id, node, payload) = interface.panic_site(index).unwrap();
+            assert_eq!(id.digest(), digit.repeat(64));
+            assert_eq!(node, 19);
+            assert_eq!(payload, PanicPayload::DivideByZero);
+        }
+        interface.panics.insert(2, row("c"));
+        assert_eq!(interface.check(), Err(CORRUPT));
+    }
+
+    #[test]
     fn reject_dangling_result_layouts_and_invalid_arguments_before_launch() {
         let mut interface = Interface {
             parameters: vec![None],
             result: Kind(Repr::aggregate(3)),
             layouts: BTreeMap::from([(3, Reply::Fields(None, vec![Kind(Repr::aggregate(7))]))]),
             panics: BTreeMap::new(),
+            #[cfg(target_os = "linux")]
             scan_v1: None,
         };
         assert_eq!(interface.check(), Err(CORRUPT));

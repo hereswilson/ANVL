@@ -99,7 +99,7 @@ pub fn verify(
     if representations.layouts != program.layouts {
         return Err(Error::Invalid("layout binding"));
     }
-    if source.target_pointer_width() != anvl_runtime::TargetPointerWidth::W64
+    if source.target_pointer_width() != program.target.pointer_width()
         || program
             .functions
             .get(program.entry as usize)
@@ -142,7 +142,7 @@ pub fn verify(
         &representations,
         &mut fuel,
     )?;
-    Ok(VerifiedLoweredProgram { program })
+    admit(program)
 }
 
 /// Pipeline the same independent passes per definition to retain source locality.
@@ -177,6 +177,13 @@ pub fn lower_and_verify(
             .is_none_or(|f| &f.subject != source.entry())
     {
         return Err(Error::Invalid("program binding"));
+    }
+    admit(program)
+}
+
+fn admit(program: LoweredProgram) -> Result<VerifiedLoweredProgram, Error> {
+    if matches!(program.target, Target::Freestanding(_)) {
+        llvm::check_profile(&program)?;
     }
     Ok(VerifiedLoweredProgram { program })
 }
@@ -392,7 +399,7 @@ fn dominance<'a>(
     })
 }
 
-fn result(op: &Op) -> Option<Reg> {
+pub(super) fn result(op: &Op) -> Option<Reg> {
     match op {
         Op::Function { result, .. }
         | Op::FunctionView { result, .. }

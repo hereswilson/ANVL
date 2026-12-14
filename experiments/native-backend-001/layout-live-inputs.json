@@ -4,10 +4,10 @@
   "frozen_contract_sha256": "45a6dbc75e672cb620306be03239fadef6777f9baab510a41d69e2488ff7bcb6",
   "origin": {
     "crates/anvl-ssa/tests/m1f_adapter.rs": "720867657bb397ae3eafe34efa9a2fd8bf652f495e3941cb23dee422abcf4437",
-    "crates/anvl-ssa/src/lib.rs": "f1363f35341930d3fd08aed2a8b3b2098e323f53a967cb8fbd9d568be2b678a7",
+    "crates/anvl-ssa/src/lib.rs": "4b5de1e23bdd14add10056175cc71ae0ae40e1d1c7626096aa23fb7aeb17e5d6",
     "crates/anvl-runtime/src/lib.rs": "949d742f6f6559682fc26945a2fe8b02033b723c2dd11bfac153ca404c67b384",
     "crates/anvl-semantic/src/lib.rs": "d3aba3d67e6094db62acc3c3edcd77b8e3de7c12e82516b3136a56cbe5da97ed",
-    "crates/anvl-type/src/lib.rs": "2b361ccbfe3f11459bcd1414a8122d5b3216a21fd159add5dd79c2aaf8592f80",
+    "crates/anvl-type/src/lib.rs": "7d7de2dc5ae8a5ccc5d29b93e91e20b3141ed38043c676437b31c8108067ffa3",
     "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f",
     "experiments/independent-semantics-001/production-corpus.json": "3dbaa25b0fd358cc9d0dac5a8d42ae82a5a5e5bda1507f6f0a316f05b06de64d",
     "experiments/native-backend-001/native.py": "c4590257c83a906fed11d8dc7569d9906d3e47c81eb93a736f0e19770f6a74d5",

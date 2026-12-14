@@ -1,7 +1,7 @@
 """Run the ANVL basics corpus and compare each program with its expected answer.
 
 Usage (from anywhere):
-    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-lowered]
+    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-lowered] [--compare-native [--llvm]]
     python run.py path-to-anvl-binary --verify-change BEFORE AFTER [--dir CORPUS] [--std] [--jobs N]
 
 For a change, BEFORE's filename selects settled cases in expected.json beside
@@ -117,6 +117,8 @@ def change_cases(manifest, filename):
 def run_change_case(options, engines, source, args, expected):
     command = [str(options.binary.resolve()), "run", str(source), "--admission-budget", BUDGET]
     command.extend(f"--compare-{name}" for name in engines)
+    if options.llvm:
+        command.append("--llvm")
     if options.std:
         command.append("--std")
     # A program argument resembling an ANVL flag must remain data.
@@ -230,7 +232,11 @@ def main() -> int:
                         help="compare the supported shared-lowering subset with SSA and report executable coverage")
     parser.add_argument("--compare-native", action="store_true",
                         help="compare opt-in native speed/none runs with SSA and report executable coverage")
+    parser.add_argument("--llvm", action="store_true",
+                        help="select the experimental hosted LLVM backend for --compare-native")
     options = parser.parse_args()
+    if options.llvm and not options.compare_native:
+        parser.error("--llvm requires --compare-native")
     if options.verify_change:
         return verify_change(options)
     if options.std:
@@ -255,11 +261,14 @@ def main() -> int:
     lowered_matches = native_matches = executable = 0
     for case in cases:
         command = [str(options.binary), "run", str(corpus / case["file"]),
-                   "--admission-budget", BUDGET, *case["args"]]
+                   "--admission-budget", BUDGET]
         if options.compare_lowered:
             command.append("--compare-lowered")
         if options.compare_native:
             command.append("--compare-native")
+        if options.llvm:
+            command.append("--llvm")
+        command.extend(case["args"])
         if case["expect"]["kind"] in ("value", "panic"):
             executable += 1
         try:
@@ -290,6 +299,8 @@ def main() -> int:
                     and "native: matched" in result.stderr.splitlines()):
                 native_matches += 1
             ok = check(case, result.stdout, result.stderr, result.returncode)
+            if options.llvm and case["expect"]["kind"] in ("value", "panic"):
+                ok = ok and "native: matched" in result.stderr.splitlines()
             outcome = "PASS" if ok else "FAIL"
             detail = "" if ok else (combined.splitlines()[0][:110] if combined else "(no output)") + f" [exit {result.returncode}]"
         if case.get("provisional"):

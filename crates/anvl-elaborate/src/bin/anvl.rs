@@ -57,6 +57,8 @@ fn run() -> Result<(), String> {
     let mut minimal = false;
     let mut single_process = false;
     let mut object_target = None;
+    let mut hosted_ir = false;
+    let mut explicit_optimization = false;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
     let mut listen = None;
@@ -77,6 +79,7 @@ fn run() -> Result<(), String> {
     let mut compare_lowered = false;
     let mut native = embedded.is_some();
     let mut compare_native = false;
+    let mut llvm = false;
     let mut native_optimization = shared::native::Optimization::Speed;
     let mut positional = false;
     while let Some(argument) = arguments.next() {
@@ -104,6 +107,7 @@ fn run() -> Result<(), String> {
                     text,
                     "--" | "--std"
                         | "--native"
+                        | "--llvm"
                         | "--native-opt"
                         | "--compare-native"
                         | "--compare-lowered"
@@ -116,6 +120,7 @@ fn run() -> Result<(), String> {
             && !matches!(
                 text,
                 "-o" | "--native"
+                    | "--llvm"
                     | "--release"
                     | "--minimal"
                     | "--single-process"
@@ -123,6 +128,8 @@ fn run() -> Result<(), String> {
                     | "--native-opt"
                     | "--std"
                     | "--emit-object"
+                    | "--emit-llvm"
+                    | "--emit-hosted-llvm"
             )
         {
             return Err(usage());
@@ -159,7 +166,24 @@ fn run() -> Result<(), String> {
             single_process = true;
         } else if command == "build" && text == "--emit-object" && object_target.is_none() {
             let triple = arguments.next().ok_or_else(usage)?;
-            object_target = Some(build::object_target(&triple)?);
+            object_target = Some(build::object_target(&triple));
+        } else if command == "build" && text == "--emit-llvm" && object_target.is_none() {
+            let triple = arguments.next().ok_or_else(usage)?;
+            object_target = Some(
+                shared::llvm::target(triple.to_str().ok_or_else(usage)?)
+                    .map_err(|_| "unsupported LLVM target triple".to_owned()),
+            );
+        } else if command == "build" && text == "--emit-hosted-llvm" && object_target.is_none() {
+            let triple = arguments.next().ok_or_else(usage)?;
+            hosted_ir = true;
+            object_target = Some(match triple.to_str().ok_or_else(usage)? {
+                "aarch64-unknown-linux-gnu" => build::object_target(&triple),
+                "aarch64-apple-darwin" => Ok(shared::Target::DarwinArm64),
+                "x86_64-apple-darwin" => Ok(shared::Target::DarwinX64V2),
+                _ => Err("unsupported hosted LLVM target".into()),
+            });
+        } else if matches!(text, "--emit-object" | "--emit-llvm" | "--emit-hosted-llvm") {
+            return Err(usage());
         } else if command == "run" && text == "--input" && input_path.is_none() {
             input_path = Some(arguments.next().ok_or_else(usage)?);
         } else if serving && text == "--listen" && listen.is_none() {
@@ -175,9 +199,12 @@ fn run() -> Result<(), String> {
             return Err(usage());
         } else if text == "--native" {
             native = true;
+        } else if text == "--llvm" && !llvm {
+            llvm = true;
         } else if text == "--compare-native" {
             compare_native = true;
         } else if text == "--native-opt" {
+            explicit_optimization = true;
             native_optimization = match arguments.next().as_deref().and_then(|s| s.to_str()) {
                 Some("none") => shared::native::Optimization::None,
                 Some("speed") => shared::native::Optimization::Speed,
@@ -232,6 +259,27 @@ fn run() -> Result<(), String> {
         }
     }
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
+    if (minimal || single_process) && (!native || !release) {
+        return Err(usage());
+    }
+    if minimal && llvm {
+        return Err("--minimal requires the Cranelift backend".into());
+    }
+    if (minimal || single_process) && !cfg!(target_os = "linux") {
+        return Err("--minimal and --single-process require Linux x86-64".into());
+    }
+    if release && object_target.is_some() {
+        return Err(usage());
+    }
+    if release && !native {
+        return Err(
+            "--release requires --native and cannot be combined with object or IR export".into(),
+        );
+    }
+    if llvm && (!(native || compare_native) || object_target.is_some()) {
+        return Err("--llvm requires --native or --compare-native and cannot be combined with object or IR export".into());
+    }
+    let object_target = object_target.transpose()?;
     if let Some(candidate) = candidate {
         return impact::report(
             Path::new(&path),
@@ -252,13 +300,17 @@ fn run() -> Result<(), String> {
                 || compare_lowered
                 || workers.get() > 16))
         || (input_path.is_some() && !values.is_empty())
-        || ((minimal || single_process) && !release)
         || (command == "build" && (!native || output.is_none() || compare_lowered))
-        || (release && object_target.is_some())
         || (command == "check" && (native || compare_native))
         || (native && compare_native)
     {
         return Err(usage());
+    }
+    if hosted_ir && explicit_optimization {
+        return Err("--native-opt is unavailable for hosted LLVM export. Select the optimization level with Clang.".into());
+    }
+    if matches!(object_target, Some(shared::Target::Freestanding(_))) && explicit_optimization {
+        return Err("--native-opt selects Cranelift optimization. Optimize the emitted IR with LLVM instead.".into());
     }
     let bytes = if let Some(bundle) = &mut embedded {
         bundle.take_source()
@@ -282,7 +334,7 @@ fn run() -> Result<(), String> {
     let compile = if native || compare_native {
         anvl_elaborate::compile_source_for_native_with_workers(
             &bytes,
-            TargetPointerWidth::W64,
+            object_target.map_or(TargetPointerWidth::W64, shared::Target::pointer_width),
             &mut budget,
             &mut diagnostic,
             workers,
@@ -340,11 +392,14 @@ fn run() -> Result<(), String> {
     };
     if let Some(output) = output {
         let program = shared.as_ref().ok_or("native lowering is unsupported")?;
+        if hosted_ir || matches!(program.target(), shared::Target::Freestanding(_)) {
+            return build::emit_llvm(program, Path::new(&output));
+        }
         let options = shared::native::Options {
             workers,
             optimization: native_optimization,
             verifier: true,
-            debug: if release {
+            debug: if llvm || release {
                 shared::native::DebugLines::default()
             } else {
                 native_debug_lines(&path, &bytes, &compiled.source_locations, &compiled.program)
@@ -357,8 +412,11 @@ fn run() -> Result<(), String> {
             program,
             &bytes,
             release.then_some(&compiled),
-            minimal,
-            single_process,
+            build::Backend {
+                llvm,
+                minimal,
+                single_process,
+            },
             Path::new(&output),
             options,
         );
@@ -422,7 +480,7 @@ fn run() -> Result<(), String> {
         );
     }
     let debug_started = std::time::Instant::now();
-    let debug = if embedded.is_none() && (native || compare_native) {
+    let debug = if !llvm && embedded.is_none() && (native || compare_native) {
         native_debug_lines(&path, &bytes, &compiled.source_locations, &program)
     } else {
         shared::native::DebugLines::default()
@@ -459,7 +517,7 @@ fn run() -> Result<(), String> {
                 &input,
                 workers,
                 native_optimization,
-                false,
+                llvm,
                 debug,
                 compilation_started,
             )?
@@ -498,7 +556,8 @@ fn run() -> Result<(), String> {
                 shared::native::Optimization::None,
                 shared::native::Optimization::Speed,
             ] {
-                match native_comparison(shared, input, workers, optimization, debug.clone())? {
+                match native_comparison(shared, input, workers, optimization, debug.clone(), llvm)?
+                {
                     Some(observation) if observation == direct && observation.complete() => {}
                     Some(_) => return Err("native comparison failed: observations differ".into()),
                     None => {
@@ -510,6 +569,8 @@ fn run() -> Result<(), String> {
             if supported {
                 eprintln!("native: matched");
             }
+        } else if llvm {
+            return Err("LLVM comparison requires shared lowering".into());
         } else {
             eprintln!("native: unsupported: shared lowering");
         }
@@ -771,16 +832,17 @@ fn execute_native(
     input: &MachineInput,
     workers: std::num::NonZeroUsize,
     optimization: shared::native::Optimization,
-    verifier: bool,
+    llvm: bool,
     debug: shared::native::DebugLines,
     compilation_started: std::time::Instant,
 ) -> Result<anvl_runtime::SemanticObservation, String> {
-    let artifact = shared::native::compile(
+    let artifact = build::compile(
+        llvm,
         program,
         &shared::native::Options {
             workers,
             optimization,
-            verifier,
+            verifier: false,
             debug,
         },
     )
@@ -790,7 +852,11 @@ fn execute_native(
         .map_err(|e| format!("native execution failed: {e:?}"))?;
     if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         for (stage, time) in [
-            ("Cranelift", artifact.times.cranelift),
+            if llvm {
+                ("LLVM IR", artifact.times.llvm)
+            } else {
+                ("Cranelift", artifact.times.cranelift)
+            },
             ("native object", artifact.times.object),
             ("native SDK verification", linked.sdk_time),
             ("native staging", linked.staging_time),
@@ -825,8 +891,10 @@ fn native_comparison(
     workers: std::num::NonZeroUsize,
     optimization: shared::native::Optimization,
     debug: shared::native::DebugLines,
+    llvm: bool,
 ) -> Result<Option<anvl_runtime::SemanticObservation>, String> {
-    let artifact = match shared::native::compile(
+    let artifact = match build::compile(
+        llvm,
         program,
         &shared::native::Options {
             workers,
@@ -836,7 +904,7 @@ fn native_comparison(
         },
     ) {
         Ok(artifact) => artifact,
-        Err(shared::native::NativeError::Unsupported(reason)) => {
+        Err(shared::native::NativeError::Unsupported(reason)) if !llvm => {
             eprintln!("native: unsupported: {reason}");
             return Ok(None);
         }
@@ -931,7 +999,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--release [--minimal] [--single-process] | --emit-object aarch64-unknown-linux-gnu] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [[--llvm] [--release [--minimal] [--single-process]] | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native [--llvm] (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

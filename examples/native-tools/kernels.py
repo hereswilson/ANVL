@@ -48,7 +48,9 @@ def benchmark(folder, kernel, builds, args):
     name = kernel["name"]
     source = folder / f"{name}.anvl"
     text = (BENCH / "kernels" / name / source.name).read_text(encoding="utf-8")
-    for key, value in kernel["sizes"][args.size].items():
+    sizes = kernel["sizes"][args.size]
+    arguments = [arg.format(**sizes) for arg in kernel["args"]]
+    for key, value in sizes.items():
         text = text.replace("{{" + key + "}}", str(value))
     source.write_text(text, encoding="utf-8")
     checksum = kernel["expected"][args.size]
@@ -70,7 +72,7 @@ def benchmark(folder, kernel, builds, args):
             break
         for label in launch_order(times, max(0, i)):
             try:
-                elapsed = invoke([binaries[label]], args.timeout, expected)
+                elapsed = invoke([binaries[label], *arguments], args.timeout, expected)
                 if i >= 0:
                     times[label].append(elapsed / 1e6)
             except FAILURES as error:

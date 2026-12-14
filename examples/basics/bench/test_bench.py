@@ -13,16 +13,84 @@ import reference
 
 
 class BenchmarkTests(unittest.TestCase):
-    def invoke(self, *args, answers=()):
+    def test_timeout_stops_worker_holding_the_output_pipe(self):
+        with tempfile.TemporaryDirectory() as folder:
+            marker = Path(folder) / "worker"
+            worker = ("import sys, time, pathlib; p = pathlib.Path(sys.argv[1]); "
+                      "p.write_text('started'); time.sleep(3); p.write_text('finished')")
+            launcher = "import subprocess, sys; subprocess.run([sys.executable, '-c', *sys.argv[1:]])"
+            code, _, error, _, _ = bench.measure(
+                [sys.executable, "-c", launcher, worker, str(marker)], 1)
+            self.assertEqual(code, -9)
+            self.assertIn("timed out", error)
+            self.assertEqual(marker.read_text(), "started")
+
+    def invoke(self, *args, answers=(), seconds=None):
         # Exercise the real selection, generator, answer checks and reporting
         # without invoking a compiler or depending on the installed toolchains.
-        responses = [(0, answer + "\n", "", 0.1, None) for answer in answers]
+        seconds = seconds or [0.1] * len(answers)
+        responses = [(0, answer + "\n", "", elapsed, None)
+                     for answer, elapsed in zip(answers, seconds, strict=True)]
+        self.output = io.StringIO()
         with tempfile.TemporaryDirectory() as folder, \
              patch.object(sys, "argv", ["bench.py", "--work", folder, *args]), \
-             patch.object(bench, "measure", side_effect=responses), \
-             patch.object(bench, "save") as save, contextlib.redirect_stdout(io.StringIO()):
+             patch.object(bench, "measure", side_effect=responses) as measure, \
+             patch.object(bench, "save") as save, contextlib.redirect_stdout(self.output):
+            self.measure = measure
             self.save = save
             bench.main()
+
+    def test_native_build_flags_and_runtime_inputs(self):
+        with patch.object(bench.shutil, "which", return_value="compiler"):
+            self.invoke("--anvl", "cli", "run", "--size", "small", "--kernels", "particles",
+                        "--repeat", "1", "--toolchains", "anvl-interp,anvl-dev,anvl-release,go-release,c-release,python,anvl-compact",
+                        answers=["", "142782"] * 5 + ["142782", "", "142782"])
+        commands = [call.args[0] for call in self.measure.call_args_list]
+        self.assertEqual(commands[1], ["cli", "run", commands[0][2], "10", "100"])
+        for index, flags in [(2, ["--native", "--native-opt", "none"]),
+                             (4, ["--native", "--llvm", "--native-opt", "speed"]),
+                             (11, ["--native", "--llvm", "--release", "--native-opt", "speed"])]:
+            build = commands[index]
+            self.assertEqual(build[:2], ["cli", "build"])
+            self.assertEqual(build[3:-1], [*flags, "-o"])
+            self.assertEqual(commands[index + 1], [build[-1], "10", "100"])
+        self.assertEqual(commands[7], [commands[6][-2], "10", "100"])
+        self.assertEqual(commands[9], [commands[8][-2]])
+        self.assertEqual(len(commands[10]), 2)
+
+    def test_native_rebuild_keeps_source_path_and_uses_new_executable(self):
+        self.invoke("--anvl", "cli", "compile", "--functions", "2", "--toolchains", "anvl-release",
+                    answers=["", "30784", "", "52060"])
+        clean, run, rebuild, rerun = [call.args[0] for call in self.measure.call_args_list]
+        self.assertEqual(clean[:-1], rebuild[:-1])
+        self.assertNotEqual(clean[-1], rebuild[-1])
+        self.assertEqual(run, [clean[-1]])
+        self.assertEqual(rerun, [rebuild[-1]])
+
+    def test_warmups_are_checked_but_excluded_from_the_samples(self):
+        args = ("--anvl", "cli", "run", "--size", "small", "--kernels", "fib",
+                "--warmup", "1", "--repeat", "2", "--toolchains", "anvl-release")
+        self.invoke(*args, answers=["", "6765", "6765", "6765"], seconds=[5, 19, 3, 1])
+        row = self.save.call_args.args[1]["results"][0]
+        self.assertEqual(row["args"], ["20"])
+        self.assertEqual(row["samples_s"], [3, 1])
+        self.assertEqual(row["run_s"], 2)
+        with self.assertRaisesRegex(SystemExit, "benchmark failed"):
+            self.invoke(*args, answers=["", "6766", "6765", "6765"])
+        self.assertIn("wrong answer", self.save.call_args.args[1]["results"][0]["detail"])
+        with self.assertRaisesRegex(SystemExit, "--warmup"):
+            self.invoke("run", "--warmup", "-1")
+
+    def test_incomplete_toolchain_or_baseline_has_no_geometric_mean(self):
+        for baseline in ("python", "anvl-interp"):
+            with self.subTest(baseline=baseline), self.assertRaisesRegex(SystemExit, "benchmark failed"):
+                self.invoke("--anvl", "cli", "run", "--size", "small", "--kernels", "fib,sieve",
+                            "--toolchains", "python,anvl-interp", "--baseline", baseline, "--repeat", "1",
+                            answers=["6765", "", "6765", "168", "", "167"])
+            report = self.output.getvalue()
+            self.assertIn("incomplete", report)
+            self.assertNotIn("over 1 kernel", report)
+            self.assertEqual(report.count("over 2 kernel"), 1 if baseline == "python" else 0)
 
     def test_one_bad_repeat_fails_and_preserves_the_wrong_answer(self):
         args = ("run", "--size", "small", "--kernels", "fib", "--repeat", "2",
@@ -86,7 +154,7 @@ class BenchmarkTests(unittest.TestCase):
              tempfile.TemporaryDirectory() as folder, patch.object(bench, "measure", side_effect=measure), \
              patch.object(bench, "save") as save, contextlib.redirect_stdout(io.StringIO()):
             options = SimpleNamespace(toolchains="anvl-native", functions=2, work=Path(folder),
-                                      scaling_check=False, timeout=10)
+                                      scaling_check=False, require_all=True, timeout=10)
             config = json.loads((bench.HERE / "bench.json").read_text(encoding="utf-8"))
             bench.command_compile(options, config, Path("anvl"))
             self.assertEqual(sources[0], sources[1])
@@ -110,6 +178,19 @@ class BenchmarkTests(unittest.TestCase):
                      ("run", "--toolchains", "missing"), ("compile", "--toolchains", "missing")]:
             with self.subTest(args=args), self.assertRaisesRegex(SystemExit, "no benchmarks ran"):
                 self.invoke(*args)
+
+    def test_require_all_rejects_partial_selections_before_running(self):
+        for args in [("run", "--toolchains", "python,missing"),
+                     ("compile", "--toolchains", "python,missing"),
+                     ("run", "--toolchains", "python", "--kernels", "fib,missing")]:
+            with self.subTest(args=args), self.assertRaisesRegex(SystemExit, "missing"):
+                self.invoke("--require-all", *args)
+            self.measure.assert_not_called()
+
+    def test_duplicate_tools_cannot_supply_extra_samples(self):
+        with self.assertRaisesRegex(SystemExit, "duplicate"):
+            self.invoke("run", "--toolchains", "python,python")
+        self.measure.assert_not_called()
 
     def test_reject_unobservable_edits_and_empty_samples(self):
         for count in ["-1", "0", "1"]:

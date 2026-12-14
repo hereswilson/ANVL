@@ -27,12 +27,12 @@ def verified(path, expected, limit=MAX_IMAGE):
 
 
 def split(image):
-    """Check the portable v3 transcript before separating the exact worker."""
-    marker = b"ANVL.release.v3!\x01"
+    """Check the v4 template and v3 image checksum before splitting the worker."""
+    marker = b"ANVL.release.v4!\x01"
     slot = image.find(marker) + len(marker)
     if (slot < len(marker) or len(image) < slot + 76 or not image.startswith(b"\x7fELF")
             or image[slot+32:slot+36] != struct.pack("<I", slot)):
-        raise ValueError("expected a portable v3 release")
+        raise ValueError("expected a portable v4 release")
     mid = slot + (len(image) - slot) // 2
     root = hashlib.sha256(b"ANVL.image.v3\0" + struct.pack("<QQ", len(image), slot))
     for part in (image[:slot], bytes(32) + image[slot+32:mid], image[mid:]):

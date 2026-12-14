@@ -1,12 +1,12 @@
 //! Standalone executables retain a trusted parent and its exact linked worker.
 //! The digest detects corruption. It is not a signature or a trust decision
 //! about an executable obtained from somebody else.
-#[cfg(target_os = "linux")]
 mod release;
 use super::*;
 use ::object::{Object, ObjectSection};
 #[cfg(target_os = "linux")]
-pub use release::{PreparedWorker, Release};
+pub use release::PreparedWorker;
+pub use release::Release;
 use sha2::{Digest, Sha256};
 use std::ops::Range;
 #[cfg(unix)]
@@ -69,11 +69,17 @@ fn image() -> Result<(fs::File, usize), NativeError> {
     Ok((image, len as usize))
 }
 
-fn digest_offset(data: &[u8], tag: &[u8; 16]) -> Result<usize, NativeError> {
-    let file = ::object::NativeFile::parse(data).map_err(|_| CORRUPT)?;
-    let section = file.section_by_name(".data").ok_or(CORRUPT)?;
-    let (start, _) = section.file_range().ok_or(CORRUPT)?;
-    let data = section.data().map_err(|_| CORRUPT)?;
+fn digest_offset(bytes: &[u8], tag: &[u8; 16]) -> Result<usize, NativeError> {
+    let file = ::object::File::parse(bytes).map_err(|_| CORRUPT)?;
+    // The trusted Rust parent can be a position-independent ELF executable.
+    // The worker remains a fixed executable and is checked separately below.
+    validate_executable(&file, true)?;
+    let (start, size) = file
+        .section_by_name(".data")
+        .and_then(|section| section.file_range())
+        .ok_or(CORRUPT)?;
+    let end = start.checked_add(size).ok_or(CORRUPT)?;
+    let data = bytes.get(start as usize..end as usize).ok_or(CORRUPT)?;
     let mut slots = data
         .windows(size_of::<Slot>())
         .enumerate()
@@ -83,6 +89,23 @@ fn digest_offset(data: &[u8], tag: &[u8; 16]) -> Result<usize, NativeError> {
         return Err(CORRUPT);
     }
     Ok(start as usize + position + DIGEST_START)
+}
+
+fn validate_executable(image: &::object::File<'_>, parent: bool) -> Result<(), NativeError> {
+    let expected = if cfg!(windows) {
+        ::object::BinaryFormat::Pe
+    } else {
+        ::object::BinaryFormat::Elf
+    };
+    let pie = parent && cfg!(unix) && image.kind() == ::object::ObjectKind::Dynamic;
+    if image.format() != expected
+        || !image.is_64()
+        || image.architecture() != ::object::Architecture::X86_64
+        || (!pie && image.kind() != ::object::ObjectKind::Executable)
+    {
+        return Err(CORRUPT);
+    }
+    Ok(())
 }
 
 fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
@@ -304,15 +327,8 @@ impl Standalone {
         if payload_len > MAX_PAYLOAD || payload < DIGEST_AND_OFFSET {
             return Err(CORRUPT);
         }
-        // NativeFile parses only the host's format and pointer width
-        // (ELF64 on Linux, PE32+ on Windows).
-        let image = ::object::NativeFile::parse(&bytes[worker..footer]).map_err(|_| CORRUPT)?;
-        if !image.is_64()
-            || image.architecture() != ::object::Architecture::X86_64
-            || image.kind() != ::object::ObjectKind::Executable
-        {
-            return Err(CORRUPT);
-        }
+        let image = ::object::File::parse(&bytes[worker..footer]).map_err(|_| CORRUPT)?;
+        validate_executable(&image, false)?;
         // Stage exactly the slice we hashed. The worker dominates the tail,
         // so keep that allocation rather than making a second full copy.
         Ok(Self {
@@ -323,7 +339,6 @@ impl Standalone {
         })
     }
 
-    #[cfg(any(test, target_os = "linux"))]
     fn payload(&self) -> &[u8] {
         &self.bytes[self.payload.clone()]
     }
@@ -374,6 +389,18 @@ impl Standalone {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reused_process_id_never_reopens_or_cleans_an_existing_worker() {
+        let base = Directory::create().unwrap();
+        let mut old = Directory::reserve(&base.0, &AtomicU64::new(0)).unwrap();
+        let worker = old.write("program.exe", b"previous").unwrap();
+        let mut next = Directory::reserve(&base.0, &AtomicU64::new(0)).unwrap();
+        assert_ne!(old.0, next.0);
+        next.write("program.exe", b"new").unwrap();
+        drop(next);
+        assert_eq!(fs::read(worker).unwrap(), b"previous");
+    }
 
     fn reader(bytes: &[u8]) -> impl Fn(&mut [u8], usize) -> std::io::Result<()> + Sync {
         move |out, offset| (&bytes[offset..]).read_exact(out)

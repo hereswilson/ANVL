@@ -103,6 +103,16 @@ class ChangeTests(unittest.TestCase):
                 report = self.verify(edit, status=2)
                 self.assertIn("changed", report["error"])
 
+    def test_llvm_change_verifies_both_versions_with_the_selected_backend(self):
+        case = dict(self.case, args=["--llvm"])
+        matched = result(err="native: matched\n")
+        self.verify([matched, matched], "--compare-native", "--llvm", cases=[case])
+        self.assertEqual(len(self.calls), 2)
+        for command in self.calls:
+            marker = command.index("--")
+            self.assertIn("--llvm", command[:marker])
+            self.assertEqual(command[marker + 1:], ["--llvm"])
+
     def test_requested_comparisons_must_finish_on_both_sides(self):
         for engine in ("lowered", "native"):
             matched = result(err=f"{engine}: matched\n")

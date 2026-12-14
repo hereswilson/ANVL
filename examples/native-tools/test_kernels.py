@@ -22,10 +22,10 @@ class KernelTests(unittest.TestCase):
             if expected is None:
                 source = command[2].read_text()
                 self.assertIn("}; 1000]", source)
-                self.assertIn("step < 300_u64", source)
                 self.assertNotIn("{{", source)
                 builds.append(command)
             else:
+                self.assertEqual(command[1:], ["1000", "300"])
                 self.assertEqual((timeout, expected), (3, b"19930944\n"))
                 launches.append(command[0])
             # A slow warmup must not change any reported percentile.
@@ -67,9 +67,11 @@ class KernelTests(unittest.TestCase):
                 source = command[2].read_text()
                 if command[2].stem == "particles":
                     self.assertIn("}; 10000]", source)
-                    self.assertIn("step < 10000_u64", source)
                 else:
                     self.assertIn("[u64; 2000000]", source)
+            else:
+                sizes = ["10000", "10000"] if command[0].name.startswith("particles-") else ["2000000"]
+                self.assertEqual(command[1:], sizes)
             return 1_000_000
         invoke.side_effect = record
         kernels.main(["--anvl", "current", "--kernels", "heapsort", "particles",

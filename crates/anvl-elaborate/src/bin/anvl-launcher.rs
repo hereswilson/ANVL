@@ -1,25 +1,25 @@
 //! Packaged applications use only the native runtime and presentation metadata.
 #![forbid(unsafe_code)]
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(anvl_native_sdk)]
 #[path = "anvl/display.rs"]
 mod display;
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(anvl_native_sdk)]
 #[path = "anvl/runtime.rs"]
 mod runtime;
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(anvl_native_sdk)]
 fn main() -> std::process::ExitCode {
     runtime::finish(launcher::run())
 }
 
-#[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
+#[cfg(not(anvl_native_sdk))]
 fn main() -> std::process::ExitCode {
-    eprintln!("anvl: standalone native execution requires Linux x86-64");
+    eprintln!("anvl: build the standalone launcher with the pinned Linux or Windows x86-64 SDK");
     std::process::ExitCode::FAILURE
 }
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(anvl_native_sdk)]
 mod launcher {
     use super::runtime;
     use anvl_elaborate::NominalDisplay;
@@ -27,12 +27,12 @@ mod launcher {
     use anvl_runtime::{MachineInput, RuntimeValue};
     use anvl_semantic::DigestDescriptor;
     use anvl_type::PrimitiveType;
+    use std::{collections::BTreeMap, env, path::Path};
+
+    #[cfg(target_os = "linux")]
     use std::{
-        collections::BTreeMap,
-        env,
         io::{self, BufRead, Read, Write},
         os::fd::AsFd,
-        path::Path,
     };
 
     type Rows<'a, T> = Vec<(&'a str, &'a str, T)>;
@@ -127,6 +127,7 @@ mod launcher {
             .map(MachineInput::with_sufficient_resources)
     }
 
+    #[cfg(target_os = "linux")]
     fn batch_error(e: io::Error) -> String {
         match e.kind() {
             io::ErrorKind::UnexpectedEof => "truncated batch frame".into(),
@@ -135,6 +136,7 @@ mod launcher {
         }
     }
 
+    #[cfg(target_os = "linux")]
     fn request(mut read: impl FnMut(&mut [u8]) -> io::Result<()>) -> Result<MachineInput, String> {
         let mut header = [0; 4];
         read(&mut header).map_err(batch_error)?;
@@ -148,6 +150,7 @@ mod launcher {
         machine_input([RuntimeValue::Text(text.into_boxed_str())])
     }
 
+    #[cfg(target_os = "linux")]
     fn reply(mut output: impl Write, result: &str) -> Result<(), String> {
         let size = u32::try_from(result.len())
             .ok()
@@ -160,6 +163,7 @@ mod launcher {
 
     // A reservation is separate from the length, so the caller need not
     // know the input yet. No spare child is left waiting between requests.
+    #[cfg(target_os = "linux")]
     fn prewarmed(
         bundle: &mut Release,
         render: impl Fn(anvl_native::shared::native::Execution) -> Result<String, String>,
@@ -202,12 +206,16 @@ mod launcher {
     pub(super) fn run() -> Result<(), String> {
         // This is a compile-time selection. A portable binary always checks
         // its complete v3 image, regardless of the environment at launch.
-        let mut bundle = if option_env!("ANVL_SESSION_TEMPLATE").is_some() {
+        #[cfg(target_os = "linux")]
+        let bundle = if option_env!("ANVL_SESSION_TEMPLATE").is_some() {
             Release::session()
         } else {
             Release::current()
         }
         .map_err(|e| format!("standalone admission failed: {e:?}"))?;
+        #[cfg(windows)]
+        let bundle =
+            Release::current().map_err(|e| format!("standalone admission failed: {e:?}"))?;
         let (display, instances): (Rows<'_, NominalDisplay>, Rows<'_, Box<str>>) =
             serde_json::from_slice(bundle.metadata()).map_err(|_| INVALID_NAMES)?;
         let display = names(display)?;
@@ -215,14 +223,19 @@ mod launcher {
         let parameters = bundle
             .parameters()
             .map_err(|e| format!("standalone admission failed: {e:?}"))?;
+        #[cfg(target_os = "linux")]
         let execute = |bundle: &Release, input: MachineInput, unwrap| {
             let result = bundle
                 .execute(&input)
                 .map_err(|e| format!("native execution failed: {e:?}"))?;
             runtime::render_outcome(&result.observation, &display, &instances, unwrap)
         };
-        let mut args = env::args_os().skip(1).peekable();
+        let args = env::args_os().skip(1);
+        #[cfg(target_os = "linux")]
+        let mut args = args.peekable();
+        #[cfg(target_os = "linux")]
         if args.peek().is_some_and(|arg| arg == "--batch") {
+            let mut bundle = bundle;
             args.next();
             let prewarm = args.next_if(|arg| arg == "--prewarm").is_some();
             let unwrap = match args.next() {
@@ -258,9 +271,11 @@ mod launcher {
             return Ok(());
         }
         let (input, unwrap) = arguments(&parameters, args)?;
-        let result = bundle
-            .execute_once(&input)
-            .map_err(|e| format!("native execution failed: {e:?}"))?;
+        #[cfg(target_os = "linux")]
+        let result = bundle.execute_once(&input);
+        #[cfg(windows)]
+        let result = bundle.execute(&input);
+        let result = result.map_err(|e| format!("native execution failed: {e:?}"))?;
         let output = runtime::render_outcome(&result.observation, &display, &instances, unwrap)?;
         println!("{output}");
         Ok(())

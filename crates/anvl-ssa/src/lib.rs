@@ -7693,8 +7693,7 @@ fn verify_with_context<'a>(
                 && !index_update_copy_element(element)
                 && let Some(context) = context()
             {
-                // Extend only the nominal leaf excluded by the legacy filter;
-                // do not silently add other scalar/tuple element families.
+                // Nominal leaves also require the context's Copy proof.
                 let mut leaf = element.as_ref();
                 while let CanonicalType::Array { element, .. } = leaf {
                     leaf = element;
@@ -9543,16 +9542,11 @@ fn index_update_copy_element(mut ty: &CanonicalType) -> bool {
     while let CanonicalType::Array { element, .. } = ty {
         ty = element;
     }
-    matches!(
-        ty,
-        CanonicalType::Primitive(
-            PrimitiveType::U8
-                | PrimitiveType::U32
-                | PrimitiveType::U64
-                | PrimitiveType::Usize
-                | PrimitiveType::Bool
-        )
-    )
+    let CanonicalType::Primitive(primitive) = ty else {
+        return false;
+    };
+    let scalar = SsaType::Language(CanonicalType::Primitive(*primitive));
+    *primitive == PrimitiveType::Bool || is_integer_type(&scalar) || is_float_type(&scalar)
 }
 
 fn is_float_type(ty: &SsaType) -> bool {

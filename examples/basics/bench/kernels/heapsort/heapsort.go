@@ -2,7 +2,11 @@
 // position-weighted checksum (weights cycle 1..1000).
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+	"strconv"
+)
 
 func siftDown(xs []uint64, start, end int) {
 	root := start
@@ -27,7 +31,13 @@ func siftDown(xs []uint64, start, end int) {
 }
 
 func main() {
-	n := {{N}}
+	if len(os.Args) != 2 {
+		os.Exit(2)
+	}
+	n, err := strconv.Atoi(os.Args[1])
+	if err != nil || n < 2 {
+		os.Exit(2)
+	}
 	xs := make([]uint64, n)
 	seed := uint64(42)
 	for i := range xs {

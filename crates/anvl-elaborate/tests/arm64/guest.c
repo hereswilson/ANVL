@@ -14,25 +14,36 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+enum worker { QUICKSTART, VALIDATOR, MIXED, WORKERS };
+static const char *const paths[WORKERS] = {"/quickstart", "/validator", "/mixed"};
+enum outcome { BYTE, WIDE, OVERFLOW, DENIED };
 static const struct {
-    const char *worker;
+    enum worker worker;
     unsigned count;
     uint8_t args[5], answer;
+    enum outcome outcome;
 } cases[] = {
-    {"/quickstart", 0, {0}, 42},
-    {"/validator", 5, {42, 10, 100, 1, 1}, 0},
-    {"/validator", 5, {10, 10, 100, 1, 1}, 0},
-    {"/validator", 5, {100, 10, 100, 1, 1}, 0},
-    {"/validator", 5, {255, 255, 255, 1, 1}, 0},
-    {"/validator", 5, {0, 10, 100, 0, 1}, 1},
-    {"/validator", 5, {255, 10, 100, 1, 0}, 1},
-    {"/validator", 5, {42, 100, 10, 0, 0}, 2},
-    {"/validator", 5, {42, 100, 10, 1, 1}, 2},
-    {"/validator", 5, {9, 10, 100, 1, 1}, 3},
-    {"/validator", 5, {101, 10, 100, 1, 1}, 4},
+    {QUICKSTART, 0, {0}, 42, BYTE},
+    {VALIDATOR, 5, {42, 10, 100, 1, 1}, 0, BYTE},
+    {VALIDATOR, 5, {10, 10, 100, 1, 1}, 0, BYTE},
+    {VALIDATOR, 5, {100, 10, 100, 1, 1}, 0, BYTE},
+    {VALIDATOR, 5, {255, 255, 255, 1, 1}, 0, BYTE},
+    {VALIDATOR, 5, {0, 10, 100, 0, 1}, 1, BYTE},
+    {VALIDATOR, 5, {255, 10, 100, 1, 0}, 1, BYTE},
+    {VALIDATOR, 5, {42, 100, 10, 0, 0}, 2, BYTE},
+    {VALIDATOR, 5, {42, 100, 10, 1, 1}, 2, BYTE},
+    {VALIDATOR, 5, {9, 10, 100, 1, 1}, 3, BYTE},
+    {VALIDATOR, 5, {101, 10, 100, 1, 1}, 4, BYTE},
+#ifdef ANVL_LLVM
+    /* 2^64 - 2 + 7 + 2 and 2^64 - 2 + 4. Both carry to the high limb. */
+    {MIXED, 1, {1}, 7, WIDE},
+    {MIXED, 1, {3}, 2, WIDE},
+    {MIXED, 1, {255}, 0, OVERFLOW},
+    {MIXED, 1, {1}, 0, DENIED},
+#endif
 };
 static unsigned test;
-static uint8_t contracts[2][32];
+static uint8_t contracts[WORKERS][32];
 
 static _Noreturn void poweroff(void) {
     if (getpid() == 1) reboot(RB_POWER_OFF);
@@ -82,7 +93,23 @@ static void frame(int fd, unsigned ordinal, unsigned kind, uint8_t *out, unsigne
     transfer(fd, out, length, 0);
 }
 
+static void allocation(int fd, int success) {
+    uint8_t request[24];
+    frame(fd, 2, 3, request, sizeof request);
+    /* First allocation, infallible Box, extent one. */
+    if (u64(request) || u32(request + 8) || u32(request + 12) || u64(request + 16) != 1)
+        fail("Box request", 0);
+    uint8_t response[16 + 16] = {0};
+    put32(response, 16);
+    put32(response + 4, 1u | (4u << 16));
+    put64(response + 8, 2);
+    put32(response + 24, success);
+    transfer(fd, response, sizeof response, 1);
+}
+
 static void run(void) {
+    const enum worker worker = cases[test].worker;
+    const char *path = paths[worker];
     uint8_t nonce[16];
     char hex[33];
     for (unsigned i = 0; i < 16; ++i) {
@@ -99,8 +126,8 @@ static void run(void) {
             CHECK(dup2(pair[1], STDIN_FILENO));
             CHECK(close(pair[1]));
         }
-        execl(cases[test].worker, cases[test].worker, "--channel", hex, (char *)NULL);
-        dprintf(1, "ANVL ARM64 FAIL: exec %s (%d)\n", cases[test].worker, errno);
+        execl(path, path, "--channel", hex, (char *)NULL);
+        dprintf(1, "ANVL ARM64 FAIL: exec %s (%d)\n", path, errno);
         _exit(127);
     }
     CHECK(close(pair[1]));
@@ -110,9 +137,10 @@ static void run(void) {
     if (u32(hello) != 1 || memcmp(hello + 36, nonce, 16)) fail("HELLO", 0);
     const uint8_t *contract = hello + 4;
     if (!memcmp(contract, (uint8_t[32]){0}, 32)) fail("empty contract", 0);
-    if (test < 2) memcpy(contracts[test], contract, 32);
-    if (test && (!memcmp(contract, contracts[0], 32) || memcmp(contract, contracts[1], 32)))
-        fail("program contract identity", 0);
+    if (!memcmp(contracts[worker], (uint8_t[32]){0}, 32)) memcpy(contracts[worker], contract, 32);
+    for (unsigned i = 0; i < WORKERS; ++i)
+        if ((i == worker) != (memcmp(contract, contracts[i], 32) == 0))
+            fail("program contract identity", i);
 
     /* START echoes ordinal zero. Scalar argument high halves remain zero. */
     uint8_t request[16 + 72 + 5 * 16] = {0};
@@ -127,22 +155,37 @@ static void run(void) {
     for (unsigned i = 0; i < count; i++) put64(body + 72 + i * 16, cases[test].args[i]);
     transfer(fd, request, 16 + 72 + count * 16, 1);
 
-    uint8_t ready[12], result[28];
+    uint8_t ready[12], result[32];
     frame(fd, 1, 11, ready, sizeof ready);
     if (u32(ready) != 1 || u32(ready + 4) != 2 || u32(ready + 8) != 31)
         fail("Linux sandbox admission", 0);
-    frame(fd, 2, 7, result, sizeof result);
+    const enum outcome outcome = cases[test].outcome;
+    int expected_exit = 0;
+    if (outcome == WIDE || outcome == DENIED) allocation(fd, outcome == WIDE);
+    if (outcome == OVERFLOW) {
+        /* The input addition must panic before requesting any storage. */
+        frame(fd, 2, 8, result, 32);
+        if (u32(result + 16) != 1 || u64(result + 20) || u32(result + 28))
+            fail("overflow panic", 0);
+        expected_exit = 101;
+    } else if (outcome == DENIED) {
+        frame(fd, 3, 9, result, 12);
+        if (u32(result + 8) != 1) fail("out of memory", 0);
+        expected_exit = 102;
+    } else {
+        frame(fd, outcome == WIDE ? 3 : 2, 7, result, 28);
+        if (u32(result + 8) != (outcome == WIDE ? 128 : 8) ||
+            u64(result + 20) != (outcome == WIDE) || u64(result + 12) != cases[test].answer)
+            fail("scalar return value", (int)u64(result + 12));
+    }
     if (u64(result) > UINT64_C(120000000000)) fail("elapsed bound", 0);
-    if (u32(result + 8) != 8 || u64(result + 20) || u64(result + 12) != cases[test].answer)
-        fail("u8 return value", (int)u64(result + 12));
     uint8_t extra;
     if (recv(fd, &extra, 1, 0) != 0) fail("missing EOF", 0);
     CHECK(close(fd));
     int status;
     CHECK(waitpid(child, &status, 0));
-    if (!WIFEXITED(status) || WEXITSTATUS(status)) fail("worker status", status);
-    dprintf(1, "ANVL ARM64 case %u %s -> %u (sandbox 1/2/31, exit 0)\n",
-        test + 1, cases[test].worker, (unsigned)cases[test].answer);
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != expected_exit) fail("worker status", status);
+    dprintf(1, "ANVL ARM64 case %u %s (sandbox 1/2/31, exit %d)\n", test + 1, path, expected_exit);
 }
 
 int main(int argc, char **argv) {

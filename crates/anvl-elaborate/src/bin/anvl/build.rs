@@ -3,6 +3,34 @@ use super::{MachineInput, Path, shared};
 use anvl_runtime::SemanticObservation;
 use shared::native;
 
+pub(super) fn compile<'a>(
+    llvm: bool,
+    program: &'a shared::VerifiedLoweredProgram,
+    options: &native::Options,
+) -> Result<native::Artifact<'a>, native::NativeError> {
+    if llvm {
+        native::compile_llvm(program, options)
+    } else {
+        native::compile(program, options)
+    }
+}
+
+pub(super) fn emit_llvm(
+    program: &shared::VerifiedLoweredProgram,
+    output: &Path,
+) -> Result<(), String> {
+    use std::io::Write;
+    let module = if matches!(program.target(), shared::Target::Freestanding(_)) {
+        shared::llvm::emit(program).map_err(|e| format!("LLVM export failed: {e:?}"))?
+    } else {
+        native::emit_hosted_llvm(program)
+            .map_err(|e| format!("hosted LLVM export failed: {e:?}"))?
+    };
+    std::fs::File::create_new(output)
+        .and_then(|mut file| file.write_all(module.as_bytes()))
+        .map_err(|e| format!("cannot write LLVM IR {}: {e}", output.display()))
+}
+
 pub(super) fn object_target(triple: &std::ffi::OsStr) -> Result<shared::Target, String> {
     if triple != "aarch64-unknown-linux-gnu" {
         return Err("unsupported object target (expected aarch64-unknown-linux-gnu)".into());
@@ -69,42 +97,43 @@ impl Embedded {
     }
 }
 
+pub(super) struct Backend {
+    pub(super) llvm: bool,
+    pub(super) minimal: bool,
+    pub(super) single_process: bool,
+}
+
 pub(super) fn emit(
     program: &shared::VerifiedLoweredProgram,
     source: &[u8],
     release: Option<&anvl_elaborate::Compilation<()>>,
-    minimal: bool,
-    single_process: bool,
+    backend: Backend,
     output: &Path,
     options: native::Options,
 ) -> Result<(), String> {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     {
-        #[cfg(windows)]
-        if release.is_some() || single_process {
-            return Err("standalone --release requires Linux x86-64".into());
-        }
-        #[cfg(all(target_os = "linux", not(anvl_release_launcher)))]
-        if release.is_some() || single_process {
+        #[cfg(not(anvl_release_launcher))]
+        let _ = backend.single_process;
+        #[cfg(not(anvl_release_launcher))]
+        if release.is_some() {
             return Err(
-                "release launcher unavailable. Build the CLI with examples/native-tools/build.sh"
-                    .into(),
+                "release launcher unavailable. Rebuild the CLI with ANVL_RELEASE_LAUNCHER set to the absolute path of the matching anvl-launcher binary".into(),
             );
         }
-        let compile = if minimal {
-            native::compile_minimal
+        let linked = if backend.minimal {
+            native::compile_minimal(program, &options)
         } else {
-            native::compile
-        };
-        let linked = compile(program, &options)
-            .and_then(|artifact| {
-                #[cfg(anvl_release_launcher)]
-                if release.is_some() {
-                    return artifact.link_release(options.workers);
-                }
+            compile(backend.llvm, program, &options)
+        }
+        .and_then(|artifact| {
+            if release.is_some() {
+                artifact.link_release(options.workers)
+            } else {
                 artifact.link(options.workers)
-            })
-            .map_err(|e| format!("native build failed: {e:?}"))?;
+            }
+        })
+        .map_err(|e| format!("native build failed: {e:?}"))?;
         #[cfg(anvl_release_launcher)]
         if let Some(compiled) = release {
             fn rows<'a, T>(
@@ -119,16 +148,23 @@ pub(super) fn emit(
             }
             let template = include_bytes!(env!("ANVL_RELEASE_LAUNCHER"));
             return linked
-                .save_release_with_scan(template, output, single_process, |visible, writer| {
-                    serde_json::to_writer(
-                        writer,
-                        &(
-                            rows(&compiled.display_names, visible),
-                            rows(&compiled.instance_names, visible),
-                        ),
-                    )
-                    .map_err(|_| native::NativeError::Unsupported("release display metadata size"))
-                })
+                .save_release_with_scan(
+                    template,
+                    output,
+                    backend.single_process,
+                    |visible, writer| {
+                        serde_json::to_writer(
+                            writer,
+                            &(
+                                rows(&compiled.display_names, visible),
+                                rows(&compiled.instance_names, visible),
+                            ),
+                        )
+                        .map_err(|_| {
+                            native::NativeError::Unsupported("release display metadata size")
+                        })
+                    },
+                )
                 .map_err(|e| format!("native build failed: {e:?}"));
         }
         linked
@@ -137,15 +173,7 @@ pub(super) fn emit(
     }
     #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     {
-        let _ = (
-            program,
-            source,
-            release,
-            minimal,
-            single_process,
-            output,
-            options,
-        );
+        let _ = (program, source, release, backend, output, options);
         Err("standalone native build requires Linux or Windows x86-64".into())
     }
 }

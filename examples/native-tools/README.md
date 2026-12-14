@@ -375,6 +375,8 @@ or a single read-only text input. Function-valued output is unsupported.
 The private package metadata is versioned with the launcher and is not a
 stable interchange format.
 
+Build the portable launcher, compiler and session template together. The v4
+release marker distinguishes the per-function panic rows from older manifests.
 The v3 image checksum combines three SHA-256 hashes in order. The first
 covers the launcher up to the digest. The other two cover the halves of the
 remaining bytes with only the digest field zeroed. The root also binds the

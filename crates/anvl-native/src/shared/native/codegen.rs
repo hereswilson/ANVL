@@ -53,7 +53,19 @@ pub(super) fn with_fault<T>(fault: TestFault, run: impl FnOnce() -> T) -> T {
     run()
 }
 
-fn binary_code(op: B) -> u64 {
+pub(super) fn policy_code(policy: ConversionPolicy) -> u64 {
+    match policy {
+        ConversionPolicy::Exact => 0,
+        ConversionPolicy::Wrapping => 1,
+        ConversionPolicy::Saturating => 2,
+        ConversionPolicy::Trunc => 3,
+        ConversionPolicy::Round => 4,
+        ConversionPolicy::Floor => 5,
+        ConversionPolicy::Ceil => 6,
+        ConversionPolicy::Checked => 7,
+    }
+}
+pub(super) fn binary_code(op: B) -> u64 {
     match op {
         B::Add => 0,
         B::Subtract => 1,
@@ -133,8 +145,8 @@ fn signature(s: &Signature, target: Target) -> ir::Signature {
     // Both x64 targets keep the private SysV convention. Helpers use the platform ABI.
     let cc = match target.register_convention() {
         RegisterConvention::SysV64 => isa::CallConv::SystemV,
-        #[cfg(feature = "native-arm64")]
         RegisterConvention::Aapcs64 => isa::CallConv::SystemV,
+        RegisterConvention::PlatformC => unreachable!("LLVM-only target rejected at ISA selection"),
     };
     let mut out = ir::Signature::new(cc);
     if s.result_wire.class == WireClass::Address {
@@ -151,6 +163,12 @@ fn signature(s: &Signature, target: Target) -> ir::Signature {
     out
 }
 pub(super) fn isa(target: Target, options: &Options) -> Result<isa::OwnedTargetIsa, NativeError> {
+    if matches!(
+        target,
+        Target::Freestanding(_) | Target::DarwinX64V2 | Target::DarwinArm64
+    ) {
+        return Err(NativeError::Unsupported("LLVM-only target"));
+    }
     let mut flags = settings::builder();
     for (key, value) in [
         (
@@ -186,15 +204,10 @@ pub(super) fn isa(target: Target, options: &Options) -> Result<isa::OwnedTargetI
             .map_err(|_| NativeError::Invalid("target triple"))?,
     )
     .map_err(|e| NativeError::Codegen(e.to_string()))?;
-    match target {
-        Target::WindowsX64V2 | Target::LinuxX64V2 => {
-            builder
-                .enable(target.cpu())
-                .map_err(|e| NativeError::Codegen(e.to_string()))?;
-        }
-        // Cranelift's baseline Armv8-A needs no optional ISA extensions.
-        #[cfg(feature = "native-arm64")]
-        Target::LinuxArm64 => {}
+    if matches!(target, Target::WindowsX64V2 | Target::LinuxX64V2) {
+        builder
+            .enable(target.cpu())
+            .map_err(|e| NativeError::Codegen(e.to_string()))?;
     }
     builder
         .finish(settings::Flags::new(flags))
@@ -216,6 +229,8 @@ pub(super) fn artifact_identity(p: &LoweredProgram) -> Result<([u8; 32], Vec<u32
         // depend on the presence or bytes of the build host's x64 runtime.
         #[cfg(feature = "native-arm64")]
         Target::LinuxArm64 => hash.update(b"anvl-unlinked-object/1\0"),
+        Target::DarwinX64V2 | Target::DarwinArm64 => hash.update(b"anvl-unlinked-object/1\0"),
+        Target::Freestanding(_) => return Err(NativeError::Unsupported("LLVM-only target")),
     }
     for f in &p.functions {
         starts.push(sites);
@@ -490,6 +505,7 @@ fn compile_inner<'a>(
         site_starts: metadata.site_starts,
         times: CompileTimes {
             cranelift,
+            llvm: Duration::ZERO,
             object: started.elapsed(),
         },
     })
@@ -1124,16 +1140,7 @@ impl Builder<'_, '_> {
         let code = self.int(operation);
         let kind = self.int(u64::from(scalar_code(self.kind(source)?)));
         let target_code = self.int(u64::from(scalar_code(target)));
-        let policy = self.int(match policy {
-            ConversionPolicy::Exact => 0,
-            ConversionPolicy::Wrapping => 1,
-            ConversionPolicy::Saturating => 2,
-            ConversionPolicy::Trunc => 3,
-            ConversionPolicy::Round => 4,
-            ConversionPolicy::Floor => 5,
-            ConversionPolicy::Ceil => 6,
-            ConversionPolicy::Checked => 7,
-        });
+        let policy = self.int(policy_code(policy));
         let slot =
             self.b
                 .create_sized_stack_slot(StackSlotData::new(StackSlotKind::ExplicitSlot, 24, 3));

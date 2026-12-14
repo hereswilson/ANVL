@@ -67,6 +67,9 @@ pub(super) fn emit(
         Target::LinuxX64V2 => (BinaryFormat::Elf, Architecture::X86_64),
         #[cfg(feature = "native-arm64")]
         Target::LinuxArm64 => (BinaryFormat::Elf, Architecture::Aarch64),
+        Target::Freestanding(_) | Target::DarwinX64V2 | Target::DarwinArm64 => {
+            return Err(NativeError::Unsupported("LLVM-only target"));
+        }
     };
     let coff = format == BinaryFormat::Coff;
     let mut object = Object::new(format, architecture, Endianness::Little);

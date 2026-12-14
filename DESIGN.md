@@ -581,6 +581,43 @@ to the service protocol.
 **Current:** a bounded Wasm/Component path with separately controlled execution;
 direct LLVM is the first production-native direction. MLIR stays an alternative,
 C/GCC a differential control, and M2 Wasm remains independent.
+The [experimental LLVM exporter](crates/anvl-native/src/shared/llvm.rs)
+accepts only an acyclic, effect-free scalar subset after shared verification.
+The [object checks](crates/anvl-elaborate/tests/freestanding/targets.py),
+[host tests](crates/anvl-elaborate/tests/freestanding/host.py) and
+[emulated firmware](crates/anvl-elaborate/tests/freestanding/boards.py)
+measure different levels of portability. The compiler keeps
+this target separate from the hosted launcher and its host grants.
+The opt-in [hosted LLVM adapter](crates/anvl-native/src/shared/native/llvm/mod.rs)
+consumes the same verified guards, private argument layouts and panic sites as
+Cranelift. It uses the pinned Clang driver, existing linker and isolated worker
+on Windows and Ubuntu x86-64. [Differential tests](crates/anvl-elaborate/tests/llvm_host.rs)
+exercise both optimization levels, checked 128-bit arithmetic, floating-point
+calls, aggregate and owned values, standalone execution and small applications.
+The [slot planner](crates/anvl-native/src/shared/native/llvm/slots.rs) can
+reuse storage for plain arrays and records after the last use of every
+alias. Tagged values and values requiring destruction stay separate.
+[Exclusive array calls](crates/anvl-native/src/shared/native/llvm/arrays.rs)
+can reuse storage when a single reload replaces the original and direct
+writes match the verified commits. A leaf entry in the single-use x64 worker
+can use one private zero-initialized region of at most 64 MiB for an oversized
+array. Source initialization, runtime limits and recursive frames retain
+their usual behavior. The [Linux Arm64 guest](crates/anvl-elaborate/tests/arm64/guest.py)
+exercises real workers under emulation. The [Mac fixture](crates/anvl-elaborate/tests/hosted_llvm/darwin.py)
+separates object inspection from execution on matching hardware.
+The opt-in [compact build](tools/build_compact.py) embeds a reusable launcher
+in the compiler. At application build time the compiler projects the verified
+program into a [typed interface](crates/anvl-native/src/shared/native/process/package/release.rs).
+It keeps only reachable result layouts, argument types, panic sites and the
+names needed for presentation. Panic sites share the identity of their
+function and preserve the worker's original site numbers. Both standalone
+formats use the same [worker protocol](crates/anvl-native/src/shared/native/process.rs).
+[Standalone tests](crates/anvl-elaborate/tests/standalone.rs) cover corrupt
+packages, argument limits, source independence, results and panics.
+The [benchmark results](examples/basics/bench/README.md) cover six full
+kernels on Windows and Ubuntu under WSL, plus Windows clean builds and
+one-function edits. Timing on dedicated Linux hardware and peak memory
+across the parent and worker remain open.
 **Reasoning/evidence:** [portable architecture](experiments/portable-backend-001/proposal.md),
 [Wasm validation](experiments/wasm-validation-001/README.md),
 [Component implementation](experiments/component-projection-001/README.md),

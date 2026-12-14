@@ -2,7 +2,7 @@
 
 Two commands:
 
-  python bench.py run      [--size small|medium|full] [--toolchains a,b] [--kernels x,y] [--repeat 5]
+  python bench.py run      [--size small|medium|full] [--toolchains a,b] [--kernels x,y] [--warmup 0] [--repeat 5]
       Builds each kernel with each toolchain, checks the answer, and reports
       build time, run time (median of --repeat runs), peak memory and binary
       size, plus each toolchain's speed relative to --baseline (rust-release).
@@ -19,8 +19,8 @@ Time targets use the fastest successful peer in this invocation. They are
 planning numbers only. Verified implementation time requires a separate study.
 Results are also written to bench/results/ as JSON so runs can be compared.
 
-Peak memory: read from /proc on Linux; on Windows it needs `pip install psutil`;
-not reported on macOS.
+Peak memory covers only the launched process, excluding child workers.
+Linux uses /proc and Windows needs `pip install psutil`. Unavailable on macOS.
 """
 import argparse
 import contextlib
@@ -29,6 +29,7 @@ import math
 import os
 import platform
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -90,9 +91,9 @@ def _peak_reader(pid, command):
         def read():
             # Until exec finishes, the child is still a copy of this Python process;
             # only count readings once its command line is the one we launched.
-            if open(cmdline, "rb").read().decode(errors="replace").split("\0")[:len(expected)] != expected:
+            if Path(cmdline).read_text(errors="replace").split("\0")[:len(expected)] != expected:
                 return None
-            for line in open(status):
+            for line in Path(status).read_text().splitlines():
                 if line.startswith("VmHWM:"):
                     return int(line.split()[1]) * 1024
             return None
@@ -109,10 +110,15 @@ def _peak_reader(pid, command):
 
 def _measure(command, timeout):
     start = time.perf_counter()
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               start_new_session=os.name == "posix")
     streams = {}
-    threads = [threading.Thread(target=lambda name=name: streams.__setitem__(name, getattr(process, name).read()))
-               for name in ("stdout", "stderr")]
+
+    def drain(name):
+        with getattr(process, name) as pipe:
+            streams[name] = pipe.read()
+
+    threads = [threading.Thread(target=drain, args=(name,)) for name in ("stdout", "stderr")]
     read_peak, peak, done = _peak_reader(process.pid, command), [0], threading.Event()
 
     def watch():
@@ -133,22 +139,34 @@ def _measure(command, timeout):
     timed_out = threading.Event()
 
     def stop():
+        if process.poll() is not None:
+            return
         timed_out.set()
-        process.kill()
+        # A compiler or standalone launcher can leave a worker holding both
+        # output pipes. Stop the tree while the parent still identifies it.
+        try:
+            if os.name == "nt":
+                taskkill = Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"
+                subprocess.run([str(taskkill), "/T", "/F", "/PID", str(process.pid)],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            else:
+                os.killpg(process.pid, signal.SIGKILL)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if process.poll() is None:
+            process.kill()
 
     timer = threading.Timer(timeout, stop)
     timer.start()
     process.wait()
     elapsed = time.perf_counter() - start
     timer.cancel()
-    if timed_out.is_set():
-        done.set()
-        for thread in threads:
-            thread.join()
-        return (-9, "", f"timed out after {timeout:g}s", elapsed, None)
+    timer.join()
     done.set()
     for thread in threads:
         thread.join()
+    if timed_out.is_set():
+        return (-9, "", f"timed out after {timeout:g}s", elapsed, None)
     return (process.returncode, streams["stdout"].decode(errors="replace"),
             streams["stderr"].decode(errors="replace"), elapsed, peak[0] or None)
 
@@ -158,22 +176,25 @@ def first_line(text):
     return lines[0][:100] if lines else ""
 
 
-def build_and_check(toolchain, name, source_text, work, anvl, timeout, repeat, expected):
-    """Write the source, build it, run it `repeat` times and check the answer."""
+def build_and_check(toolchain, name, source_text, work, anvl, timeout, repeat, expected, *, args=(), warmup=0):
+    """Build once, check every execution and time only the measured repeats."""
     work.mkdir(parents=True, exist_ok=True)
     src = work / f"main{EXTENSIONS[toolchain['language']]}"
     src.write_text(source_text, encoding="utf-8")
     # ANVL refuses to overwrite an executable. Keep the source and cache paths
     # stable across edits, giving only the output a fresh location.
-    output = tempfile.TemporaryDirectory(dir=work) if toolchain.get("fresh_output") else contextlib.nullcontext(work)
+    fresh = toolchain["language"] == "anvl" and "{out}" in toolchain["run"]
+    output = tempfile.TemporaryDirectory(dir=work) if fresh else contextlib.nullcontext(work)
     with output as folder:
-        return measure_program(toolchain, src, Path(folder) / f"main{EXE}", anvl, timeout, repeat, expected)
+        return measure_program(toolchain, src, Path(folder) / f"main{EXE}", anvl, timeout, repeat,
+                               expected, args, warmup)
 
 
-def measure_program(toolchain, src, out, anvl, timeout, repeat, expected):
+def measure_program(toolchain, src, out, anvl, timeout, repeat, expected, args, warmup):
     values = {"src": str(src), "out": str(out), "work": str(src.parent), "anvl": str(anvl) if anvl else "anvl",
               "python": sys.executable}
-    row = {"build_s": None, "run_s": None, "peak_mb": None, "binary_kb": None, "ok": False, "detail": ""}
+    row = {"build_s": None, "run_s": None, "samples_s": [], "args": list(args),
+           "peak_mb": None, "binary_kb": None, "ok": False, "detail": ""}
     if toolchain["build"]:
         code, stdout, stderr, seconds, _ = measure(fill(toolchain["build"], **values), timeout)
         row["build_s"] = seconds
@@ -182,19 +203,23 @@ def measure_program(toolchain, src, out, anvl, timeout, repeat, expected):
             return row
         if out.exists():
             row["binary_kb"] = out.stat().st_size / 1024
-    times, peaks = [], []
-    for _ in range(repeat):
-        code, stdout, stderr, seconds, peak = measure(fill(toolchain["run"], **values), timeout)
+            row["executable"] = out.name
+    command = [*fill(toolchain["run"], **values), *args]
+    peaks = []
+    for i in range(warmup + repeat):
+        code, stdout, stderr, seconds, peak = measure(command, timeout)
         if code != 0:
             row["detail"] = f"run failed (exit {code}): " + first_line(stderr or stdout)
             return row
         if stdout.strip() != expected:
             row["detail"] = f"wrong answer: got {first_line(stdout)!r}, expected {expected!r}"
             return row
-        times.append(seconds)
+        if i < warmup:
+            continue
+        row["samples_s"].append(seconds)
         if peak:
             peaks.append(peak)
-    row["run_s"] = statistics.median(times)
+    row["run_s"] = statistics.median(row["samples_s"])
     row["peak_mb"] = max(peaks) / 1048576 if peaks else None
     row["ok"] = True
     return row
@@ -204,7 +229,9 @@ def fmt(value, digits=3):
     return "-" if value is None else f"{value:.{digits}f}"
 
 
-def available(toolchain_names, toolchains, anvl):
+def available(toolchain_names, toolchains, anvl, require_all=False):
+    if len(toolchain_names) != len(set(toolchain_names)):
+        raise SystemExit("duplicate toolchain in --toolchains")
     usable = []
     for name in toolchain_names:
         toolchain = toolchains.get(name)
@@ -220,6 +247,8 @@ def available(toolchain_names, toolchains, anvl):
             print(f"skip {name}: {COMPILERS[toolchain['language']]} not on PATH")
         else:
             usable.append(name)
+    if require_all and len(usable) != len(toolchain_names):
+        raise SystemExit("missing toolchains: " + ", ".join(sorted(set(toolchain_names) - set(usable))))
     return usable
 
 
@@ -273,8 +302,12 @@ def save_results(kind, results, config, requested, **settings):
 
 def command_run(options, config, anvl):
     toolchains = config["toolchains"]
-    names = available(options.toolchains.split(","), toolchains, anvl)
+    names = available(options.toolchains.split(","), toolchains, anvl, options.require_all)
     kernels = [k for k in config["kernels"] if not options.kernels or k["name"] in options.kernels.split(",")]
+    if options.require_all and options.kernels:
+        missing = set(options.kernels.split(",")) - {k["name"] for k in kernels}
+        if missing:
+            raise SystemExit("missing kernels: " + ", ".join(sorted(missing)))
     stamp = time.time_ns()
     results = []
     header = f"{'kernel':<10} {'toolchain':<21} {'build s':>8} {'run s':>9} {'peak MB':>8} {'bin KB':>8}  result"
@@ -287,23 +320,27 @@ def command_run(options, config, anvl):
             toolchain = toolchains[name]
             template = (HERE / "kernels" / kernel["name"] / f"{kernel['name']}{EXTENSIONS[toolchain['language']]}").read_text(encoding="utf-8")
             work = options.work / name / f"{kernel['name']}-{options.size}"
+            args = fill(kernel.get("args", []), **params) if toolchain["language"] in ("anvl", "go") else []
             row = build_and_check(toolchain, kernel["name"], instantiate(template, params, stamp, toolchain["language"]), work,
-                                  anvl, options.timeout, options.repeat, expected)
+                                  anvl, options.timeout, options.repeat, expected, args=args, warmup=options.warmup)
             row.update(kernel=kernel["name"], toolchain=name, size=options.size)
             results.append(row)
             print(f"{kernel['name']:<10} {name:<21} {fmt(row['build_s'], 2):>8} {fmt(row['run_s'], 4):>9} "
                   f"{fmt(row['peak_mb'], 1):>8} {fmt(row['binary_kb'], 0):>8}  {'ok' if row['ok'] else row['detail']}")
-    # speed relative to the baseline toolchain (geometric mean over kernels both completed)
+    # A subset can hide the hardest kernels and distort the comparison.
     baseline = {r["kernel"]: r["run_s"] for r in results if r["toolchain"] == options.baseline and r["ok"]}
-    if baseline:
+    if options.baseline in options.toolchains.split(",") and kernels:
+        requested = len(set(options.kernels.split(","))) if options.kernels else len(kernels)
         print(f"\nrun time relative to {options.baseline} (geometric mean; lower is faster):")
         for name in names:
             ratios = [r["run_s"] / baseline[r["kernel"]] for r in results
-                      if r["toolchain"] == name and r["ok"] and r["kernel"] in baseline and baseline[r["kernel"]] > 0]
-            if ratios:
+                      if r["toolchain"] == name and r["ok"] and r["run_s"] > 0 and baseline.get(r["kernel"], 0) > 0]
+            if len(ratios) == requested:
                 mean = math.exp(sum(math.log(x) for x in ratios) / len(ratios))
                 print(f"  {name:<21} {mean:6.2f}x  over {len(ratios)} kernel(s), worst {max(ratios):.2f}x")
-    save_results("run", results, config, options.toolchains, size=options.size, repeat=options.repeat)
+            else:
+                print(f"  {name:<21} incomplete ({len(ratios)}/{requested} comparable kernels)")
+    save_results("run", results, config, options.toolchains, size=options.size, repeat=options.repeat, warmup=options.warmup, baseline=options.baseline)
 
 
 # ---------------------------------------------------------------- compile
@@ -418,7 +455,7 @@ def command_compile(options, config, anvl):
     if options.scaling_check:
         return command_scaling(options, anvl)
     toolchains = config["toolchains"]
-    names = available(options.toolchains.split(","), toolchains, anvl)
+    names = available(options.toolchains.split(","), toolchains, anvl, options.require_all)
     count = options.functions
     if count < 2:
         raise SystemExit("compile --functions must be at least 2")
@@ -466,6 +503,8 @@ def command_compile(options, config, anvl):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--anvl", help="path to the anvl binary")
+    parser.add_argument("--require-all", action="store_true",
+                        help="fail before timing if any selected kernel or toolchain is missing")
     parser.add_argument("--timeout", type=float, default=600.0, help="seconds per build or run")
     parser.add_argument("--work", type=Path, default=HERE / "work", help="folder for generated sources and binaries")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -475,6 +514,7 @@ def main():
     run.add_argument("--toolchains", default="c-release,c-release-checked,rust-release,rust-release-checked,"
                                              "zig-release-fast,zig-release-safe,go-release,anvl-release")
     run.add_argument("--kernels", default="")
+    run.add_argument("--warmup", type=int, default=0, help="checked executions before the timed samples")
     run.add_argument("--repeat", type=int, default=5)
     run.add_argument("--baseline", default="rust-release")
     compile_ = sub.add_parser("compile", help="build-time benchmark")
@@ -487,6 +527,8 @@ def main():
     options = parser.parse_args()
     if options.repeat < 1:
         raise SystemExit("--repeat must be positive")
+    if options.command == "run" and options.warmup < 0:
+        raise SystemExit("--warmup must be nonnegative")
     config = json.loads((HERE / "bench.json").read_text(encoding="utf-8"))
     anvl = find_anvl(options.anvl)
     if options.command == "run":

@@ -4,10 +4,10 @@ mod package;
 use anvl_runtime::{
     MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
 };
-#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-pub use package::Standalone;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub use package::{PreparedWorker, Release};
+pub use package::PreparedWorker;
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+pub use package::{Release, Standalone};
 #[cfg(not(target_os = "linux"))]
 use std::net::{TcpListener, TcpStream as WorkerStream};
 #[cfg(target_os = "linux")]
@@ -34,22 +34,7 @@ struct Directory(PathBuf, smallvec::SmallVec<[&'static str; 4]>);
 impl Directory {
     fn create() -> Result<Self, NativeError> {
         let base = std::env::temp_dir().canonicalize().map_err(io_error)?;
-        let dir = base.join(format!(
-            "anvl-native-{}-{}",
-            std::process::id(),
-            SEQUENCE.fetch_add(1, Ordering::Relaxed)
-        ));
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::DirBuilderExt;
-            fs::DirBuilder::new()
-                .mode(0o700)
-                .create(&dir)
-                .map_err(io_error)?;
-        }
-        #[cfg(not(unix))]
-        fs::create_dir(&dir).map_err(io_error)?;
-        let directory = Self(dir, smallvec::SmallVec::new());
+        let directory = Self::reserve(&base, &SEQUENCE)?;
         // Freshly linked and packaged workers use the same AppContainer launcher.
         #[cfg(all(windows, anvl_native_sdk))]
         let directory = {
@@ -61,6 +46,32 @@ impl Directory {
             directory
         };
         Ok(directory)
+    }
+    // An interrupted launch can leave a directory behind after PID reuse.
+    // Only a successful exclusive create grants ownership to the drop guard.
+    fn reserve(base: &Path, sequence: &AtomicU64) -> Result<Self, NativeError> {
+        for _ in 0..16 {
+            let dir = base.join(format!(
+                "anvl-native-{}-{}",
+                std::process::id(),
+                sequence.fetch_add(1, Ordering::Relaxed)
+            ));
+            #[cfg(unix)]
+            let created = {
+                use std::os::unix::fs::DirBuilderExt;
+                fs::DirBuilder::new().mode(0o700).create(&dir)
+            };
+            #[cfg(not(unix))]
+            let created = fs::create_dir(&dir);
+            match created {
+                Ok(()) => return Ok(Self(dir, smallvec::SmallVec::new())),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(io_error(e)),
+            }
+        }
+        Err(NativeError::Process(
+            "native staging names exhausted".into(),
+        ))
     }
     fn stage(&mut self, name: &'static str) -> PathBuf {
         self.1.push(name);
@@ -88,7 +99,7 @@ impl Drop for Directory {
 fn io_error(e: std::io::Error) -> NativeError {
     NativeError::Process(e.to_string())
 }
-fn host_target() -> Result<Target, NativeError> {
+pub(super) fn host_target() -> Result<Target, NativeError> {
     if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
         Ok(Target::WindowsX64V2)
     } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -97,6 +108,63 @@ fn host_target() -> Result<Target, NativeError> {
         Err(NativeError::Unsupported("native execution host"))
     }
 }
+/// Accept only IR constructed in the hosted adapter. There is no input path,
+/// tool selection, clang configuration or flag passthrough from the source.
+pub(super) fn llvm_object(
+    target: Target,
+    ir: &str,
+    opt: Optimization,
+) -> Result<Vec<u8>, NativeError> {
+    RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
+    let sdk =
+        crate::dev_sdk::Sdk::admit(target.triple(), Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")))
+            .map_err(NativeError::Sdk)?;
+    let compiler = sdk
+        .llvm_compiler()
+        .map_err(|e| NativeError::Sdk(format!("LLVM SDK unavailable: {e}")))?;
+    let mut directory = Directory::create()?;
+    let source = directory.write("module.ll", ir.as_bytes())?;
+    let object = directory.stage("module.o");
+    let mut command = Command::new(compiler);
+    command.env_clear().current_dir(&directory.0);
+    if target == Target::WindowsX64V2 {
+        command
+            .env(
+                "SystemRoot",
+                std::env::var_os("SystemRoot").ok_or(NativeError::Invalid("SystemRoot"))?,
+            )
+            .arg("-mno-incremental-linker-compatible");
+    }
+    let result = command
+        .args([
+            "--no-default-config",
+            "-x",
+            "ir",
+            "-c",
+            "-fno-stack-protector",
+        ])
+        .arg(format!("--target={}", target.triple()))
+        .arg(format!("-march={}", target.cpu()))
+        .arg(match opt {
+            Optimization::None => "-O0",
+            Optimization::Speed => "-O2",
+        })
+        .arg(source)
+        .arg("-o")
+        .arg(&object)
+        .output()
+        .map_err(io_error)?;
+    if !result.status.success() {
+        return Err(NativeError::Codegen(
+            String::from_utf8_lossy(&result.stderr)
+                .chars()
+                .take(2048)
+                .collect(),
+        ));
+    }
+    fs::read(object).map_err(io_error)
+}
+
 pub struct LinkedProgram<'a> {
     program: &'a VerifiedLoweredProgram,
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
@@ -126,7 +194,6 @@ impl<'a> Artifact<'a> {
     }
     /// Omit unreferenced sections and symbol tables only in the deployed
     /// worker. Both runtime choices use the same admitted static linker.
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     pub fn link_release(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
         let runtime = match self.minimal {
             Some(worker) => worker.runtime,
@@ -178,7 +245,7 @@ impl<'a> Artifact<'a> {
             command.args(sdk.link_before.iter().filter(|arg| !arg.ends_with(".o")));
             command.arg("--entry=_start").arg(start);
         } else {
-            command.args(&sdk.link_before);
+            command.args(sdk.link_args(!release));
         }
         if target == Target::WindowsX64V2 {
             command.env(
@@ -190,7 +257,10 @@ impl<'a> Artifact<'a> {
                 .arg(format!("/out:{}", executable.display()));
         } else {
             if release {
-                command.args(["--gc-sections", "--strip-all"]);
+                command.arg("--gc-sections");
+                if self.minimal.is_some() {
+                    command.arg("--strip-all");
+                }
             }
             command
                 .arg(format!("--threads={}", workers.get()))
@@ -270,11 +340,15 @@ impl Drop for Running {
 struct ProfileCleanup {
     launcher: PathBuf,
     nonce: String,
+    completed: bool,
 }
 #[cfg(windows)]
 impl Drop for ProfileCleanup {
     fn drop(&mut self) {
         use std::os::windows::process::CommandExt;
+        if self.completed {
+            return;
+        }
         let _ = Command::new(&self.launcher)
             .arg("--cleanup")
             .arg(&self.nonce)
@@ -443,7 +517,7 @@ struct Worker {
     #[cfg(not(target_os = "linux"))]
     stderr: thread::JoinHandle<std::io::Result<Vec<u8>>>,
     #[cfg(windows)]
-    _profile_cleanup: ProfileCleanup,
+    profile_cleanup: ProfileCleanup,
 }
 
 impl Worker {
@@ -458,9 +532,10 @@ impl Worker {
         }
         let nonce = nonce();
         #[cfg(windows)]
-        let _profile_cleanup = ProfileCleanup {
+        let profile_cleanup = ProfileCleanup {
             launcher: directory.0.join("launcher.exe"),
             nonce: hex(&nonce),
+            completed: false,
         };
         #[cfg(windows)]
         let mut command = {
@@ -593,7 +668,7 @@ impl Worker {
             #[cfg(not(target_os = "linux"))]
             stderr,
             #[cfg(windows)]
-            _profile_cleanup,
+            profile_cleanup,
         })
     }
 }
@@ -666,7 +741,7 @@ trait WorkerContract: super::value::Outputs + Sized {
             // Locals drop in reverse binding order. On protocol failure
             // reap the launcher before removing its Windows profile.
             #[cfg(windows)]
-            _profile_cleanup,
+            mut profile_cleanup,
             mut child,
             mut socket,
             started,
@@ -886,6 +961,13 @@ trait WorkerContract: super::value::Outputs + Sized {
             return Err(NativeError::Process(format!(
                 "inconsistent child exit/output: {status}"
             )));
+        }
+        // The Windows launcher returns a worker status only after it has
+        // removed the profile. A cleanup failure returns 127. Keep the
+        // fallback armed on every error, including early exits and timeouts.
+        #[cfg(windows)]
+        {
+            profile_cleanup.completed = true;
         }
         let observation =
             SemanticObservation::new(true, Some(outcome), None, None, [], allocator.events, []);

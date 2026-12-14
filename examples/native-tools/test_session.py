@@ -13,8 +13,8 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def fixture():
-    prefix = b"\x7fELFpadANVL.release.v3!\x01"
+def fixture(tag=b"ANVL.release.v4!"):
+    prefix = b"\x7fELFpad" + tag + b"\x01"
     slot = len(prefix)
     worker = b"\x7fELFworker"
     tail = (bytes(32) + struct.pack("<I", slot) + b"data" + worker +
@@ -27,6 +27,10 @@ def fixture():
 
 
 class SessionTests(unittest.TestCase):
+    def test_valid_checksum_does_not_admit_a_pre_panic_rows_template(self):
+        with self.assertRaises(ValueError):
+            session.split(fixture(b"ANVL.release.v3!"))
+
     @unittest.skipUnless(os.environ.get("ANVL_NATIVE_TOOLS"), "requires a freshly built Linux archive")
     def test_native_session_checks_outcomes_and_rejects_worker_substitution(self):
         folder = Path(os.environ["ANVL_NATIVE_TOOLS"]).resolve()

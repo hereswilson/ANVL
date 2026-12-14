@@ -49,6 +49,17 @@ fn main() {
     match sdk {
         Ok(sdk) => {
             println!("cargo:available=1");
+            // LLVM is optional even when the ordinary native SDK is present.
+            if let Some(llvm) = &sdk.llvm {
+                for path in std::iter::once(&llvm.driver.path).chain(llvm.libraries.keys()) {
+                    println!("cargo:rerun-if-changed={path}");
+                }
+                if sdk.llvm_compiler().is_ok() {
+                    println!("cargo:llvm_available=1");
+                }
+            } else if sdk.target == "x86_64-pc-windows-msvc" {
+                println!("cargo:llvm_available=1");
+            }
             println!("cargo:rustc-cfg=anvl_native_sdk");
             build_runtime(&sdk, &output, &target);
         }
@@ -98,7 +109,7 @@ fn build_runtime(sdk: &dev_sdk::Sdk, output: &Path, target: &str) {
         .expect("pinned native launcher build");
         sdk.check_link_inputs().expect("native launcher SDK pins");
         let result = Command::new(sdk.linker.path())
-            .args(&sdk.link_before)
+            .args(sdk.link_args(false))
             .arg("/entry:wmainCRTStartup")
             .arg(format!(
                 "/out:{}",

@@ -1,15 +1,15 @@
 module main;
 
 // Sieve of Eratosthenes: large array writes and branches.
-fn main() -> u64 !{panic} {
+fn main(n: usize) -> u64 !{panic} {
     var composite = [false; {{N}}];
     var count = 0_u64;
     var i = 2_usize;
-    while i < {{N}}_usize {
+    while i < n {
         if !composite[i] {
             count = count + 1_u64;
             var j = i * i;
-            while j < {{N}}_usize {
+            while j < n {
                 composite[j] = true;
                 j = j + i;
             };

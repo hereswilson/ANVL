@@ -349,9 +349,16 @@ else {
     & (Join-Path $root "scored-analysis-tests.ps1")
     Assert ($LASTEXITCODE -eq 0) "Scored analysis tests failed."
     Assert ($currentScorerMatchesFreeze -or $postCompletionReplay.status -ceq "historical_scoring_bundle_immutable") "Current scorer drift lacks a post-completion preservation policy."
-    $launcherScoredRejected = $false
-    try { & (Join-Path $root "codex-launcher.ps1") -Mode Score -TaskId DR01-V1 -Condition C0 -Model fixture -OutputPath (Join-Path $root "forbidden-score") *> $null } catch { $launcherScoredRejected = $_.Exception.Message -match "ExecuteScoredRollout" }
-    Assert $launcherScoredRejected "Codex launcher Score mode did not require the explicit execution switch."
+    # The frozen launcher checks its host before checking the execution switch.
+    $rejection = if ($IsWindows) {
+        'Score mode requires the explicit -ExecuteScoredRollout switch.'
+    } else {
+        'The Codex scored host requires Windows Job Object enforcement.'
+    }
+    $launcherError = $null
+    try { & (Join-Path $root "codex-launcher.ps1") -Mode Score -TaskId DR01-V1 -Condition C0 -Model fixture -OutputPath (Join-Path $root "forbidden-score") *> $null }
+    catch { $launcherError = $_.Exception.Message }
+    Assert ($launcherError -ceq $rejection) "Expected Score mode rejection: $rejection Got: $launcherError"
     $exactAnalysis = (& (Join-Path $root "exact-bootstrap.ps1") -Minus 20 -Zero 60 -Plus 20 | Out-String)
     Assert ((Text-Hash $exactAnalysis) -ceq $platform.exact_analysis_reproduction.canonical_output_hash) "Exact bootstrap canonical bytes changed."
     Assert (Test-Path -LiteralPath (Join-Path $root "linux-exact-bootstrap.py") -PathType Leaf) "Independent exact-bootstrap implementation is missing."

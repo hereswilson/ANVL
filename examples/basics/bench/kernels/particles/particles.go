@@ -2,7 +2,11 @@
 // 10,000 x 10,000 box for S steps: records in arrays, signed arithmetic.
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+	"strconv"
+)
 
 type Particle struct{ x, y, vx, vy int64 }
 
@@ -11,7 +15,17 @@ func next(seed int64) int64 {
 }
 
 func main() {
-	count, steps := {{P}}, {{S}}
+	if len(os.Args) != 3 {
+		os.Exit(2)
+	}
+	count, err := strconv.Atoi(os.Args[1])
+	if err != nil || count < 0 {
+		os.Exit(2)
+	}
+	steps, err := strconv.Atoi(os.Args[2])
+	if err != nil || steps < 0 {
+		os.Exit(2)
+	}
 	ps := make([]Particle, count)
 	seed := int64(5)
 	for i := range ps {
