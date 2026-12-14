@@ -157,6 +157,8 @@ struct Interface {
     result: Kind,
     layouts: BTreeMap<u32, Reply>,
     panics: BTreeMap<u32, PanicSite>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scan_v1: Option<ScanPlan>,
 }
 impl Interface {
     fn project(linked: &LinkedProgram<'_>) -> Result<Self, NativeError> {
@@ -225,6 +227,7 @@ impl Interface {
             result,
             layouts,
             panics,
+            scan_v1: None,
         })
     }
 
@@ -246,6 +249,25 @@ impl Interface {
             Ok(())
         };
         check(self.result)?;
+        if let Some(plan) = &self.scan_v1 {
+            let usize_type = Repr::scalar(ScalarType::Usize);
+            let arity = match self.result.0.aggregate_id() {
+                None if self.result.0 == usize_type => 1,
+                Some(id) => match self.layout(id)? {
+                    Reply::Fields(Some(_), fields) if fields.iter().all(|k| k.0 == usize_type) => {
+                        fields.len()
+                    }
+                    _ => return Err(CORRUPT),
+                },
+                _ => return Err(CORRUPT),
+            };
+            if !matches!(self.parameters.as_slice(), [None])
+                || !plan.valid()
+                || plan.output.len() != arity
+            {
+                return Err(CORRUPT);
+            }
+        }
         for l in self.layouts.values() {
             match l {
                 Reply::Text => (),
@@ -330,12 +352,27 @@ impl LinkedProgram<'_> {
         output: &Path,
         display: impl FnOnce(&BTreeSet<&DigestDescriptor>, &mut dyn Write) -> Result<(), NativeError>,
     ) -> Result<(), NativeError> {
+        self.save_release_with_scan(template, output, false, display)
+    }
+
+    /// Optionally include a data-only plan for an entire proven text scan.
+    /// Unproved programs retain their original worker for every invocation.
+    pub fn save_release_with_scan(
+        &self,
+        template: &'static [u8],
+        output: &Path,
+        single_process: bool,
+        display: impl FnOnce(&BTreeSet<&DigestDescriptor>, &mut dyn Write) -> Result<(), NativeError>,
+    ) -> Result<(), NativeError> {
         entry(self.program)?;
         if template.len() > MAX_IMAGE {
             return Err(NativeError::Unsupported("standalone executable size"));
         }
         let slot = digest_offset(template, &TAG)?;
-        let interface = Interface::project(self)?;
+        let mut interface = Interface::project(self)?;
+        if single_process {
+            interface.scan_v1 = codegen::whole_scan(self.program);
+        }
         interface.check()?;
         let visible = interface
             .layouts
@@ -455,6 +492,62 @@ impl Release {
             .execute_worker(input, || Worker::launch(&dir, &path, contract, false))
     }
 
+    /// Final operation of a one-shot launcher only. A data-only scan
+    /// permanently narrows the launcher's own resource limits. No generated
+    /// code may execute here. All native code still runs via execute_worker.
+    pub fn execute_once(self, input: &MachineInput) -> Result<Execution, NativeError> {
+        let Some(plan) = &self.interface.scan_v1 else {
+            return self.execute(input);
+        };
+        let started = Instant::now();
+        let [anvl_runtime::RuntimeValue::Text(text)] = input.arguments() else {
+            return Err(NativeError::Protocol("entry text validity"));
+        };
+        if text.len() > 65_536 {
+            return Err(NativeError::Unsupported(
+                "native text input exceeds 65536 bytes",
+            ));
+        }
+        if !input.allocator().is_empty() {
+            return Err(NativeError::InvalidInput(
+                anvl_runtime::InvalidInput::ExtraAllocatorResponse,
+            ));
+        }
+        if !input.host().is_empty() {
+            return Err(NativeError::InvalidInput(
+                anvl_runtime::InvalidInput::ExtraHostResponse,
+            ));
+        }
+        restrict_scan()?;
+        let kernel = Instant::now();
+        let (bytes, length) = plan.evaluate(text);
+        let kernel_time = kernel.elapsed();
+        let value = value::decode(
+            &self.interface,
+            self.interface.result(),
+            &bytes[..length],
+            input.limits(),
+            &[],
+        )?;
+        let wall_time = started.elapsed();
+        if wall_time > TIMEOUT {
+            return Err(NativeError::Protocol("native time limit"));
+        }
+        Ok(Execution {
+            observation: SemanticObservation::new(
+                true,
+                Some(Outcome::Return(value)),
+                None,
+                None,
+                [],
+                vec![],
+                [],
+            ),
+            wall_time,
+            kernel_time,
+        })
+    }
+
     /// Authenticate one sandboxed child before the caller supplies input.
     /// No ANVL code has run. Dropping the reservation cancels it.
     pub fn prewarm(&self) -> Result<PreparedWorker<'_>, NativeError> {
@@ -465,6 +558,30 @@ impl Release {
             interface: &self.interface,
         })
     }
+}
+
+fn restrict_scan() -> Result<(), NativeError> {
+    use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
+    rustix::thread::set_no_new_privs(true).map_err(|e| io_error(e.into()))?;
+    // Preserve any stricter limits inherited from the caller.
+    for (resource, cap) in [
+        (Resource::Cpu, TIMEOUT.as_secs()),
+        (Resource::As, 512 << 20),
+        (Resource::Stack, 64 << 20),
+        (Resource::Nofile, 16),
+    ] {
+        let old = getrlimit(resource);
+        let restrict = |limit: Option<u64>| Some(limit.unwrap_or(cap).min(cap));
+        setrlimit(
+            resource,
+            Rlimit {
+                current: restrict(old.current),
+                maximum: restrict(old.maximum),
+            },
+        )
+        .map_err(|e| io_error(e.into()))?;
+    }
+    Ok(())
 }
 
 /// Bound to one release and consumed by exactly one exchange. Drop the
@@ -522,6 +639,74 @@ mod tests {
     use super::*;
 
     #[test]
+    fn reject_malformed_scan_before_evaluation() {
+        let mut interface = Interface {
+            parameters: vec![None],
+            result: Kind(Repr::scalar(ScalarType::Usize)),
+            layouts: BTreeMap::new(),
+            panics: BTreeMap::new(),
+            scan_v1: Some(ScanPlan {
+                transitions: vec![8; 129],
+                output: vec![ScanField::Count],
+            }),
+        };
+        interface.check().unwrap();
+        for n in [0, 128, 130, 129 * 3, 129 * 16] {
+            interface.scan_v1.as_mut().unwrap().transitions = vec![0; n];
+            assert_eq!(interface.check(), Err(CORRUPT));
+        }
+        interface.scan_v1.as_mut().unwrap().transitions = vec![0; 129 * 2];
+        for invalid in [2, 10, 16, 255] {
+            interface.scan_v1.as_mut().unwrap().transitions[257] = invalid;
+            assert_eq!(interface.check(), Err(CORRUPT));
+        }
+        interface.scan_v1.as_mut().unwrap().transitions[257] = 9;
+        interface.check().unwrap();
+        interface.parameters.clear();
+        assert_eq!(interface.check(), Err(CORRUPT));
+        interface.parameters.push(Some(interface.result));
+        assert_eq!(interface.check(), Err(CORRUPT));
+        interface.parameters[0] = None;
+        interface.result = Kind(Repr::scalar(ScalarType::Bool));
+        assert_eq!(interface.check(), Err(CORRUPT));
+        interface.result = Kind(Repr::aggregate(0));
+        let size = Kind(Repr::scalar(ScalarType::Usize));
+        let id = Id(
+            DigestDescriptor::parse("anvl-digest/1", "node-v1", "sha256", &"a".repeat(64)).unwrap(),
+        );
+        interface
+            .layouts
+            .insert(0, Reply::Fields(Some(id.clone()), vec![size; 2]));
+        assert_eq!(interface.check(), Err(CORRUPT));
+        interface
+            .scan_v1
+            .as_mut()
+            .unwrap()
+            .output
+            .push(ScanField::Bytes);
+        interface.check().unwrap();
+        interface
+            .layouts
+            .insert(0, Reply::Fields(None, vec![size; 2]));
+        assert_eq!(interface.check(), Err(CORRUPT));
+        interface.layouts.insert(
+            0,
+            Reply::Fields(
+                Some(id.clone()),
+                vec![size, Kind(Repr::scalar(ScalarType::Bool))],
+            ),
+        );
+        assert_eq!(interface.check(), Err(CORRUPT));
+        for n in [0, 9] {
+            interface
+                .layouts
+                .insert(0, Reply::Fields(Some(id.clone()), vec![size; n]));
+            interface.scan_v1.as_mut().unwrap().output = vec![ScanField::Bytes; n];
+            assert_eq!(interface.check(), Err(CORRUPT));
+        }
+    }
+
+    #[test]
     fn prewarm_deadline_is_absolute_even_with_input_pending() {
         let (reader, writer) = rustix::pipe::pipe().unwrap();
         let file = fs::File::from(reader);
@@ -549,6 +734,7 @@ mod tests {
                 result: Kind(Repr::scalar(ScalarType::Bool)),
                 layouts: BTreeMap::new(),
                 panics: BTreeMap::new(),
+                scan_v1: None,
             },
             display: 0..8,
         };
@@ -596,6 +782,7 @@ mod tests {
             result: Kind(Repr::aggregate(3)),
             layouts: BTreeMap::from([(3, Reply::Fields(None, vec![Kind(Repr::aggregate(7))]))]),
             panics: BTreeMap::new(),
+            scan_v1: None,
         };
         assert_eq!(interface.check(), Err(CORRUPT));
         interface.layouts.insert(7, Reply::Text);

@@ -117,6 +117,29 @@ fn build_release_with(source: &Path, app: &Path, options: &[&str]) -> std::proce
 }
 
 #[test]
+fn single_process_requires_a_native_release_and_cannot_be_repeated() {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/word_count.anvl");
+    let app = std::env::temp_dir().join(format!("anvl-invalid-single-{}", std::process::id()));
+    for flags in [
+        &["--native"][..],
+        &["--release"],
+        &["--native", "--release", "--single-process"],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("build")
+            .arg(&source)
+            .args(flags)
+            .args(["--single-process", "-o"])
+            .arg(&app)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        assert!(out.stderr.starts_with(b"anvl: usage:"), "{out:?}");
+        assert!(!app.exists());
+    }
+}
+
+#[test]
 fn minimal_requires_a_native_release_build() {
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/word_count.anvl");
     let app = std::env::temp_dir().join(format!("anvl-invalid-minimal-{}", std::process::id()));

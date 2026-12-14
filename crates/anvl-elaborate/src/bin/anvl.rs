@@ -47,6 +47,7 @@ fn run() -> Result<(), String> {
     let mut output = None;
     let mut release = false;
     let mut minimal = false;
+    let mut single_process = false;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
     let mut listen = None;
@@ -77,6 +78,7 @@ fn run() -> Result<(), String> {
                 "-o" | "--native"
                     | "--release"
                     | "--minimal"
+                    | "--single-process"
                     | "--workers"
                     | "--native-opt"
                     | "--std"
@@ -109,6 +111,11 @@ fn run() -> Result<(), String> {
                 return Err(usage());
             }
             minimal = true;
+        } else if text == "--single-process" {
+            if command != "build" || single_process {
+                return Err(usage());
+            }
+            single_process = true;
         } else if command == "run" && text == "--input" && input_path.is_none() {
             input_path = Some(arguments.next().ok_or_else(usage)?);
         } else if serving && text == "--listen" && listen.is_none() {
@@ -191,7 +198,7 @@ fn run() -> Result<(), String> {
                 || compare_lowered
                 || workers.get() > 16))
         || (input_path.is_some() && !values.is_empty())
-        || (minimal && !release)
+        || ((minimal || single_process) && !release)
         || (command == "build" && (!native || output.is_none() || compare_lowered))
         || (command == "check" && (native || compare_native))
         || (native && compare_native)
@@ -315,6 +322,7 @@ fn run() -> Result<(), String> {
             &bytes,
             release.then_some(&compiled),
             minimal,
+            single_process,
             Path::new(&output),
             shared::native::Options {
                 workers,
@@ -843,7 +851,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--release [--minimal]] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--release [--minimal] [--single-process]] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

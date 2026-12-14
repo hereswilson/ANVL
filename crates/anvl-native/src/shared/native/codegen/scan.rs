@@ -3,6 +3,8 @@
 use super::*;
 
 mod proof;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(in crate::shared::native) use proof::whole_scan;
 
 enum Plan {
     Count(u128),

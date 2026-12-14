@@ -21,6 +21,8 @@ mod array_tests;
 pub(super) mod arrays;
 mod bounds;
 mod scan;
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+pub(super) use scan::whole_scan;
 #[cfg(test)]
 mod scan_tests;
 pub(super) mod storage;
