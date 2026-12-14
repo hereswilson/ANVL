@@ -18,7 +18,7 @@ use std::time::Instant;
 
 #[cfg(test)]
 mod array_tests;
-mod arrays;
+pub(super) mod arrays;
 mod bounds;
 pub(super) mod storage;
 mod text;
@@ -1329,7 +1329,7 @@ impl Builder<'_, '_> {
                     let address = self.slot(repr)?;
                     self.zero_bytes(address, repr.size(&self.p.layouts));
                     if optimization == Optimization::Speed
-                        && a.element.scalar_kind().is_some()
+                        && arrays::flat_element(self.p, a.element)
                         && arrays::zero_seed(&self.b.func.dfg, &seed)
                     {
                         self.put(*result, [address]);
@@ -1718,10 +1718,14 @@ impl Builder<'_, '_> {
             Op::Load { result, address } => {
                 let a = self.one(*address)?;
                 let r = self.repr(*result)?;
-                let v = self.load(r, a)?;
+                let v = self.load_mode(r, a, !self.private_arrays.contains(result))?;
                 self.put(*result, v);
             }
             Op::Store { address, value } => {
+                // A proven inout update is already in the parameter buffer.
+                if self.private_arrays.contains(value) {
+                    return Ok(());
+                }
                 let a = self.one(*address)?;
                 let v = self.values(*value)?;
                 self.store(self.repr(*value)?, a, v)?;
@@ -2064,6 +2068,7 @@ fn build_function(
         f,
         &meta.layouts,
         options.optimization,
+        &private_arrays,
         &mut stack_bytes,
     )?;
     let mut build = Builder {
@@ -2094,13 +2099,17 @@ fn build_function(
         offset = 1;
     }
     let mut inputs = Vec::new();
-    for (repr, mode, wire) in &f.signature.parameters {
+    let entry_params = f
+        .operands(f.blocks[0].parameters)
+        .map_err(|_| NativeError::Invalid("entry parameters"))?;
+    for (index, (repr, mode, wire)) in f.signature.parameters.iter().enumerate() {
         let count = wire_types(wire).len();
         let incoming = &parameters[offset..offset + count];
         offset += count;
         if *mode == ParameterMode::Inout {
             build.parameter_addresses.push(incoming[0]);
-            inputs.extend(build.load(*repr, incoming[0])?);
+            let snapshot = !build.private_arrays.contains(&entry_params[index]);
+            inputs.extend(build.load_mode(*repr, incoming[0], snapshot)?);
         } else {
             inputs.extend(build.decode_wire(*repr, incoming)?);
         }

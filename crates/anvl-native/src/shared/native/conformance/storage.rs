@@ -22,6 +22,7 @@ fn check_storage(source: &str, original: usize, optimized: usize) {
             f,
             &layouts,
             optimization,
+            &codegen::arrays::private_arrays(p, f, optimization),
             &mut bytes,
         )
         .unwrap();
@@ -77,6 +78,21 @@ fn simultaneous_record_arguments_and_return_are_disjoint() {
         }"#,
         6 * 24,
         3 * 24,
+    );
+}
+
+#[test]
+fn private_array_inout_can_borrow_the_original_buffer() {
+    check_storage(
+        r#"module main;
+        fn update(inout x:[u32;8]) !{panic} { x[7_usize]=23_u32; }
+        fn main()->bool !{panic} {
+            var x=[3_u32;8];
+            update(inout x);
+            x[0_usize]==3_u32 && x[7_usize]==23_u32
+        }"#,
+        32,
+        0,
     );
 }
 

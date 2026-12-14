@@ -24,13 +24,15 @@ enum Role {
     Return,
 }
 
-/// A missing slot means the callee can read the original indirect snapshot.
+/// A missing slot passes the original indirect snapshot to a reader or to
+/// a proven exclusive writer whose result replaces the previous version.
 pub fn allocate(
     b: &mut FunctionBuilder<'_>,
     p: &LoweredProgram,
     f: &Function,
     layouts: &[layout::ValueLayout],
     optimization: Optimization,
+    private_arrays: &rustc_hash::FxHashSet<Reg>,
     bytes: &mut usize,
 ) -> Result<Vec<Option<ir::StackSlot>>, NativeError> {
     if f.locals.is_empty() || optimization == Optimization::None {
@@ -112,6 +114,13 @@ pub fn allocate(
     let mut scratch = FxHashMap::default();
     let mut locals = Vec::with_capacity(f.locals.len());
     for (&repr, definition) in f.locals.iter().zip(definitions) {
+        if let Definition::Address(_, index) = definition
+            && let Op::LocalAddress { initial, .. } = f.operations[index]
+            && private_arrays.contains(&initial)
+        {
+            locals.push(None);
+            continue;
+        }
         let role = match definition {
             Definition::Return => Some(Role::Return),
             Definition::Address(reg, index) => uses
