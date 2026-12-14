@@ -415,7 +415,9 @@ impl Release {
     pub fn metadata(&self) -> &[u8] {
         &self.bundle.payload()[self.display.clone()]
     }
-    pub fn execute(self, input: &MachineInput) -> Result<Execution, NativeError> {
+    /// Share only the immutable, admitted image and interface. Each request
+    /// gets a new private directory, sandboxed worker and validated exchange.
+    pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
         let (directory, executable, contract) = match &self.bundle {
             Image::Portable(bundle) => {
                 let (dir, path) = bundle.stage()?;

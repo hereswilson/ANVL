@@ -111,6 +111,27 @@ build order and checking every result. Compare these times only with other
 whole-command runs. The upstream in-process timer has different boundaries.
 No compute result contributes to the bawk score.
 
+### Compare compiler optimizations
+
+From the checkout, use the compiler produced by `build.sh` below. The runner
+builds the original six basics kernels from the same source in both modes.
+
+```sh
+python3 -B examples/native-tools/kernels.py --anvl "$out/build/anvl" --baseline-opt none
+python3 -B examples/native-tools/kernels.py --anvl "$out/build/anvl" \
+  --size medium --kernels heapsort particles --baseline /path/to/previous/anvl
+python3 -B examples/native-tools/kernels.py --anvl "$out/build/anvl" \
+  --size full --kernels heapsort particles --samples 4 --timeout 30
+```
+
+`--native-opt speed` is the default. `--baseline-opt none` measures the same
+compiler with its optional optimizations disabled. Both use release packaging
+and checked arithmetic. Each result includes a fresh launch, isolated execution
+and exit. Compilation and one warmup are excluded. Use even sample counts for
+balanced launch order. A wrong checksum, failed build or timeout invalidates
+that whole series and the runner exits nonzero. Large fixtures may exceed
+the native limits or take a long time with older compilers.
+
 ## Install for a Linux session
 
 For repeated invocations, a trusted installer can authenticate the tools once
@@ -144,6 +165,45 @@ a new launcher and child. Keep the session command in the foreground. Handles
 expire on exit, and the next session verifies the images again. This does not
 install a daemon, distribute signing keys or enforce a persistent update policy.
 Use the portable commands without `--session-pin` on unsupported hosts.
+
+## Reuse a launcher for multiple requests
+
+Release tools with one read-only text argument accept `--batch` or
+`--batch --unwrap`. The launcher stays alive on the caller's pipes. Each
+request starts **one fresh worker**. The parent checks the new handshake,
+sandbox acknowledgement, deadline, outcome, stream silence and exit status
+before returning that reply. It never runs application code itself.
+Portable launchers verify the full image once and stage a worker per request.
+Installed launchers keep the opened, sealed worker for the stream.
+
+Each request on stdin is a four-byte unsigned little-endian byte count and
+that many UTF-8 bytes (0–65,536). No path or command can be supplied in a
+frame. The response has the same framing and contains the ordinary successful
+stdout, including its trailing LF. Clients can alternate writing a request
+and reading its reply. EOF between requests ends the batch. Invalid input,
+a failed execution or a rendering error ends the stream with a diagnostic
+on stderr and a nonzero exit. Earlier successful replies remain valid.
+
+```sh
+python3 - <<'PY'
+import struct, subprocess
+words = (b"one two", b"")
+data = b"".join(struct.pack("<I", len(s)) + s for s in words)
+out = subprocess.check_output(["./anvl-wc", "--batch"], input=data)
+for _ in words:
+    size, = struct.unpack_from("<I", out)
+    print(out[4:4+size].decode(), end="")
+    out = out[4+size:]
+PY
+python3 batch.py --batch-size 1 16 --samples 8 --session-pin "$pin"
+```
+
+`batch.py` measures the eight word-count and literal-search fixtures. A
+sample includes reading the file once per request, framing, one launcher,
+all workers, output and launcher exit. It divides that time by the request
+count and reports median and p95 across batches. Session installation is
+excluded. Omit the pin to measure portable binaries alone. These amortized
+times are separate from the fresh-command Blood comparisons.
 
 ## Investigate launch costs
 
@@ -218,6 +278,13 @@ rejects `--release`. Omit `--release` to keep development packaging with
 source re-admission on startup. The optional `--baseline` builds the original
 development CLI before embedding the template.
 
+Add `--static-session` to `build.sh` to link the session template as a
+static position-independent executable. This requires the static C runtime
+and `readelf` on the build host. It avoids loading shared libraries at each
+installed launch, at the cost of a larger template and more work at install
+time. Rebuild after C runtime security updates. The portable launcher stays
+dynamically linked, and both builds use the same ANVL workers and checks.
+
 Both paths run ANVL's source, SSA and native verification at build time.
 The packager records the checksum field's offset and strips unused sections
 and symbols from the release worker. Each launch verifies the entire file
@@ -249,8 +316,12 @@ check an index and load the ASCII byte without a runtime call.
 Native code generation can prove fixed-array indices safe from constants,
 bit masks, unsigned remainders and direct unsigned comparisons on a unique
 incoming branch. Other indices keep their runtime checks. Speed mode reuses
-a scalar array buffer across updates and loop edges when every reachable read
-observes the current version. Escapes, retained snapshots and swaps keep copies.
+a buffer for arrays of scalars and flat scalar-field records across updates
+and loop edges when every reachable read observes the current version.
+For an indirect scalar array passed to a direct `inout` call, the caller can
+reuse exclusive storage when it immediately takes the updated value. The
+callee separately proves that every update commits to its single `inout`
+parameter. Escapes, retained snapshots and ambiguous updates keep copies.
 In speed mode, direct calls can share stack slots with disjoint lifetimes
 and read existing immutable array snapshots. The worker can also reuse
 eight 32-byte slots for small text and box payloads. Larger or simultaneous

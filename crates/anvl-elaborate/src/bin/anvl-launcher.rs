@@ -27,7 +27,12 @@ mod launcher {
     use anvl_runtime::{MachineInput, RuntimeValue};
     use anvl_semantic::DigestDescriptor;
     use anvl_type::PrimitiveType;
-    use std::{collections::BTreeMap, env, path::Path};
+    use std::{
+        collections::BTreeMap,
+        env,
+        io::{self, BufRead, Write},
+        path::Path,
+    };
 
     type Rows<'a, T> = Vec<(&'a str, &'a str, T)>;
     const INVALID_NAMES: &str = "standalone admission failed: invalid display names";
@@ -45,8 +50,10 @@ mod launcher {
         Ok(names)
     }
 
-    fn arguments(parameters: &[PrimitiveType]) -> Result<(MachineInput, bool), String> {
-        let mut args = env::args_os().skip(1);
+    fn arguments(
+        parameters: &[PrimitiveType],
+        mut args: impl Iterator<Item = std::ffi::OsString>,
+    ) -> Result<(MachineInput, bool), String> {
         let mut positional = false;
         let mut unwrap = false;
         let mut path = None;
@@ -108,10 +115,50 @@ mod launcher {
                 return Err("argument admission failed: TypeMismatch".into());
             }
         }
-        let input = MachineInput::new(parsed, [], [], runtime::limits())
-            .map_err(|e| format!("invalid execution input: {e:?}"))?
-            .with_sufficient_resources();
-        Ok((input, unwrap))
+        Ok((machine_input(parsed)?, unwrap))
+    }
+
+    fn machine_input(
+        values: impl IntoIterator<Item = RuntimeValue>,
+    ) -> Result<MachineInput, String> {
+        MachineInput::new(values, [], [], runtime::limits())
+            .map_err(|e| format!("invalid execution input: {e:?}"))
+            .map(MachineInput::with_sufficient_resources)
+    }
+
+    // No paths, commands or environment overrides come from the stream.
+    // EOF between requests is clean. Never emit a reply until the worker
+    // has exited and the complete outcome has passed the usual validation.
+    fn batch(
+        mut input: impl BufRead,
+        mut output: impl Write,
+        execute: impl Fn(String) -> Result<String, String>,
+    ) -> Result<(), String> {
+        let io_error = |e: io::Error| format!("batch I/O failed: {e}");
+        while !input.fill_buf().map_err(io_error)?.is_empty() {
+            let mut header = [0; 4];
+            input
+                .read_exact(&mut header)
+                .map_err(|_| "truncated batch frame")?;
+            let length = u32::from_le_bytes(header) as usize;
+            if length > 65_536 {
+                return Err("batch input exceeds 65536 bytes".into());
+            }
+            let mut bytes = vec![0; length];
+            input
+                .read_exact(&mut bytes)
+                .map_err(|_| "truncated batch frame")?;
+            let text = String::from_utf8(bytes).map_err(|_| "batch input must be valid UTF-8")?;
+            let result = execute(text)?;
+            let size = u32::try_from(result.len())
+                .ok()
+                .and_then(|n| n.checked_add(1))
+                .ok_or("batch output exceeds frame size")?;
+            output.write_all(&size.to_le_bytes()).map_err(io_error)?;
+            writeln!(output, "{result}").map_err(io_error)?;
+            output.flush().map_err(io_error)?;
+        }
+        Ok(())
     }
 
     pub(super) fn run() -> Result<(), String> {
@@ -130,11 +177,32 @@ mod launcher {
         let parameters = bundle
             .parameters()
             .map_err(|e| format!("standalone admission failed: {e:?}"))?;
-        let (input, unwrap) = arguments(&parameters)?;
-        let result = bundle
-            .execute(&input)
-            .map_err(|e| format!("native execution failed: {e:?}"))?;
-        let output = runtime::render_outcome(&result.observation, &display, &instances, unwrap)?;
+        let execute = |input: MachineInput, unwrap| {
+            let result = bundle
+                .execute(&input)
+                .map_err(|e| format!("native execution failed: {e:?}"))?;
+            runtime::render_outcome(&result.observation, &display, &instances, unwrap)
+        };
+        let mut args = env::args_os().skip(1).peekable();
+        if args.peek().is_some_and(|arg| arg == "--batch") {
+            args.next();
+            let unwrap = match args.next() {
+                None => false,
+                Some(arg) if arg == "--unwrap" && args.next().is_none() => true,
+                _ => return Err("standalone options for batch are --batch [--unwrap]".into()),
+            };
+            if parameters != [PrimitiveType::Text] {
+                return Err("batch requires one read-only text parameter".into());
+            }
+            return batch(io::stdin().lock(), io::stdout().lock(), |text| {
+                execute(
+                    machine_input([RuntimeValue::Text(text.into_boxed_str())])?,
+                    unwrap,
+                )
+            });
+        }
+        let (input, unwrap) = arguments(&parameters, args)?;
+        let output = execute(input, unwrap)?;
         println!("{output}");
         Ok(())
     }

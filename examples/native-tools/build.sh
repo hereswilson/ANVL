@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
 # Build the trusted runtime first, then compile its bytes into the packager.
 set -euo pipefail
-if [[ $# -lt 1 || $# -gt 2 || ($# == 2 && ${2:-} != --baseline) ]]; then
-    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline]' >&2
+usage() {
+    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline] [--static-session]' >&2
     exit 2
-fi
+}
+[[ $# -ge 1 && $1 != --* ]] || usage
+baseline=false
+session_flags=()
+for option in "${@:2}"; do
+    case "$option" in
+        --baseline) baseline=true ;;
+        --static-session) session_flags=(-- -C target-feature=+crt-static) ;;
+        *) usage ;;
+    esac
+done
 if [[ $(uname -sm) != "Linux x86_64" ]]; then
     echo 'The standalone tool build requires Linux x86-64.' >&2
     exit 1
@@ -19,8 +29,8 @@ unset ANVL_RELEASE_LAUNCHER ANVL_SESSION_TEMPLATE
 
 # Use Cargo's actual outputs even with a custom target directory.
 build_bin() {
-    cargo build --locked --release -p anvl-elaborate --features cli --bin "$1" \
-        --message-format=json-render-diagnostics |
+    cargo rustc --locked --release -p anvl-elaborate --features cli --bin "$1" \
+        --message-format=json-render-diagnostics "${@:2}" |
         python3 -c 'import json, sys
 (binary,) = [r["executable"] for r in map(json.loads, sys.stdin)
              if r.get("executable") and r["target"]["name"] == sys.argv[1]]
@@ -38,7 +48,7 @@ build_apps() {
     done
 }
 
-if [[ ${2:-} == --baseline ]]; then
+if $baseline; then
     mkdir "$out/dev"
     dev=$(build_bin anvl)
     build_apps "$dev" "$out/dev"
@@ -48,15 +58,24 @@ fi
 launcher=$(CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat \
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher)
 cp "$launcher" "$out/build/launcher"
+# Only the sealed template can amortize the larger static image over the
+# session. Keep the portable image and the worker identical in both builds.
 session=$(ANVL_SESSION_TEMPLATE=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat \
-    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher)
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 build_bin anvl-launcher "${session_flags[@]}")
+if (( ${#session_flags[@]} )); then
+    headers=$(LC_ALL=C readelf -Whl "$session")
+    if [[ $headers == *INTERP* || ! $headers =~ Type:[[:space:]]+DYN ]]; then
+        echo 'Expected a static position-independent session launcher.' >&2
+        exit 1
+    fi
+fi
 cp "$session" "$tools/session-template"
 export ANVL_RELEASE_LAUNCHER=$out/build/launcher
 cli=$(build_bin anvl)
 cp "$cli" "$out/build/anvl"
 build_apps "$out/build/anvl" "$tools" --release
 
-cp LICENSE examples/native-tools/{README.md,compare.py,compute.py,profile_launch.py,search.py,session.py} "$tools/"
+cp LICENSE examples/native-tools/{README.md,batch.py,compare.py,compute.py,profile_launch.py,search.py,session.py} "$tools/"
 cp examples/{calculator,word_count}.anvl "$tools/source/"
 cp examples/native-tools/{fib,sieve,levenshtein,search}.anvl "$tools/source/"
 cp examples/stats/main.anvl "$tools/source/stats.anvl"
