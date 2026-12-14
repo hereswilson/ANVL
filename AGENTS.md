@@ -127,3 +127,4 @@ These come from the spec; implementation behavior never redefines them.
   `anvl_unified_development_guide_v0_4.md`.
 - Performance targets, build modes, known limits and bugs to fix first:
   `examples/basics/PERFORMANCE-GOALS.md`.
+- See [VISION.md](VISION.md) for application goals and [PLAN.md](PLAN.md) for a worked example of the program checks above.
