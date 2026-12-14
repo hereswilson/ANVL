@@ -129,14 +129,21 @@ fn cli_reports_readable_source_errors_with_locations() {
             "module main;\nfn main() -> u32 !{panic} {\n    true + 1_u32\n}\n",
             "T3001",
             ":3:5:",
-            "type",
+            "Actual type does not equal expected type.",
         ),
         (
             "parse",
             "module main;\nfn main() -> u32 !{} {\n    let = 1_u32;\n    0_u32\n}\n",
             "P1101",
             ":3:9:",
-            "expected",
+            "Expected",
+        ),
+        (
+            "missing-pattern",
+            "module main;\nenum Maybe<T> { Some(T), None, }\nfn f(take value: Maybe<bool>) -> bool {\n    match value { Maybe::Some(true) => true, Maybe::None => false, }\n}\n",
+            "T3020",
+            ":4:5:",
+            "Missing case: Maybe::Some(false)",
         ),
     ] {
         let path = std::env::temp_dir().join(format!(
@@ -163,7 +170,7 @@ fn cli_reports_readable_source_errors_with_locations() {
         assert!(error.contains(path.to_str().unwrap()), "{error}");
         assert!(error.contains(position), "{error}");
         assert!(error.contains(code), "{error}");
-        assert!(error.to_ascii_lowercase().contains(message), "{error}");
+        assert!(error.contains(message), "{error}");
         for internal in [
             "TypeDiagnostic {",
             "ParseDiagnostic {",

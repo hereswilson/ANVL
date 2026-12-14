@@ -882,6 +882,13 @@ fn compile_pipeline_inner<S>(
             } else if issue.reason() == Some("constant_requires_closed_type") {
                 report.message = "A constant requires an explicit, closed type.".into();
             }
+            if issue.code() == "T3020"
+                && let Some(witness) = issue.pattern_witness()
+            {
+                report.message = format!(
+                    "This match does not handle every possible value. Missing case: {witness}"
+                );
+            }
             *diagnostic = Some(report);
         }
         return Err(format!("program rejected: {:?}", checked.diagnostics()));
