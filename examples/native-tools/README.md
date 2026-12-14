@@ -209,6 +209,35 @@ count and reports median and p95 across batches. Session installation is
 excluded. Omit the pin to measure portable binaries alone. These amortized
 times are separate from the fresh-command Blood comparisons.
 
+### Reserve a worker before input arrives
+
+Use `--batch --prewarm` (optionally followed by `--unwrap`) on dedicated
+pipes when the caller knows it will need a result before it has the data.
+For each request, follow these steps.
+
+1. Write four `ff` bytes to reserve a fresh worker, then flush.
+2. Read four zero bytes. The launcher sends this acknowledgement only
+   after authenticating the sandboxed worker. It is safe to prepare input
+   concurrently with the reservation.
+3. Write a normal length-prefixed text frame and flush. Read a normal
+   framed reply, then reserve again or close stdin.
+
+The 120-second worker deadline starts at spawn and includes waiting for
+the input. EOF during a reservation, malformed input or a failed worker
+ends the batch. No request is retried. EOF between reservations is clean.
+The launcher keeps no idle child between replies and reservations.
+
+```sh
+python3 prewarm.py --samples 8 --batch-size 16
+python3 prewarm.py --samples 8 --batch-size 16 --session-pin "$pin"
+```
+
+`read-reply` includes the file read and reply after readiness.
+`start-reply` includes reservation and readiness as well.
+`wall/request` includes launcher startup and shutdown averaged over the
+batch. Compare the latter two to ordinary batches when input is already
+available. Use the fresh-command gates for comparisons with Blood.
+
 ## Investigate launch costs
 
 Use trusted local executables. From the extracted directory, run
@@ -306,6 +335,11 @@ uses a small Linux entry point with a randomized, read-only stack guard
 and no C library startup. Both workers use the same sandbox, protocol,
 input limits and arithmetic checks. A failed build or launch never retries
 with a different worker.
+
+When the verified layouts contain no callable values, the minimal build
+also omits the function-address table used to serialize those values.
+Development builds retain the table for ABI testing. Each execution still
+checks input-dependent bounds, arithmetic, contracts and results.
 
 Both paths run ANVL's source, SSA and native verification at build time.
 The packager records the checksum field's offset and strips unused sections

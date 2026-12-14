@@ -462,6 +462,7 @@ fn compile_inner<'a>(
         &contract,
         &options.debug,
         isa.create_systemv_cie(),
+        minimal.is_some(),
     )?;
     Ok(Artifact {
         program,
@@ -2638,6 +2639,33 @@ pub(super) fn primitive_probe(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(all(anvl_native_sdk, target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn minimal_omits_only_unneeded_function_addresses() {
+        use ::object::{Object, ObjectSymbol};
+
+        let table_bytes = |artifact: Artifact<'_>| {
+            ::object::File::parse(artifact.object_bytes())
+                .unwrap()
+                .symbol_by_name("anvl_native_functions")
+                .unwrap()
+                .size()
+        };
+        let options = Options::default();
+        let scalar = test_support::lowered("module main; fn main(n:u64)->u64 {n}");
+        assert_eq!(table_bytes(compile(&scalar, &options).unwrap()), 8);
+        assert_eq!(table_bytes(compile_minimal(&scalar, &options).unwrap()), 0);
+
+        let callable = test_support::lowered(
+            "module main; fn next(x:u8)->u8 !{panic} {x+1_u8}
+             fn main()->fn(u8)->u8 !{panic} {next}",
+        );
+        let artifact = compile_minimal(&callable, &options).unwrap();
+        assert!(artifact.minimal.is_some());
+        assert_eq!(table_bytes(artifact), 16);
+    }
+
     #[test]
     fn rejected_job_does_not_leave_a_dirty_worker_context() {
         let mut source = String::from("module main;fn head(x:u64)->u64 !{panic}{var n=x;");

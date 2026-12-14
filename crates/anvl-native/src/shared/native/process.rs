@@ -5,7 +5,7 @@ use anvl_runtime::{
     MachineInput, Outcome, PanicInfo, PanicPayload, ResourceAbort, SemanticObservation,
 };
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub use package::{Release, Standalone};
+pub use package::{PreparedWorker, Release, Standalone};
 #[cfg(not(target_os = "linux"))]
 use std::net::{TcpListener, TcpStream as WorkerStream};
 #[cfg(target_os = "linux")]
@@ -372,7 +372,9 @@ impl LinkedProgram<'_> {
     }
 
     pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
-        self.execute_worker(&self.directory, &self.executable, self.contract, input)
+        self.execute_worker(input, || {
+            Worker::launch(&self.directory, &self.executable, self.contract, false)
+        })
     }
 }
 impl WorkerContract for LinkedProgram<'_> {
@@ -420,6 +422,174 @@ impl WorkerContract for LinkedProgram<'_> {
     }
 }
 
+// A worker can be held only before START. Its absolute deadline and
+// private channel travel with the child. Drop always kills and reaps it.
+struct Worker {
+    child: Running,
+    socket: WorkerStream,
+    started: Instant,
+    #[cfg(target_os = "linux")]
+    output: fs::File,
+    #[cfg(not(target_os = "linux"))]
+    stdout: thread::JoinHandle<std::io::Result<Vec<u8>>>,
+    #[cfg(not(target_os = "linux"))]
+    stderr: thread::JoinHandle<std::io::Result<Vec<u8>>>,
+    #[cfg(windows)]
+    _profile_cleanup: ProfileCleanup,
+}
+
+impl Worker {
+    fn launch(
+        directory: &Directory,
+        executable: &Path,
+        contract: [u8; 32],
+        prewarm: bool,
+    ) -> Result<Self, NativeError> {
+        if prewarm && !cfg!(target_os = "linux") {
+            return Err(NativeError::Unsupported("prewarming requires Linux"));
+        }
+        let nonce = nonce();
+        #[cfg(windows)]
+        let _profile_cleanup = ProfileCleanup {
+            launcher: directory.0.join("launcher.exe"),
+            nonce: hex(&nonce),
+        };
+        #[cfg(windows)]
+        let mut command = {
+            let mut c = Command::new(directory.0.join("launcher.exe"));
+            c.arg(executable);
+            c
+        };
+        #[cfg(not(windows))]
+        let mut command = Command::new(executable);
+        command.env_clear().current_dir(&directory.0);
+        #[cfg(target_os = "linux")]
+        let (mut socket, output) = {
+            use rustix::pipe::{PipeFlags, pipe_with};
+            use std::os::fd::OwnedFd;
+            let (parent, worker) = WorkerStream::pair().map_err(io_error)?;
+            // Any byte on either stream invalidates the outcome. A shared
+            // nonblocking pipe needs no drain threads, even for large writes.
+            let (reader, writer) = pipe_with(PipeFlags::CLOEXEC | PipeFlags::NONBLOCK)
+                .map_err(|error| io_error(error.into()))?;
+            command
+                .arg(if prewarm {
+                    "--prewarm-channel"
+                } else {
+                    "--channel"
+                })
+                .stdin(OwnedFd::from(worker))
+                .stdout(writer.try_clone().map_err(io_error)?)
+                .stderr(writer);
+            (parent, fs::File::from(reader))
+        };
+        #[cfg(not(target_os = "linux"))]
+        let listener = {
+            let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(io_error)?;
+            listener.set_nonblocking(true).map_err(io_error)?;
+            command
+                .arg(listener.local_addr().map_err(io_error)?.port().to_string())
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped());
+            listener
+        };
+        command.arg(hex(&nonce));
+        if cfg!(windows) {
+            for name in ["SystemRoot", "USERPROFILE", "LOCALAPPDATA", "APPDATA"] {
+                command.env(
+                    name,
+                    std::env::var_os(name)
+                        .ok_or(NativeError::Invalid("Windows profile environment"))?,
+                );
+            }
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let started = Instant::now();
+        let deadline = started + TIMEOUT;
+        let child = Running(command.spawn().map_err(io_error)?);
+        #[cfg(not(target_os = "linux"))]
+        let mut child = child;
+        drop(command); // Close the parent's copies of the child endpoints.
+        #[cfg(not(target_os = "linux"))]
+        let (stdout, stderr, mut socket) = {
+            let stdout = child
+                .0
+                .stdout
+                .take()
+                .ok_or(NativeError::Protocol("stdout capture"))?;
+            let stderr = child
+                .0
+                .stderr
+                .take()
+                .ok_or(NativeError::Protocol("stderr capture"))?;
+            let capture = |stream: Box<dyn Read + Send>| {
+                thread::spawn(move || {
+                    let mut bytes = Vec::new();
+                    stream
+                        .take((FRAME_MAX + 1) as u64)
+                        .read_to_end(&mut bytes)
+                        .map(|_| bytes)
+                })
+            };
+            let stdout = capture(Box::new(stdout));
+            let stderr = capture(Box::new(stderr));
+            let socket = loop {
+                match listener.accept() {
+                    Ok((socket, _)) => break socket,
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+                    Err(e) => return Err(io_error(e)),
+                }
+                if child.0.try_wait().map_err(io_error)?.is_some() {
+                    return Err(NativeError::Protocol("child exited before handshake"));
+                }
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return Err(NativeError::Protocol("child handshake timeout"));
+                }
+                thread::sleep(remaining.min(Duration::from_millis(1)));
+            };
+            socket.set_nonblocking(false).map_err(io_error)?;
+            socket.set_nodelay(true).map_err(io_error)?;
+            (stdout, stderr, socket)
+        };
+        let (kind, hello) = read_frame(&mut socket, 0, deadline)?;
+        if kind == 10 && hello.len() == 8 {
+            return Err(NativeError::Process(format!(
+                "native launcher stage {}: Windows error {}",
+                get32(&hello, 0)?,
+                get32(&hello, 4)?
+            )));
+        }
+        let expected_hello = if prewarm { 16 } else { 1 };
+        if kind != expected_hello
+            || hello.len() != 52
+            || get32(&hello, 0)? != 1
+            || hello[4..36] != contract
+            || hello[36..] != nonce
+        {
+            return Err(NativeError::Protocol("artifact/runtime handshake"));
+        }
+        Ok(Self {
+            child,
+            socket,
+            started,
+            #[cfg(target_os = "linux")]
+            output,
+            #[cfg(not(target_os = "linux"))]
+            stdout,
+            #[cfg(not(target_os = "linux"))]
+            stderr,
+            #[cfg(windows)]
+            _profile_cleanup,
+        })
+    }
+}
+
 // All paths share one launcher, transcript validator and outcome decoder.
 // Only the source of entry and panic information differs.
 trait WorkerContract: super::value::Outputs + Sized {
@@ -429,10 +599,8 @@ trait WorkerContract: super::value::Outputs + Sized {
 
     fn execute_worker(
         &self,
-        directory: &Directory,
-        executable: &Path,
-        contract: [u8; 32],
         input: &MachineInput,
+        launch: impl FnOnce() -> Result<Worker, NativeError>,
     ) -> Result<Execution, NativeError> {
         let parameters = self.arguments()?;
         if input.arguments().len() != parameters.len() {
@@ -486,126 +654,28 @@ trait WorkerContract: super::value::Outputs + Sized {
             put64(&mut start, (bits >> 64) as u64);
         }
         let mut allocator = super::super::replay::Allocator::new(input);
-        let nonce = nonce();
-        #[cfg(windows)]
-        let _profile_cleanup = ProfileCleanup {
-            launcher: directory.0.join("launcher.exe"),
-            nonce: hex(&nonce),
-        };
-        #[cfg(windows)]
-        let mut command = {
-            let mut c = Command::new(directory.0.join("launcher.exe"));
-            c.arg(executable);
-            c
-        };
-        #[cfg(not(windows))]
-        let mut command = Command::new(executable);
-        command.env_clear().current_dir(&directory.0);
-        #[cfg(target_os = "linux")]
-        let (mut socket, mut output) = {
-            use rustix::pipe::{PipeFlags, pipe_with};
-            use std::os::fd::OwnedFd;
-            let (parent, worker) = WorkerStream::pair().map_err(io_error)?;
-            // Any byte on either stream invalidates the outcome. A shared
-            // nonblocking pipe needs no drain threads, even for large writes.
-            let (reader, writer) = pipe_with(PipeFlags::CLOEXEC | PipeFlags::NONBLOCK)
-                .map_err(|error| io_error(error.into()))?;
-            command
-                .arg("--channel")
-                .stdin(OwnedFd::from(worker))
-                .stdout(writer.try_clone().map_err(io_error)?)
-                .stderr(writer);
-            (parent, fs::File::from(reader))
-        };
-        #[cfg(not(target_os = "linux"))]
-        let listener = {
-            let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(io_error)?;
-            listener.set_nonblocking(true).map_err(io_error)?;
-            command
-                .arg(listener.local_addr().map_err(io_error)?.port().to_string())
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped());
-            listener
-        };
-        command.arg(hex(&nonce));
-        if cfg!(windows) {
-            for name in ["SystemRoot", "USERPROFILE", "LOCALAPPDATA", "APPDATA"] {
-                command.env(
-                    name,
-                    std::env::var_os(name)
-                        .ok_or(NativeError::Invalid("Windows profile environment"))?,
-                );
-            }
-        }
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            command.creation_flags(0x08000000);
-        }
-        let started = Instant::now();
+        let Worker {
+            // Locals drop in reverse binding order. On protocol failure
+            // reap the launcher before removing its Windows profile.
+            #[cfg(windows)]
+            _profile_cleanup,
+            mut child,
+            mut socket,
+            started,
+            #[cfg(target_os = "linux")]
+            mut output,
+            #[cfg(not(target_os = "linux"))]
+            stdout,
+            #[cfg(not(target_os = "linux"))]
+            stderr,
+        } = launch()?;
         let deadline = started + TIMEOUT;
-        let mut child = Running(command.spawn().map_err(io_error)?);
-        drop(command); // Close the parent's copies of the child endpoints.
-        #[cfg(not(target_os = "linux"))]
-        let (stdout, stderr, mut socket) = {
-            let stdout = child
-                .0
-                .stdout
-                .take()
-                .ok_or(NativeError::Protocol("stdout capture"))?;
-            let stderr = child
-                .0
-                .stderr
-                .take()
-                .ok_or(NativeError::Protocol("stderr capture"))?;
-            let capture = |stream: Box<dyn Read + Send>| {
-                thread::spawn(move || {
-                    let mut bytes = Vec::new();
-                    stream
-                        .take((FRAME_MAX + 1) as u64)
-                        .read_to_end(&mut bytes)
-                        .map(|_| bytes)
-                })
-            };
-            let stdout = capture(Box::new(stdout));
-            let stderr = capture(Box::new(stderr));
-            let socket = loop {
-                match listener.accept() {
-                    Ok((socket, _)) => break socket,
-                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
-                    Err(e) => return Err(io_error(e)),
-                }
-                if child.0.try_wait().map_err(io_error)?.is_some() {
-                    return Err(NativeError::Protocol("child exited before handshake"));
-                }
-                let remaining = deadline.saturating_duration_since(Instant::now());
-                if remaining.is_zero() {
-                    return Err(NativeError::Protocol("child handshake timeout"));
-                }
-                thread::sleep(remaining.min(Duration::from_millis(1)));
-            };
-            socket.set_nonblocking(false).map_err(io_error)?;
-            socket.set_nodelay(true).map_err(io_error)?;
-            (stdout, stderr, socket)
-        };
-        socket.set_write_timeout(Some(TIMEOUT)).map_err(io_error)?;
-        let (kind, hello) = read_frame(&mut socket, 0, deadline)?;
-        if kind == 10 && hello.len() == 8 {
-            return Err(NativeError::Process(format!(
-                "native launcher stage {}: Windows error {}",
-                get32(&hello, 0)?,
-                get32(&hello, 4)?
-            )));
-        }
-        if kind != 1
-            || hello.len() != 52
-            || get32(&hello, 0)? != 1
-            || hello[4..36] != contract
-            || hello[36..] != nonce
-        {
-            return Err(NativeError::Protocol("artifact/runtime handshake"));
-        }
+        let remaining = deadline
+            .checked_duration_since(Instant::now())
+            .ok_or(NativeError::Protocol("native time limit"))?;
+        socket
+            .set_write_timeout(Some(remaining))
+            .map_err(io_error)?;
         write_frame(&mut socket, 2, 0, &start, text_bytes)?;
         let (kind, ready) = read_frame(&mut socket, 1, deadline)?;
         let expected_boundary = if cfg!(windows) { 1 } else { 2 };

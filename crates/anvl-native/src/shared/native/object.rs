@@ -58,6 +58,7 @@ pub(super) fn emit(
     contract: &[u8; 32],
     debug: &DebugLines,
     cie: Option<gimli::write::CommonInformationEntry>,
+    minimal: bool,
 ) -> Result<Vec<u8>, NativeError> {
     let coff = p.target == Target::WindowsX64V2;
     let mut object = Object::new(
@@ -108,15 +109,23 @@ pub(super) fn emit(
         SymbolKind::Data,
         SymbolScope::Linkage,
     );
-    object.add_symbol_data(count, data, &(p.functions.len() as u64).to_le_bytes(), 8);
+    // The worker only looks up function addresses when serializing callable
+    // values. Without a callable layout there can be no such output. Keep
+    // the full development table for independent ABI and callback probes.
+    let entries = if minimal && !p.layouts.iter().any(|layout| layout.callable.is_some()) {
+        0
+    } else {
+        p.functions.len()
+    };
+    object.add_symbol_data(count, data, &(entries as u64).to_le_bytes(), 8);
     let table = symbol(
         &mut object,
         b"anvl_native_functions".to_vec(),
         SymbolKind::Data,
         SymbolScope::Linkage,
     );
-    let start = object.add_symbol_data(table, data, &vec![0; p.functions.len() * 8], 8);
-    for (i, function) in functions.iter().take(p.functions.len()).enumerate() {
+    let start = object.add_symbol_data(table, data, &vec![0; entries * 8], 8);
+    for (i, function) in functions.iter().take(entries).enumerate() {
         reloc(
             &mut object,
             data,

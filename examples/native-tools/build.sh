@@ -77,7 +77,7 @@ cli=$(build_bin anvl)
 cp "$cli" "$out/build/anvl"
 build_apps "$out/build/anvl" "$tools" "${release_flags[@]}"
 
-cp LICENSE examples/native-tools/{README.md,batch.py,compare.py,compute.py,profile_launch.py,search.py,session.py} "$tools/"
+cp LICENSE examples/native-tools/{README.md,batch.py,compare.py,compute.py,prewarm.py,profile_launch.py,search.py,session.py} "$tools/"
 cp examples/{calculator,word_count}.anvl "$tools/source/"
 cp examples/native-tools/{fib,sieve,levenshtein,search}.anvl "$tools/source/"
 cp examples/stats/main.anvl "$tools/source/stats.anvl"

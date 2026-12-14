@@ -33,7 +33,8 @@ typedef int channel_t;
 enum frame_kind {
     HELLO = 1, START = 2, ALLOC_REQUEST = 3, ALLOC_RESPONSE = 4,
     HOST_REQUEST = 5, HOST_RESPONSE = 6, RETURN = 7, PANIC = 8,
-    RESOURCE_ABORT = 9, INFRASTRUCTURE_FAILURE = 10, PANIC_TEXT = 12
+    RESOURCE_ABORT = 9, INFRASTRUCTURE_FAILURE = 10, PANIC_TEXT = 12,
+    PREWARMED = 16
 };
 static channel_t channel = BAD_CHANNEL;
 #ifdef _WIN32
@@ -273,7 +274,8 @@ int main(int argc, char **argv) {
 #ifndef _WIN32
     /* The parent passes one end of a connected, unnamed Unix socket.
        No listener, address lookup or network connection is needed. */
-    if (strcmp(argv[1], "--channel")) transport_failure();
+    int prewarm = !strcmp(argv[1], "--prewarm-channel");
+    if (!prewarm && strcmp(argv[1], "--channel")) transport_failure();
     channel = STDIN_FILENO;
     struct sockaddr_storage peer;
     socklen_t peer_length = sizeof peer;
@@ -308,12 +310,14 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < 16; ++i)
         report[36 + i] = (unsigned char)((hex_digit(nonce[2*i]) << 4) |
                                         hex_digit(nonce[2*i+1]));
-    send_report(52, HELLO);
 #ifndef _WIN32
-    /* Install the boundary while the parent authenticates HELLO. The
-       private channel is already open. START still must pass every check
-       before the worker can acknowledge readiness or enter ANVL. */
+    /* Ordinary launches overlap sandbox installation with authentication.
+       A reservation may be advertised only after the sandbox is active. */
+    if (!prewarm) send_report(52, HELLO);
     if (!enter_sandbox()) infrastructure(6);
+    if (prewarm) send_report(52, PREWARMED);
+#else
+    send_report(52, HELLO);
 #endif
     uint32_t length = response(START);
     const unsigned char *start = start_frame;

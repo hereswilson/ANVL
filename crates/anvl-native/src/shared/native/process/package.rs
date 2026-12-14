@@ -4,7 +4,7 @@
 mod release;
 use super::*;
 use ::object::{Object, ObjectSection};
-pub use release::Release;
+pub use release::{PreparedWorker, Release};
 use sha2::{Digest, Sha256};
 use std::ops::Range;
 use std::os::unix::fs::{FileExt, OpenOptionsExt, PermissionsExt};

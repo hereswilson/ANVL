@@ -4,6 +4,7 @@ use super::*;
 use crate::shared::native::value::{Output, Outputs};
 use anvl_runtime::ContractPhase;
 use anvl_type::PrimitiveType;
+use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::os::fd::AsRawFd;
@@ -430,10 +431,8 @@ impl Release {
         Ok(())
     }
 
-    /// Share only the immutable, admitted image and interface. Each request
-    /// gets a new private directory, sandboxed worker and validated exchange.
-    pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
-        let (directory, executable, contract) = match &self.bundle {
+    fn stage(&self) -> Result<(Directory, PathBuf, [u8; 32]), NativeError> {
+        Ok(match &self.bundle {
             Image::Portable(bundle) => {
                 let (dir, path) = bundle.stage()?;
                 (dir, path, bundle.contract)
@@ -445,15 +444,92 @@ impl Release {
                 let path = PathBuf::from(format!("/proc/self/fd/{}", worker.as_raw_fd()));
                 (Directory::create()?, path, *contract)
             }
-        };
+        })
+    }
+
+    /// Share only the immutable, admitted image and interface. Each request
+    /// gets a new private directory, sandboxed worker and validated exchange.
+    pub fn execute(&self, input: &MachineInput) -> Result<Execution, NativeError> {
+        let (dir, path, contract) = self.stage()?;
         self.interface
-            .execute_worker(&directory, &executable, contract, input)
+            .execute_worker(input, || Worker::launch(&dir, &path, contract, false))
+    }
+
+    /// Authenticate one sandboxed child before the caller supplies input.
+    /// No ANVL code has run. Dropping the reservation cancels it.
+    pub fn prewarm(&self) -> Result<PreparedWorker<'_>, NativeError> {
+        let (dir, path, contract) = self.stage()?;
+        Ok(PreparedWorker {
+            worker: Worker::launch(&dir, &path, contract, true)?,
+            _directory: dir,
+            interface: &self.interface,
+        })
+    }
+}
+
+/// Bound to one release and consumed by exactly one exchange. Drop the
+/// child before removing its private directory, including on input errors.
+pub struct PreparedWorker<'a> {
+    worker: Worker,
+    _directory: Directory,
+    interface: &'a Interface,
+}
+
+fn wait_pipe(file: &fs::File, events: PollFlags, deadline: Instant) -> std::io::Result<()> {
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        let timeout = Timespec::try_from(left).map_err(|_| std::io::ErrorKind::InvalidInput)?;
+        match poll(&mut [PollFd::new(file, events)], Some(&timeout)) {
+            Ok(0) => return Err(std::io::ErrorKind::TimedOut.into()),
+            Ok(_) => return Ok(()), // Read/write distinguishes EOF and pipe errors.
+            Err(rustix::io::Errno::INTR) => continue,
+            Err(e) => return Err(e.into()),
+        }
+    }
+}
+
+impl PreparedWorker<'_> {
+    /// The launcher uses dedicated, unbuffered batch pipes. Account for
+    /// readiness delivery and partial input against the same worker deadline.
+    pub fn announce(&self, output: &mut fs::File) -> std::io::Result<()> {
+        wait_pipe(output, PollFlags::OUT, self.worker.started + TIMEOUT)?;
+        output.write_all(&[0; 4])
+    }
+
+    pub fn read_exact(&self, input: &mut fs::File, mut bytes: &mut [u8]) -> std::io::Result<()> {
+        while !bytes.is_empty() {
+            wait_pipe(input, PollFlags::IN, self.worker.started + TIMEOUT)?;
+            match input.read(bytes) {
+                Ok(0) => return Err(std::io::ErrorKind::UnexpectedEof.into()),
+                Ok(n) => bytes = &mut bytes[n..],
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
+    }
+
+    pub fn execute(self, input: &MachineInput) -> Result<Execution, NativeError> {
+        self.interface.execute_worker(input, || Ok(self.worker))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prewarm_deadline_is_absolute_even_with_input_pending() {
+        let (reader, writer) = rustix::pipe::pipe().unwrap();
+        let file = fs::File::from(reader);
+        rustix::io::write(writer, b"x").unwrap();
+        wait_pipe(&file, PollFlags::IN, Instant::now() + TIMEOUT).unwrap();
+        let error = wait_pipe(&file, PollFlags::IN, Instant::now()).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::TimedOut);
+    }
 
     #[test]
     fn batch_preserves_metadata_contract_and_the_same_sealed_worker() {

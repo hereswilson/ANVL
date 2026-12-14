@@ -30,7 +30,8 @@ mod launcher {
     use std::{
         collections::BTreeMap,
         env,
-        io::{self, BufRead, Write},
+        io::{self, BufRead, Read, Write},
+        os::fd::AsFd,
         path::Path,
     };
 
@@ -126,37 +127,74 @@ mod launcher {
             .map(MachineInput::with_sufficient_resources)
     }
 
-    // No paths, commands or environment overrides come from the stream.
-    // EOF between requests is clean. Never emit a reply until the worker
-    // has exited and the complete outcome has passed the usual validation.
-    fn batch(
-        mut input: impl BufRead,
-        mut output: impl Write,
-        mut execute: impl FnMut(String) -> Result<String, String>,
+    fn batch_error(e: io::Error) -> String {
+        match e.kind() {
+            io::ErrorKind::UnexpectedEof => "truncated batch frame".into(),
+            io::ErrorKind::TimedOut => "prewarmed worker timed out".into(),
+            _ => format!("batch I/O failed: {e}"),
+        }
+    }
+
+    fn request(mut read: impl FnMut(&mut [u8]) -> io::Result<()>) -> Result<MachineInput, String> {
+        let mut header = [0; 4];
+        read(&mut header).map_err(batch_error)?;
+        let length = u32::from_le_bytes(header) as usize;
+        if length > 65_536 {
+            return Err("batch input exceeds 65536 bytes".into());
+        }
+        let mut bytes = vec![0; length];
+        read(&mut bytes).map_err(batch_error)?;
+        let text = String::from_utf8(bytes).map_err(|_| "batch input must be valid UTF-8")?;
+        machine_input([RuntimeValue::Text(text.into_boxed_str())])
+    }
+
+    fn reply(mut output: impl Write, result: &str) -> Result<(), String> {
+        let size = u32::try_from(result.len())
+            .ok()
+            .and_then(|n| n.checked_add(1))
+            .ok_or("batch output exceeds frame size")?;
+        output.write_all(&size.to_le_bytes()).map_err(batch_error)?;
+        writeln!(output, "{result}").map_err(batch_error)?;
+        output.flush().map_err(batch_error)
+    }
+
+    // A reservation is separate from the length, so the caller need not
+    // know the input yet. No spare child is left waiting between requests.
+    fn prewarmed(
+        bundle: &mut Release,
+        render: impl Fn(anvl_native::shared::native::Execution) -> Result<String, String>,
     ) -> Result<(), String> {
-        let io_error = |e: io::Error| format!("batch I/O failed: {e}");
-        while !input.fill_buf().map_err(io_error)?.is_empty() {
-            let mut header = [0; 4];
-            input
-                .read_exact(&mut header)
-                .map_err(|_| "truncated batch frame")?;
-            let length = u32::from_le_bytes(header) as usize;
-            if length > 65_536 {
-                return Err("batch input exceeds 65536 bytes".into());
+        // Avoid stdin read-ahead: each partial read after READY is polled
+        // against the absolute deadline, including the header.
+        let mut input = std::fs::File::from(
+            io::stdin()
+                .as_fd()
+                .try_clone_to_owned()
+                .map_err(batch_error)?,
+        );
+        let mut output = std::fs::File::from(
+            io::stdout()
+                .as_fd()
+                .try_clone_to_owned()
+                .map_err(batch_error)?,
+        );
+        let mut marker = [0; 4];
+        let mut first = true;
+        let failed = |e| format!("native execution failed: {e:?}");
+        while input.read(&mut marker[..1]).map_err(batch_error)? != 0 {
+            input.read_exact(&mut marker[1..]).map_err(batch_error)?;
+            if marker != [0xff; 4] {
+                return Err("expected a worker reservation".into());
             }
-            let mut bytes = vec![0; length];
-            input
-                .read_exact(&mut bytes)
-                .map_err(|_| "truncated batch frame")?;
-            let text = String::from_utf8(bytes).map_err(|_| "batch input must be valid UTF-8")?;
-            let result = execute(text)?;
-            let size = u32::try_from(result.len())
-                .ok()
-                .and_then(|n| n.checked_add(1))
-                .ok_or("batch output exceeds frame size")?;
-            output.write_all(&size.to_le_bytes()).map_err(io_error)?;
-            writeln!(output, "{result}").map_err(io_error)?;
-            output.flush().map_err(io_error)?;
+            if first {
+                bundle.prepare_batch().map_err(failed)?;
+                first = false;
+            }
+            let worker = bundle.prewarm().map_err(failed)?;
+            worker.announce(&mut output).map_err(batch_error)?;
+            let values = request(|buf| worker.read_exact(&mut input, buf))?;
+            let execution = worker.execute(&values).map_err(failed)?;
+            reply(&mut output, &render(execution)?)?;
         }
         Ok(())
     }
@@ -186,25 +224,38 @@ mod launcher {
         let mut args = env::args_os().skip(1).peekable();
         if args.peek().is_some_and(|arg| arg == "--batch") {
             args.next();
+            let prewarm = args.next_if(|arg| arg == "--prewarm").is_some();
             let unwrap = match args.next() {
                 None => false,
                 Some(arg) if arg == "--unwrap" && args.next().is_none() => true,
-                _ => return Err("standalone options for batch are --batch [--unwrap]".into()),
+                _ => {
+                    return Err(
+                        "standalone options for batch are --batch [--prewarm] [--unwrap]".into(),
+                    );
+                }
             };
             if parameters != [PrimitiveType::Text] {
                 return Err("batch requires one read-only text parameter".into());
             }
+            if prewarm {
+                return prewarmed(&mut bundle, |execution| {
+                    runtime::render_outcome(&execution.observation, &display, &instances, unwrap)
+                });
+            }
             let mut first = true;
-            return batch(io::stdin().lock(), io::stdout().lock(), |text| {
-                let input = machine_input([RuntimeValue::Text(text.into_boxed_str())])?;
+            let mut stream = io::stdin().lock();
+            let mut output = io::stdout().lock();
+            while !stream.fill_buf().map_err(batch_error)?.is_empty() {
+                let input = request(|buf| stream.read_exact(buf))?;
                 if first {
                     bundle
                         .prepare_batch()
                         .map_err(|e| format!("batch staging failed: {e:?}"))?;
                     first = false;
                 }
-                execute(&bundle, input, unwrap)
-            });
+                reply(&mut output, &execute(&bundle, input, unwrap)?)?;
+            }
+            return Ok(());
         }
         let (input, unwrap) = arguments(&parameters, args)?;
         let output = execute(&bundle, input, unwrap)?;
