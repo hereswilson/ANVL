@@ -153,6 +153,13 @@ pub(super) fn field_type(
     ty: &CanonicalType,
     field_name: &str,
 ) -> Option<CanonicalType> {
+    field_with_ordinal(definitions, ty, field_name).map(|(_, ty)| ty)
+}
+
+fn record_declaration<'a>(
+    definitions: &'a [Definition],
+    ty: &'a CanonicalType,
+) -> Option<(&'a [Field], &'a [CanonicalType])> {
     let CanonicalType::Nominal { symbol, arguments } = ty else {
         return None;
     };
@@ -160,15 +167,32 @@ pub(super) fn field_type(
         .binary_search_by(|definition| definition.symbol.cmp(symbol))
         .ok()
         .map(|index| &definitions[index])?;
+    if arguments.len() != definition.generic_arity {
+        return None;
+    }
     let DefinitionKind::Struct(fields) = &definition.kind else {
         return None;
     };
+    Some((fields, arguments))
+}
+
+pub(super) fn is_record(definitions: &[Definition], ty: &CanonicalType) -> bool {
+    record_declaration(definitions, ty).is_some()
+}
+
+pub(super) fn field_with_ordinal(
+    definitions: &[Definition],
+    ty: &CanonicalType,
+    field_name: &str,
+) -> Option<(usize, CanonicalType)> {
+    let (fields, arguments) = record_declaration(definitions, ty)?;
     let normalized = normalize_identifier(field_name);
-    let field = fields
+    let (ordinal, field) = fields
         .iter()
-        .find(|field| field.normalized_name.as_ref() == normalized)?;
+        .enumerate()
+        .find(|(_, field)| field.normalized_name.as_ref() == normalized)?;
     let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
-    field.ty.instantiate(&substitutions)
+    Some((ordinal, field.ty.instantiate(&substitutions)?))
 }
 
 pub(super) fn nominal_shape(

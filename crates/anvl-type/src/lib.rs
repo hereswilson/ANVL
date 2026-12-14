@@ -4527,19 +4527,15 @@ fn check_source_assignment(
             let Some(name) = token_text(&field, TokenKind::Identifier) else {
                 return;
             };
-            let Some(fields) = pattern::record_fields(&environment.pattern_definitions, &ty) else {
-                return;
-            };
-            let Some(ordinal) = fields
-                .iter()
-                .position(|(field, _)| field.as_ref() == normalize_identifier(name))
+            let Some((ordinal, field_type)) =
+                pattern::field_with_ordinal(&environment.pattern_definitions, &ty, name)
             else {
                 return;
             };
             let Ok(index) = u32::try_from(ordinal) else {
                 return;
             };
-            ty = fields[ordinal].1.clone();
+            ty = field_type;
             ordinals.push(index);
         }
         checker.source_field_assignment_targets.insert(
@@ -4604,18 +4600,12 @@ fn check_source_assignment(
                     let Some(name) = token_text(&element, TokenKind::Identifier) else {
                         return;
                     };
-                    let Some(fields) =
-                        pattern::record_fields(&environment.pattern_definitions, &ty)
+                    let Some((ordinal, field_type)) =
+                        pattern::field_with_ordinal(&environment.pattern_definitions, &ty, name)
                     else {
                         return;
                     };
-                    let Some(ordinal) = fields
-                        .iter()
-                        .position(|(field, _)| field.as_ref() == normalize_identifier(name))
-                    else {
-                        return;
-                    };
-                    ty = fields[ordinal].1.clone();
+                    ty = field_type;
                     projections.push(CheckedPlaceProjection::Field(ordinal as u32));
                 }
                 Some(SyntaxKind::Expression) => {
@@ -4719,18 +4709,30 @@ fn check_source_record(
         return None;
     };
     let initializers = children_vec(initializer, SyntaxKind::FieldInit);
-    let mut seen = BTreeSet::new();
-    let mut ordinals = Vec::new();
+    // Avoid hashing small records, but cap repeated linear scans at 32 fields.
+    let field_index = (fields.len() > 32).then(|| {
+        let mut index = std::collections::HashMap::<&str, usize>::with_capacity(fields.len());
+        for (ordinal, (name, _)) in fields.iter().enumerate() {
+            index.entry(name.as_ref()).or_insert(ordinal);
+        }
+        index
+    });
+    let mut seen = vec![false; fields.len()];
+    let mut ordinals = Vec::with_capacity(initializers.len());
     for field in &initializers {
         let name = normalize_identifier(&declaration_name(field)?);
-        let ordinal = fields.iter().position(|(field, _)| field.as_ref() == name);
-        let Some(ordinal) = ordinal.filter(|ordinal| seen.insert(*ordinal)) else {
+        let ordinal = match &field_index {
+            Some(index) => index.get(name.as_str()).copied(),
+            None => fields.iter().position(|(field, _)| field.as_ref() == name),
+        };
+        let Some(ordinal) = ordinal.filter(|ordinal| !seen[*ordinal]) else {
             checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
             return None;
         };
+        seen[ordinal] = true;
         ordinals.push(ordinal as u32);
     }
-    if seen.len() != fields.len() {
+    if ordinals.len() != fields.len() {
         checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
         return None;
     }
@@ -5700,29 +5702,18 @@ fn check_source_postfix(
                     )?,
                 };
                 let field = token_text(suffix, TokenKind::Identifier)?;
-                let Some(fields) = pattern::record_fields(&environment.pattern_definitions, &base)
+                let Some((ordinal, field_type)) =
+                    pattern::field_with_ordinal(&environment.pattern_definitions, &base, field)
                 else {
-                    checker.emit(
-                        "T3001",
-                        &expression_id(module, suffix),
-                        None,
-                        Some(base),
-                        true,
-                    );
+                    let actual = (!pattern::is_record(&environment.pattern_definitions, &base))
+                        .then_some(base);
+                    checker.emit("T3001", &expression_id(module, suffix), None, actual, true);
                     return None;
                 };
-                let ordinal = fields
-                    .iter()
-                    .position(|(name, _)| name.as_ref() == normalize_identifier(field));
-                if let Some(ordinal) = ordinal {
-                    checker
-                        .source_field_projections
-                        .insert(expression_id(module, suffix), ordinal as u32);
-                    Some(fields[ordinal].1.clone())
-                } else {
-                    checker.emit("T3001", &expression_id(module, suffix), None, None, true);
-                    None
-                }
+                checker
+                    .source_field_projections
+                    .insert(expression_id(module, suffix), ordinal as u32);
+                Some(field_type)
             }
             SyntaxKind::IndexSuffix => {
                 let base = match current.take() {

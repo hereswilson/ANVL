@@ -253,6 +253,36 @@ fn records_construct_in_source_order_and_project_by_declared_field() {
 }
 
 #[test]
+fn wide_record_fields_use_normalized_names_and_declared_ordinals() {
+    let fields: String = (1..=64).map(|i| format!("f{i}: u32, ")).collect();
+    let initializers: String = (2..=64).rev().map(|i| format!("f{i}: {i}_u32, ")).collect();
+    let source = |last: &str| {
+        format!(
+            "module main;
+             struct Wide<T> {{ {fields} café: T, }}
+             fn main() -> u32 !{{panic}} {{
+                 var x: Wide<u32> = Wide {{ cafe\u{301}: 65_u32, {initializers} {last}: 1_u32 }};
+                 x.café = x.café + x.f1;
+                 x.cafe\u{301} * 100_u32 + x.f64
+             }}"
+        )
+    };
+    check(
+        &source("f1"),
+        RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W32,
+            value: 6664,
+        },
+    );
+    for last in ["unknown", "café"] {
+        let error = compile_source(source(last).as_bytes(), TargetPointerWidth::W64)
+            .err()
+            .expect("invalid field must be rejected");
+        assert!(error.contains("T3001"), "{last}: {error}");
+    }
+}
+
+#[test]
 fn malformed_record_initializers_are_rejected_by_the_checker() {
     for initializer in [
         "Pair { first: 1_u32 }",
