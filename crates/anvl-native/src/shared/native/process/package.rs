@@ -108,6 +108,11 @@ impl LinkedProgram<'_> {
     /// Only the worker freshly emitted by the admitted linker can be packaged.
     pub fn save(&self, source: &[u8], output: &Path) -> Result<(), NativeError> {
         entry(self.program)?;
+        if self.minimal {
+            return Err(NativeError::Unsupported(
+                "minimal worker requires release packaging",
+            ));
+        }
         let (mut image, len) = image()?;
         let mut bytes = vec![0; len];
         image.read_exact(&mut bytes).map_err(io_error)?;
@@ -239,6 +244,17 @@ impl Standalone {
         let verifier = || thread::Builder::new().stack_size(256 * 1024);
         let (head, middle, end) = thread::scope(|scope| {
             let head = verifier().spawn_scoped(scope, prefix).ok();
+            // With a small worker, one thread can verify both tail halves
+            // while the other streams the much larger launcher.
+            if tail <= slot / 2 {
+                let middle = first(a);
+                let end = last(b);
+                return (
+                    head.map(|h| h.join().unwrap_or(Err(CORRUPT))),
+                    middle,
+                    Some(end),
+                );
+            }
             let end = verifier().spawn_scoped(scope, || last(b)).ok();
             let middle = first(a);
             (
@@ -289,7 +305,7 @@ impl Standalone {
     }
 
     fn stage(&self) -> Result<(Directory, PathBuf), NativeError> {
-        let directory = Directory::create()?;
+        let mut directory = Directory::create()?;
         let executable = directory.write("program.exe", self.worker())?;
         fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).map_err(io_error)?;
         Ok((directory, executable))
@@ -308,6 +324,7 @@ impl Standalone {
         let (directory, executable) = self.stage()?;
         LinkedProgram {
             program,
+            minimal: false,
             contract,
             site_starts,
             directory,
@@ -351,8 +368,15 @@ mod tests {
 
     #[test]
     fn altered_launcher_source_worker_contract_or_lengths_never_reach_staging() {
-        let (mut bytes, digest) = fixture(8, 3);
-        let decode = |bytes: &[u8]| Standalone::decode(reader(bytes), bytes.len(), 8, digest);
+        // Cover both sides of the small-worker scheduling threshold.
+        for slot in [8, 205, 206] {
+            check_image_integrity(slot);
+        }
+    }
+
+    fn check_image_integrity(slot: usize) {
+        let (mut bytes, digest) = fixture(slot, 3);
+        let decode = |bytes: &[u8]| Standalone::decode(reader(bytes), bytes.len(), slot, digest);
         let admitted = decode(&bytes).unwrap();
         assert_eq!(admitted.payload(), b"src");
         assert_eq!(admitted.worker(), b"\x7fELF");

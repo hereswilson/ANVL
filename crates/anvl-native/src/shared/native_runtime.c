@@ -58,7 +58,9 @@ static uint64_t clock_frequency;
 #endif
 extern const unsigned char anvl_program_contract[32];
 extern void anvl_entry(void);
+#ifndef ANVL_MINIMAL_WORKER
 #include "native_numeric.h"
+#endif
 
 static void put32(unsigned char *p, uint32_t n) {
     for (unsigned i = 0; i < 4; ++i) p[i] = (unsigned char)(n >> (8 * i));
@@ -159,8 +161,10 @@ static uint32_t response(uint32_t kind) {
     return length;
 }
 static _Noreturn void finish(int status) {
+#ifndef ANVL_MINIMAL_WORKER
     /* Flush existing output; no ANVL host request, allocation or callback. */
     if (fflush(stdout) || fflush(stderr)) transport_failure();
+#endif
 #ifdef _WIN32
     if (pipe_channel) {
         if (!FlushFileBuffers(observation_pipe) || !CloseHandle(observation_pipe) ||

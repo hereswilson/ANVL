@@ -230,6 +230,23 @@ pub fn compile<'a>(
     program: &'a VerifiedLoweredProgram,
     options: &Options,
 ) -> Result<Artifact<'a>, NativeError> {
+    compile_inner(program, options, None)
+}
+
+/// Prefer a freestanding Linux worker for release packaging. Decide once,
+/// before linking. A link or execution failure never triggers a retry.
+pub fn compile_minimal<'a>(
+    program: &'a VerifiedLoweredProgram,
+    options: &Options,
+) -> Result<Artifact<'a>, NativeError> {
+    compile_inner(program, options, MINIMAL)
+}
+
+fn compile_inner<'a>(
+    program: &'a VerifiedLoweredProgram,
+    options: &Options,
+    minimal: Option<&'static MinimalWorker>,
+) -> Result<Artifact<'a>, NativeError> {
     let started = Instant::now();
     let p = &program.program;
     let isa = isa(p.target, options)?;
@@ -409,6 +426,35 @@ pub fn compile<'a>(
     };
     let cranelift = started.elapsed();
     let started = Instant::now();
+    // Check every function, including indirect callees. Numeric primitives
+    // lowered directly to machine code need no libm runtime.
+    let minimal = minimal.filter(|_| {
+        p.target == Target::LinuxX64V2
+            && !p.functions.iter().flat_map(|f| &f.operations).any(|op| {
+                matches!(
+                    op,
+                    Op::Request { .. } | Op::NewBox { .. } | Op::NewText { .. }
+                )
+            })
+            && !compiled
+                .iter()
+                .flat_map(|c| &c.relocations)
+                .any(|&(_, _, namespace, index, _)| {
+                    namespace == 1 && index == Helper::Numeric as u32
+                })
+    });
+    let contract = if let Some(worker) = minimal {
+        let mut hash = Sha256::new();
+        hash.update(b"anvl-native-minimal/1\0");
+        hash.update(contract);
+        for object in [worker.runtime, worker.start] {
+            hash.update((object.len() as u64).to_le_bytes());
+            hash.update(object);
+        }
+        hash.finalize().into()
+    } else {
+        contract
+    };
     let object = object::emit(
         p,
         &compiled,
@@ -419,6 +465,7 @@ pub fn compile<'a>(
     )?;
     Ok(Artifact {
         program,
+        minimal,
         object,
         contract,
         site_starts: metadata.site_starts,

@@ -2,16 +2,18 @@
 # Build the trusted runtime first, then compile its bytes into the packager.
 set -euo pipefail
 usage() {
-    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline] [--static-session]' >&2
+    echo 'usage: bash examples/native-tools/build.sh NEW_DIRECTORY [--baseline] [--static-session] [--minimal]' >&2
     exit 2
 }
 [[ $# -ge 1 && $1 != --* ]] || usage
 baseline=false
+release_flags=(--release)
 session_flags=()
 for option in "${@:2}"; do
     case "$option" in
         --baseline) baseline=true ;;
         --static-session) session_flags=(-- -C target-feature=+crt-static) ;;
+        --minimal) release_flags=(--release --minimal) ;;
         *) usage ;;
     esac
 done
@@ -73,7 +75,7 @@ cp "$session" "$tools/session-template"
 export ANVL_RELEASE_LAUNCHER=$out/build/launcher
 cli=$(build_bin anvl)
 cp "$cli" "$out/build/anvl"
-build_apps "$out/build/anvl" "$tools" --release
+build_apps "$out/build/anvl" "$tools" "${release_flags[@]}"
 
 cp LICENSE examples/native-tools/{README.md,batch.py,compare.py,compute.py,profile_launch.py,search.py,session.py} "$tools/"
 cp examples/{calculator,word_count}.anvl "$tools/source/"

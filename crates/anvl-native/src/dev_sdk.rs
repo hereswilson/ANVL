@@ -116,9 +116,17 @@ impl Sdk {
         Ok(())
     }
     pub fn compile_runtime(&self, source: &Path, output: &Path) -> Result<(), String> {
+        self.compile_with_flags(source, output, &[])
+    }
+    pub fn compile_with_flags(
+        &self,
+        source: &Path,
+        output: &Path,
+        flags: &[&str],
+    ) -> Result<(), String> {
         self.check_compiler()?;
         let mut command = Command::new(&self.compiler.path);
-        command.args(&self.compile_args);
+        command.args(&self.compile_args).args(flags);
         for include in &self.includes {
             command.arg("-isystem").arg(include);
         }

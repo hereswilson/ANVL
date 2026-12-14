@@ -98,13 +98,120 @@ fn text_examples_match_both_native_modes_and_run_standalone() {
 
 #[cfg(anvl_release_launcher)]
 fn build_release(source: &Path, app: &Path) -> std::process::Output {
+    build_release_with(source, app, &[])
+}
+
+#[cfg(anvl_release_launcher)]
+fn build_release_with(source: &Path, app: &Path, options: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_anvl"))
+        // Removing the test directory must also detect leaked linker inputs.
+        .env("TMPDIR", app.parent().unwrap())
         .arg("build")
         .arg(source)
-        .args(["--native", "--release", "-o"])
+        .args(["--native", "--release"])
+        .args(options)
+        .arg("-o")
         .arg(app)
         .output()
         .unwrap()
+}
+
+#[test]
+fn minimal_requires_a_native_release_build() {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/word_count.anvl");
+    let app = std::env::temp_dir().join(format!("anvl-invalid-minimal-{}", std::process::id()));
+    for mode in ["--native", "--release"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("build")
+            .arg(&source)
+            .args([mode, "--minimal", "-o"])
+            .arg(&app)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        assert!(out.stderr.starts_with(b"anvl: usage:"), "{out:?}");
+        assert!(!app.exists());
+    }
+}
+
+#[cfg(anvl_release_launcher)]
+#[test]
+fn minimal_shrinks_checked_code_and_preserves_full_workers_for_required_helpers() {
+    // Compare the ELF workers alone, excluding the launcher and display data.
+    fn worker(image: &[u8]) -> &[u8] {
+        let end = image.len() - 40; // 32-byte contract and two little-endian lengths
+        let len = u32::from_le_bytes(image[end + 36..].try_into().unwrap()) as usize;
+        let elf = &image[end - len..end];
+        assert!(elf.starts_with(b"\x7fELF"));
+        elf
+    }
+
+    let work = std::env::temp_dir().join(format!("anvl-minimal-{}", std::process::id()));
+    fs::DirBuilder::new().mode(0o700).create(&work).unwrap();
+    let source = work.join("input.anvl");
+    let normal = work.join("normal");
+    let preferred = work.join("preferred");
+    for (code, expected, smaller) in [
+        (
+            "module main; fn main(n:u64)->u64 !{panic} {n+1_u64}",
+            "257\n",
+            true,
+        ),
+        (
+            "module main;
+             struct Point { x: u64, y: u64, }
+             fn step(inout xs: [Point; 2], i: usize) -> unit !{panic} {
+                 xs[i].x = xs[i].x + xs[i].y;
+             }
+             fn main(n: u64) -> u64 !{panic} {
+                 var xs = [Point { x: n, y: 1_u64, }, Point { x: 4_u64, y: 5_u64, }];
+                 let original = xs;
+                 step(inout xs, 0_usize);
+                 original[0_usize].x + xs[0_usize].x
+             }",
+            "513\n",
+            true,
+        ),
+        (
+            "module main; fn pass(n:u64)->u64 !{alloc} {let b=box(n); unbox(take b)}
+             fn main(n:u64)->u64 !{alloc} {pass(n)}",
+            "256\n",
+            false,
+        ),
+        (
+            "module main; fn main(n:u64)->u8 {u8::saturating_from(n)}",
+            "255\n",
+            false,
+        ),
+    ] {
+        fs::write(&source, code).unwrap();
+        for (app, flags) in [(&normal, &[][..]), (&preferred, &["--minimal"][..])] {
+            let built = build_release_with(&source, app, flags);
+            assert!(built.status.success(), "{code}: {built:?}");
+            let out = packaged(app).arg("256").output().unwrap();
+            assert!(out.status.success(), "{code}: {out:?}");
+            assert_eq!(out.stdout, expected.as_bytes(), "{code}");
+            assert!(out.stderr.is_empty(), "{code}: {out:?}");
+        }
+        let full = fs::read(&normal).unwrap();
+        let candidate = fs::read(&preferred).unwrap();
+        if smaller {
+            assert!(worker(&candidate).len() < worker(&full).len());
+            let out = packaged(&preferred)
+                .arg(u64::MAX.to_string())
+                .output()
+                .unwrap();
+            assert_eq!(out.status.code(), Some(1), "{out:?}");
+            assert!(out.stdout.is_empty());
+            assert_eq!(out.stderr, b"anvl: program panicked: Overflow\n");
+        } else {
+            assert!(worker(&candidate) == worker(&full), "{code}");
+        }
+        fs::remove_file(&normal).unwrap();
+        fs::remove_file(&preferred).unwrap();
+    }
+    fs::remove_file(source).unwrap();
+    fs::remove_dir(work).unwrap();
 }
 
 #[cfg(anvl_release_launcher)]

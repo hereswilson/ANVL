@@ -292,6 +292,21 @@ installed launch, at the cost of a larger template and more work at install
 time. Rebuild after C runtime security updates. The portable launcher stays
 dynamically linked, and both builds use the same ANVL workers and checks.
 
+Add `--minimal` to try a smaller Linux x86-64 worker. You can combine it
+with `--static-session`. To request the worker for one release build, run
+
+```sh
+"$out/build/anvl" build examples/word_count.anvl --native --release --minimal -o "$out/wc"
+```
+
+The compiler checks all functions for allocation and inspects the emitted
+calls for numeric operations that need the full runtime. If either is
+present, it selects the standard worker before linking. Otherwise the worker
+uses a small Linux entry point with a randomized, read-only stack guard
+and no C library startup. Both workers use the same sandbox, protocol,
+input limits and arithmetic checks. A failed build or launch never retries
+with a different worker.
+
 Both paths run ANVL's source, SSA and native verification at build time.
 The packager records the checksum field's offset and strips unused sections
 and symbols from the release worker. Each launch verifies the entire file

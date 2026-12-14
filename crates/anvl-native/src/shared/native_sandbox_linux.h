@@ -9,6 +9,12 @@
 #include <sys/mman.h>
 #include <errno.h>
 
+#ifdef ANVL_MINIMAL_WORKER
+extern int anvl_prctl(int option, unsigned long mode, const void *arg);
+#else
+#define anvl_prctl(option, mode, arg) prctl(option, mode, arg, 0, 0)
+#endif
+
 /* Keep one check per argument policy. The enum and the dispatch table
    come from the same list so inserting a syscall cannot shift a jump
    onto a different rule. All other syscall numbers go to EPERM. */
@@ -73,7 +79,7 @@ static int enter_sandbox(void) {
 #undef DIST
 #undef ANVL_SYSCALLS
     struct sock_fprog program = {(unsigned short)(sizeof rules / sizeof rules[0]), rules};
-    return prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0 &&
-           prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &program) == 0;
+    return anvl_prctl(PR_SET_NO_NEW_PRIVS, 1, NULL) == 0 &&
+           anvl_prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &program) == 0;
 }
 #endif

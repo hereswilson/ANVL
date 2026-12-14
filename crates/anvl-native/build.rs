@@ -68,6 +68,28 @@ fn build_runtime(sdk: &dev_sdk::Sdk, output: &Path, target: &str) {
         &output.join("anvl-native-runtime.obj"),
     )
     .expect("pinned native runtime build");
+    if target == "x86_64-unknown-linux-gnu" {
+        let mut flags = vec![
+            "-DANVL_MINIMAL_WORKER",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fstack-protector-strong",
+            "-mstack-protector-guard=global",
+        ];
+        sdk.compile_with_flags(
+            Path::new("src/shared/native_runtime.c"),
+            &output.join("anvl-native-minimal.obj"),
+            &flags,
+        )
+        .expect("pinned minimal runtime build");
+        flags.extend(["-ffreestanding", "-fno-tree-loop-distribute-patterns"]);
+        sdk.compile_with_flags(
+            Path::new("src/shared/native_start_linux.c"),
+            &output.join("anvl-native-start.obj"),
+            &flags,
+        )
+        .expect("pinned Linux worker entry");
+    }
     if target == "x86_64-pc-windows-msvc" {
         sdk.compile_runtime(
             Path::new("src/shared/native_launcher_windows.c"),
@@ -96,6 +118,7 @@ fn build_runtime(sdk: &dev_sdk::Sdk, output: &Path, target: &str) {
 
 fn rerun() {
     println!("cargo:rerun-if-changed=src/shared/native_runtime.c");
+    println!("cargo:rerun-if-changed=src/shared/native_start_linux.c");
     println!("cargo:rerun-if-changed=src/shared/native_numeric.h");
     println!("cargo:rerun-if-changed=src/shared/native_aggregate_runtime.h");
     println!("cargo:rerun-if-changed=src/shared/native_owned_runtime.h");

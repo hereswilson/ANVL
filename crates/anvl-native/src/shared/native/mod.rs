@@ -19,6 +19,18 @@ const RUNTIME: Result<&[u8], &str> = Ok(include_bytes!(concat!(
 #[cfg(not(anvl_native_sdk))]
 const RUNTIME: Result<&[u8], &str> = Err(env!("ANVL_NATIVE_SDK_ERROR"));
 
+struct MinimalWorker {
+    runtime: &'static [u8],
+    start: &'static [u8],
+}
+#[cfg(all(anvl_native_sdk, target_os = "linux", target_arch = "x86_64"))]
+const MINIMAL: Option<&MinimalWorker> = Some(&MinimalWorker {
+    runtime: include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-minimal.obj")),
+    start: include_bytes!(concat!(env!("OUT_DIR"), "/anvl-native-start.obj")),
+});
+#[cfg(not(all(anvl_native_sdk, target_os = "linux", target_arch = "x86_64")))]
+const MINIMAL: Option<&MinimalWorker> = None;
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Optimization {
     None,
@@ -69,6 +81,7 @@ pub struct CompileTimes {
 /// Private constructor binds code, subjects, sites, descriptor and runtime.
 pub struct Artifact<'a> {
     program: &'a VerifiedLoweredProgram,
+    minimal: Option<&'static MinimalWorker>,
     object: Vec<u8>,
     contract: [u8; 32],
     site_starts: Vec<u32>,
@@ -199,7 +212,7 @@ fn panic_code(payload: &anvl_runtime::PanicPayload) -> (u64, u64) {
     }
 }
 
-pub use codegen::compile;
+pub use codegen::{compile, compile_minimal};
 pub use process::{Execution, LinkedProgram};
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub use process::{Release, Standalone};

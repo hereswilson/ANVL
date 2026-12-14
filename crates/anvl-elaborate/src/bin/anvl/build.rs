@@ -48,6 +48,7 @@ pub(super) fn emit(
     program: &shared::VerifiedLoweredProgram,
     source: &[u8],
     release: Option<&anvl_elaborate::Compilation<()>>,
+    minimal: bool,
     output: &Path,
     options: native::Options,
 ) -> Result<(), String> {
@@ -60,7 +61,12 @@ pub(super) fn emit(
                     .into(),
             );
         }
-        let linked = native::compile(program, &options)
+        let compile = if minimal {
+            native::compile_minimal
+        } else {
+            native::compile
+        };
+        let linked = compile(program, &options)
             .and_then(|artifact| {
                 if release.is_some() {
                     artifact.link_release(options.workers)
@@ -101,7 +107,7 @@ pub(super) fn emit(
     }
     #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
     {
-        let _ = (program, source, release, output, options);
+        let _ = (program, source, release, minimal, output, options);
         Err("standalone native build requires Linux x86-64".into())
     }
 }

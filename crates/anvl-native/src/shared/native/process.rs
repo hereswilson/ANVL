@@ -26,7 +26,9 @@ use std::{
 const FRAME_MAX: usize = 4 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(120);
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
-struct Directory(PathBuf);
+// Record only staged files. An installed worker needs an empty working
+// directory and should not pay for unlinking compiler intermediates.
+struct Directory(PathBuf, smallvec::SmallVec<[&'static str; 4]>);
 impl Directory {
     fn create() -> Result<Self, NativeError> {
         let base = std::env::temp_dir().canonicalize().map_err(io_error)?;
@@ -45,10 +47,14 @@ impl Directory {
         }
         #[cfg(not(unix))]
         fs::create_dir(&dir).map_err(io_error)?;
-        Ok(Self(dir))
+        Ok(Self(dir, smallvec::SmallVec::new()))
     }
-    fn write(&self, name: &str, bytes: &[u8]) -> Result<PathBuf, NativeError> {
-        let path = self.0.join(name);
+    fn stage(&mut self, name: &'static str) -> PathBuf {
+        self.1.push(name);
+        self.0.join(name)
+    }
+    fn write(&mut self, name: &'static str, bytes: &[u8]) -> Result<PathBuf, NativeError> {
+        let path = self.stage(name);
         let mut f = OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -60,7 +66,7 @@ impl Directory {
 }
 impl Drop for Directory {
     fn drop(&mut self) {
-        for name in ["module.o", "runtime.o", "program.exe", "launcher.exe"] {
+        for name in &self.1 {
             let _ = fs::remove_file(self.0.join(name));
         }
         let _ = fs::remove_dir(&self.0);
@@ -80,6 +86,8 @@ fn host_target() -> Result<Target, NativeError> {
 }
 pub struct LinkedProgram<'a> {
     program: &'a VerifiedLoweredProgram,
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    minimal: bool,
     contract: [u8; 32],
     site_starts: Vec<u32>,
     directory: Directory,
@@ -95,14 +103,22 @@ pub struct Execution {
 }
 impl<'a> Artifact<'a> {
     pub fn link(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
+        if self.minimal.is_some() {
+            return Err(NativeError::Unsupported(
+                "minimal worker requires release linking",
+            ));
+        }
         let runtime = RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
         self.link_runtime(workers, runtime, false)
     }
     /// Omit unreferenced sections and symbol tables only in the deployed
-    /// worker. Use the same admitted linker, static libraries and runtime.
+    /// worker. Both runtime choices use the same admitted static linker.
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     pub fn link_release(&self, workers: NonZeroUsize) -> Result<LinkedProgram<'a>, NativeError> {
-        let runtime = RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
+        let runtime = match self.minimal {
+            Some(worker) => worker.runtime,
+            None => RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?,
+        };
         self.link_runtime(workers, runtime, true)
     }
     #[cfg(all(test, anvl_native_sdk))]
@@ -132,10 +148,14 @@ impl<'a> Artifact<'a> {
             .map_err(NativeError::Sdk)?;
         let sdk_time = sdk_started.elapsed();
         let staging_started = Instant::now();
-        let directory = Directory::create()?;
+        let mut directory = Directory::create()?;
         let object = directory.write("module.o", &self.object)?;
         let runtime = directory.write("runtime.o", runtime)?;
-        let executable = directory.0.join("program.exe");
+        let executable = directory.stage("program.exe");
+        let start = self
+            .minimal
+            .map(|worker| directory.write("start.o", worker.start))
+            .transpose()?;
         #[cfg(all(windows, anvl_native_sdk))]
         directory.write(
             "launcher.exe",
@@ -143,7 +163,15 @@ impl<'a> Artifact<'a> {
         )?;
         let staging_time = staging_started.elapsed();
         let mut command = Command::new(sdk.linker.path());
-        command.env_clear().args(&sdk.link_before);
+        command.env_clear();
+        if let Some(start) = start {
+            // Retain the pinned ELF flags, replacing only CRT objects and
+            // archives. Undefined references must still fail the link.
+            command.args(sdk.link_before.iter().filter(|arg| !arg.ends_with(".o")));
+            command.arg("--entry=_start").arg(start);
+        } else {
+            command.args(&sdk.link_before);
+        }
         if target == Target::WindowsX64V2 {
             command.env(
                 "SystemRoot",
@@ -162,12 +190,11 @@ impl<'a> Artifact<'a> {
                 .arg(&executable);
         }
         let started = Instant::now();
-        let result = command
-            .arg(object)
-            .arg(runtime)
-            .args(&sdk.link_after)
-            .output()
-            .map_err(io_error)?;
+        command.arg(object).arg(runtime);
+        if self.minimal.is_none() {
+            command.args(&sdk.link_after);
+        }
+        let result = command.output().map_err(io_error)?;
         let link_time = started.elapsed();
         if !result.status.success() {
             return Err(NativeError::Link(
@@ -182,6 +209,8 @@ impl<'a> Artifact<'a> {
         }
         Ok(LinkedProgram {
             program: self.program,
+            #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+            minimal: self.minimal.is_some(),
             contract: self.contract,
             site_starts: self.site_starts.clone(),
             directory,

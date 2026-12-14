@@ -43,10 +43,16 @@ static const struct anvl_native_type *owned_type(uint64_t id) {
     return anvl_native_types+(id&~UINT64_C(0x80000000));
 }
 static struct owned_entry *owned_get(const void *pointer,uint64_t type) {
+#ifdef ANVL_MINIMAL_WORKER
+    /* No owned object can exist in this worker, even for a nested drop. */
+    (void)pointer; (void)type;
+    infrastructure(32);
+#else
     uintptr_t index=owned_inline_index(pointer);
     struct owned_entry *entry=index<INLINE_SLOTS?inline_entries+index:owned_find(pointer,0);
     if (!entry->live || entry->type!=type || entry->pointer!=pointer) infrastructure(32);
     return entry;
+#endif
 }
 static void *owned_allocate(uint64_t type,uint64_t size,uint64_t receipt) {
     if (!(receipt&1) || owned_created>=owned_limit || owned_created>=HEAP_MAX || size>value_limit_bytes-owned_bytes) infrastructure(33);
@@ -273,6 +279,9 @@ static void owned_copy(uint64_t id,unsigned char *to,const unsigned char *from) 
     } else infrastructure(31);
 }
 uint64_t anvl_owned(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e) {
+#ifdef ANVL_MINIMAL_WORKER
+    if (op<=OWN_FREE || op==OWN_BOX_ADDRESS) infrastructure(39);
+#endif
     if (op==OWN_TEXT_SCALAR_COUNT||op==OWN_TEXT_SCALAR_AT) return text_scalar((const unsigned char *)(uintptr_t)a,b,c,op==OWN_TEXT_SCALAR_COUNT);
     if (op==OWN_REQUEST) return owned_request(a,b);
     if (op==OWN_ENCODE_CHAR) return encode_char(a,(unsigned char *)(uintptr_t)b);
