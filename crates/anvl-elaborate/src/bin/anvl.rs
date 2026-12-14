@@ -9,6 +9,8 @@ mod build;
 mod display;
 #[path = "anvl/impact.rs"]
 mod impact;
+#[path = "anvl/runtime.rs"]
+mod runtime;
 #[path = "anvl/serve.rs"]
 mod serve;
 
@@ -17,23 +19,18 @@ use std::{env, fs, path::Path, process::ExitCode};
 use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit_with_workers};
 use anvl_native::shared;
 use anvl_runtime::{
-    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode,
-    ReferenceCostPolicy, RuntimeValue, TargetPointerWidth, ValidatedValue,
+    Interpreter, MachineInput, MachineLimits, ParameterMode, ReferenceCostPolicy,
+    TargetPointerWidth, ValidatedValue,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimit, AdmissionLimits};
 use anvl_ssa::{SsaInterpreter, SsaType};
 use anvl_type::{CanonicalType, PrimitiveType};
+use runtime::{parse_argument, read_input, render_outcome};
 use std::io::Read;
 
 fn main() -> ExitCode {
     anvl_alloc_config::configure_one_shot_cli();
-    match run() {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            eprintln!("anvl: {error}");
-            ExitCode::FAILURE
-        }
-    }
+    runtime::finish(run())
 }
 
 fn run() -> Result<(), String> {
@@ -56,6 +53,7 @@ fn run() -> Result<(), String> {
     };
     let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
+    let mut release = false;
     let mut object_target = None;
     let mut hosted_ir = false;
     let mut explicit_optimization = false;
@@ -69,10 +67,7 @@ fn run() -> Result<(), String> {
     let mut machine_limits = if serving {
         MachineLimits::generous()
     } else {
-        MachineLimits::generous()
-            .with_transitions(1_000_000_000)
-            .with_value_elements(1_000_000_000)
-            .with_value_bytes(2_000_000_000)
+        runtime::limits()
     };
     let mut workers = std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN);
     if serving {
@@ -124,6 +119,7 @@ fn run() -> Result<(), String> {
                 text,
                 "-o" | "--native"
                     | "--llvm"
+                    | "--release"
                     | "--workers"
                     | "--native-opt"
                     | "--std"
@@ -149,6 +145,11 @@ fn run() -> Result<(), String> {
             with_std = true;
         } else if command == "build" && text == "-o" && output.is_none() {
             output = Some(arguments.next().ok_or_else(usage)?);
+        } else if text == "--release" {
+            if command != "build" || release {
+                return Err(usage());
+            }
+            release = true;
         } else if command == "build" && text == "--emit-object" && object_target.is_none() {
             let triple = arguments.next().ok_or_else(usage)?;
             object_target = Some(build::object_target(&triple));
@@ -244,6 +245,11 @@ fn run() -> Result<(), String> {
         }
     }
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
+    if release && (!native || object_target.is_some()) {
+        return Err(
+            "--release requires --native and cannot be combined with object or IR export".into(),
+        );
+    }
     if llvm && (!(native || compare_native) || object_target.is_some()) {
         return Err("--llvm requires --native or --compare-native and cannot be combined with object or IR export".into());
     }
@@ -367,7 +373,7 @@ fn run() -> Result<(), String> {
             workers,
             optimization: native_optimization,
             verifier: true,
-            debug: if llvm {
+            debug: if llvm || release {
                 shared::native::DebugLines::default()
             } else {
                 native_debug_lines(&path, &bytes, &compiled.source_locations, &compiled.program)
@@ -376,7 +382,14 @@ fn run() -> Result<(), String> {
         if object_target.is_some() {
             return build::emit_object(program, Path::new(&output), options);
         }
-        return build::emit(program, &bytes, Path::new(&output), options, llvm);
+        return build::emit(
+            program,
+            &bytes,
+            release.then_some(&compiled),
+            Path::new(&output),
+            options,
+            llvm,
+        );
     }
     let graph = compiled.graph;
     let program = compiled.program;
@@ -540,27 +553,6 @@ fn run() -> Result<(), String> {
     )?;
     println!("{output}");
     Ok(())
-}
-
-fn read_input(path: &Path) -> Result<String, String> {
-    const MAX: u64 = 64 * 1024;
-    let invalid = "input must be a regular file of at most 65536 bytes";
-    let metadata = fs::metadata(path).map_err(|e| format!("cannot read input: {e}"))?;
-    if !metadata.is_file() || metadata.len() > MAX {
-        return Err(invalid.into());
-    }
-    let file = fs::File::open(path).map_err(|e| format!("cannot open input: {e}"))?;
-    if !file.metadata().is_ok_and(|m| m.is_file()) {
-        return Err(invalid.into());
-    }
-    let mut bytes = Vec::new();
-    file.take(MAX + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|e| format!("cannot read input: {e}"))?;
-    if bytes.len() as u64 > MAX {
-        return Err(invalid.into());
-    }
-    String::from_utf8(bytes).map_err(|_| "input file must be valid UTF-8".into())
 }
 
 fn read_source(path: &Path) -> Result<Vec<u8>, String> {
@@ -765,31 +757,6 @@ fn interpret(
     Ok(direct)
 }
 
-fn render_outcome(
-    observation: &anvl_runtime::SemanticObservation,
-    names: &std::collections::BTreeMap<
-        anvl_semantic::DigestDescriptor,
-        anvl_elaborate::NominalDisplay,
-    >,
-    instances: &std::collections::BTreeMap<anvl_semantic::DigestDescriptor, Box<str>>,
-    unwrap: bool,
-) -> Result<String, String> {
-    match observation.outcome() {
-        Some(Outcome::Return(value)) if unwrap => display::unwrap_result(value, names),
-        Some(Outcome::Return(value)) => display::display_value(value, names),
-        Some(Outcome::Panic(info)) => {
-            if let Some(name) = instances.get(info.definition()) {
-                return Err(format!("program panicked: {:?} in {name}", info.payload()));
-            }
-            Err(format!("program panicked: {:?}", info.payload()))
-        }
-        Some(Outcome::ResourceAbort(reason)) => {
-            Err(format!("program exhausted a resource: {reason:?}"))
-        }
-        None => Err("execution did not produce a complete outcome".into()),
-    }
-}
-
 fn native_debug_lines(
     path: &std::ffi::OsStr,
     bytes: &[u8],
@@ -955,52 +922,6 @@ fn compare_lowering(
     Ok(Some(verified))
 }
 
-fn parse_argument(value: &str, primitive: PrimitiveType) -> Result<RuntimeValue, &'static str> {
-    if primitive == PrimitiveType::Text {
-        return Ok(RuntimeValue::Text(value.into()));
-    }
-    if primitive == PrimitiveType::Bool {
-        return value
-            .parse::<bool>()
-            .map(RuntimeValue::Bool)
-            .map_err(|_| "argument admission failed: expected true or false");
-    }
-    let (signed, width) = match primitive {
-        PrimitiveType::U8 => (false, IntegerWidth::W8),
-        PrimitiveType::U16 => (false, IntegerWidth::W16),
-        PrimitiveType::U32 => (false, IntegerWidth::W32),
-        PrimitiveType::U64 => (false, IntegerWidth::W64),
-        PrimitiveType::U128 => (false, IntegerWidth::W128),
-        PrimitiveType::Usize => (false, IntegerWidth::Pointer64),
-        PrimitiveType::I8 => (true, IntegerWidth::W8),
-        PrimitiveType::I16 => (true, IntegerWidth::W16),
-        PrimitiveType::I32 => (true, IntegerWidth::W32),
-        PrimitiveType::I64 => (true, IntegerWidth::W64),
-        PrimitiveType::I128 => (true, IntegerWidth::W128),
-        _ => return Err("argument admission failed: expected a decimal integer, bool or text"),
-    };
-    let digits = if signed {
-        value.strip_prefix('-').unwrap_or(value)
-    } else {
-        value
-    };
-    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err("argument admission failed: expected a decimal integer");
-    }
-    // Parse the full mathematical value; typed admission below checks the selected width.
-    if signed {
-        value
-            .parse::<i128>()
-            .map(|value| RuntimeValue::Signed { width, value })
-            .map_err(|_| "argument admission failed: signed integer out of range")
-    } else {
-        value
-            .parse::<u128>()
-            .map(|value| RuntimeValue::Unsigned { width, value })
-            .map_err(|_| "argument admission failed: unsigned integer out of range")
-    }
-}
-
 fn admission_hint(reason: &AdmissionError) -> String {
     match reason {
         AdmissionError::Limit(AdmissionLimit::CounterOverflow) => {
@@ -1048,7 +969,7 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [--llvm | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native [--llvm] (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [[--llvm] [--release] | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native [--llvm] (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {
@@ -1060,51 +981,4 @@ fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {
         return Ok(value);
     }
     Err(format!("{flag} requires a positive finite integer"))
-}
-
-#[cfg(test)]
-mod argument_tests {
-    use super::*;
-
-    #[test]
-    fn decimal_arguments_preserve_all_128_bits_and_signed_minimum() {
-        assert_eq!(
-            parse_argument(
-                "340282366920938463463374607431768211455",
-                PrimitiveType::U128
-            ),
-            Ok(RuntimeValue::Unsigned {
-                width: IntegerWidth::W128,
-                value: u128::MAX
-            })
-        );
-        assert_eq!(
-            parse_argument(
-                "-170141183460469231731687303715884105728",
-                PrimitiveType::I128
-            ),
-            Ok(RuntimeValue::Signed {
-                width: IntegerWidth::W128,
-                value: i128::MIN
-            })
-        );
-        for (text, ty) in [
-            ("", PrimitiveType::U32),
-            ("+1", PrimitiveType::U32),
-            ("-1", PrimitiveType::U32),
-            ("12x", PrimitiveType::I32),
-            ("-", PrimitiveType::I32),
-            ("1", PrimitiveType::Bool),
-            (
-                "340282366920938463463374607431768211456",
-                PrimitiveType::U128,
-            ),
-            (
-                "170141183460469231731687303715884105728",
-                PrimitiveType::I128,
-            ),
-        ] {
-            assert!(parse_argument(text, ty).is_err(), "{text} {ty:?}");
-        }
-    }
 }

@@ -11,6 +11,13 @@ license = "Apache-2.0"
 [profile.release]
 strip = "symbols"
 
+# Optimize the reusable standalone parent once, separately from the compiler.
+[profile.native-launcher]
+inherits = "release"
+opt-level = "s"
+codegen-units = 1
+lto = "fat"
+
 # The Wasm artifact includes its producer, which must fit in 8 MiB.
 [profile.wasm-package]
 inherits = "release"

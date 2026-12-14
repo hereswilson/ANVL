@@ -191,6 +191,37 @@ IR generation, object compilation, linking and kernel timings separately.
 Source-level debug lines, production qualification and a performance
 advantage remain open.
 
+### Build a compact executable
+
+On a Windows or Linux x64 host with the [pinned SDK](crates/anvl-native/src/shared/native-sdk.json),
+build the standalone launcher and compiler together. Use the CLI path the
+[helper](tools/build_compact.py) prints. For example, with the default Cargo
+target directory on Windows, run
+
+```powershell
+python tools/build_compact.py
+./target/release/anvl.exe build examples/quickstart.anvl --native --llvm --release -o quickstart.exe
+./quickstart.exe
+```
+
+The last command prints `42`. On Linux use `python3` and drop the `.exe`
+suffixes. For Cranelift omit `--llvm`. Use a fresh output name for each build.
+Pass `--native-arm64` to the helper to keep the optional ARM64 object exporter.
+
+Cargo reuses the size-optimized launcher across unchanged builds. The helper
+embeds it into the CLI at compiler build time. An ordinary Cargo build of the
+CLI can replace that binary, so rerun the helper after changing the compiler.
+Without the embedded launcher a `--release` build fails explicitly.
+
+The compiler verifies the source and lowered program at build time. It ships
+the linked worker, a checked description of its arguments, results and panic
+sites, and the names needed to display them. The compact executable has no
+source compiler or worker cache. Each launch verifies the package, checks the
+arguments, starts a fresh isolated worker and validates the handshake and
+result. The digest detects corruption. It does not authenticate the publisher.
+Function-valued results and metadata over 4 MiB are unsupported. Omit
+`--release` for the existing development package with source rechecking.
+
 ## Export a freestanding function with LLVM
 
 Use a freshly built CLI with the `cli` feature. This experimental path shares

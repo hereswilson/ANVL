@@ -43,12 +43,13 @@ class BenchmarkTests(unittest.TestCase):
     def test_native_build_flags_and_runtime_inputs(self):
         with patch.object(bench.shutil, "which", return_value="compiler"):
             self.invoke("--anvl", "cli", "run", "--size", "small", "--kernels", "particles",
-                        "--repeat", "1", "--toolchains", "anvl-interp,anvl-dev,anvl-release,go-release,c-release,python",
-                        answers=["", "142782"] * 5 + ["142782"])
+                        "--repeat", "1", "--toolchains", "anvl-interp,anvl-dev,anvl-release,go-release,c-release,python,anvl-compact",
+                        answers=["", "142782"] * 5 + ["142782", "", "142782"])
         commands = [call.args[0] for call in self.measure.call_args_list]
         self.assertEqual(commands[1], ["cli", "run", commands[0][2], "10", "100"])
         for index, flags in [(2, ["--native", "--native-opt", "none"]),
-                             (4, ["--native", "--llvm", "--native-opt", "speed"])]:
+                             (4, ["--native", "--llvm", "--native-opt", "speed"]),
+                             (11, ["--native", "--llvm", "--release", "--native-opt", "speed"])]:
             build = commands[index]
             self.assertEqual(build[:2], ["cli", "build"])
             self.assertEqual(build[3:-1], [*flags, "-o"])

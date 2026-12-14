@@ -41,14 +41,131 @@ fn standalone(app: &Path) -> Command {
     command
 }
 
-fn build(source: &Path, app: &Path) -> std::process::Output {
+fn build(source: &Path, app: &Path, flags: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_anvl"))
         .arg("build")
         .arg(source)
-        .args(["--native", "-o"])
+        .arg("--native")
+        .args(flags)
+        .arg("-o")
         .arg(app)
         .output()
         .unwrap()
+}
+
+#[cfg(not(anvl_release_launcher))]
+#[test]
+fn release_without_a_template_cannot_fall_back_to_a_dev_package() {
+    let work = work_dir("missing launcher");
+    let app = work.join(format!("program{EXE_SUFFIX}"));
+    let out = build(
+        Path::new("../../examples/quickstart.anvl"),
+        &app,
+        &["--release"],
+    );
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("release launcher unavailable"),
+        "{out:?}"
+    );
+    assert!(!app.exists());
+    fs::remove_dir(work).unwrap();
+}
+
+#[cfg(anvl_release_launcher)]
+#[test]
+fn compact_package_omits_source_and_checks_arguments_panics_and_integrity() {
+    let work = work_dir("compact standalone");
+    let source = work.join("divide.anvl");
+    let app = work.join(format!("compact quotient{EXE_SUFFIX}"));
+    let ordinary = work.join(format!("ordinary quotient{EXE_SUFFIX}"));
+    let marker = "standalone-source-only-bd097ec52c";
+    let code = "module main; fn main(n: i8, d: i8) -> i8 !{panic} { n / d }";
+    fs::write(
+        &source,
+        format!("// {marker}\n{code}\nstruct UnusedDisplayName {{ private_field: u32, }}"),
+    )
+    .unwrap();
+
+    // Compare identical workloads and backends. Prefer LLVM when the pinned SDK is present.
+    let mut flags = Vec::new();
+    if cfg!(anvl_llvm_sdk) {
+        flags.push("--llvm");
+    }
+    let dev = build(&source, &ordinary, &flags);
+    assert!(dev.status.success(), "{dev:?}");
+    flags.push("--release");
+    let release = build(&source, &app, &flags);
+    assert!(release.status.success(), "{release:?}");
+    let mut image = fs::read(&app).unwrap();
+    assert!((image.len() as u64) < fs::metadata(&ordinary).unwrap().len());
+    for forbidden in [
+        marker,
+        code,
+        "UnusedDisplayName",
+        "private_field",
+        "usage: anvl check FILE.anvl",
+        ".debug_line\0",
+    ] {
+        assert!(
+            !image
+                .windows(forbidden.len())
+                .any(|s| s == forbidden.as_bytes()),
+            "retained {forbidden}"
+        );
+    }
+
+    // A stale source file or an attempted rebuild must not change the admitted worker.
+    fs::write(&source, "module main; fn main() -> u8 { 42_u8 }").unwrap();
+    let overwrite = build(&source, &app, &flags);
+    assert_eq!(overwrite.status.code(), Some(1), "{overwrite:?}");
+    assert!(
+        String::from_utf8_lossy(&overwrite.stderr).contains("output already exists"),
+        "{overwrite:?}"
+    );
+    let run = |args: &[&str]| {
+        standalone(&app)
+            .current_dir(&work)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let out = run(&["-128", "1"]);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"-128\n");
+    assert!(out.stderr.is_empty(), "{out:?}");
+    fs::remove_file(source).unwrap();
+    fs::remove_file(ordinary).unwrap();
+    let out = run(&["127", "-2"]);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"-63\n");
+    assert!(out.stderr.is_empty(), "{out:?}");
+    let rejected = |args: &[&str], reason: &str| {
+        let out = run(args);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        assert!(out.stdout.is_empty(), "{out:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains(reason),
+            "{out:?}"
+        );
+    };
+    rejected(&["128", "1"], "argument admission failed: TypeMismatch");
+    rejected(&["-129", "1"], "argument admission failed: TypeMismatch");
+    rejected(
+        &["7"],
+        "arguments must match read-only scalar entry parameters",
+    );
+    rejected(&["--native", "7", "2"], "standalone options are");
+    rejected(&["-128", "-1"], "program panicked: Overflow");
+    rejected(&["9", "0"], "program panicked: DivideByZero");
+
+    // Flip a contract byte without changing the image size or either footer length.
+    let contract = image.len() - 40;
+    image[contract] ^= 1;
+    fs::write(&app, image).unwrap();
+    rejected(&["127", "-2"], "corrupt standalone executable");
+    fs::remove_file(app).unwrap();
+    fs::remove_dir(work).unwrap();
 }
 
 #[test]
@@ -94,11 +211,22 @@ fn text_examples_match_both_native_modes_and_run_standalone() {
             .output()
             .unwrap();
         assert!(built.status.success(), "{source}: {built:?}");
+        #[cfg(anvl_release_launcher)]
+        let release = {
+            let path = work.join(format!("compact{EXE_SUFFIX}"));
+            let built = build(&examples.join(source), &path, &["--release"]);
+            assert!(built.status.success(), "{source}: {built:?}");
+            path
+        };
         for (args, expected) in inputs {
             let mut compare = Command::new(cli);
             compare.args(["run", source, "--compare-native"]);
-            let packaged = standalone(&app);
-            for (mut command, diagnostic) in [(compare, "native: matched\n"), (packaged, "")] {
+            for (mut command, diagnostic) in [
+                (compare, "native: matched\n"),
+                (standalone(&app), ""),
+                #[cfg(anvl_release_launcher)]
+                (standalone(&release), ""),
+            ] {
                 let out = command
                     .current_dir(&examples)
                     .arg("--unwrap")
@@ -115,6 +243,8 @@ fn text_examples_match_both_native_modes_and_run_standalone() {
             }
         }
         fs::remove_file(&app).unwrap();
+        #[cfg(anvl_release_launcher)]
+        fs::remove_file(release).unwrap();
     }
     fs::remove_file(nul).unwrap();
     fs::remove_dir(work).unwrap();
@@ -131,7 +261,7 @@ fn packaged_text_input_enforces_the_utf8_byte_limit() {
         "module main; fn main(t: text) -> usize !{} { text::byte_len(t) }",
     )
     .unwrap();
-    let built = build(&source, &app);
+    let built = build(&source, &app, &[]);
     assert!(built.status.success(), "{built:?}");
     fs::remove_file(source).unwrap();
 
@@ -182,10 +312,10 @@ fn packaged_program_accepts_new_inputs_and_rejects_overwrite_and_corruption() {
         .unwrap();
     assert_eq!(ignored_flag.status.code(), Some(1));
     assert!(ignored_flag.stderr.starts_with(b"anvl: usage:"));
-    let first = build(&source, &app);
+    let first = build(&source, &app, &[]);
     assert!(first.status.success(), "{first:?}");
     fs::write(&source, "module main; fn main() -> u8 { 42_u8 }").unwrap();
-    let second = build(&source, &app);
+    let second = build(&source, &app, &[]);
     assert_eq!(second.status.code(), Some(1));
     assert!(
         String::from_utf8_lossy(&second.stderr).contains("output already exists"),

@@ -398,6 +398,25 @@
         "{out}"
       ]
     },
+    "anvl-compact": {
+      "language": "anvl",
+      "note": "Checked LLVM with a prebuilt standalone parent and a build-time entry and result schema.",
+      "build": [
+        "{anvl}",
+        "build",
+        "{src}",
+        "--native",
+        "--llvm",
+        "--release",
+        "--native-opt",
+        "speed",
+        "-o",
+        "{out}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
     "anvl-release": {
       "language": "anvl",
       "note": "Experimental checked LLVM standalone. Timing includes the trusted parent and worker startup.",

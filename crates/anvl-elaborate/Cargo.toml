@@ -1,5 +1,6 @@
 [package]
 name = "anvl-elaborate"
+default-run = "anvl"
 version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +9,7 @@ build = "build.rs"
 license.workspace = true
 
 [features]
-cli = ["dep:mimalloc", "dep:anvl-alloc-config", "dep:anvl-native", "anvl-native/native-dev"]
+cli = ["dep:mimalloc", "dep:anvl-alloc-config", "dep:anvl-native", "anvl-native/native-dev", "dep:serde", "dep:serde_json"]
 native-arm64 = ["cli", "anvl-native/native-arm64"]
 # Only for isolated, ignored allocation measurements in log003_kernel.
 log003-costs = []
@@ -16,6 +17,11 @@ log003-costs = []
 [[bin]]
 name = "anvl"
 path = "src/bin/anvl.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "anvl-launcher"
+path = "src/bin/anvl-launcher.rs"
 required-features = ["cli"]
 
 [[test]]
@@ -41,3 +47,5 @@ anvl-ssa = { path = "../anvl-ssa" }
 anvl-syntax = { path = "../anvl-syntax" }
 anvl-type = { path = "../anvl-type" }
 mimalloc = { version = "=0.1.52", default-features = false, optional = true }
+serde = { version = "=1.0.230", features = ["derive"], optional = true }
+serde_json = { version = "=1.0.157", optional = true }

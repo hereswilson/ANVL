@@ -17,6 +17,85 @@ All six run with the experimental ANVL LLVM backend on x86-64 Windows
 and Ubuntu. The n-body, text scanning, hash counting and binary tree
 workloads are still proposals.
 
+## Compact packages, December 13, 2026
+
+The [compact compiler build](../../../README.md#build-a-compact-executable)
+moves source admission to the build and embeds a typed description of the
+worker's inputs, results and panic sites. Cargo can reuse the launcher.
+Each invocation stages the worker afresh and starts a new isolated process.
+The [samples](results/2026-12-13_compact-windows-x64.json) include the original
+Windows x64 binaries from `0788c4c` and the new `anvl-compact` mode. All
+configurations ran in the same session on the same Intel Core Ultra 9 185H.
+
+| Full workload | Original ms | Compact ms | Less time | Checked Rust ms | Compact / checked Rust |
+|---|---:|---:|---:|---:|---:|
+| fib | 657.1 | 558.6 | 15.0% | 420.1 | 1.33× |
+| sieve | 633.6 | 605.6 | 4.4% | 360.6 | 1.68× |
+| collatz | 490.9 | 391.0 | 20.3% | 230.3 | 1.70× |
+| matmul | 544.9 | 454.0 | 16.7% | 277.3 | 1.64× |
+| heapsort | 660.8 | 542.4 | 17.9% | 675.2 | 0.80× |
+| particles | 408.3 | 312.9 | 23.4% | 120.5 | 2.60× |
+
+The geometric mean of the six median time ratios fell by 16.5%.
+The ratio to checked Rust went from 1.83× to 1.53× in this session.
+The [original session](#windows-x64-december-13-2026) used different load
+conditions. The 1.10× overall and 1.50× worst-case targets remain open.
+
+| Control | Compact time / control time, geometric mean |
+|---|---:|
+| Rust with overflow checks | 1.53× |
+| Clang with overflow traps | 1.69× |
+| Zig ReleaseSafe | 1.70× |
+| Go | 1.72× |
+| Rust release | 2.11× |
+| Clang release | 2.47× |
+| Zig ReleaseFast | 2.26× |
+
+**Startup and size.** With small inputs to the same full-size binaries,
+median launch through exit dropped from 255 to 183 ms and p95 from 288
+to 216 ms (36 timed runs per version). The new compiler's source-retaining
+packages took 218 ms at the median. Small inputs include some computation.
+They help estimate fixed costs. The median file shrank from 18,787 kB to
+809 kB (95.7% smaller), below Go's 2,514 kB. The median of per-kernel
+peak parent working sets went from 78.2 to about 6.25 MiB. Total memory across
+the parent and worker still needs measurement.
+
+**Method.** One warm-up plus nine timed launches for each of 54 full
+cases, with rotating toolchain order and alternating kernel order. The
+small-input comparison used six timed launches after warm-up for all
+18 combinations. All 666 invocations returned the original expected answer
+with exit code zero and empty stderr. Input and executable hashes stayed
+unchanged. Each launch started on AC with system CPU below 20% and at least
+2 GiB available. CPU peaked at 80% during full runs. No samples were
+discarded. The first and last four rounds showed 15.3% and 17.2% less time
+respectively. Small differences such as sieve's are less conclusive.
+
+**Build cost.** At 1,000 functions the median Windows development build took
+591 ms, a one-function edit took 562 ms and the edit plus execution took
+1.06 s (five rotated passes). Cranelift keeps the development package.
+The compact package uses a one-time launcher build and stores a copy of
+that launcher in the compiler. A repeat build with unchanged inputs reused
+both Cargo artifacts. The first Windows prototype took 3 min 25 s to build
+the launcher from a clean cache.
+
+The 1k release comparison and larger build samples coincided with other
+compiler workloads. CPU usage during individual builds varied substantially
+despite the load checks. Treat their times as diagnostic. These measurements
+do not establish a release build speedup. The generated 10k program initially
+exceeded the 4 MiB metadata limit. Sharing each function's identity across
+its panic sites reduced the metadata to 1,655,179 bytes. The 110,006-line
+program returned the expected answers before and after changing one constant
+in all five development builds and the compact LLVM build.
+
+**Ubuntu x64 under WSL.** We compared the two package formats from the
+same new compiler. All 216 launches matched their expected answers, with
+one warm-up and eight timed runs per case. Median file size fell from
+16.37 MB to 1.35 MB. Small inputs took 66.7% less time by geometric mean
+across the six kernels. Full inputs took 8.3% less time on that measure,
+but sieve, heapsort and particles had higher medians. Host load varied
+sharply during this run. Repeat on an idle Linux host before drawing
+conclusions about full workloads.
+
 ## Windows x64, December 13, 2026
 
 [Samples and versions](results/2026-12-13_windows-x64.json) from an Intel Core
@@ -130,6 +209,18 @@ From this folder, pass the CLI you just built with
 `compile` when measuring ANVL. The Windows baseline and toolchain versions are
 in [TOOLCHAINS.md](TOOLCHAINS.md).
 
+For compact builds, run `python ../../../tools/build_compact.py` first.
+Use the printed path as `--anvl`. Add `--native-arm64` to the helper to
+include the same optional cross-compiler used for the Windows runs.
+To compare packaging with one compiler, use
+
+```
+python bench.py --anvl ../../../target/release/anvl.exe --require-all run --size full --warmup 1 --repeat 9 --baseline rust-release-checked --toolchains anvl-compact,anvl-release,rust-release-checked,rust-release,c-release-checked,c-release,zig-release-safe,zig-release-fast,go-release
+python bench.py --anvl ../../../target/release/anvl.exe --require-all compile --functions 1000 --toolchains anvl-compact,anvl-release
+```
+
+For the original configurations, use
+
 ```
 python bench.py --anvl ../../../target/release/anvl.exe --require-all run --size full --warmup 1 --repeat 8 --baseline rust-release-checked
 python bench.py run --size medium --toolchains python,anvl-interp --baseline python
@@ -144,9 +235,10 @@ wall times and arguments. Ratios use the median for each kernel and require
 all selected kernels to pass. `--require-all` also rejects missing selections
 before timing. Use a fresh work folder, AC power and an idle machine.
 
-The timed command launches a compiled executable. ANVL's standalone includes
+The timed command launches a compiled executable. `anvl-release` includes
 source admission, package checks, worker staging and sandbox startup on each
-launch. Its size includes the trusted parent. The memory column samples the
+launch. `anvl-compact` moves source admission into the build. Both sizes
+include the trusted parent. The memory column samples the
 parent process only and cannot establish total worker memory. To isolate
 ANVL's kernel, set `ANVL_PROFILE_COMPILE=1` and run the generated source with
 `anvl run FILE --native --llvm --native-opt speed ARGS`. Keep these internal
@@ -190,7 +282,7 @@ object writing and linking.
 | Zig | `zig-release-fast` | `zig-release-safe` | `zig-debug` |
 | Go | `go-release` | (Go never checks overflow) | `go-dev` (optimizations off) |
 | Python | `python` (no build step) | | |
-| ANVL | | `anvl-release` (LLVM speed) | `anvl-dev` (Cranelift none), `anvl-interp` |
+| ANVL | | `anvl-release` (LLVM speed), `anvl-compact` (same backend with `--release`) | `anvl-dev` (Cranelift none), `anvl-interp` |
 
 ## Rules for the kernels
 

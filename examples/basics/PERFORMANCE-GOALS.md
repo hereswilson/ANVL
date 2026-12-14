@@ -28,7 +28,7 @@ passed in the December 13 replay. Reproduce remaining limits on current inputs.
 Keep [clean builds](bench/README.md) separate from incremental and edit-to-run
 measurements. The [benchmark configuration](bench/bench.json) uses Cranelift
 for `anvl-dev` and experimental hosted LLVM for `anvl-release`. See the
-[Windows comparison](bench/README.md#windows-x64-december-13-2026) for measured
+[compact package comparison](bench/README.md#compact-packages-december-13-2026) for measured
 costs and remaining gaps. Use `--require-all` to reject missing toolchains.
 
 ## Original proposal

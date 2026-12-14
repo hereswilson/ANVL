@@ -87,7 +87,7 @@ fn build_runtime(sdk: &dev_sdk::Sdk, output: &Path, target: &str) {
         .expect("pinned native launcher build");
         sdk.check_link_inputs().expect("native launcher SDK pins");
         let result = Command::new(sdk.linker.path())
-            .args(&sdk.link_before)
+            .args(sdk.link_args(false))
             .arg("/entry:wmainCRTStartup")
             .arg(format!(
                 "/out:{}",

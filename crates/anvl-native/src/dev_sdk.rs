@@ -125,6 +125,15 @@ impl Sdk {
         }
         Ok(llvm.driver.path())
     }
+    /// Keep the pinned linker, libraries, stack and unwind settings. Only
+    /// development workers need source-level debugging information.
+    pub fn link_args(&self, debug: bool) -> impl Iterator<Item = &str> {
+        self.link_before
+            .iter()
+            .map(String::as_str)
+            .filter(move |arg| debug || *arg != "/debug:dwarf")
+            .chain((!debug && self.target == "x86_64-unknown-linux-gnu").then_some("--strip-all"))
+    }
     pub fn check_link_inputs(&self) -> Result<(), String> {
         self.linker.check()?;
         for (path, expected) in &self.pins {

@@ -605,9 +605,19 @@ array. Source initialization, runtime limits and recursive frames retain
 their usual behavior. The [Linux Arm64 guest](crates/anvl-elaborate/tests/arm64/guest.py)
 exercises real workers under emulation. The [Mac fixture](crates/anvl-elaborate/tests/hosted_llvm/darwin.py)
 separates object inspection from execution on matching hardware.
-The [Windows comparison](examples/basics/bench/README.md)
-covers six full kernels, clean builds and one-function edits. Timing on
-other hosts and peak memory across the parent and worker remain open.
+The opt-in [compact build](tools/build_compact.py) embeds a reusable launcher
+in the compiler. At application build time the compiler projects the verified
+program into a [typed interface](crates/anvl-native/src/shared/native/process/package/release.rs).
+It keeps only reachable result layouts, argument types, panic sites and the
+names needed for presentation. Panic sites share the identity of their
+function and preserve the worker's original site numbers. Both standalone
+formats use the same [worker protocol](crates/anvl-native/src/shared/native/process.rs).
+[Standalone tests](crates/anvl-elaborate/tests/standalone.rs) cover corrupt
+packages, argument limits, source independence, results and panics.
+The [benchmark results](examples/basics/bench/README.md) cover six full
+kernels on Windows and Ubuntu under WSL, plus Windows clean builds and
+one-function edits. Timing on dedicated Linux hardware and peak memory
+across the parent and worker remain open.
 **Reasoning/evidence:** [portable architecture](experiments/portable-backend-001/proposal.md),
 [Wasm validation](experiments/wasm-validation-001/README.md),
 [Component implementation](experiments/component-projection-001/README.md),
