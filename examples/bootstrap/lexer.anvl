@@ -452,10 +452,33 @@ fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text,
     (take label, take out)
 }
 
-fn scan_item(src: text, inout cur: Cursor, take events: StringBuilder) -> StringBuilder !{alloc, panic} {
+fn scan_item(src: text, inout cur: Cursor) -> text !{alloc, panic} {
     let start = cur.offset;
-    match read_item(src, inout cur, take events) {
-        (label, out) => builder_append_owned(take out, item_record(label, cur.offset - start)),
+    match read_item(src, inout cur, builder_new()) {
+        (label, errors) => {
+            if cur.offset <= start { panic("lexer made no progress"); };
+            let record = item_record(label, cur.offset - start);
+            if builder_byte_len(errors) == 0_usize { take record }
+            else { builder_finish(builder_append_owned(take errors, take record)) }
+        },
+    }
+}
+
+// Every non-EOF item consumes at least one byte. Halving the byte bound
+// down to zero gives enough leaves for all items plus EOF, with at most
+// 17 splits for 65536 bytes. Only the left prefix of that tree is visited.
+// Join siblings directly and signal EOF so no empty suffixes are copied.
+fn scan_records(src: text, inout cur: Cursor, bound: usize) -> (text, bool) !{alloc, panic} {
+    if cur.offset == text::byte_len(src) { return ("token eof 0", true); };
+    if bound == 0_usize { return (scan_item(src, inout cur), false); };
+    let half = bound / 2_usize;
+    match scan_records(src, inout cur, half) {
+        (left, done) => {
+            if done { return (take left, true); };
+            match scan_records(src, inout cur, half) {
+                (right, finished) => (text::concat(left, right), finished),
+            }
+        },
     }
 }
 
@@ -503,15 +526,12 @@ fn lex(src: text, max_bytes: usize) -> text !{alloc, panic} {
     if size > max_bytes {
         out = diagnostic(take out, "error L1013", 0_usize, size);
         out = builder_append_owned(take out, item_record("token error", size));
-    } else {
-        var cur = Cursor { pos: 0_usize, offset: 0_usize };
-        while cur.offset < size {
-            let before = cur.offset;
-            out = scan_item(src, inout cur, take out);
-            if cur.offset <= before { panic("lexer made no progress"); };
-        };
+        return builder_finish(builder_append_owned(take out, "token eof 0"));
     };
-    builder_finish(builder_append_owned(take out, "token eof 0"))
+    var cur = Cursor { pos: 0_usize, offset: 0_usize };
+    match scan_records(src, inout cur, size) {
+        (records, _) => builder_finish(builder_append_owned(take out, take records)),
+    }
 }
 
 // Regenerate the data with cargo run --locked -p anvl-syntax --example lexer_xid.

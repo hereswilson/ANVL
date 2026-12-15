@@ -187,9 +187,9 @@ fn short_token_records_avoid_intermediate_allocations() {
     let (output, costs) = measure(&compiled, &src, 65536, whole_source_limits());
     let records = "token identifier 1\ntrivia horizontal_whitespace 1\n".repeat(64);
     assert_eq!(output, format!("{records}token eof 0"));
-    // 128 joins including EOF, up to 32 boxes. Seven full levels plus EOF.
+    // 128 joins including EOF, no boxed chunks. Seven full levels plus EOF.
     assert!(
-        costs.requests <= 160 && costs.text_bytes <= 25_611,
+        costs.boxes == 0 && costs.requests <= 128 && costs.text_bytes <= 25_611,
         "{costs:?}"
     );
 }
@@ -423,6 +423,28 @@ fn recovery_limits_and_unicode_boundaries_match_the_rust_lexer() {
     assert_eq!(
         run(&compiled, "\u{feff}\r", 10),
         "error L1003 0 3\nwarning L1004 3 4"
+    );
+}
+
+#[test]
+fn scan_report_preserves_partial_groups_and_diagnostic_order() {
+    let compiled = scanner();
+    // One record per byte. EOF can be the first leaf or straddle a power of two.
+    for n in [0, 1, 2, 3, 4, 7, 8, 9, 15, 16, 17, 31, 32, 33] {
+        let expected = "token comma 1\n".repeat(n) + "token eof 0";
+        assert_eq!(run(&compiled, &",".repeat(n), 65536), expected);
+    }
+    // Source warnings precede all items. Item errors immediately precede
+    // their own record. Ranges and widths count original UTF-8 bytes.
+    assert_eq!(
+        run(&compiled, "é,\r\n@,\r", 8),
+        "warning L1004 7 8\ntoken identifier 2\ntoken comma 1\ntrivia line_break 2\n\
+         error L1005 5 6\ntoken error 1\ntoken comma 1\ntrivia line_break 1\ntoken eof 0"
+    );
+    assert_eq!(
+        run(&compiled, "\"\\q\\z\r\nx", 8),
+        "error L1010 1 3\nerror L1010 3 5\nerror L1008 0 5\ntoken text_literal 5\n\
+         trivia line_break 2\ntoken identifier 1\ntoken eof 0"
     );
 }
 
