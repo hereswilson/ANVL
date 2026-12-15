@@ -1,0 +1,5 @@
+# Tests inherit dev. Omit debug info and incremental caches to save disk space.
+# For source debugging, run e.g. cargo --config profile.dev.debug=2 test --locked -p anvl-syntax --test lexer
+[profile.dev]
+debug = 0
+incremental = false

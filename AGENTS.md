@@ -49,6 +49,10 @@ Keep the simpler default when a proposed benefit remains unmeasured.
 ## Build and test
 
 - The toolchain is pinned in `rust-toolchain.toml`; always pass `--locked`.
+- Run Cargo inside the checkout and include `.cargo/config.toml` in staged
+  copies. It keeps dev and test builds small. For repeated WSL checks, reuse
+  one Linux `CARGO_TARGET_DIR` per active checkout, separate from Windows
+  outputs. Keep worktrees outside build directories.
 - Build the CLI: `cargo build --release --locked -p anvl-elaborate --features cli --bin anvl`
 - Run a program: `target\release\anvl.exe run file.anvl --admission-budget 1000000,100000,256`
 - Focused tests first: `cargo test --locked -p <crate> --test <feature>`
