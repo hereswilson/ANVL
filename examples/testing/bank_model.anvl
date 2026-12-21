@@ -1,0 +1,102 @@
+module main;
+
+// Apply a sequence of account commands; rejected commands are counted and
+// insufficient-funds shortfalls are summed.
+enum Command {
+    Deposit(u64),
+    Withdraw(u64),
+    Freeze,
+    Unfreeze,
+}
+
+enum Rejection {
+    Frozen,
+    Insufficient(u64),
+}
+
+struct Account {
+    balance: u64,
+    frozen: bool,
+    rejected: u64,
+}
+
+fn apply(inout account: Account, command: Command) -> Result<u64, Rejection> !{panic} {
+    match command {
+        Command::Deposit(amount) => {
+            if account.frozen { return Result::Err(Rejection::Frozen); };
+            account.balance = account.balance + amount;
+            Result::Ok(account.balance)
+        },
+        Command::Withdraw(amount) => {
+            if account.frozen { return Result::Err(Rejection::Frozen); };
+            if amount > account.balance {
+                return Result::Err(Rejection::Insufficient(amount - account.balance));
+            };
+            account.balance = account.balance - amount;
+            Result::Ok(account.balance)
+        },
+        Command::Freeze => {
+            account.frozen = true;
+            Result::Ok(account.balance)
+        },
+        Command::Unfreeze => {
+            account.frozen = false;
+            Result::Ok(account.balance)
+        },
+    }
+}
+
+fn main(trace: text) -> bool !{panic} {
+    var account = Account { balance: 0_u64, frozen: false, rejected: 0_u64 };
+    // One credit represents ten units of money. The model tracks its own state.
+    var credits = 0_i64;
+    var frozen = false;
+    var pos = 0_usize;
+    loop {
+        let action = match text::scalar_at(trace, pos) {
+            Option::Some(letter) => letter,
+            Option::None => { return true; },
+        };
+        let command = match action {
+            'D' => Command::Deposit(10_u64),
+            'W' => Command::Withdraw(10_u64),
+            'F' => Command::Freeze,
+            'U' => Command::Unfreeze,
+            _ => { return false; },
+        };
+
+        let transition = match (frozen, action) {
+            (_, 'F') => (0_i64, true, Expected::Applied),
+            (_, 'U') => (0_i64, false, Expected::Applied),
+            (true, _) => (0_i64, true, Expected::Frozen),
+            (false, 'D') => (1_i64, false, Expected::Applied),
+            (false, _) if credits == 0_i64 => (0_i64, false, Expected::ShortByTen),
+            _ => (-1_i64, false, Expected::Applied),
+        };
+        match transition {
+            (delta, next_frozen, expected) => {
+                credits = credits + delta;
+                frozen = next_frozen;
+                let balance = u64(credits) * 10_u64;
+
+                let actual = apply(inout account, command);
+                let agrees = match (expected, actual) {
+                    (Expected::Applied, Result::Ok(returned)) => returned == balance,
+                    (Expected::Frozen, Result::Err(Rejection::Frozen)) => true,
+                    (Expected::ShortByTen, Result::Err(Rejection::Insufficient(missing))) => missing == 10_u64,
+                    _ => false,
+                };
+                if !agrees || account.balance != balance || account.frozen != frozen || account.rejected != 0_u64 {
+                    return false;
+                };
+            },
+        };
+        pos = pos + 1_usize;
+    }
+}
+
+enum Expected {
+    Applied,
+    Frozen,
+    ShortByTen,
+}

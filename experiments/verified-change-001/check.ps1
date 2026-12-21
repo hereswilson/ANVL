@@ -1,3 +1,5 @@
+param([switch]$PassThru)
+
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
@@ -181,3 +183,4 @@ else {
 }
 
 Write-Host "Verified-change experiment verified: 48 cases, 20 frozen mutations, 42 sources, 2,048 stage scenarios, 256 capability replays; status $($results.status)."
+if ($PassThru) { Write-Output $productionIndependentOutput.TrimEnd("`r", "`n") }

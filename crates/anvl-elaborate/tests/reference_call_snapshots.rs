@@ -41,6 +41,28 @@ fn identity_clones_do_not_allocate() {
     );
 }
 
+#[test]
+#[ignore = "isolated allocation guard; run release with one test thread"]
+fn scalar_input_shape_avoids_temporary_allocations() {
+    allocation::self_check();
+    let arguments = vec![byte(42); 4096];
+    let limits = MachineLimits::generous().with_value_bytes(1);
+    let base = allocation::reset();
+    let input = MachineInput::new(arguments, [], [], limits).unwrap();
+    let memory = allocation::requests_and_peak(base);
+    assert_eq!(input.arguments().len(), 4096);
+    assert!(input.arguments().iter().all(|value| *value == byte(42)));
+    assert!(matches!(
+        MachineInput::new([byte(42)], [], [], limits.with_value_bytes(0)),
+        Err(anvl_runtime::InvalidInput::ValueSizeOverflow)
+    ));
+    assert_eq!(
+        memory,
+        [0, 0],
+        "scalar validation allocated temporary storage"
+    );
+}
+
 fn byte(value: u128) -> RuntimeValue {
     RuntimeValue::Unsigned {
         width: IntegerWidth::W8,
@@ -342,8 +364,57 @@ fn read_call_charges_are_cumulative_not_deduplicated() {
 }
 
 #[test]
+fn last_read_argument_stays_live_during_callee_array_construction() {
+    use anvl_runtime::ReferenceCostPolicy::ElementChargeV2;
+    let source = b"module main;
+        fn pair(first:[u8;4096])->u8 !{panic} {
+            let second = [9_u8;4096];
+            first[0_usize] + second[4095_usize]
+        }
+        fn main()->u8 !{panic} { let data = [7_u8;4096]; pair(data) }";
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = compile_source(source, target).unwrap();
+        let input = |limits| MachineInput::new([], [], [], limits).unwrap();
+        let reference = Interpreter::new(&compiled.graph, input(MachineLimits::generous()))
+            .with_cost_policy(ElementChargeV2)
+            .run();
+        assert_eq!(reference.outcome(), Some(&Outcome::Return(byte(16))));
+
+        // The caller no longer uses data, but the callee still needs its full
+        // payload. At repeat preflight both arrays and the seed are live.
+        // Only SSA uses a live limit; reference work is cumulative.
+        let run = |limits| {
+            SsaInterpreter::new(&compiled.program, input(limits))
+                .with_cost_policy(ElementChargeV2)
+                .run()
+        };
+        let exact = MachineLimits::generous()
+            .with_value_elements(2 * 4097 + 1)
+            .with_value_bytes(2 * 4096 + 1);
+        assert_eq!(run(exact), reference.semantic_observation());
+        for (limit, reason) in [
+            (
+                exact.with_value_elements(8194),
+                EvaluationLimit::ValueElements,
+            ),
+            (exact.with_value_bytes(8192), EvaluationLimit::ValueBytes),
+        ] {
+            let stopped = run(limit);
+            assert_eq!(stopped.limit(), Some(reason));
+            assert_eq!(stopped.invalid(), None);
+            assert_eq!(stopped.outcome(), None);
+        }
+    }
+}
+
+#[test]
 #[ignore = "isolated allocation discriminator; run release with one test thread"]
 fn repeated_read_calls_do_not_recopy_large_payloads() {
+    check_read_allocations(anvl_runtime::ReferenceCostPolicy::Legacy);
+    check_read_allocations(anvl_runtime::ReferenceCostPolicy::ElementChargeV2);
+}
+
+fn check_read_allocations(policy: anvl_runtime::ReferenceCostPolicy) {
     allocation::self_check();
     if cfg!(debug_assertions) {
         panic!("release diagnostic only");
@@ -373,14 +444,14 @@ fn repeated_read_calls_do_not_recopy_large_payloads() {
                 let input = input.clone();
                 let base = allocation::reset();
                 let result = Interpreter::new(&compiled.graph, input)
-                    .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                    .with_cost_policy(policy)
                     .run();
                 let memory = allocation::requests_and_peak(base);
                 assert!(result.complete(), "{result:?}");
                 assert_eq!(result.outcome(), Some(&Outcome::Return(byte(0))));
                 if measured {
                     eprintln!(
-                        "REFERENCE_CALL_COST,{target:?},calls={calls},requests={},peak={},live_delta={}",
+                        "REFERENCE_CALL_COST,{target:?},calls={calls},requests={},peak={},live_delta={},policy={policy:?}",
                         memory[0],
                         memory[1],
                         allocation::live() as i128 - base as i128

@@ -119,14 +119,19 @@ fn generated_indirect_signatures_preserve_narrow_wide_float_and_aggregate_lanes(
 #[test]
 fn function_pointers_round_trip_arrays_records_boxes_and_return_values() {
     let observation = compare(
-        "module main; struct R {op:fn(u8)->u8 !{panic},} fn first(x:u8)->u8 !{panic} {x+1_u8} fn second(x:u8)->u8 !{panic} {x+7_u8} fn choose(flag:bool)->fn(u8)->u8 !{panic} {if flag {first} else {second}} fn main()->u8 !{alloc,panic} {let ops=[first,second];let r=R {op:choose(false)};let boxed=box(choose(true));let f=unbox(take boxed);ops[0](1_u8)+ops[1](2_u8)+r.op(3_u8)+f(4_u8)}",
+        "module main; struct R {op:fn(u8)->u8 !{panic},} fn first(x:u8)->u8 !{panic} {x+1_u8} fn second(x:u8)->u8 !{panic} {x+7_u8} fn choose(flag:bool)->fn(u8)->u8 !{panic} {if flag {first} else {second}} fn main()->(u8,u8,u8,u8) !{alloc,panic} {let ops=[first,second];let r=R {op:choose(false)};let boxed=box(choose(true));let f=unbox(take boxed);(ops[0](1_u8),ops[1](2_u8),r.op(3_u8),f(4_u8))}",
     );
     assert_eq!(
         observation.outcome(),
-        Some(&Outcome::Return(RuntimeValue::Unsigned {
-            width: anvl_runtime::IntegerWidth::W8,
-            value: 26
-        }))
+        Some(&Outcome::Return(RuntimeValue::Tuple(
+            [2, 9, 10, 5]
+                .into_iter()
+                .map(|value| RuntimeValue::Unsigned {
+                    width: anvl_runtime::IntegerWidth::W8,
+                    value,
+                })
+                .collect()
+        )))
     );
     let observation = compare(
         "module main; fn next(x:u8)->u8 !{panic} {x+1_u8} fn main()->fn(u8)->u8 !{panic} {next}",
@@ -151,6 +156,13 @@ fn indirect_inout_is_write_through_across_argument_checks_and_d1_panic() {
     assert!(
         matches!(observation.outcome(),Some(Outcome::Panic(info)) if info.payload()==&anvl_runtime::PanicPayload::Explicit("stop".into()))
     );
+    assert_eq!(
+        observation.inout_outputs(),
+        [RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W8,
+            value: 7,
+        }]
+    );
 }
 #[test]
 fn concrete_generic_callbacks_keep_per_instance_panic_subjects() {
@@ -159,5 +171,239 @@ fn concrete_generic_callbacks_keep_per_instance_panic_subjects() {
     );
     assert!(
         matches!(observation.outcome(),Some(Outcome::Panic(info)) if info.payload()==&anvl_runtime::PanicPayload::Overflow)
+    );
+}
+
+const PAGE_PACKING: &str = r#"
+module main;
+struct Page { tag:u8, data:[u8;257], stamp:u64, }
+struct Header { stamp:u64, tag:u8, }
+struct Envelope { head:Header, data:[u8;257], trailer:u64, }
+
+fn pack(p:Page)->Envelope {
+    Envelope { head:Header { stamp:p.stamp, tag:p.tag }, data:p.data, trailer:12345678901_u64 }
+}
+fn revise(inout p:Page) !{panic} {
+    p.tag=23_u8;
+    p.data[256]=99_u8;
+    p.stamp=42_u64;
+}
+fn main()->bool !{panic} {
+    var page=Page { tag:7_u8, data:[31_u8;257], stamp:4294967297_u64 };
+    page.data[0]=11_u8;
+    page.data[256]=53_u8;
+    let first=pack(page);
+    let saved=page;
+    revise(inout page);
+    let second=pack(page);
+    saved.tag==7_u8 && saved.stamp==4294967297_u64 && saved.data[256]==53_u8 &&
+    first.head.tag==7_u8 && first.head.stamp==4294967297_u64 &&
+    first.data[0]==11_u8 && first.data[128]==31_u8 && first.data[256]==53_u8 &&
+    first.trailer==12345678901_u64 && second.head.tag==23_u8 &&
+    second.head.stamp==42_u64 && second.data[0]==11_u8 && second.data[256]==99_u8 &&
+    page.tag==23_u8 && page.data[256]==99_u8
+}
+"#;
+
+#[test]
+fn aggregate_forwarding_preserves_snapshots_across_inout_and_repeated_calls() {
+    assert_eq!(
+        compare(PAGE_PACKING).outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+}
+
+#[cfg(feature = "native-dev")]
+#[test]
+fn aggregate_forwarding_avoids_whole_input_and_result_copies() {
+    // The public hosted export is unlinked. Only pack has two address arguments.
+    let program = compile(PAGE_PACKING);
+    let lowered = shared::lower_and_verify(
+        &program,
+        Target::DarwinX64V2,
+        Limits::default(),
+        NonZeroUsize::MIN,
+    )
+    .unwrap();
+    let ir = shared::native::emit_hosted_llvm(&lowered).unwrap();
+    let pack = ir
+        .split("\ndefine ")
+        .find(|body| body.lines().next().unwrap().contains("(ptr %return, ptr "))
+        .expect("missing address-passed pack");
+    // Page has six bytes of padding before stamp. Envelope has seven before trailer.
+    for width in [272, 288] {
+        let size = format!(", i64 {width}, i1 false)");
+        assert!(
+            !pack.lines().any(|line| {
+                (line.contains("@llvm.memmove.") || line.contains("@llvm.memcpy."))
+                    && line.contains(&size)
+            }),
+            "pack still copies {width} bytes:\n{pack}"
+        );
+    }
+}
+
+#[cfg(feature = "native-dev")]
+#[test]
+fn reborrow_of_array_preserves_old_snapshots_and_traps() {
+    let fresh = r#"module main;
+fn bump(x:u8)->u8 !{panic} { x+1_u8 }
+fn stamp(inout data:[u8;64],at:usize)->usize !{panic} {
+    data[at]=41_u8;
+    at+1_usize
+}
+fn fill(inout data:[u8;64],at:usize)->u8 !{panic} {
+    data[0]=bump(6_u8);
+    let next=stamp(inout data,at);
+    let n=bump(data[at]); data[next]=n;
+    data[0]
+}
+fn main()->bool !{panic} {
+    var data=[9_u8;64];
+    let x=fill(inout data,61_usize);
+    x==7_u8 && data[60]==9_u8 && data[61]==41_u8 && data[62]==42_u8 && data[63]==9_u8
+}
+"#;
+    let saved = r#"module main;
+fn bump(x:u8)->u8 !{panic} { x+1_u8 }
+fn stamp(inout data:[u8;64],at:usize)->usize !{panic} {
+    data[at]=41_u8;
+    at+1_usize
+}
+fn fill(inout data:[u8;64],at:usize)->u8 !{panic} {
+    data[0]=bump(6_u8);
+    let old=data;
+    let next=stamp(inout data,at);
+    let n=bump(old[at]); data[next]=n;
+    old[at]
+}
+fn main()->bool !{panic} {
+    var data=[9_u8;64];
+    let x=fill(inout data,61_usize);
+    x==9_u8 && data[0]==7_u8 && data[61]==41_u8 && data[62]==10_u8 && data[63]==9_u8
+}
+"#;
+    let state = r#"module main;
+struct State { valid:bool, seen:bool, value:u64, }
+fn step(s:State, digit:u8)->State !{panic} {
+    State { valid:s.valid, seen:true, value:s.value*10_u64+u64(digit) }
+}
+fn fill(inout data:[u8;64],n:usize)->u64 !{panic} {
+    var s=State { valid:true, seen:false, value:0_u64 };
+    var i=0_usize;
+    while i<n {
+        s=step(s,3_u8);
+        data[i]=u8(s.value);
+        i=i+1_usize;
+    };
+    s.value
+}
+fn main()->bool !{panic} {
+    var data=[9_u8;64];
+    let x=fill(inout data,2_usize);
+    x==33_u64 && data[0]==3_u8 && data[1]==33_u8 && data[2]==9_u8
+}
+"#;
+    for (source, needs_snapshot) in [(fresh, false), (saved, true), (state, false)] {
+        assert_eq!(
+            compare(source).outcome(),
+            Some(&Outcome::Return(RuntimeValue::Bool(true)))
+        );
+        let lowered = shared::lower_and_verify(
+            &compile(source),
+            Target::DarwinX64V2,
+            Limits::default(),
+            NonZeroUsize::MIN,
+        )
+        .unwrap();
+        let ir = shared::native::emit_hosted_llvm(&lowered).unwrap();
+        // Only the outer writer both receives an inout and calls another function.
+        let mut writers = ir.split("\ndefine ").filter(|body| {
+            body.lines().next().unwrap().contains("ptr %inout0")
+                && body
+                    .lines()
+                    .any(|l| l.contains("call ") && l.contains(" @f"))
+        });
+        let writer = writers.next().expect("outer writer");
+        assert!(writers.next().is_none());
+        assert_eq!(
+            writer
+                .lines()
+                .any(|l| l.contains("@llvm.memmove.") && l.contains(", i64 64, i1 false)")),
+            needs_snapshot,
+            "{writer}"
+        );
+    }
+    let bad = fresh.replace("61_usize", "64_usize");
+    assert!(
+        matches!(compare(&bad).outcome(),Some(Outcome::Panic(info)) if info.payload()==&anvl_runtime::PanicPayload::Bounds)
+    );
+}
+
+#[cfg(feature = "native-dev")]
+#[test]
+fn array_writeback_with_record_result_respects_snapshots() {
+    let start = r#"module main;
+struct State { count:usize, before:u8, observed:u8, }
+fn stamp(s:State, inout out:[u8;64], block:[u8;32], at:usize)->State !{panic} {
+    let prior=out[at];
+    out[at]=42_u8;
+    State { count:s.count+1_usize, before:prior, observed:block[at] }
+}
+fn main()->bool !{panic} {
+    let s=State { count:8_usize, before:0_u8, observed:0_u8 };
+    var data=[11_u8;64];
+"#;
+    let call = r#"    let result=stamp(s,inout data,block,17_usize);
+    result.count==9_usize && result.before==11_u8 && data[16]==11_u8 && data[17]==42_u8 && data[18]==11_u8"#;
+    let fresh = format!("{start}    let block=[23_u8;32];\n{call} && result.observed==23_u8\n}}\n");
+    let saved = format!(
+        "{start}    let old=data;\n    let block=[23_u8;32];\n{call} && result.observed==23_u8 && old[17]==11_u8\n}}\n"
+    );
+    let alias = format!(
+        "{}    let block=data;\n{call} && result.observed==11_u8\n}}\n",
+        start.replace("[u8;32]", "[u8;64]")
+    );
+    for (source, needs_copy) in [(&fresh, false), (&saved, true), (&alias, true)] {
+        assert_eq!(
+            compare(source).outcome(),
+            Some(&Outcome::Return(RuntimeValue::Bool(true)))
+        );
+        let lowered = shared::lower_and_verify(
+            &compile(source),
+            Target::DarwinX64V2,
+            Limits::default(),
+            NonZeroUsize::MIN,
+        )
+        .unwrap();
+        let ir = shared::native::emit_hosted_llvm(&lowered).unwrap();
+        let caller = ir
+            .split("\ndefine ")
+            .find(|body| {
+                body.lines().any(|line| {
+                    line.contains("call ") && line.contains(" @f") && line.contains("(ptr ")
+                })
+            })
+            .expect("record call");
+        let copies_array = caller
+            .lines()
+            .any(|line| line.contains("@llvm.memmove.") && line.contains(", i64 64, i1 false)"));
+        assert_eq!(copies_array, needs_copy, "{caller}");
+    }
+    let post = format!(
+        r#"{start}    let block=[23_u8;32];
+    let result=stamp(s,inout data,block,17_usize);
+    if data[17]==42_u8 && result.before==11_u8 {{ panic("updated"); }};
+    false
+}}
+"#
+    );
+    assert!(
+        matches!(compare(&post).outcome(),Some(Outcome::Panic(info)) if info.payload()==&anvl_runtime::PanicPayload::Explicit("updated".into()))
+    );
+    // out[32] is writable, but the callee must still trap on block[32].
+    let bounds = post.replace("block,17_usize", "block,32_usize");
+    assert!(
+        matches!(compare(&bounds).outcome(),Some(Outcome::Panic(info)) if info.payload()==&anvl_runtime::PanicPayload::Bounds)
     );
 }

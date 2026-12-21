@@ -5,10 +5,7 @@ use anvl_type::PrimitiveType;
 use std::{fs, io::Read, path::Path, process::ExitCode};
 
 pub(super) fn limits() -> MachineLimits {
-    MachineLimits::generous()
-        .with_transitions(1_000_000_000)
-        .with_value_elements(1_000_000_000)
-        .with_value_bytes(2_000_000_000)
+    MachineLimits::development()
 }
 
 pub(super) fn finish(result: Result<(), String>) -> ExitCode {
@@ -92,6 +89,16 @@ pub(super) fn parse_argument(
         PrimitiveType::I32 => (true, IntegerWidth::W32),
         PrimitiveType::I64 => (true, IntegerWidth::W64),
         PrimitiveType::I128 => (true, IntegerWidth::W128),
+        PrimitiveType::F32 => {
+            return Err(
+                "argument admission failed: command-line input is unsupported for f32 parameters",
+            );
+        }
+        PrimitiveType::F64 => {
+            return Err(
+                "argument admission failed: command-line input is unsupported for f64 parameters",
+            );
+        }
         _ => return Err("argument admission failed: expected a decimal integer, bool or text"),
     };
     let digits = if signed {

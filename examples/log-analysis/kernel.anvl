@@ -85,100 +85,6 @@ fn frame_end(inout line: [u8; 65536], inout frame: FrameState, maximum: usize) !
     frame = FrameState { phase: phase, used: length, cr: cr };
 }
 
-fn process_line(inout groups: [Group; 4096], inout order: [usize; 4096], used: usize, input: [u8; 65536], start: usize, end: usize, maximum_line: usize, maximum_depth: usize, maximum_service: usize, storage: [u8; 256], filter: [u8; 256], filter_length: usize, enabled: bool, minimum: u8, maximum_groups: usize, counter_max: u64) -> LineResult !{panic} {
-    // Validated invocation and a physical line without its LF/CRLF terminator.
-    // Stages disambiguate overlapping private codes; no new public category.
-    let checked = preflight(input, start, end, maximum_line, maximum_depth);
-    var result = LineResult { stage: 1_u8, status: checked, used: used };
-    if checked == 0_u8 {
-        let record = prepare_record(input, start, end, maximum_service, storage, filter, filter_length, enabled, minimum);
-        result = LineResult { stage: 2_u8, status: record.status, used: used };
-        if record.status == 0_u8 {
-            let folded = fold_record(inout groups, inout order, used, record, maximum_groups, counter_max);
-            var stage = 3_u8;
-            if folded.status == 0_u8 { stage = 0_u8; };
-            result = LineResult { stage: stage, status: folded.status, used: folded.used };
-        };
-    };
-    result
-}
-
-fn render_next(groups: [Group; 4096], order: [usize; 4096], used: usize, inout out: [u8; 4096], inout cursor: ReportCursor, human: bool) -> RenderResult !{panic} {
-    // Caller keeps groups/order/used/mode fixed and starts only after valid EOF.
-    // Deliver this chunk (including partial writes) before requesting the next.
-    var part = RenderResult { status: cursor.status, used: 0_usize };
-    if cursor.status == 0_u8 {
-        part = RenderResult { status: 9_u8, used: 0_usize };
-        var next = cursor.next;
-        if used <= 4096_usize {
-            let terminal = used + 2_usize;
-            if next <= terminal {
-                if next == terminal { part = RenderResult { status: 0_u8, used: 0_usize }; }
-                else {
-                    if next == 0_usize { part = append_report_edge(inout out, 0_usize, human, false); }
-                    else {
-                        if next == used + 1_usize { part = append_report_edge(inout out, 0_usize, human, true); }
-                        else {
-                            let rank = next - 1_usize;
-                            let row = order[rank];
-                            if row < used {
-                                let group = groups[row];
-                                part = append_group(inout out, 0_usize, group, human, next > 1_usize);
-                            };
-                        };
-                    };
-                    if part.status == 0_u8 { next = next + 1_usize; };
-                };
-            };
-        };
-        cursor = ReportCursor { status: part.status, next: next };
-    };
-    part
-}
-
-fn append_group(inout out: [u8; 4096], start: usize, group: Group, human: bool, comma: bool) -> RenderResult !{panic} {
-    var status = 9_u8;
-    var next = start;
-    if start <= 4096_usize && group.length > 0_usize && group.length <= 256_usize && group.count > 0_u64 && group.maximum <= 4294967295_u64 && group.sum >= group.maximum {
-        let key = ServiceKey { status: 0_u8, length: group.length, bytes: group.bytes };
-        let quoted = quoted_service_size(key, human);
-        status = quoted.status;
-        if status == 0_u8 {
-            var required = quoted.used + decimal_digits(group.count) + decimal_digits(group.sum) + decimal_digits(group.maximum);
-            if human { required = required + 4_usize; }
-            else {
-                required = required + 59_usize;
-                if comma { required = required + 1_usize; };
-            };
-            status = 1_u8;
-            if required <= 4096_usize - start {
-                status = 0_u8;
-                if human == false {
-                    if comma { out[next] = 44_u8; next = next + 1_usize; };
-                    next = emit_report_literal(inout out, next, 60_usize, 11_usize);
-                };
-                let service = append_service(inout out, next, key, human);
-                next = service.used;
-                if human { out[next] = 9_u8; next = next + 1_usize; }
-                else { next = emit_report_literal(inout out, next, 71_usize, 9_usize); };
-                let count = append_u64(inout out, next, group.count);
-                next = count.used;
-                if human { out[next] = 9_u8; next = next + 1_usize; }
-                else { next = emit_report_literal(inout out, next, 80_usize, 19_usize); };
-                let sum = append_u64(inout out, next, group.sum);
-                next = sum.used;
-                if human { out[next] = 9_u8; next = next + 1_usize; }
-                else { next = emit_report_literal(inout out, next, 99_usize, 19_usize); };
-                let maximum = append_u64(inout out, next, group.maximum);
-                next = maximum.used;
-                if human { out[next] = 10_u8; } else { out[next] = 125_u8; };
-                next = next + 1_usize;
-            };
-        };
-    };
-    RenderResult { status: status, used: next }
-}
-
 fn append_report_edge(inout out: [u8; 4096], start: usize, human: bool, ending: bool) -> RenderResult !{panic} {
     var status = 9_u8;
     var next = start;
@@ -197,13 +103,6 @@ fn append_report_edge(inout out: [u8; 4096], start: usize, human: bool, ending: 
         };
     };
     RenderResult { status: status, used: next }
-}
-
-fn decimal_digits(value: u64) -> usize !{panic} {
-    var rest = value;
-    var digits = 1_usize;
-    while rest >= 10_u64 { rest = rest / 10_u64; digits = digits + 1_usize; };
-    digits
 }
 
 fn emit_report_literal(inout out: [u8; 4096], start: usize, offset: usize, length: usize) -> usize !{panic} {
@@ -227,73 +126,6 @@ fn emit_report_literal(inout out: [u8; 4096], start: usize, offset: usize, lengt
         index = index + 1_usize;
     };
     start + length
-}
-
-fn append_service(inout out: [u8; 4096], start: usize, key: ServiceKey, human: bool) -> RenderResult !{panic} {
-    var status = 9_u8;
-    var next = start;
-    if start <= 4096_usize && key.status == 0_u8 && key.length > 0_usize && key.length <= 256_usize {
-        let required = quoted_service_size(key, human);
-        status = required.status;
-        if status == 0_u8 {
-            status = 1_u8;
-            if required.used <= 4096_usize - start {
-                status = 0_u8;
-                out[next] = 34_u8; next = next + 1_usize;
-                var cursor = 0_usize;
-                while cursor < key.length {
-                    let unit = owned_scalar(key.bytes, cursor, key.length);
-                    let escaped = short_escape(unit.value);
-                    if escaped != 0_u8 {
-                        out[next] = 92_u8; next = next + 1_usize;
-                        out[next] = escaped; next = next + 1_usize;
-                    } else {
-                        if unit.value < 32_u32 || (human && unit.value >= 127_u32) {
-                            if unit.value <= 65535_u32 {
-                                next = emit_hex_quad(inout out, next, unit.value);
-                            } else {
-                                let scalar = unit.value - 65536_u32;
-                                next = emit_hex_quad(inout out, next, 55296_u32 + scalar / 1024_u32);
-                                next = emit_hex_quad(inout out, next, 56320_u32 + scalar % 1024_u32);
-                            };
-                        } else {
-                            var octet = cursor;
-                            let bytes = key.bytes;
-                            while octet < unit.next {
-                                out[next] = bytes[octet];
-                                next = next + 1_usize; octet = octet + 1_usize;
-                            };
-                        };
-                    };
-                    cursor = unit.next;
-                };
-                out[next] = 34_u8; next = next + 1_usize;
-            };
-        };
-    };
-    RenderResult { status: status, used: next }
-}
-
-fn quoted_service_size(key: ServiceKey, human: bool) -> RenderResult !{panic} {
-    // Validate the entire used key before capacity, never its poisoned tail.
-    var status = 0_u8;
-    var required = 2_usize;
-    var cursor = 0_usize;
-    while status == 0_u8 && cursor < key.length {
-        let unit = owned_scalar(key.bytes, cursor, key.length);
-        status = unit.status;
-        if status == 0_u8 {
-            if short_escape(unit.value) != 0_u8 { required = required + 2_usize; }
-            else {
-                if unit.value < 32_u32 || (human && unit.value >= 127_u32) {
-                    if unit.value <= 65535_u32 { required = required + 6_usize; }
-                    else { required = required + 12_usize; };
-                } else { required = required + (unit.next - cursor); };
-            };
-            cursor = unit.next;
-        };
-    };
-    RenderResult { status: status, used: required }
 }
 
 fn short_escape(value: u32) -> u8 !{} {
@@ -364,111 +196,6 @@ fn owned_scalar(bytes: [u8; 256], start: usize, end: usize) -> DecodedUnit !{pan
     DecodedUnit { status: status, next: next, value: value }
 }
 
-fn append_u64(inout out: [u8; 4096], start: usize, value: u64) -> RenderResult !{panic} {
-    var status = 9_u8;
-    var next = start;
-    if start <= 4096_usize {
-        var divisor = 1_u64;
-        var digits = 1_usize;
-        while value / divisor >= 10_u64 {
-            divisor = divisor * 10_u64;
-            digits = digits + 1_usize;
-        };
-        status = 1_u8;
-        if digits <= 4096_usize - start {
-            status = 0_u8;
-            var remainder = value;
-            while divisor > 0_u64 {
-                let digit = remainder / divisor;
-                var octet = 48_u8;
-                var count = 0_u64;
-                while count < digit { octet = octet + 1_u8; count = count + 1_u64; };
-                out[next] = octet;
-                next = next + 1_usize;
-                remainder = remainder % divisor;
-                divisor = divisor / 10_u64;
-            };
-        };
-    };
-    RenderResult { status: status, used: next }
-}
-
-fn fold_record(inout groups: [Group; 4096], inout order: [usize; 4096], used: usize, record: SelectedRecord, maximum_groups: usize, counter_max: u64) -> FoldResult !{panic} {
-    // Private statuses: propagate record failures;7 group cap,8 overflow,9 bad state.
-    // counter_max is a test seam; the application supplies the full u64 maximum.
-    var status = 9_u8;
-    var next_used = used;
-    if maximum_groups > 0_usize && maximum_groups <= 4096_usize && used <= maximum_groups && counter_max > 0_u64 {
-        status = record.status;
-        if status == 0_u8 && record.selected {
-            if record.length == 0_usize || record.length > 256_usize || record.duration_ms > 4294967295_u64 || record.level > 3_u8 { status = 9_u8; }
-            else {
-                let key = ServiceKey { status: 0_u8, length: record.length, bytes: record.bytes };
-                var slot = used;
-                var low = 0_usize;
-                var high = used;
-                // Private active order is a sorted permutation, established from empty.
-                // Use local indices: computed indices can snapshot whole arrays.
-                while status == 0_u8 && slot == used && low < high {
-                    let mid = low + (high - low) / 2_usize;
-                    let row = order[mid];
-                    if row >= used { status = 9_u8; }
-                    else {
-                        let old = groups[row];
-                        let comparison = compare_service(ServiceKey { status: 0_u8, length: old.length, bytes: old.bytes }, key);
-                        if comparison == 3_u8 { status = 9_u8; }
-                        else {
-                            if comparison == 1_u8 { slot = row; }
-                            else {
-                                if comparison == 0_u8 { low = mid + 1_usize; }
-                                else { high = mid; };
-                            };
-                        };
-                    };
-                };
-                if status == 0_u8 {
-                    if slot == used && used == maximum_groups { status = 7_u8; }
-                    else {
-                        var count = 0_u64;
-                        var sum = 0_u64;
-                        var maximum = 0_u64;
-                        var length = record.length;
-                        var bytes = record.bytes;
-                        if slot < used {
-                            let old = groups[slot];
-                            count = old.count; sum = old.sum; maximum = old.maximum;
-                            length = old.length; bytes = old.bytes;
-                        };
-                        if count >= counter_max || sum > counter_max || record.duration_ms > counter_max - sum { status = 8_u8; }
-                        else {
-                            if record.duration_ms > maximum { maximum = record.duration_ms; };
-                            groups[slot] = Group { length: length, bytes: bytes, count: count + 1_u64, sum: sum + record.duration_ms, maximum: maximum };
-                            if slot == used {
-                                next_used = insert_order(inout order, used, low);
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-    FoldResult { status: status, used: next_used }
-}
-
-fn insert_order(inout order: [usize; 4096], used: usize, position: usize) -> usize !{panic} {
-    // Keep the Group array out of the shift-loop frame and its logical bindings.
-    // Private caller checks used<4096 and position<=used before any mutation.
-    // ponytail: shifts at most4095 small indices; measure maintenance.
-    var cursor = used;
-    while cursor > position {
-        let previous = cursor - 1_usize;
-        order[cursor] = order[previous];
-        cursor = previous;
-    };
-    order[position] = used;
-    used + 1_usize
-}
-
 fn prepare_record(input: [u8; 65536], start: usize, end: usize, maximum_service: usize, storage: [u8; 256], filter: [u8; 256], filter_length: usize, enabled: bool, minimum: u8) -> SelectedRecord !{panic} {
     // Preflight and invocation validation precede this. Filters never suppress
     // record errors. Status6 is a private inconsistent-decoder failure, not a
@@ -504,6 +231,16 @@ fn own_service(input: [u8; 65536], start: usize, end: usize, storage: [u8; 256])
         status = 0_u8;
         var cursor = start;
         while status == 0_u8 && cursor < end {
+            let byte = input[cursor];
+            // Copy validated bytes directly unless a leading byte is close
+            // enough to the span end that its scalar could be truncated.
+            if byte != 92_u8 && (byte < 192_u8 || end - cursor >= 4_usize) {
+                if length == 256_usize { status = 3_u8; break; };
+                bytes[length] = byte;
+                length = length + 1_usize;
+                cursor = cursor + 1_usize;
+                continue;
+            };
             let unit = decoded_unit(input, cursor, end);
             if unit.status != 0_u8 || unit.next <= cursor || unit.next > end || unit.value > 1114111_u32 || (unit.value >= 55296_u32 && unit.value <= 57343_u32) {
                 status = 2_u8;
@@ -541,16 +278,7 @@ fn own_service(input: [u8; 65536], start: usize, end: usize, storage: [u8; 256])
 }
 
 fn scalar_octet(value: u32) -> u8 !{panic} {
-    // Private caller supplies0..255; eight positions avoid u8 weight overflow.
-    var result = 0_u8;
-    var divisor = 128_u32;
-    var weight = 128_u8;
-    while divisor > 0_u32 {
-        if (value / divisor) % 2_u32 == 1_u32 { result = result + weight; };
-        divisor = divisor / 2_u32;
-        weight = weight / 2_u8;
-    };
-    result
+    u8(value)
 }
 
 fn compare_service(left: ServiceKey, right: ServiceKey) -> u8 !{panic} {
@@ -586,7 +314,7 @@ fn parse_record(input: [u8; 65536], start: usize, end: usize, maximum_service: u
     var service_start = 0_usize;
     var service_end = 0_usize;
     var service_bytes = 0_usize;
-    var level = 0_u8;
+    var level = 4_u8; // No recognized level yet.
     var duration_ms = 0_u64;
     if maximum_service > 0_usize && maximum_service <= 256_usize {
         let parsed = parse_json(input, start, end);
@@ -595,18 +323,27 @@ fn parse_record(input: [u8; 65536], start: usize, end: usize, maximum_service: u
             status = 4_u8;
             if parsed.kind == 0_u8 {
                 var seen_service = false;
-                var seen_level = false;
                 var seen_duration = false;
                 var fields_valid = true;
-                var cursor = skip_json_space(input, start, end) + 1_usize;
-                cursor = skip_json_space(input, cursor, end);
-                while cursor < end && input[cursor] != 125_u8 {
+                // parse_json validated the entire object. Each scan_value below
+                // consumes a whole member value, including any nested strings.
+                // Between values only a root key can begin with a quote.
+                var cursor = start;
+                while cursor < end {
+                    if input[cursor] != 34_u8 { cursor = cursor + 1_usize; continue; };
                     let key_start = cursor + 1_usize;
                     let key = scan_string(input, cursor, end);
                     let key_end = key.next - 1_usize;
-                    let value_start = skip_json_space(input, skip_json_space(input, key.next, end) + 1_usize, end);
+                    // Only JSON whitespace and one colon can precede this
+                    // validated value. No legal value starts with either.
+                    var value_start = key.next;
+                    while value_start < end {
+                        let byte = input[value_start];
+                        if byte > 32_u8 && byte != 58_u8 { break; };
+                        value_start = value_start + 1_usize;
+                    };
                     let value = scan_value(input, value_start, end, 1_usize);
-                    if decoded_ascii_word(input, key_start, key_end, [115_u32,101_u32,114_u32,118_u32,105_u32,99_u32,101_u32,0_u32,0_u32,0_u32,0_u32], 7_usize) {
+                    if decoded_ascii_word(input, key_start, key_end, "service") {
                         seen_service = true;
                         if value.kind != 2_u8 { fields_valid = false; }
                         else {
@@ -615,45 +352,50 @@ fn parse_record(input: [u8; 65536], start: usize, end: usize, maximum_service: u
                             if service_start == service_end { fields_valid = false; };
                             var unit_cursor = service_start;
                             while unit_cursor < service_end {
-                                let unit = decoded_unit(input, unit_cursor, service_end);
+                                // parse_json proved complete escapes and paired surrogates.
+                                // Count each surrogate half as two of the pair's four bytes.
+                                let byte = input[unit_cursor];
+                                unit_cursor = unit_cursor + 1_usize;
                                 var width = 1_usize;
-                                if unit.value > 127_u32 { width = 2_usize; };
-                                if unit.value > 2047_u32 { width = 3_usize; };
-                                if unit.value > 65535_u32 { width = 4_usize; };
+                                if byte == 92_u8 {
+                                    if input[unit_cursor] == 117_u8 {
+                                        let high = hex_digit(input[unit_cursor + 1_usize]) * 16_u8
+                                            + hex_digit(input[unit_cursor + 2_usize]);
+                                        // Above U+007F if the high byte is nonzero or
+                                        // the next hex digit is '8' or above. D8..DF are surrogates.
+                                        if high != 0_u8 || input[unit_cursor + 3_usize] >= 56_u8 {
+                                            width = if high < 8_u8 || high / 8_u8 == 27_u8 { 2_usize } else { 3_usize };
+                                        };
+                                        unit_cursor = unit_cursor + 4_usize;
+                                    };
+                                    unit_cursor = unit_cursor + 1_usize;
+                                };
                                 service_bytes = service_bytes + width;
-                                unit_cursor = unit.next;
                             };
                         };
                     } else {
-                        if decoded_ascii_word(input, key_start, key_end, [108_u32,101_u32,118_u32,101_u32,108_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32], 5_usize) {
-                            seen_level = true;
-                            if value.kind != 2_u8 { fields_valid = false; }
-                            else {
-                                level = 4_u8;
+                        if decoded_ascii_word(input, key_start, key_end, "level") {
+                            if value.kind == 2_u8 {
                                 let payload_start = value_start + 1_usize;
                                 let payload_end = value.next - 1_usize;
-                                if decoded_ascii_word(input, payload_start, payload_end, [100_u32,101_u32,98_u32,117_u32,103_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32], 5_usize) { level = 0_u8; };
-                                if decoded_ascii_word(input, payload_start, payload_end, [105_u32,110_u32,102_u32,111_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32], 4_usize) { level = 1_u8; };
-                                if decoded_ascii_word(input, payload_start, payload_end, [119_u32,97_u32,114_u32,110_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32], 4_usize) { level = 2_u8; };
-                                if decoded_ascii_word(input, payload_start, payload_end, [101_u32,114_u32,114_u32,111_u32,114_u32,0_u32,0_u32,0_u32,0_u32,0_u32,0_u32], 5_usize) { level = 3_u8; };
-                                if level == 4_u8 { fields_valid = false; };
+                                if decoded_ascii_word(input, payload_start, payload_end, "debug") { level = 0_u8; };
+                                if decoded_ascii_word(input, payload_start, payload_end, "info") { level = 1_u8; };
+                                if decoded_ascii_word(input, payload_start, payload_end, "warn") { level = 2_u8; };
+                                if decoded_ascii_word(input, payload_start, payload_end, "error") { level = 3_u8; };
                             };
                         } else {
-                            if decoded_ascii_word(input, key_start, key_end, [100_u32,117_u32,114_u32,97_u32,116_u32,105_u32,111_u32,110_u32,95_u32,109_u32,115_u32], 11_usize) {
-                                seen_duration = true;
-                                if value.kind != 3_u8 { fields_valid = false; }
-                                else {
+                            if decoded_ascii_word(input, key_start, key_end, "duration_ms") {
+                                if value.kind == 3_u8 {
                                     let amount = decimal(input, value_start, value.next, 4294967295_u64);
-                                    if amount.valid { duration_ms = amount.value; }
-                                    else { fields_valid = false; };
+                                    seen_duration = amount.valid;
+                                    duration_ms = amount.value;
                                 };
                             };
                         };
                     };
-                    cursor = skip_json_space(input, value.next, end);
-                    if input[cursor] == 44_u8 { cursor = skip_json_space(input, cursor + 1_usize, end); };
+                    cursor = value.next;
                 };
-                if fields_valid && seen_service && seen_level && seen_duration {
+                if fields_valid && seen_service && level != 4_u8 && seen_duration {
                     status = 0_u8;
                     if service_bytes > maximum_service { status = 5_u8; };
                 };
@@ -664,15 +406,26 @@ fn parse_record(input: [u8; 65536], start: usize, end: usize, maximum_service: u
     else { LogRecord { status: status, service_start: 0_usize, service_end: 0_usize, service_bytes: 0_usize, level: 0_u8, duration_ms: 0_u64 } }
 }
 
-fn decoded_ascii_word(input: [u8; 65536], start: usize, end: usize, word: [u32; 11], length: usize) -> bool !{panic} {
-    // Payload already passed complete JSON/Unicode validation. Match all units.
-    var equal = start <= end && end <= 65536_usize && length <= 11_usize;
+fn decoded_ascii_word(input: [u8; 65536], start: usize, end: usize, word: text) -> bool !{panic} {
+    // All expected words are ASCII literals. Only the input may use escapes.
+    let length = text::byte_len(word);
+    var equal = start <= end && end <= 65536_usize;
     var cursor = start;
     var index = 0_usize;
     while equal && cursor < end && index < length {
-        let unit = decoded_unit(input, cursor, end);
-        equal = unit.status == 0_u8 && unit.next > cursor && unit.next <= end && unit.value == word[index];
-        cursor = unit.next;
+        let expected = match text::scalar_at(word, index) {
+            Option::Some(c) => u32(c),
+            Option::None => { break; },
+        };
+        let byte = input[cursor];
+        if byte < 128_u8 && byte != 92_u8 {
+            equal = u32(byte) == expected;
+            cursor = cursor + 1_usize;
+        } else {
+            let unit = decoded_unit(input, cursor, end);
+            equal = unit.status == 0_u8 && unit.next > cursor && unit.next <= end && unit.value == expected;
+            cursor = unit.next;
+        };
         index = index + 1_usize;
     };
     equal && cursor == end && index == length
@@ -700,11 +453,10 @@ fn parse_json(input: [u8; 65536], start: usize, end: usize) -> JsonScan !{panic}
 
 fn skip_json_space(input: [u8; 65536], start: usize, end: usize) -> usize !{panic} {
     var cursor = start;
-    var space = true;
-    while space && cursor < end {
+    while cursor < end {
         let byte = input[cursor];
-        space = byte == 32_u8 || byte == 9_u8 || byte == 10_u8 || byte == 13_u8;
-        if space { cursor = cursor + 1_usize; };
+        if byte != 32_u8 && byte != 9_u8 && byte != 10_u8 && byte != 13_u8 { break; };
+        cursor = cursor + 1_usize;
     };
     cursor
 }
@@ -717,26 +469,41 @@ fn scan_value(input: [u8; 65536], start: usize, end: usize, depth: usize) -> Jso
     if start >= end { status = 2_u8; }
     else {
         let first = input[start];
-        if first == 123_u8 || first == 91_u8 {
-            let object = first == 123_u8;
+        let object = first == 123_u8;
+        if object || first == 91_u8 {
             let closing = if object { 125_u8 } else { 93_u8 };
             kind = if object { 0_u8 } else { 1_u8 };
             if depth >= 32_usize { status = 2_u8; }
             else {
                 cursor = skip_json_space(input, start + 1_usize, end);
-                var done = false;
-                if cursor < end && input[cursor] == closing { cursor = cursor + 1_usize; done = true; };
-                while status == 0_u8 && done == false {
+                var done = cursor < end && input[cursor] == closing;
+                var initials = 0_u32;
+                if done { cursor = cursor + 1_usize; };
+                while status == 0_u8 && !done {
                     if object {
                         let key_start = cursor;
                         let key = scan_string(input, cursor, end);
                         if key.status != 0_u8 { status = 2_u8; }
                         else {
                             unicode_valid = unicode_valid && key.unicode_valid;
-                            cursor = skip_json_space(input, key.next, end);
+                            cursor = key.next;
+                            // Guard the whole-line call. Only skip_json_space
+                            // decides which bytes actually count as whitespace.
+                            if cursor < end && input[cursor] <= 32_u8 {
+                                cursor = skip_json_space(input, cursor, end);
+                            };
                             if cursor == end || input[cursor] != 58_u8 { status = 2_u8; }
                             else {
-                                if duplicate_or_invalid_prefix(input, start + 1_usize, key_start, key.next - 1_usize) { status = 2_u8; };
+                                // The validated colon guarantees two bytes after the opening
+                                // quote. Empty keys and escapes in either position can match
+                                // any bit. A one-byte key includes its closing quote.
+                                let lead = input[key_start + 1_usize];
+                                let second = input[key_start + 2_usize];
+                                let bits = if lead == 92_u8 { 4294967295_u32 }
+                                else if lead == 34_u8 || second == 92_u8 { 4294967295_u32 }
+                                else { 1_u32 << (u32(lead) + u32(second) & 31_u32) };
+                                if (initials & bits) != 0_u32 && duplicate_or_invalid_prefix(input, start + 1_usize, key_start, key.next - 1_usize) { status = 2_u8; };
+                                initials = initials | bits;
                                 cursor = skip_json_space(input, cursor + 1_usize, end);
                             };
                         };
@@ -749,9 +516,10 @@ fn scan_value(input: [u8; 65536], start: usize, end: usize, depth: usize) -> Jso
                             cursor = skip_json_space(input, value.next, end);
                             if cursor == end { status = 2_u8; }
                             else {
-                                if input[cursor] == closing { cursor = cursor + 1_usize; done = true; }
+                                let separator = input[cursor];
+                                if separator == closing { cursor = cursor + 1_usize; done = true; }
                                 else {
-                                    if input[cursor] == 44_u8 { cursor = skip_json_space(input, cursor + 1_usize, end); }
+                                    if separator == 44_u8 { cursor = skip_json_space(input, cursor + 1_usize, end); }
                                     else { status = 2_u8; };
                                 };
                             };
@@ -769,13 +537,15 @@ fn scan_value(input: [u8; 65536], start: usize, end: usize, depth: usize) -> Jso
                     status = number.status; cursor = number.next; kind = 3_u8;
                 } else {
                     kind = 4_u8;
-                    if first == 116_u8 && end - start >= 4_usize && input[start + 1_usize] == 114_u8 && input[start + 2_usize] == 117_u8 && input[start + 3_usize] == 101_u8 {
+                    let remaining = end - start;
+                    let second = start + 1_usize;
+                    if first == 116_u8 && remaining >= 4_usize && input[second] == 114_u8 && input[start + 2_usize] == 117_u8 && input[start + 3_usize] == 101_u8 {
                         cursor = start + 4_usize;
                     } else {
-                        if first == 102_u8 && end - start >= 5_usize && input[start + 1_usize] == 97_u8 && input[start + 2_usize] == 108_u8 && input[start + 3_usize] == 115_u8 && input[start + 4_usize] == 101_u8 {
+                        if first == 102_u8 && remaining >= 5_usize && input[second] == 97_u8 && input[start + 2_usize] == 108_u8 && input[start + 3_usize] == 115_u8 && input[start + 4_usize] == 101_u8 {
                             cursor = start + 5_usize;
                         } else {
-                            if first == 110_u8 && end - start >= 4_usize && input[start + 1_usize] == 117_u8 && input[start + 2_usize] == 108_u8 && input[start + 3_usize] == 108_u8 {
+                            if first == 110_u8 && remaining >= 4_usize && input[second] == 117_u8 && input[start + 2_usize] == 108_u8 && input[start + 3_usize] == 108_u8 {
                                 cursor = start + 4_usize; kind = 5_u8;
                             } else { status = 2_u8; };
                         };
@@ -790,10 +560,10 @@ fn scan_value(input: [u8; 65536], start: usize, end: usize, depth: usize) -> Jso
 
 fn duplicate_or_invalid_prefix(input: [u8; 65536], content_start: usize, key_start: usize, key_end: usize) -> bool !{panic} {
     // Earlier members of this object have already passed syntax/duplicate checks.
-    // ponytail: quadratic wide-object baseline; measure before a key-span index.
+    // Colliding prefixes still have quadratic worst-case cost.
     var duplicate = false;
     var cursor = skip_json_space(input, content_start, key_start);
-    while duplicate == false && cursor < key_start {
+    while !duplicate && cursor < key_start {
         let earlier = scan_string(input, cursor, key_start);
         if earlier.status != 0_u8 { duplicate = true; }
         else {
@@ -808,7 +578,7 @@ fn duplicate_or_invalid_prefix(input: [u8; 65536], content_start: usize, key_sta
                     var prefix_quoted = false;
                     var prefix_escaped = false;
                     var separated = false;
-                    while separated == false && cursor < key_start {
+                    while !separated && cursor < key_start {
                         let byte = input[cursor];
                         if prefix_quoted {
                             if prefix_escaped { prefix_escaped = false; }
@@ -832,7 +602,7 @@ fn duplicate_or_invalid_prefix(input: [u8; 65536], content_start: usize, key_sta
                         };
                         cursor = cursor + 1_usize;
                     };
-                    if separated == false { duplicate = true; };
+                    if !separated { duplicate = true; };
                     cursor = skip_json_space(input, cursor, key_start);
                 };
             };
@@ -936,8 +706,14 @@ fn decoded_unit(input: [u8; 65536], start: usize, end: usize) -> DecodedUnit !{p
                     if escape == 117_u8 {
                         if end - start < 6_usize { status = 2_u8; }
                         else {
-                            value = hex_quad(input, cursor);
-                            cursor = start + 6_usize;
+                            // Read the validated first quad here, without passing
+                            // the entire line again. Only a pair needs lookahead.
+                            while cursor < start + 6_usize {
+                                let byte = input[cursor];
+                                value = value * 16_u32;
+                                if byte != 48_u8 { value = value + widen_byte(hex_digit(byte)); };
+                                cursor = cursor + 1_usize;
+                            };
                             if value >= 55296_u32 && value <= 56319_u32 && end - cursor >= 6_usize {
                                 if input[cursor] == 92_u8 && input[cursor + 1_usize] == 117_u8 {
                                     let low = hex_quad(input, cursor + 2_usize);
@@ -949,12 +725,10 @@ fn decoded_unit(input: [u8; 65536], start: usize, end: usize) -> DecodedUnit !{p
                             };
                         };
                     } else {
-                        value = widen_byte(escape);
-                        if escape == 98_u8 { value = 8_u32; };
-                        if escape == 102_u8 { value = 12_u32; };
-                        if escape == 110_u8 { value = 10_u32; };
-                        if escape == 114_u8 { value = 13_u32; };
-                        if escape == 116_u8 { value = 9_u32; };
+                        value = match escape {
+                            98_u8 => 8_u32, 102_u8 => 12_u32, 110_u8 => 10_u32,
+                            114_u8 => 13_u32, 116_u8 => 9_u32, _ => widen_byte(escape),
+                        };
                     };
                 };
             } else {
@@ -979,16 +753,8 @@ fn decoded_unit(input: [u8; 65536], start: usize, end: usize) -> DecodedUnit !{p
     else { DecodedUnit { status: status, next: cursor, value: value } }
 }
 
-fn widen_byte(byte: u8) -> u32 !{panic} {
-    var remaining = byte;
-    var value = 0_u32;
-    var bit = 1_u32;
-    while remaining > 0_u8 {
-        if remaining % 2_u8 == 1_u8 { value = value + bit; };
-        remaining = remaining / 2_u8;
-        bit = bit * 2_u32;
-    };
-    value
+fn widen_byte(byte: u8) -> u32 !{} {
+    u32(byte)
 }
 
 fn hex_quad(input: [u8; 65536], start: usize) -> u32 !{panic} {
@@ -1017,13 +783,15 @@ fn scan_string(input: [u8; 65536], start: usize, end: usize) -> StringScan !{pan
     var closed = false;
     var unicode_valid = true;
     var pending_high = false;
-    while status == 0_u8 && closed == false && cursor < end {
+    while status == 0_u8 && !closed && cursor < end {
         let byte = input[cursor];
         cursor = cursor + 1_usize;
         if byte == 34_u8 {
             closed = true;
             if pending_high { unicode_valid = false; };
         } else {
+            // A pending high surrogate makes even an ordinary byte significant.
+            if byte >= 32_u8 && byte != 92_u8 && !pending_high { continue; };
             var high = false;
             var low = false;
             if byte < 32_u8 { status = 2_u8; }
@@ -1049,21 +817,23 @@ fn scan_string(input: [u8; 65536], start: usize, end: usize) -> StringScan !{pan
                                 cursor = cursor + 4_usize;
                             };
                         } else {
-                            if escape != 34_u8 && escape != 92_u8 && escape != 47_u8 && escape != 98_u8 && escape != 102_u8 && escape != 110_u8 && escape != 114_u8 && escape != 116_u8 {
-                                status = 2_u8;
+                            status = match escape {
+                                34_u8 => 0_u8, 92_u8 => 0_u8, 47_u8 => 0_u8, 98_u8 => 0_u8,
+                                102_u8 => 0_u8, 110_u8 => 0_u8, 114_u8 => 0_u8, 116_u8 => 0_u8,
+                                _ => 2_u8,
                             };
                         };
                     };
                 };
             };
             if status == 0_u8 {
-                if pending_high && low == false { unicode_valid = false; };
-                if low && pending_high == false { unicode_valid = false; };
+                // A low surrogate is required exactly when the prior escape was high.
+                if pending_high != low { unicode_valid = false; };
                 pending_high = high;
             };
         };
     };
-    if status == 0_u8 && closed == false { status = 2_u8; };
+    if status == 0_u8 && !closed { status = 2_u8; };
     if status == 0_u8 { StringScan { status: status, next: cursor, unicode_valid: unicode_valid } }
     else { StringScan { status: status, next: start, unicode_valid: false } }
 }
@@ -1074,39 +844,6 @@ fn hex_digit(byte: u8) -> u8 !{panic} {
     if byte >= 65_u8 && byte <= 70_u8 { digit = byte - 55_u8; };
     if byte >= 97_u8 && byte <= 102_u8 { digit = byte - 87_u8; };
     digit
-}
-
-fn valid_utf8(input: [u8; 65536], start: usize, end: usize) -> bool !{panic} {
-    var valid = start <= end && end <= 65536_usize;
-    var cursor = start;
-    while valid && cursor < end {
-        let first = input[cursor];
-        var width = 0_usize;
-        if first <= 127_u8 { width = 1_usize; };
-        if first >= 194_u8 && first <= 223_u8 { width = 2_usize; };
-        if first >= 224_u8 && first <= 239_u8 { width = 3_usize; };
-        if first >= 240_u8 && first <= 244_u8 { width = 4_usize; };
-        if width == 0_usize || end - cursor < width {
-            valid = false;
-        } else {
-            if width > 1_usize {
-                let second = input[cursor + 1_usize];
-                valid = second >= 128_u8 && second <= 191_u8;
-                if first == 224_u8 { valid = valid && second >= 160_u8; };
-                if first == 237_u8 { valid = valid && second <= 159_u8; };
-                if first == 240_u8 { valid = valid && second >= 144_u8; };
-                if first == 244_u8 { valid = valid && second <= 143_u8; };
-            };
-            var offset = 2_usize;
-            while valid && offset < width {
-                let continuation = input[cursor + offset];
-                valid = continuation >= 128_u8 && continuation <= 191_u8;
-                offset = offset + 1_usize;
-            };
-            cursor = cursor + width;
-        };
-    };
-    valid
 }
 
 fn preflight(input: [u8; 65536], start: usize, end: usize, maximum_line: usize, maximum_depth: usize) -> u8 !{panic} {
@@ -1159,6 +896,69 @@ fn preflight(input: [u8; 65536], start: usize, end: usize, maximum_line: usize, 
     result
 }
 
+// Standalone kernel helpers only
+fn valid_utf8(input: [u8; 65536], start: usize, end: usize) -> bool !{panic} {
+    var valid = start <= end && end <= 65536_usize;
+    var cursor = start;
+    while valid && cursor < end {
+        let first = input[cursor];
+        if first <= 127_u8 {
+            cursor = cursor + 1_usize;
+            continue;
+        };
+        var width = 0_usize;
+        if first >= 194_u8 && first <= 223_u8 { width = 2_usize; };
+        if first >= 224_u8 && first <= 239_u8 { width = 3_usize; };
+        if first >= 240_u8 && first <= 244_u8 { width = 4_usize; };
+        if width == 0_usize || end - cursor < width {
+            valid = false;
+        } else {
+            let second = input[cursor + 1_usize];
+            valid = second >= 128_u8 && second <= 191_u8;
+            if first == 224_u8 { valid = valid && second >= 160_u8; };
+            if first == 237_u8 { valid = valid && second <= 159_u8; };
+            if first == 240_u8 { valid = valid && second >= 144_u8; };
+            if first == 244_u8 { valid = valid && second <= 143_u8; };
+            var offset = 2_usize;
+            while valid && offset < width {
+                let continuation = input[cursor + offset];
+                valid = continuation >= 128_u8 && continuation <= 191_u8;
+                offset = offset + 1_usize;
+            };
+            cursor = cursor + width;
+        };
+    };
+    valid
+}
+
+fn decimal_digits(value: u64) -> usize !{panic} {
+    var rest = value;
+    var digits = 1_usize;
+    while rest >= 10_u64 { rest = rest / 10_u64; digits = digits + 1_usize; };
+    digits
+}
+
+fn append_u64(inout out: [u8; 4096], start: usize, value: u64) -> RenderResult !{panic} {
+    var status = 9_u8;
+    var next = start;
+    if start <= 4096_usize {
+        let digits = decimal_digits(value);
+        status = 1_u8;
+        if digits <= 4096_usize - start {
+            status = 0_u8;
+            next = start + digits;
+            var cursor = next;
+            var remainder = value;
+            while cursor > start {
+                cursor = cursor - 1_usize;
+                out[cursor] = 48_u8 + u8(remainder % 10_u64);
+                remainder = remainder / 10_u64;
+            };
+        };
+    };
+    RenderResult { status: status, used: next }
+}
+
 fn decimal(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
     var valid = start < end && end <= 65536_usize;
     var cursor = start;
@@ -1171,12 +971,7 @@ fn decimal(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decima
         if byte < 48_u8 || byte > 57_u8 {
             valid = false;
         } else {
-            var remainder = byte - 48_u8;
-            var digit = 0_u64;
-            while remainder > 0_u8 {
-                digit = digit + 1_u64;
-                remainder = remainder - 1_u8;
-            };
+            let digit = u64(byte - 48_u8);
             if value > maximum / 10_u64 || (value == maximum / 10_u64 && digit > maximum % 10_u64) {
                 valid = false;
             } else {
@@ -1191,4 +986,241 @@ fn decimal(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decima
 
 fn main(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
     decimal(input, start, end, maximum)
+}
+
+fn append_group(inout out: [u8; 4096], start: usize, group: Group, human: bool, comma: bool) -> RenderResult !{panic} {
+    var status = 9_u8;
+    var next = start;
+    if start <= 4096_usize && group.length > 0_usize && group.length <= 256_usize && group.count > 0_u64 && group.maximum <= 4294967295_u64 && group.sum >= group.maximum {
+        let key = ServiceKey { status: 0_u8, length: group.length, bytes: group.bytes };
+        let quoted = quoted_service_size(key, human);
+        status = quoted.status;
+        if status == 0_u8 {
+            var required = quoted.used + decimal_digits(group.count) + decimal_digits(group.sum) + decimal_digits(group.maximum);
+            if human { required = required + 4_usize; }
+            else {
+                required = required + 59_usize;
+                if comma { required = required + 1_usize; };
+            };
+            status = 1_u8;
+            if required <= 4096_usize - start {
+                status = 0_u8;
+                if human == false {
+                    if comma { out[next] = 44_u8; next = next + 1_usize; };
+                    next = emit_report_literal(inout out, next, 60_usize, 11_usize);
+                };
+                let service = append_service(inout out, next, key, human);
+                next = service.used;
+                if human { out[next] = 9_u8; next = next + 1_usize; }
+                else { next = emit_report_literal(inout out, next, 71_usize, 9_usize); };
+                let count = append_u64(inout out, next, group.count);
+                next = count.used;
+                if human { out[next] = 9_u8; next = next + 1_usize; }
+                else { next = emit_report_literal(inout out, next, 80_usize, 19_usize); };
+                let sum = append_u64(inout out, next, group.sum);
+                next = sum.used;
+                if human { out[next] = 9_u8; next = next + 1_usize; }
+                else { next = emit_report_literal(inout out, next, 99_usize, 19_usize); };
+                let maximum = append_u64(inout out, next, group.maximum);
+                next = maximum.used;
+                if human { out[next] = 10_u8; } else { out[next] = 125_u8; };
+                next = next + 1_usize;
+            };
+        };
+    };
+    RenderResult { status: status, used: next }
+}
+
+fn append_service(inout out: [u8; 4096], start: usize, key: ServiceKey, human: bool) -> RenderResult !{panic} {
+    var status = 9_u8;
+    var next = start;
+    if start <= 4096_usize && key.status == 0_u8 && key.length > 0_usize && key.length <= 256_usize {
+        let required = quoted_service_size(key, human);
+        status = required.status;
+        if status == 0_u8 {
+            status = 1_u8;
+            if required.used <= 4096_usize - start {
+                status = 0_u8;
+                out[next] = 34_u8; next = next + 1_usize;
+                var cursor = 0_usize;
+                while cursor < key.length {
+                    let unit = owned_scalar(key.bytes, cursor, key.length);
+                    let escaped = short_escape(unit.value);
+                    if escaped != 0_u8 {
+                        out[next] = 92_u8; next = next + 1_usize;
+                        out[next] = escaped; next = next + 1_usize;
+                    } else {
+                        if unit.value < 32_u32 || (human && unit.value >= 127_u32) {
+                            if unit.value <= 65535_u32 {
+                                next = emit_hex_quad(inout out, next, unit.value);
+                            } else {
+                                let scalar = unit.value - 65536_u32;
+                                next = emit_hex_quad(inout out, next, 55296_u32 + scalar / 1024_u32);
+                                next = emit_hex_quad(inout out, next, 56320_u32 + scalar % 1024_u32);
+                            };
+                        } else {
+                            var octet = cursor;
+                            let bytes = key.bytes;
+                            while octet < unit.next {
+                                out[next] = bytes[octet];
+                                next = next + 1_usize; octet = octet + 1_usize;
+                            };
+                        };
+                    };
+                    cursor = unit.next;
+                };
+                out[next] = 34_u8; next = next + 1_usize;
+            };
+        };
+    };
+    RenderResult { status: status, used: next }
+}
+
+fn quoted_service_size(key: ServiceKey, human: bool) -> RenderResult !{panic} {
+    // Validate the entire used key before capacity, never its poisoned tail.
+    var status = 0_u8;
+    var required = 2_usize;
+    var cursor = 0_usize;
+    while status == 0_u8 && cursor < key.length {
+        let unit = owned_scalar(key.bytes, cursor, key.length);
+        status = unit.status;
+        if status == 0_u8 {
+            if short_escape(unit.value) != 0_u8 { required = required + 2_usize; }
+            else {
+                if unit.value < 32_u32 || (human && unit.value >= 127_u32) {
+                    if unit.value <= 65535_u32 { required = required + 6_usize; }
+                    else { required = required + 12_usize; };
+                } else { required = required + (unit.next - cursor); };
+            };
+            cursor = unit.next;
+        };
+    };
+    RenderResult { status: status, used: required }
+}
+
+fn process_line(inout groups: [Group; 4096], inout order: [usize; 4096], used: usize, input: [u8; 65536], start: usize, end: usize, maximum_line: usize, maximum_depth: usize, maximum_service: usize, storage: [u8; 256], filter: [u8; 256], filter_length: usize, enabled: bool, minimum: u8, maximum_groups: usize, counter_max: u64) -> LineResult !{panic} {
+    // Validated invocation and a physical line without its LF/CRLF terminator.
+    // Stages disambiguate overlapping private codes; no new public category.
+    let checked = preflight(input, start, end, maximum_line, maximum_depth);
+    var result = LineResult { stage: 1_u8, status: checked, used: used };
+    if checked == 0_u8 {
+        let record = prepare_record(input, start, end, maximum_service, storage, filter, filter_length, enabled, minimum);
+        result = LineResult { stage: 2_u8, status: record.status, used: used };
+        if record.status == 0_u8 {
+            let folded = fold_record(inout groups, inout order, used, record, maximum_groups, counter_max);
+            var stage = 3_u8;
+            if folded.status == 0_u8 { stage = 0_u8; };
+            result = LineResult { stage: stage, status: folded.status, used: folded.used };
+        };
+    };
+    result
+}
+
+fn render_next(groups: [Group; 4096], order: [usize; 4096], used: usize, inout out: [u8; 4096], inout cursor: ReportCursor, human: bool) -> RenderResult !{panic} {
+    // Caller keeps groups/order/used/mode fixed and starts only after valid EOF.
+    // Deliver this chunk (including partial writes) before requesting the next.
+    var part = RenderResult { status: cursor.status, used: 0_usize };
+    if cursor.status == 0_u8 {
+        part = RenderResult { status: 9_u8, used: 0_usize };
+        var next = cursor.next;
+        if used <= 4096_usize {
+            let terminal = used + 2_usize;
+            if next <= terminal {
+                if next == terminal { part = RenderResult { status: 0_u8, used: 0_usize }; }
+                else {
+                    if next == 0_usize { part = append_report_edge(inout out, 0_usize, human, false); }
+                    else {
+                        if next == used + 1_usize { part = append_report_edge(inout out, 0_usize, human, true); }
+                        else {
+                            let rank = next - 1_usize;
+                            let row = order[rank];
+                            if row < used {
+                                let group = groups[row];
+                                part = append_group(inout out, 0_usize, group, human, next > 1_usize);
+                            };
+                        };
+                    };
+                    if part.status == 0_u8 { next = next + 1_usize; };
+                };
+            };
+        };
+        cursor = ReportCursor { status: part.status, next: next };
+    };
+    part
+}
+
+fn fold_record(inout groups: [Group; 4096], inout order: [usize; 4096], used: usize, record: SelectedRecord, maximum_groups: usize, counter_max: u64) -> FoldResult !{panic} {
+    // Private statuses: propagate record failures;7 group cap,8 overflow,9 bad state.
+    // counter_max is a test seam; the application supplies the full u64 maximum.
+    var status = 9_u8;
+    var next_used = used;
+    if maximum_groups > 0_usize && maximum_groups <= 4096_usize && used <= maximum_groups && counter_max > 0_u64 {
+        status = record.status;
+        if status == 0_u8 && record.selected {
+            if record.length == 0_usize || record.length > 256_usize || record.duration_ms > 4294967295_u64 || record.level > 3_u8 { status = 9_u8; }
+            else {
+                let key = ServiceKey { status: 0_u8, length: record.length, bytes: record.bytes };
+                var slot = used;
+                var low = 0_usize;
+                var high = used;
+                // Private active order is a sorted permutation, established from empty.
+                // Use local indices: computed indices can snapshot whole arrays.
+                while status == 0_u8 && slot == used && low < high {
+                    let mid = low + (high - low) / 2_usize;
+                    let row = order[mid];
+                    if row >= used { status = 9_u8; }
+                    else {
+                        let old = groups[row];
+                        let comparison = compare_service(ServiceKey { status: 0_u8, length: old.length, bytes: old.bytes }, key);
+                        if comparison == 3_u8 { status = 9_u8; }
+                        else {
+                            if comparison == 1_u8 { slot = row; }
+                            else {
+                                if comparison == 0_u8 { low = mid + 1_usize; }
+                                else { high = mid; };
+                            };
+                        };
+                    };
+                };
+                if status == 0_u8 {
+                    if slot == used && used == maximum_groups { status = 7_u8; }
+                    else {
+                        var count = 0_u64;
+                        var sum = 0_u64;
+                        var maximum = 0_u64;
+                        var length = record.length;
+                        var bytes = record.bytes;
+                        if slot < used {
+                            let old = groups[slot];
+                            count = old.count; sum = old.sum; maximum = old.maximum;
+                            length = old.length; bytes = old.bytes;
+                        };
+                        if count >= counter_max || sum > counter_max || record.duration_ms > counter_max - sum { status = 8_u8; }
+                        else {
+                            if record.duration_ms > maximum { maximum = record.duration_ms; };
+                            groups[slot] = Group { length: length, bytes: bytes, count: count + 1_u64, sum: sum + record.duration_ms, maximum: maximum };
+                            if slot == used {
+                                next_used = insert_order(inout order, used, low);
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    FoldResult { status: status, used: next_used }
+}
+
+fn insert_order(inout order: [usize; 4096], used: usize, position: usize) -> usize !{panic} {
+    // Keep the Group array out of the shift-loop frame and its logical bindings.
+    // Private caller checks used<4096 and position<=used before any mutation.
+    // ponytail: shifts at most4095 small indices; measure maintenance.
+    var cursor = used;
+    while cursor > position {
+        let previous = cursor - 1_usize;
+        order[cursor] = order[previous];
+        cursor = previous;
+    };
+    order[position] = used;
+    used + 1_usize
 }

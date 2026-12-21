@@ -721,6 +721,25 @@ pub fn compile_log_stream_source(
     compile_pipeline(bytes, target, limits, true, &mut None)
 }
 
+pub(super) const SHARED: &[u8] =
+    include_bytes!("../../../examples/log-analysis/shared/shared.anvl");
+
+/// Private fixed-source log profile. The caller supplies only pkg:cli/main.
+#[doc(hidden)]
+pub fn compile_log_stream_source_with_shared(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+) -> Result<Compilation, String> {
+    compile_pipeline(
+        bytes,
+        target,
+        limits,
+        SourceMode::LogStreamWithShared,
+        &mut None,
+    )
+}
+
 fn default_semantic_limits() -> Result<SemanticLimits, String> {
     SemanticLimits::new(
         64, 512, 2048, 65_536, 512, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512, 524_288,
@@ -869,6 +888,7 @@ fn parse_source(
 enum SourceMode<'a> {
     Standalone,
     LogStream,
+    LogStreamWithShared,
     Resident(&'a mut ResidentCompiler),
 }
 
@@ -918,7 +938,19 @@ fn compile_pipeline_inner<'a, S>(
     capture_sources: bool,
 ) -> Result<Compilation<S>, String> {
     let mut mode = mode.into();
-    let log_stream = matches!(mode, SourceMode::LogStream);
+    let with_shared = matches!(mode, SourceMode::LogStreamWithShared);
+    let log_stream = with_shared || matches!(mode, SourceMode::LogStream);
+    if with_shared
+        && bytes
+            .len()
+            .checked_add(SHARED.len())
+            .is_none_or(|n| n > limits.max_source_bytes)
+    {
+        return Err(format!(
+            "main and shared exceed {} source bytes",
+            limits.max_source_bytes
+        ));
+    }
     let mut timer = CompileTimer::new();
     let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
     timer.finish("parse");
@@ -942,7 +974,13 @@ fn compile_pipeline_inner<'a, S>(
     let library = log_stream
         .then(|| parse_source(TYPES, limits.max_source_bytes, &mut None))
         .transpose()?;
+    let shared = with_shared
+        .then(|| parse_source(SHARED, limits.max_source_bytes, &mut None))
+        .transpose()?;
     let mut inputs = vec![input];
+    if let Some(shared) = &shared {
+        inputs.push(ModuleInput::new("pkg:cli", "shared", shared));
+    }
     let trusted = library
         .as_ref()
         .map(|_| TrustedLogStream::authenticate(TYPES, CATALOG))
@@ -958,7 +996,7 @@ fn compile_pipeline_inner<'a, S>(
         resolve_graph_with_log_stream(
             &inputs,
             ResolveLimits::new(
-                2,
+                if with_shared { 3 } else { 2 },
                 limits.max_declarations,
                 64,
                 100_000,
@@ -992,6 +1030,20 @@ fn compile_pipeline_inner<'a, S>(
                     "Source exceeds the limit of {} declarations.",
                     limits.max_declarations
                 ),
+            });
+        } else if matches!(mode, SourceMode::Standalone)
+            && matches!(
+                error,
+                anvl_resolve::ResolveError::LimitExceeded(anvl_resolve::ResolveLimit::Imports)
+            )
+            && let Some(token) = parsed.root().tokens().find(|token| {
+                token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::KwUse)
+            })
+        {
+            *diagnostic = Some(CompilationDiagnostic {
+                code: "CLI0001",
+                offset: token.text_range().start,
+                message: "This CLI cannot load user modules yet. Remove the import and put the definitions in this file.".into(),
             });
         }
         debug(error)
@@ -1258,7 +1310,11 @@ fn compile_pipeline_inner<'a, S>(
     let semantic = retain_semantic(semantic, &parsed, module, &checked)?;
     timer.finish("source metadata");
     let mut source_locations = Vec::new();
-    let graph = if log_stream {
+    let graph = if with_shared {
+        crate::elaborate_log_stream_with_shared(
+            &inputs, &resolved, &checked, &elaboration, entry, target, limits.elaboration,
+        )
+    } else if log_stream {
         elaborate_log_stream_module(
             &inputs,
             &resolved,
@@ -1371,6 +1427,7 @@ fn compile_pipeline_inner<'a, S>(
     drop(generic_names);
     drop(elaboration);
     drop(inputs);
+    drop(shared);
     drop(library);
     drop(parsed);
     drop(checked);
@@ -1690,5 +1747,167 @@ fn source_diagnostic(code: &'static str, offset: usize) -> CompilationDiagnostic
             .find(|issue| issue.code == code)
             .map_or("Source was rejected.", |issue| issue.summary)
             .to_owned(),
+    }
+}
+
+#[test]
+fn shared_stream_requires_exact_sources_profile_and_main() {
+    use crate::{ElaborationError, elaborate_log_stream_with_shared};
+    const TYPES: &[u8] = include_bytes!("../../../examples/log-analysis/log-stream-0.1/types.anvl");
+    const CATALOG: &[u8] =
+        include_bytes!("../../../examples/log-analysis/log-stream-0.1/bindings.json");
+    let limits = CompilationLimits::default();
+    let parse = |bytes: &[u8]| parse_source(bytes, limits.max_source_bytes, &mut None).unwrap();
+    let app = parse(b"module main; fn main() -> u8 !{} { 7_u8 }");
+    let shared = parse(SHARED);
+    let changed = parse(b"module shared; pub fn flush() -> u8 !{} { 7_u8 }");
+    // Independently checked substitutes distinguish exact bytes from a
+    // matching source snapshot. Neither may act as the embedded helper.
+    let other = parse(b"module shared; pub fn decimal_begin() -> u8 !{} { 7_u8 }");
+    let bound = parse(
+        b"module shared; use log_stream::{flush, FlushResult};
+        pub fn decimal_begin() -> FlushResult !{io} { flush(1_u8) }",
+    );
+    let library = parse(TYPES);
+    let main = ModuleInput::new("pkg:cli", "main", &app);
+    let fixed = ModuleInput::new("pkg:cli", "shared", &shared);
+    let stream = ModuleInput::new("pkg:anvl-log-stream-0.1", "log_stream", &library);
+    let profile = TrustedLogStream::authenticate(TYPES, CATALOG).unwrap();
+    let resolve = ResolveLimits::new(
+        3,
+        limits.max_declarations,
+        64,
+        100_000,
+        64,
+        limits.max_resolution_input_bytes,
+    );
+    let workers = std::num::NonZeroUsize::MIN;
+    let target = TargetPointerWidth::W64;
+    for (trusted, source) in [
+        (true, &shared),
+        (false, &shared),
+        (true, &other),
+        (true, &bound),
+    ] {
+        let inputs = [main, ModuleInput::new("pkg:cli", "shared", source), stream];
+        let resolved = if trusted {
+            resolve_graph_with_log_stream(&inputs, resolve, &profile)
+        } else {
+            resolve_graph(&inputs, resolve)
+        }
+        .unwrap();
+        let checked = check_modules_with_workers(
+            &inputs,
+            &resolved,
+            limits.type_check,
+            CheckMode::Build,
+            ConstConfig::core0(64).unwrap(),
+            PatternConfig::core0(),
+            workers,
+        )
+        .unwrap();
+        assert!(checked.is_build_accepted());
+        let semantic = materialize_checked_modules_with_workers(
+            &inputs,
+            &resolved,
+            &checked,
+            hash_context().unwrap(),
+            limits.semantic,
+            64,
+            1,
+            workers,
+        )
+        .unwrap();
+        let entry = resolved
+            .module("pkg:cli", "main")
+            .unwrap()
+            .symbol("main")
+            .unwrap()
+            .id();
+        let helper = resolved
+            .module("pkg:cli", "shared")
+            .unwrap()
+            .symbol("decimal_begin")
+            .unwrap()
+            .id();
+        let lower = |set: &[ModuleInput<'_>], id: &str| {
+            elaborate_log_stream_with_shared(
+                set,
+                &resolved,
+                &checked,
+                semantic.as_ref(),
+                id,
+                target,
+                limits.elaboration,
+            )
+        };
+        if !trusted || source.source_identity() != shared.source_identity() {
+            assert_eq!(
+                lower(&inputs, entry).unwrap_err(),
+                ElaborationError::InvalidInput
+            );
+            continue;
+        }
+        let graph = lower(&inputs, entry).unwrap();
+        assert_eq!(graph.definitions().len(), 6);
+        assert_eq!(
+            graph.definitions()[graph.entry().get() as usize].subject(),
+            semantic.subject(entry).unwrap()
+        );
+        assert_eq!(
+            lower(&inputs, helper).unwrap_err(),
+            ElaborationError::InvalidInput
+        );
+        for bad in [
+            &[main, stream][..],
+            &[main, main, stream],
+            &[main, fixed, stream, stream],
+            &[
+                main,
+                ModuleInput::new("pkg:other", "shared", &shared),
+                stream,
+            ],
+            &[
+                main,
+                ModuleInput::new("pkg:cli", "shared", &changed),
+                stream,
+            ],
+            &[
+                main,
+                fixed,
+                ModuleInput::new("pkg:cli", "log_stream", &library),
+            ],
+        ] {
+            assert_eq!(
+                lower(bad, entry).unwrap_err(),
+                ElaborationError::InvalidInput
+            );
+        }
+        assert_eq!(
+            elaborate_log_stream_module(
+                &inputs,
+                &resolved,
+                &checked,
+                &semantic,
+                entry,
+                target,
+                limits.elaboration
+            )
+            .unwrap_err(),
+            ElaborationError::InvalidInput
+        );
+        assert_eq!(
+            crate::elaborate_checked_modules(
+                &inputs,
+                &resolved,
+                &checked,
+                &semantic,
+                entry,
+                target,
+                limits.elaboration
+            )
+            .unwrap_err(),
+            ElaborationError::InvalidInput
+        );
     }
 }

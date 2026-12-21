@@ -1,0 +1,99 @@
+module main;
+use shared::{DecimalState, decimal_begin, decimal_push};
+
+struct CsvSummary {
+    status: u8,
+    name_length: usize,
+    number_start: usize,
+    number_end: usize,
+    number_valid: bool,
+    value: u32,
+}
+
+struct FieldState {
+    phase: u8,
+    name_length: usize,
+    number: bool,
+    number_start: usize,
+    number_end: usize,
+    next: usize,
+    decimal: DecimalState,
+}
+
+fn csv_fields_begin(start: usize) -> FieldState !{} {
+    FieldState {
+        phase: 0_u8, name_length: 0_usize,
+        number: false, number_start: start, number_end: start, next: start,
+        decimal: decimal_begin(),
+    }
+}
+
+// Carry absolute offsets across framed, UTF-8 validated blocks.
+fn csv_fields_push(state: FieldState, inout name: [u8; 256], block: [u8; 64], start: usize, end: usize) -> FieldState !{panic} {
+    // Phase: start 0, bare 1, quoted 2, pending quote 3, bad 4.
+    var phase = state.phase;
+    var length = state.name_length;
+    var number = state.number;
+    var first = state.number_start;
+    var last = state.number_end;
+    var next = state.next;
+    var decimal = state.decimal;
+    var i = start;
+    while i < end && phase != 4_u8 {
+        let byte = block[i];
+        var content = false;
+        if byte == 44_u8 && phase != 2_u8 {
+            if number { phase = 4_u8; }
+            else {
+                phase = 0_u8;
+                number = true;
+                first = next + 1_usize;
+            };
+        } else if byte == 34_u8 {
+            if phase == 1_u8 { phase = 4_u8; }
+            else if phase == 2_u8 {
+                phase = 3_u8;
+                if number { last = next; };
+            } else {
+                if phase == 0_u8 && number { first = next + 1_usize; };
+                content = phase == 3_u8;
+                phase = 2_u8;
+            };
+        } else if phase == 3_u8 {
+            phase = 4_u8;
+        } else {
+            if phase == 0_u8 { phase = 1_u8; };
+            content = true;
+        };
+        if content {
+            if number {
+                if decimal.valid { decimal = decimal_push(decimal, byte, 4294967295_u64); };
+            } else if length < 257_usize {
+                // Saturate at 257 and keep checking structure.
+                if length < 256_usize { name[length] = byte; };
+                length = length + 1_usize;
+            };
+        };
+        i = i + 1_usize;
+        next = next + 1_usize;
+    };
+    FieldState {
+        phase, name_length: length, number, number_start: first, number_end: last, next, decimal,
+    }
+}
+
+fn csv_fields_finish(state: FieldState) -> CsvSummary !{panic} {
+    let status = if !state.number || state.phase == 2_u8 || state.phase == 4_u8 { 1_u8 }
+        else if state.name_length == 0_usize { 2_u8 }
+        else if state.name_length > 256_usize { 3_u8 }
+        else { 0_u8 };
+    let number_valid = status == 0_u8 && state.decimal.valid && state.decimal.seen;
+    CsvSummary {
+        status,
+        name_length: if status == 0_u8 { state.name_length } else { 0_usize },
+        number_start: state.number_start,
+        number_end: if state.phase == 3_u8 { state.number_end } else { state.next },
+        number_valid,
+        value: if number_valid { u32(state.decimal.value) } else { 0_u32 },
+    }
+}

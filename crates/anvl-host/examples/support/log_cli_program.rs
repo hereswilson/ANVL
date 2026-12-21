@@ -27,6 +27,10 @@ impl Invocation {
         &self.input
     }
 
+    pub fn is_stdin(&self) -> bool {
+        self.input.as_os_str() == "-"
+    }
+
     pub fn arguments(&self, target: TargetPointerWidth) -> Vec<RuntimeValue> {
         let width = match target {
             TargetPointerWidth::W32 => IntegerWidth::Pointer32,
@@ -163,25 +167,15 @@ fn unsigned(width: IntegerWidth, value: u128) -> RuntimeValue {
     RuntimeValue::Unsigned { width, value }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct SourceAssemblyError;
+#[path = "../../../../examples/log-analysis/controller_source.rs"]
+mod controller;
+
+pub use controller::SourceAssemblyError;
 
 /// Only repository-owned source is assembled; option values are runtime arguments.
 pub fn application_source() -> Result<String, SourceAssemblyError> {
-    let kernel = include_str!("../../../../examples/log-analysis/kernel.anvl");
-    let stream = include_str!("../../../../examples/log-analysis/stream.anvl");
-    if kernel.matches("fn main(").count() != 1 || stream.matches("module main;").count() != 1 {
-        return Err(SourceAssemblyError);
-    }
-    let kernel = kernel
-        .strip_prefix("module main;")
-        .ok_or(SourceAssemblyError)?
-        .replace("fn main(", "fn decimal_entry(");
     Ok(format!(
-        "{}\n{}\n{}\n{}\nfn main(human: bool, maximum_line: usize, maximum_depth: usize, maximum_service: usize, maximum_groups: usize, minimum: u8, filter: [u8; 256], filter_length: usize, enabled: bool) -> u8 !{{io, panic}} {{ run_log(human, maximum_line, maximum_depth, maximum_service, maximum_groups, minimum, filter, filter_length, enabled) }}",
-        stream.replacen("module main;", "module main; use log_stream::read_chunk; use log_stream::ReadResult; use log_stream::flush; use log_stream::FlushResult;", 1),
-        kernel,
-        include_str!("../../../../examples/log-analysis/startup.anvl"),
-        include_str!("../../../../examples/log-analysis/application.anvl"),
+        "{}\nfn main(human: bool, maximum_line: usize, maximum_depth: usize, maximum_service: usize, maximum_groups: usize, minimum: u8, filter: [u8; 256], filter_length: usize, enabled: bool) -> u8 !{{io, panic}} {{ run_log(human, maximum_line, maximum_depth, maximum_service, maximum_groups, minimum, filter, filter_length, enabled) }}",
+        controller::controller_source()?,
     ))
 }

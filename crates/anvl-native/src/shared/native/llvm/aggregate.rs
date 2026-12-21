@@ -123,6 +123,22 @@ impl<'a> Emitter<'a> {
                     .unwrap();
                     return Ok(());
                 }
+                // A byte fills the entire stride. Read the evaluated seed
+                // once, before writing any part of the destination.
+                if array.element == Repr::scalar(ScalarType::Unsigned(8))
+                    && array.stride == 1
+                    && layout.size == array.count
+                {
+                    let value = self.load("i8", &reg(seed));
+                    writeln!(
+                        self.out,
+                        "  call void @llvm.memset.p0.i64(ptr {}, i8 {value}, i64 {}, i1 false)",
+                        reg(result),
+                        layout.size
+                    )
+                    .unwrap();
+                    return Ok(());
+                }
                 // Only Copy elements reach Repeat. Double the initialized
                 // prefix, including stride padding, then fill the final tail.
                 let dst = reg(result);
@@ -155,10 +171,19 @@ impl<'a> Emitter<'a> {
                 let i = self.load("i64", &reg(index));
                 let offset = self.inst(format!("mul i64 {i}, {}", array.stride));
                 if let Op::ArraySet { value, .. } = *op {
-                    let dst = reg(result);
-                    if self.slots.root(result) != self.slots.root(base) {
+                    let dst = if let Some((_, field_offset)) =
+                        self.storage.update.filter(|&(r, _)| r == result)
+                    {
+                        let dst = self.offset("%return", field_offset);
                         self.copy(&dst, &reg(base), self.repr(base));
-                    }
+                        dst
+                    } else {
+                        let dst = reg(result);
+                        if self.slots.root(result) != self.slots.root(base) {
+                            self.copy(&dst, &reg(base), self.repr(base));
+                        }
+                        dst
+                    };
                     let element = self.inst(format!("getelementptr i8, ptr {dst}, i64 {offset}"));
                     self.copy(&element, &reg(value), array.element);
                 } else {
@@ -174,10 +199,35 @@ impl<'a> Emitter<'a> {
                     .operands(fields)
                     .map_err(|_| NativeError::Invalid("compose fields"))?;
                 let dst = reg(result);
-                self.zero(&dst, layout.size);
+                let direct = self.storage.result == Some(result);
+                if !direct {
+                    self.zero(&dst, layout.size);
+                }
+                let mut end = 0;
                 for (field, &value) in layout.components().zip(values) {
+                    if direct {
+                        // Plain fields supply their complete representation.
+                        // Zero only the gaps, never the forwarded field.
+                        if field.offset > end {
+                            let gap = self.offset(&dst, end);
+                            self.zero(&gap, field.offset - end);
+                        }
+                        end = field.offset + self.size(field.repr);
+                        if self.storage.field == Some((self.slots.root(value), field.offset))
+                            || self
+                                .storage
+                                .update
+                                .is_some_and(|(_, offset)| offset == field.offset)
+                        {
+                            continue;
+                        }
+                    }
                     let address = self.offset(&dst, field.offset);
                     self.copy(&address, &reg(value), field.repr);
+                }
+                if direct && end < layout.size {
+                    let gap = self.offset(&dst, end);
+                    self.zero(&gap, layout.size - end);
                 }
             }
             Op::Project {

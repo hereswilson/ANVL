@@ -7,10 +7,11 @@ Two commands:
       build time, run time (median of --repeat runs), peak memory and binary
       size, plus each toolchain's speed relative to --baseline (rust-release).
 
-  python bench.py compile  [--functions 1000] [--toolchains a,b]
+  python bench.py compile  [--functions 1000] [--toolchains a,b] [--repeat 1]
       Generates a program of N small functions (about 10 lines each) in each
       language, times a clean build, then edits one function and times the
-      rebuild. Both builds are run and checked.
+      rebuild. Checks both answers and reports the median paired rebuild
+      plus execution time for toolchains that produce an executable.
 
 Toolchains are defined in bench.json. ANVL commands use {anvl}, found with
 --anvl or in this checkout's target/{release,debug}/anvl(.exe).
@@ -74,10 +75,10 @@ def fill(command, **values):
     return [part.format(**values) for part in command]
 
 
-def measure(command, timeout):
+def measure(command, timeout, *, cwd=None):
     """Run a command; return (exit code, stdout, stderr, seconds, peak bytes or None)."""
     try:
-        return _measure(command, timeout)
+        return _measure(command, timeout, cwd)
     except OSError as error:
         return (-1, "", f"could not start {command[0]}: {error}", 0.0, None)
 
@@ -108,9 +109,9 @@ def _peak_reader(pid, command):
     return None
 
 
-def _measure(command, timeout):
+def _measure(command, timeout, cwd):
     start = time.perf_counter()
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    process = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                start_new_session=os.name == "posix")
     streams = {}
 
@@ -176,9 +177,42 @@ def first_line(text):
     return lines[0][:100] if lines else ""
 
 
+def rattle_workspace(work):
+    # Bazel keys its output base by workspace path. Keep the module stable
+    # without taking over an unrelated directory or changing its override.
+    root = Path(os.environ["RATTLE_ROOT"]).resolve()
+    files = {
+        work / ".bazelversion": "9.3.1\n",
+        work / "MODULE.bazel": (
+            'bazel_dep(name = "rattle")\n'
+            f'local_path_override(module_name = "rattle", path = {json.dumps(str(root))})\n'
+        ),
+    }
+    try:
+        work.mkdir(parents=True)
+    except FileExistsError:
+        if work.is_symlink() or any(path.is_symlink() or not path.is_file() or path.read_bytes() != text.encode()
+                                    for path, text in files.items()):
+            raise SystemExit(f"unexpected Rattle workspace at {work}, choose a different --work")
+    else:
+        for path, text in files.items():
+            path.write_bytes(text.encode())
+
+
 def build_and_check(toolchain, name, source_text, work, anvl, timeout, repeat, expected, *, args=(), warmup=0):
     """Build once, check every execution and time only the measured repeats."""
     work.mkdir(parents=True, exist_ok=True)
+    if toolchain.get("rattle"):
+        src = work / "src/main.rs"
+        if not src.exists():
+            src.parent.mkdir()
+            (work / "BUILD.bazel").write_text(
+                'load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
+                'rattle_binary(name = "program", deps = ["@rattle//library/std"], proved = True, fallback = False)\n',
+                encoding="utf-8")
+        src.write_text(source_text, encoding="utf-8")
+        out = work.parent / "bazel-bin" / work.name / "program"
+        return measure_program(toolchain, src, out, anvl, timeout, repeat, expected, args, warmup, cwd=work.parent)
     src = work / f"main{EXTENSIONS[toolchain['language']]}"
     src.write_text(source_text, encoding="utf-8")
     # ANVL refuses to overwrite an executable. Keep the source and cache paths
@@ -190,13 +224,14 @@ def build_and_check(toolchain, name, source_text, work, anvl, timeout, repeat, e
                                expected, args, warmup)
 
 
-def measure_program(toolchain, src, out, anvl, timeout, repeat, expected, args, warmup):
+def measure_program(toolchain, src, out, anvl, timeout, repeat, expected, args, warmup, *, cwd=None):
     values = {"src": str(src), "out": str(out), "work": str(src.parent), "anvl": str(anvl) if anvl else "anvl",
               "python": sys.executable}
     row = {"build_s": None, "run_s": None, "samples_s": [], "args": list(args),
            "peak_mb": None, "binary_kb": None, "ok": False, "detail": ""}
     if toolchain["build"]:
-        code, stdout, stderr, seconds, _ = measure(fill(toolchain["build"], **values), timeout)
+        command = fill(toolchain["build"], package=src.parent.parent.name, **values)
+        code, stdout, stderr, seconds, _ = measure(command, timeout, cwd=cwd)
         row["build_s"] = seconds
         if code != 0:
             row["detail"] = "build failed: " + first_line(stderr or stdout)
@@ -243,6 +278,17 @@ def available(toolchain_names, toolchains, anvl, require_all=False):
             print(f"skip {name}: anvl binary not found (use --anvl)")
         elif name == "anvl-native" and (sys.platform != "linux" or platform.machine() != "x86_64"):
             print(f"skip {name}: standalone builds require Linux x86-64")
+        elif toolchain.get("rattle"):
+            root = os.environ.get("RATTLE_ROOT")
+            if sys.platform != "linux" or platform.machine() != "x86_64":
+                print(f"skip {name}: requires Linux x86-64")
+            elif not shutil.which("bazel"):
+                print(f"skip {name}: bazel not on PATH")
+            elif not root or not os.access(Path(root) / "build/rattle", os.X_OK) or not all(
+                    (Path(root) / item).is_file() for item in ("MODULE.bazel", "bazel/rules.bzl", "build/rattle")):
+                print(f"skip {name}: set RATTLE_ROOT to a prepared Rattle module")
+            else:
+                usable.append(name)
         elif toolchain["language"] in COMPILERS and shutil.which(COMPILERS[toolchain["language"]]) is None:
             print(f"skip {name}: {COMPILERS[toolchain['language']]} not on PATH")
         else:
@@ -265,7 +311,8 @@ def time_targets(kind, results, config):
     metrics = ("run_s",) if kind == "run" else ("clean_build_s", "rebuild_s")
     fastest = {}
     for row in results:
-        if not row["ok"] or config["toolchains"][row["toolchain"]]["language"] == "anvl":
+        toolchain = config["toolchains"][row["toolchain"]]
+        if not row["ok"] or toolchain["language"] == "anvl" or toolchain.get("rattle"):
             continue
         for metric in metrics:
             seconds = row[metric]
@@ -320,6 +367,9 @@ def command_run(options, config, anvl):
             toolchain = toolchains[name]
             template = (HERE / "kernels" / kernel["name"] / f"{kernel['name']}{EXTENSIONS[toolchain['language']]}").read_text(encoding="utf-8")
             work = options.work / name / f"{kernel['name']}-{options.size}"
+            if toolchain.get("rattle"):
+                rattle_workspace(work.parent)
+                work = Path(tempfile.mkdtemp(prefix=work.name + "-", dir=work.parent))
             args = fill(kernel.get("args", []), **params) if toolchain["language"] in ("anvl", "go") else []
             row = build_and_check(toolchain, kernel["name"], instantiate(template, params, stamp, toolchain["language"]), work,
                                   anvl, options.timeout, options.repeat, expected, args=args, warmup=options.warmup)
@@ -329,10 +379,12 @@ def command_run(options, config, anvl):
                   f"{fmt(row['peak_mb'], 1):>8} {fmt(row['binary_kb'], 0):>8}  {'ok' if row['ok'] else row['detail']}")
     # A subset can hide the hardest kernels and distort the comparison.
     baseline = {r["kernel"]: r["run_s"] for r in results if r["toolchain"] == options.baseline and r["ok"]}
-    if options.baseline in options.toolchains.split(",") and kernels:
+    if options.baseline in options.toolchains.split(",") and kernels and options.baseline != "rattle-proved":
         requested = len(set(options.kernels.split(","))) if options.kernels else len(kernels)
         print(f"\nrun time relative to {options.baseline} (geometric mean; lower is faster):")
         for name in names:
+            if toolchains[name].get("rattle"):
+                continue
             ratios = [r["run_s"] / baseline[r["kernel"]] for r in results
                       if r["toolchain"] == name and r["ok"] and r["run_s"] > 0 and baseline.get(r["kernel"], 0) > 0]
             if len(ratios) == requested:
@@ -451,6 +503,52 @@ def command_scaling(options, anvl):
           "the 10.5 wall-time gate applies to the whole clean native build)")
 
 
+COMPILE_PHASES = ("clean_build_s", "rebuild_s", "post_edit_run_s", "edit_to_result_s",
+                  "clean_check_s", "recheck_s")
+
+
+def compile_pair(toolchain, parent, options, anvl, first, edited, before, after):
+    count = options.functions
+    language = toolchain["language"]
+    executable = toolchain["build"] and "{out}" in toolchain["run"]
+    clean, rebuild = ("clean_build_s", "rebuild_s") if executable else ("clean_check_s", "recheck_s")
+    sample = dict.fromkeys(COMPILE_PHASES)
+    sample.update(ok=False, detail="")
+    phase = "clean"
+    try:
+        # One fresh directory per pair. Its unique suffix also defeats source caches.
+        if toolchain.get("rattle"):
+            rattle_workspace(parent)
+        parent.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix=f"compile-{count}-", dir=parent))
+        stamp = stamp_line(language, work.name)
+        for phase, key, expected in (("clean", clean, before), ("edit", rebuild, after)):
+            source = first if phase == "clean" else generate(language, count, edited)
+            result = build_and_check(toolchain, "compile", stamp + source, work, anvl, options.timeout, 1, expected)
+            sample[key] = result["build_s"]
+            if not result["ok"]:
+                sample["detail"] = f"{phase}: {result['detail']}"
+                return sample
+            if phase == "edit" and executable:
+                sample["post_edit_run_s"] = result["run_s"]
+                sample["edit_to_result_s"] = result["build_s"] + result["run_s"]
+    except OSError as error:
+        sample["detail"] = f"{phase}: {error}"
+        return sample
+    sample["ok"] = True
+    return sample
+
+
+def print_compile(name, lines, label, row):
+    clean, edit = row["clean_build_s"], row["rebuild_s"]
+    rate = lines / clean if clean else None
+    if clean is None:
+        clean, edit = row["clean_check_s"], row["recheck_s"]
+    print(f"{name:<21} {label:>6} {lines:>7} {fmt(clean):>13} {fmt(rate, 0):>9} {fmt(edit):>12} "
+          f"{fmt(row['post_edit_run_s']):>10} {fmt(row['edit_to_result_s']):>16}  "
+          f"{'ok' if row['ok'] else row['detail']}")
+
+
 def command_compile(options, config, anvl):
     if options.scaling_check:
         return command_scaling(options, anvl)
@@ -465,37 +563,35 @@ def command_compile(options, config, anvl):
         raise SystemExit("choose another --functions count: the edit would not change the answer")
     total = sum(function_value(i, 31) for i in range(count))
     before, after = str(total), str(total + delta)
-    stamp = time.time_ns()
-    results = []
-    header = f"{'toolchain':<21} {'lines':>7} {'clean build s':>14} {'lines/s':>9} {'rebuild s':>10}  result"
-    print(f"{count} functions, one timing per phase. The rebuild changes one constant in f{edited}.")
+    repeat = getattr(options, "repeat", 1)
+    rows = {name: dict(toolchain=name, samples=[]) for name in names}
+    print(f"{count} functions, {repeat} pair(s) per toolchain. The rebuild changes one constant in f{edited}.")
+    print("Edit to result sums each rebuild and its verified execution. Each column has its own median.")
     if "anvl-interp" in names:
-        print("anvl-interp times frontend checking only. It produces no executable.")
-    print()
-    print(header)
-    print("-" * len(header))
-    for name in names:
-        toolchain = toolchains[name]
-        language = toolchain["language"]
-        work = options.work / name / f"compile-{count}"
-        if work.exists():
-            shutil.rmtree(work)  # clean build: no incremental state left over
-        first = generate(language, count, edited=-1)
-        clean = build_and_check(toolchain, "compile", stamp_line(language, stamp) + first, work, anvl,
-                                options.timeout, 1, before)
-        built = clean["build_s"] is not None and not clean["detail"].startswith("build failed")
-        row = {"toolchain": name, "lines": first.count("\n"), "clean_build_s": clean["build_s"] if built else None,
-               "rebuild_s": None, "ok": clean["ok"], "detail": clean["detail"]}
-        if clean["ok"]:
-            # same stamp: only the edited function differs, so incremental state can be reused
-            rebuild = build_and_check(toolchain, "compile", stamp_line(language, stamp) + generate(language, count, edited),
-                                      work, anvl, options.timeout, 1, after)
-            row.update(rebuild_s=rebuild["build_s"], ok=rebuild["ok"], detail=rebuild["detail"])
-        results.append(row)
-        rate = row["lines"] / row["clean_build_s"] if row["clean_build_s"] else None
-        print(f"{name:<21} {row['lines']:>7} {fmt(row['clean_build_s'], 2):>14} {fmt(rate, 0):>9} "
-              f"{fmt(row['rebuild_s'], 2):>10}  {'ok' if row['ok'] else row['detail']}")
-    save_results("compile", results, config, options.toolchains, functions=count)
+        print("anvl-interp shows frontend checks in the clean and rebuild columns.")
+    print(f"{'toolchain':<21} {'pair':>6} {'lines':>7} {'clean build s':>13} {'lines/s':>9} "
+          f"{'rebuild s':>12} {'edit run s':>10} {'edit to result s':>16}  result")
+    for trial in range(repeat):
+        # Rotate which toolchain starts each round, keeping each clean/edit pair together.
+        offset = trial % len(names) if names else 0
+        for position, name in enumerate(names[offset:] + names[:offset], 1):
+            toolchain = toolchains[name]
+            first = generate(toolchain["language"], count, -1)
+            rows[name]["lines"] = first.count("\n")
+            sample = compile_pair(toolchain, options.work / name, options, anvl, first, edited, before, after)
+            sample.update(trial=trial + 1, position=position)
+            rows[name]["samples"].append(sample)
+            print_compile(name, rows[name]["lines"], trial + 1, sample)
+
+    for name, row in rows.items():
+        samples = row["samples"]
+        failures = [f"pair {s['trial']}: {s['detail']}" for s in samples if not s["ok"]]
+        row.update(ok=not failures, detail=" | ".join(failures))
+        for key in COMPILE_PHASES:
+            values = [s[key] for s in samples]
+            row[key] = statistics.median(values) if row["ok"] and None not in values else None
+        print_compile(name, row["lines"], "median", row)
+    save_results("compile", list(rows.values()), config, options.toolchains, functions=count, repeat=repeat)
 
 
 # ---------------------------------------------------------------- main
@@ -521,10 +617,16 @@ def main():
     compile_.add_argument("--functions", type=int, default=1000)
     compile_.add_argument("--scaling-check", action="store_true",
                           help="report ANVL frontend 10k/1k wall time and peak memory (no component wall-time gate)")
-    compile_.add_argument("--repeat", type=int, default=5, help="scaling-check samples after warm-up")
+    compile_.add_argument("--repeat", type=int,
+                          help="clean/edit pairs per toolchain (default 1), or scaling samples after warm-up (default 5)")
     compile_.add_argument("--toolchains", default="c-dev,c-release,rust-dev,rust-release,zig-debug,zig-release-fast,"
                                                  "go-dev,go-release,anvl-dev,anvl-release")
     options = parser.parse_args()
+    if "rattle-proved" in options.toolchains.split(",") and os.environ.get("RATTLE_ROOT"):
+        if (options.work / "rattle-proved").resolve().is_relative_to(Path(os.environ["RATTLE_ROOT"]).resolve()):
+            raise SystemExit("choose --work outside RATTLE_ROOT")
+    if options.repeat is None:
+        options.repeat = 5 if options.scaling_check else 1
     if options.repeat < 1:
         raise SystemExit("--repeat must be positive")
     if options.command == "run" and options.warmup < 0:

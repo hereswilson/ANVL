@@ -556,7 +556,7 @@
       "id": "A93",
       "path": "crates/anvl-elaborate/src/bin/anvl.rs",
       "kind": "implementation",
-      "inspected": "Current CLI accepts check/run with explicit admission budget and scalar arguments; this command surface is not an interactive REPL, debugger or source test framework. 2026-10-12 recheck at a7f55af: check/run need no flags (admission default 100000000,10000000,256; --admission-budget and per-dimension machine-limit overrides), source errors print file:line:column, code and message (CLI0001 for unsupported execution), and results use the owner-approved provisional aggregate display. Entry arguments remain decimal u8 and true/false only."
+      "inspected": "At a7f55af on 2026-10-12, check and run accepted default admission limits of 100000000,10000000,256 and explicit overrides. Diagnostics included file, line, column, code and message (CLI0001 for unsupported execution). Aggregate display was provisional and entry arguments were decimal u8 or booleans. The current CLI dispatches test and verify to A156."
     },
     {
       "id": "A94",
@@ -929,6 +929,18 @@
       "path": "crates/anvl-elaborate/tests/hosted_llvm/darwin.py",
       "kind": "test",
       "inspected": "Checks Mach-O object headers for both Mac architectures and supports a separate execution check on a matching Mac."
+    },
+    {
+      "id": "A156",
+      "path": "crates/anvl-elaborate/src/bin/anvl/testing.rs",
+      "kind": "implementation",
+      "inspected": "Discovers standalone boolean tests, samples bytes, enumerates bounded traces and verifies the finite byte domain through the reference and checked SSA interpreters."
+    },
+    {
+      "id": "A157",
+      "path": "crates/anvl-elaborate/tests/testing_cli.rs",
+      "kind": "test",
+      "inspected": "Exercises the public CLI with filtered discovery, seeded cases, shrinking, replay, exhaustive bytes, shortest failing traces and resource stops."
     }
   ],
   "claims": [
@@ -5467,16 +5479,18 @@
       "ids": [
         "F32.property_testing"
       ],
-      "current": "unassessed",
-      "intent": "unselected",
-      "note": "Repository-generated cases and metamorphic tests provide compiler evidence; no supported ANVL user-property generator plus shrinking API is established.",
+      "current": "bounded",
+      "intent": "candidate",
+      "note": "A seed selects 32 distinct u8 inputs including six fixed values. Shrinking seeks the smallest byte preserving false or the same panic payload. Model tests explore up to 256 traces in breadth-first order and replay one witness. Finite verify evaluates all 256 bytes.",
       "sources": [
         "A85",
         "A22",
         "A93",
-        "A11"
+        "A11",
+        "A156",
+        "A157"
       ],
-      "remaining": "Compare a small source-level generator/shrinker with fixed adversarial cases; validate minimized failures preserve the property violation."
+      "remaining": "Compare reproducible witnesses against fixed adversarial cases on the same faults. General generators and shrinking for structured values remain open."
     },
     {
       "ids": [
@@ -5512,18 +5526,20 @@
       "ids": [
         "F32.test_runner"
       ],
-      "current": "unassessed",
-      "intent": "unselected",
-      "note": "Compiler and workload tests run through repository tooling, largely in Rust. That is not an ANVL source-level test declaration, discovery and execution framework. The examples/basics Python runner (from 476bef0a; a7f55af, feat/enums, unmerged) runs whole ANVL programs through the CLI against expected.json values, panics or rejections; it is a repository scoreboard, not in-language test declarations.",
+      "current": "bounded",
+      "intent": "candidate",
+      "note": "The earlier examples/basics Python scoreboard (476bef0a and a7f55af) checks whole programs against expected.json. The CLI now runs individual boolean entry points or sorted, filtered immediate *_test.anvl files. It continues across file failures and reports versioned JSON. Resource stops and engine disagreement are incomplete.",
       "sources": [
         "A85",
         "A22",
         "A93",
         "A11",
         "A96",
-        "A114"
+        "A114",
+        "A156",
+        "A157"
       ],
-      "remaining": "At the developer workflow consumer, run user ANVL tests with isolated failures, deterministic discovery, filtering and machine-readable results."
+      "remaining": "Measure diagnosis time and extra work on the same planted faults. Multi-file project discovery and per-function selection remain open."
     },
     {
       "ids": [

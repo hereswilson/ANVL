@@ -38,11 +38,13 @@
     "crates/anvl-runtime/**",
     "crates/anvl-ssa/**",
     "crates/anvl-wasm/**",
-    "crates/anvl-host/**"
+    "crates/anvl-host/**",
+    "examples/csv-to-jsonl/**"
   ],
   "acceptance": [
     "Application parsing/filter/grouping logic is ANVL, not Rust or Python.",
-    "Frozen corpus agrees with an independent oracle; malformed input, duplicate keys, escaping, overflow and capacity cases pass."
+    "Frozen corpus agrees with an independent oracle; malformed input, duplicate keys, escaping, overflow and capacity cases pass.",
+    "A4 (R07 in experiments/log-cli-001/plan.md) requires the bounded name,value CSV to JSON Lines converter in ANVL. Both apps must import the same modules without copying or concatenation. Check exact bytes and first errors against experiments/log-cli-001/csv_fixtures.py, including quoting, UTF-8, u32 and size boundaries."
   ],
   "required_outputs": [
     "experiments/log-cli-001/plan.md",

@@ -51,8 +51,16 @@ $bridgeLines = 0
 foreach ($name in @("test_mechanization.py", "check-mechanization.ps1")) {
     $bridgeLines += @(Get-Content -LiteralPath (Join-Path $root $name) | Where-Object { $_ -notmatch '^\s*$' -and $_ -notmatch '^\s*#' }).Count
 }
-Assert ($leanLines -eq $results.budgets.lean_nonblank_noncomment_lines -and
-    $bridgeLines -eq $results.budgets.bridge_test_nonblank_noncomment_lines) "Lean assurance line accounting drifted."
+# September's measurements predate the additional cursor and fuel crosschecks.
+# Account for today's sources (including this checker) separately, under the same limits.
+Assert ($results.measured_on -ceq "2026-09-01" -and
+    $results.budgets.lean_nonblank_noncomment_lines -eq 216 -and
+    $results.budgets.bridge_test_nonblank_noncomment_lines -eq 187) "Historical Lean assurance line accounting drifted."
+Assert ($pre.budgets.lean_nonblank_noncomment_lines -eq 700 -and
+    $pre.budgets.bridge_and_test_nonblank_noncomment_lines -eq 500 -and
+    $leanLines -le $pre.budgets.lean_nonblank_noncomment_lines -and
+    $bridgeLines -le $pre.budgets.bridge_and_test_nonblank_noncomment_lines) "Current Lean assurance line budget failed."
+Assert ($leanLines -eq 230 -and $bridgeLines -eq 193) "Current Lean assurance line accounting drifted."
 Assert ($results.budgets.lean_nonblank_noncomment_lines -le $pre.budgets.lean_nonblank_noncomment_lines -and
     $results.budgets.bridge_test_nonblank_noncomment_lines -le $pre.budgets.bridge_and_test_nonblank_noncomment_lines -and
     $results.budgets.windows_warm_p95_seconds -le $pre.budgets.warm_check_seconds_p95_per_host -and

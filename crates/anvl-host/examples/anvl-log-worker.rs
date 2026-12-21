@@ -8,12 +8,15 @@
 mod adapter;
 #[path = "support/log_cli_containment.rs"]
 mod containment;
+#[path = "../../../examples/csv-to-jsonl/controller_source.rs"]
+mod csv;
 #[path = "support/log_cli_program.rs"]
 mod program;
 
 use anvl_elaborate::{CompilationLimits, ElaborationLimits};
 use anvl_runtime::{
-    IntegerWidth, LiveOutputState, MachineLimits, RuntimeValue, TargetPointerWidth, TypedOutcome,
+    IntegerWidth, LiveOutputState, MachineLimits, ReferenceCostPolicy, RuntimeValue,
+    TargetPointerWidth, TypedOutcome,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits, SemanticLimits};
 use serde_json::{Value, json};
@@ -21,12 +24,13 @@ use std::{
     ffi::OsString,
     fs::File,
     io::{self, Read, Write},
-    path::Path,
     process::ExitCode,
     time::Instant,
 };
 
-const OUTPUT_BYTES: u64 = 1_048_576;
+// Shared by both streams. Escaped group keys alone can use 4096 * 256 * 6 bytes.
+const OUTPUT_BYTES: u64 = 8_388_608;
+const COST_POLICY: ReferenceCostPolicy = ReferenceCostPolicy::ElementChargeV2;
 
 fn main() -> std::process::ExitCode {
     // No stdout/stderr attempt before admission: even a diagnostic could block.
@@ -54,18 +58,41 @@ fn main() -> std::process::ExitCode {
     #[cfg(not(windows))]
     let (stdin, stdout, stderr) = (io::stdin().lock(), io::stdout().lock(), io::stderr().lock());
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
-    if args.len() < 2 || args[0] != "--receipt" {
+    if args.len() < 2 {
         return ExitCode::from(125);
     }
+    // Private launcher selection only. Never parse a work limit from log options.
+    // Private bounds allow headroom over 12,793,775 transitions for a 64 KiB
+    // line and 684,566,363 value elements for 128 distinct groups.
+    let mode = args[0].to_str();
+    let limits = match mode {
+        Some("--receipt" | "--csv-receipt") => MachineLimits::generous()
+            .with_transitions(16_000_000)
+            .with_value_elements(768_000_000)
+            .with_value_bytes(1_073_741_824),
+        Some("--development-receipt") => MachineLimits::development(),
+        _ => return ExitCode::from(125),
+    };
     // Private launcher evidence, not an ANVL file API. Never overwrite a path.
     let Ok(mut receipt) = File::options().write(true).create_new(true).open(&args[1]) else {
         return ExitCode::from(125);
     };
     let started = Instant::now();
-    let (code, mut evidence) = run(&args[2..], stdin, stdout, stderr);
+    let csv = mode == Some("--csv-receipt");
+    let (code, mut evidence) = run(&args[2..], stdin, stdout, stderr, limits, csv);
+    if csv {
+        evidence["application"] = json!("csv");
+    }
+    evidence["work_limits"] = json!({
+        "cost_policy": format!("{COST_POLICY:?}"),
+        "transitions": limits.transitions(),
+        "value_elements": limits.value_elements(),
+        "value_bytes": limits.value_bytes(),
+    });
     evidence["exit_code"] = json!(code);
     evidence["elapsed_ms"] = json!(started.elapsed().as_millis());
     evidence["diagnostic_memory_bytes"] = json!(containment::MEMORY_BYTES);
+    evidence["output_byte_ceiling"] = json!(OUTPUT_BYTES);
     let Ok(bytes) = serde_json::to_vec(&evidence) else {
         return ExitCode::from(125);
     };
@@ -85,23 +112,43 @@ fn run(
     stdin: impl Read + 'static,
     stdout: impl Write,
     mut stderr: impl Write,
+    limits: MachineLimits,
+    csv: bool,
 ) -> (u8, Value) {
-    let Ok(invocation) = program::parse_args(args) else {
+    // CSV accepts only "-- INPUT". Share the selected-path checks with log.
+    let invocation = if csv && (args.len() != 2 || args[0] != "--") {
+        Err(program::InvocationError)
+    } else {
+        program::parse_args(args)
+    };
+    let Ok(invocation) = invocation else {
         // Exact redacted invocation contract, no recursive reporting on failure.
-        let written = stderr.write_all(b"anvl-log: invocation line=0\n").is_ok();
+        let written = stderr
+            .write_all(if csv {
+                b"anvl-csv: invocation line=0\n"
+            } else {
+                b"anvl-log: invocation line=0\n"
+            })
+            .is_ok();
         return (
             3,
             json!({"state":"invocation", "diagnostic_written":written}),
         );
     };
-    let input: Box<dyn Read> = if invocation.input() == Path::new("-") {
+    let input: Box<dyn Read> = if invocation.is_stdin() {
         Box::new(stdin)
     } else {
         // The only selected-input open, already inside verified containment.
         match File::open(invocation.input()) {
             Ok(file) => Box::new(file),
             Err(_) => {
-                let written = stderr.write_all(b"anvl-log: io line=0\n").is_ok();
+                let written = stderr
+                    .write_all(if csv {
+                        b"anvl-csv: io line=0\n"
+                    } else {
+                        b"anvl-log: io line=0\n"
+                    })
+                    .is_ok();
                 return (
                     4,
                     json!({"state":"input_open_failed", "diagnostic_written":written}),
@@ -109,11 +156,18 @@ fn run(
             }
         }
     };
-    let Ok(source) = program::application_source() else {
+    let (source, arguments) = if csv {
+        (csv::controller_source().ok(), Vec::new())
+    } else {
+        (
+            program::application_source().ok(),
+            invocation.arguments(TargetPointerWidth::W64),
+        )
+    };
+    let Some(source) = source else {
         return (125, json!({"state":"source_assembly_failed"}));
     };
-    // Frozen diagnostic profile reused from complete controller replay. No
-    // shared default is raised; this is not a production-profile qualification.
+    // Compiling the fixed controller is independent of input size and run mode.
     let compile = CompilationLimits {
         max_source_bytes: 131_072,
         max_declarations: 128,
@@ -128,14 +182,12 @@ fn run(
         elaboration: ElaborationLimits::new(64, 8192, 128),
         ..CompilationLimits::default()
     };
-    let limits = MachineLimits::generous()
-        .with_value_elements(256_000_000)
-        .with_value_bytes(1_073_741_824);
     let budget = || AdmissionBudget::new(AdmissionLimits::new(16_000_000, 10_000, 128).unwrap());
-    let result = adapter::execute_source(
+    let result = adapter::execute_controller(
+        true,
         source.as_bytes(),
         TargetPointerWidth::W64,
-        invocation.arguments(TargetPointerWidth::W64),
+        arguments,
         input,
         stdout,
         stderr,
@@ -144,6 +196,7 @@ fn run(
         limits,
         &mut budget(),
         &mut budget(),
+        COST_POLICY,
     );
     let mut evidence = json!({"state":"source_rejected", "source_bytes":source.len(),
         "stdout_bytes":result.stdout_bytes, "stderr_bytes":result.stderr_bytes,

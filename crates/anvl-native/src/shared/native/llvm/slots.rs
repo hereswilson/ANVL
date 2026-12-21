@@ -5,7 +5,10 @@ use super::*;
 // A single bitset bounds both the interference graph and the work per edge.
 // Larger functions still compile with the ordinary distinct-slot lowering.
 #[derive(Default)]
-pub(super) struct Slots(Vec<Reg>);
+pub(super) struct Slots {
+    roots: Vec<Reg>,
+    disjoint: Option<Repr>,
+}
 
 fn bits(mut set: u128) -> impl Iterator<Item = usize> {
     std::iter::from_fn(move || {
@@ -29,7 +32,21 @@ struct Flow {
 
 impl Slots {
     pub(super) fn root(&self, r: Reg) -> Reg {
-        self.0.get(r as usize).copied().unwrap_or(r)
+        self.roots.get(r as usize).copied().unwrap_or(r)
+    }
+
+    // The caller has proved that the two groups are the same inout
+    // place across a direct call and its immediate reload.
+    pub(super) fn join_reload(&mut self, ty: Repr, old: Reg, reload: Reg) -> bool {
+        if self.disjoint != Some(ty) {
+            return false;
+        }
+        for root in &mut self.roots {
+            if *root == reload {
+                *root = old;
+            }
+        }
+        true
     }
 
     pub(super) fn plan(
@@ -233,6 +250,23 @@ impl Slots {
             let group = groups[mask(r).trailing_zeros() as usize];
             roots[r as usize] = candidates[group.trailing_zeros() as usize];
         }
-        Ok(Self(roots))
+        // ParameterAddress has no LocalAddress initializer, so a reload
+        // may form a separate group. Keep a certificate only if no
+        // distinct values of the inout type interfere, including across
+        // edges. A real snapshot conflicts even with a dead reload.
+        let disjoint = f
+            .signature
+            .parameters
+            .iter()
+            .find(|(_, mode, _)| *mode == ParameterMode::Inout)
+            .map(|&(ty, _, _)| ty)
+            .filter(|&ty| {
+                let set = candidates
+                    .iter()
+                    .filter(|&&r| f.types[r as usize] == Some(ty))
+                    .fold(0u128, |m, &r| m | mask(r));
+                set != 0 && bits(set).all(|i| conflicts[i] & set & !(1u128 << i) == 0)
+            });
+        Ok(Self { roots, disjoint })
     }
 }

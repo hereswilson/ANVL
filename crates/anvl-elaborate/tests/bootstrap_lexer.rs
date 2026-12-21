@@ -450,12 +450,43 @@ fn scan_report_preserves_partial_groups_and_diagnostic_order() {
 
 #[test]
 fn scanner_recognizes_every_registered_spelling() {
+    // Check the registry against the lexical contract before running either scanner.
+    let lexical: serde_json::Value =
+        serde_json::from_str(include_str!("../../../spec/lexical.json")).unwrap();
+    let mut expected = std::collections::BTreeMap::new();
+    for token in lexical["tokens"].as_array().unwrap() {
+        if let Some(word) = token["spelling"].as_str() {
+            let name = token["kind"].as_str().unwrap();
+            assert!(expected.insert(word, name).is_none(), "duplicate {word}");
+        }
+    }
+    assert_eq!(expected.len(), 65); // 28 keywords and 37 punctuation spellings.
+
+    let sample = ["fn", "_", "::", "..", "?"];
+    let mut rest = Vec::new();
+    for kind in anvl_spec::TOKEN_KINDS {
+        if let Some(word) = kind.spelling() {
+            assert_eq!(expected.remove(word), Some(kind.as_str()), "{word}");
+            if !sample.contains(&word) {
+                rest.push(word);
+            }
+        }
+    }
+    assert!(expected.is_empty(), "missing spellings: {expected:?}");
+    assert_eq!(rest.len(), 60);
+
+    // Use the five-spelling batch for a literal check independent of Rust lexing.
     let compiled = scanner();
-    let spellings = anvl_spec::TOKEN_KINDS
-        .iter()
-        .filter_map(|k| k.spelling())
-        .collect::<Vec<_>>();
-    for chunk in spellings.chunks(12) {
+    let src = sample.join(" ");
+    let report = run(&compiled, &src, 65536);
+    assert_eq!(
+        report,
+        "token kw_fn 2\ntrivia horizontal_whitespace 1\ntoken underscore 1\n\
+         trivia horizontal_whitespace 1\ntoken path_separator 2\ntrivia horizontal_whitespace 1\n\
+         token dot_dot 2\ntrivia horizontal_whitespace 1\ntoken question 1\ntoken eof 0"
+    );
+    compare_output(&src, 65536, &report);
+    for chunk in rest.chunks(12) {
         compare(&compiled, &chunk.join(" "), 65536);
     }
 }

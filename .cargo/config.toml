@@ -3,3 +3,16 @@
 [profile.dev]
 debug = 0
 incremental = false
+
+# Speed up repeated SDK hashing and interpreter runs in tests only.
+[profile.test.package.sha2]
+opt-level = 2
+
+[profile.test.package.anvl-runtime]
+opt-level = 2
+
+[profile.test.package.anvl-ssa]
+opt-level = 2
+
+[profile.test.package.anvl-semantic]
+opt-level = 2

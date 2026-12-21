@@ -63,9 +63,11 @@ The evidence below is scoped to the linked workloads.
 | --- | --- | --- |
 | Faster verified changes | Less time from assignment through independent acceptance, including setup, retries and review. Report completion, failures and safe abstentions alongside median and tail time. | **Inconclusive.** The [original trial](experiments/agent-usability-001/results.json) recorded 63 and 65 secure successes per 100. Repeat matched edits with identical checker inputs and hidden caller tests. |
 | Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
+| Catch faults earlier | Compare fixed cases with each added check on the same planted faults. Record which check catches each fault first, misses, diagnosis time and extra runtime. | Use the [testing walkthrough](examples/testing/README.md) for unit, integration, end-to-end, seeded property-based and bounded model-based tests. The CLI finds 8 for the faulty byte mask and `FW` for the bank fault. Compare diagnosis cost next. Keep finite byte enumeration separate from [formal verification of seven model obligations](spec/decisions/0037-bounded-mechanized-assurance-bridge.md). |
 | Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
 | Competitive builds and execution | [Targets](examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Compact Windows packages](examples/basics/bench/README.md#compact-packages-december-13-2026) were 95.7% smaller at the median and took 16.5% less time across the six kernels. The 809 kB median beats Go's size. Time remains 1.53× checked Rust overall and 2.60× on particles. Profile the remaining launch cost and reuse of unchanged work. Cranelift still needs full-size array support. |
+| Deployment efficiency | Reach the first validated result with fewer shipped bytes, less time or less memory at equal behavior and isolation. Account for build and host costs separately. | **Partial.** The [Windows telemetry baseline](examples/basics/bench/README.md#deployment-efficiency) measures an 830,588-byte executable and a 9,970-byte offline page. Test the cost of the fixed Wasm memory page with admission and adapters intact. Steady memory and device results remain open. |
 | Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
 
 **When goals conflict**, keep the simpler working default if evidence is
@@ -313,10 +315,10 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-wasm/tests/component.rs BF2FDA34A92725A5D10261FE8EC5474946E9A0FBCE719018A1E53F19C603B7D9 -->
 <!-- test crates/anvl-wasm/tests/component_source.rs 21834D3A768706130CB65E2D461AE20AD7EACC784445DAF61D98BE4864DBBCC5 -->
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
-<!-- test crates/anvl-native/tests/shared_function.rs 26A65766C5616C49C521C37C6723F1AB83B0B16C85E9A9358D4B05EC021819CA -->
+<!-- test crates/anvl-native/tests/shared_function.rs CB331F04AC60FA6AB098B2460D4CABBB1E3A2BA8EE53C3AF977F292BADA34523 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/cli.rs F3E21552AC480EC856F781E5682B547F5F2B990228CB6C15732F8344B5031E06 -->
-<!-- test crates/anvl-native/tests/native_scalar.rs 1FB494E32A28D13544ECA7DA5CBED5B9317CAF9FD16653253288B46FA85F0CBA -->
+<!-- test crates/anvl-elaborate/tests/cli.rs CA324E1AA346D54B70FEB18AA709D9A85DA0721ADA0ED0BC6DF4A8D4E77FBE86 -->
+<!-- test crates/anvl-native/tests/native_scalar.rs 9AB60E683CF335A194952F1C374A4510ABC0BACB38C257631C261DFC0F35F55B -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 06969330E93D393325E2BF594357184B2C8B60B94E1F8A9612CB0A461408AAA8 -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
 <!-- test crates/anvl-elaborate/tests/llvm_host.rs 22F51675DC34671438F0F34336F13EA10180253C6B5609E91250046148880198 -->
@@ -400,7 +402,7 @@ the current direction. A closed task alone cannot promote a row.
 | Trace conformance · P08/B10 | Trial | [Worker histories](crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
 | Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
 | Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
-| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](research/feature-comparison-and-prospects-2026.md#idea-gap-review). | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](experiments/process-018/quality-metrics.md) separately. |
+| Application regressions · F32/B10 | Partial | [CLI tests](crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](research/feature-comparison-and-prospects-2026.md#idea-gap-review). [Runner regressions](crates/anvl-elaborate/tests/testing_cli.rs) check that reversing the bank rejection order yields the shortest failing trace `FW`. | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](experiments/process-018/quality-metrics.md) separately. |
 | Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
 | Bounded refinements · F24/B6 | Deferred | [Executable contracts](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
 | General effect handlers · F24/B6 | Deferred | [Closed effects](spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
@@ -433,6 +435,7 @@ and link back to the trial. The counts above cover the delivery table only.
 <!-- test crates/anvl-host/tests/contract.rs 8263927B4BE8B3C71385DFE3EF2D652360339FF0A3C0941FD35F49CEF027797B -->
 <!-- test crates/anvl-host/tests/worker_protocol.rs EB6DEAFE8006D3E66478282D42650D64B1E55585D9F821E12EA2024917CAA01F -->
 <!-- test crates/anvl-runtime/tests/live_dispatch.rs 2AA7F02FAAC62AEE36910E4CF6581C707876D1FDA9C7FA808ED412507A9E7837 -->
+<!-- test crates/anvl-elaborate/tests/testing_cli.rs 1162E8C4834F5C10E940A5434D543434DD6AF9B849D8FE1310265D5060070316 -->
 <!-- test crates/anvl-type/tests/affine_flow.rs 36D275D8D251E30CCD92D23732EE584EDD26ECE035F529985ADEDB7CD9660C42 -->
 
 ## Open tasks
@@ -456,122 +459,232 @@ Statuses come directly from task cards. Dependency warnings also appear for comp
 
 Owner: [LOG delivery plan](experiments/log-cli-001/plan.md#current-execution). Only its current section is reproduced; dated evidence stays dated.
 
-### Approved repository assessment goal — October9,2026
+### CSV byte traversal and row output — 2026-12-19 (F200)
 
-Owner: "ok I approve that goal". Finish the existing repository assessment and
-in-scope repairs, not LOG005, the whole language or missing native application
-features. Reuse this plan and the [assessment inventory](experiments/process-018/repository-first-pass-2026-10-07.csv).
-No new campaign, dashboard, automation, delegation, commit or push is implied.
+On Windows x64, the reference worker now checks byte runs together and
+writes plain names directly. Names needing JSON escapes still use the
+quoting path. Four balanced rounds gave these median Job times in ms.
 
-| Stage | Finish condition | Current state |
-| --- | --- | --- |
-| 1. Reconcile | Separate fixed, historical, open and missing-capability findings; retain dated evidence | Reconciled queue below; source binding checks accompany each subsequent batch |
-| 2. Review | All22 original component areas have named risk, implementation/caller/test coverage, disposition and limits | Complete at the declared bounded cuts;22 areas reviewed, not22 defect-free areas or every line/file. Component profile, current conformance/assurance migration and full gates remain open |
-| 3. Repair | Reproduce confirmed existing-contract defects, minimally fix and verify affected consumers | Scoped repairs carried forward; seed migration and current repetition witnesses qualified; conformance migration waits for PRO001 authority alignment approval; Component profile remains owner-gated |
-| 4. Reconcile cleanup | Evidence-backed keep/archive/remove recommendations and coherent current links | In progress; retention recommendations below; current generated cascade/link reconciliation pending; no material deletion or relocation without owner direction |
-| 5. Validate/handoff | Applicable Windows/Ubuntu gates and an ordered implementation backlog with honest blockers | In progress; strict lint, ten-package group,22 post-kernel elaboration targets and recorded-native gate pass on both hosts; original workspace runs failed only the three separately repaired kernel witnesses; structural navigation constructors completed on both hosts; authority/Component and generated/remaining gate blockers remain |
+| CSV | Before | Combined | Buffered Rust | Buffered Go |
+| --- | ---: | ---: | ---: | ---: |
+| 10,000 simple rows | 3078 | 1900.5 | 37 | 35 |
+| 1,000 varied rows | 446.5 | 468.5 | 32.5 | 37 |
 
-Each batch follows inspect -> reproduce -> fix -> verify -> record. Preserve the
-dirty baseline, frozen failures/results and original approvals. Research only a
-named uncertainty it could resolve; reuse primary evidence, consider alternatives
-and stop when resolved. Do not rerun unchanged campaigns for freshness. Unsupported
-capabilities, unavailable checks and dependent-engine agreement remain explicit
-limits. Ask before new semantic/ABI/SDK/authority changes or scope expansion.
+Both workers produced exact bytes and flushed. The varied median rose
+despite lower work counts. The 100,000 and million-row deliveries still
+exhausted the transition limit in the earlier checks. See [results](experiments/log-cli-001/results.json)
+under `LOG-004-current.integration_f200` for all four rounds and the native
+lowering blocker. The timing tools are local scratch. Replay the batch
+boundary and late error check from the repository root.
 
-Reconciled starting queue (prior pass/fix identifiers are in the inventory):
+```sh
+cargo test --offline --release --locked -p anvl-host --test log_cli_adapter csv_exact_batch_and_one_byte_over_drain_before_late_number_error -- --exact
+```
 
-- **Fixed in their dated scopes:** receipt no-clobber publication, bounded runner
-  capture/environment restoration, native lowering boundary guards, per-dispatch
-  SDK checks, independent-observation header/count checks, service negotiated
-  ingress/container limits, experimental readers/preflight capture and Python
-  assertion-disabled test startup. These are not whole-component certificates.
-- **Resolved by later scoped evidence:** part31's missing memset by part32;
-  Windows admission's live console helper/original pressure-oracle stop by the
-  approved detached launcher; part33's stale SDK/call qualification by its approved
-  refresh; the following stale historical-gate/live-input metadata by the latest
-  repair. Preserve all earlier failures as history, not current blockers.
-- **Still open:** actual log CLI sixteen-record ValueElements stop, original
-  LOG005 capacity/performance gates, physical stack/accounting qualification,
-  parent/post-exit resource measurement limits and risks outside the bounded cuts.
-  The latest bounded reviews add a reproduced Component decoder stack abort
-  awaiting a profile decision. The Windows ready-binding follow-up is now
-  reproduced and repaired; details and distinct evidence levels below.
-- **Missing capability, not an existing-contract repair:** native invocation of
-  the actual nine-argument/byte-array app, native host integration and native
-  Windows execution. This goal classifies these; it does not silently build them.
-- **Cleanup limits:** five previously checked snapshots remain path/hash-bound;
-  3492 archive-candidate classifications are proposals, not deletion permissions.
-  The original census is13024 paths; subsequent file rows do not retcon it.
+F201 tested the same varied input in all six launch orders. Median Job
+times were 545 ms originally, 547 ms with runtime changes alone and
+444.5 ms with the renderer change too. The combined worker used less
+elapsed and CPU time in every round. The earlier slowdown did not recur.
+Runtime-only timings remain inconclusive. See `diagnostic_f201` in the results.
 
-Frozen component queue ("partial" means retain only the recorded bounded cuts):
+### Local slots and borrowed instructions — 2026-12-18 (F192)
 
-| Existing component area | Carry-forward depth / next discriminating review |
-| --- | --- |
-| anvl-spec | Bounded binding/consumer review complete; escape bug repaired; approved Decision0042 graph freshness reconciled in the specification/supply-chain review below |
-| anvl-diagnostic | Bounded origin/repair/projection/counter review complete; later source-position cut repairs newline/boundary mapping |
-| anvl-syntax | Bounded encoding/admission, parser/tree/formatter/reparse review complete; parser admission defects repaired; two-host/consumer evidence below |
-| anvl-resolve | Bounded explicit graph/identity/privacy/worklist/security/profile/resource review complete; three reproduced defect families repaired below |
-| anvl-type | Bounded canonical/generic/operator/storage/constant/ownership/access/effect/pattern review complete; three reproduced admission/counter defects repaired below |
-| anvl-semantic | Bounded arena/identity/provenance/materialization/projection/closed-admission review complete; three reproduced defects repaired below |
-| anvl-elaborate | Bounded lowering/admission/mutation/observation review complete; nested-comma grouping repair and two-host evidence below |
-| anvl-runtime | Bounded value/control/effect/resource review complete; entry-local ceiling repair and two-host caller evidence below |
-| anvl-ssa | Bounded verifier/linking/ownership/interpreter review complete; transferred access-origin repair and two-host evidence below |
-| anvl-wasm | Bounded emission/admission/codec/caller review recorded; Core guard ordering repaired, recursive Component decoder abort still open |
-| anvl-host | Bounded authority/control/engine/worker/transport review recorded; four repaired defect families plus the native ready-binding repair; resource/full-OS qualification remains separate |
-| anvl-runner | Bounded configuration/lifecycle/capture/receipt/caller review complete; platform environment-name alias repair and affected two-host checks below |
-| anvl-native | Bounded core/tool/producers/transport/caller review reconciled from bound dated evidence and current selected cuts; missing actual app ABI/Windows host and resource qualification separate |
-| anvl-change | Bounded record/stage/admission/publication/CLI/caller review complete; trailing-argument, context-limit and caller migration defects repaired below |
-| anvl-service | Bounded ingress/lifecycle/snapshot/cancellation/transaction/authority/caller review complete; notification ordering, accepted line endings and response-cap defects repaired below |
-| build-and-ci | Bounded aggregate/workflow/historical-consumer and failure-propagation review complete; portability premature agreement publication repaired below; full gate outcome remains stage5 |
-| specification-and-supply-chain | Bounded producer/hash/schema/dependency/policy/consumer review complete; approved amendment bindings repaired; older conformance/oracle migration remains open |
-| application | Bounded source orchestration/framing/selected decoder/aggregation/order/render/caller review complete; fresh small controller/oracle checks pass; full-profile capacity/performance remains open |
-| tests-and-independent-models | Bounded oracle/literal/fault/eligibility/independence/authority review complete; cursor-type, fixed-shift and signed remainder model defects repaired; current corpus/accounting migration remains open |
-| navigation-and-research | Bounded entrypoint/status/authority/research-owner/generator/control review complete; stale conformance wording corrected; generated cascade and full structural scan remain stage4/5 work |
-| experimental-history | Bounded frozen-input/Git, archived-source/receipt/SDK, producer/restoration and consumer review complete; originals retained, local-only provenance and scope limits explicit |
-| delivery-tracking | Bounded task/closure/quality/status/authority/current-consumer review complete; current ARR002 claim gap detected; stale README tuple/pending native reason/duplicate permission corrected; migration/full gates remain |
+The reference interpreter borrows instruction lists from the checked graph.
+It prepares local slots when building the graph and allocates storage on
+insertion. A dormant 4,096-binding example again requested 704 bytes during
+execution. A high first slot can still allocate the preceding slots.
 
-Next is case-aware conformance migration (including ARR002), then one
-coherent documentation cascade and applicable two-host repository gates. Current
-M1F uncapped test/adapter accounting, bounded canonical replay and historical/
-current source-and-measured-phase budget reconciliation have dated evidence;
-the four-case seed envelope is now migrated. Its two new fixtures advance the
-broad M1F inventory to343 files; renew canonical accounting once after the
-remaining migrations, not after each unrelated fixture edit. The seven actual
-Python measurement inputs remain unchanged. The current conformance review
-finds a PRO001 seam: its canonical text still says protocol0.4.1 while accepted
-Decision0045 and the live service say0.4.2. Owner approval to align the authority
-text and regenerate derived records has been requested; no authority is changed.
-ARR002 has current executable qualification below but is not yet a promoted
-manifest claim. The Component profile decision remains owner-gated and its crash
-probe disabled.
-The detailed remaining-order and retention recommendations are below; old
-batch-local "next" statements are dated evidence, not the current work queue.
+Windows CSV results were mixed. Across six pairs, median Job time rose from
+3,106 to 4,126.5 ms for 9,000 rows and fell from 4,734 to 2,761.5 ms for
+10,000. The 9,000-row regression remains open. Work charges and both larger
+delivery failures were unchanged. See [results](experiments/log-cli-001/results.json) under
+`LOG-004-current.integration_f192` for the samples and limits of the comparison.
+Replay the allocation guard from the repository root.
 
-### Prioritized implementation handoff (not execution authority)
+```sh
+cargo test --offline --release --locked -p anvl-runtime --lib environment::tests::dormant_slots_allocate_only_on_prepared_insert -- --exact
+```
 
-Assessment blockers and final gates come first: PRO001 authority alignment,
-the Component decoder/profile decision, case-aware conformance migration and
-one coherent generated-record refresh. Neither critical issue is an accepted
-deferral. The following backlog preserves application-first priority; it is not
-permission to implement these items in this assessment goal.
+### Interpreter validation and depth counts — 2026-12-18 (F179)
 
-| Order | Existing owner / work | Observable finish and reason for priority |
-| --- | --- | --- |
-| 1 | [LOG-002](tasks/LOG-002.json), [LOG-003](tasks/LOG-003.json), [LOG-004](tasks/LOG-004.json) -> [LOG-005](tasks/LOG-005.json) | Requalify current source/adapter behavior against the independent corpus, resolve the actual sixteen-record ValueElements stop, and meet the declared correctness, capacity, runtime/memory and user-facing limits on Windows/Ubuntu. Diagnostic-limit success and a larger cap do not close the delivery gate. This produces the first substantial usable application. |
-| 2 | Developer alpha: [existing A0-A5/R01-R12 methodology](experiments/log-cli-001/plan.md#developer-alpha-delivery-methodology--2026-09-09) | Both declared workloads and required rows pass on supported routes with reproducible install/build/run/test instructions, actionable failures and honest limitations. LOG-005 alone is not broader alpha completion. |
-| 3 | Performance Lab feedback loop | Select a bounded runnable workload and compare independent outputs, costs and regressions in both directions. Accept measured useful improvements, not an assumed rewrite or frontier-performance claim. Alpha provides the real workload and developer workflow to evaluate. |
-| 4 | Bounded FORGE integration | Prove one explicitly supported toolchain/interop workflow with reproducible commands and security/resource boundaries before expanding the one-stop-tooling idea. No universal package/toolchain support claim or new framework is implied. |
+The reference interpreter now checks the root value before allocating a
+traversal stack and batches depth counts for consecutive values at the same
+depth. It still visits every value. With 4,096 preallocated scalar inputs,
+validation requested zero temporary bytes, down from 65,536.
 
-The separate [M3-001 native track](tasks/M3-001.json) remains in progress;
-follow its [existing native delivery plan](experiments/log-cli-001/native-delivery-plan.md), not a new
-sequence. Actual-app nine-argument/byte-array invocation, host integration and
-Windows native execution are missing capabilities, not repaired by scalar IR or
-private Linux evidence. They are not newly imposed LOG-005 prerequisites; new
-ABI/profile/backend scope still requires its own approvals. Broader language
-features and self-hosting retain their existing roadmap/research owners rather
-than becoming prerequisites for the first application. Physical-target claims
-need actual hardware evidence, and [RELEASE-001](tasks/RELEASE-001.json)
-still requires independent review before public release. None is certified here.
+On Windows the median Job time for 10,000 simple CSV rows fell from 4,210
+to 2,842 ms across three pairs. One pair took longer. Work charges and both
+larger stops stayed identical. See [results](experiments/log-cli-001/results.json) under
+`LOG-004-current.integration_f179` for the local profiles and peer comparison.
+Replay the allocation guard from the repository root, then use the file
+case below to check delivery.
+
+```sh
+cargo test --offline --release --locked -p anvl-elaborate --features cli --test reference_call_snapshots scalar_input_shape_avoids_temporary_allocations -- --ignored --exact --nocapture --test-threads=1
+```
+
+### CSV row rendering — 2026-12-18 (F170)
+
+Writing the two fixed JSON keys directly saved 324 interpreter transitions
+per row on both profiled inputs. With the same limits, the Windows worker
+now converts 10,000 simple rows and flushes all 230,000 bytes. Previously
+it stopped after 9,925 rows. The larger program costs 1,267 more admission
+nodes once per run. Stream charges are unchanged.
+
+Build the worker and replay the file case from the repository root.
+See [results](experiments/log-cli-001/results.json) under `LOG-004-current.integration_f170`
+for the larger stops and the separate Rust, Go and Python comparison.
+
+```sh
+cargo build --offline --locked --release -p anvl-host --example anvl-log-worker
+python -B -c "import sys,tempfile,pathlib; sys.path.insert(0,'experiments/log-cli-001/live-cli'); import csv_tests as t; d=tempfile.TemporaryDirectory(); r=t.run_case(pathlib.Path(d.name),*next(c for c in t.cases() if c[0]=='repeated-10000-file')); print(r); sys.exit(0 if r['passed'] else 1)"
+```
+
+### One admission charge per private stream byte — 2026-12-18 (F163)
+
+In Windows release tests with supplied handles, the explicit `SharedBuffers`
+route checked every fixed buffer slot once, including read padding. With
+one-byte reads it delivered all 323 CSV rows and flushed at 6,695,031
+nodes. The default still stops after 276 rows at the same 16 million
+node limit. Admission counts measure logical work, not elapsed time.
+
+The worker, receipts, grants and defaults remain unchanged. Escaped LOG
+inputs still face separate element and transition limits. See [results](experiments/log-cli-001/results.json)
+under `LOG-004-current.integration_f163` for the boundary trials. Replay
+the permanent controls from the repository root with
+
+```text
+cargo test --offline --release --locked -p anvl-host --test log_cli_adapter fragmented_csv -- --nocapture --test-threads=1
+```
+
+### Byte admission and workload budgets — 2026-12-18 (F157)
+
+F155 reuses the checked byte type while validating every byte. On Windows,
+2,048 admissions of a 4,096-byte read result took a median 37.51 ms across
+four release trials, down from 416.75 ms at identical charges. This measures
+validation alone. F152 kept the original LOG parser. Both escape shortcuts
+hit T3007 in the extra-render test, even after trying the direct decoder
+without the unused startup fixture. See [results](experiments/log-cli-001/results.json) under
+`LOG-004-current.integration_f157` for failures, controls and calculations.
+
+**Provisional guidance.** Size finite budgets by workload. In order, the
+figures below count transitions, value elements and logical bytes.
+
+- Keep local development `run` at 1 billion, 1 billion and 2 billion.
+  Keep both engines and exact boundary cases in Commit and Milestone.
+- Keep small `serve` requests at 1 million, 1 million and 64 MiB with
+  4 KiB input. The [offer query](examples/offer-query/check.py)
+  justified trying 1 million, 32 million and 256 MiB for that program
+  alone. Logical bytes do not measure RAM.
+- Keep bounded LOG regressions at 16 million, 768 million and 1 GiB.
+  Separately enforce the Windows Job limits of one process and 1 GiB,
+  the 60-second deadline and 8 MiB output cap. Native dev and release
+  use no interpreter fuel. Retain containment and measure total memory
+  and elapsed time across the process tree.
+
+[Shopify](https://shopify.dev/docs/apps/build/functions/optimize-instruction-counts)
+tracks instructions in tests and scales fuel for larger carts.
+[AWS](https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html)
+recommends testing timeout choices against realistic upper workloads.
+[Cloudflare](https://developers.cloudflare.com/workers/platform/limits/)
+separates CPU time from I/O waits. [Wasmtime](https://docs.wasmtime.dev/api/wasmtime/struct.Config.html#method.epoch_interruption)
+distinguishes deterministic fuel from deadlines. Bound blocked host calls
+separately. These are design examples only. [LOG-005](tasks/LOG-005.json)
+qualification and stable profiles remain open.
+
+### Escaped service names and interpreter work — 2026-12-17 (F131)
+
+On Windows the bounded launcher now delivers all 23 distinct names below.
+The interpreter reuses facts about the current value. The LOG parser counts
+decoded bytes after validating the whole object. Neither change raises a limit.
+Both orders of 4,096 ordinary names passed. With 4,096 maximally escaped
+names the worker still exits 125 without output, now at the transition limit.
+
+From the repository root after [private setup](#try-the-private-applications),
+replay the 23-name case against an answer built from the decoded names.
+
+```powershell
+cargo build --offline --release --locked -j 2 -p anvl-host --example anvl-log-worker
+if ($LASTEXITCODE -ne 0) { throw 'Worker build failed' }
+@'
+import hashlib, json, subprocess, sys
+keys = ["\0" * 253 + "".join(chr(16 + int(c, 16)) for c in f"{n:03x}") for n in range(23)]
+def encode(value):
+    return (json.dumps(value, separators=(",", ":")) + "\n").encode()
+data = b"".join(encode(dict(service=k, level="info", duration_ms=1)) for k in keys)
+want = encode(dict(groups=[dict(service=k, count=1, duration_sum_ms=1, duration_max_ms=1) for k in keys]))
+if len(data) != 36386 or hashlib.sha256(want).hexdigest() != "5f59668f50e74f6815f8b37b5a2dd6148a3511381eb8091e3ff43ef85f32aba3":
+    raise SystemExit("Fixture mismatch")
+p = subprocess.run([sys.executable, "-B", "experiments/log-cli-001/live-cli/anvl_log.py", "--", "-"],
+                   input=data, capture_output=True, timeout=90)
+if (p.returncode, p.stdout, p.stderr) != (0, want, b""):
+    raise SystemExit(f"23 names failed with exit {p.returncode}, {len(p.stdout)} bytes, {p.stderr!r}")
+print("23 names matched, 36836 bytes")
+'@ | python -B -
+if ($LASTEXITCODE -ne 0) { throw 'LOG replay failed' }
+```
+
+The isolated CSV admission and Linux observer experiments did not change
+the defaults. One-byte CSV reads and reliable Linux peak reporting remain
+open. See [the focused results](experiments/log-cli-001/results.json) under `LOG-004-current.integration_f131`.
+The current sources still need Ubuntu verification and full qualification.
+
+### Escaped LOG records and remaining limits — 2026-12-17 (F116)
+
+On Windows the bounded worker now delivers the 256-row escaped-key report
+that stopped at F52. It also handles 192 rows with an escaped initial and
+12 rows sharing a fully escaped 256-byte name. Reverse and shuffled inputs
+with 4,096 ordinary groups produced identical reports with fewer charged
+elements. The 256-row control with a NUL in each service still stops before
+output. Only development mode delivered that control.
+
+From the repository root with the [private setup](#try-the-private-applications),
+rebuild the embedded sources and use a fresh evidence directory.
+
+```powershell
+cargo build --offline --release --locked -j 2 -p anvl-host --example anvl-log-worker
+$live = 'experiments/log-cli-001/live-cli'
+python -B "$live/worker_tests.py" --worker target/release/examples/anvl-log-worker.exe `
+  --evidence target/log-focused --case fixed-capacity-192-initial-escape `
+  --case fixed-capacity-256-escaped-key --case bounded-exhaustion `
+  --case launcher-budget --case launcher-development
+```
+
+The extreme LOG names and the earlier one-byte CSV reads need more admission
+nodes than the profile allows. Linux still loses some peak receipts. Neither
+supervisor change landed. For the 1,954-row CSV input, the interpreter outside
+host callbacks took most of the measured time. Compilation dominated one row.
+See [the measurements](experiments/log-cli-001/results.json) under `LOG-004-current.integration_f116`.
+These focused checks leave acceptance open. No full gate ran on this snapshot.
+
+### Private LOG and CSV delivery — 2026-12-17 (F52)
+
+Both hosts passed the 48 LOG checks, including all six field orders at
+192 rows and the 80-vector corpus. Windows passed 87 CSV checks. On Ubuntu
+the supervisor sometimes returned 125 after the worker wrote the expected
+bytes. Treat an incomplete receipt as failure. Neither trial hook replaced
+the original.
+
+Valid inputs can still exhaust the private profile. A 256-row escaped-key
+LOG and a 4,096-group report with maximally escaped names stopped before
+output. A CSV controller fed one byte at a time stopped after a correct
+prefix. Next, measure cumulative admission and work alongside output size
+and isolate the Linux stop-post timeout. A1, resource and workflow
+qualification and the fresh aggregate remain open. See the
+[replay](experiments/log-cli-001/plan.md#try-the-private-applications) and
+[measurements](experiments/log-cli-001/results.json) under `LOG-004-current.integration_f52`.
+
+### Windows assurance update — 2026-12-17 (F53)
+
+The Windows aggregate pending at F52 passed on that snapshot before this
+documentation update. The workspace had 1,593 passes and 87 ignored tests.
+Both hosts passed the four original quickstart examples at F53. Ubuntu
+coverage was focused. The later F56 replay with optimized Python passed
+on Windows. On Ubuntu the revised check caught CSV exit 125 instead of 2
+despite exact output and diagnostic bytes. It stopped before recovery.
+The Linux supervisor failures, valid inputs that exhaust the profile and
+pending quality checks still block qualification. See
+[results](experiments/log-cli-001/results.json) under `LOG-004-current.integration_f53`.
 
 ## Task details
 
@@ -742,11 +855,11 @@ Each question counts once. Questions without an individual claim count as `unsel
 | Intent | bounded | specified | deferred | unassessed | excluded | Total |
 | --- | --- | --- | --- | --- | --- | --- |
 | retain | 72 | 13 | 0 | 0 | 0 | 85 |
-| candidate | 5 | 0 | 0 | 40 | 0 | 45 |
+| candidate | 7 | 0 | 0 | 40 | 0 | 47 |
 | deferred | 0 | 1 | 28 | 0 | 0 | 29 |
-| unselected | 12 | 6 | 23 | 161 | 2 | 204 |
+| unselected | 12 | 6 | 23 | 159 | 2 | 202 |
 | exclude | 0 | 0 | 0 | 0 | 2 | 2 |
-| Total | 89 | 20 | 51 | 201 | 4 | 365 |
+| Total | 91 | 20 | 51 | 199 | 4 | 365 |
 
 <details>
 <summary>Retained questions without bounded evidence (13)</summary>
@@ -768,7 +881,7 @@ Each question counts once. Questions without an individual claim count as `unsel
 | [F34.ai_task_evaluation](research/language-matrix/detail-features/f34.md#f34ai_task_evaluation) Executed AI task evaluations | specified | Run a newly authorized controlled task study with current inputs, independent expected outcomes, total cost and honest adoption measurement. |
 
 </details>
-<!-- anvl-details.json 5E8E47480FD6D7D002B12ED28E6E1F9CAEC4D76F6DA3C332571FC985454B2391 -->
+<!-- anvl-details.json 0739F34579072B28B03DDCA4F7A9303057A04193D4B99CE65651106BE09AD406 -->
 <!-- subfeatures.json 2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934 -->
 
 [All individual claims, their scope and sources](research/language-matrix/detail-profiles/anvl.md)
@@ -863,7 +976,7 @@ Evidence keys used below:
 | F29 | Reflection, annotations and dynamic adaptation; C#, Java, PHP | D for reflection; U for a complete metadata/derivation API (G, H). | Schema-driven serialization without unchecked type assumptions or ambient capabilities. |
 | F30 | Files, processes, networking, databases, time and cryptography | B for [CLI file input and loopback HTTP](crates/anvl-elaborate/tests/programs.rs). The host supplies UTF-8 text from one regular file up to 64 KiB or one POST body up to 4 KiB. [Stats](examples/stats/main.anvl) and [word count](examples/word_count.anvl) receive no file or socket handles. U for general-purpose I/O, databases, time and cryptography. | Check exact size boundaries, malformed UTF-8 and worker isolation across consecutive requests. |
 | F31 | Packages, dependency resolution, publishing and compatibility | D for a package registry/stable ABI; repository supply-chain controls are not an ANVL package manager (G, H). | Hermetic two-package application with a reproducible dependency update and rollback. |
-| F32 | Formatting, diagnostics, debugging, tests, REPL and editor workflows | B for [service diagnostics and checked repair candidates](crates/anvl-service/tests/protocol_service.rs). L for the broader tooling design and U for a complete everyday developer experience (H). | Build, diagnose, repair and debug a failing source program from a clean environment. |
+| F32 | Formatting, diagnostics, debugging, tests, REPL and editor workflows | B for [service diagnostics and checked repair candidates](crates/anvl-service/tests/protocol_service.rs). B for the source [runner](crates/anvl-elaborate/src/bin/anvl/testing.rs) with filtered file discovery, seeded byte properties, finite byte checks and bounded trace replay ([CLI tests](crates/anvl-elaborate/tests/testing_cli.rs)). L for the broader tooling design and U for a complete everyday developer experience (H). | Build, diagnose, repair and debug a failing source program from a clean environment. |
 | F33 | Native, portable, embedded and host-language integration | B for portable telemetry (V), [standalone programs](crates/anvl-elaborate/tests/standalone.rs) on Linux and Windows x64, [hosted LLVM](crates/anvl-elaborate/tests/llvm_host.rs) for checked integers through 128 bits, floats and collections on the same hosts, [emulated Linux Arm64 workers](crates/anvl-elaborate/tests/arm64/guest.py), [Mac objects](crates/anvl-elaborate/tests/hosted_llvm/darwin.py) on both architectures, and one [LLVM scalar example](crates/anvl-elaborate/tests/llvm.rs) on [two emulated boards](crates/anvl-elaborate/tests/freestanding/boards.py). The [experimental browser adapter](examples/text-browser/run.mjs) uses a restricted text-input Wasm interface. U for production native delivery and parity across targets (H). | Same source workload on each claimed target, with startup, size and memory measurements. |
 | F34 | AI-readable structure, safe edits, reproducible repair and recovery | B for [checked change proposals, stale approvals and recovery](crates/anvl-service/tests/protocol_service.rs) in the compiler service. U for broader gains in agent correctness or efficiency (H). | Frozen edit tasks, independently scored correctness, exact token usage when available and stale-edit negatives. |
 

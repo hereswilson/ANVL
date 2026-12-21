@@ -239,7 +239,7 @@ def record_peak(unit, receipt):
             raise ValueError("oversize peak report")
         with open(receipt, "xb") as stream:
             stream.write(data)
-    except (OSError, ValueError, IndexError):
+    except (OSError, ValueError, IndexError, RuntimeError):
         raise SystemExit(126)  # Never contaminate application stdout/stderr.
 
 

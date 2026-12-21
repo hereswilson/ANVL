@@ -4,6 +4,7 @@ import errno
 import hashlib
 import json
 import os
+import random
 import re
 from pathlib import Path
 import shutil
@@ -32,6 +33,14 @@ repo = Path(__file__).resolve().parents[3]
 bindings = {}
 sources = [worker, Path(__file__).resolve(), Path(linux_supervisor.__file__).resolve(),
            repo / "crates/anvl-host/examples/anvl-log-worker.rs",
+           repo / "examples/log-analysis/controller_source.rs",
+           repo / "examples/log-analysis/shared/shared.anvl",
+           repo / "examples/csv-to-jsonl/controller_source.rs",
+           repo / "examples/csv-to-jsonl/fields.anvl",
+           repo / "examples/csv-to-jsonl/application.anvl",
+           repo / "experiments/log-cli-001/csv_fixtures.py",
+           repo / "experiments/log-cli-001/live-cli/anvl_csv.py",
+           repo / "experiments/log-cli-001/live-cli/csv_tests.py",
            repo / "crates/anvl-host/Cargo.toml", repo / "Cargo.lock",
            repo / "experiments/log-cli-001/oracle.py", repo / "experiments/log-cli-001/contract_model.py",
            repo / "experiments/log-cli-001/live-cli/worker-batch.json"]
@@ -446,22 +455,65 @@ def key_span_delivery(require_gain=False, primary_only=False):
     return rows
 
 
-def fixed_capacity_growth(count=16):
+FIXED_RECORD = b'{"service":"api","level":"info","duration_ms":1}\n'
+SPACED_RECORD = b'{"service":"api","level":"info","duration_ms":1 }\n'
+FIXED_REPORTS = {
+    16: b'{"groups":[{"service":"api","count":16,"duration_sum_ms":16,"duration_max_ms":1}]}\n',
+    64: b'{"groups":[{"service":"api","count":64,"duration_sum_ms":64,"duration_max_ms":1}]}\n',
+    128: b'{"groups":[{"service":"api","count":128,"duration_sum_ms":128,"duration_max_ms":1}]}\n',
+    192: b'{"groups":[{"service":"api","count":192,"duration_sum_ms":192,"duration_max_ms":1}]}\n',
+    256: launcher_tests.ESCAPED_KEY_REPORT_256,
+}
+
+
+def check_bounded_receipt(result):
+    expected = {"cost_policy": "ElementChargeV2", "transitions": 16_000_000,
+                "value_elements": 768_000_000, "value_bytes": 1_073_741_824}
+    limits = result["work_limits"]
+    assert limits == expected and all(type(limits[k]) is type(v) for k, v in expected.items()), result
+    for key in ("transitions", "value_elements", "value_bytes"):
+        used = result["metrics"][key]
+        assert type(used) is int and 0 < used <= expected[key], result
+    ceiling = result["output_byte_ceiling"]
+    assert type(ceiling) is int and ceiling == 8_388_608, result
+    sizes = (result["stdout_bytes"], result["stderr_bytes"])
+    assert all(type(size) is int and size >= 0 for size in sizes) and sum(sizes) <= ceiling, result
+
+
+def fixed_capacity_growth(count=16, *, record=FIXED_RECORD, suffix=""):
     # Same one group and capacities; increasing records must not imply retained
     # transcript growth. A current diagnostic budget failure remains a failure,
     # not permission to raise it or claim streaming qualification.
-    expected = ('{"groups":[{"service":"api","count":' + str(count)
-                + ',"duration_sum_ms":' + str(count) + ',"duration_max_ms":1}]}\n').encode()
-    return application(f"{count}-records",
-        b'{"service":"api","level":"info","duration_ms":1}\n' * count,
-        expected=(0, expected, b""))
+    name = f"{count}-records{suffix}"
+    row = application(name, record * count, expected=(0, FIXED_REPORTS[count], b""))
+    check_bounded_receipt(row["worker"])
+    return row
+
+
+def bounded_exhaustion():
+    data = launcher_tests.EXHAUSTION_INPUT
+    assert oracle.render(oracle.analyze(data)) == launcher_tests.EXHAUSTION_REPORT
+    report, result, out, err = run("bounded-exhaustion", data)
+    if sys.platform == "win32":
+        assert report["ExitCode"] == 125 and report["DeadlineExceeded"] is False, report
+    else:
+        assert report["main_code"] == 1 and report["main_status"] == 125, report
+        assert report["unit_result"] == "exit-code" and report["client_status"] == 125, report
+        assert report["deadline_exceeded"] is False, report
+    assert (out, err) == (b"", b""), (out, err)
+    assert result is not None and result["state"] == "stopped" and result["exit_code"] == 125, result
+    check_bounded_receipt(result)
+    assert result["limit"] == "ValueElements" and result["invalid"] is None, result
+    assert result["validated_return"] is None and result["stdout_flushed"] is False, result
+    assert result["adapter_failure"] is None and result["boundary_failure"] is None, result
+    assert result["stdout_bytes"] == result["stderr_bytes"] == 0, result
+    return {"supervisor": report, "worker": result}
 
 
 def fixed_capacity_delivery(count):
     row = fixed_capacity_growth(count)
     data = (evidence / f"{count}-records.input").read_bytes()
-    expected = ('{"groups":[{"service":"api","count":' + str(count)
-                + ',"duration_sum_ms":' + str(count) + ',"duration_max_ms":1}]}\n').encode()
+    expected = FIXED_REPORTS[count]
     started = time.monotonic_ns()
     result = subprocess.run([sys.executable, '-B', str(repo / 'experiments/log-cli-001/live-cli/anvl_log.py'),
                              '--', '-'], input=data, capture_output=True, timeout=90)
@@ -477,8 +529,51 @@ def fixed_capacity_delivery(count):
 def distinct_group_delivery(count):
     data, expected = acceptance_cli.distinct_groups(count)
     name = f"distinct-groups-{count}"
+    if count == 4096:
+        # Keep distinct_group_ceiling's historical evidence paths separate.
+        name = "distinct-group-delivery-4096"
+    row = group_delivery(name, data, expected, bounded=count == 4096)
+    row.update(records=count, groups=count, insertion="reverse")
+    return row
+
+
+def shuffled_group_delivery():
+    data, expected = acceptance_cli.distinct_groups(4096)
+    rows = data.splitlines(keepends=True)
+    assert len(rows) == 4096
+
+    # Vary insertion order, not the work of framing records across 4 KiB reads.
+    def splits(records):
+        offset = 0
+        for i, record in enumerate(records):
+            end = offset + len(record)
+            if offset // 4096 != (end - 1) // 4096:
+                yield i, (offset, record)
+            offset = end
+
+    fixed = dict(splits(rows))
+    assert len(fixed) == 50
+    mixed = rows.copy()
+    rng = random.Random(42)
+    for width in (51, 50):
+        indices = [i for i, row in enumerate(rows) if len(row) == width and i not in fixed]
+        batch = [rows[i] for i in indices]
+        rng.shuffle(batch)
+        for i, row in zip(indices, batch):
+            mixed[i] = row
+    assert dict(splits(mixed)) == fixed
+    data = b"".join(mixed)
+    assert hashlib.sha256(data).hexdigest() == "ee025dfaf63803f34b0751a28d2e979ecccacad8e7e9583fdf077df180302497"
+    row = group_delivery("shuffled-group-delivery-4096", data, expected, bounded=True)
+    row.update(records=4096, groups=4096, insertion="shuffled")
+    return row
+
+
+def group_delivery(name, data, expected, *, bounded):
     # Worker receives a selected file and poisoned stdin, proving input selection.
     row = application(name, data, selected="file", expected=expected)
+    if bounded:
+        check_bounded_receipt(row["worker"])
     started = time.monotonic_ns()
     result = subprocess.run([sys.executable, '-B', str(repo / 'experiments/log-cli-001/live-cli/anvl_log.py'),
                              '--', str(evidence / (name + '.input'))],
@@ -487,10 +582,89 @@ def distinct_group_delivery(count):
     (evidence / (name + '.cli.stdout')).write_bytes(result.stdout)
     (evidence / (name + '.cli.stderr')).write_bytes(result.stderr)
     assert (result.returncode, result.stdout, result.stderr) == expected, result
-    row.update(records=count, groups=count, insertion="reverse", input_bytes=len(data),
-               input_sha256=hashlib.sha256(data).hexdigest(), cli_elapsed_ns=elapsed,
-               cli_exit=result.returncode)
+    row.update(input_bytes=len(data), input_sha256=hashlib.sha256(data).hexdigest(),
+               cli_elapsed_ns=elapsed, cli_exit=result.returncode)
     return row
+
+
+def group_edge_vectors():
+    data, (_, report, _) = acceptance_cli.distinct_groups(4096)
+    # At capacity, g1000 still has its original 1 ms sample.
+    once = b'{"service":"g1000","count":1,"duration_sum_ms":1,"duration_max_ms":1}'
+    twice = b'{"service":"g1000","count":2,"duration_sum_ms":10,"duration_max_ms":9}'
+    assert report.count(once) == 1
+    yield "duplicate-4097", data + b'{"service":"g1000","level":"info","duration_ms":9}\n', (
+        0, report.replace(once, twice, 1), b"")
+    yield "group-limit-4097", data + b'{"service":"g4096","level":"info","duration_ms":1}\n', (
+        5, b"", b"anvl-log: group_limit line=4097\n")
+
+
+def group_edges_4097():
+    rows = {name: group_delivery(name, data, expected, bounded=True)
+            for name, data, expected in group_edge_vectors()}
+    assert set(rows) == {"duplicate-4097", "group-limit-4097"}
+    return rows
+
+
+def compact_mixed_vectors():
+    # 81 lines of 50 bytes plus 33 extra digits put the next service at 4095.
+    data = b"".join(
+        ('{"service":"g%03d","level":"info","duration_ms":%d}\n' % (i, 10 if i < 33 else 1)).encode()
+        for i in ((40 * j) % 81 for j in range(81)))
+    assert len(data) == 4083
+    data += (b'{"service":"\xc3\xa9","level":"info","duration_ms":2}\n'
+             b'{"service":"\\u00e9","level":"info","duration_ms":7}\n'
+             b'{"service":"g040","level":"info","duration_ms":4294967295}')
+    assert data[4095:4097] == b"\xc3\xa9" and not data.endswith(b"\n")
+
+    # Sorted answer by range, independent of insertion and aggregation.
+    groups = [(f"g{i:03d}", 1, 10, 10) for i in range(33)]
+    groups.extend((f"g{i:03d}", 1, 1, 1) for i in range(33, 81))
+    groups[40] = ("g040", 2, 4294967296, 4294967295)
+    objects = [
+        '{"service":"%s","count":%d,"duration_sum_ms":%d,"duration_max_ms":%d}' % group
+        for group in groups]
+    objects.append('{"service":"\u00e9","count":2,"duration_sum_ms":9,"duration_max_ms":7}')
+    report = ('{"groups":[' + ','.join(objects) + ']}\n').encode()
+    table = 'service\tcount\tduration_sum_ms\tduration_max_ms\n'
+    table += ''.join('"%s"\t%d\t%d\t%d\n' % group for group in groups)
+    table += '"\\u00e9"\t2\t9\t7\n'
+    yield "json", data, (), (0, report, b"")
+    yield "table", data, ("--format", "table"), (0, table.encode("ascii"), b"")
+
+    first = b'{"service":"a","level":"warn","duration_ms":3}\n'
+    prefixes = (b'{"service":"ab","level":"error","duration_ms":5}\n' + first +
+                b'{"service":"abc","level":"info","duration_ms":0}\n'
+                b'{"service":"a","level":"debug","duration_ms":99}\n'
+                b'{"service":"ab","level":"warn","duration_ms":8}\n'
+                b'{"service":"a","level":"error","duration_ms":11}\n')
+    expected = (b'{"groups":[{"service":"a","count":3,"duration_sum_ms":113,"duration_max_ms":99},'
+                b'{"service":"ab","count":2,"duration_sum_ms":13,"duration_max_ms":8},'
+                b'{"service":"abc","count":1,"duration_sum_ms":0,"duration_max_ms":0}]}\n')
+    yield "prefix", prefixes, (), (0, expected, b"")
+    options = ("--service", "a", "--min-level", "warn")
+    selected = b'{"groups":[{"service":"a","count":2,"duration_sum_ms":14,"duration_max_ms":11}]}\n'
+    yield "filter", prefixes, options, (0, selected, b"")
+
+    # A filtered-out row must still fail before any pending report is emitted.
+    bad = first + b'{"service":"ab","level":"debug","duration_ms":'
+    syntax = (2, b"", b"anvl-log: json line=2\n")
+    yield "leading-zero", bad + b'01}\n', options, syntax
+    yield "overflow", bad + b'4294967296}\n', options, (2, b"", b"anvl-log: record line=2\n")
+    yield "duplicate", bad + b'3,"durati\\u006fn_ms":7}\n', options, syntax
+    limits = ("--max-service-bytes", "1", "--min-level", "warn")
+    yield "service-limit", bad + b'1}\n', limits, (5, b"", b"anvl-log: service_limit line=2\n")
+
+
+def compact_mixed():
+    rows = {}
+    for suffix, data, options, expected in compact_mixed_vectors():
+        row = application("compact-mixed-" + suffix, data, options=options, expected=expected)
+        check_bounded_receipt(row["worker"])
+        rows[suffix] = row
+    assert set(rows) == {"json", "table", "prefix", "filter", "leading-zero", "overflow", "duplicate",
+                         "service-limit"}
+    return rows
 
 
 def distinct_group_ceiling():
@@ -612,7 +786,11 @@ if "launcher-acceptance-corpus" in args.case:
 if "launcher-acceptance-stop-first" in args.case:
     case("launcher-acceptance-stop-first", lambda: acceptance_cli.replay(repo, evidence, run, stop_on_failure=True))
 case("launcher-receipt-contract", launcher_tests.receipt_contract)
-for scenario in ("empty", "file", "relative", "encoding", "invocation", "invalid-utf8-argument", "unicode-quoting", "closed-stdin", "unavailable-backend", "unavailable-bus", "open", "budget"):
+for scenario in ("empty", "file", "relative", "encoding", "invocation", "invalid-utf8-argument",
+                 "unicode-quoting", "closed-stdin", "unavailable-backend", "unavailable-bus",
+                 "open", "sixteen", "budget", "development", "bounded-128", "development-128",
+                 "bounded-192", "bounded-192-end-space", *launcher_tests.FLAT_192, *launcher_tests.DEVELOPMENT_192,
+                 "bounded-256-escaped-key", "development-256-escaped-key", "profile-injection"):
     name = "launcher-" + scenario
     if name in args.case:
         case(name, lambda scenario=scenario: launcher_tests.command(repo, evidence, scenario))
@@ -639,6 +817,17 @@ case("read-directory-error", lambda: stream_failure("read-directory"))
 case("broken-stdout-error", lambda: stream_failure("broken-stdout"))
 case("broken-stderr-preserves-error", lambda: stream_failure("broken-stderr"))
 case("fixed-capacity-sixteen-records", fixed_capacity_growth)
+case("fixed-capacity-128-records", lambda: fixed_capacity_growth(128))
+case("fixed-capacity-192-records", lambda: fixed_capacity_growth(192))
+case("fixed-capacity-192-end-space",
+     lambda: fixed_capacity_growth(192, record=SPACED_RECORD, suffix="-end-space"))
+for scenario, record in launcher_tests.FLAT_192.items():
+    suffix = scenario.removeprefix("bounded-192")
+    case("fixed-capacity-192" + suffix,
+         lambda record=record, suffix=suffix: fixed_capacity_growth(192, record=record, suffix=suffix))
+case("fixed-capacity-256-escaped-key",
+     lambda: fixed_capacity_growth(256, record=launcher_tests.ESCAPED_KEY_RECORD, suffix="-escaped-key"))
+case("bounded-exhaustion", bounded_exhaustion)
 for count in (16, 64, 128):
     name = f"candidate-profile-{count}"
     if name in args.case:
@@ -655,15 +844,19 @@ if "full-line-capacity" in args.case:
     case("full-line-capacity", full_line_capacity)
 if "fixed-capacity-sixtyfour-records" in args.case:
     case("fixed-capacity-sixtyfour-records", lambda: fixed_capacity_growth(64))
-if "fixed-capacity-128-records" in args.case:
-    case("fixed-capacity-128-records", lambda: fixed_capacity_growth(128))
 if "diagnostic-charge-attribution" in args.case:
     case("diagnostic-charge-attribution", charge_attribution)
 for count in (2, 16):
     name = f"diagnostic-stage-profile-{count}"
     if name in args.case:
         case(name, lambda count=count: stage_profile(count))
-for count in (16, 64, 128):
+if "compact-mixed" in args.case:
+    case("compact-mixed", compact_mixed)
+if "group-edges-4097" in args.case:
+    case("group-edges-4097", group_edges_4097)
+if "shuffled-group-delivery-4096" in args.case:
+    case("shuffled-group-delivery-4096", shuffled_group_delivery)
+for count in (16, 64, 128, 4096):
     name = f"distinct-group-delivery-{count}"
     if name in args.case:
         case(name, lambda count=count: distinct_group_delivery(count))

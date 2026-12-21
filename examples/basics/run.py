@@ -1,7 +1,7 @@
 """Run the ANVL basics corpus and compare each program with its expected answer.
 
 Usage (from anywhere):
-    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-lowered] [--compare-native [--llvm]]
+    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS] [--compare-workers] [--compare-ssa] [--compare-lowered] [--compare-native [--llvm]]
     python run.py path-to-anvl-binary --verify-change BEFORE AFTER [--dir CORPUS] [--std] [--jobs N]
 
 For a change, BEFORE's filename selects settled cases in expected.json beside
@@ -40,6 +40,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BUDGET = "1000000,100000,256"
+SSA_DISAGREEMENT = "reference and checked SSA execution disagree"
 
 
 def default_binary() -> Path:
@@ -130,7 +131,14 @@ def run_change_case(options, engines, source, args, expected):
     else:
         result = subprocess.run([*command, *literal], capture_output=True, timeout=options.timeout)
     stdout, stderr = result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
+    if SSA_DISAGREEMENT in stderr:
+        raise ValueError(SSA_DISAGREEMENT)
+    # An unexpected early rejection is a failed expectation, not a missing execution.
+    rejected = (result.returncode == 1 and not stdout and stderr and
+                stderr.splitlines()[-1].startswith(("anvl: source admission failed:", "anvl: argument admission failed:")))
     for engine in engines:
+        if engine == "ssa" and rejected:
+            continue
         if (f"{engine} comparison failed:" in stderr
                 or (expected["kind"] != "reject" and f"{engine}: matched" not in stderr.splitlines())):
             raise ValueError(f"{engine} comparison unavailable or failed. {stderr[-240:]}")
@@ -181,7 +189,7 @@ def run_change_cases(options, engines, sources, cases, rows):
 def verify_change(options):
     started = time.perf_counter()
     before, after = options.verify_change
-    engines = [name for name in ("lowered", "native") if getattr(options, f"compare_{name}")]
+    engines = ["ssa"] + [name for name in ("lowered", "native") if getattr(options, f"compare_{name}")]
     report = {"status": "incomplete", "file": before.name, "verified_cases": 0, "cases": [],
               "compare_workers": options.compare_workers, "compare_engines": engines, "std": options.std}
     try:
@@ -196,7 +204,8 @@ def verify_change(options):
             raise ValueError("identical sources, no change to verify")
         report["sha256"] = {name: hashlib.sha256(data).hexdigest() for name, data in inputs.items()}
         cases, report["provisional_skipped"] = change_cases(inputs["manifest"], before.name)
-        if engines and all(exp["kind"] == "reject" for _, _, a, b in cases for exp in (a, b)):
+        if (options.compare_ssa or options.compare_lowered or options.compare_native) and all(
+                exp["kind"] == "reject" for _, _, a, b in cases for exp in (a, b)):
             raise ValueError("no executable cases for requested engine comparison")
         with tempfile.TemporaryDirectory() as folder:
             sources = {side: Path(folder) / f"{side}.anvl" for side in ("before", "after")}
@@ -228,6 +237,8 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
     parser.add_argument("--compare-workers", action="store_true",
                         help="require byte-identical exit status, stdout and stderr with 1 and N workers")
+    parser.add_argument("--compare-ssa", action="store_true",
+                        help="require reference and SSA agreement (automatic for --verify-change and --compare-workers)")
     parser.add_argument("--compare-lowered", action="store_true",
                         help="compare the supported shared-lowering subset with SSA and report executable coverage")
     parser.add_argument("--compare-native", action="store_true",
@@ -239,6 +250,8 @@ def main() -> int:
         parser.error("--llvm requires --compare-native")
     if options.verify_change:
         return verify_change(options)
+    if options.compare_workers:
+        options.compare_ssa = True
     if options.std:
         parser.error("--std requires --verify-change")
     if options.jobs is not None:
@@ -262,6 +275,8 @@ def main() -> int:
     for case in cases:
         command = [str(options.binary), "run", str(corpus / case["file"]),
                    "--admission-budget", BUDGET]
+        if options.compare_ssa:
+            command.append("--compare-ssa")
         if options.compare_lowered:
             command.append("--compare-lowered")
         if options.compare_native:
@@ -286,6 +301,9 @@ def main() -> int:
             ok = False
         else:
             combined = (result.stdout + result.stderr).strip()
+            if SSA_DISAGREEMENT in result.stderr:
+                print(f"SSA-MISMATCH {case['file']}: {result.stderr.strip()}")
+                return 2
             if options.compare_lowered and "lowered comparison failed:" in result.stderr:
                 print(f"LOWERED-MISMATCH {case['file']}: {result.stderr.strip()}")
                 return 2
@@ -299,6 +317,10 @@ def main() -> int:
                     and "native: matched" in result.stderr.splitlines()):
                 native_matches += 1
             ok = check(case, result.stdout, result.stderr, result.returncode)
+            if options.compare_ssa and case["expect"]["kind"] in ("value", "panic") and ok:
+                if "ssa: matched" not in result.stderr.splitlines():
+                    ok = False
+                    combined = "missing ssa: matched"
             if options.llvm and case["expect"]["kind"] in ("value", "panic"):
                 ok = ok and "native: matched" in result.stderr.splitlines()
             outcome = "PASS" if ok else "FAIL"

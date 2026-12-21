@@ -8,7 +8,7 @@ fn run_log(human: bool, maximum_line: usize, maximum_depth: usize, maximum_servi
     var line = [0_u8; 65536];
     var output = [0_u8; 4096];
     var groups = [Group { length: 0_usize, bytes: [0_u8; 256], count: 0_u64, sum: 0_u64, maximum: 0_u64 }; 4096];
-    var order = [0_usize; 4096];
+    var table = [4096_usize; 16381];
     let storage = [0_u8; 256];
     var used = 0_usize;
     var frame = FrameState { phase: 0_u8, used: 0_usize, cr: false };
@@ -16,148 +16,507 @@ fn run_log(human: bool, maximum_line: usize, maximum_depth: usize, maximum_servi
     var new_line = true;
     var done = false;
     var category = 0_u8;
-    while done == false && category == 0_u8 {
-        let response = read_chunk(4096_u32);
-        done = match response {
-            ReadResult::Data(count, chunk) => {
-                var extent = 0_usize;
-                var divisor = 4096_u32;
-                var weight = 4096_usize;
-                while divisor > 0_u32 {
-                    if (count / divisor) % 2_u32 == 1_u32 { extent = extent + weight; };
-                    divisor = divisor / 2_u32;
-                    weight = weight / 2_usize;
+    var chunk = [0_u8; 4096];
+    var cursor = 0_usize;
+    var extent = 0_usize;
+    var record = SelectedRecord { status: 0_u8, selected: false, length: 0_usize, bytes: storage, level: 0_u8, duration_ms: 0_u64 };
+    while !done {
+        if cursor == extent {
+            match read_chunk(4096_u32) {
+                ReadResult::Data(count, data) => {
+                    chunk = data;
+                    extent = usize(count);
+                    cursor = 0_usize;
+                    if extent == 0_usize { continue; };
+                },
+                ReadResult::End => { done = true; },
+                _ => { category = 11_u8; break; },
+            };
+        };
+        // A miss leaves every byte for the framer. A split line stays there
+        // until its terminator, even when the next chunk starts with LF.
+        var ready = false;
+        if new_line && !done {
+            physical_line = physical_line + 1_u64;
+            let quick = quick_row(chunk, cursor, extent, maximum_line, maximum_service, minimum, filter, filter_length, enabled);
+            if quick.next != cursor {
+                cursor = quick.next;
+                record = quick.record;
+                ready = true;
+            };
+        };
+        if !ready {
+            if done { frame_end(inout line, inout frame, maximum_line); }
+            else { cursor = frame_chunk(inout line, inout frame, chunk, cursor, extent, maximum_line); };
+            match frame.phase {
+                0_u8 => { new_line = false; continue; },
+                1_u8 => {}, // LF or CRLF
+                2_u8 => {}, // final unterminated line
+                3_u8 => { break; },
+                4_u8 => { category = 6_u8; break; },
+                _ => { category = 1_u8 / 0_u8; },
+            };
+            // The framer already enforced the original byte limit. Retry a split
+            // frame or a changed spelling without touching line or the unread chunk.
+            if frame.phase == 1_u8 && frame.used < 4096_usize {
+                var joined = [0_u8; 4096];
+                var i = 0_usize;
+                var n = 0_usize;
+                while i < frame.used {
+                    var byte = line[i];
+                    if byte == 92_u8 {
+                        // In a successful quick_row, lowercase letters and '_' occur
+                        // only inside strings. Never synthesize delimiters or digits.
+                        if i + 6_usize > frame.used || line[i + 1_usize] != 117_u8 ||
+                            line[i + 2_usize] != 48_u8 || line[i + 3_usize] != 48_u8 { break; };
+                        let high = hex_digit(line[i + 4_usize]);
+                        let low = hex_digit(line[i + 5_usize]);
+                        if high > 7_u8 || low > 15_u8 { break; };
+                        byte = high * 16_u8 + low;
+                        if byte != 95_u8 && (byte < 97_u8 || byte > 122_u8) { break; };
+                        i = i + 5_usize;
+                    };
+                    joined[n] = byte;
+                    n = n + 1_usize;
+                    i = i + 1_usize;
                 };
-                var cursor = 0_usize;
-                while cursor < extent && category == 0_u8 {
-                    if new_line { physical_line = physical_line + 1_u64; new_line = false; };
-                    cursor = frame_chunk(inout line, inout frame, chunk, cursor, extent, maximum_line);
-                    if frame.phase == 4_u8 { category = 6_u8; }
-                    else {
-                        if frame.phase == 5_u8 { category = 1_u8 / 0_u8; }
-                        else {
-                            if frame.phase == 1_u8 {
-                                let result = process_line(inout groups, inout order, used, line, 0_usize, frame.used, maximum_line, maximum_depth, maximum_service, storage, filter, filter_length, enabled, minimum, maximum_groups, 18446744073709551615_u64);
-                                category = log_category(result);
-                                used = result.used;
-                                frame = FrameState { phase: 0_u8, used: 0_usize, cr: false };
-                                new_line = true;
-                            };
-                        };
+                if i == frame.used && (!new_line || n < i) {
+                    joined[n] = 10_u8;
+                    let quick = quick_row(joined, 0_usize, n + 1_usize, maximum_line, maximum_service, minimum, filter, filter_length, enabled);
+                    if quick.next == n + 1_usize {
+                        record = quick.record;
+                        ready = true;
                     };
                 };
-                false
-            },
-            ReadResult::End => {
-                frame_end(inout line, inout frame, maximum_line);
-                if frame.phase == 4_u8 { category = 6_u8; }
-                else {
-                    if frame.phase == 5_u8 { category = 1_u8 / 0_u8; }
-                    else {
-                        if frame.phase == 2_u8 {
-                            let result = process_line(inout groups, inout order, used, line, 0_usize, frame.used, maximum_line, maximum_depth, maximum_service, storage, filter, filter_length, enabled, minimum, maximum_groups, 18446744073709551615_u64);
-                            category = log_category(result);
-                            used = result.used;
-                        };
-                    };
+            };
+            if !ready {
+                let checked = preflight(line, 0_usize, frame.used, maximum_line, maximum_depth);
+                if checked != 0_u8 {
+                    category = log_category(LineResult { stage: 1_u8, status: checked, used: used });
+                    break;
                 };
-                true
-            },
-            _ => { category = 11_u8; true },
+                record = prepare_record(line, 0_usize, frame.used, maximum_service, storage, filter, filter_length, enabled, minimum);
+                if record.status != 0_u8 {
+                    category = log_category(LineResult { stage: 2_u8, status: record.status, used: used });
+                    break;
+                };
+            };
+            frame = FrameState { phase: 0_u8, used: 0_usize, cr: false };
+            new_line = true;
+        };
+        let indexed = index_record(inout groups, inout table, used, record, maximum_groups);
+        used = indexed.used;
+        if indexed.status != 0_u8 {
+            category = log_category(LineResult { stage: 3_u8, status: indexed.status, used: used });
+            break;
         };
     };
     if category == 0_u8 {
+        let order = sorted_order(groups, used);
         var report = ReportCursor { status: 0_u8, next: 0_usize };
-        var finished = false;
-        while finished == false && category == 0_u8 {
-            // No stale bytes cross the host boundary after the used prefix.
-            output = [0_u8; 4096];
-            let part = render_next(groups, order, used, inout output, inout report, human);
-            if part.status != 0_u8 { category = 1_u8 / 0_u8; }
-            else {
-                if part.used == 0_usize { finished = true; }
-                else {
-                    if write_all(1_u8, output, part.used) == false { category = 11_u8; };
-                };
-            };
-        };
+        category = render_batch(groups, order, used, inout output, inout report, human).status;
         if category == 0_u8 {
             let flushed = match flush(1_u8) { FlushResult::Done => true, _ => false, };
-            if flushed == false { category = 11_u8; };
+            if !flushed { category = 11_u8; };
         };
     };
+
     if category == 0_u8 { 0_u8 } else { log_error(category, physical_line) }
 }
 
-fn log_category(result: LineResult) -> u8 !{panic} {
-    // Private category numbers; public spellings/exit codes remain the contract.
-    if result.stage == 0_u8 && result.status == 0_u8 { 0_u8 }
-    else {
-        if result.stage == 1_u8 {
-            if result.status == 2_u8 { 6_u8 } else {
-                if result.status == 3_u8 { 1_u8 } else {
-                    if result.status == 4_u8 { 2_u8 } else {
-                        if result.status == 5_u8 { 7_u8 } else { 1_u8 / 0_u8 }
-                    }
-                }
-            }
-        } else {
-            if result.stage == 2_u8 {
-                if result.status == 2_u8 { 3_u8 } else {
-                    if result.status == 3_u8 { 4_u8 } else {
-                        if result.status == 4_u8 { 5_u8 } else {
-                            if result.status == 5_u8 { 8_u8 } else { 1_u8 / 0_u8 }
-                        }
-                    }
-                }
+// Keep both read-only tables in scope across writes. Each batch starts
+// with a zero tail. A terminal cursor produces no bytes and no write.
+fn render_batch(groups: [Group; 4096], order: [usize; 4096], used: usize, inout output: [u8; 4096], inout report: ReportCursor, human: bool) -> RenderResult !{io, panic} {
+    var batch = RenderResult { status: 0_u8, used: 0_usize };
+    while report.next <= used + 1_usize {
+        output = [0_u8; 4096];
+        batch = RenderResult { status: 0_u8, used: 0_usize };
+        // The edge and final row break below before the cursor can overshoot.
+        loop {
+            let next = report.next;
+            batch = if next == 0_usize || next > used {
+                append_report_edge(inout output, 0_usize, human, next > used)
             } else {
-                if result.stage == 3_u8 {
-                    if result.status == 7_u8 { 9_u8 } else {
-                        if result.status == 8_u8 { 10_u8 } else { 1_u8 / 0_u8 }
-                    }
-                } else { 1_u8 / 0_u8 }
-            }
-        }
+                let rank = next - 1_usize;
+                let group = groups[order[rank]];
+                // Allow three 20-digit fields and six bytes per key byte.
+                if batch.used + 122_usize + 6_usize * group.length > 4096_usize { break; };
+                emit_log_row(inout output, batch.used, group, human, rank > 0_usize)
+            };
+            if batch.status != 0_u8 { let failed = 1_u8 / 0_u8; };
+            report = ReportCursor { status: 0_u8, next: next + 1_usize };
+            if next <= 1_usize || next >= used { break; };
+        };
+        if batch.used > 0_usize && !write_all(1_u8, output, batch.used) {
+            return RenderResult { status: 11_u8, used: 0_usize };
+        };
+    };
+    batch
+}
+
+fn log_category(result: LineResult) -> u8 !{panic} {
+    // A status has meaning only within its stage. Reject impossible pairs.
+    match (result.stage, result.status) {
+        (0_u8, 0_u8) => 0_u8,
+        (1_u8, 2_u8) => 6_u8, (1_u8, 3_u8) => 1_u8,
+        (1_u8, 4_u8) => 2_u8, (1_u8, 5_u8) => 7_u8,
+        (2_u8, 2_u8) => 3_u8, (2_u8, 3_u8) => 4_u8,
+        (2_u8, 4_u8) => 5_u8, (2_u8, 5_u8) => 8_u8,
+        (3_u8, 7_u8) => 9_u8, (3_u8, 8_u8) => 10_u8,
+        _ => 1_u8 / 0_u8,
     }
 }
 
 fn log_error(category: u8, line: u64) -> u8 !{io, panic} {
-    // "anvl-log: " then the contracted category and " line="; never input data.
-    let words = [
-        97_u8,110_u8,118_u8,108_u8,45_u8,108_u8,111_u8,103_u8,58_u8,32_u8,
-        101_u8,110_u8,99_u8,111_u8,100_u8,105_u8,110_u8,103_u8,
-        102_u8,114_u8,97_u8,109_u8,105_u8,110_u8,103_u8,
-        106_u8,115_u8,111_u8,110_u8,
-        117_u8,110_u8,105_u8,99_u8,111_u8,100_u8,101_u8,
-        114_u8,101_u8,99_u8,111_u8,114_u8,100_u8,
-        108_u8,105_u8,110_u8,101_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
-        100_u8,101_u8,112_u8,116_u8,104_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
-        115_u8,101_u8,114_u8,118_u8,105_u8,99_u8,101_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
-        103_u8,114_u8,111_u8,117_u8,112_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
-        111_u8,118_u8,101_u8,114_u8,102_u8,108_u8,111_u8,119_u8,
-        105_u8,111_u8,32_u8,108_u8,105_u8,110_u8,101_u8,61_u8,
-    ];
-    var index = 0_usize;
-    var tag = 0_u8;
-    while tag < category { tag = tag + 1_u8; index = index + 1_usize; };
-    // Index zero is unused. An invalid internal category remains a bounds panic.
-    let offsets = [0_usize,10_usize,18_usize,25_usize,29_usize,36_usize,42_usize,52_usize,63_usize,76_usize,87_usize,95_usize];
-    let lengths = [0_usize,8_usize,7_usize,4_usize,7_usize,6_usize,10_usize,11_usize,13_usize,11_usize,8_usize,2_usize];
-    let offset = offsets[index];
-    let length = lengths[index];
+    // Fixed ASCII only. No input bytes or dynamically assembled text.
+    let prefix = match category {
+        1_u8 => "anvl-log: encoding line=",
+        2_u8 => "anvl-log: framing line=",
+        3_u8 => "anvl-log: json line=",
+        4_u8 => "anvl-log: unicode line=",
+        5_u8 => "anvl-log: record line=",
+        6_u8 => "anvl-log: line_limit line=",
+        7_u8 => "anvl-log: depth_limit line=",
+        8_u8 => "anvl-log: service_limit line=",
+        9_u8 => "anvl-log: group_limit line=",
+        10_u8 => "anvl-log: overflow line=",
+        11_u8 => "anvl-log: io line=",
+        _ => panic("invalid log category"),
+    };
     var out = [0_u8; 4096];
     var cursor = 0_usize;
-    while cursor < 10_usize { out[cursor] = words[cursor]; cursor = cursor + 1_usize; };
-    index = 0_usize;
-    while index < length { out[cursor] = words[offset + index]; cursor = cursor + 1_usize; index = index + 1_usize; };
-    index = 0_usize;
-    while index < 6_usize { out[cursor] = words[97_usize + index]; cursor = cursor + 1_usize; index = index + 1_usize; };
-    let number = append_u64(inout out, cursor, line);
-    out[number.used] = 10_u8;
-    if write_all(2_u8, out, number.used + 1_usize) {
+    loop {
+        let byte = match text::scalar_at(prefix, cursor) {
+            Option::Some(c) => u8(u32(c)),
+            Option::None => { break; },
+        };
+        out[cursor] = byte;
+        cursor = cursor + 1_usize;
+    };
+    let end = put_decimal(inout out, cursor, line);
+    out[end] = 10_u8;
+    if write_all(2_u8, out, end + 1_usize) {
         // A diagnostic write/flush failure must not recursively report itself.
         let ignored = flush(2_u8);
     };
     if category == 11_u8 { 4_u8 }
     else { if category >= 6_u8 { 5_u8 } else { 2_u8 } }
+}
+
+// Only a complete scalar permits the next ASCII byte to bypass utf8_step.
+fn valid_utf8(input: [u8; 65536], start: usize, end: usize) -> bool !{panic} {
+    if start > end || end > 65536_usize { return false; };
+    var cursor = start;
+    while cursor < end {
+        let byte = input[cursor];
+        cursor = cursor + 1_usize;
+        if byte >= 128_u8 {
+            var state = utf8_step(0_u8, byte);
+            while state != 0_u8 {
+                if state == 8_u8 || cursor == end { return false; };
+                state = utf8_step(state, input[cursor]);
+                cursor = cursor + 1_usize;
+            };
+        };
+    };
+    true
+}
+
+// The JSON scanner supplies the token span. Fractional, signed and exponent
+// forms still fail the unsigned duration contract at the record stage.
+fn decimal(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
+    if start >= end || end > 65536_usize { return Decimal { valid: false, value: 0_u64 }; };
+    var state = decimal_begin();
+    var cursor = start;
+    while state.valid && cursor < end {
+        state = decimal_push(state, input[cursor], maximum);
+        cursor = cursor + 1_usize;
+    };
+    Decimal { valid: state.valid && state.seen, value: state.value }
+}
+
+// The caller starts on a fresh line with validated option ranges. Recognize
+// the three compact fields in any order, with spaces/tabs around the number.
+// A miss leaves the entire line for the ordinary framer and JSON validator.
+struct QuickRow { next: usize, record: SelectedRecord, }
+
+// After the opening quote and dispatch byte, match every remaining tag byte.
+const SERVICE_TAG: [u8; 9] = [101_u8, 114_u8, 118_u8, 105_u8, 99_u8, 101_u8, 34_u8, 58_u8, 34_u8];
+const LEVEL_TAG: [u8; 7] = [101_u8, 118_u8, 101_u8, 108_u8, 34_u8, 58_u8, 34_u8];
+const DURATION_TAG: [u8; 12] = [117_u8, 114_u8, 97_u8, 116_u8, 105_u8, 111_u8, 110_u8, 95_u8, 109_u8, 115_u8, 34_u8, 58_u8];
+
+fn quick_row(chunk: [u8; 4096], start: usize, end: usize, maximum_line: usize, maximum_service: usize, minimum: u8, filter: [u8; 256], filter_length: usize, enabled: bool) -> QuickRow !{panic} {
+    let miss = QuickRow { next: start, record: SelectedRecord {
+        status: 0_u8, selected: false, length: 0_usize, bytes: [0_u8; 256], level: 0_u8, duration_ms: 0_u64
+    } };
+    if end > 4096_usize || start > end || end - start < 47_usize || chunk[start] != 123_u8 { return miss; };
+
+    // Empty service and level 4 cannot be valid. Zero duration can be.
+    var bytes = [0_u8; 256];
+    var length = 0_usize;
+    var level = 4_u8;
+    var value = 0_u64;
+    var seen_duration = false;
+    var pos = start + 1_usize;
+    loop {
+        // Even the shortest final field ("service":"x"} plus LF) needs 15
+        // bytes. This also covers the longest level and the first number byte.
+        if pos + 15_usize > end || chunk[pos] != 34_u8 { return miss; };
+        let initial = chunk[pos + 1_usize];
+        pos = pos + 2_usize;
+        match initial {
+            115_u8 => {
+                if length != 0_usize || [chunk[pos], chunk[pos + 1_usize], chunk[pos + 2_usize],
+                    chunk[pos + 3_usize], chunk[pos + 4_usize], chunk[pos + 5_usize],
+                    chunk[pos + 6_usize], chunk[pos + 7_usize], chunk[pos + 8_usize]] != SERVICE_TAG { return miss; };
+                pos = pos + 9_usize;
+                loop {
+                    if pos == end { return miss; };
+                    let byte = chunk[pos];
+                    pos = pos + 1_usize;
+                    if byte == 34_u8 { break; };
+                    if byte < 32_u8 || byte > 126_u8 || byte == 92_u8 || length == maximum_service { return miss; };
+                    bytes[length] = byte;
+                    length = length + 1_usize;
+                };
+                if length == 0_usize { return miss; };
+            },
+            108_u8 => {
+                if level != 4_u8 || [chunk[pos], chunk[pos + 1_usize], chunk[pos + 2_usize],
+                    chunk[pos + 3_usize], chunk[pos + 4_usize], chunk[pos + 5_usize],
+                    chunk[pos + 6_usize]] != LEVEL_TAG { return miss; };
+                let name = pos + 7_usize;
+                let tail = [chunk[name + 1_usize], chunk[name + 2_usize], chunk[name + 3_usize]];
+                pos = name + 4_usize;
+                level = match chunk[name] {
+                    105_u8 if tail == [110_u8, 102_u8, 111_u8] => 1_u8,
+                    119_u8 if tail == [97_u8, 114_u8, 110_u8] => 2_u8,
+                    100_u8 if tail == [101_u8, 98_u8, 117_u8] && chunk[pos] == 103_u8 => 0_u8,
+                    101_u8 if tail == [114_u8, 114_u8, 111_u8] && chunk[pos] == 114_u8 => 3_u8,
+                    _ => { return miss; },
+                };
+                if level == 0_u8 || level == 3_u8 { pos = pos + 1_usize; };
+                if chunk[pos] != 34_u8 { return miss; };
+                pos = pos + 1_usize;
+            },
+            100_u8 => {
+                if seen_duration || [chunk[pos], chunk[pos + 1_usize], chunk[pos + 2_usize],
+                    chunk[pos + 3_usize], chunk[pos + 4_usize], chunk[pos + 5_usize],
+                    chunk[pos + 6_usize], chunk[pos + 7_usize], chunk[pos + 8_usize],
+                    chunk[pos + 9_usize], chunk[pos + 10_usize], chunk[pos + 11_usize]] != DURATION_TAG { return miss; };
+                seen_duration = true;
+                pos = pos + 12_usize;
+                var digit = chunk[pos];
+                pos = pos + 1_usize;
+                while digit == 32_u8 || digit == 9_u8 {
+                    if pos + 3_usize > end { return miss; };
+                    digit = chunk[pos];
+                    pos = pos + 1_usize;
+                };
+                if digit < 48_u8 || digit > 57_u8 { return miss; };
+                value = u64(digit - 48_u8);
+                var spaced = false;
+                loop {
+                    if pos + 2_usize > end { return miss; };
+                    let byte = chunk[pos];
+                    if byte == 125_u8 || byte == 44_u8 { break; };
+                    if byte == 32_u8 || byte == 9_u8 { spaced = true; }
+                    else {
+                        if spaced || value == 0_u64 || byte < 48_u8 || byte > 57_u8 { return miss; };
+                        // The previous value fits u32, so this step cannot overflow u64.
+                        value = value * 10_u64 + u64(byte - 48_u8);
+                        if value > 4294967295_u64 { return miss; };
+                    };
+                    pos = pos + 1_usize;
+                };
+            },
+            _ => { return miss; },
+        };
+        if pos + 2_usize > end { return miss; };
+        let separator = chunk[pos];
+        pos = pos + 1_usize;
+        if separator == 125_u8 { break; };
+        if separator != 44_u8 { return miss; };
+    };
+    if length == 0_usize || level == 4_u8 || !seen_duration { return miss; };
+    if chunk[pos] != 10_u8 || pos - start > maximum_line { return miss; };
+    let key = ServiceKey { status: 0_u8, length: length, bytes: bytes };
+    let selected = service_selected(key, level, filter, filter_length, enabled, minimum);
+    QuickRow { next: pos + 1_usize, record: SelectedRecord {
+        status: 0_u8, selected: selected, length: length, bytes: bytes, level: level, duration_ms: value
+    } }
+}
+
+struct Indexed { status: u8, used: usize, }
+
+// Slots are dense in insertion order. The prime table is never full and
+// every stride from 1 through 16380 visits every cell before repeating.
+fn index_record(inout groups: [Group; 4096], inout table: [usize; 16381], used: usize, record: SelectedRecord, maximum_groups: usize) -> Indexed !{panic} {
+    if record.status != 0_u8 || !record.selected {
+        return Indexed { status: record.status, used };
+    };
+    let key = ServiceKey { status: 0_u8, length: record.length, bytes: record.bytes };
+    let duration = record.duration_ms;
+    var hash = 0_u64;
+    var i = 0_usize;
+    while i < key.length {
+        // The reduced hash is below 2^32 and the multiplier below 2^25.
+        hash = (hash * 16777619_u64 + u64(key.bytes[i])) % 4294967291_u64;
+        i = i + 1_usize;
+    };
+    var cell = usize(hash % 16381_u64);
+    let stride = 1_usize + usize(hash / 16381_u64 % 16380_u64);
+    loop {
+        let slot = table[cell];
+        if slot == 4096_usize { break; };
+        let old = groups[slot];
+        if compare_service(ServiceKey { status: 0_u8, length: old.length, bytes: old.bytes }, key) == 1_u8 {
+            let limit = 18446744073709551615_u64;
+            if old.count == limit || duration > limit - old.sum {
+                return Indexed { status: 8_u8, used };
+            };
+            let maximum = if duration > old.maximum { duration } else { old.maximum };
+            groups[slot] = Group { length: old.length, bytes: old.bytes, count: old.count + 1_u64, sum: old.sum + duration, maximum };
+            return Indexed { status: 0_u8, used };
+        };
+        cell = (cell + stride) % 16381_usize;
+    };
+    if used == maximum_groups { return Indexed { status: 7_u8, used }; };
+    groups[used] = Group { length: record.length, bytes: record.bytes, count: 1_u64, sum: duration, maximum: duration };
+    table[cell] = used;
+    Indexed { status: 0_u8, used: used + 1_usize }
+}
+
+// Stable least-significant-byte passes. Bucket zero means end of key,
+// so a shorter prefix sorts before every extension, even a NUL byte.
+fn sorted_order(groups: [Group; 4096], used: usize) -> [usize; 4096] !{panic} {
+    var order = [0_usize; 4096];
+    if used < 2_usize { return order; };
+    var rank = 0_usize;
+    var depth = 0_usize;
+    while rank < used {
+        order[rank] = rank;
+        let length = groups[rank].length;
+        if length > depth { depth = length; };
+        rank = rank + 1_usize;
+    };
+    var link = [0_usize; 4096];
+    while depth > 0_usize {
+        depth = depth - 1_usize;
+        var head = [4096_usize; 257];
+        // Prepending in reverse order preserves the order of ties.
+        while rank > 0_usize {
+            rank = rank - 1_usize;
+            let slot = order[rank];
+            let group = groups[slot];
+            let digit = if depth < group.length { 1_usize + usize(group.bytes[depth]) } else { 0_usize };
+            link[slot] = head[digit];
+            head[digit] = slot;
+        };
+        var bucket = 0_usize;
+        while bucket < 257_usize {
+            var slot = head[bucket];
+            while slot != 4096_usize {
+                order[rank] = slot;
+                rank = rank + 1_usize;
+                slot = link[slot];
+            };
+            bucket = bucket + 1_usize;
+        };
+    };
+    order
+}
+
+// Private row helpers. The caller reserves enough space for the entire row.
+fn emit_log_number(inout out: [u8; 4096], start: usize, value: u64) -> usize !{panic} {
+    if value < 10_u64 {
+        out[start] = 48_u8 + u8(value);
+        start + 1_usize
+    } else {
+        put_decimal(inout out, start, value)
+    }
+}
+
+// Table names must be ASCII even for DEL and non-BMP service names.
+fn emit_table_row(inout out: [u8; 4096], start: usize, group: Group) -> RenderResult !{panic} {
+    out[start] = 34_u8;
+    var next = start + 1_usize;
+    var cursor = 0_usize;
+    while cursor < group.length {
+        let unit = owned_scalar(group.bytes, cursor, group.length);
+        if unit.status != 0_u8 { return RenderResult { status: unit.status, used: start }; };
+        let escaped = short_escape(unit.value);
+        if escaped != 0_u8 {
+            out[next] = 92_u8;
+            out[next + 1_usize] = escaped;
+            next = next + 2_usize;
+        } else if unit.value >= 32_u32 && unit.value < 127_u32 {
+            out[next] = u8(unit.value);
+            next = next + 1_usize;
+        } else if unit.value <= 65535_u32 {
+            next = emit_hex_quad(inout out, next, unit.value);
+        } else {
+            let scalar = unit.value - 65536_u32;
+            next = emit_hex_quad(inout out, next, 55296_u32 + scalar / 1024_u32);
+            next = emit_hex_quad(inout out, next, 56320_u32 + scalar % 1024_u32);
+        };
+        cursor = unit.next;
+    };
+    out[next] = 34_u8;
+    out[next + 1_usize] = 9_u8;
+    let count = emit_log_number(inout out, next + 2_usize, group.count);
+    out[count] = 9_u8;
+    let sum = emit_log_number(inout out, count + 1_usize, group.sum);
+    out[sum] = 9_u8;
+    let maximum = emit_log_number(inout out, sum + 1_usize, group.maximum);
+    out[maximum] = 10_u8;
+    RenderResult { status: 0_u8, used: maximum + 1_usize }
+}
+
+fn emit_log_row(inout out: [u8; 4096], start: usize, group: Group, human: bool, comma: bool) -> RenderResult !{panic} {
+    // The caller reserves a whole validated row. Generic formatting overwrites
+    // any plain prefix at the same offset if the scan finds an escape or UTF-8.
+    if human { return emit_table_row(inout out, start, group); };
+    var i = 0_usize;
+    let length = group.length;
+    if comma {
+        let bytes = group.bytes;
+        while i < length {
+            let byte = bytes[i];
+            if byte < 32_u8 || byte > 126_u8 || byte == 34_u8 || byte == 92_u8 { break; };
+            out[start + 13_usize + i] = byte;
+            i = i + 1_usize;
+        };
+    };
+    let after = if i == length {
+        out[start] = 44_u8;
+        let quote = emit_report_literal(inout out, start + 1_usize, 60_usize, 11_usize);
+        out[quote] = 34_u8;
+        let end = quote + 1_usize + length;
+        out[end] = 34_u8;
+        end + 1_usize
+    } else {
+        // The key is validated UTF-8. render_batch reserved 122 + 6 * length
+        // bytes, covering all escapes, punctuation and three u64 fields.
+        let quoted = quote_json_bytes(group.bytes, length);
+        if !quoted.valid { return RenderResult { status: 9_u8, used: start }; };
+        var next = start;
+        if comma { out[next] = 44_u8; next = next + 1_usize; };
+        next = emit_report_literal(inout out, next, 60_usize, 11_usize);
+        let bytes = quoted.bytes;
+        var j = 0_usize;
+        while j < quoted.used {
+            out[next + j] = bytes[j];
+            j = j + 1_usize;
+        };
+        next + quoted.used
+    };
+    let a = emit_report_literal(inout out, after, 71_usize, 9_usize);
+    let count = emit_log_number(inout out, a, group.count);
+    let b = emit_report_literal(inout out, count, 80_usize, 19_usize);
+    let sum = emit_log_number(inout out, b, group.sum);
+    let c = emit_report_literal(inout out, sum, 99_usize, 19_usize);
+    let maximum = emit_log_number(inout out, c, group.maximum);
+    out[maximum] = 125_u8;
+    RenderResult { status: 0_u8, used: maximum + 1_usize }
 }

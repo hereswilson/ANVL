@@ -21,6 +21,29 @@ execution and status. Use the [feature audit](../../research/feature-design-evid
 [agent engineering comparisons](agent-engineering.md) and
 [contribution checkpoints](../../CONTRIBUTING.md). Do not create a second tracker.
 
+## A contract that survives replacement
+
+People own the promises. Keep them short enough to review together with
+the definitions they rely on, examples and independently derived answers.
+Review changes to that material separately from changes to code or proofs.
+Someone should be able to check a replacement without the original author,
+agent or model provider.
+
+Describe observable results, permitted effects and who can authorize them.
+Include failure and recovery behavior, what existing callers can rely on,
+and measurable limits such as peak memory and time to a correct result
+on a named workload. Distinguish what people want, what a proof assumes
+and establishes, and what the running program actually did.
+
+Try one reachable success, a boundary and an expected failure with a
+specific reason. If the rules force both success and failure on one input,
+resolve the contradiction with the owner. If rejecting every input passes,
+the success promise is too weak. Try an almost-correct implementation too.
+Sorting `[2, 1, 2]` into `[1, 2]` satisfies ordering alone. Require
+nondecreasing order and preservation of each value's multiplicity.
+The [offer query](../../PLAN.md#find-the-first-blocker) shows the same risk
+when a requested group appears twice.
+
 ## Research basis and limits
 
 Selected passages were reviewed on 2026-10-02 for the preceding recommendation.

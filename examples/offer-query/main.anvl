@@ -1,0 +1,130 @@
+module main;
+
+// Run with --std --unwrap --input examples/offer-query/sample.csv.
+// First line: requested group IDs, comma-separated, including repeats.
+// Remaining lines: group,offer_id,cents,eligible (0 or 1). Offer IDs must
+// be unique. Fields are unsigned 32-bit decimals. LF or CRLF, up to 4 KiB.
+// Output in request order: group,offer_id,cents or group,none.
+struct Offer { id: i64, cents: i64, }
+
+fn copy_offer(offer: Offer) -> Offer { offer }
+
+fn better(candidate: Offer, current: Option<Offer>) -> bool {
+    match current {
+        Option::None => true,
+        Option::Some(best) => candidate.cents < best.cents
+            || (candidate.cents == best.cents && candidate.id < best.id),
+    }
+}
+
+enum InputError {
+    TooLarge,
+    ExpectedInteger(usize),
+    OutOfRange(usize),
+    ExpectedComma(usize),
+    ExpectedNewline(usize),
+    InvalidEligibility(i64),
+    DuplicateId(i64),
+}
+
+fn integer(src: text, inout pos: usize) -> Result<i64, InputError> !{panic} {
+    let start = pos;
+    var value = 0_i64;
+    loop {
+        match text::scalar_at(src, pos) {
+            Option::Some(c) if c >= '0' && c <= '9' => {
+                // A u32 value plus one more decimal digit always fits in i64.
+                value = value * 10_i64 + i64(u32(c) - u32('0'));
+                if value > 4294967295_i64 { return Result::Err(InputError::OutOfRange(start)); };
+                pos = pos + 1_usize;
+            },
+            _ => { break; },
+        };
+    };
+    if pos == start { return Result::Err(InputError::ExpectedInteger(pos)); };
+    Result::Ok(value)
+}
+
+fn column(src: text, inout pos: usize) -> Result<i64, InputError> !{panic} {
+    let value = integer(src, inout pos)?;
+    if text::scalar_at(src, pos) != Option::Some(',') {
+        return Result::Err(InputError::ExpectedComma(pos));
+    };
+    pos = pos + 1_usize;
+    Result::Ok(value)
+}
+
+fn end_line(src: text, start: usize) -> Result<usize, InputError> !{panic} {
+    if start == text::byte_len(src) { return Result::Ok(start); };
+    var pos = start;
+    if text::scalar_at(src, pos) == Option::Some('\r') { pos = pos + 1_usize; };
+    if text::scalar_at(src, pos) != Option::Some('\n') {
+        return Result::Err(InputError::ExpectedNewline(pos));
+    };
+    Result::Ok(pos + 1_usize)
+}
+
+fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
+    let end = text::byte_len(src);
+    if end > 4096_usize { return Result::Err(InputError::TooLarge); };
+    var pos = 0_usize;
+    var requests: Vec<i64> = vec_new();
+    loop {
+        let group = integer(src, inout pos)?;
+        requests = vec_push(take requests, group);
+        if text::scalar_at(src, pos) != Option::Some(',') { break; };
+        pos = pos + 1_usize;
+    };
+    pos = end_line(src, pos)?;
+
+    var owners: Map<i64, i64> = map_new();
+    var winners: Map<i64, Offer> = map_new();
+    while pos < end {
+        let group = column(src, inout pos)?;
+        let id = column(src, inout pos)?;
+        let cents = column(src, inout pos)?;
+        let eligible = integer(src, inout pos)?;
+        pos = end_line(src, pos)?;
+        if eligible > 1_i64 { return Result::Err(InputError::InvalidEligibility(eligible)); };
+
+        // Validate all IDs, even on rows that cannot win.
+        let count = map_len(owners);
+        owners = map_put(take owners, id, group, map_i64_order);
+        if map_len(owners) == count { return Result::Err(InputError::DuplicateId(id)); };
+        if eligible == 1_i64 {
+            let current = match map_get(take winners, group, map_i64_order, copy_offer) {
+                (rest, found) => { winners = take rest; found },
+            };
+            let candidate = Offer { id, cents };
+            if better(candidate, current) {
+                winners = map_put(take winners, group, candidate, map_i64_order);
+            };
+        };
+    };
+
+    var output = builder_new();
+    let count = vec_len(requests);
+    var i = 0_usize;
+    while i < count {
+        let group = match vec_get(take requests, i, map_copy_i64) {
+            (rest, Option::Some(key)) => { requests = take rest; key },
+            _ => panic("missing request"),
+        };
+        if i > 0_usize { output = builder_append_owned(take output, "\n"); };
+        output = builder_append_i64(take output, group);
+        let winner = match map_get(take winners, group, map_i64_order, copy_offer) {
+            (rest, found) => { winners = take rest; found },
+        };
+        match winner {
+            Option::None => { output = builder_append_owned(take output, ",none"); },
+            Option::Some(offer) => {
+                output = builder_append_owned(take output, ",");
+                output = builder_append_i64(take output, offer.id);
+                output = builder_append_owned(take output, ",");
+                output = builder_append_i64(take output, offer.cents);
+            },
+        };
+        i = i + 1_usize;
+    };
+    Result::Ok(builder_finish(take output))
+}

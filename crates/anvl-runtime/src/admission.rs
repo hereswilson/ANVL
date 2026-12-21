@@ -413,6 +413,49 @@ impl ValidatedValue {
         validate_payload(payload, root_type, context, target, budget)
     }
 
+    /// Private stream accounting for a complete read result or the write buffer
+    /// argument. Returns the last nonzero byte's exclusive end, or None for
+    /// End/Failed. The caller enforces the grant, extent and read zero padding.
+    #[doc(hidden)]
+    pub fn validate_stream_buffer(
+        payload: &RuntimeValue,
+        subject: &anvl_semantic::DigestDescriptor,
+        context: &CheckedNominalContext,
+        target: TargetPointerWidth,
+        budget: &mut AdmissionBudget,
+    ) -> Result<Option<usize>, AdmissionError> {
+        let (
+            Some(op),
+            Some(CanonicalType::Function {
+                parameters, result, ..
+            }),
+        ) = (
+            context.log_stream_operation(subject),
+            context.function_type(subject),
+        )
+        else {
+            return Err(AdmissionError::ContextMismatch);
+        };
+        let (root, depth) = match (op.name(), parameters.as_ref()) {
+            ("read_chunk", [_]) => (result.as_ref(), 3),
+            ("write_chunk", [_, buffer, _]) => (&buffer.ty, 1),
+            _ => return Err(AdmissionError::ContextMismatch),
+        };
+        let end = walk_payload(payload, root, context, target, budget, Some(depth))?;
+        let needs_buffer = op.name() == "write_chunk"
+            || matches!(
+                payload,
+                RuntimeValue::Variant {
+                    variant_ordinal: 0,
+                    ..
+                }
+            );
+        if needs_buffer != end.is_some() {
+            return Err(AdmissionError::TypeMismatch);
+        }
+        Ok(end)
+    }
+
     /// Establish admissibility as an explicitly requested type, not historical
     /// origin or caller authenticity. This API cannot accept a typed wrapper.
     pub fn from_untyped(
@@ -469,6 +512,18 @@ fn validate_payload(
     target: TargetPointerWidth,
     budget: &mut AdmissionBudget,
 ) -> Result<(), AdmissionError> {
+    walk_payload(payload, root, context, target, budget, None).map(|_| ())
+}
+
+fn walk_payload(
+    payload: &RuntimeValue,
+    root: &CanonicalType,
+    context: &CheckedNominalContext,
+    target: TargetPointerWidth,
+    budget: &mut AdmissionBudget,
+    stream_depth: Option<usize>,
+) -> Result<Option<usize>, AdmissionError> {
+    let mut buffer_end = None;
     // Checks target before any traversal and charges the complete closed root
     // type before copying it into traversal storage.
     let ty = context.instantiate_closed_type(root, &[], u16::from(target.bits()), budget)?;
@@ -485,10 +540,41 @@ fn validate_payload(
                 frame.depth,
                 matches!(frame.ty, CanonicalType::Nominal { .. }),
             )?;
-            if let RuntimeValue::Function { signature, .. } = frame.value {
-                context.validate_closed_type(signature, u16::from(target.bits()), budget)?;
+            check_node(frame.value, &frame.ty, context, target, budget)?;
+            // The closed array type and exact length have already been checked.
+            // Reuse its u8 type without rebuilding a traversal frame for each byte.
+            if let (RuntimeValue::Array(values), CanonicalType::Array { element, length }) =
+                (frame.value, &frame.ty)
+                && !values.is_empty()
+                && matches!(
+                    element.as_ref(),
+                    CanonicalType::Primitive(PrimitiveType::U8)
+                )
+            {
+                let depth = frame
+                    .depth
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                if let Some(expected) = stream_depth {
+                    if frame.depth != expected || *length != 4096 || buffer_end.is_some() {
+                        return Err(AdmissionError::TypeMismatch);
+                    }
+                    buffer_end = Some(0);
+                }
+                for (index, value) in values.iter().enumerate() {
+                    if stream_depth.is_none() {
+                        budget.charge(depth, false)?; // Closed primitive type.
+                    }
+                    budget.charge(depth, false)?; // Value, before inspecting it.
+                    check_node(value, element, context, target, budget)?;
+                    if let Some(end) = &mut buffer_end
+                        && matches!(value, RuntimeValue::Unsigned { value: 1.., .. })
+                    {
+                        *end = index + 1;
+                    }
+                }
+                continue;
             }
-            check_node(frame.value, &frame.ty, context, target)?;
             if let (
                 RuntimeValue::Variant {
                     variant_ordinal,
@@ -615,7 +701,7 @@ fn validate_payload(
             });
         }
     }
-    Ok(())
+    Ok(buffer_end)
 }
 
 fn check_node(
@@ -623,7 +709,11 @@ fn check_node(
     ty: &CanonicalType,
     context: &CheckedNominalContext,
     target: TargetPointerWidth,
+    budget: &mut AdmissionBudget,
 ) -> Result<(), AdmissionError> {
+    if let RuntimeValue::Function { signature, .. } = value {
+        context.validate_closed_type(signature, u16::from(target.bits()), budget)?;
+    }
     let valid = match (value, ty) {
         (
             RuntimeValue::Function {

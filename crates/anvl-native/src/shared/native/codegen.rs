@@ -2452,6 +2452,15 @@ pub(super) fn primitive_probe(
     program: &VerifiedLoweredProgram,
     optimization: Optimization,
 ) -> Vec<u8> {
+    named_primitive_probe(program, optimization, "primitive_probe")
+}
+
+#[cfg(all(test, anvl_native_sdk))]
+pub(super) fn named_primitive_probe(
+    program: &VerifiedLoweredProgram,
+    optimization: Optimization,
+    probe_name: &str,
+) -> Vec<u8> {
     use ::object::{
         Architecture, BinaryFormat, Endianness, SymbolFlags, SymbolKind, SymbolScope,
         write::{Object, StandardSection, Symbol, SymbolSection},
@@ -2595,7 +2604,7 @@ pub(super) fn primitive_probe(
     );
     let section = obj.section_id(StandardSection::Text);
     let symbol = obj.add_symbol(Symbol {
-        name: b"primitive_probe".to_vec(),
+        name: probe_name.as_bytes().to_vec(),
         value: 0,
         size: 0,
         kind: SymbolKind::Text,

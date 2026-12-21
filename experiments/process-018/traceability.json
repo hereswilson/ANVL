@@ -1,23 +1,24 @@
 {
   "schema": "anvl-traceability/1",
   "summary": {
-    "research_files": 397,
+    "research_files": 398,
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1040,
+    "code_files": 1068,
     "exact_change_mentions": 207,
-    "declared_scope_only": 833,
+    "declared_scope_only": 861,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 6,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 424,
-  "linked_files": 1327,
+  "markdown_pages": 430,
+  "linked_files": 1358,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
+    "research/AnvlProofs.antt",
     "research/feature-comparison-and-prospects-2026.md",
     "research/feature-design-evidence-audit-2026.md",
     "research/historical-concepts-2026.json",
@@ -1131,6 +1132,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/examples/support/preflight_source.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/src/bin/anvl-launcher.rs",
       "exact_evidence": [],
       "declared_outputs": [
@@ -1208,6 +1221,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/bin/anvl/serve.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl/testing.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -1454,6 +1479,54 @@
       "exact_evidence": [
         "LOG-003"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/csv_append.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/csv_application.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/csv_fields.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/csv_quoted.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -1763,6 +1836,18 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/tests/log_stream_shared.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/tests/log_stream_source_boundary.rs",
       "exact_evidence": [
         "LOG-004"
@@ -1932,6 +2017,18 @@
       "exact_evidence": [
         "LOG-004"
       ],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/shared_codecs.rs",
+      "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
       ],
@@ -2224,6 +2321,30 @@
       ]
     },
     {
+      "path": "crates/anvl-elaborate/tests/support/application_widths.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/support/checked_modules.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-elaborate/tests/support/framing.rs",
       "exact_evidence": [
         "LOG-003"
@@ -2315,6 +2436,18 @@
       "declared_outputs": [
         "M1F-004",
         "M2-002"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/testing_cli.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
       ],
       "declared_changes": [
         "M1-CLOSE-001",
@@ -2733,6 +2866,14 @@
       ]
     },
     {
+      "path": "crates/anvl-native/src/shared/loop_bounds.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "crates/anvl-native/src/shared/lower.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -3134,6 +3275,14 @@
     },
     {
       "path": "crates/anvl-native/src/shared/source.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "crates/anvl-native/src/shared/storage.rs",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -5179,6 +5328,17 @@
       ]
     },
     {
+      "path": "tools/affected.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1D-001",
+        "M1E-002",
+        "NAME-001"
+      ]
+    },
+    {
       "path": "tools/artifact-conformance.ps1",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -6853,6 +7013,14 @@
       ]
     },
     {
+      "path": "examples/basics/bench/deploy.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/bench/kernels/collatz/collatz.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7054,6 +7222,14 @@
     },
     {
       "path": "examples/basics/bench/test_bench.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/bench/test_deploy.py",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -10165,6 +10341,14 @@
       ]
     },
     {
+      "path": "examples/basics/main_args/16_f64_margin.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/main_args/20_reject_u8_out_of_range.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -10374,6 +10558,14 @@
     },
     {
       "path": "examples/basics/main_args/twins/15_signed_negative_flow.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/main_args/twins/16_f64_margin.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -10821,7 +11013,43 @@
       ]
     },
     {
+      "path": "examples/csv-to-jsonl/application.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/csv-to-jsonl/controller_source.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/csv-to-jsonl/fields.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/log-analysis/application.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "LOG-003",
+        "LOG-004",
+        "LOG-005"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/log-analysis/controller_source.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "LOG-003",
@@ -10865,6 +11093,18 @@
       "exact_evidence": [
         "LOG-004"
       ],
+      "declared_outputs": [
+        "LOG-003",
+        "LOG-004",
+        "LOG-005"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/log-analysis/shared/shared.anvl",
+      "exact_evidence": [],
       "declared_outputs": [
         "LOG-003",
         "LOG-004",
@@ -11095,6 +11335,22 @@
       ]
     },
     {
+      "path": "examples/offer-query/check.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/offer-query/main.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/quickstart.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -11118,6 +11374,30 @@
       "declared_outputs": [
         "DELIVERY-002"
       ],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/testing/bank_model.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/testing/byte_property.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/testing/pages_test.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
       "declared_changes": [
         "M1-CLOSE-001"
       ]
@@ -11551,6 +11831,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+          "expected": "1c95953ebcad52de5c644aeb5d469f87868b6012e0219f42d4641e8cca4a57e4",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/tests/log002_batch.rs",
           "expected": "5c5ad536956f639a83a059c8127bb5e0aaa8573036d633eb04f5ec85eeab0123",
           "missing": false
@@ -11613,6 +11898,11 @@
         {
           "path": "crates/anvl-elaborate/tests/support/processing.rs",
           "expected": "499d1340dd2808a1575b7ed8306c004b7b6f212325555f2ab2c9468963009525",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/support/render.rs",
+          "expected": "e790e7938779d458a896b6001a9885e8c62ca94bdd2d5e89f39e04be39c61578",
           "missing": false
         },
         {
@@ -12192,6 +12482,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+          "expected": "1c95953ebcad52de5c644aeb5d469f87868b6012e0219f42d4641e8cca4a57e4",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/tests/log002_batch.rs",
           "expected": "5c5ad536956f639a83a059c8127bb5e0aaa8573036d633eb04f5ec85eeab0123",
           "missing": false
@@ -12254,6 +12549,11 @@
         {
           "path": "crates/anvl-elaborate/tests/support/processing.rs",
           "expected": "499d1340dd2808a1575b7ed8306c004b7b6f212325555f2ab2c9468963009525",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/support/render.rs",
+          "expected": "e790e7938779d458a896b6001a9885e8c62ca94bdd2d5e89f39e04be39c61578",
           "missing": false
         },
         {

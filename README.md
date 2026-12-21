@@ -14,7 +14,7 @@ recommends what to do next and records where the tests missed real differences.
 The [idea gap review](research/feature-comparison-and-prospects-2026.md#idea-gap-review)
 explores nine additional capabilities, including how two passing edits can
 combine to produce a wrong result.
-[Product goals](PROGRESS.md#product-goals) shows how to measure the six goals
+[Product goals](PROGRESS.md#product-goals) shows how to measure these goals
 and decide when a tradeoff is worth making. The [original roadmap](PROGRESS.md#original-roadmap) compares the guide's milestones,
 parallel work and first backlog with current evidence. [Language features](PROGRESS.md#language-features)
 lists the selected features still missing execution evidence. [AI-native delivery](PROGRESS.md#ai-native-delivery)
@@ -56,7 +56,8 @@ curl --data-binary 'hello world' http://127.0.0.1:8080/
 The local development server accepts one HTTP/1.1 `POST /` per connection,
 with a matching Host, Content-Length, up to 8 KiB of headers and 4 KiB of UTF-8
 body. Responses are limited to 64 KiB. Reads and writes each have a five-second
-deadline. The interpreter has separate execution limits. Use 1–16 workers
+deadline. Each request gets fresh interpreter limits of 1,000,000 transitions,
+1,000,000 value elements and 64 MiB of value bytes by default. Use 1–16 workers
 (default up to four) and port 0 for an assigned port. Stop with Ctrl+C.
 Both I/O modes give the program only text. It gets no filesystem or socket handle.
 
@@ -145,7 +146,7 @@ body counts. Each snapshot still goes through linking and admission.
 
 ### Run the same programs on all three targets
 
-The first two examples above run the interpreters. To compile those same files
+The first two examples above use the reference interpreter. To compile those same files
 on Linux x86-64, use the WSL build directory from step 4 and fresh output paths.
 
 ```sh
@@ -175,7 +176,9 @@ For **release packaging** on Linux x86-64, follow the
 That build embeds a compact launcher template in the CLI and enables
 `build --native --release`. The release executable checks its packaged worker
 and inputs at startup without recompiling the source. The ordinary CLI
-rejects `--release` when it has no template.
+rejects `--release` when it has no template. Both development and release
+executables use native resource limits. The interpreter's development
+profile applies to plain `anvl run`.
 
 For the browser, run `node examples/text-browser/build.mjs` and open
 `target/text-programs.html` locally. You can paste input or choose a UTF-8 file.
@@ -408,9 +411,8 @@ Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in
 (`pwsh -NoProfile -File scripts/check.ps1 -Assure`); the default check runs
 formatting, Clippy, tests and both basics scoreboards.
 
-For a quick local rerun, `./scripts/check.ps1 -ReuseSlowTests` reuses the six
-eligible deterministic suites only when their test binaries are byte-identical.
-CI and assurance runs execute fresh tests. The source-elaboration experiment
+See [Local foundation check](#local-foundation-check) for focused edits,
+fresh commit and milestone checks, and optional local reuse. The source-elaboration experiment
 runs its focused suite. The aggregate runs every workspace target with the CLI.
 
 - **See overall progress:** [PROGRESS.md](PROGRESS.md), the generated compiler/task,
@@ -486,9 +488,11 @@ Ubuntu leaves Cranelift available. A packaged worker runs without Clang.
 Even a package update within GCC 13 can change the driver or startup objects.
 For a hash mismatch, use a [matching SDK environment](PROGRESS.md#reading-the-native-and-application-plans)
 for both build and execution, with a separate Cargo target directory. Rebuild
-after updating the pins. The `--compare-native` command below requires native
-execution at both optimization levels. It prints `native: matched` and returns
-`42` on success. A regular test run can skip SDK-dependent tests.
+after updating the pins. For the `--compare-native` checks below, look for
+`native: matched` on stderr and `42` on stdout. The marker means both native
+optimization levels agreed with the interpreters. With `native: unsupported`,
+the CLI can still print the interpreter result and exit successfully. A
+regular test run can skip SDK-dependent tests.
 
 On Windows x64, use an MSVC developer shell to build the CLI. ANVL looks
 for the pinned headers in Visual Studio 2022 Community, then Build Tools
@@ -522,7 +526,8 @@ observation/replay protocol. Unsupported representations produce an error.
 `--native-opt none` disables dev optimization; `speed` is the default.
 `--compare-native` compares both optimization levels with the interpreters;
 `examples/basics/run.py --compare-native` also reports native coverage.
-Plain `anvl run` continues to use the reference and SSA interpreters.
+Plain `anvl run` uses the reference interpreter. Add `--compare-ssa` to
+run checked SSA as well, without invoking a native backend.
 
 **Experimental Linux Arm64 objects.** Build the CLI with `native-arm64`
 to cross-compile without an Arm64 machine. The output is a relocatable
@@ -593,19 +598,22 @@ cargo run --locked --quiet -p anvl-elaborate --features cli --bin anvl -- run ex
 
 The optional `--admission-budget` takes `nodes,instantiations,depth`, all positive.
 The [CLI](crates/anvl-elaborate/src/bin/anvl.rs) defaults to `100000000,10000000,256`.
-The examples above exercise smaller explicit allowances. One budget
-is shared by program admission, runtime input validation and post-execution output
-validation. Exhaustion during admission prevents execution; exhaustion during
-output validation is reported as a post-execution failure, with no displayed
-result and no automatic retry. It does not mean execution never happened.
-Interpreter execution limits remain separate.
+The examples above exercise smaller explicit allowances. In plain `anvl run`,
+program admission, input validation and post-execution output validation
+share one budget. Admission failure prevents execution. Output validation
+can fail after execution, in which case the CLI withholds the result and
+does not retry. See the [basics guide](examples/basics/README.md#feature-probes)
+for separate compilation and execution limits.
 
 The first command prints `checked: main`; the second prints `42`. `check`
 accepts source bytes, lexes and parses them, resolves the module, checks types,
 ownership and effects, materializes the typed semantic graph, performs checked
-source elaboration, lowers to Core SSA, and verifies the result. `run` then
-executes both the iterative reference machine and checked SSA interpreter and
-refuses to report a value if their semantic observations disagree.
+source elaboration, lowers to Core SSA, and verifies the result. Plain `run`
+executes the reference interpreter and validates its output. To cross-check
+the result, use `anvl run examples/quickstart.anvl --compare-ssa`. It writes
+`ssa: matched` to stderr after complete agreement, including an agreed panic.
+Limits or disagreement withhold the result. Interpreted `--compare-lowered`
+and `--compare-native` runs also check both interpreters.
 
 This example exercises a deliberately small slice: one `module main` file, a
 zero-argument `fn main`, immutable locals and `u8`/`bool` computation. Its bounded
@@ -617,6 +625,14 @@ That example is **not the limit of current source support**. See the
 path-specific subset, and the [telemetry example](examples/telemetry-validation/README.md)
 for typed CLI arguments. The compiler remains experimental: a construct supported
 by the reference/SSA path is not automatically supported by the Wasm backend.
+
+Follow the [testing walkthrough](examples/testing/README.md) to build the CLI,
+then try this unit test. Expect one passing file. The walkthrough also shows
+how to replay a failing input and check a bank model.
+
+```sh
+./target/release/anvl test examples/testing --filter pages
+```
 
 <details>
 <summary>Recorded delivery and recovery checkpoints</summary>
@@ -636,6 +652,25 @@ approves its experimental streaming-host contract, not completed implementation.
 It also records the long-term ANVL-owned compiler/runtime/library/adapter target:
 Rust is a replaceable bootstrap, with verified incremental migration and explicit
 OS/ABI/assembly boundaries.
+
+The private [log launcher](experiments/log-cli-001/live-cli/anvl_log.py) requires
+the release worker (`cargo build --release --locked -p anvl-host --example anvl-log-worker`)
+and its Windows Job or Ubuntu systemd supervisor. Never run the worker directly.
+From `experiments/log-cli-001/live-cli`, use `python -B anvl_log.py -- INPUT`
+for the bounded regression or `python -B -c "import anvl_log; raise SystemExit(anvl_log.main(development=True))" -- INPUT`
+to diagnose a larger workload. Use `-` for stdin. Both profiles use the
+reference interpreter's element accounting and never retry with more resources.
+
+| Cumulative logical work | Bounded (default) | Development (`anvl run` defaults) |
+| --- | ---: | ---: |
+| Transitions | 16,000,000 | 1,000,000,000 |
+| Value elements | 768,000,000 | 1,000,000,000 |
+| Value bytes | 1,073,741,824 | 2,000,000,000 |
+
+Both profiles keep the worker's separate limits of 1 GiB of memory, one
+task, 60 seconds and 8 MiB of combined stdout and stderr. Log options
+control accepted input. Valid input can still exhaust a limit (exit 125).
+LOG-005 qualification requires a separate bounded run.
 
 The [telemetry validator](examples/telemetry-validation/README.md) is a working
 ANVL-source component with typed CLI inputs and focused Windows/Ubuntu evidence
@@ -910,18 +945,53 @@ are not part of the first emitter slice.
 
 ## Local foundation check
 
+From the repository root in PowerShell 7, choose the level for the job.
+
 ```powershell
-./scripts/check.ps1
+./scripts/check.ps1 -Level Edit -Plan
+./scripts/check.ps1 -Level Edit -ChangedPath crates/anvl-runner
+./scripts/check.ps1 -Level Edit -ChangedPath examples/testing/pages_test.anvl
+./scripts/check.ps1 -Level Edit -Test log003_kernel -Case processing::empty_and_filtered_w64
+./scripts/check.ps1 -Level Edit -Test csv_application
+./scripts/check.ps1 -Level Edit -Package anvl-syntax
+./scripts/check.ps1 -Level Commit
+./scripts/check.ps1 -Level Milestone
 ```
 
-The check prints both basics scoreboards. A settled failure or timeout in
-either makes the check fail. Provisional results are reported separately.
+**Edit** uses staged, unstaged and nonignored untracked paths to select local
+tests. It tests the files on disk. Preview with `-Plan` to see the Cargo commands
+without running them. Pass a repository-relative file to `-ChangedPath` even if
+it's clean, or a directory to restrict discovery to changes beneath it.
 
-For repeat local checks, `./scripts/check.ps1 -ReuseSlowTests` records SHA-256
-hashes beside six slow test executables after a successful test run. It reports
-which suites it skips on later runs. Each skip requires an identical executable
-(including embedded fixtures) and a verified list of remaining Cargo targets.
-Run without the switch to force a fresh run. CI and `-Assure` always run the suite.
+Rust sources and build scripts select all targets in their package and its
+transitive Cargo path dependents. Integration tests select their own target,
+shared helpers select the package and the three ANVL fixtures in
+`examples/testing` select `testing_cli`. Edit cannot infer arbitrary file
+includes. Empty or unsupported changes such as a workspace configuration edit
+stop the plan. Narrow the paths, select an integration target with `-Test` or
+library tests with `-Package`, or run Commit for wider coverage. Only manual
+selectors accept `-Case` for an exact name. Missing or ignored-only runs fail.
+
+Focused Edit runs of `csv_application` and `log_application` replay ordinary
+cases on W64 with the reference interpreter only. Add `-BothEngines` for
+reference and SSA on W64. Use `-BothWidths` for both engines on W32 and W64
+whenever changing `usize`, layout, indexing, conversions, targets or Wasm.
+Unfiltered `log003_kernel` defers paired `_w32` tests unless you use
+`-BothWidths`. An explicit kernel `-Case` still runs exactly as named.
+Raw Cargo, broader selections, Commit, CI and Milestone retain normal coverage.
+
+**Commit** is the default with no arguments. It verifies progress, formatting
+and Clippy, runs the workspace tests, builds the release CLI and prints both
+basics scoreboards with `--compare-ssa`. A settled miss, timeout or missing
+agreement for a settled value or panic fails the check. Provisional
+results are separate. **Milestone** (also `-Assure`) includes those checks
+and the full assurance gates. Run it directly without a separate Commit run.
+
+For local repeats only, `./scripts/check.ps1 -ReuseSlowTests` can reuse up to
+six deterministic suites. It names each skip and checks the executable SHA-256,
+checkout marker and remaining Cargo targets. Failed tests invalidate old passes.
+A local Milestone or opt-in run records eligible passes. CI and Milestone
+always run fresh tests. Omit the switch for required fresh checks.
 
 To measure allocations, select one ignored case in an instrumented release build.
 

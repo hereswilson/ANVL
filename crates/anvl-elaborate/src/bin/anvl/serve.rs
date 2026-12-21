@@ -2,7 +2,7 @@
 use std::{
     collections::BTreeSet,
     io::{self, Read, Write},
-    net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream},
+    net::{Ipv4Addr, Shutdown, SocketAddrV4, TcpListener, TcpStream},
     thread,
     time::{Duration, Instant},
 };
@@ -12,6 +12,7 @@ const HEAD: usize = 8192;
 const BODY: usize = 4096;
 const BAD: &str = "400 Bad Request";
 const EXPIRED: &str = "408 Request Timeout";
+const TOO_LARGE: &str = "413 Content Too Large";
 
 fn address(text: &str) -> Result<SocketAddrV4, String> {
     text.parse::<SocketAddrV4>()
@@ -58,7 +59,8 @@ fn remaining(deadline: Instant) -> Option<Duration> {
 }
 
 fn handle(mut stream: TcpStream, host: &str, run: &impl Fn(&str) -> Result<String, String>) {
-    let input = request(host, Instant::now() + TIMEOUT, |timeout, buf| {
+    let read_deadline = Instant::now() + TIMEOUT;
+    let input = request(host, read_deadline, |timeout, buf| {
         stream.set_read_timeout(Some(timeout))?;
         stream.read(buf)
     });
@@ -91,6 +93,25 @@ fn handle(mut stream: TcpStream, host: &str, run: &impl Fn(&str) -> Result<Strin
             match stream.write(bytes) {
                 Ok(0) | Err(_) => return,
                 Ok(n) => bytes = &bytes[n..],
+            }
+        }
+    }
+    // Closing with unread data can reset the connection and discard the 413.
+    // Send FIN before waiting for late body bytes. A client that stays open
+    // can occupy this worker until the original read deadline.
+    if status == TOO_LARGE && stream.shutdown(Shutdown::Write).is_ok() {
+        let mut discard = [0; HEAD];
+        let mut used = 0;
+        while used < HEAD {
+            let Some(time) = remaining(read_deadline) else {
+                break;
+            };
+            if stream.set_read_timeout(Some(time)).is_err() {
+                break;
+            }
+            match stream.read(&mut discard[used..]) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => used += n,
             }
         }
     }
@@ -190,7 +211,7 @@ fn headers(head: &str, host: &str) -> Result<usize, &'static str> {
                         .parse::<usize>()
                         .ok()
                         .filter(|&n| n <= BODY)
-                        .ok_or("413 Content Too Large")?,
+                        .ok_or(TOO_LARGE)?,
                 );
             }
             _ => {}
@@ -296,6 +317,79 @@ mod tests {
                 .into_bytes();
             wire.extend(body);
             assert_eq!(parse(&wire), Err("400 Bad Request"));
+        }
+    }
+
+    fn read_413_to_eof(client: &mut TcpStream) {
+        let mut response = String::new();
+        client.read_to_string(&mut response).unwrap();
+        let (head, body) = response.split_once("\r\n\r\n").unwrap();
+        assert_eq!(head.lines().next(), Some("HTTP/1.1 413 Content Too Large"));
+        assert!(head.lines().any(|line| line == "Content-Length: 21"));
+        assert_eq!(body, "413 Content Too Large");
+    }
+
+    #[test]
+    fn oversized_post_returns_complete_413_with_or_without_a_queued_body() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        for sent in [4097, 0] {
+            let mut client = TcpStream::connect(addr).unwrap();
+            client.set_write_timeout(Some(TIMEOUT)).unwrap();
+            client.set_read_timeout(Some(TIMEOUT)).unwrap();
+            let (server, _) = listener.accept().unwrap();
+
+            // Fill the entire header window so the first read cannot consume any body.
+            // Queue the request before handling it and leave the client's write side open.
+            let mut wire =
+                format!("POST / HTTP/1.1\r\nHost: {addr}\r\nContent-Length: 4097\r\nX-Pad: ")
+                    .into_bytes();
+            wire.resize(8192 - 4, b'a');
+            wire.extend_from_slice(b"\r\n\r\n");
+            wire.extend(std::iter::repeat_n(b'x', sent));
+            client.write_all(&wire).unwrap();
+            let worker = thread::spawn(move || {
+                handle(server, &addr.to_string(), &|_| {
+                    panic!("oversized input reached the guest")
+                })
+            });
+            read_413_to_eof(&mut client);
+            drop(client);
+            worker.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn oversized_post_discards_late_bytes_only_up_to_one_header_window() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        for (length, unread) in [(4097, 0), (8193, 1)] {
+            let mut client = TcpStream::connect(addr).unwrap();
+            client.set_write_timeout(Some(TIMEOUT)).unwrap();
+            client.set_read_timeout(Some(TIMEOUT)).unwrap();
+            let (server, _) = listener.accept().unwrap();
+            // Inspect the remaining receive queue only after the handler returns.
+            let mut observer = server.try_clone().unwrap();
+            let worker = thread::spawn(move || {
+                handle(server, &addr.to_string(), &|_| {
+                    panic!("oversized input reached the guest")
+                })
+            });
+            write!(
+                client,
+                "POST / HTTP/1.1\r\nHost: {addr}\r\nContent-Length: {length}\r\n\r\n"
+            )
+            .unwrap();
+            // The server must send the complete response and FIN before any body arrives.
+            read_413_to_eof(&mut client);
+            client.write_all(&vec![b'x'; length]).unwrap();
+            client.shutdown(Shutdown::Write).unwrap();
+            worker.join().unwrap();
+
+            observer.set_read_timeout(Some(TIMEOUT)).unwrap();
+            let mut rest = Vec::new();
+            observer.read_to_end(&mut rest).unwrap();
+            assert_eq!(rest.len(), unread, "late body of {length} bytes");
         }
     }
 

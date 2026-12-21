@@ -26,6 +26,15 @@ fn filter(bytes: &[u8]) -> RuntimeValue {
 }
 
 #[test]
+fn only_the_literal_dash_selects_stdin() {
+    for (path, stdin) in [("-", true), ("-/", false), ("-/.", false), ("./-", false)] {
+        let invocation = parse_args(&args(&["--", path])).unwrap();
+        assert_eq!(invocation.input().as_os_str(), path);
+        assert_eq!(invocation.is_stdin(), stdin, "{path}");
+    }
+}
+
+#[test]
 fn default_options_select_literal_paths_without_opening_them() {
     for path in [
         "-",
@@ -263,8 +272,38 @@ fn source_assembly_reuses_the_application_with_a_fixed_parameterized_entry() {
     let source = application_source().unwrap();
     assert_eq!(source.matches("module main;").count(), 1);
     assert_eq!(source.matches("fn main(").count(), 1);
-    assert!(source.contains("use log_stream::read_chunk; use log_stream::ReadResult; use log_stream::flush; use log_stream::FlushResult;"));
-    assert!(source.contains("fn decimal_entry("));
+    let imports: Vec<_> = source
+        .lines()
+        .filter(|line| line.starts_with("use "))
+        .collect();
+    assert_eq!(
+        imports,
+        [
+            "use shared::{decimal_begin, decimal_push, quote_json_bytes, utf8_step, put_decimal};",
+            "use log_stream::{read_chunk, ReadResult, flush, FlushResult};",
+            "use log_stream::write_chunk;",
+            "use log_stream::WriteResult;",
+        ]
+    );
+    assert!(source.contains("var state = decimal_begin();"));
+    assert!(source.contains("state = decimal_push(state, input[cursor], maximum);"));
+    assert!(source.contains("let quoted = quote_json_bytes(group.bytes, length);"));
+    assert!(source.contains("var state = utf8_step(0_u8, byte);"));
+    assert!(source.contains("state = utf8_step(state, input[cursor]);"));
+    assert!(source.contains("let end = put_decimal(inout out, cursor, line);"));
+    assert!(source.contains("put_decimal(inout out, start, value)"));
+    for name in [
+        "decimal_begin",
+        "decimal_push",
+        "quote_json_bytes",
+        "utf8_step",
+        "put_decimal",
+        "append_u64",
+        "decimal_digits",
+        "decimal_entry",
+    ] {
+        assert!(!source.contains(&format!("fn {name}(")));
+    }
     assert!(source.contains(include_str!("../../../examples/log-analysis/startup.anvl")));
     assert!(source.contains(include_str!(
         "../../../examples/log-analysis/application.anvl"

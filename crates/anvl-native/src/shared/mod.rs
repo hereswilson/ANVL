@@ -4,6 +4,8 @@
 mod interpret;
 mod keys;
 pub mod llvm;
+#[cfg(any(feature = "native-dev", test))]
+mod loop_bounds;
 mod lower;
 mod memory;
 #[cfg(feature = "native-dev")]
@@ -12,6 +14,8 @@ mod replay;
 mod representation;
 mod scalar;
 mod source;
+#[cfg(any(feature = "native-dev", test))]
+mod storage;
 #[cfg(test)]
 mod tests;
 mod verify;

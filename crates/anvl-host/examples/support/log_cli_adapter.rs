@@ -3,15 +3,16 @@
 
 use anvl_elaborate::{
     CompilationLimits, SourceExecutionError, SourceLiveOutput,
-    execute_log_stream_source_with_cost_policy,
+    execute_log_stream_source_with_cost_policy, execute_log_stream_source_with_shared,
+    execute_log_stream_source_with_shared_buffers,
 };
 use anvl_host::log_stream::{
     CHUNK_BYTES, FlushResult, IoFailure, ReadResult, Transport, WriteResult,
 };
 use anvl_resolve::LogStreamOperation;
 use anvl_runtime::{
-    HostResponse, IntegerWidth, InvalidInput, MachineLimits, ReferenceCostPolicy, RuntimeValue,
-    TargetPointerWidth,
+    HostRequest, HostResponse, IntegerWidth, InvalidInput, MachineLimits, ReferenceCostPolicy,
+    RuntimeValue, TargetPointerWidth,
 };
 use anvl_semantic::{AdmissionBudget, CheckedNominalContext};
 use anvl_type::{CanonicalType, CheckedDeclarationPayload, CheckedDeclarationShape};
@@ -77,16 +78,100 @@ pub fn execute_source_with_cost_policy<R: Read, O: Write, E: Write>(
     output_budget: &mut AdmissionBudget,
     cost_policy: ReferenceCostPolicy,
 ) -> AdapterEvidence {
+    execute_controller(
+        false,
+        source,
+        target,
+        arguments,
+        input,
+        stdout,
+        stderr,
+        output_byte_ceiling,
+        compilation_limits,
+        machine_limits,
+        admission,
+        output_budget,
+        cost_policy,
+    )
+}
+
+// The shared route admits only the compiler's embedded shared module.
+#[allow(clippy::too_many_arguments)]
+pub fn execute_controller<R: Read, O: Write, E: Write>(
+    with_shared: bool,
+    source: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    input: R,
+    stdout: O,
+    stderr: E,
+    output_byte_ceiling: u64,
+    compilation_limits: CompilationLimits,
+    machine_limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    cost_policy: ReferenceCostPolicy,
+) -> AdapterEvidence {
+    execute_controller_with_mode(
+        if with_shared {
+            Controller::Shared
+        } else {
+            Controller::Original
+        },
+        source,
+        target,
+        arguments,
+        input,
+        stdout,
+        stderr,
+        output_byte_ceiling,
+        compilation_limits,
+        machine_limits,
+        admission,
+        output_budget,
+        cost_policy,
+    )
+}
+
+#[derive(Clone, Copy)]
+pub enum Controller {
+    Original,
+    Shared,
+    #[allow(dead_code)] // Opt-in only. The worker still uses the original route.
+    SharedBuffers,
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn execute_controller_with_mode<R: Read, O: Write, E: Write>(
+    mode: Controller,
+    source: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    input: R,
+    stdout: O,
+    stderr: E,
+    output_byte_ceiling: u64,
+    compilation_limits: CompilationLimits,
+    machine_limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    cost_policy: ReferenceCostPolicy,
+) -> AdapterEvidence {
     let mut transport = Transport::new(input, stdout, stderr);
     let (mut stdout_bytes, mut stderr_bytes) = (0_u64, 0_u64);
     let mut stdout_flushed = false;
     let mut failure = None;
-    let source = execute_log_stream_source_with_cost_policy(
+    let execute = match mode {
+        Controller::Original => execute_log_stream_source_with_cost_policy,
+        Controller::Shared => execute_log_stream_source_with_shared,
+        Controller::SharedBuffers => execute_log_stream_source_with_shared_buffers,
+    };
+    let source = execute(
         source,
         target,
         arguments,
         "log-stream-0.1",
-        &mut |request, context| {
+        &mut |request: &HostRequest, context: &CheckedNominalContext| {
             // Source execution already authenticates and validates every request.
             // Defensive conversion failures below must still fail closed.
             let result = (|| match (request.operation(), request.arguments()) {
@@ -140,8 +225,18 @@ pub fn execute_source_with_cost_policy<R: Read, O: Write, E: Write>(
                     if values.len() != CHUNK_BYTES {
                         return Err(mismatch());
                     }
+                    // Private containment-budget evidence, not an ANVL I/O error.
+                    // Accepted totals never exceed the explicit shared ceiling.
+                    let remaining = output_byte_ceiling - stdout_bytes - stderr_bytes;
+                    if remaining == 0 {
+                        failure = Some(AdapterFailure::OutputByteLimit);
+                        return Err(mismatch());
+                    }
+                    let offered = u64::from(used).min(remaining) as u32;
+                    // Admission checked all 4096 bytes. Only the offered prefix reaches Write.
+                    let prefix = values.get(..offered as usize).ok_or_else(mismatch)?;
                     let mut bytes = [0; CHUNK_BYTES];
-                    for (slot, value) in bytes.iter_mut().zip(values.iter()) {
+                    for (slot, value) in bytes.iter_mut().zip(prefix) {
                         let RuntimeValue::Unsigned {
                             width: IntegerWidth::W8,
                             value,
@@ -151,14 +246,6 @@ pub fn execute_source_with_cost_policy<R: Read, O: Write, E: Write>(
                         };
                         *slot = u8::try_from(*value).map_err(|_| mismatch())?;
                     }
-                    // Private containment-budget evidence, not an ANVL I/O error.
-                    // Accepted totals never exceed the explicit shared ceiling.
-                    let remaining = output_byte_ceiling - stdout_bytes - stderr_bytes;
-                    if remaining == 0 {
-                        failure = Some(AdapterFailure::OutputByteLimit);
-                        return Err(mismatch());
-                    }
-                    let offered = u64::from(used).min(remaining) as u32;
                     match transport
                         .write_chunk(channel, &bytes, offered)
                         .map_err(|_| mismatch())?

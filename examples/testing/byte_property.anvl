@@ -1,0 +1,13 @@
+module main;
+
+fn split_nibbles(byte: u8) -> (u8, u8) !{panic} {
+    (byte >> 4_u8, byte & 15_u8)
+}
+
+fn main(x: u8) -> bool !{panic} {
+    // The two digits of a base-16 representation are bounded and reconstruct x.
+    match split_nibbles(x) {
+        (high, low) => high < 16_u8 && low < 16_u8
+            && 16_u16 * u16(high) + u16(low) == u16(x),
+    }
+}

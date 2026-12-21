@@ -735,3 +735,152 @@ fn live_output_preserves_inout_on_success_late_validation_failure_and_panic() {
         }
     }
 }
+
+#[test]
+fn private_shared_buffers_charge_each_byte_once_and_validate_before_padding() {
+    use anvl_elaborate::{
+        execute_log_stream_source_with_shared, execute_log_stream_source_with_shared_buffers,
+    };
+    use anvl_runtime::ReferenceCostPolicy::{ElementChargeV2, Legacy};
+
+    const SOURCE: &[u8] = b"module main;
+        use log_stream::{read_chunk, write_chunk, flush};
+        fn main() -> u8 !{io} {
+            read_chunk(1_u32);
+            write_chunk(1_u8, [7_u8;4096], 1_u32);
+            flush(1_u8);
+            7_u8
+        }";
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let run = |fixed: bool, policy, nodes, fault: &str| {
+            let execute = if fixed {
+                execute_log_stream_source_with_shared_buffers
+            } else {
+                execute_log_stream_source_with_shared
+            };
+            let mut input = AdmissionBudget::new(AdmissionLimits::new(nodes, 10_000, 128).unwrap());
+            let mut calls = 0;
+            let live = execute(
+                SOURCE,
+                target,
+                vec![],
+                GRANT,
+                &mut |request: &HostRequest, ctx: &CheckedNominalContext| {
+                    assert_eq!(request.ordinal(), calls);
+                    calls += 1;
+                    Ok(match request.operation() {
+                        "read_chunk" => {
+                            if fault == "prefix" {
+                                return Err(InvalidInput::MissingHostResponse);
+                            }
+                            if fault == "nominal" {
+                                return Ok(response(ctx, LogStreamOperation::Flush, 0, None));
+                            }
+                            let mut bytes = vec![byte(0); 4096];
+                            bytes[0] = byte(255);
+                            match fault {
+                                "tail" => bytes[4095] = byte(1),
+                                "width" => bytes[4095] = word(0),
+                                "range" => bytes[0] = byte(256),
+                                "short" => bytes.truncate(4095),
+                                "oversize" => bytes.push(byte(0)),
+                                "both" => {
+                                    bytes[1] = byte(1);
+                                    bytes[4095] = word(0);
+                                }
+                                _ => {}
+                            }
+                            let used = match fault {
+                                "zero" => word(0),
+                                "long" => word(2),
+                                "count" => byte(1),
+                                _ => word(1),
+                            };
+                            response(
+                                ctx,
+                                LogStreamOperation::ReadChunk,
+                                0,
+                                Some(RuntimeValue::Tuple(
+                                    vec![used, RuntimeValue::Array(bytes.into())].into(),
+                                )),
+                            )
+                        }
+                        "write_chunk" => {
+                            assert_eq!(fault, "");
+                            response(ctx, LogStreamOperation::WriteChunk, 0, Some(word(1)))
+                        }
+                        "flush" => response(ctx, LogStreamOperation::Flush, 0, None),
+                        _ => panic!("unexpected request"),
+                    })
+                },
+                CompilationLimits::default(),
+                MachineLimits::generous(),
+                &mut input,
+                &mut budget(),
+                policy,
+            )
+            .unwrap();
+            assert_eq!(live.dispatched_calls(), calls);
+            (live, input.nodes_used())
+        };
+        // Observe only the link + first request prefix, independent of both buffers.
+        let (failed, prefix) = run(false, Legacy, 200_000, "prefix");
+        assert_eq!(failed.dispatched_calls(), 1);
+        assert_eq!(
+            failed.boundary_failure().unwrap().phase,
+            LiveBoundaryPhase::Host
+        );
+        // The write uses only byte 0. Its other 4095 bytes are deliberately nonzero.
+        let (read, write) = (4104, 4108);
+        for policy in [Legacy, ElementChargeV2] {
+            for (fixed, total) in [(false, 12_295 + 8204 + 5), (true, read + write + 5)] {
+                let (ok, used) = run(fixed, policy, prefix + total, "");
+                assert_return(&ok, byte(7), 3);
+                assert_eq!(used, prefix + total);
+            }
+        }
+        for (remaining, ordinal, phase, dispatched) in [
+            (read - 1, 0, LiveBoundaryPhase::Response, 1),
+            (read + write - 5, 1, LiveBoundaryPhase::Request, 1),
+            (read + write - 1, 1, LiveBoundaryPhase::Response, 2),
+            (read + write + 4, 2, LiveBoundaryPhase::Response, 3),
+        ] {
+            let (live, consumed) = run(true, ElementChargeV2, prefix + remaining, "");
+            assert_eq!(consumed, prefix + remaining);
+            let failure = live.boundary_failure().unwrap();
+            assert_eq!((failure.ordinal, failure.phase), (ordinal, phase));
+            assert!(matches!(
+                failure.reason,
+                SourceExecutionError::Input(TypedInputError::Admission(AdmissionError::Limit(
+                    AdmissionLimit::Nodes
+                )))
+            ));
+            assert_eq!(live.dispatched_calls(), dispatched);
+            assert_eq!(live.output().summary().host_attempts, ordinal + 1);
+            assert_eq!(live.output().summary().host_responses, ordinal);
+        }
+        for fault in [
+            "tail", "oversize", "width", "range", "short", "zero", "long", "count", "nominal",
+            "both",
+        ] {
+            let (live, _) = run(true, ElementChargeV2, 200_000, fault);
+            let failure = live.boundary_failure().unwrap();
+            assert_eq!(
+                (failure.ordinal, failure.phase),
+                (0, LiveBoundaryPhase::Response)
+            );
+            assert_eq!(live.dispatched_calls(), 1);
+            assert_eq!(live.output().summary().host_responses, 0);
+            let expected = match fault {
+                "tail" | "zero" | "long" => {
+                    TypedInputError::Invalid(InvalidInput::HostRequestMismatch)
+                }
+                _ => TypedInputError::Admission(AdmissionError::TypeMismatch),
+            };
+            assert!(
+                matches!(&failure.reason, SourceExecutionError::Input(err) if *err == expected),
+                "{fault}: {failure:?}"
+            );
+        }
+    }
+}

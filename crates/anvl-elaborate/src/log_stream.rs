@@ -15,6 +15,30 @@ use anvl_ssa::SsaInterpreter;
 use anvl_type::CanonicalType;
 use std::sync::Arc;
 
+enum StreamSources {
+    Original,
+    WithShared,
+    WithSharedBuffers,
+}
+
+impl StreamSources {
+    #[allow(clippy::result_large_err)]
+    fn compile(
+        self,
+        bytes: &[u8],
+        target: TargetPointerWidth,
+        limits: CompilationLimits,
+    ) -> Result<crate::Compilation, SourceExecutionError> {
+        match self {
+            Self::Original => compile_log_stream_source(bytes, target, limits),
+            Self::WithShared | Self::WithSharedBuffers => {
+                crate::compile_log_stream_source_with_shared(bytes, target, limits)
+            }
+        }
+        .map_err(|error| SourceExecutionError::Compilation(CheckedCompilationError::Source(error)))
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LiveBoundaryPhase {
     Request,
@@ -92,13 +116,100 @@ pub fn execute_log_stream_source_with_cost_policy(
     output_budget: &mut AdmissionBudget,
     cost_policy: ReferenceCostPolicy,
 ) -> Result<SourceLiveOutput, SourceExecutionError> {
+    execute_source(
+        bytes,
+        target,
+        arguments,
+        grant,
+        host,
+        compilation_limits,
+        limits,
+        admission,
+        output_budget,
+        cost_policy,
+        StreamSources::Original,
+    )
+}
+
+/// Same grant and admission contract, with the fixed shared source.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn execute_log_stream_source_with_shared(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    grant: &str,
+    host: &mut impl FnMut(&HostRequest, &CheckedNominalContext) -> Result<HostResponse, InvalidInput>,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    cost_policy: ReferenceCostPolicy,
+) -> Result<SourceLiveOutput, SourceExecutionError> {
+    execute_source(
+        bytes,
+        target,
+        arguments,
+        grant,
+        host,
+        compilation_limits,
+        limits,
+        admission,
+        output_budget,
+        cost_policy,
+        StreamSources::WithShared,
+    )
+}
+
+/// Shared live controller only. Charge each checked stream byte once, including padding.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn execute_log_stream_source_with_shared_buffers(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    grant: &str,
+    host: &mut impl FnMut(&HostRequest, &CheckedNominalContext) -> Result<HostResponse, InvalidInput>,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    cost_policy: ReferenceCostPolicy,
+) -> Result<SourceLiveOutput, SourceExecutionError> {
+    execute_source(
+        bytes,
+        target,
+        arguments,
+        grant,
+        host,
+        compilation_limits,
+        limits,
+        admission,
+        output_budget,
+        cost_policy,
+        StreamSources::WithSharedBuffers,
+    )
+}
+
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+fn execute_source(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    grant: &str,
+    host: &mut impl FnMut(&HostRequest, &CheckedNominalContext) -> Result<HostResponse, InvalidInput>,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    cost_policy: ReferenceCostPolicy,
+    sources: StreamSources,
+) -> Result<SourceLiveOutput, SourceExecutionError> {
     if grant != "log-stream-0.1" {
         return Err(request_mismatch());
     }
-    let compiled =
-        compile_log_stream_source(bytes, target, compilation_limits).map_err(|error| {
-            SourceExecutionError::Compilation(CheckedCompilationError::Source(error))
-        })?;
+    let fixed_buffers = matches!(sources, StreamSources::WithSharedBuffers);
+    let compiled = sources.compile(bytes, target, compilation_limits)?;
     validate_operations(&compiled, false)?;
     let program = compiled
         .program
@@ -136,7 +247,7 @@ pub fn execute_log_stream_source_with_cost_policy(
                 )));
             }
             let (operation, result_type, extent) =
-                validate_request(request, &context, target, admission, false)?;
+                validate_request(request, &context, target, admission, false, fixed_buffers)?;
             // Count actual dispatch only after admission and before invoking host code.
             dispatched_calls = dispatched_calls.checked_add(1).ok_or_else(|| {
                 input_error(AdmissionError::Limit(AdmissionLimit::CounterOverflow))
@@ -146,9 +257,18 @@ pub fn execute_log_stream_source_with_cost_policy(
                 .map_err(|error| SourceExecutionError::Input(TypedInputError::Invalid(error)))?;
             phase = LiveBoundaryPhase::Response;
             let HostResponse::Value(value) = &response;
-            ValidatedValue::validate_untyped(value, result_type, &context, target, admission)
-                .map_err(input_error)?;
-            validate_response_extent(operation, value, extent, admission)?;
+            let buffer_end = if fixed_buffers && operation == LogStreamOperation::ReadChunk {
+                let (subject, _) = context
+                    .log_stream_function(operation)
+                    .ok_or_else(request_mismatch)?;
+                ValidatedValue::validate_stream_buffer(value, subject, &context, target, admission)
+                    .map_err(input_error)?
+            } else {
+                ValidatedValue::validate_untyped(value, result_type, &context, target, admission)
+                    .map_err(input_error)?;
+                None
+            };
+            validate_response_extent(operation, value, extent, admission, buffer_end)?;
             Ok(response)
         })();
         attempt.map_err(|reason| {
@@ -202,6 +322,36 @@ pub fn replay_log_stream_source(
         admission,
         output_budget,
         false,
+        StreamSources::Original,
+    )
+}
+
+/// Same transcript validation, with the fixed shared source.
+#[doc(hidden)]
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn replay_log_stream_source_with_shared(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    host: Vec<HostTranscriptEntry>,
+    engine: ReplayEngine,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
+    replay_source(
+        bytes,
+        target,
+        arguments,
+        host,
+        engine,
+        compilation_limits,
+        limits,
+        admission,
+        output_budget,
+        false,
+        StreamSources::WithShared,
     )
 }
 
@@ -230,6 +380,7 @@ pub fn replay_log_stream_flush_source(
         admission,
         output_budget,
         true,
+        StreamSources::Original,
     )
 }
 
@@ -245,11 +396,9 @@ fn replay_source(
     admission: &mut AdmissionBudget,
     output_budget: &mut AdmissionBudget,
     flush_only: bool,
+    sources: StreamSources,
 ) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
-    let compiled =
-        compile_log_stream_source(bytes, target, compilation_limits).map_err(|error| {
-            SourceExecutionError::Compilation(CheckedCompilationError::Source(error))
-        })?;
+    let compiled = sources.compile(bytes, target, compilation_limits)?;
     validate_operations(&compiled, flush_only)?;
     let program = compiled
         .program
@@ -270,13 +419,13 @@ fn replay_source(
             )));
         }
         let (operation, result, extent) =
-            validate_request(request, &context, target, admission, flush_only)?;
+            validate_request(request, &context, target, admission, flush_only, false)?;
         let HostResponse::Value(value) = entry.response();
         // Preflight the WHOLE transcript before either engine can emit an event.
         // Return-only validation misses discarded malformed intermediate values.
         ValidatedValue::validate_untyped(value, result, &context, target, admission)
             .map_err(input_error)?;
-        validate_response_extent(operation, value, extent, admission)?;
+        validate_response_extent(operation, value, extent, admission, None)?;
     }
     let input = MachineInput::from_typed(
         values,
@@ -366,6 +515,7 @@ fn validate_request<'a>(
     target: TargetPointerWidth,
     admission: &mut AdmissionBudget,
     flush_only: bool,
+    fixed_buffers: bool,
 ) -> Result<(LogStreamOperation, &'a CanonicalType, u128), SourceExecutionError> {
     let operation = operation_identity(request.operation()).ok_or_else(request_mismatch)?;
     if request.capability() != "log-stream-0.1"
@@ -374,7 +524,7 @@ fn validate_request<'a>(
         return Err(request_mismatch());
     }
     let Some((
-        _,
+        subject,
         CanonicalType::Function {
             parameters, result, ..
         },
@@ -388,9 +538,15 @@ fn validate_request<'a>(
     if request.arguments().len() != parameters.len() {
         return Err(request_mismatch());
     }
-    for (argument, parameter) in request.arguments().iter().zip(parameters) {
-        ValidatedValue::validate_untyped(argument, &parameter.ty, context, target, admission)
-            .map_err(input_error)?;
+    for (index, (argument, parameter)) in request.arguments().iter().zip(parameters).enumerate() {
+        if fixed_buffers && operation == LogStreamOperation::WriteChunk && index == 1 {
+            // The unused write tail is checked as bytes but need not be zero.
+            ValidatedValue::validate_stream_buffer(argument, subject, context, target, admission)
+                .map_err(input_error)?;
+        } else {
+            ValidatedValue::validate_untyped(argument, &parameter.ty, context, target, admission)
+                .map_err(input_error)?;
+        }
     }
     Ok((operation, result, extent))
 }
@@ -454,6 +610,7 @@ fn validate_response_extent(
     value: &RuntimeValue,
     extent: u128,
     admission: &mut AdmissionBudget,
+    buffer_end: Option<usize>,
 ) -> Result<(), SourceExecutionError> {
     match (operation, value) {
         (
@@ -479,6 +636,13 @@ fn validate_response_extent(
             };
             if *used == 0 || *used > extent {
                 return Err(request_mismatch());
+            }
+            if let Some(end) = buffer_end {
+                return if end as u128 <= *used {
+                    Ok(())
+                } else {
+                    Err(request_mismatch())
+                };
             }
             // used <= request max <=4096 and structural validation proved length4096.
             for byte in &bytes[*used as usize..] {

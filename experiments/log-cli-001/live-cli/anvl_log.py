@@ -1,4 +1,4 @@
-"""Private LOG diagnostic CLI: original limits, not a qualified stable profile."""
+"""Private LOG diagnostic CLI. Development is opt-in, never a qualification run."""
 import json
 import os
 from pathlib import Path
@@ -10,15 +10,30 @@ import tempfile
 import linux_supervisor
 
 MEMORY_BYTES = 1_073_741_824
-OUTPUT_BYTES = 1_048_576
+OUTPUT_BYTES = 8_388_608
 RECEIPT_BYTES = 16_384
+# Independent expectations: reject stale workers or a different accounting mode.
+BOUNDED_WORK = {"cost_policy": "ElementChargeV2", "transitions": 16_000_000,
+                "value_elements": 768_000_000, "value_bytes": 1_073_741_824}
+DEVELOPMENT_WORK = {"cost_policy": "ElementChargeV2", "transitions": 1_000_000_000,
+                    "value_elements": 1_000_000_000, "value_bytes": 2_000_000_000}
 
 
-def completion(report, receipt, *, backend="linux"):
+def completion(report, receipt, *, backend="linux", development=False, csv=False):
     """Reconcile trusted native/worker evidence; never infer ANVL from OS zero."""
     if type(report) is not dict or type(receipt) is not dict:
         return 125
     try:
+        # The original log receipt has no application tag. CSV must positively identify itself.
+        if csv:
+            if development or receipt.get("application") != "csv":
+                return 125
+        elif "application" in receipt:
+            return 125
+        limits = receipt["work_limits"]
+        expected = DEVELOPMENT_WORK if development else BOUNDED_WORK
+        if limits != expected or any(type(limits[k]) is not type(v) for k, v in expected.items()):
+            return 125
         code = report["ExitCode"] if backend == "windows" else report["main_status"]
         if type(code) is not int or code not in (0, 2, 3, 4, 5):
             return 125
@@ -44,6 +59,7 @@ def completion(report, receipt, *, backend="linux"):
         else:
             return 125
         for record, key, expected in ((receipt, "exit_code", code),
+                                      (receipt, "output_byte_ceiling", OUTPUT_BYTES),
                                       (receipt, "diagnostic_memory_bytes", MEMORY_BYTES)):
             if type(record[key]) is not int or record[key] != expected:
                 return 125
@@ -56,10 +72,41 @@ def completion(report, receipt, *, backend="linux"):
             return 125
         if type(receipt["stdout_flushed"]) is not bool or (code == 0 and not receipt["stdout_flushed"]):
             return 125
+        # Completing this fixed application always constructs nonempty buffers.
+        # Check reported work against the requested limits, not just the profile label.
+        metrics = receipt["metrics"]
+        for key in ("transitions", "value_elements", "value_bytes"):
+            used = metrics[key]
+            if type(used) is not int or not 0 < used <= limits[key]:
+                return 125
         accepted = [receipt["stdout_bytes"], receipt["stderr_bytes"]]
         calls = [receipt[key] for key in ("host_attempts", "host_responses", "dispatched_calls")]
         if any(type(value) is not int or value < 0 for value in accepted + calls) \
                 or sum(accepted) > OUTPUT_BYTES or len(set(calls)) != 1:
+            return 125
+        # Each write_chunk targets one channel and accepts at most 4096 bytes.
+        stdout, stderr = accepted
+        minimum_calls = (stderr + 4095) // 4096
+        if code == 0 and not csv:
+            # render_batch writes edges separately. Empty JSON has two writes,
+            # an empty table just one. Both need EOF and a stdout flush.
+            if stdout == 14:
+                minimum_calls += 4
+            elif stdout == 46:
+                minimum_calls += 3
+            elif stdout < 56:  # Shortest table row is b'"a"\t1\t0\t0\n'.
+                return 125
+            else:
+                # Data, EOF, flush, header and first row. A table row has a quoted
+                # key, three u64 fields, tabs and LF. JSON also writes a closing edge.
+                first_row_max = 2 + 6 * 256 + 3 * 20 + 4
+                remaining = max(0, stdout - 46 - first_row_max)
+                minimum_calls += 5 + (remaining + 4095) // 4096
+        else:
+            minimum_calls += (stdout + 4095) // 4096
+            if code == 0:  # CSV header data, EOF and stdout flush.
+                minimum_calls += 3
+        if minimum_calls > receipt["dispatched_calls"]:
             return 125
         return code
     except (KeyError, TypeError, ValueError):
@@ -109,7 +156,13 @@ def read_receipt(path):
     return value
 
 
-def main(arguments=None):
+def main(arguments=None, *, development=False):
+    return _launch(arguments, development=development, csv=False)
+
+
+def _launch(arguments, *, development, csv):
+    if csv and development:
+        return 125
     if sys.platform not in ("linux", "win32"):
         return 125  # No unsupported/uncontained fallback.
     worker = Path(__file__).resolve().parents[3] / "target/release/examples/anvl-log-worker"
@@ -126,15 +179,18 @@ def main(arguments=None):
     try:
         with tempfile.TemporaryDirectory(prefix="anvl-log-launcher-") as scratch:
             receipt = Path(scratch) / "worker.json"
+            mode = "--development-receipt" if development else "--receipt"
+            if csv:
+                mode = "--csv-receipt"
+            worker_args = [mode, str(receipt), *arguments]
             if sys.platform == "win32":
                 import windows_supervisor
-                report = read_receipt(windows_supervisor.run(
-                    ["--receipt", str(receipt), *arguments], Path(scratch)))
-                return completion(report, read_receipt(receipt), backend="windows")
-            report = linux_supervisor.run(str(worker), ["--receipt", str(receipt), *arguments],
+                report = read_receipt(windows_supervisor.run(worker_args, Path(scratch)))
+                return completion(report, read_receipt(receipt), backend="windows", development=development, csv=csv)
+            report = linux_supervisor.run(str(worker), worker_args,
                                           0, 1, 2, memory_bytes=MEMORY_BYTES, deadline_ms=60_000,
                                           tasks_max=1, same_directory=True)
-            return completion(report, read_receipt(receipt))
+            return completion(report, read_receipt(receipt), development=development, csv=csv)
     except (OSError, ValueError, RuntimeError, RecursionError, subprocess.TimeoutExpired):
         # Do not write an outer diagnostic: inherited output could block outside
         # containment. The worker owns contracted redacted application errors.

@@ -148,5 +148,15 @@
     },
     "provisional": false,
     "note": "Twin: parameterless main with the arguments written as literals (minimum signed values as -MAX - 1)."
+  },
+  {
+    "file": "16_f64_margin.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1.5"
+    },
+    "provisional": true,
+    "note": "All halves are exactly representable. The arithmetic control isolates entry parsing from execution. Keep the output spelling provisional with its argument probe."
   }
 ]

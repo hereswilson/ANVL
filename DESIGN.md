@@ -54,7 +54,7 @@ The [dashboard generator](tools/progress.ps1) and its
 [implementation record](experiments/process-018/progress-dashboard.json) retains
 TDD and integration evidence. CONTRIBUTING owns the single refresh workflow.
 
-For the six product goals, original roadmap and AI-native delivery, start with
+For the product goals, original roadmap and AI-native delivery, start with
 [progress](PROGRESS.md). The [comparison register](research/feature-comparison-and-prospects-2026.md)
 summarizes the measures, tradeoffs and evidence gaps. It owns the reviewed
 scope, disposition and next test for each outcome. Its roadmap
@@ -633,6 +633,9 @@ Requalify the current exporter and affected downstream paths before claiming a
 fresh native replay; dated architecture results and Decision0044 are preserved.
 
 ### 8. Correctness and assurance
+
+The [testing walkthrough](examples/testing/README.md) shows how to reproduce
+failures with the CLI and where the separate Lean model applies.
 
 **Working strategy:** [CONTRIBUTING](CONTRIBUTING.md) owns the compiler-adapted
 testing trophy and per-slice test map: source integration is central, with focused

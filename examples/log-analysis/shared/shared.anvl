@@ -1,0 +1,106 @@
+module shared;
+
+pub struct DecimalState {
+    pub valid: bool,
+    pub seen: bool,
+    pub value: u64,
+}
+
+pub fn decimal_begin() -> DecimalState !{} {
+    DecimalState { valid: true, seen: false, value: 0_u64 }
+}
+
+// Callers accept a completed token only when both valid and seen are true.
+pub fn decimal_push(state: DecimalState, byte: u8, maximum: u64) -> DecimalState !{panic} {
+    var valid = false;
+    var value = 0_u64;
+    if state.valid && byte >= 48_u8 && byte <= 57_u8 && (!state.seen || state.value != 0_u64) {
+        let digit = u64(byte - 48_u8);
+        // Bound the full multiply-and-add before forming it.
+        valid = digit <= maximum && state.value <= (maximum - digit) / 10_u64;
+        if valid { value = state.value * 10_u64 + digit; };
+    };
+    DecimalState { valid, seen: true, value }
+}
+
+pub struct QuotedJson {
+    pub valid: bool,
+    pub used: usize,
+    pub bytes: [u8; 1538],
+}
+
+// The caller validates UTF-8 in the used prefix. JSON escapes affect only
+// ASCII bytes, so multibyte UTF-8 can be copied byte for byte.
+pub fn quote_json_bytes(name: [u8; 256], length: usize) -> QuotedJson !{panic} {
+    // Six bytes per input byte plus two quotes is the maximum.
+    var out = [0_u8; 1538];
+    let valid = length <= 256_usize;
+    var used = 0_usize;
+    if valid {
+        out[0_usize] = 34_u8;
+        used = 1_usize;
+        var i = 0_usize;
+        while i < length {
+            let byte = name[i];
+            var tail = byte;
+            if byte < 32_u8 || byte == 34_u8 || byte == 92_u8 {
+                out[used] = 92_u8;
+                used = used + 1_usize;
+                tail = match byte {
+                    8_u8 => 98_u8, 9_u8 => 116_u8, 10_u8 => 110_u8,
+                    12_u8 => 102_u8, 13_u8 => 114_u8, _ => byte,
+                };
+                if tail < 32_u8 {
+                    let low = byte % 16_u8;
+                    out[used] = 117_u8;
+                    out[used + 1_usize] = 48_u8;
+                    out[used + 2_usize] = 48_u8;
+                    out[used + 3_usize] = 48_u8 + byte / 16_u8;
+                    used = used + 4_usize;
+                    tail = if low < 10_u8 { 48_u8 + low } else { 87_u8 + low };
+                };
+            };
+            out[used] = tail;
+            used = used + 1_usize;
+            i = i + 1_usize;
+        };
+        out[used] = 34_u8;
+        used = used + 1_usize;
+    };
+    QuotedJson { valid, used, bytes: out }
+}
+
+// 0 complete, 1..3 continuation counts, 4..7 restricted first bytes, 8 invalid.
+pub fn utf8_step(state: u8, byte: u8) -> u8 !{panic} {
+    if state == 0_u8 {
+        if byte < 128_u8 { return 0_u8; };
+        if byte < 194_u8 || byte > 244_u8 { return 8_u8; };
+        return match byte {
+            224_u8 => 4_u8, 237_u8 => 5_u8, 240_u8 => 6_u8, 244_u8 => 7_u8,
+            _ => if byte < 224_u8 { 1_u8 } else { byte / 16_u8 - 12_u8 },
+        };
+    };
+    if byte < 128_u8 || byte > 191_u8 { return 8_u8; };
+    if state <= 3_u8 { return state - 1_u8; };
+    match state {
+        4_u8 if byte >= 160_u8 => 1_u8,
+        5_u8 if byte <= 159_u8 => 1_u8,
+        6_u8 if byte >= 144_u8 => 2_u8,
+        7_u8 if byte <= 143_u8 => 2_u8,
+        _ => 8_u8,
+    }
+}
+
+// Caller reserves 20 bytes. Find the highest decimal place, then emit left to right.
+pub fn put_decimal(inout out: [u8; 4096], start: usize, value: u64) -> usize !{panic} {
+    var place = 1_u64;
+    // This guard also proves place times ten fits in u64.
+    while value / place >= 10_u64 { place = place * 10_u64; };
+    var end = start;
+    while place > 0_u64 {
+        out[end] = 48_u8 + u8((value / place) % 10_u64);
+        end = end + 1_usize;
+        place = place / 10_u64;
+    };
+    end
+}

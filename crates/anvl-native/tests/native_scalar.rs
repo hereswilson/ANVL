@@ -166,21 +166,22 @@ fn aggregate_padding_address_returns_and_write_through_are_preserved() {
     ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
 )]
 fn enum_payloads_keep_partial_words_nested_tags_and_loop_values() {
-    for count in [3, 5, 7, 9] {
+    for (count, expected) in [(3, 123), (5, 12345), (7, 1234567), (9, 123456789)] {
         let tuple_types = std::iter::repeat_n("u8", count)
             .collect::<Vec<_>>()
             .join(",");
-        let tuple_values = std::iter::repeat_n("5_u8", count)
+        let tuple_values = (1..=count)
+            .map(|n| format!("{n}_u8"))
             .collect::<Vec<_>>()
             .join(",");
         let names = (0..count).map(|n| format!("v{n}")).collect::<Vec<_>>();
-        let sum = names
+        let digits = names
             .iter()
-            .map(|n| format!("u128({n})"))
-            .collect::<Vec<_>>()
-            .join("+");
+            .map(|name| format!("u128({name})"))
+            .reduce(|prefix, digit| format!("({prefix}*10_u128+{digit})"))
+            .unwrap();
         let source = format!(
-            "module main;enum E {{A(({tuple_types})),B,}} fn id(x:E)->E {{x}} fn main()->u128 !{{panic}}{{let x=id(E::A(({tuple_values})));match x {{E::A(({}))=>{sum},E::B=>0_u128,}}}}",
+            "module main;enum E {{A(({tuple_types})),B,}} fn id(x:E)->E {{x}} fn main()->u128 !{{panic}}{{let x=id(E::A(({tuple_values})));match x {{E::A(({}))=>{digits},E::B=>0_u128,}}}}",
             names.join(",")
         );
         let result = execute(&source, &[]);
@@ -188,8 +189,9 @@ fn enum_payloads_keep_partial_words_nested_tags_and_loop_values() {
             result.outcome(),
             Some(&Outcome::Return(RuntimeValue::Unsigned {
                 width: IntegerWidth::W128,
-                value: 5 * count as u128
-            }))
+                value: expected
+            })),
+            "{count}-byte enum payload"
         );
     }
     for (source, expected) in [

@@ -10,6 +10,13 @@ pub use log_stream::{
     execute_log_stream_source, execute_log_stream_source_with_cost_policy,
     replay_log_stream_flush_source, replay_log_stream_source,
 };
+#[doc(hidden)]
+pub use log_stream::{
+    execute_log_stream_source_with_shared, execute_log_stream_source_with_shared_buffers,
+    replay_log_stream_source_with_shared,
+};
+#[doc(hidden)]
+pub use pipeline::compile_log_stream_source_with_shared;
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
     DisplayShape, NominalDisplay, PreparedSourceReference, ResidentCompiler, SourceExecutionError,
@@ -156,8 +163,8 @@ pub fn elaborate_checked_module_with_source_locations(
     if resolved.modules().len() != 1 || checked.trusted_log_stream().is_some() {
         return Err(ElaborationError::InvalidInput);
     }
-    elaborate_module(
-        input,
+    elaborate_modules(
+        &[input],
         resolved,
         checked,
         semantic,
@@ -166,6 +173,47 @@ pub fn elaborate_checked_module_with_source_locations(
         limits,
         workers,
         reports,
+    )
+}
+
+/// Elaborate ordinary same-package function and non-generic public struct imports.
+/// The single-source and authenticated log-stream entry points remain separate.
+pub fn elaborate_checked_modules(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &(impl AsRef<BuildMetadata> + ?Sized),
+    entry_symbol: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+) -> Result<ExecutableGraph, ElaborationError> {
+    if inputs.len() < 2
+        || inputs.len() != resolved.modules().len()
+        || inputs.len() != checked.source_count()
+        || checked.trusted_log_stream().is_some()
+        || resolved.trusted_log_stream().is_some()
+    {
+        return Err(ElaborationError::InvalidInput);
+    }
+    // Canonical module order, then source order within each module. Together
+    // with the snapshot checks below this requires each source exactly once.
+    let mut ordered = inputs.to_vec();
+    ordered.sort_unstable_by_key(|input| input.module_path);
+    if ordered.windows(2).any(|pair| {
+        pair[0].package_id != pair[1].package_id || pair[0].module_path == pair[1].module_path
+    }) {
+        return Err(ElaborationError::InvalidInput);
+    }
+    elaborate_modules(
+        &ordered,
+        resolved,
+        checked,
+        semantic.as_ref(),
+        entry_symbol,
+        target,
+        limits,
+        std::num::NonZeroUsize::MIN,
+        None,
     )
 }
 
@@ -201,8 +249,8 @@ pub fn elaborate_log_stream_module(
     }) {
         return Err(ElaborationError::InvalidInput);
     }
-    elaborate_module(
-        *app,
+    elaborate_modules(
+        std::slice::from_ref(app),
         resolved,
         checked,
         semantic,
@@ -214,9 +262,59 @@ pub fn elaborate_log_stream_module(
     )
 }
 
+// Only the private pipeline can construct these inputs. The authenticated
+// catalog supplies types and operations, never executable function bodies.
+fn elaborate_log_stream_with_shared(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &BuildMetadata,
+    entry: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+) -> Result<ExecutableGraph, ElaborationError> {
+    let [app, shared, stream] = inputs else {
+        return Err(ElaborationError::InvalidInput);
+    };
+    if (app.package_id, app.module_path) != ("pkg:cli", "main")
+        || (shared.package_id, shared.module_path) != ("pkg:cli", "shared")
+        || (stream.package_id, stream.module_path) != ("pkg:anvl-log-stream-0.1", "log_stream")
+        || resolved.modules().len() != 3
+        || checked.source_count() != 3
+        || checked.trusted_log_stream().is_none()
+        || resolved.trusted_log_stream() != checked.trusted_log_stream()
+        || !inputs.iter().all(|&input| {
+            resolved.matches_source(input)
+                && checked.matches_source(input)
+                && semantic.matches_checked_source(input, u16::from(target.bits()))
+        })
+        || shared.parsed.root().view().text().as_bytes() != pipeline::SHARED
+        || resolved
+            .module("pkg:cli", "shared")
+            .is_none_or(|m| !m.bindings().is_empty())
+        || resolved
+            .module("pkg:cli", "main")
+            .and_then(|m| m.symbol("main"))
+            .is_none_or(|s| s.kind() != DeclarationKind::Fn || s.id() != entry)
+    {
+        return Err(ElaborationError::InvalidInput);
+    }
+    elaborate_modules(
+        &[*app, *shared],
+        resolved,
+        checked,
+        semantic,
+        entry,
+        target,
+        limits,
+        std::num::NonZeroUsize::MIN,
+        None,
+    )
+}
+
 #[allow(clippy::too_many_arguments)]
-fn elaborate_module(
-    input: ModuleInput<'_>,
+fn elaborate_modules(
+    inputs: &[ModuleInput<'_>],
     resolved: &ResolvedGraph,
     checked: &CheckedGraph,
     semantic: &BuildMetadata,
@@ -233,57 +331,112 @@ fn elaborate_module(
     {
         return Err(ElaborationError::InvalidInput);
     }
-    if !input.parsed.is_build_accepted()
-        || !resolved.is_build_accepted()
-        || !resolved.matches_source(input)
+    if !resolved.is_build_accepted()
         || !checked.is_build_accepted()
-        || !checked.matches_source(input)
         || u16::from(target.bits()) != checked.target_pointer_width()
         || !semantic.is_elaborated()
-        || !semantic.matches_checked_source(input, u16::from(target.bits()))
         || !semantic.matches_checker(checked)
         || resolved.trusted_log_stream() != checked.trusted_log_stream()
     {
         return Err(ElaborationError::InvalidInput);
     }
-    let module = resolved
-        .module(input.package_id, input.module_path)
-        .ok_or(ElaborationError::InvalidInput)?;
-    if module.package_id() != input.package_id
-        || module.module_path() != input.module_path
-        || (!module.bindings().is_empty() && checked.trusted_log_stream().is_none())
-        || module.symbols().iter().any(|symbol| {
-            !matches!(
-                symbol.kind(),
-                DeclarationKind::Fn
-                    | DeclarationKind::Struct
-                    | DeclarationKind::Enum
-                    | DeclarationKind::Const
-                    | DeclarationKind::Type
-            )
-        })
-    {
-        return Err(ElaborationError::Unsupported("module_shape"));
-    }
-    let mut functions = module
-        .symbols()
-        .iter()
-        .filter(|symbol| symbol.kind() == DeclarationKind::Fn)
-        .collect::<Vec<_>>();
-    functions.sort_by_key(|symbol| symbol.span().start);
-    if functions.is_empty() || functions.len() > limits.max_definitions {
-        return Err(ElaborationError::LimitExceeded("definitions"));
-    }
-    let nodes = function_nodes(&input.parsed.root().view());
-    let functions = functions
-        .into_iter()
-        .map(|symbol| {
+    let mut functions = Vec::new();
+    let mut owners = BTreeMap::new();
+    let mut single_module = None;
+    for &input in inputs {
+        if !input.parsed.is_build_accepted()
+            || !resolved.matches_source(input)
+            || !checked.matches_source(input)
+            || !semantic.matches_checked_source(input, u16::from(target.bits()))
+        {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let module = resolved
+            .module(input.package_id, input.module_path)
+            .ok_or(ElaborationError::InvalidInput)?;
+        if inputs.len() == 1 {
+            if !module.bindings().is_empty() && checked.trusted_log_stream().is_none() {
+                return Err(ElaborationError::Unsupported("module_shape"));
+            }
+            single_module = Some(module);
+        }
+        if module.package_id() != input.package_id
+            || module.module_path() != input.module_path
+            || module.symbols().iter().any(|symbol| {
+                !matches!(
+                    symbol.kind(),
+                    DeclarationKind::Fn
+                        | DeclarationKind::Struct
+                        | DeclarationKind::Enum
+                        | DeclarationKind::Const
+                        | DeclarationKind::Type
+                )
+            })
+        {
+            return Err(ElaborationError::Unsupported("module_shape"));
+        }
+        let mut declarations = module
+            .symbols()
+            .iter()
+            .filter(|symbol| symbol.kind() == DeclarationKind::Fn)
+            .collect::<Vec<_>>();
+        if declarations.len() > limits.max_definitions - functions.len() {
+            return Err(ElaborationError::LimitExceeded("definitions"));
+        }
+        declarations.sort_by_key(|symbol| symbol.span().start);
+        let nodes = function_nodes(&input.parsed.root().view());
+        for symbol in declarations {
             let node = function_node(&nodes, symbol.span().start)
                 .cloned()
                 .ok_or(ElaborationError::InvalidInput)?;
-            Ok::<_, ElaborationError>((symbol, node))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+            if inputs.len() > 1 && owners.insert(symbol.id(), module).is_some() {
+                return Err(ElaborationError::InvalidInput);
+            }
+            functions.push((symbol, node));
+        }
+    }
+    if functions.is_empty() {
+        return Err(ElaborationError::LimitExceeded("definitions"));
+    }
+    if inputs.len() > 1 {
+        // Only the authenticated three-source route may also refer to
+        // bodyless stream declarations. Its shared module has no imports.
+        let stream = resolved
+            .trusted_log_stream()
+            .and_then(|_| resolved.module("pkg:anvl-log-stream-0.1", "log_stream"));
+        let public_records = resolved
+            .modules()
+            .iter()
+            .flat_map(ResolvedModule::symbols)
+            .filter(|symbol| {
+                symbol.kind() == DeclarationKind::Struct
+                    && symbol.is_public()
+                    && symbol.generic_arity() == 0
+            })
+            .map(Symbol::id)
+            .collect::<HashSet<_>>();
+        if resolved
+            .modules()
+            .iter()
+            .flat_map(ResolvedModule::bindings)
+            .any(|binding| {
+                let id = binding.target_id();
+                !owners.contains_key(id)
+                    && !public_records.contains(id)
+                    && !stream.is_some_and(|m| m.symbols().iter().any(|s| s.id() == id))
+            })
+        {
+            return Err(ElaborationError::Unsupported("module_shape"));
+        }
+    }
+    // Instantiation can reorder bodies. Expression and binder IDs use the
+    // declaring module's ordinal even when the caller imported an alias.
+    let module_for = |id: &str| {
+        single_module
+            .or_else(|| owners.get(id).copied())
+            .ok_or(ElaborationError::InvalidInput)
+    };
+    let module = module_for(entry_symbol)?;
     let plan = instantiation::plan(&functions, checked, semantic, entry_symbol, limits)?;
     let instantiation::InstancePlan {
         functions,
@@ -314,7 +467,7 @@ fn elaborate_module(
         let subject = &subjects[index];
         preflight_function(
             Lowerer {
-                module,
+                module: module_for(symbol.id())?,
                 checked,
                 operators: &operators,
                 semantic,
@@ -366,6 +519,7 @@ fn elaborate_module(
         &functions,
         workers,
         |index, (symbol, node, type_arguments)| {
+            let module = module_for(symbol.id())?;
             let owner = subjects[index].clone();
             let mut fragment = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
                 .target_pointer_width(target)

@@ -62,7 +62,10 @@ impl SharedValue {
         if let Some(affine) = self.affine.get() {
             return affine;
         }
-        let affine = runtime_value_is_affine(&self.value);
+        let affine = self.facts.borrow().as_ref().map_or_else(
+            || runtime_value_is_affine(&self.value),
+            ValueFacts::is_affine,
+        );
         self.affine.set(Some(affine));
         affine
     }
@@ -98,40 +101,99 @@ impl StoredValue {
 }
 
 #[derive(Default)]
-pub(super) struct Environment {
-    values: BTreeMap<BinderId, StoredValue>,
+struct Bindings<'graph> {
+    keys: &'graph [BinderId],
+    slots: Vec<Option<StoredValue>>,
+    occupied: usize,
+    overflow: BTreeMap<BinderId, StoredValue>,
+}
+
+impl Bindings<'_> {
+    // Generic binding operations resolve the same key as the prepared sites.
+    // An unprepared key or a slot beyond the local cap uses the original map.
+    fn index(&self, binder: &BinderId) -> usize {
+        self.keys.binary_search(binder).unwrap_or(usize::MAX)
+    }
+
+    fn get(&self, binder: &BinderId, slot: usize) -> Option<&StoredValue> {
+        match self.slots.get(slot) {
+            Some(value) => value.as_ref(),
+            None => self.overflow.get(binder),
+        }
+    }
+
+    fn get_mut(&mut self, binder: &BinderId, slot: usize) -> Option<&mut StoredValue> {
+        match self.slots.get_mut(slot) {
+            Some(value) => value.as_mut(),
+            None => self.overflow.get_mut(binder),
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Environment<'graph> {
+    values: Bindings<'graph>,
     // ponytail: retain one entry for owned values; shared values carry their own
     // bounded facts. No per-binding map or allocation for scalar locals.
     indexed: Option<(BinderId, TargetPointerWidth, ValueShape)>,
     array_write_copies: u64,
 }
 
-impl Environment {
+impl<'graph> Environment<'graph> {
+    pub(super) fn new(keys: &'graph [BinderId], limit: usize) -> Self {
+        Self {
+            values: Bindings {
+                keys: &keys[..keys.len().min(limit)],
+                ..Bindings::default()
+            },
+            ..Self::default()
+        }
+    }
+
     pub(super) fn array_write_copies(&self) -> u64 {
         self.array_write_copies
     }
     pub(super) fn get(&self, binder: &BinderId) -> Option<&RuntimeValue> {
-        self.values.get(binder).map(StoredValue::value)
+        self.get_at(binder, self.values.index(binder))
     }
 
-    pub(super) fn contains_key(&self, binder: &BinderId) -> bool {
-        self.values.contains_key(binder)
+    pub(super) fn get_at(&self, binder: &BinderId, slot: usize) -> Option<&RuntimeValue> {
+        self.values.get(binder, slot).map(StoredValue::value)
+    }
+
+    pub(super) fn assign(&mut self, binder: &BinderId, slot: usize, value: &RuntimeValue) -> bool {
+        let Some(stored) = self.values.get_mut(binder, slot) else {
+            return false;
+        };
+        *stored = value.clone().into();
+        self.invalidate(binder);
+        true
     }
 
     pub(super) fn is_affine(&self, binder: &BinderId) -> Option<bool> {
-        self.values.get(binder).map(|value| match value {
-            StoredValue::Owned(value, _) => runtime_value_is_affine(value),
+        self.is_affine_at(binder, self.values.index(binder))
+    }
+
+    pub(super) fn is_affine_at(&self, binder: &BinderId, slot: usize) -> Option<bool> {
+        self.values.get(binder, slot).map(|value| match value {
+            StoredValue::Owned(_, Some(facts)) => facts.is_affine(),
+            StoredValue::Owned(value, None) => runtime_value_is_affine(value),
             StoredValue::Shared(value) => value.is_affine(),
             StoredValue::Text(_) => true,
         })
     }
 
     pub(super) fn len(&self) -> usize {
-        self.values.len()
+        self.values.occupied + self.values.overflow.len()
     }
 
     pub(super) fn values(&self) -> impl Iterator<Item = &RuntimeValue> {
-        self.values.values().map(StoredValue::value)
+        self.values
+            .slots
+            .iter()
+            .flatten()
+            .chain(self.values.overflow.values())
+            .map(StoredValue::value)
     }
 
     pub(super) fn insert(
@@ -140,19 +202,44 @@ impl Environment {
         value: impl Into<StoredValue>,
     ) -> Option<StoredValue> {
         self.invalidate(&binder);
-        self.values.insert(binder, value.into())
+        let index = self.values.index(&binder);
+        let len = self.values.slots.len();
+        if index >= len && index < self.values.keys.len() {
+            // A high first slot still needs its prefix, but dormant graphs allocate none.
+            let end = (index + 1)
+                .max(len.saturating_mul(2))
+                .min(self.values.keys.len());
+            if self.values.slots.try_reserve_exact(end - len).is_ok() {
+                self.values.slots.resize_with(end, || None);
+            } else {
+                // Keep the suffix in overflow permanently so growth cannot hide a binding.
+                self.values.keys = &self.values.keys[..len];
+            }
+        }
+        let Some(slot) = self.values.slots.get_mut(index) else {
+            return self.values.overflow.insert(binder, value.into());
+        };
+        let previous = slot.replace(value.into());
+        self.values.occupied += usize::from(previous.is_none());
+        previous
     }
 
     pub(super) fn remove(&mut self, binder: &BinderId) -> Option<StoredValue> {
         self.invalidate(binder);
-        self.values.remove(binder)
+        let index = self.values.index(binder);
+        let Some(slot) = self.values.slots.get_mut(index) else {
+            return self.values.overflow.remove(binder);
+        };
+        let value = slot.take()?;
+        self.values.occupied -= 1;
+        Some(value)
     }
 
     #[cfg(test)]
     pub(super) fn get_mut(&mut self, binder: &BinderId) -> Option<&mut RuntimeValue> {
         // Invalidate before exposing any mutable reference, even a failed write.
         self.invalidate(binder);
-        let slot = self.values.get_mut(binder)?;
+        let slot = self.values.get_mut(binder, self.values.index(binder))?;
         if let StoredValue::Text(text) = slot {
             *slot = StoredValue::Owned(text.value().clone(), None);
         }
@@ -173,9 +260,14 @@ impl Environment {
         }
     }
 
+    #[cfg(test)]
+    fn snapshot(&mut self, binder: &BinderId) -> Option<StoredValue> {
+        self.snapshot_at(binder, self.values.index(binder))
+    }
+
     /// Caller has checked eligibility and charged the value. Text is read-only.
-    pub(super) fn snapshot(&mut self, binder: &BinderId) -> Option<StoredValue> {
-        let slot = self.values.get_mut(binder)?;
+    pub(super) fn snapshot_at(&mut self, binder: &BinderId, index: usize) -> Option<StoredValue> {
+        let slot = self.values.get_mut(binder, index)?;
         if let StoredValue::Owned(value, facts) = slot {
             let value = std::mem::replace(value, RuntimeValue::Unit);
             if let RuntimeValue::Text(text) = value {
@@ -206,9 +298,19 @@ impl Environment {
         }
     }
 
-    pub(super) fn indexed_shape(
+    #[cfg(test)]
+    fn indexed_shape(
         &mut self,
         binder: &BinderId,
+        target: TargetPointerWidth,
+    ) -> Result<ValueShape, InvalidInput> {
+        self.indexed_shape_at(binder, self.values.index(binder), target)
+    }
+
+    pub(super) fn indexed_shape_at(
+        &mut self,
+        binder: &BinderId,
+        slot: usize,
         target: TargetPointerWidth,
     ) -> Result<ValueShape, InvalidInput> {
         if let Some((cached, cached_target, shape)) = &self.indexed
@@ -217,7 +319,10 @@ impl Environment {
         {
             return Ok(*shape);
         }
-        let stored = self.values.get(binder).ok_or(InvalidInput::UnknownBinder)?;
+        let stored = self
+            .values
+            .get(binder, slot)
+            .ok_or(InvalidInput::UnknownBinder)?;
         if let StoredValue::Shared(value) = stored {
             return value.checked_shape(target);
         }
@@ -264,7 +369,7 @@ impl Environment {
     ) -> Result<bool, InvalidInput> {
         let stored = self
             .values
-            .get_mut(binder)
+            .get_mut(binder, self.values.index(binder))
             .ok_or(InvalidInput::UnknownBinder)?;
         if stored.value().project(path).is_none() {
             return Ok(false);
@@ -341,6 +446,59 @@ mod tests {
             elements: 2,
             maximum_depth: 2,
         }
+    }
+
+    #[test]
+    fn dormant_slots_allocate_only_on_prepared_insert() {
+        let keys = [binder(0), binder(1), binder(2), binder(3)];
+        let mut env = Environment::new(&keys, 3);
+        assert_eq!(env.values.slots.capacity(), 0);
+        assert!(env.get_at(&keys[2], 2).is_none());
+        env.insert(keys[3].clone(), RuntimeValue::Bool(true));
+        assert_eq!(env.values.slots.capacity(), 0);
+        env.insert(keys[0].clone(), RuntimeValue::Unit);
+        assert_eq!(env.values.slots.capacity(), 1);
+        env.insert(keys[2].clone(), RuntimeValue::Bool(false));
+        assert_eq!(env.values.slots.len(), 3);
+        assert_eq!(env.get_at(&keys[3], 3), Some(&RuntimeValue::Bool(true)));
+        assert_eq!(env.len(), 3);
+    }
+
+    #[test]
+    fn local_write_requires_a_live_slot_and_invalidates_only_on_success() {
+        let keys = [binder(0), binder(1)];
+        let mut env = Environment::new(&keys, 1);
+        env.insert(keys[0].clone(), text("old"));
+        assert_eq!(
+            env.indexed_shape(&keys[0], TargetPointerWidth::W64),
+            Ok(shape(3))
+        );
+        assert!(!env.assign(&keys[1], 1, &text("missing")));
+        assert!(env.indexed.is_some());
+        assert_eq!(env.len(), 1);
+        let snapshot = env.snapshot(&keys[0]).unwrap();
+        env.insert(keys[1].clone(), text("overflow"));
+        assert_eq!(env.values.slots.len(), 1);
+        assert_eq!(env.values.overflow.len(), 1);
+        assert_eq!(env.values().count(), 2);
+        assert!(env.assign(&keys[1], 1, &text("other")));
+        assert!(env.indexed.is_some());
+        assert!(env.assign(&keys[0], 0, &text("changed")));
+        assert!(env.indexed.is_none());
+        assert_eq!(snapshot.value(), &text("old"));
+        assert_eq!(
+            env.indexed_shape(&keys[0], TargetPointerWidth::W64),
+            Ok(shape(7))
+        );
+        assert_eq!(env.remove(&keys[0]).unwrap().value(), &text("changed"));
+        assert!(!env.assign(&keys[0], 0, &text("absent")));
+        assert!(env.remove(&keys[0]).is_none());
+        assert_eq!(env.len(), 1);
+        assert_eq!(env.get_at(&keys[1], 1), Some(&text("other")));
+        assert_eq!(
+            env.indexed_shape(&keys[0], TargetPointerWidth::W64),
+            Err(InvalidInput::UnknownBinder)
+        );
     }
 
     #[test]
@@ -508,6 +666,46 @@ mod tests {
             env.indexed_shape(&first, TargetPointerWidth::W64),
             Ok(shape(1))
         );
+    }
+
+    #[test]
+    fn affinity_follows_nested_replacements_and_detached_snapshots() {
+        let mut env = Environment::default();
+        let key = binder(0);
+        let alias = binder(1);
+        env.insert(
+            key.clone(),
+            RuntimeValue::Array(vec![RuntimeValue::Unit; 2].into()),
+        );
+        // A plain text binding has no aggregate facts. Restore the original version.
+        let saved = env
+            .insert(key.clone(), RuntimeValue::Text("x".into()))
+            .unwrap();
+        assert_eq!(env.is_affine(&key), Some(true));
+        env.insert(key.clone(), saved);
+        assert_eq!(env.is_affine(&key), Some(false));
+        assert_eq!(env.write_element(&key, 0, text("first")), Ok(true));
+        assert_eq!(env.is_affine(&key), Some(true));
+        assert_eq!(env.write_element(&key, 1, text("second")), Ok(true));
+
+        let captured = env.snapshot(&key).unwrap();
+        env.insert(alias.clone(), captured);
+        assert_eq!(env.is_affine(&key), Some(true));
+        let clear = |env: &mut Environment, index| {
+            let path = [ValueProjection::Index(index), ValueProjection::Index(0)];
+            assert_eq!(env.write_path(&key, &path, RuntimeValue::Unit), Ok(true));
+        };
+        clear(&mut env, 0);
+        assert_eq!(env.is_affine(&key), Some(true));
+        clear(&mut env, 1);
+        assert_eq!(env.is_affine(&key), Some(false));
+        assert_eq!(env.is_affine(&alias), Some(true));
+
+        // Raw mutation discards the facts. Subsequent writes must start from this payload.
+        *env.get_mut(&key).unwrap() = text("new");
+        assert_eq!(env.is_affine(&key), Some(true));
+        assert_eq!(env.write_element(&key, 0, RuntimeValue::Unit), Ok(true));
+        assert_eq!(env.is_affine(&key), Some(false));
     }
 
     #[test]

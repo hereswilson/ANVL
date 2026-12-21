@@ -208,20 +208,25 @@ impl<'a> RunResult<'a> {
 }
 
 fn run_command(config: &Config) -> RunResult<'_> {
-    let mut command = Command::new(&config.argv[0]);
-    command
+    match spawn_command(config) {
+        Ok(child) => monitor_command(config, child),
+        Err(error) => RunResult::failure(config, "spawn_failed", error.to_string()),
+    }
+}
+
+fn spawn_command(config: &Config) -> io::Result<process::Child> {
+    Command::new(&config.argv[0])
         .args(&config.argv[1..])
         .current_dir(&config.cwd)
         .env_clear()
         .envs(&config.environment)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .stderr(Stdio::piped())
+        .spawn()
+}
 
-    let mut child = match command.spawn() {
-        Ok(child) => child,
-        Err(error) => return RunResult::failure(config, "spawn_failed", error.to_string()),
-    };
+fn monitor_command(config: &Config, mut child: process::Child) -> RunResult<'_> {
     let stdout = child.stdout.take().expect("piped stdout is available");
     let stderr = child.stderr.take().expect("piped stderr is available");
     let output_limit_reached = Arc::new(AtomicBool::new(false));
@@ -602,7 +607,7 @@ mod tests {
             .spawn()
             .unwrap();
         let started = Instant::now();
-        while !PathBuf::from(&marker).exists() {
+        while !matches!(std::fs::read(&marker), Ok(bytes) if bytes == b"holding pipes") {
             assert!(
                 started.elapsed() < Duration::from_secs(2),
                 "holder did not start"
@@ -614,6 +619,7 @@ mod tests {
             io::stdout().write_all(&[b'x'; 128]).unwrap();
             io::stdout().flush().unwrap();
         }
+        std::fs::write(&marker, b"ready").unwrap();
         if mode != "exit" {
             thread::sleep(Duration::from_millis(2500));
         }
@@ -652,22 +658,43 @@ mod tests {
                 "--quiet".into(),
             ])
             .unwrap();
-            let started = Instant::now();
-            let result = run_command(&config);
-            let elapsed = started.elapsed();
-            let holder_started = marker.exists();
-            if holder_started {
-                std::fs::remove_file(&marker).unwrap();
+            // Only the fixture gets a startup phase. The holder must own both pipes
+            // and the limit case must have flushed its bytes before we start the clock.
+            let mut child = spawn_command(&config).unwrap();
+            let setup = Instant::now();
+            loop {
+                if setup.elapsed() >= Duration::from_secs(2) {
+                    let cleanup = terminate(&mut child);
+                    let _ = std::fs::remove_file(&marker);
+                    panic!("{mode}: pipe fixture not ready; cleanup: {cleanup:?}");
+                }
+                let status = child.try_wait().unwrap();
+                let ready = matches!(std::fs::read(&marker), Ok(bytes) if bytes == b"ready");
+                if let Some(exit) = status {
+                    if mode != "exit" || !exit.success() || !ready {
+                        let _ = std::fs::remove_file(&marker);
+                        panic!("{mode}: premature fixture exit: {exit}");
+                    }
+                    break;
+                }
+                if ready && mode != "exit" {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(5));
             }
-            assert!(holder_started, "{mode}: fixture never held a pipe");
+            std::fs::remove_file(&marker).unwrap();
+            let started = Instant::now();
+            let result = monitor_command(&config, child);
+            let elapsed = started.elapsed();
             assert!(
                 elapsed < Duration::from_millis(1500),
                 "{mode}: capture took {elapsed:?}"
             );
             assert_eq!(result.status, expected_status, "{mode}");
-            assert!(
-                result.error.as_deref().unwrap_or("").contains("capture"),
-                "{mode}: missing capture failure"
+            assert_eq!(
+                result.error.as_deref(),
+                Some("output capture deadline exceeded; inherited pipes may remain open"),
+                "{mode}"
             );
         }
     }

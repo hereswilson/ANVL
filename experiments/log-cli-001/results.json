@@ -1,6 +1,769 @@
 {
   "LOG-004-current": {
     "status": "in_progress",
+    "integration_f200": {
+      "date": "2026-12-19",
+      "scope": "Windows x64 release builds. F198 groups traversal of byte runs while inspecting and charging every byte. F199 also writes unescaped names directly after checking row space. Separate admission without I/O rose from 17983 to 19127 nodes. Stream charges and limits stayed fixed.",
+      "earlier": "F194 buffered Rust, Go and Python each passed 11 controls, a warmup and three runs each of 9000, mixed, 10000, 100000 and 1000000 rows. Rust took 1946 ms once at 100000. F198 and F199 each paired two workers on 22 controls, two warmups and 18 completed measurements plus four stops. F200 reused controls by binary hash.",
+      "earlier_10000_ms": "Separate three-pair Job/CPU medians. F198 baseline 2835/2812.5 to runtime 2429/2421.875 with unchanged work. Third Job pair rose from 2085 to 3347. F199 baseline 2437/2343.75 to combined 1442/1421.875. Its first 9000 pair rose from 2647 to 2669.",
+      "method": "One mixed warmup each. Four rounds rotating before, after, Rust, Go left by one each round and alternating workload order. Fresh single-process Windows Jobs include launch and I/O with 1 GiB and 60 s. Only ANVL includes receipts and interpreter and output ceilings. Each cell lists Job then kernel plus user CPU samples in ms. CPU ticks are 15.625 ms.",
+      "samples_ms": {
+        "before/10000": [[3014,3198,3142,2801],[3000,3187.5,3093.75,2796.875]],
+        "after/10000": [[1790,2677,2011,1738],[1765.625,2062.5,2000,1734.375]],
+        "rust/10000": [[35,41,38,36],[15.625,31.25,15.625,15.625]],
+        "go/10000": [[43,39,30,31],[15.625,31.25,15.625,15.625]],
+        "before/varied": [[460,481,414,433],[453.125,484.375,390.625,421.875]],
+        "after/varied": [[1467,538,396,399],[953.125,531.25,390.625,390.625]],
+        "rust/varied": [[41,32,33,32],[15.625,15.625,15.625,15.625]],
+        "go/varied": [[41,40,34,31],[46.875,15.625,15.625,31.25]]
+      },
+      "oracle": "10000 a,0 rows gave 230000 bytes. Varied used CRLF CSV with 1000 indexed names cycling through plain, accented with comma, quote and backslash, value 4099 times index. Independent UTF-8 JSONL gave 34365 bytes. All 36 Jobs reaped with exact streams and exit 0. Both workers flushed with matching attempts, responses and dispatches at 71, 17 and 13 for simple, varied and warmup.",
+      "work": "Transitions/elements fell from 12786797/116120973 to 12140962/69596310 on simple and from 4316818/13781221 to 4283797/11591086 on varied. Varied Job/CPU medians rose from 446.5/437.5 to 468.5/460.9375. The first combined sample took 1467 ms. All samples retained.",
+      "limits": "ElementChargeV2 allows 16000000 transitions, 768000000 elements and 1 GiB logical bytes here with 8 MiB output. Both 100000 and 1000000 failed at the transition ceiling with exit 125 and no flush. Baseline and runtime alone delivered 12463 exact rows, combined 13175. No retries.",
+      "native": "F194 admitted the original 18-function W64 controller. Shared Windows x64 lowering rejected an unsupported representation family. Its five read, write and flush HostCall sites still need mediated lowering under Decision 0054. No native CSV execution.",
+      "checks": "F198 had 97 focused passes and five ignored. F199 had 32 passes including four isolated snapshots. Local scratch drivers and logs support this comparison only. Parity remains open. Full release checks and WSL deferred.",
+      "sha256": {
+        "before": "633043ae1ea2ae67cdb556d7696ea4dc4889c32768ddd2f5bf522fb3ab46df63",
+        "runtime": "82254dc228080d429d03f8dd24795a7b2b41af428a4f8cede5bec0bca536f22c",
+        "after": "0794cbb051d715a9f5df619764749359dc4bfea43a993b9be58b9a781693bca1",
+        "rust": "913218c9c8510d3d97d262fecbfcfb0608d53442fdaea090f788f9ceeef6be14",
+        "go": "060dc6be9ae3b6e152bf39b6b3e5be89881f26ece4967f1dbd9c4739c0823f92",
+        "varied_csv": "b3b581cc0e6f8749f319092c86404365e850ad6ad30daeb6404caf09034a4b36",
+        "varied_jsonl": "00142e448fd8d78a3c45af175ff84da268877a731a8e563315dc772853751e74",
+        "f194-peers_results": "ce123701ed432b6828352c08108f64e36d88e53e7bb68e041ef10051eee34b2e",
+        "f198_results": "5428d59a0a6cce69f12bc974e352ca0b376e4b8c094cef5b4bc3b9859eaa87b4",
+        "f199_results": "70f446e60ea69c912e2f9494ac577a1701a138fdd1997302307acae7dbfde2e2",
+        "f200_results": "4277b4a7c84c2b802dc38ec64ac1af94f1757e02ef2deeceaf34b127fb175de6"
+      }
+    },
+    "diagnostic_f201": {
+      "date": "2026-12-19",
+      "method": "Separate F200 varied check with the same binaries, oracle and Job limits. One mixed warmup each then BRC, CRB, RCB, BCR, CBR, RBC for baseline, runtime and combined. Arrays give Job then CPU ms in round order.",
+      "baseline": [[438,605,444,485,645,606],[421.875,609.375,437.5,484.375,609.375,609.375]],
+      "runtime": [[435,1051,484,468,610,1481],[406.25,765.625,468.75,453.125,593.75,1000]],
+      "combined": [[368,552,403,397,593,486],[359.375,500,390.625,390.625,546.875,484.375]],
+      "checks": "All 21 Jobs reaped with exact streams and exit 0. All 18 varied runs flushed 34365 bytes with 17 calls. Receipts matched F200 except elapsed time, including runtime against baseline.",
+      "finding": "Job/CPU medians in ms were 545/546.875, 547/531.25 and 444.5/437.5. Combined beat both in all six rounds. The F200 slowdown did not repeat. Runtime alone remains noisy and its effect inconclusive.",
+      "results_sha256": "ec5b8bc44099d3be69c0e34ebdbb8c77838000c896b8c9c6cf02097c1b0af4bf"
+    },
+    "integration_f192": {
+      "date": "2026-12-18",
+      "scope": "Local Windows x64 release, reference interpreter. A borrows immutable instruction lists. C prepares direct slots for validated local sites, updates live bindings with one lookup and retains a map for overflow. The B dispatch loop trial was inconclusive and excluded.",
+      "storage": "With 4096 dormant keys, eager slots raised execution requests from 704 bytes to 752 at one local and 197312 at 65536. The capacity guard failed before lazy growth. Both returned to 704 requested and peak. A high first live index can still allocate its prefix. Graph preparation adds sorting and metadata.",
+      "loop": "A checked 10000-iteration sum of 16 locals returned 1360000 in 440042 transitions. Five interpretations after one warmup per process gave process medians of [43.83,42.14,39.36] ms before and [25.55,25.10,170.12] after, median 42.14 to 25.55. The slow process included a 276.98 ms run. Separate one-time compilation medians were 6.09 and 6.84 ms for three processes each.",
+      "method": "F170 CSV inputs. Buffered peers ran first. Fresh one-process Jobs with 1 GiB and 60 s include launch and file I/O. Only ANVL produces receipts and has interpreter and output ceilings. CPU sums kernel and user in 15.625 ms ticks. Each array contains the first three samples then three with order reversed, mapped by binary hash. The first series ran 11 controls each and warmed on 9000. The reverse series warmed on mixed and repeated only completed workloads. No samples discarded.",
+      "anvl_ms": {
+        "9000": {"job_before": [3562,2600,3073,3139,3240,3040], "job_after": [3035,1850,3741,4512,4785,5753], "cpu_before": [3125,2578.125,3015.625,3093.75,3203.125,3000], "cpu_after": [2562.5,1828.125,3281.25,3140.625,3250,3468.75]},
+        "mixed": {"job_before": [664,438,410,536,515,573], "job_after": [507,370,351,400,380,415], "cpu_before": [640.625,437.5,406.25,531.25,515.625,562.5], "cpu_after": [515.625,359.375,343.75,390.625,375,390.625]},
+        "10000": {"job_before": [4418,4988,2650,4634,5972,4834], "job_after": [2516,2794,2432,2792,2731,2883], "cpu_before": [4125,4015.625,2625,4000,4281.25,4250], "cpu_after": [2437.5,2781.25,2390.625,2734.375,2703.125,2828.125]}
+      },
+      "pooled_medians_ms": {
+        "order": ["9000","mixed","10000"],
+        "job_before": [3106,525.5,4734], "job_after": [4126.5,390,2761.5],
+        "cpu_before": [3054.6875,523.4375,4070.3125], "cpu_after": [3195.3125,382.8125,2718.75]
+      },
+      "peer_medians_ms": {
+        "order": ["9000","mixed","10000","100000","1000000"],
+        "rust": {"job": [41,29,30,50,132], "cpu": [31.25,15.625,15.625,46.875,109.375]},
+        "go": {"job": [40,42,39,43,124], "cpu": [15.625,15.625,31.25,31.25,93.75]},
+        "python": {"job": [135,74,132,415,2829], "cpu": [125,78.125,109.375,359.375,2750]}
+      },
+      "limits": "All three reverse 9000 pairs regressed. The cause remains open. Peer medians use three samples. The scratch tools and logs support local observations only, with no ranking or qualification. Exact streams, exits and receipts except elapsed time matched. Transitions stayed at 11508220, 2425127 and 12786797. Both workers failed delivery at 100000 and 1000000 rows with exit 125 at 16000000 transitions, 12463 rows and no flush.",
+      "diagnostic_f193": "Separate from the six-pair medians, three rounds interleaving sizes after a mixed warmup matched all bytes and charges. Median Job and CPU ms fell from 3110/3078 to 2461/2453 at 9000 and from 3772/3750 to 2764/2734 at 10000. The 9000 slowdown did not repeat. These rounds cannot isolate the cause.",
+      "checks": "246 regular and four isolated release tests passed. The metadata microexperiment was skipped. Basics stayed at 46/46 with seven provisional, programs at 11/11. ANVL and Python matched all six small answers. No full gate or WSL rerun.",
+      "sha256": {
+        "before": "28524814cf8d2412f189937ed5041fbe78ca2852c3ef63082f60bc26651171ab",
+        "after": "633043ae1ea2ae67cdb556d7696ea4dc4889c32768ddd2f5bf522fb3ab46df63",
+        "anvl_results": "de4102948f6eb1350e47c1bb87ca3d5458e049107fa88533e9a1cc6ec52533df",
+        "reverse_results": "69d0ccacce84f29834c958e01c79b77b1476a619f7c5ef512bc1e9b7d8f76eec",
+        "peer_results": "86435dfae22cbd3b0f7c022daaf747f31ddbc58d33cbb5a20436ff7f165e495c"
+      }
+    },
+    "integration_f179": {
+      "date": "2026-12-18",
+      "scope": "Windows x64 release, F170 inputs, peers and defaults. CSV ran on the reference interpreter. The changes optimize shared value traversal and metadata used by both reference and SSA, with identical charges and limits. Scratch profiling and timing drivers, logs and peers are outside the checkout sources. No qualification or cross-platform claim.",
+      "profile": "A scratch sampler requested 0.8–1.2 ms intervals in two baseline runs per input. Across 6240 samples for 9000 simple rows and 1051 for mixed rows, dispatch, enter and resume together took 25.2% and 29.3%, lookup and bind 18.5% and 22.0%, leaf validation 13.78% and 18.84%, aggregate facts 10.90% and 7.23%, host calls 0.91% and 0.86%. Approximate active elapsed shares, not CPU. Separate Python cProfile counted 18000 field parses, 9000 calls to _json.encode_basestring and 51 file writes on 9000 rows. Timings below exclude both profilers.",
+      "changes": "A visits the root directly. The isolated scalar guard failed at 65536 bytes requested and 16 peak, then passed at zero for both with 4096 preallocated u8 arguments. B groups depth updates while retaining every slot check. For 8192 ValueFacts constructions on a flat 4096-byte array, A+B beat A in six paired trials, median 106.85 vs 251.40 ms. Quick worker trials could not isolate consistent gains from either change.",
+      "method": "Fresh single-process Jobs, 1 GiB and 60 s. Buffered peers rotated first, then uninstrumented ANVL before/after, after/before, before/after. Each passed 11 exit and byte controls and warmed once on 9000. Job elapsed includes launch, file I/O and ANVL receipt creation. CPU sums user and kernel after reaping, observed in 15.625 ms increments. All samples retained including a slower mixed pair and a Go million-row Job at 1982 ms. Three pairs cannot establish stable rankings.",
+      "anvl_ms": {
+        "9000": {"job_before": [2998,3759,4646], "job_after": [2575,2712,2370], "cpu_before": [2953.125,3640.625,4250], "cpu_after": [2546.875,2687.5,2359.375]},
+        "mixed": {"job_before": [494,484,493], "job_after": [412,389,559], "cpu_before": [484.375,484.375,500], "cpu_after": [406.25,390.625,546.875]},
+        "10000": {"job_before": [4359,3382,4210], "job_after": [2737,3486,2842], "cpu_before": [4031.25,3359.375,4062.5], "cpu_after": [2703.125,3296.875,2796.875]}
+      },
+      "peer_medians_ms": {
+        "order": ["9000","mixed","10000","100000","1000000"],
+        "rust": {"job": [40,26,39,39,146], "cpu": [15.625,15.625,15.625,31.25,125]},
+        "go": {"job": [40,39,39,46,133], "cpu": [15.625,15.625,15.625,31.25,125]},
+        "python": {"job": [117,77,121,362,3479], "cpu": [109.375,46.875,93.75,343.75,3421.875]}
+      },
+      "work": "All matched receipts agreed except elapsed time. Simple 9000, mixed and simple 10000 flushed 207000, 27000 and 230000 exact bytes at 11508220, 2425127 and 12786797 transitions. Both workers failed delivery on 100000 and 1000000 at 16000000 transitions, exit 125 with 12463 exact rows (286649 bytes) and no flush. No stop ratios. Peers have no interpreter or ANVL output ceiling.",
+      "checks": "184 regular release tests passed. The scalar guard passed alone and a separate single-threaded rerun passed the three other allocation probes. Only the runtime metadata microexperiment was deferred in these suites. Basics 46/46 plus seven provisional and programs 11/11 stayed unchanged. ANVL reference and Python returned all six expected answers. No full gate or WSL rerun.",
+      "sha256": {
+        "before": "02a12128ffcf5831faa3559858f9dbe5d3439a27e6100194b6817d36aca0711d",
+        "after": "28524814cf8d2412f189937ed5041fbe78ca2852c3ef63082f60bc26651171ab",
+        "anvl_results": "8af185cf66d50354cce66deda14942874e2beaa8cb0207d4c39df579da033abc",
+        "peer_results": "0f05d810862e380008b2d9ab319e58e0cf38531087d8ef82815192b5b68108b6"
+      }
+    },
+    "integration_f170": {
+      "date": "2026-12-18",
+      "scope": "Windows x64 file-backed stdin and a separate file-argument check, uninstrumented release workers using default Shared and ElementChargeV2. No change to limits, receipts or grants. Separate scratch profiling and comparison, no qualification.",
+      "inputs": "LF after name,value and every row. Simple rows repeat a,0. Mixed repeats api,42 then \"xy,z\",123 five hundred times. Success requires exit 0, exact JSONL, empty stderr and ANVL flush.",
+      "profile": "Two exclusive profiles per matched input and version, joined by index and digest. Sums matched ordinary receipts. Simple 9000 rows (207000 bytes) fell from 14424220 to 11508220 transitions. Mixed 1000 rows (27000 bytes) fell from 2749127 to 2425127. Per row csv_append_ascii lost two calls and 417 steps. csv_append_row gained 93 for a net saving of 324. Diagnostics retain the helper. Only those functions changed counts. Framing in csv_scan cost 3655687 and 892151 respectively, field parsing in csv_fields_push 2178328 and 590541. Zero copy-on-write splits observed at the instrumented array write path. Counts are not elapsed time.",
+      "setup": "Two adapter tests initially failed on fixed totals. Independent W64 program admission without execution rose from 16716 to 17983 nodes, empty typed inputs zero in both. Pinned setup separately. For F163 the unchanged stream charges are 27414 contiguous default, 12333 contiguous opt-in and 6678315 fragmented opt-in. Default fragmented still stopped at response 1391 with 6348 unflushed bytes.",
+      "checks": "The new 10000-row file case went from exit 125 to exit 0, 230000 exact bytes and one flush on the supervised worker at 12786797 transitions. Inventory grew from 87 to 88 with original cases intact. All 14 adapter and 13 CSV tests passed after isolating setup. Basics 46/46 plus seven provisional, programs 11/11. No full launcher suite.",
+      "method": "Separate serial series, buffered peers first then ANVL. All five matched 11 frozen exit and byte cases each, including failures. Five harness rejection controls passed. Fresh one-process Windows Jobs, 1 GiB, 60 s, one 9000-row warmup each. Rotated Rust/Go/Python and alternated before/after starting with before. Job time includes startup, file I/O and ANVL receipt production. ANVL alone enforces the interpreter and 8 MiB output ceilings. Three observations per completed cell, no stable ranking. Stops recorded once without ratios. Of the two ANVL versions only the revised worker tried the two largest inputs.",
+      "build": "rustc 1.99.0 --edition 2021 -C opt-level=3 -C overflow-checks=yes. Go 1.27.2 build -trimpath, GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off CGO_ENABLED=0 GO111MODULE=off. Python 3.13.17 -I -B. PowerShell 7.7.0. Both ANVL workers built offline with Cargo --release --locked. The comparison needs the matching local scratch driver, fixtures and peer sources beyond this checkout.",
+      "stops": "Exit 125 at 16000000 transitions with exact unflushed prefixes. Original 10000 stopped at 9925 rows (228275 bytes, 5099 ms). Revised 100000 and 1000000 stopped at 12463 rows (286649 bytes, 5999 and 4574 ms respectively). The million-row output would require 23000000 bytes, but transitions ran out first.",
+      "job_ms": {
+        "rust/9000": {"raw": [36, 42, 39], "median": 39},
+        "go/9000": {"raw": [32, 45, 41], "median": 41},
+        "python/9000": {"raw": [119, 100, 106], "median": 106},
+        "rust/mixed": {"raw": [39, 26, 36], "median": 36},
+        "go/mixed": {"raw": [39, 40, 71], "median": 40},
+        "python/mixed": {"raw": [112, 71, 84], "median": 84},
+        "rust/10000": {"raw": [44, 42, 40], "median": 42},
+        "go/10000": {"raw": [33, 39, 25], "median": 33},
+        "python/10000": {"raw": [122, 121, 91], "median": 121},
+        "rust/100000": {"raw": [51, 40, 45], "median": 45},
+        "go/100000": {"raw": [55, 51, 39], "median": 51},
+        "python/100000": {"raw": [322, 334, 437], "median": 334},
+        "rust/1000000": {"raw": [189, 147, 154], "median": 154},
+        "go/1000000": {"raw": [165, 169, 150], "median": 165},
+        "python/1000000": {"raw": [4013, 3982, 4003], "median": 4003},
+        "before/9000": {"raw": [3651, 3587, 4049], "median": 3651},
+        "after/9000": {"raw": [3104, 2793, 4468], "median": 3104},
+        "before/mixed": {"raw": [755, 738, 593], "median": 738},
+        "after/mixed": {"raw": [665, 657, 546], "median": 657},
+        "after/10000": {"raw": [3404, 5102, 4703], "median": 4703}
+      },
+      "sha256": {
+        "before": "31bd7f1eb3bc44d9627a0b8416822db6cf4e17471c7724eaeda9dcb5cf47c611",
+        "after": "02a12128ffcf5831faa3559858f9dbe5d3439a27e6100194b6817d36aca0711d",
+        "rust": "913218c9c8510d3d97d262fecbfcfb0608d53442fdaea090f788f9ceeef6be14",
+        "go": "060dc6be9ae3b6e152bf39b6b3e5be89881f26ece4967f1dbd9c4739c0823f92",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "rust_source": "bf721c0a70ea3b75c5de4e05148f0608c95682bd80b9634f9eb4c01486d237d8",
+        "go_source": "aae696d1c00a1faa632133b0c944f4e29244636155189b2032158b020f80bd4f",
+        "peer_source": "c1c95c88cedda9020bcbcb5b76363bef316c8e7c764d8cb1478e0228138869a5",
+        "driver": "4654a3116768cc1eaadaaae746a33332c21b75112b9e5e26d45f680a26041c77",
+        "helper": "a4e18c5aff30f1ae09db1e36ecd34e02e4c32302e5dd55d99bbde7277d7fa60f",
+        "fixture": "29c12a0d977aeea617677c3890c785eb2b042c2dbe7b7b2c2a13f8f23f95618c",
+        "supervisor": "3bec4bf5c4e69f333f5fa547744e12411fa8170d4dadc27a0d9d165bcbe9ee46",
+        "validator": "bc0080b14eb6a0305e4d7386b58be1cf528a3b89ec02ec5b27dc4b2efb37a2b5",
+        "peer_results": "c5540c0319076b5d1444a47a047787817ea9502cd3e37603b24c0943572a9e73",
+        "anvl_results": "d9bcb329a9371948eb10b3ac6fe8d6f44dd21775ad0aa674dfec166057038a9c"
+      }
+    },
+    "integration_f163": {
+      "date": "2026-12-18",
+      "scope": "F158 and F161 Windows release controller tests with supplied handles. Only the explicit SharedBuffers route charges each checked slot once. No worker activation, receipt change, limit increase or qualification.",
+      "csv": "W64 ElementChargeV2, name,value followed by 323 a,0 rows, LF after each line. Complete delivery matches 323 copies of {\"name\":\"a\",\"value\":0} plus LF per row, 7429 bytes, one flush and no stderr.",
+      "cap_4096": "Both delivered in five calls. Default used 44130 admission nodes and opt-in used 29049.",
+      "cap_1": "Default failed delivery twice in F158. F161 reproduced the stop at 16000000 nodes on response ordinal 1391 after 1116 reads and 276 writes, 6348 exact bytes and no flush. Projected completion costs 18690912 nodes per F157. Opt-in delivered in 1304 reads including EOF, 323 writes and one flush at 6695031 nodes.",
+      "release_only": "Each additional row costs 4 × 4107 + 4108 nodes with one-byte reads. At 776 rows, 6695031 + 453 × 20536 = 15997839 observed, 17848 exact bytes and one flush. At 777 rows, projected 16018375, observed 16000000 and a response stop at ordinal 3891 after the same 17848 bytes without flush. Both real LOG and CSV controller error and output checks also passed on opt-in. These four scratch trials were removed from the ordinary test source.",
+      "checks": "14 adapter and 43 stream tests passed. W32 and W64 covered both cost policies, exact and short budgets, dispatch order, malformed responses, dirty read padding, late type failure before padding rejection and a nonzero unused write tail. Generic byte and replay accounting stay unchanged."
+    },
+    "integration_f157": {
+      "date": "2026-12-18",
+      "scope": "Focused Windows evidence. No profile change, Ubuntu verification, full gate or qualification.",
+      "f152": {
+        "baseline": "Two supervised runs matched 23 distinct escaped names, 12 repeated full-length escaped names and 256 escaped keys. Both shuffled 4096 runs delivered 285733 exact bytes and flushed at 14629059 transitions and 54246304 elements. Malformed JSON, Unicode and 256/257-byte controls matched.",
+        "stops": "256 escaped keys with a NUL in each service stopped twice at ValueElements with exit 125 and no output. Development returned the exact 91 bytes at 833099727 elements. The maximally escaped 4096 case stopped at 16000000 transitions with 707734969 elements, exit 125 and no output or flush. Even perfect packing needs at least (1582 + 1602) × 4096 × 2 = 26083328 admission nodes for buffers alone.",
+        "trials": "Direct ASCII decoding rejected source before input. Both direct and tagged retry variants failed the extra-render witness with T3007. Removing the unused startup source passed assembly and standalone checks but direct decoding still hit T3007. Restored original files. Original terminal witness, 10 application and 5 kernel checks passed."
+      },
+      "f155": {
+        "method": "Release W64 validate_untyped on ReadResult with 4096 bytes cycling 0 to 255. Four pairs AB BA BA AB, 32 warmups then 2048 validations per process. A reconstructed each byte type, B reused the closed type. Same 8200 nodes per validation, 16793600 total across separate budgets. Invalid last byte and one-node-short controls passed.",
+        "baseline_ms": [414.1261, 458.4166, 390.8396, 419.3678],
+        "reuse_ms": [40.6914, 34.3292, 30.957, 50.6313],
+        "checks": "The temporary benchmark initially failed E0716. Binding the malformed input fixed its lifetime. Both binaries passed the W32/W64 charge and error-order regression. After benchmark removal 39 stream and 11 adapter tests passed. Worker and CLI built. Settled basics 46/46 plus 7 provisional, programs 11/11."
+      },
+      "csv_admission": "Historical F122 one-byte reads stopped at 16000000 nodes, exit 125, after 6348 unflushed bytes. Calculated complete cost for 323 rows with 1303 one-byte reads and 323 writes under unchanged charges is 44130 contiguous + 1302 × 12298 + 1302 + 321 × 8204 = 18690912 nodes. The separate F122 single-pass experiment used 6695031 nodes and remains unadopted. No fresh fragmented replay.",
+      "loopback_before_f155": {
+        "cli_sha256": "02f35845702e40dc88708cf8d1bef6e6beff1602f6cfb3d859cb03d277c4a0a0",
+        "small": "Exact HTTP 200 for word_count on 2048 copies of x plus space and 512 copies of U+1F41D plus space, tab, CR, LF. Stats matched 2048 copies of 1 plus LF. A 4097-byte ASCII request returned 413, then hello world succeeded on the same word_count server.",
+        "offers": "Header 8,2,5,3,8 then rows i%10,i,500-i,int(i%7!=0) for i from 0 through 348. LF after every line, 4088 bytes. Default serve --std --unwrap returned 422 ValueElements then 200 for 32 rows. Successful offers matched sqlite_answer in examples/offer-query/check.py.",
+        "diagnostic": "run --std --compare-ssa --unwrap --transitions 1000000 --value-elements 32000000 --value-bytes 268435456 matched SQLite at 320 and 349 rows. 16 million elements and 128 MiB stopped at ValueElements. With the larger diagnostic budget serve --std --unwrap --workers 1 returned exact HTTP 200 answers for 349 rows, the same rows reversed under the original header and then 32 rows on one process."
+      }
+    },
+    "integration_f131": {
+      "date": "2026-12-17",
+      "scope": "Focused Windows checks on F130. The isolated Ubuntu observer used an older worker for supervision only. No full gate, approval change or release qualification.",
+      "interpreter": {
+        "variants": "F126 used the restored baseline A, B with F124 reusing cached affinity facts, and C adding F123 combined shape and target validation. D added the F128 kernel to C. F130 adopted B and F128 only. F123 showed no consistent extra gain.",
+        "method": "Three rotations ABC, CBA, BCA per input in each of two Windows series. The second read process kernel plus user time after reaping. All 36 runs matched independent bytes, exit 0, flush and each input's receipt except elapsed time. Same 1 GiB, 60 s Job and ElementChargeV2. CPU is not elapsed time. The small CSV sample was noisy.",
+        "cpu_ms_median_min_max": {
+          "csv_1954": {
+            "A": [
+              1250,
+              906.25,
+              1718.75
+            ],
+            "B": [
+              875,
+              843.75,
+              906.25
+            ],
+            "C": [
+              890.625,
+              718.75,
+              1328.125
+            ]
+          },
+          "log_256": {
+            "A": [
+              2171.875,
+              1953.125,
+              2203.125
+            ],
+            "B": [
+              406.25,
+              406.25,
+              421.875
+            ],
+            "C": [
+              437.5,
+              390.625,
+              468.75
+            ]
+          }
+        },
+        "charges": "CSV used 3132553 transitions and 23174250 elements for 44942 output bytes. LOG used 1572716 transitions and 9863839 elements for 85 bytes."
+      },
+      "windows": {
+        "log": "F130 counts decoded UTF-8 bytes after full validation. The 36386-byte input with 23 distinct names stopped at ValueElements on C. D and F130 both delivered 36836 bytes with exit 0, empty stderr and flush at 13208094 transitions and 471440160 elements. The plan builds the answer independently from 253 NULs and three base-16 digits mapped to U+0010 through U+001F per name.",
+        "input_sha256": "f770e9cd516d8b62e45c875cbb44222ba11cd496fafd2ffe36f4c1047d7ed983",
+        "stdout_sha256": "5f59668f50e74f6815f8b37b5a2dd6148a3511381eb8091e3ff43ef85f32aba3",
+        "controls": "Twelve repeated names delivered 336 bytes at 245812881 elements. The 256 escaped keys delivered 85 bytes. With an escaped NUL in each service, bounded stopped at ValueElements with exit 125, no output or flush. Development delivered 91 bytes. An unpaired surrogate returned 2. A paired escape repeated to 256 decoded bytes passed and 257 returned 5.",
+        "groups": "Reverse and shuffled ordinary 4096-group inputs each delivered the same 285733 bytes. Maximal escaping still failed delivery with exit 125, no output, no flush and no timeout. F112 stopped at ValueElements. D failed the prior stop-reason assertion. D and F130 hit 16000000 transitions at 707734969 elements. The F130 delivery probe exited 1 with only this failure among 12 checks.",
+        "checks": "42 runtime, 28 kernel and 13 application tests passed plus the explicit terminal render replay. One metadata microexperiment stayed ignored. Exact compiler capacities and fault controls held. Both scoreboards were byte-identical before and after with 46 settled probes, 7 provisional passes and 11 programs."
+      },
+      "isolated_csv": "F122 compared the same 1303 bytes, header plus 323 rows of a,0. One-byte reads stopped at 16000000 admission nodes with exit 125 after 6348 bytes and no flush. Checking the fixed type once and every buffer byte including padding in one pass delivered 7429 bytes and one flush at 6695031 nodes. Contiguous input passed both ways. Seven focused tests passed per mode. This accounting change is not enabled or approved for adoption.",
+      "isolated_ubuntu": "F125 lost terminal evidence on all three CSV successes. Two of three exit-2 cases passed and one lost cgroup.events with ENODEV. F131 tested F129, which held a systemd unit reference until terminal verification. Eight offline controls passed. The allocation and OOM controls reported peaks of 140369920 and 67108864 bytes. All six CSV probes matched bytes and status, three each with exit 0 and 2. The production validator rejected the experimental peak source. The live harness exited 1 because reference acquisition took about 1015 ms on the 750 ms blocked-read control. The guard received SIGTERM before the read, so the required kill and peak were not demonstrated. All nine units and groups were removed. Holding a unit reference does not establish that kernel files survive pruning. No supervisor change was adopted."
+    },
+    "integration_f116": {
+      "date": "2026-12-17",
+      "scope": "Focused private Windows checks on F112 source snapshot eb3f5005d0001b12d90a26d54ea8d1ee6f28b4772241a9fa3132ed0863fc6a09. The Ubuntu comparison used an older worker. No full gate or qualification on this snapshot.",
+      "f98": "Local recovery replayed 31 staged paths against HEAD, then 70 unstaged paths and 39 untracked files. All 7643 index blobs and modes, 15 two-layer paths and 7682 working files matched before the application changes.",
+      "log": {
+        "f102_f104_f111": "The quick parser retries short records after decoding only escaped lowercase ASCII letters and underscores. The original frame limit still applies. It falls back to full validation if the retry cannot consume the record. Escaping the last letter of service for 256 rows or the first for 192 changed bounded exit 125 (ValueElements) to 0 with exact 85-byte reports. F104 charged 12018377 and 10387004 elements respectively. F111 passed nine Python and three PowerShell controls.",
+        "fallback": "On identical 192-row extra, metadata and shard inputs, charged elements rose from [752765551, 752924275, 752906769] at F26 to [753746843, 753927323, 753906191] at F104. All outputs matched. F112 rechecked shard at 751738213, not the other two.",
+        "f112": "Decode hex digits in place and keep the group and order tables in scope across writes. The first renderer failed the extra terminal replay with T3007. The revised renderer passed that replay and ten application checks. Eighteen focused kernel checks passed.",
+        "escaped": "Twelve rows with the same fully escaped name (aB7z repeated 64 times) went from ValueElements exit 125 to exact exit 0 at 447529173 elements. The 336-byte report has SHA-256 7aaf63ea8b6c9e375a4bb1b4412bd9ab7c97b1fefc19a2d671703603e8428fec.",
+        "bounded": "F112 delivered the 256 escaped keys at 9863839 elements. Adding an escaped NUL to each api value stopped at 767944250 of 768000000 elements with exit 125, empty streams, no flush or timeout. Development delivered the exact 91 bytes.",
+        "ordinary_4096": {
+          "order": [
+            "reverse",
+            "shuffled"
+          ],
+          "before_elements": [
+            134003624,
+            133988630
+          ],
+          "final_elements": [
+            54261298,
+            54246304
+          ],
+          "before_worker_ms": [
+            30482,
+            33010
+          ],
+          "final_worker_ms": [
+            29275,
+            30823
+          ],
+          "output_sha256": "7269b5110f1b6bf49119749dfefd72e582f0787883bbe3ceda33eab12ac5c2a0",
+          "basis": "Same inputs per order before and after. The shuffled baseline is from F104. Both final runs returned 0 with 285733 identical bytes, no stderr, 128 calls and flush. Single worker observations do not establish a speedup."
+        },
+        "extreme": "The F46 extreme input still failed at F112 with ValueElements after nine calls, 767950226 elements and no output or flush. Full transfer alone needs at least 26083328 admission nodes against 16000000. See integration_f52.f46.log for exact bytes and hashes.",
+        "feedback_seconds": "Single Windows edit through supervised CLI observations including incremental build. F111 took 19.178 s (12.656 build, 6.216 CLI) for 256 escaped keys. F112 took 10.795 s (5.071 build, 3.259 CLI) for twelve escaped names. Different edits and inputs."
+      },
+      "csv_f46": "Historical W64 controller only, not rerun. See integration_f52.f46.csv for the exact 1303-byte input and 7429-byte output hashes. Contiguous reads passed. Forced one-byte reads stopped at response 1391 with Admission(Limit(Nodes)), exit 125 and a correct unflushed 6348-byte prefix. Padded reads alone require 1303 × (8192 + 4095) = 16009961 nodes before output.",
+      "linux_f114": {
+        "worker_sha256": "df08915a074fbc34fbbefbc5befcaf3e1e0c9e320e8b8fe78298c22975c7d102",
+        "result": "Preserved Ubuntu worker, six CSV cases over three paired rounds per comparison. Both variants corrected the simulated stale-state race. Original vs final query with bounded wait passed 18/18 vs 17/18. Original vs ordering alone passed 17/18 vs 17/18. All three mismatches had exact streams but exit 125 instead of 2 with journaled stop-post timeouts. Each variant passed 11/12 supervisor controls, missing blocked_read_ignores_term and allocate_free_immediate_exit_peak respectively. Neither adopted. The 250 ms policy remains."
+      },
+      "csv_f115": {
+        "basis": "Windows scratch comparison, not reproducible from the checkout alone without the matching fixtures, driver and reference sources. Each process ran in a one-process Job with 1 GiB and 60 s. All four programs matched independent exit codes and both byte streams on 11 cases each before timing. ANVL also required a valid completion receipt. ANVL used cargo build --offline --release --locked -j 2 -p anvl-host --example anvl-log-worker. One warmup per program then three rotated trials.",
+        "input": "name,value and 1954 a,0 rows, all LF terminated. Input 7827 bytes and exact JSONL output 44942 bytes, exit 0 and empty stderr.",
+        "sha256": {
+          "input": "d223c75cbee38c057d4dd386ecabda3c2c320d196e1f277d9ac1e63007e3dc9d",
+          "output": "6048248e24c36df51587b3a5de4bd367aae269469aa6e66b25d9be824b049285",
+          "anvl_worker": "1847b8d63eb530922ac6375d8363f93d374bfa0efedf377d7443ea3742277178",
+          "fixtures": "29c12a0d977aeea617677c3890c785eb2b042c2dbe7b7b2c2a13f8f23f95618c",
+          "rust_source": "541b8ce3aa9536c8b42656708225605a5e002b01c31226048cb573e286b02abb",
+          "go_source": "bfb61c825a8ddf865111e8b6671bb7f8a9fe1e9b61d189c89fd03a9e2f311f22",
+          "typescript": "e9bc924a636aceead6c799da49fa826bbfffec0056ef8406f3a9e30800288f1f",
+          "driver": "2284a76c8ae0590ca57555fd4275a256d1c336ae9514a1344ee65bda390bc3e2",
+          "job_helper": "62fbadc037f6f4156e53ba3d4375acb588881f25b150617eb04b315ddd80a870"
+        },
+        "references": [
+          "rustc 1.99.0 --edition 2021 -C opt-level=3 -C overflow-checks=yes csv.rs",
+          "Go 1.27.2 with GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off CGO_ENABLED=0 GO111MODULE=off go build -trimpath csv.go",
+          "Node v26.15.0 csv.ts"
+        ],
+        "job_ms": {
+          "anvl": [
+            1013,
+            2638,
+            3056
+          ],
+          "rust": [
+            42,
+            42,
+            50
+          ],
+          "go": [
+            44,
+            54,
+            47
+          ],
+          "node": [
+            124,
+            135,
+            106
+          ]
+        },
+        "limits": "Job time includes process startup but excludes the outer PowerShell helper. ANVL compiles and admits source per invocation. References cover the fixed cases, not the entire application contract. These noisy process timings are not a language ranking."
+      },
+      "csv_f117": "Separate diagnostic worker, three alternating one-row and 1954-row pairs. All six matched F115 streams, exits, flushes and work counters. The full input used 3132553 transitions and 23174250 elements across 16 calls. Interpreter time excluding callbacks was 95.75–98.61% of measured compile, admission and setup, execution and output validation time. Compilation took 38.85–39.04 ms for one row against 43–44 ms worker time. Nested callbacks count once. No individual interpreter hotspot identified.",
+      "open": "A1 and application acceptance remain open. Resolve cumulative admission for fragmented CSV and extreme LOG names, and reliable Linux peak collection. Accounting, limits, public ABI and supervisor architecture are unchanged."
+    },
+    "integration_f53": {
+      "date": "2026-12-17",
+      "scope": "Windows assurance on the F52 working tree before the F56 documentation changes. Ubuntu had focused checks only.",
+      "windows": {
+        "command": "pwsh -NoProfile -File scripts/check.ps1 -Assure",
+        "reuse_slow_tests": false,
+        "exit": 0,
+        "elapsed_ms": 5275554,
+        "files": 7673,
+        "source_manifest_sha256": "5d26f91ef174df763de6f66688c9dc4274686d2a6ae7a53767f0a6fd0a042315",
+        "transcript_sha256": "d98a3889b752b137fe62a6ac04d50ff38c0a0977f8b8dbe148ec8386711c4d05",
+        "fmt_exit": 0,
+        "clippy_exit": 0,
+        "workspace": {
+          "targets": 205,
+          "passed": 1593,
+          "failed": 0,
+          "ignored": 87
+        },
+        "limits": "Live allocation and W32/W64 reservation controls passed. Some corpus checks validated metadata only. Recorded portable and native evidence did not rerun external engines or native campaigns."
+      },
+      "smoke": {
+        "guide": "plan.md#try-the-private-applications",
+        "workers": "Restored F38 copies with the final worker hashes in integration_f52.f24 for each host. Both worker hashes and four embedded source sections verified before and after.",
+        "expected_exits": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "cases": [
+          "valid LOG",
+          "malformed LOG",
+          "CSV overflow after one committed row",
+          "independent valid CSV"
+        ],
+        "f53": "The original Python -B -c example passed all four exit and byte checks on each host with assertions enabled.",
+        "f56": {
+          "change": "The old optimized example silently accepted a planted wrong exit, changed byte and unexpected stderr. Explicit comparison rejected each under ordinary and optimized Python. Both versions accepted the four exact controls.",
+          "replay": "Use the same snippet with python -B -O -c on Windows and python3 -B -O -c on Ubuntu. One attempt per host.",
+          "snippet_sha256": "db8343ce4f60e91785c2f541ad0d0c5c6f3bb9da9717dcbf6322028067b2001a",
+          "windows": {
+            "exit": 0,
+            "launcher_exits": [
+              0,
+              2,
+              2,
+              0
+            ],
+            "passed": 4
+          },
+          "ubuntu": {
+            "exit": 1,
+            "launcher_exits": [
+              0,
+              2,
+              125
+            ],
+            "passed": 2,
+            "failed": 1,
+            "unreached": 1,
+            "detail": "CSV preserved the exact first row and number diagnostic at line 3 but returned 125 instead of 2. The check stopped before recovery. No retry or attribution of the cause."
+          }
+        }
+      },
+      "pending": [
+        "LOG-002",
+        "LOG-003",
+        "LOG-004",
+        "M3-001",
+        "PROCESS-015",
+        "PROCESS-016",
+        "PROCESS-017",
+        "PROCESS-018",
+        "RELEASE-001"
+      ],
+      "open": "Six stale watchpoints, A1, valid LOG and fragmented CSV resource failures and unreliable Linux completion remain open. See integration_f52 for F38, F46 and F51. No change to task status, qualification or release."
+    },
+    "integration_f52": {
+      "date": "2026-12-17",
+      "scope": "Private codex/developer-alpha working tree at a61dcaa with merge d6799ec. Isolated source copies included nonignored candidate files. No clean committed checkout, acceptance or release claim.",
+      "replay": {
+        "guide": "plan.md#try-the-private-applications",
+        "instructions": "Run from the source root with cached dependencies. On Ubuntu use python3 and remove .exe. Use unused evidence directories. Enter the pinned SDK shell and use each copy's own target. Never invoke the worker directly.",
+        "focused": "cargo test --release --locked --offline -p anvl-elaborate --features cli --test log_application --test log_startup --test preflight_accounting --test shared_codecs --test csv_application --test log_stream_source_boundary --test log_stream_shared --test csv_fields --test csv_quoted --test nominal_identity --test output_boundary --test output_identity --test output_abort --test source_output --test cli --test log_stream_live --test log_stream_execution --test log002_batch --test log002_remaining --test source_arrays --test source_while --test source_unsigned --test source_records_text --test log003_kernel",
+        "live": "python -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker.exe --evidence target/log-replay --case launcher-acceptance-corpus --case launcher-completion-contract --case launcher-windows-completion-contract --case launcher-windows-completion-fault --case launcher-receipt-contract --case launcher-file --case launcher-relative --case launcher-open --case launcher-empty --case launcher-unicode-quoting --case launcher-profile-injection --case launcher-bounded-128 --case launcher-bounded-192 --case launcher-development-192 --case launcher-bounded-192-end-space --case launcher-development-192-end-space --case fixed-capacity-sixteen-records --case fixed-capacity-128-records --case fixed-capacity-192-records --case fixed-capacity-192-end-space --case bounded-exhaustion --case launcher-budget --case launcher-development --case compact-mixed --case full-line-capacity --case shuffled-group-delivery-4096 --case distinct-group-delivery-4096 --case group-edges-4097 --case fixed-capacity-192-before-digit --case launcher-bounded-192-before-digit --case fixed-capacity-192-reordered --case launcher-bounded-192-reordered --case fixed-capacity-192-service-duration-level --case launcher-bounded-192-service-duration-level --case fixed-capacity-192-level-duration-service --case launcher-bounded-192-level-duration-service --case fixed-capacity-192-duration-service-level --case launcher-bounded-192-duration-service-level --case fixed-capacity-192-duration-level-service --case launcher-bounded-192-duration-level-service --case fixed-capacity-192-extra --case launcher-bounded-192-extra --case fixed-capacity-192-metadata --case launcher-bounded-192-metadata --case fixed-capacity-192-shard --case launcher-bounded-192-shard --case fixed-capacity-192-escaped-key --case launcher-bounded-192-escaped-key",
+        "csv": "python -B experiments/log-cli-001/live-cli/csv_tests.py --evidence target/csv-replay",
+        "split": "cargo test --release --locked -p anvl-elaborate --features cli --test log_application reordered_split_before_lf_bounded_192 -- --exact --nocapture",
+        "terminal": "cargo test --release --locked --offline -p anvl-elaborate --features cli --test log_application measure_extra_terminal_render_controller_replay -- --ignored --exact --test-threads=1",
+        "pipeline": "cargo test --release --locked --offline -p anvl-elaborate --features cli --lib pipeline::shared_stream_requires_exact_sources_profile_and_main -- --exact",
+        "trusted": "cargo test --locked --offline -p anvl-resolve -p anvl-type --test trusted_log_stream",
+        "budget": [
+          "pwsh -NoProfile -File experiments/log-cli-001/check-live-budget.tests.ps1",
+          "pwsh -NoProfile -File experiments/log-cli-001/check-live-budget.ps1",
+          "cargo run --release --locked --offline -p anvl-elaborate --example measure_output_boundary -- --fault-only"
+        ]
+      },
+      "profile": {
+        "policy": "ElementChargeV2",
+        "transitions": 16000000,
+        "value_elements": 768000000,
+        "value_bytes": 1073741824,
+        "admission_nodes_per_budget": 16000000,
+        "output_bytes": 8388608,
+        "supervisor_memory_bytes": 1073741824,
+        "deadline_ms": 60000,
+        "linux_stop_ms": 250,
+        "authority": "Selected input and inherited output handles only. Ordinary imports and grants unchanged."
+      },
+      "f24": {
+        "sequence": "F24 ran after F26. Each host built offline from the same 7,673-file F26 inventory with an empty local target. Arrays below give initial, shared edit and restoration values. Times are individual worker builds.",
+        "manifest_sha256": "3506f624bad5527da0587415e71a64d6ef2a5b0f6233cc30c165f369229adfb5",
+        "kernel_file_sha256": "90fee731a913b7c94ac441f0d5fdb434d2bf49da10ab925341393e82156eef9d",
+        "kernel_scope": "The worker embeds the 42,675 bytes before // Standalone kernel helpers only. Hash the full file separately.",
+        "restored_embedded_sha256": {
+          "examples/log-analysis/kernel.anvl": "0bccd0b6100e6af15ad3611d63c84e4680b0bc1764cd599963085cbf29257bc8",
+          "examples/log-analysis/application.anvl": "0516cf48c6b6f8a1e905f5381c495bae191633d7023061846c47002e003bf091",
+          "examples/log-analysis/shared/shared.anvl": "a5c5f558503a1fa024cfcc448cf0386f2a8eee43061e88c31f5cb531cb6fee5f",
+          "examples/csv-to-jsonl/application.anvl": "770a815961882774b3dc7ef8324b3c72e90d9607835d0ac8a9c221281d9e9b49"
+        },
+        "windows": {
+          "build_seconds": [
+            426.407,
+            25.581,
+            27.551
+          ],
+          "worker_sha256": [
+            "88876e281d6384a3a2ba064d1fe12a941ffb5986b160df57e9034779fd09cbce",
+            "b78c671b849d307ac227075d11c3158c91f75dcf65d2a9749ba4861a396e9c06",
+            "fc05a8d5cede49e979a0a8326171393ca82df5b2d0dac96facf483ecda46da50"
+          ],
+          "cli_sha256": "fa3668a7a733ae280cb0c34019ed686193c2b5cc9e764eddc54be3d8645359b0"
+        },
+        "ubuntu": {
+          "build_seconds": [
+            241.358,
+            15.038,
+            14.168
+          ],
+          "worker_sha256": [
+            "df08915a074fbc34fbbefbc5befcaf3e1e0c9e320e8b8fe78298c22975c7d102",
+            "71b383b7678d10745703e9832f1fb9f6381f3f4b4c438c8810af46b2b0792839",
+            "df08915a074fbc34fbbefbc5befcaf3e1e0c9e320e8b8fe78298c22975c7d102"
+          ],
+          "cli_sha256": "b5447ca7a73c9eab14f9735a25c1635a09ec372f6e1fa7b120106c2e260de9fc"
+        },
+        "exercise": "Changing 87_u8 + low to 55_u8 + low changed vertical-tab JSON escapes in both apps from lowercase b to uppercase B. Restoring exact shared bytes and rebuilding restored b. Plain api, malformed second LOG line, CSV overflow after one committed row and independent recoveries matched literals in all phases.",
+        "identity": "Ubuntu reproduced the initial worker digest. Windows PE metadata differed on rebuild. Use the restored worker hashes and checked embeddings for subsequent runs.",
+        "per_host": "48 LOG and 87 CSV checks passed. The 24 focused suites gave 380 passes and 41 ignored. Separate exact shared pipeline 1, trusted resolver/type 19, host 20 and explicitly invoked ignored terminal replay 1 passed. Scoreboards reported 46 settled and 7 provisional with all 52 executable probes and 11 programs matching lowered runs."
+      },
+      "log": {
+        "f06": "Recognize all six compact field orders and duration whitespace. Leave misses to full parsing. Reordered 192 went from exit 125 to exact success.",
+        "f12": "Retry a completed short split frame without disturbing unread bytes. Separate every LF from its reordered record for 192 rows. The old test exited 101 after 368/384 reads and 767981232 elements. Green at 384 reads, 389 calls, 1099815 transitions and 14254065 elements. F46 reran the promoted ordinary test successfully.",
+        "f23": "Guard whole-line whitespace scans while retaining syntax validation. Extra x, region and escaped service passed at 192. The shard key still collided with service and stopped.",
+        "f26": "Use a one-sided bit mask from the widened sum of two initial bytes. Empty or initially escaped keys match all bits. Exact decoded checks still decide duplicates. The shard case went from ValueElements at 767953685 to exact success at 752906769.",
+        "positive": "Each FLAT_192 row in live-cli/launcher_tests.py repeated 192 times returned the 85-byte api report with count and sum 192 and maximum 1. The set includes the six orders, x, region, shard and escaped key. Compact, end-space and the 65536-byte line also passed.",
+        "stop": {
+          "recipe": "Repeat ESCAPED_KEY_RECORD from live-cli/launcher_tests.py 256 times. The bounded negative control is a valid-input delivery failure. Development returned the exact 85 bytes with count and sum 256 and maximum 1.",
+          "input_sha256": "99423ca4d7d9d3c4730a1b95be10ffddc98bb1432b225bc6df28a562d37a387f",
+          "expected_sha256": "54b2539f52c986706606597f91a4e761f12756f9d5e4bfb9fa5c7063cb3139b1",
+          "exit": 125,
+          "limit": "ValueElements",
+          "calls": 4,
+          "transitions": 3815667,
+          "elements": 767943575,
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "flushed": false
+        },
+        "f38_groups": "Single supervised CLI observations. Each input was 207896 bytes. Both orders returned the same independently sorted 285733 bytes. A duplicate at row 4097 succeeded and a new group returned 5.",
+        "output_sha256": "7269b5110f1b6bf49119749dfefd72e582f0787883bbe3ceda33eab12ac5c2a0",
+        "shuffled": {
+          "input_sha256": "ee025dfaf63803f34b0751a28d2e979ecccacad8e7e9583fdf077df180302497",
+          "transitions": 14630673,
+          "elements": 133968426,
+          "windows_cli_ns": 17278651600,
+          "ubuntu_cli_ns": 16920086054
+        },
+        "reverse": {
+          "input_sha256": "1b2687e0d25722f904213cafa107f6414ac36b34994324084a3ffe323fbc0f44",
+          "transitions": 14633682,
+          "elements": 133983420,
+          "windows_cli_ns": 16824191300,
+          "ubuntu_cli_ns": 16409138660
+        }
+      },
+      "f30_f33": {
+        "hosts": "Windows reused the verified F24 copy. After the temporary Ubuntu root disappeared, F33 rebuilt from the same verified archive and repeated the edit and restoration in a separate Linux copy.",
+        "controls": "Both passed source_arrays 13 and output_abort 1, plus separate exact bounds-proof and allocation/ownership checks. Fresh canonical SSA comparisons passed 39 + 7 + 1 on F30 Windows and F24 Ubuntu. A1 receipt requalification remains open.",
+        "adversarial": "15 Windows and 14 Ubuntu cases passed including forged and bare containment denial, wrong caps and blocked input. Ubuntu also exercised blocked open and writes, directory read errors and broken stdout/stderr.",
+        "allocations": "Both hosts passed gate wiring and frozen allocation and read cells within 10% growth, the 2x large SSA write bound and the large-read ceiling with unchanged logical accounting. Reservation fault checks retained typed input and original output evidence on W32 and W64."
+      },
+      "f38": {
+        "manifest_sha256": "e63a76b76cb2a8a7324578763624fa39e3d63d48682233ca212b1ff141eb7d88",
+        "launcher_sha256": "bc0080b14eb6a0305e4d7386b58be1cf528a3b89ec02ec5b27dc4b2efb37a2b5",
+        "controls": "F12 added call lower bounds and adapter fault cases. With final tests fixed, the F26 launcher accepted an impossible three-call 14-byte empty LOG JSON success on both synthetic backends. F38 requires EOF, two writes and flush. The 46-byte table still permits three calls. F46 replayed both contract tests from exit 1 to 0. Linux accepted 47 and rejected 236 synthetic outcomes. Windows accepted 36 and rejected 166.",
+        "live": "Both verified workers passed 48 LOG checks each. The 80 independent vectors included 22 successes and 46, 6 and 6 expected errors at exits 2, 3 and 5. Windows passed 87/87 CSV. Ubuntu passed 66/87 then 73/87. All 35 misses returned 125 despite exact stdout and stderr. The journal windows showed 21 then 15 stop-post timeouts. Window counts alone cannot identify each invocation."
+      },
+      "memory": {
+        "f24": "Per host, two valid streams and a late-error control per app reached 16 checkpoints through 4096 rows each with exact outputs and exits 0, 0, 2. From row 768, Windows worker private commit spans were zero. Ubuntu worker private resident spans were 0, 8192, 16384 bytes for LOG and zero for CSV. The two measures differ. LOG progress before EOF confirmed at least 4095 rows.",
+        "f38": "Windows repeated 96 checkpoints. Worker private commit spans after warmup were zero for LOG and at most 12288 bytes for CSV. Ubuntu stream checks for both apps failed on completion. The matched-duration hold stopped on early exit or progress timeout. Retention remains unproven."
+      },
+      "paired_windows": {
+        "scope": "F38 end-to-end subprocess wall times including startup. One untimed warmup per side and three pairs with order reversed in pair two. Required exit 0, literal stdout and empty stderr. Python batches valid inputs via oracle.analyze/render or csv.DictReader and json.dumps. These omit private supervision, streaming and equivalent failure handling. No speed or memory parity claim.",
+        "recipe": "Repeat the shard FLAT_192 row 192 times for LOG. CSV uses name,value then 1954 copies of a,0 with LF after each line. Ubuntu CSV warmup returned 125 and prevented a complete comparison.",
+        "hashes": {
+          "log": {
+            "input_sha256": "6893881c7f5aedd06250ff8a5293b899f25024bedc7ae00c48c962253c7c9fd7",
+            "expected_sha256": "ac027669de89d0c6a6a8e399ff2bc96728523ea867d0211745d73c600d2c12db"
+          },
+          "csv": {
+            "input_sha256": "d223c75cbee38c057d4dd386ecabda3c2c320d196e1f277d9ac1e63007e3dc9d",
+            "expected_sha256": "6048248e24c36df51587b3a5de4bd367aae269469aa6e66b25d9be824b049285"
+          }
+        },
+        "median_ms": {
+          "log": {
+            "supervised": 2357.6827,
+            "python": 84.5432
+          },
+          "csv": {
+            "supervised": 2095.9462,
+            "python": 86.5
+          }
+        }
+      },
+      "f46": {
+        "method": "Independent compact ASCII JSON and literal CSV expectations. Windows ran the supervised LOG launcher on files. An isolated W64 controller under the same Job and bounded policy forced read sizes. OS reads can differ.",
+        "log": {
+          "recipe": "For n from 0 through 4095 concatenate 253 NULs and three characters U+0010 plus each hexadecimal digit value of n, most significant first, zero padded. JSON-encode the 256-byte name with lowercase control escapes. Emit {\"service\":NAME,\"level\":\"info\",\"duration_ms\":1} plus LF per row. Expected sorted compact groups use service, count, duration_sum_ms, duration_max_ms in order with each number 1 and one final LF.",
+          "input_bytes": 6479872,
+          "input_sha256": "2c3564f407112cc6069ccaa08cd01c8e2b8875d286a7e809edc0c9a01d96ef03",
+          "expected_bytes": 6557709,
+          "expected_sha256": "346343ba26d5ca64e3504295b2aeafca23012d7cd54c15f3961ed85f2158fb4e",
+          "result": "One name delivered 1614 bytes. Ordinary reverse order delivered 285733. The extreme file and controller returned 125 without output or flush. Five reads consumed 20480 bytes before ValueElements at 6101673 transitions and 767992647 elements. No Job timeout.",
+          "lower_bound": "Even a complete run with full chunks would need at least 1582 input and 1602 output arrays. 3184 × 4096 × 2 = 26083328 admission nodes exceeds 16000000 despite output below 8 MiB. The actual stop came earlier."
+        },
+        "csv": {
+          "recipe": "Feed name,value followed by 323 rows of a,0 with LF after every line. Expect 323 copies of {\"name\":\"a\",\"value\":0} plus LF per record. Force a Read cap of 4096 then 1 on the same bytes.",
+          "input_bytes": 1303,
+          "input_sha256": "085128fed29681cff2fe2b398123783e3abc267e413607ac8c73ac139fcf8ed2",
+          "expected_bytes": 7429,
+          "expected_sha256": "989218bee16430344b47947753e7785d00efadf771cec2165c365b67b929eba5",
+          "result": "Contiguous exit 0 and exact flush. One row with byte reads also passed. At 323 rows byte reads returned 125 after 1116 bytes and 276 writes. The 6348-byte prefix was correct but unflushed. Response ordinal 1391 hit Admission(Limit(Nodes)) with 1392 attempts and 1391 responses, then HostRequestMismatch.",
+          "lower_bound": "Padded one-byte reads alone require at least 1303 × (8192 + 4095) = 16009961 nodes before output."
+        },
+        "compiler": {
+          "scope": "Ubuntu compile-only probes with actual three-source inputs, W64 then W32. Both passed exact settings and eight separate one-below rejections per app and width for source bytes, resolution bytes, declarations, type operations, nodes, edges, origins and link admission. Single compile observations include profiling. Allocation peaks count bytes above baseline, distinct from RSS.",
+          "log": {
+            "type_operations": 98199,
+            "type_limit": 100000,
+            "graph": [
+              4990,
+              4912,
+              4990
+            ],
+            "link_nodes": 66330,
+            "compile_ns": [
+              136317875,
+              111136383
+            ],
+            "peak_above_base_bytes": [
+              4950421,
+              4698166
+            ]
+          },
+          "csv": {
+            "type_operations": 24391,
+            "graph": [
+              1210,
+              1177,
+              1210
+            ],
+            "link_nodes": 16716,
+            "compile_ns": [
+              43556309,
+              54175111
+            ],
+            "peak_above_base_bytes": [
+              1327322,
+              1326994
+            ]
+          }
+        }
+      },
+      "linux_hook_trials": {
+        "f48": "F47 deferred imports and used -I -S. Each CSV round passed 84/87 with 3 then 4 stop-post timeouts.",
+        "f51": "F50 Python passed 87 then 86. F49 native passed 86 then 87. Each had one stop-post timeout in 174 cases. The journals matched reject-10-stdin and reject-3-file respectively. Workers exited 2 with exact streams. Launchers returned 125. Both passed 12 supervisor checks, though F50 lost the blocked-read peak. F49 also passed four isolated Rust tests. No trial adopted.",
+        "startup": "12 alternating wrong-unit pairs exited 126 silently without receipts. Median original and F50 starts were 31.742 and 10.861 ms. F50 reached 457.662 ms. These isolated starts cannot establish systemd reliability. Keep the 250 ms policy and fail closed."
+      },
+      "open": {
+        "R01_R02": "Focused integer, array, ownership, control-flow and kernel tests passed. A1 and current aggregate remain prerequisites.",
+        "R03_R05": "Private imports, codecs, shared edit and decimal checks exercised both apps. No wider language or host claim.",
+        "R06_R07": "Valid LOG and fragmented CSV deliveries still fail under the ordinary profile.",
+        "R08_R10": "Short-read admission, peak receipt loss and wrong Linux exits block qualification despite passing malformed-input, denial and recovery controls.",
+        "R11_R12": "Repeat full-profile delivery, matched-duration memory and both-host workflow after fixes. Fresh aggregate and quality review pending.",
+        "records": "E26 assurance exit 0 is historical only. Nine pending quality tasks and six stale watchpoints remain. P03 and layout inventories had no stale inputs in the reviewed snapshot. Neither replaces A1 or current host evidence. No historical receipt reused for qualification.",
+        "next": "Compare planned bytes with cumulative admission, per-read padding and execution work on exact vectors. Separate service teardown from hook startup. Require exact completion and rejection controls before considering any accounting or default changes."
+      }
+    },
+    "integration_e16": {
+      "date": "2026-12-16",
+      "scope": "Private working tree on Windows and a verified WSL Ubuntu mirror. See plan.md#replay-the-e16-worker for commands. Ordinary imports, grants and integration_d2.private_b10_limits are unchanged. No acceptance or release change.",
+      "sha256": {
+        "examples/log-analysis/application.anvl": "55e309d28cbd65ffcd2d08e407cf59484a3f295b02d6ce37b8cbef1e6579acb2",
+        "windows_worker": "525a02585a72091f2381a6d6534ba6575db6af78c7c7ec484820c3b5ed2c390e",
+        "ubuntu_worker": "717665d9c15ed928aba21fba4c4ffc3aeb77bb500ea36a8ad04eed9c58af47e2"
+      },
+      "verification": {
+        "per_host": "66 Rust passes and 3 ignored diagnostics, 16 LOG and 87 CSV controls, 24 contiguous LOG fixtures with exact exit and bytes. Includes both 1954-row CSV routes and both 4097 group edges.",
+        "windows": "Four native Job controls passed. A separate isolated replay forced each two-read split at offsets 46 through 54 of the api duration 27 row on W32 and W64 with reference and SSA. All nine produced the exact transcript. Contiguous stdin alone cannot force those cuts.",
+        "ubuntu": "The shared Cargo cache still referenced D29 dependency paths and embedded the old application. Excluded the first worker and test run. A dedicated target rebuilt ANVL and verified all 21275 application bytes in the worker and LOG test. Evidence copying skipped the intentionally unreadable CSV denial fixture after a permission error. All 41 readable files matched.",
+        "assurance": "E1 recorded 328 exact frozen classifications per host including 316 agreements and 12 planned non-agreements in experiments/independent-semantics-001/current-accounting.json. scripts/check.ps1 -Assure stopped at preflight_accounting with N2001. The fixture and measure_preflight now select the two original functions by name. Debug and release tests and the 96-byte release example passed. Aggregate rerun pending."
+      },
+      "log": {
+        "units": "Each pair gives transitions and charged elements. Windows then Ubuntu supervisor wall times in ms are single observations. Work counts do not measure retained memory.",
+        "ordered_192": "Compact, end-space and before-digit each returned the exact 85 bytes. E11 reproduced the D29 before-digit failure at [2878295,767974519] with exit 125 and empty streams.",
+        "compact": [243815,15488067],
+        "end_space": [250543,15492429],
+        "before_digit": [248545,15491349],
+        "reordered": "192 level, service, duration_ms rows with a space before 1, SHA256 f442d671d05233cc486d2d2d35a86c2ea22c0bcb9e82741a01608f38a2df0f77. Valid input stopped at [2807756,767935714] on ValueElements, exit 125 without output or flush. Development returned 85 correct bytes. Expected stop remains failed delivery.",
+        "shuffled_4096": {"work":[14480652,340080394],"wall_ms":[13689,15806]},
+        "reverse_4096": {"work":[14483661,340095388],"wall_ms":[14406,34571]},
+        "comparison": "Both orders matched the exact 285733-byte integration_d2.g9 report. Each used 36414 more transitions and 28322 more elements than D29 under the same 16 million and 768 million caps. Timing comparison inconclusive."
+      },
+      "windows_diagnostics": {
+        "cli_sha256": "6e447ece39c71dda081f372433fd57bc144c7d95fd921ca3c229c1ebd9f4db8b",
+        "programs": "Before and after E16 the same ordinary CLI passed 46 settled, 7 provisional and 11 program probes. All 52 executable feature probes and 11 programs matched lowered runs. E10 also checked 11 LLVM programs and provisional --std word frequency.",
+        "pre_e16_release": "E5 and reversed order, examples/basics/bench/bench.py run --size full, rust-release-checked, go-release and anvl-compact LLVM. Six kernels, 18 exact cells per order, one warmup and median of five whole processes. ANVL geometric mean time ratios to checked Rust 1.2446 and 1.7305, to Go 1.7706 and 1.7566. Worst against Rust was particles at 2.944 and 2.765. Both orders missed the 1.10 mean and 1.50 worst goals in examples/basics/PERFORMANCE-GOALS.md. High variability precludes attribution.",
+        "size": "Median executable KiB ANVL 811.91, Go 2455, checked Rust 128.75. Parent peak alone cannot compare total memory with Rust.",
+        "pre_e16_edit": "Three 1000-function compile trials with one edit, go-dev and anvl-dev. ANVL rebuild 0.631–3.812 s and wall through result 2.328–8.526 s missed 0.300 s and 1 s targets. Go wall 1.162–4.931 s. Two separate ANVL traces measured type checking about 71 ms and semantic graph 54–55 ms. No isolated cause.",
+        "pre_e16_csv": "E10 sampled 16 points in each of two supervised single-process CSV streams. Both delivered 4096 rows and 102400 exact bytes. From row 768 private bytes ranged over 4 KiB and 0 KiB respectively. LOG, Ubuntu and asymptotic retention remain unproven.",
+        "external_lab": "Separate Windows Lab checks used particle executable SHA256 cb5e9d6050c9eb9adb43e2bd8fe1c104321f616b52a6366d1fe2b1505811577a with empty synthetic per-run APPDATA and LOCALAPPDATA under the existing allowlist. Five alternating pairs of 10000 particles for 1000 and 10000 steps gave medians 231.7 and 404.6 ms end to end including the paired outlier. Timed checks covered exit and size only. Before and after checks matched 199589764 and 199404978 plus LF. Lab also reported bun scripts/check-anvl-stats.ts --anvl <cli> passed six integer fixtures, one adjacent binary64 rank fixture and adapter failure controls against TypeScript and literals. No speed claim."
+      },
+      "open": {
+        "R06 application": "Replay the full frozen LOG oracle including valid reordered rows under bounded delivery.",
+        "R08 host": "Force remaining read splits and inject short writes, flush failures and authority violations on both routes.",
+        "R11 performance": "Measure sustained retention for both apps and repeat the missed performance gates under controlled load.",
+        "R12 integration": "Reproduce both apps and shared modules from fresh checkouts on both hosts and rerun assurance with current receipts."
+      }
+    },
+    "integration_d29": {
+      "scope": "2026-12-16, uncommitted Windows worktree and byte-matched WSL Ubuntu mirror. Private launchers only. Reuse integration_d2.private_b10_limits and integration_d2.g9 inputs and exact stdout hashes. No task, qualification or release change.",
+      "history": [
+        "D9 failed shared lookup with N2001. D10/D10b checked the private three-input route for exact main, sources, profile and aggregate charges, rejecting substitutions and helper entry. Four definitions and 13/12 declarations boundary before expansion. D11 CSV replay 7/7 and Windows launcher 84/84. The old launcher did not reject a CSV receipt as LOG.",
+        "On Windows D12 LOG imported decimal parsing and quoting. Type operations worker/replay/terminal 96955/96988/97383 of 100000. Against D2 G9 each 4096 order used +5821 transitions, -2036 elements, +17293 logical bytes. D18 matched D12 counters on both hosts.",
+        "On Windows D17b both launchers wrongly read decoy stdin for -/. Only the literal dash now selects stdin. Missing -/ returned 4 with empty stdout and io line=0. Both dash controls returned exact reports.",
+        "In D24 four new CSV same-read, cross-row suffix and error tests failed before batching. All 11 passed after. A failed suffix after 24 accepted bytes leaves exactly the first line and the next opening brace, reports io line=3 and exits 4. See repeated_csv below.",
+        "D18 passed 9 LOG and 87 CSV checks per host. D28 failed four missing-helper controls. Its 4377 tree elements exceeded 4096. D31 used compact LF/CRLF 3718/3824 bytes, 4068 elements each, four codec tests passed. W64 type operations CSV/LOG/replay/terminal 24391/96147/96180/96575 of 100000 in preflight.",
+        "D29 failed six checks before integration. Private shared module now also supplies utf8_step and put_decimal. Expanded six definitions, 15 declarations fit and 14/13/12 reject. Separate two-source control retained four definitions and 13/12 boundary after correcting missing commas in its fixture. All 39 standalone kernel function bodies byte-identical."
+      ],
+      "sha256": {
+        "d12_windows_worker": "19d07f0b934dee068e3905f229611be47c0474abd9cb531d4e30086f86261180",
+        "d17b_windows_worker": "f2e13bb3b2737b431e4479072240dfcee0240ebad952cb64f1830cbc97a11862",
+        "d18_windows_worker": "d1349e7dd12a1718153a94f836c12d02aea9ef5943902fbf7e595a60e90305b6",
+        "d18_ubuntu_worker": "3262e2c5dfa1f79f8b4f5bb6cd8e8b618ab31098ccabc79af68889f06ce578d2",
+        "d29_windows_worker": "4a47521dc1233a844c9eb5006825ae29a0569e59132feb739a7f9e93b985a6ee",
+        "d29_ubuntu_worker": "0610ebd6f2788ed1fe68ee168250d1d8ee9ac85a156e3922b82a7bba19e0ead9",
+        "examples/csv-to-jsonl/application.anvl": "770a815961882774b3dc7ef8324b3c72e90d9607835d0ac8a9c221281d9e9b49",
+        "examples/csv-to-jsonl/controller_source.rs": "be8ecf3186e75c3109b544dfa27eb0741895e5db8d48f70b4f53079f51c71100",
+        "examples/log-analysis/shared/shared.anvl": "a5c5f558503a1fa024cfcc448cf0386f2a8eee43061e88c31f5cb531cb6fee5f",
+        "examples/log-analysis/application.anvl": "175bcbf8c5768dccc578ff4f201ca437d422578337cd13e4775ed704d97588d4",
+        "examples/log-analysis/controller_source.rs": "032e3d20954fc1a3f1ae4349bb2e040b1d65025b91c74e6dca70301f773df6be",
+        "examples/log-analysis/kernel.anvl": "e716d6159630cc5fd51adf83249c83fbf853d76e9f31c415febce9010cd45265",
+        "crates/anvl-elaborate/tests/shared_codecs.rs": "4d5a128f76acd34b70e51024df91ebfac76f760da7dfd8e7246d362d512f9234"
+      },
+      "log_4096": {
+        "order": "Shuffled then reverse. Each counter triple is transitions, value_elements, value_bytes. Worker and CLI timings come from separate invocations. They cannot isolate overhead.",
+        "d12_d18": [[14446468,340049580,389511786],[14449477,340064574,389532067]],
+        "d29": [[14444238,340052072,389509652],[14447247,340067066,389529933]],
+        "windows": {"worker_ms":[16655,14100],"cli_ns":[14763510900,15096028700],"peak_job_commit_bytes":[52043776,52043776]},
+        "ubuntu": {"worker_ms":[15020,15508],"cli_ns":[14998621303,15314619269],"peak_cgroup_bytes":[45006848,45010944]},
+        "controls": "On both hosts both orders returned the exact 285733-byte G9 report, duplicate group at capacity updated, distinct group 4097 exited 5. Compact and end-space 192 succeeded. Space before digit (SHA256 64b447888948a6914dabef844efe40cabeeb5c7122c59e6a1cdd4712e1721dba) still stopped at ValueElements 767974519, exit 125 without output. Expected stop is a delivery failure."
+      },
+      "repeated_csv": {
+        "input": "name,value LF then 1954 copies of a,0 LF",
+        "input_sha256": "d223c75cbee38c057d4dd386ecabda3c2c320d196e1f277d9ac1e63007e3dc9d",
+        "stdout_sha256": "6048248e24c36df51587b3a5de4bd367aae269469aa6e66b25d9be824b049285",
+        "windows_before": "D17b exit 125, HostRequestMismatch ordinal 1948, no named limit. The worker wrote 1946 rows, 44758 unflushed bytes in 2506 ms.",
+        "windows_after": "D24 exit 0, 16 dispatched calls, 44942 flushed bytes, 1954 rows, empty stderr. Worker took 696 ms. D29 confirmed exact bytes on stdin and selected files on both hosts."
+      },
+      "d29_checks": {
+        "per_host": "9/9 LOG, 87/87 CSV, 16/16 fresh supervised samples, 142 kernel pass/38 ignored, 30 LOG controller + 2 startup + explicit terminal replay, 11 CSV controller, 4 shared codecs, 18 host, 70 stream/field and 1 authenticated-profile unit passed. Three other optional measurements skipped. Smoke exit 0/2/0 on both. See plan.",
+        "csv_exits": {"0":18,"2":54,"3":4,"4":3,"5":8},
+        "csv_late_error": {"input":"name,value\napi,2\nbad,4294967296\nlater,3\n","exit":2,"stdout":"{\"name\":\"api\",\"value\":2}\n","stderr":"anvl-csv: number line=3\n"},
+        "windows": "46/46 settled, 7/7 provisional, 11/11 programs. Formatting and workspace Clippy passed."
+      },
+      "measurements": {
+        "scope": "Fresh supervised processes, stdin, 1/16/128/192 then descending including 192, each app. Repeated api/info duration_ms=1 LOG or CSV header once then api,1. D19 (D18 binary) and D29 each 16/16 per host. Job commit and cgroup peaks are distinct host measures. Neither establishes retention. Logical counters measure work.",
+        "d29_peak_range_bytes_log_csv": {"windows":[[46866432,47308800],[3936256,4124672]],"ubuntu":[[43786240,44228608],[7716864,7888896]]},
+        "csv_192": "D29 used 1728 fewer transitions, 4992 fewer elements and 9792 fewer logical bytes than D19. Windows worker ms 112/112 to 137/165, Ubuntu 79/78 to 80/84. No demonstrated speedup.",
+        "d19_windows_only": "Small fib/sieve answers 6765/168. One warmup and five whole-process samples. Median ms checked Rust 10.8/10.2, Go 11.4/11.7, ANVL interpreter 79.8/30.1. Single 100-function build/edit seconds Rust 0.62/0.74, Go 0.61/0.57, ANVL frontend only 0.06/0.06, no executable. Not a native or application comparison."
+      },
+      "open": [
+        "R01–02 still need combined A1 control, integer, storage and misuse qualification. R03–05 still need broader import rejection and combined codec/number boundary checks beyond the private fixed inputs.",
+        "R06–08 still need complete LOG contract replay, both apps' split, stream fault and authority coverage on final bytes. R09–10 still need typed admission, stopped effects, stale/target failures and full diagnostic/recovery qualification.",
+        "R11 still needs whitespace stop, sustained retained memory and performance gates. R12 still needs clean checkout workflow, current aggregate and receipts. No LOG-005 or alpha closure."
+      ]
+    },
+    "integration_d2": {
+      "scope": "2026-12-16, working tree a61dcaa + d6799ec plus local edits. See plan.md, Private log and shared module replay. Individual observations, not speedups or qualification.",
+      "private_b10_limits": { "cost_policy": "ElementChargeV2", "transitions": 16000000, "value_elements": 768000000, "value_bytes": 1073741824, "output_bytes": 8388608, "physical_bytes": 1073741824, "deadline_s": 60 },
+      "before": [
+        "B10 Windows reverse: ValueElements at 767963843 elements; B15 reverse succeeded at 15283782 transitions.",
+        "L11 Windows end-space red: ValueElements at 767937807 elements. After parser fix, compact and end-space succeeded twice; both shuffled runs and the G4 control hit 16000000 transitions. Each bounded stop exited 125 without output."
+      ],
+      "g9": {
+        "application_sha256": "cc0a4c2259da70c6cfa0c4b6888d0b65ebf8edc86a6ea8b17c626a9f8047e09b",
+        "windows_worker_sha256": "caf5902027cc0ce8e7660f04b8a682924d398a6489b724379e4420acdc38cf45",
+        "ubuntu_worker_sha256": "1e6d3d081c5247b5b87f84dba0c9cf09194cd7c6fa21b32d87ca3af35d57492e",
+        "inputs": "4096 LF records, g4095 down to g000, info, duration_ms=1. Shuffle seed 42 permutes widths 51 then 50 separately, preserving all 50 rows crossing 4096-byte reads. Selected file with decoy stdin.",
+        "report": "Worker and CLI on each OS: exit 0, empty stderr, 285733 bytes sorted by service; each count, sum and maximum is 1. Worker and CLI are separate runs; peaks are supervisor readings, not RSS.",
+        "stdout_sha256": "7269b5110f1b6bf49119749dfefd72e582f0787883bbe3ceda33eab12ac5c2a0",
+        "reverse": {
+          "input_sha256": "1b2687e0d25722f904213cafa107f6414ac36b34994324084a3ffe323fbc0f44",
+          "both": { "transitions": 14443656, "value_elements": 340066610, "value_bytes": 389514774 },
+          "windows": { "worker_ms": 16398, "cli_ns": 17253318800, "peak_job_commit_bytes": 52633600 },
+          "ubuntu": { "worker_ms": 14015, "cli_ns": 14610135240, "peak_cgroup_bytes": 44945408 }
+        },
+        "shuffled": {
+          "input_sha256": "ee025dfaf63803f34b0751a28d2e979ecccacad8e7e9583fdf077df180302497",
+          "both": { "transitions": 14440647, "value_elements": 340051616, "value_bytes": 389494493 },
+          "windows": { "worker_ms": 17101, "cli_ns": 17775808200, "peak_job_commit_bytes": 52555776 },
+          "ubuntu": { "worker_ms": 14193, "cli_ns": 14037112987, "peak_cgroup_bytes": 45211648 }
+        },
+        "rows_192": "LF api/info rows ending in duration_ms with :1} or :1 } return the same 85 bytes (192/192/1). Moving that space to : 1} still stops at ValueElements (767963614 elements, exit 125, empty streams); development returns 85 bytes. Negative control passes, bounded delivery fails.",
+        "checks": "Windows and Ubuntu each 9/9 supervised cases; 39 Rust passes (28 controller, 2 startup, 8 host, 1 explicitly run terminal discriminator), 2 optional measurements skipped. Windows Job script 3/3. Windows CLI 46/46 settled, 7/7 provisional, 11/11 programs; C10 reused unchanged scoreboard inputs."
+      },
+      "g10_windows": {
+        "scope": "Local scratch python -B target/group-g10/cases.py, not a checkout fixture. Six exact CLI exit/stdout/stderr comparisons: JSON, reversed table, filter, invalid duration and escaped duplicate key (both exit 2 on line 3), second shuffle via selected file with decoy stdin.",
+        "shuffle_seed": 1979, "input_sha256": "fbe45dbfbad487ed7f488126b4d734e08328fa5a3ea2234eb4df24b8b923b289",
+        "same_report_as_g9": true, "cli_ms": 15743.3992
+      },
+      "components": "C8 placeholder returned 0 instead of quoted u32 MAX; first implementation exceeded the 4096-element syntax tree. C8b simplified parser and entry fit at 3952; 19 tests passed per OS. C10 missing import failed resolution and uppercase-hex mutant failed on vertical tab. With real imports 20/20 passed per OS including the earlier suites, W32/W64 reference and SSA, 256 long escapes to 1538 bytes. Not a live CSV converter or three-source run."
+    },
     "compact_buffer_part21_followup": {
       "evidence": "experiments/log-cli-001/compact-buffer-part21-results.json",
       "result": "Owner-approved larger identity comparison passes:128-record actualCLI25.953s->6.141s Windows/17.572s->3.823s Ubuntu, unchanged work/output. Separate compact-byte candidate fails predeclared10% wholeCLI benefit:7.38% slower Windows/1.15% faster Ubuntu despite strong helper allocation result; archived/reverted exactly.252 scoped Windows candidate checks, Linux actualCLI pairs;14 retained snapshot/inout checks and restored normal-limit controls per host.3252 archive and12 batch bindings verify. Normal worker source/binaries restored. Next actual-workload conversion/aggregate discriminator before new storage machinery. Full capacity/remaining LOG005 gates open; no support/counter/profile/goal change, commit or push."

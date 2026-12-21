@@ -31,6 +31,119 @@ for `anvl-dev` and experimental hosted LLVM for `anvl-release`. See the
 [compact package comparison](bench/README.md#compact-packages-december-13-2026) for measured
 costs and remaining gaps. Use `--require-all` to reject missing toolchains.
 
+## What to measure next
+
+1. **Make the general LOG parser finish.** [Replay E16](../../experiments/log-cli-001/plan.md#replay-the-e16-worker)
+   with 192 valid rows. Keep values and whitespace fixed, moving `level` before
+   `service`. The [E16 results](../../experiments/log-cli-001/results.json)
+   show 85 correct bytes in the original order. Reordered input hit
+   `ValueElements` and exited 125 with empty output. Require the same 85 bytes
+   under unchanged limits and charging rules. Preserve preflight, first-error
+   order and line numbers. Rerun malformed inputs, limit boundaries and all
+   87 CSV controls. [Anthropic’s migration](https://www.anthropic.com/research/migrating-api-to-rust)
+   illustrates why representative comparisons matter. At one point about 98% of tests
+   passed while only about a quarter of production inputs matched. Use synthetic
+   fixtures with independently derived answers.
+
+   In [`parse_record`](../log-analysis/kernel.anvl), trace repeated
+   use of 65,536-byte values. Measure allocations and bytes copied separately
+   from logical charges. If copying is minor, drop the storage experiment.
+   Otherwise, following [Go’s profiling guidance](https://go.dev/doc/gc-guide),
+   try local storage only where references cannot escape. Check aliasing and
+   lifetimes against ANVL’s ownership rules, with [Rust borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)
+   as a comparison.
+
+2. **Measure developer feedback.** [Laravel’s M4 Pro study](https://laravel.com/blog/laravel-rust-benchmark)
+   found median builds after a small route edit took 1.2 seconds in Go and
+   1.1 seconds in Rust. Keep cloud, local cold and edit results separate. For ANVL’s
+   [paired 1,000-function benchmark](bench/README.md#paired-edit-benchmark), measure clean build, one-function
+   rebuild, launch through verified result and total edit-to-result time.
+   Derive both answers independently while leaving the caller unchanged.
+   Compare fresh and reused builds. Measure how much work it takes to
+   invalidate reused type and SSA proofs when their inputs change. The
+   [bounds tests](../../crates/anvl-native/src/shared/native/conformance/bounds.rs)
+   must retain checks after index changes. Require fresh admission and reject stale results.
+
+3. **Profile release particles.** Hold particle count and steps fixed per pair.
+   Compare cold and repeated launches, separating startup from worker execution.
+   Measure peak memory across parent and worker together alongside parent-only figures.
+   Keep runtime checks unless safety is proved. [Guard mutation tests](../../crates/anvl-native/src/shared/tests.rs)
+   must still reject removed or inverted guards.
+
+4. **Measure [deployment efficiency](#deployment-efficiency).** Start with the
+   same telemetry answers in a compact executable and an offline page.
+
+Keep diagnostic runs separate. Retain rejected comparisons and prefer the simpler
+version when gains fall within noise. [PlanetScale’s Go and Rust comparison](https://planetscale.com/blog/go-vs-rust)
+suggests comparing the upfront cost of proofs with repeated runtime bookkeeping
+on the same workload. That tradeoff depends on the program. Revisit scheduling
+and memory architecture only when a supported workload justifies it.
+
+## Deployment efficiency
+
+Reduce the time and resources a user needs to get the first correct result.
+Measure native packages, Core WebAssembly and embedded images separately.
+Count shipped bytes including adapters and bundled runtimes. List required host
+dependencies. Track sampled peak and steady memory, warmed throughput and build
+cost separately. Hold inputs, contracts, isolation and budgets fixed. Disclose
+unsupported inputs and features. Dropping checks earns no speed credit.
+
+ANVL precompiles source to portable Wasm. The engine still compiles and
+instantiates it. Resolve work statically and include only needed runtime features
+where proved safe. Compare one change with a matched baseline, including costs
+shifted to the build or host, before considering a new default. The
+[telemetry validator](../telemetry-validation/validator.anvl) has no `inout`
+parameters, yet the [Core emitter](../../crates/anvl-wasm/src/component_core.rs)
+declares one fixed 64 KiB page. Next, measure that reservation against the
+[deployment baseline](bench/README.md#deployment-efficiency) while preserving
+[admission](../../crates/anvl-wasm/src/component_admission.rs) and adapter
+compatibility. Capacity alone says nothing about RSS savings.
+
+Microsoft’s [NativeAOT Wasm issue](https://github.com/dotnet/runtime/issues/132798)
+is open for the .NET 12 milestone. Its existing [Blazor AOT guidance](https://learn.microsoft.com/en-us/aspnet/core/blazor/webassembly-build-tools-and-aot?view=aspnetcore-11.0)
+illustrates why faster computation can still mean a larger download.
+
+### Fast development and compact deployment on Windows x64, December 18, 2026
+
+For quick feedback, use `anvl run`. It verifies SSA but executes only the
+reference interpreter. Add `--compare-ssa` to run both interpreters and
+check agreement. Commit checks require that comparison on both scoreboards.
+
+For deployment, `build --native` rechecks embedded source at startup.
+The [compact AOT package](../../README.md#build-a-compact-executable)
+from `build --native --release` ships neither compiler nor interpreter.
+It validates the package, inputs and results and runs an isolated worker.
+Freestanding LLVM export is a separate, restricted option for acyclic
+scalar functions without effects or panic paths.
+
+| Windows x64 with Cranelift | [Telemetry validator](../telemetry-validation/validator.anvl) | [Prime sieve](programs/02_prime_sieve.anvl) |
+|---|---|---|
+| Plain run / fresh native run | 24 / 365 ms | 57 / 370 ms |
+| Dev / compact executable | 17,960,455 / 831,100 bytes | 17,960,446 / 831,251 bytes |
+| Dev / compact warm launch | 241 / 219 ms | 230 / 191 ms |
+
+Times are medians through process exit across three runs or five warm
+launches per mode. Sizes repeated across two builds. First launches varied
+widely. Compact compiler preparation took about 128 s once, outside app builds.
+Both unstripped dev workers reserved about 11 MiB of static virtual storage,
+even for scalar telemetry. Roughly 5 MiB went to `owned_table`, 2 MiB to
+`drop_tasks` and 4 MiB to `report_frame`. These figures do not measure RAM use.
+Measure peak physical memory for the parent and worker together.
+
+In six separate native profiles, SDK verification and linking took 92–95%
+of build time. Median child times were 174 and 469 ms respectively.
+The kernels took only 0.014 and 0.066 ms within those times.
+
+Across 21 validator edits per mode, resident compilation and admission took
+837 µs fresh versus 751 µs with reuse at the median. One body check and no
+SSA proofs were reused per edit. The ranges overlapped, so savings remain
+inconclusive.
+
+Before considering a JIT, profile worker launch, test reuse of SDK and link
+results against fresh builds and specialize runtime code only where proven
+safe. Preserve isolation and input validation. Remove only checks proven
+redundant.
+
 ## Original proposal
 
 Proposal, October 10, 2026. Use it once milestones 2–3 are done (basic programs

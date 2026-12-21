@@ -326,6 +326,69 @@ fn all_result_forms_have_literal_typed_value_witnesses() {
 }
 
 #[test]
+fn byte_arrays_preserve_admission_charges_and_error_order() {
+    use anvl_semantic::AdmissionError::{ContextMismatch, Limit, TypeMismatch};
+    use anvl_semantic::AdmissionLimit::{Depth, Nodes};
+
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let (graph, ids) = catalog(TYPES, target, true);
+        let context = graph.nominal_context().unwrap();
+        let array = |length| CanonicalType::Array {
+            element: Box::new(primitive(PrimitiveType::U8)),
+            length,
+        };
+        let check = |value: &RuntimeValue, length, nodes, depth, width| {
+            let mut fuel = AdmissionBudget::new(AdmissionLimits::new(nodes, 1, depth).unwrap());
+            let result =
+                ValidatedValue::validate_untyped(value, &array(length), &context, width, &mut fuel);
+            (result, fuel.nodes_used())
+        };
+
+        // Two type nodes and the array value, then a type and value per byte.
+        let valid = bytes(3, 255);
+        assert_eq!(check(&valid, 3, 9, 2, target), (Ok(()), 9));
+        assert_eq!(check(&valid, 3, 8, 2, target), (Err(Limit(Nodes)), 8));
+        assert_eq!(check(&valid, 3, 9, 1, target), (Err(Limit(Depth)), 1));
+        assert_eq!(check(&valid, 2, 9, 2, target), (Err(TypeMismatch), 3));
+        assert_eq!(check(&bytes(0, 0), 0, 3, 2, target), (Ok(()), 3));
+        let other = match target {
+            TargetPointerWidth::W32 => TargetPointerWidth::W64,
+            TargetPointerWidth::W64 => TargetPointerWidth::W32,
+        };
+        assert_eq!(check(&valid, 3, 9, 2, other), (Err(ContextMismatch), 0));
+
+        let byte = |n| unsigned(IntegerWidth::W8, n);
+        let late = |last| RuntimeValue::Array(vec![byte(0), byte(1), last].into());
+        let early = RuntimeValue::Array(vec![byte(0), byte(256), byte(1)].into());
+        assert_eq!(check(&early, 3, 9, 2, target), (Err(TypeMismatch), 7));
+        for last in [
+            byte(256),
+            unsigned(IntegerWidth::W16, 1),
+            RuntimeValue::Bool(false),
+        ] {
+            let bad = late(last);
+            assert_eq!(check(&bad, 3, 8, 2, target), (Err(Limit(Nodes)), 8));
+            assert_eq!(check(&bad, 3, 9, 2, target), (Err(TypeMismatch), 9));
+        }
+
+        // Even in a byte slot the function signature and its result are charged
+        // before rejecting the wrong kind. Its signature starts at depth one.
+        let function = late(RuntimeValue::Function {
+            definition: graph.subject(&ids["ReadResult"]).unwrap().clone(),
+            signature: CanonicalType::Function {
+                parameters: Box::new([]),
+                result: Box::new(primitive(PrimitiveType::U8)),
+                effects: Box::new([]),
+            }
+            .into(),
+            target,
+        });
+        assert_eq!(check(&function, 3, 10, 2, target), (Err(Limit(Nodes)), 10));
+        assert_eq!(check(&function, 3, 11, 2, target), (Err(TypeMismatch), 11));
+    }
+}
+
+#[test]
 fn malformed_payloads_fail_the_actual_nominal_value_checker() {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let (graph, ids) = catalog(TYPES, target, true);

@@ -679,11 +679,6 @@ pub(super) fn composed_limits(nodes: usize, edges: usize, provenance: usize) -> 
 fn composition_compiler_capacity_boundary() {
     let source = composition_source();
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-        let old = compile_source_with_admission(source.as_bytes(), target, &mut budget())
-            .err()
-            .unwrap();
-        assert!(matches!(old, CheckedCompilationError::Source(ref message)
-            if message == "LimitExceeded(ProvenanceRecords)"));
         let compile = |[nodes, edges, provenance]: [usize; 3]| {
             compile_source_with_admission_and_compilation_limits(
                 source.as_bytes(),
@@ -692,36 +687,11 @@ fn composition_compiler_capacity_boundary() {
                 composed_limits(nodes, edges, provenance),
             )
         };
-        let candidate = compile([8192; 3]).unwrap();
-        let required = [
-            candidate.semantic.nodes().len(),
-            candidate
-                .semantic
-                .nodes()
-                .iter()
-                .map(|node| node.children().len())
-                .sum(),
-            candidate.semantic.provenance().len(),
-        ];
-        assert_eq!(
-            required,
-            [4170, 4114, 4170],
-            "October10 current composed source capacity"
-        );
-        compile(required).expect("exact measured capacity");
-        for (index, name) in ["Nodes", "ChildEdges", "ProvenanceRecords"]
-            .into_iter()
-            .enumerate()
-        {
-            let mut below = required;
-            below[index] -= 1;
-            assert!(
-                matches!(compile(below),
-                Err(CheckedCompilationError::Source(ref message))
-                if message == &format!("LimitExceeded({name})")),
-                "one below {name} on {target:?}"
-            );
-        }
+        assert!(matches!(compile([4096; 3]),
+            Err(CheckedCompilationError::Source(ref message))
+            if message == "LimitExceeded(ProvenanceRecords)"));
+        let candidate = compile([8192; 3]).expect("framing fits the live controller limits");
+        assert_graph_capacity(&candidate, target, [4107, 4050, 4107], compile);
     }
 }
 

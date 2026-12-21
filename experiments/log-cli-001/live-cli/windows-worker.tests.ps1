@@ -159,10 +159,104 @@ Case 'blocked-read' {
     Assert-True ($r.report.DeadlineExceeded -and $r.report.ExitCode -eq 124 -and $null -eq $r.worker) 'blocked worker not terminated'
     Assert-Text $r.stdout ''; Assert-Text $r.stderr ''; $r
 }
+function Assert-BoundedReceipt($Run) {
+    Set-StrictMode -Version 3.0
+    $receipt = $Run.worker
+    $limits = $receipt.work_limits
+    Assert-True ($limits.cost_policy -ceq 'ElementChargeV2') 'wrong accounting policy'
+    $expected = @{transitions=16000000;value_elements=768000000;value_bytes=1073741824}
+    foreach ($key in $expected.Keys) {
+        $limit = $limits.$key
+        $used = $receipt.metrics.$key
+        Assert-True ($limit -is [long] -and $limit -eq $expected[$key]) "wrong $key limit"
+        Assert-True ($used -is [long] -and $used -gt 0 -and $used -le $limit) "invalid $key usage"
+    }
+    Assert-True ($receipt.output_byte_ceiling -is [long] -and $receipt.output_byte_ceiling -eq 8388608 -and
+        $receipt.stdout_bytes -is [long] -and $receipt.stdout_bytes -eq $Run.stdout.Length -and
+        $receipt.stderr_bytes -is [long] -and $receipt.stderr_bytes -eq $Run.stderr.Length -and
+        ($receipt.stdout_bytes + $receipt.stderr_bytes) -le $receipt.output_byte_ceiling) 'output receipt mismatch'
+    Assert-True ($null -eq $receipt.adapter_failure -and $null -eq $receipt.boundary_failure) 'wrong failure boundary'
+}
+$fixedRecord = '{"service":"api","level":"info","duration_ms":1}' + [char]10
+$spacedRecord = '{"service":"api","level":"info","duration_ms":1 }' + [char]10
+$beforeDigitRecord = '{"service":"api","level":"info","duration_ms": 1}' + [char]10
+$reorderedRecord = '{"level":"info","service":"api","duration_ms": 1}' + [char]10
+$escapedKeyRecord = '{"servic\u0065":"api","level":"info","duration_ms": 1}' + [char]10
+$exhaustionRecord = '{"servic\u0065":"api\u0000","level":"info","duration_ms": 1}' + [char]10
+$exhaustionRows = 256
 Case 'original-budget' {
-    $r = Run-Worker 'budget' -Data ($utf8.GetBytes("{`"service`":`"api`",`"level`":`"info`",`"duration_ms`":1}`n" * 16))
-    Assert-True ($r.report.ExitCode -eq 125 -and -not $r.report.DeadlineExceeded -and $r.worker.state -eq 'stopped' -and $r.worker.limit -eq 'ValueElements') 'known budget stop changed'
-    Assert-True ($r.worker.metrics.value_elements -eq 255969583 -and $r.worker.metrics.transitions -eq 234647) 'known logical work changed'
+    $r = Run-Worker 'budget' -Data ($utf8.GetBytes($fixedRecord * 16))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":16,"duration_sum_ms":16,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+Case 'bounded-128' {
+    $r = Run-Worker 'bounded-128' -Data ($utf8.GetBytes($fixedRecord * 128))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":128,"duration_sum_ms":128,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+Case 'bounded-192' {
+    $r = Run-Worker 'bounded-192' -Data ($utf8.GetBytes($fixedRecord * 192))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":192,"duration_sum_ms":192,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+Case 'bounded-192-end-space' {
+    $r = Run-Worker 'bounded-192-end-space' -Data ($utf8.GetBytes($spacedRecord * 192))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":192,"duration_sum_ms":192,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+Case 'bounded-192-before-digit' {
+    $r = Run-Worker 'bounded-192-before-digit' -Data ($utf8.GetBytes($beforeDigitRecord * 192))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":192,"duration_sum_ms":192,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+Case 'bounded-192-reordered' {
+    $r = Run-Worker 'bounded-192-reordered' -Data ($utf8.GetBytes($reorderedRecord * 192))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":192,"duration_sum_ms":192,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+foreach ($sample in @(
+    @{name='bounded-192-extra'; row='{"service":"api","level":"info","duration_ms": 1,"x":0}' + [char]10}
+    @{name='bounded-192-metadata'; row='{"service":"api","level":"info","duration_ms": 1,"region":27}' + [char]10}
+    @{name='bounded-192-shard'; row='{"service":"api","level":"info","duration_ms": 1,"shard":27}' + [char]10}
+    @{name='bounded-192-escaped-key'; row=$escapedKeyRecord}
+    @{name='bounded-192-initial-escape'; row='{"\u0073ervice":"api","level":"info","duration_ms": 1}' + [char]10}
+)) {
+    Case $sample.name {
+        $r = Run-Worker $sample.name -Data ($utf8.GetBytes($sample.row * 192))
+        Complete $r 0
+        Assert-BoundedReceipt $r
+        Assert-Text $r.stdout ('{"groups":[{"service":"api","count":192,"duration_sum_ms":192,"duration_max_ms":1}]}' + [char]10)
+        Assert-Text $r.stderr ''; $r
+    }
+}
+Case 'bounded-256-escaped-key' {
+    $r = Run-Worker 'bounded-256-escaped-key' -Data ($utf8.GetBytes($escapedKeyRecord * 256))
+    Complete $r 0
+    Assert-BoundedReceipt $r
+    Assert-Text $r.stdout ('{"groups":[{"service":"api","count":256,"duration_sum_ms":256,"duration_max_ms":1}]}' + [char]10)
+    Assert-Text $r.stderr ''; $r
+}
+Case 'work-exhausted' {
+    Set-StrictMode -Version 3.0
+    $r = Run-Worker 'work-exhausted' -Data ($utf8.GetBytes($exhaustionRecord * $exhaustionRows))
+    Assert-BoundedReceipt $r
+    Assert-True ($r.report.ExitCode -eq 125 -and -not $r.report.DeadlineExceeded -and
+        $r.worker.exit_code -eq 125 -and $r.worker.state -ceq 'stopped' -and
+        $r.worker.limit -ceq 'ValueElements' -and $null -eq $r.worker.invalid) 'missing work stop'
+    Assert-True ($null -eq $r.worker.validated_return -and $r.worker.stdout_flushed -is [bool] -and
+        -not $r.worker.stdout_flushed) 'unexpected return or flush'
     Assert-Text $r.stdout ''; Assert-Text $r.stderr ''; $r
 }
 foreach ($p in $bindings.GetEnumerator()) {

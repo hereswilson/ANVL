@@ -1,0 +1,5 @@
+module main;
+
+fn main(home: f64, away: f64) -> f64 !{panic} {
+    home - away + 2.5_f64
+}

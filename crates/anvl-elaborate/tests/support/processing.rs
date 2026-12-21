@@ -11,8 +11,7 @@ fn source() -> String {
 }
 
 fn compile_composition(source: &str, target: TargetPointerWidth) -> Compilation {
-    // The current kernel plus this caller needs4160 graph nodes/provenance
-    // records and4104 child edges. Test-only headroom; shared/defaults unchanged.
+    // Test-only headroom. The boundary test below pins the exact source costs.
     compile_source_with_admission_and_compilation_limits(
         source.as_bytes(),
         target,
@@ -37,36 +36,8 @@ fn compiler_capacity_boundary() {
         assert!(matches!(compile([4096; 3]),
             Err(CheckedCompilationError::Source(ref message))
             if message == "LimitExceeded(ProvenanceRecords)"));
-        let candidate = compile([8192; 3]).unwrap();
-        let required = [
-            candidate.semantic.nodes().len(),
-            candidate
-                .semantic
-                .nodes()
-                .iter()
-                .map(|node| node.children().len())
-                .sum(),
-            candidate.semantic.provenance().len(),
-        ];
-        assert_eq!(
-            required,
-            [4160, 4104, 4160],
-            "October10 current composed source capacity"
-        );
-        assert!(compile(required).is_ok(), "exact measured capacity");
-        for (index, name) in ["Nodes", "ChildEdges", "ProvenanceRecords"]
-            .into_iter()
-            .enumerate()
-        {
-            let mut below = required;
-            below[index] -= 1;
-            assert!(
-                matches!(compile(below),
-                Err(CheckedCompilationError::Source(ref message))
-                if message == &format!("LimitExceeded({name})")),
-                "one below {name}"
-            );
-        }
+        let candidate = compile_composition(&source, target);
+        assert_graph_capacity(&candidate, target, [4097, 4040, 4097], compile);
     }
 }
 
@@ -174,6 +145,25 @@ fn arguments(
     ]
 }
 
+fn groups_match(
+    compiled: &Compilation,
+    target: TargetPointerWidth,
+    actual: &[RuntimeValue],
+    expected: &[ExpectedRow<'_>],
+) -> bool {
+    if actual.len() != 4096 || expected.len() > actual.len() {
+        return false;
+    }
+    let (active, inactive) = actual.split_at(expected.len());
+    // Check every inactive slot against one sentinel, including its 256 padding bytes.
+    let empty = group_value(compiled, target, b"", 165, [0, 0, 0]);
+    active
+        .iter()
+        .zip(expected)
+        .all(|(row, (key, counters))| *row == group_value(compiled, target, key, 90, *counters))
+        && inactive.iter().all(|row| row == &empty)
+}
+
 fn check(
     source: &str,
     compiled: &Compilation,
@@ -218,12 +208,8 @@ fn check(
     else {
         panic!("processing copyback")
     };
-    let mut expected_rows = initial_groups(compiled, target);
-    for (slot, (key, counters)) in expected_rows.iter_mut().zip(rows) {
-        *slot = group_value(compiled, target, key, 90, *counters);
-    }
     assert!(
-        actual_rows.as_ref() == expected_rows.as_slice(),
+        groups_match(compiled, target, actual_rows, rows),
         "processing complete groups"
     );
     let mut expected_order = vec![unsigned(pointer(target), 9999); 4096];
@@ -606,10 +592,8 @@ fn nonzero_span(target: TargetPointerWidth) {
     let [RuntimeValue::Array(rows), RuntimeValue::Array(order)] = output.inout_outputs() else {
         panic!("copyback")
     };
-    let mut expected = initial_groups(&compiled, target);
-    expected[0] = group_value(&compiled, target, b"z", 90, [1, 7, 7]);
     assert!(
-        rows.as_ref() == expected.as_slice(),
+        groups_match(&compiled, target, rows, &[(b"z", [1, 7, 7])]),
         "processing span groups"
     );
     let mut indices = vec![unsigned(pointer(target), 9999); 4096];
@@ -630,50 +614,23 @@ fn nonzero_span_w64() {
 
 fn fault_controls(target: TargetPointerWidth) {
     let original = source();
-    for (kind, before, after) in [
-        (
-            "stage",
-            "LineResult { stage: 1_u8, status: checked, used: used }",
-            "LineResult { stage: 2_u8, status: checked, used: used }",
-        ),
-        (
-            "continue",
-            "while line < lines && state.status == 0_u8 {",
-            "while line < lines {",
-        ),
-        ("render", "if state.status == 0_u8 {", "if true {"),
-    ] {
-        assert_eq!(original.matches(before).count(), 1);
-        let mutant = original.replace(before, after);
-        for (source, fault) in [(&original, false), (&mutant, true), (&original, false)] {
-            let compiled = compile_composition(source, target);
-            let check_fault = || {
-                if kind == "stage" {
-                    check(
-                        source,
-                        &compiled,
-                        target,
-                        &[b"\r"],
-                        DEFAULTS,
-                        (1, 4, 1, &[], &[], b""),
-                    );
-                } else {
-                    let mut options = DEFAULTS;
-                    options.4 = b"api";
-                    options.5 = 2;
-                    check(
-                        source,
-                        &compiled,
-                        target,
-                        &[API, INVALID_HIDDEN, API],
-                        options,
-                        (2, 4, 2, &[(b"api", [1, 7, 7])], &[0], b""),
-                    );
-                }
+    let exercise =
+        |lines: &[&[u8]], options: Options<'_>, expected: Expected<'_>, faults: &[(&str, &str)]| {
+            let positive = || {
+                let compiled = compile_composition(&original, target);
+                check(&original, &compiled, target, lines, options, expected);
             };
-            if fault {
-                let error = std::panic::catch_unwind(std::panic::AssertUnwindSafe(check_fault))
-                    .expect_err("fault must reach unchanged processing oracle");
+            positive();
+            for &(before, after) in faults {
+                assert_eq!(original.matches(before).count(), 1);
+                let mutant = original.replace(before, after);
+                let error = {
+                    let compiled = compile_composition(&mutant, target);
+                    let check_fault =
+                        || check(&mutant, &compiled, target, lines, options, expected);
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(check_fault))
+                        .expect_err("fault must reach unchanged processing oracle")
+                };
                 let message = error
                     .downcast_ref::<String>()
                     .map(String::as_str)
@@ -683,11 +640,34 @@ fn fault_controls(target: TargetPointerWidth) {
                     message.contains("processing stage/status/progress"),
                     "unrelated failure: {message}"
                 );
-            } else {
-                check_fault();
+                // The restored run is also the baseline for the next fault on this input.
+                positive();
             }
-        }
-    }
+        };
+    exercise(
+        &[b"\r"],
+        DEFAULTS,
+        (1, 4, 1, &[], &[], b""),
+        &[(
+            "LineResult { stage: 1_u8, status: checked, used: used }",
+            "LineResult { stage: 2_u8, status: checked, used: used }",
+        )],
+    );
+    let mut options = DEFAULTS;
+    options.4 = b"api";
+    options.5 = 2;
+    exercise(
+        &[API, INVALID_HIDDEN, API],
+        options,
+        (2, 4, 2, &[(b"api", [1, 7, 7])], &[0], b""),
+        &[
+            (
+                "while line < lines && state.status == 0_u8 {",
+                "while line < lines {",
+            ),
+            ("if state.status == 0_u8 {", "if true {"),
+        ],
+    );
 }
 #[test]
 fn fault_controls_w32() {

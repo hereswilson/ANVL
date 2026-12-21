@@ -1,0 +1,5 @@
+module main;
+
+fn main() -> f64 !{panic} {
+    22.5_f64 - 23.5_f64 + 2.5_f64
+}

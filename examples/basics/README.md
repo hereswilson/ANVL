@@ -23,25 +23,41 @@ Each carries the answer it should produce once the feature works.
 cargo build --release --locked -p anvl-elaborate --features cli --bin anvl  # in the repo
 python examples/basics/run.py target/release/anvl.exe
 python examples/basics/run.py target/release/anvl.exe --dir programs
+python examples/basics/run.py target/release/anvl.exe --compare-ssa
 # On Unix, use target/release/anvl.
 ```
 
-`anvl run FILE.anvl` and `anvl check FILE.anvl` use finite defaults; no flags
-are required. Admission defaults to `100000000,10000000,256` (nodes,
-instantiations, depth), overridden with `--admission-budget N,I,D`. Execution
-defaults to 1 billion transitions, 1 billion value elements and 2 billion value
-bytes. The other machine defaults remain `MachineLimits::generous()`.
-Each dimension accepts a positive integer override: `--transitions`, `--frames`,
+Plain `anvl run` still lowers and verifies SSA but executes only the reference
+interpreter. Add `--compare-ssa` to run both. The scoreboard then requires
+`ssa: matched` on stderr for values and panics in addition to the expected
+answer. Early rejections still need their expected diagnostic. Commit, CI,
+Milestone, `--verify-change` and `--compare-workers` use this comparison.
+
+`anvl run FILE.anvl` and `anvl check FILE.anvl` default to an admission budget
+of `100000000,10000000,256` (nodes, instantiations, depth). Override it with
+`--admission-budget N,I,D`. To reproduce a probe, use the smaller budget
+that `run.py` passes explicitly, `--admission-budget 1000000,100000,256`.
+
+Plain `anvl run` and `impact` cases use development limits of 1 billion
+transitions, 1 billion value elements and 2 billion value bytes per
+interpreter. Other dimensions retain the [runtime defaults](../../crates/anvl-runtime/src/lib.rs)
+from `MachineLimits::generous()`. The interpreter accepts positive integer
+overrides for `--transitions`, `--frames`,
 `--continuations`, `--locals`, `--heap-objects`, `--value-bytes`,
 `--value-elements`, `--value-depth`, `--trace-events`, `--allocator-requests`,
-`--host-requests`, and `--report-frames`. For example:
+`--host-requests` and `--report-frames`.
 
 ```
 anvl run FILE.anvl --transitions 2000000000 --value-elements 2000000000
 ```
 
-The CLI compilation profile accepts up to 4 MiB of source, 16,384 declarations
-and 262,144 executable nodes, with finite stage budgets. Long statement sequences
+`check` rejects execution overrides. `run --native` rejects `--transitions`,
+`--frames`, `--continuations`, `--locals` and `--report-frames`. With
+`run --compare-native` those five flags apply only to the interpreters.
+For text input, use plain `run` to override `--value-bytes`.
+
+The CLI compilation profile allows up to 4 MiB of source, 16,384 declarations
+and 1,048,576 executable nodes, with finite stage budgets. Long statement sequences
 are lowered iteratively. The library's small default compilation profile remains
 available for explicit resource-boundary tests.
 

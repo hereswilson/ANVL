@@ -15,7 +15,7 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
-def result(out="42\n", err="", code=0):
+def result(out="42\n", err="ssa: matched\n", code=0):
     return subprocess.CompletedProcess([], code, out.encode(), err.encode())
 
 
@@ -53,6 +53,12 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual(stale["verified_cases"], 0)
         self.assertEqual(stale["cases"][0]["after"]["expected"], changed["expect_after"])
 
+    def test_change_requires_ssa_proof_even_without_other_comparisons(self):
+        report = self.verify([result(), result(err="")], status=2)
+        self.assertIn("ssa", report["error"])
+        for command in self.calls:
+            self.assertLess(command.index("--compare-ssa"), command.index("--"))
+
     def test_wrong_baseline_broken_candidate_and_text_whitespace_are_failures(self):
         bad = result("", "anvl: source admission failed: edit.anvl:2:10: T3003: bad type\n", 1)
         for first, last, side in [(result("41\n"), result(), "before"), (result(), bad, "after"),
@@ -69,7 +75,7 @@ class ChangeTests(unittest.TestCase):
             self.assertEqual(command[1], "run")
             self.assertIn("--std", command)
             self.assertLess(command.index("--compare-lowered"), command.index("--"))
-            return result(err="lowered: matched\n")
+            return result(err="ssa: matched\nlowered: matched\n")
 
         self.verify(read, "--compare-lowered", "--std")
         self.assertEqual(contents, [self.before.read_bytes(), self.after.read_bytes()])
@@ -78,9 +84,10 @@ class ChangeTests(unittest.TestCase):
         self.case.update(expect={"kind": "reject", "value": "2:10: T3003"},
                          expect_after={"kind": "panic", "value": "Overflow"})
         reject = result("", "anvl: source admission failed: file:2:10: T3003: type\n", 1)
-        panic = result("", "anvl: program panicked: Overflow\n", 1)
+        panic = result("", "ssa: matched\nanvl: program panicked: Overflow\n", 1)
         self.verify([reject, panic])
-        self.verify([reject, result("", "anvl: program panicked: ZeroDivision\n", 1)], status=1)
+        self.verify([reject, result("", "ssa: matched\nanvl: program panicked: ZeroDivision\n", 1)], status=1)
+        self.verify([reject, result("", "anvl: program panicked: Overflow\n", 1)], status=2)
         self.verify([result("", "anvl: source admission failed: file:2:11: T3003: type\n", 1), panic], status=1)
 
     def test_no_vacuous_or_ambiguous_success(self):
@@ -105,7 +112,7 @@ class ChangeTests(unittest.TestCase):
 
     def test_llvm_change_verifies_both_versions_with_the_selected_backend(self):
         case = dict(self.case, args=["--llvm"])
-        matched = result(err="native: matched\n")
+        matched = result(err="ssa: matched\nnative: matched\n")
         self.verify([matched, matched], "--compare-native", "--llvm", cases=[case])
         self.assertEqual(len(self.calls), 2)
         for command in self.calls:
@@ -115,10 +122,10 @@ class ChangeTests(unittest.TestCase):
 
     def test_requested_comparisons_must_finish_on_both_sides(self):
         for engine in ("lowered", "native"):
-            matched = result(err=f"{engine}: matched\n")
+            matched = result(err=f"ssa: matched\n{engine}: matched\n")
             for error in ["", f"{engine}: unsupported: array\n", f"{engine} comparison failed: mismatch\n"]:
                 with self.subTest(engine=engine, error=error):
-                    self.verify([matched, result(err=error)], f"--compare-{engine}", status=2)
+                    self.verify([matched, result(err="ssa: matched\n" + error)], f"--compare-{engine}", status=2)
             self.verify([matched, matched], f"--compare-{engine}")
         self.verify([result(), result(), result(), result(err="other\n")], "--compare-workers", status=2)
         timeout = self.verify([result(), subprocess.TimeoutExpired("run", 1)], status=2)
@@ -139,7 +146,7 @@ class ChangeTests(unittest.TestCase):
                         after_started.set()
                     elif not after_started.wait(5):
                         self.fail("the other side never started")
-                    return result(command[-1] + "-" + side + "\n", "lowered: matched\n")
+                    return result(command[-1] + "-" + side + "\n", "ssa: matched\nlowered: matched\n")
 
                 cases = [dict(self.case, args=[s], expect={"kind": "value", "value": s + "-before"},
                               expect_after={"kind": "value", "value": s + "-after"})

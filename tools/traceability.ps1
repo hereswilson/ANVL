@@ -104,6 +104,25 @@ function Get-TraceabilityReport([string]$Root) {
         if (-not $refs.Count -or @($refs | Where-Object { $_ -cnotin $batches }).Count) { throw "unknown or missing capability route: $id" }
         $capabilityRoutes[$id] = $refs
     }
+    # Index this report's rules by literal path. PowerShell string equality is
+    # invariant and case-sensitive here. The directory check below stays ordinal.
+    $rules = [Collections.Generic.List[object]]::new()
+    $byPath = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::InvariantCulture)
+    foreach ($id in $tasks.Keys) {
+        foreach ($change in $true, $false) {
+            $patterns = $change ? $agents[$id].changes.files : $tasks[$id].required_outputs
+            foreach ($pattern in $patterns) {
+                if (-not $pattern) { continue }
+                $stem = $pattern.TrimEnd('/')
+                # Escapes can change even a literal spelling. Always try these rules.
+                $key = $pattern.IndexOfAny([char[]]'*?[]`') -ge 0 ? '' : $stem
+                if (-not $byPath.ContainsKey($key)) { $byPath[$key] = [Collections.Generic.List[int]]::new() }
+                $byPath[$key].Add($rules.Count)
+                $matcher = [System.Management.Automation.WildcardPattern]::Get($pattern, [System.Management.Automation.WildcardOptions]::None)
+                $rules.Add(@{ id=$id; change=$change; pattern=$pattern; prefix=$stem + '/'; matcher=$matcher })
+            }
+        }
+    }
     $code = @(
         foreach ($dir in @('crates', 'tools', 'scripts', 'examples', 'semantics')) {
             $base = Get-ProgressPath $Root $dir
@@ -114,21 +133,32 @@ function Get-TraceabilityReport([string]$Root) {
                 if ($name -clike 'examples/basics/bench/work/*') { continue }
                 if ($name -match '/(target|vendor|__pycache__|\.lake)/' -or $file.Extension -cnotin @('.rs','.py','.ps1','.anvl','.lean','.c','.h')) { continue }
                 $null = Get-ProgressPath $Root $name
-                $exact = @($tasks.Keys | Where-Object { $name -cin $agents[$_].changes.files })
-                $declaredChanges = @(
-                    foreach ($id in $tasks.Keys) {
-                        foreach ($pattern in $agents[$id].changes.files) {
-                            if ($pattern -and $name -cne $pattern -and ($name -clike $pattern -or $name.StartsWith($pattern.TrimEnd('/') + '/', [StringComparison]::Ordinal))) { $id; break }
-                        }
+                # Merge the file, its ancestors and wildcard rules in task and pattern order.
+                $candidates = [Collections.Generic.SortedSet[int]]::new()
+                $key = $name
+                while ($true) {
+                    if ($byPath.ContainsKey($key)) { $candidates.UnionWith($byPath[$key]) }
+                    if (-not $key) { break }
+                    $key = $key.Substring(0, [Math]::Max(0, $key.LastIndexOf('/')))
+                }
+                $mentions = [ordered]@{}
+                $changes = [ordered]@{}
+                $outputs = [ordered]@{}
+                foreach ($index in $candidates) {
+                    $rule = $rules[$index]
+                    if ($rule.change -and $name -ceq $rule.pattern) {
+                        $mentions[$rule.id] = $true
+                        continue
                     }
-                )
-                $declared = @(
-                    foreach ($id in $tasks.Keys) {
-                        foreach ($pattern in $tasks[$id].required_outputs) {
-                            if ($pattern -and ($name -clike $pattern -or $name.StartsWith($pattern.TrimEnd('/') + '/', [StringComparison]::Ordinal))) { $id; break }
-                        }
+                    $owners = $rule.change ? $changes : $outputs
+                    if (-not $owners.Contains($rule.id) -and
+                        ($rule.matcher.IsMatch($name) -or $name.StartsWith($rule.prefix, [StringComparison]::Ordinal))) {
+                        $owners[$rule.id] = $true
                     }
-                )
+                }
+                $exact = @($mentions.Keys)
+                $declaredChanges = @($changes.Keys)
+                $declared = @($outputs.Keys)
                 if (-not $exact.Count -and -not $declared.Count -and -not $declaredChanges.Count) { throw "unowned code: $name (allowed_paths is permission, not delivery evidence)" }
                 [ordered]@{ path=$name; exact_evidence=$exact; declared_outputs=$declared; declared_changes=$declaredChanges }
             }

@@ -1112,35 +1112,63 @@ fn owned_lifetime_source() -> String {
     )
 }
 
+// Starting from the ASCII witnesses (4116 framing, 4106 processing, 4079 lifetime):
+// key filter +29, service count +13, raw copy +21, grouped span guard +11.
+// Seven word/length pairs save 7 * 12 expressions. byte_len replaces a comparison
+// (2 - 3), and the match adds 7 but replaces two indexed reads (2 * (4 - 1)).
+// Net -10 expressions/edges. Option adds one root, so nodes/provenance fall by 9.
+fn assert_graph_capacity(
+    candidate: &Compilation,
+    target: TargetPointerWidth,
+    required: [usize; 3],
+    compile: impl Fn([usize; 3]) -> Result<Compilation, CheckedCompilationError>,
+) {
+    let nodes = candidate.semantic.nodes();
+    let edges = nodes.iter().map(|node| node.children().len()).sum();
+    assert_eq!(
+        [nodes.len(), edges, candidate.semantic.provenance().len()],
+        required,
+        "nodes, edges, provenance on {target:?}"
+    );
+    compile(required).expect("exact graph capacity");
+    for (index, name) in ["Nodes", "ChildEdges", "ProvenanceRecords"]
+        .into_iter()
+        .enumerate()
+    {
+        let mut below = required;
+        below[index] -= 1;
+        assert!(
+            matches!(compile(below),
+            Err(CheckedCompilationError::Source(ref message))
+            if message == &format!("LimitExceeded({name})")),
+            "one below {name} on {target:?}"
+        );
+    }
+}
+
 fn check_owned_lifetime(source: &str) {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-        // This longer caller needs the existing composition-only semantic profile.
-        assert!(matches!(
-            compile_source_with_admission(source.as_bytes(), target, &mut budget()),
-            Err(CheckedCompilationError::Source(ref message))
-                if message == "LimitExceeded(ProvenanceRecords)"
-        ));
-        let compiler_limits = framing::composed_limits(8192, 8192, 8192);
-        let compiled = compile_source_with_admission_and_compilation_limits(
-            source.as_bytes(),
-            target,
-            &mut budget(),
-            compiler_limits,
-        )
-        .unwrap();
+        let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget())
+            .expect("owned-key witness must fit the ordinary kernel test profile");
+        let compile = |[nodes, edges, provenance]: [usize; 3]| {
+            compile_source_with_admission_and_compilation_limits(
+                source.as_bytes(),
+                target,
+                &mut budget(),
+                framing::composed_limits(nodes, edges, provenance),
+            )
+        };
+        assert_graph_capacity(&compiled, target, [4070, 4014, 4070], compile);
         let mut input = vec![unsigned(IntegerWidth::W8, 255); 65536];
         for (index, byte) in b"api".iter().enumerate() {
             input[index] = unsigned(IntegerWidth::W8, (*byte).into());
         }
-        let output = observe_with_engine_and_compilation_limits(
+        let output = observe_with_reference_limits(
             source.as_bytes(),
             &compiled,
             target,
             vec![RuntimeValue::Array(input.into()), byte_storage(b"", 165)],
             json_reference_limits(),
-            diagnostic_limits(),
-            AdmissionLimits::new(2_000_000, 10_000, 128).unwrap(),
-            compiler_limits,
         );
         assert_eq!(
             output.outcome(),
@@ -1314,6 +1342,8 @@ fn owned_service_keys_enforce_bounds_and_capacity(target: TargetPointerWidth) {
         assert_owned_key(&source, &compiled, target, raw, [0, raw.len()], (2, b""));
     }
     assert_owned_key(&source, &compiled, target, br"\u0041", [0, 5], (2, b""));
+    // The complete scalar is in storage, but its continuation is outside the span.
+    assert_owned_key(&source, &compiled, target, &[0xc3, 0xa9], [0, 1], (2, b""));
     for (raw, expected) in [
         (vec![b'a'; 256], vec![b'a'; 256]),
         (br"\u0080".repeat(128), [194, 128].repeat(128)),
@@ -1352,9 +1382,9 @@ fn owned_service_keys_enforce_bounds_and_capacity(target: TargetPointerWidth) {
 }
 
 #[test]
-fn scalar_octet_preserves_every_byte_without_casts() {
+fn scalar_octet_preserves_every_byte_and_widens_exactly() {
     let source = source_entry(
-        "fn main(storage:[u8;256])->[u8;256] !{panic} { var bytes = storage; var index = 0_usize; var value = 0_u32; while index < 256_usize { bytes[index] = scalar_octet(value); index = index + 1_usize; value = value + 1_u32; }; bytes }",
+        "fn main(storage:[u8;256])->[u8;256] !{panic} { var bytes = storage; var index = 0_usize; var value = 0_u32; while index < 256_usize { let byte = scalar_octet(value); if widen_byte(byte) != value { panic(\"incorrect widening\"); }; bytes[index] = byte; index = index + 1_usize; value = value + 1_u32; }; bytes }",
     );
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let compiled =
@@ -1371,6 +1401,26 @@ fn scalar_octet_preserves_every_byte_without_casts() {
         assert_eq!(
             output.outcome(),
             Some(&Outcome::Return(RuntimeValue::Array(expected.into())))
+        );
+    }
+}
+
+#[test]
+fn scalar_octet_rejects_the_first_out_of_range_byte() {
+    let source = source_entry("fn main(value:u32)->u8 !{panic} { scalar_octet(value) }");
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled =
+            compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+        let output = observe(
+            source.as_bytes(),
+            &compiled,
+            target,
+            vec![unsigned(IntegerWidth::W32, 256)],
+        );
+        assert!(
+            matches!(output.outcome(), Some(Outcome::Panic(info)) if info.payload() == &anvl_runtime::PanicPayload::Overflow),
+            "{target:?}: {:?}",
+            output.outcome()
         );
     }
 }
@@ -1590,13 +1640,13 @@ fn records_fault_controls(target: TargetPointerWidth) {
             (0, 12, 15, 3, 1, 4294967296),
         ),
         (
-            "scalar count",
+            "escaped scalar count",
             "service_bytes = service_bytes + width;",
             "service_bytes = service_bytes + 1_usize;",
-            "{\"service\":\"é\",\"level\":\"info\",\"duration_ms\":7}".as_bytes(),
+            br#"{"service":"\u00e9","level":"info","duration_ms":7}"#,
             1,
             (5, 0, 0, 0, 0, 0),
-            (0, 12, 14, 1, 1, 7),
+            (0, 12, 18, 1, 1, 7),
         ),
         (
             "empty service",
@@ -1633,9 +1683,10 @@ fn records_fault_controls(target: TargetPointerWidth) {
         let changed = original.replacen(from, to, 1);
         let faulty =
             compile_source_with_admission(changed.as_bytes(), target, &mut budget()).unwrap();
-        // Both authentic engines must complete with the specified wrong fields;
-        // a compilation failure or a resource stop is not a detected wrong result.
-        assert_record(&changed, &faulty, target, raw, [0, raw.len()], cap, wrong);
+        let span = [0, raw.len()];
+        let rejected = check_record(&changed, &faulty, target, raw, span, cap, correct)
+            .expect_err("record mutant passed the unchanged oracle");
+        assert_eq!(rejected, record_fields(target, span, wrong), "{label}");
         assert_record(
             &original,
             &compiled,
@@ -1654,15 +1705,47 @@ fn assert_record(
     target: TargetPointerWidth,
     raw: &[u8],
     span: [usize; 2],
-    maximum_service: usize,
+    cap: usize,
     expected: RecordExpected,
 ) {
-    eprintln!("record {target:?} span={span:?} cap={maximum_service} {raw:?}");
-    let pointer = if target == TargetPointerWidth::W32 {
+    assert_eq!(
+        check_record(source, compiled, target, raw, span, cap, expected),
+        Ok(()),
+        "{target:?} {raw:?} span={span:?} cap={cap} expected={expected:?}"
+    );
+}
+
+// Only a completed, engine-agreed return can yield a field mismatch.
+fn compare_fields(
+    actual: &[RuntimeValue],
+    expected: &[RuntimeValue],
+) -> Result<(), Vec<RuntimeValue>> {
+    if actual == expected {
+        Ok(())
+    } else {
+        Err(actual.to_vec())
+    }
+}
+
+fn field_pointer_width(target: TargetPointerWidth) -> IntegerWidth {
+    if target == TargetPointerWidth::W32 {
         IntegerWidth::Pointer32
     } else {
         IntegerWidth::Pointer64
-    };
+    }
+}
+
+fn check_record(
+    source: &str,
+    compiled: &Compilation,
+    target: TargetPointerWidth,
+    raw: &[u8],
+    span: [usize; 2],
+    maximum_service: usize,
+    expected: RecordExpected,
+) -> Result<(), Vec<RuntimeValue>> {
+    eprintln!("record {target:?} span={span:?} cap={maximum_service} {raw:?}");
+    let pointer = field_pointer_width(target);
     let mut padded = vec![unsigned(IntegerWidth::W8, 255); 65536];
     for (offset, byte) in raw.iter().enumerate() {
         padded[span[0] + offset] = unsigned(IntegerWidth::W8, (*byte).into());
@@ -1682,19 +1765,24 @@ fn assert_record(
     let Some(Outcome::Return(RuntimeValue::Record { fields, .. })) = output.outcome() else {
         panic!("completed record: {output:?}")
     };
+    compare_fields(fields.as_ref(), &record_fields(target, span, expected))
+}
+
+fn record_fields(
+    target: TargetPointerWidth,
+    span: [usize; 2],
+    expected: RecordExpected,
+) -> [RuntimeValue; 6] {
+    let pointer = field_pointer_width(target);
     let offset = if expected.0 == 0 { span[0] } else { 0 };
-    assert_eq!(
-        fields.as_ref(),
-        &[
-            unsigned(IntegerWidth::W8, expected.0.into()),
-            unsigned(pointer, (expected.1 + offset) as u128),
-            unsigned(pointer, (expected.2 + offset) as u128),
-            unsigned(pointer, expected.3 as u128),
-            unsigned(IntegerWidth::W8, expected.4.into()),
-            unsigned(IntegerWidth::W64, expected.5.into()),
-        ],
-        "{target:?} {raw:?} span={span:?} cap={maximum_service}"
-    );
+    [
+        unsigned(IntegerWidth::W8, expected.0.into()),
+        unsigned(pointer, (expected.1 + offset) as u128),
+        unsigned(pointer, (expected.2 + offset) as u128),
+        unsigned(pointer, expected.3 as u128),
+        unsigned(IntegerWidth::W8, expected.4.into()),
+        unsigned(IntegerWidth::W64, expected.5.into()),
+    ]
 }
 
 fn record_cases(target: TargetPointerWidth, cases: &[(&[u8], usize, RecordExpected)]) {
@@ -1761,6 +1849,8 @@ fn records_reject_missing_fields_names_and_types_w64() {
 }
 fn records_reject_missing_fields_names_and_types(target: TargetPointerWidth) {
     let cases: &[&[u8]] = &[
+        // U+0166 has the low byte of 'f', but isn't the 'f' in "info".
+        br#"{"service":"api","level":"in\u0166o","duration_ms":1}"#,
         b"{}",
         b"[]",
         b"null",
@@ -2024,8 +2114,7 @@ fn json_source() -> String {
 }
 
 fn json_reference_limits() -> MachineLimits {
-    // Diagnostic-only headroom after the retained 52-byte same-scope fixture
-    // exhausted16M. SSA and all pre-existing helper tests remain unchanged.
+    // Diagnostic headroom for longer keys and the unfiltered reference control.
     diagnostic_limits().with_value_elements(128_000_000)
 }
 
@@ -2037,12 +2126,23 @@ fn assert_json(
     span: [usize; 2],
     expected: (u8, u8),
 ) {
+    assert_eq!(
+        check_json(source, compiled, target, bytes, span, expected),
+        Ok(()),
+        "{target:?} {bytes:?} at {span:?} expected={expected:?}"
+    );
+}
+
+fn check_json(
+    source: &str,
+    compiled: &Compilation,
+    target: TargetPointerWidth,
+    bytes: &[u8],
+    span: [usize; 2],
+    expected: (u8, u8),
+) -> Result<(), Vec<RuntimeValue>> {
     eprintln!("JSON {target:?} {bytes:?} at {span:?}");
-    let pointer = if target == TargetPointerWidth::W32 {
-        IntegerWidth::Pointer32
-    } else {
-        IntegerWidth::Pointer64
-    };
+    let pointer = field_pointer_width(target);
     let mut padded = vec![unsigned(IntegerWidth::W8, 255); 65536];
     for (offset, byte) in bytes.iter().enumerate() {
         padded[span[0] + offset] = unsigned(IntegerWidth::W8, (*byte).into());
@@ -2061,19 +2161,23 @@ fn assert_json(
     let Some(Outcome::Return(RuntimeValue::Record { fields, .. })) = output.outcome() else {
         panic!("completed JSON result: {output:?}")
     };
-    assert_eq!(
-        fields.as_ref(),
-        &[
-            unsigned(IntegerWidth::W8, expected.0.into()),
-            unsigned(
-                pointer,
-                if expected.0 == 0 { span[1] } else { span[0] } as u128
-            ),
-            RuntimeValue::Bool(expected.0 == 0),
-            unsigned(IntegerWidth::W8, expected.1.into()),
-        ],
-        "{target:?} {bytes:?} at {span:?}"
-    );
+    compare_fields(fields.as_ref(), &json_fields(target, span, expected))
+}
+
+fn json_fields(
+    target: TargetPointerWidth,
+    span: [usize; 2],
+    expected: (u8, u8),
+) -> [RuntimeValue; 4] {
+    [
+        unsigned(IntegerWidth::W8, expected.0.into()),
+        unsigned(
+            field_pointer_width(target),
+            if expected.0 == 0 { span[1] } else { span[0] } as u128,
+        ),
+        RuntimeValue::Bool(expected.0 == 0),
+        unsigned(IntegerWidth::W8, expected.1.into()),
+    ]
 }
 
 fn json_cases(cases: &[(&[u8], u8, u8)]) {
@@ -2190,6 +2294,12 @@ fn json_key_cache_boundaries_preserve_identity_scope_and_precedence() {
 #[test]
 fn json_duplicates_are_decoded_and_scoped_to_each_object() {
     json_cases(&[
+        // A shared initial or a bit collision cannot establish equality.
+        (br#"{"a":0,"ab":1,"A":2,"?":3,"_":4}"#, 0, 0),
+        (br#"{"a":0,"ab":1,"A":2,"a":3}"#, 2, 0),
+        (br#"{"\u0061":0,"b":1,"a":2}"#, 2, 0),
+        (br#"{"\u0061":0,"b":1,"ab":2}"#, 0, 0),
+        (br#"{"ab":0,"a\u0062":1}"#, 2, 0),
         (br#"{"a":0,"a":1}"#, 2, 0),
         (br#"{"a":{"a":1},"b":{"a":2}}"#, 0, 0),
         (br#"{"a":1,"b":{"a":2}}"#, 0, 0),
@@ -2262,6 +2372,13 @@ fn json_faults_expose_duplicate_scope_skip_and_error_precedence() {
     let original = json_source();
     for (before, after, bytes, correct, wrong) in [
         (
+            "if lead == 92_u8 { 4294967295_u32 }",
+            "if lead == 92_u8 { 0_u32 }",
+            &br#"{"\u0061":1,"a":0}"#[..],
+            (2, 0),
+            (0, 0),
+        ),
+        (
             "if comparison.valid == false || comparison.equal { duplicate = true; }",
             "if comparison.valid == false { duplicate = true; }",
             &br#"{"a":0,"\u0061":1}"#[..],
@@ -2282,17 +2399,18 @@ fn json_faults_expose_duplicate_scope_skip_and_error_precedence() {
             (2, 0),
             (3, 0),
         ),
+        // Shared initials force the prefix scan past embedded commas.
         (
             "if prefix_quoted {",
             "if false {",
-            &br#"{"a":",","b":2}"#[..],
+            &br#"{"a":",","ab":2}"#[..],
             (0, 0),
             (2, 0),
         ),
         (
             "if byte == 44_u8 && prefix_depth == 0_usize { separated = true; };",
             "if byte == 44_u8 { separated = true; };",
-            &br#"{"a":[0,1],"b":2}"#[..],
+            &br#"{"a":[0,1],"ab":2}"#[..],
             (0, 0),
             (2, 0),
         ),
@@ -2301,16 +2419,15 @@ fn json_faults_expose_duplicate_scope_skip_and_error_precedence() {
         let mutated = original.replacen(before, after, 1);
         assert_ne!(correct, wrong);
         for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-            for (source, expected) in [
-                (&original, correct),
-                (&mutated, wrong),
-                (&original, correct),
-            ] {
-                let compiled =
-                    compile_source_with_admission(source.as_bytes(), target, &mut budget())
-                        .unwrap();
-                assert_json(source, &compiled, target, bytes, [0, bytes.len()], expected);
-            }
+            let span = [0, bytes.len()];
+            let compile = |source: &str| {
+                compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap()
+            };
+            assert_json(&original, &compile(&original), target, bytes, span, correct);
+            let rejected = check_json(&mutated, &compile(&mutated), target, bytes, span, correct)
+                .expect_err("JSON mutant passed the unchanged oracle");
+            assert_eq!(rejected, json_fields(target, span, wrong), "{before}");
+            assert_json(&original, &compile(&original), target, bytes, span, correct);
         }
     }
 }
@@ -2364,7 +2481,12 @@ fn json_container_depth_composes_with_preflight() {
 #[test]
 fn json_retains_prior_reference_stop_and_accepts_long_keys() {
     let source = json_source();
-    let stopped_bytes = br#"{"x":0,"child":{"x":1},"siblings":[{"x":2},{"x":3}]}"#;
+    let bytes = br#"{"x":0,"child":{"x":1},"siblings":[{"x":2},{"x":3}]}"#;
+    assert_eq!(bytes.len(), 52);
+    // Run the same nested objects with only the early key filter removed.
+    let filter = "(initials & bits) != 0_u32 && ";
+    assert_eq!(source.matches(filter).count(), 1);
+    let unfiltered = source.replacen(filter, "", 1);
     let key = "a".repeat(257);
     let distinct = format!("{{\"{key}\":0,\"{}b\":1}}", "a".repeat(256));
     let duplicate = format!("{{\"{key}\":0,\"{key}\":1}}");
@@ -2377,17 +2499,31 @@ fn json_retains_prior_reference_stop_and_accepts_long_keys() {
         let compiled =
             compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
         let mut padded = vec![unsigned(IntegerWidth::W8, 255); 65536];
-        for (index, byte) in stopped_bytes.iter().enumerate() {
+        for (index, byte) in bytes.iter().enumerate() {
             padded[index] = unsigned(IntegerWidth::W8, (*byte).into());
         }
+        let arguments = vec![
+            RuntimeValue::Array(padded.into()),
+            unsigned(pointer, 0),
+            unsigned(pointer, 52),
+        ];
+        let parsed = observe(source.as_bytes(), &compiled, target, arguments.clone());
+        let Some(Outcome::Return(RuntimeValue::Record { fields, .. })) = parsed.outcome() else {
+            panic!("expected a complete object at 16M on {target:?}")
+        };
+        assert_eq!(
+            fields.as_ref(),
+            &[
+                unsigned(IntegerWidth::W8, 0),
+                unsigned(pointer, 52),
+                RuntimeValue::Bool(true),
+                unsigned(IntegerWidth::W8, 0),
+            ]
+        );
         let output = execute_source_reference_with_compilation_limits(
-            source.as_bytes(),
+            unfiltered.as_bytes(),
             target,
-            vec![
-                RuntimeValue::Array(padded.into()),
-                unsigned(pointer, 0),
-                unsigned(pointer, stopped_bytes.len() as u128),
-            ],
+            arguments,
             diagnostic_limits(),
             &mut budget(),
             &mut budget(),
@@ -2396,18 +2532,11 @@ fn json_retains_prior_reference_stop_and_accepts_long_keys() {
         .unwrap()
         .into_output();
         let StructurallyValidatedOutput::Stopped(stopped) = output else {
-            panic!("preserved16M reference stop")
+            panic!("expected the unfiltered 16M reference stop on {target:?}")
         };
         assert_eq!(stopped.limit(), Some(EvaluationLimit::ValueElements));
         assert!(stopped.outcome().is_none() && stopped.invalid().is_none());
-        assert_json(
-            &source,
-            &compiled,
-            target,
-            stopped_bytes,
-            [0, stopped_bytes.len()],
-            (0, 0),
-        );
+        assert_json(&source, &compiled, target, bytes, [0, 52], (0, 0));
         for (bytes, status) in [(distinct.as_bytes(), 0), (duplicate.as_bytes(), 2)] {
             assert_json(
                 &source,
@@ -2616,8 +2745,8 @@ fn number_grammar_faults_produce_specific_wrong_tokens() {
 fn compilation_limits() -> CompilationLimits {
     // Frozen diagnostic profile: same entire source, no product default change.
     // Grouping exposed PropertyBytes65536; a retained probe accepts131072.
-    // Indexed promotion's lifetime wrapper needs4140 executable nodes, beyond
-    // the old4096. Exact/one-below checks pass;8192 is a test-only allowance.
+    // Executable nodes are a separate limit from semantic provenance.
+    // The lifetime probe checks exact and one-below; 8192 is test-only.
     let semantic = SemanticLimits::new(
         64, 4096, 4096, 131_072, 4096, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512, 524_288,
     )
@@ -3124,6 +3253,7 @@ fn json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors(
         (br#""\uDC00\uD800""#, 0, 14, false),
         (br#""\uD800\uD800\uDC00""#, 0, 20, false),
         (br#""\uD800a""#, 0, 9, false),
+        (br#""\uD800a\uDC00""#, 0, 15, false), // Only adjacent escapes can pair.
         (br#""\uD800\n""#, 0, 10, false),
         (br#""\uD800\u0041""#, 0, 14, false),
         (br#""\u005CuD800""#, 0, 13, true), // No recursive decoding.

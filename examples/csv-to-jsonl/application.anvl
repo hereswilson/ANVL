@@ -1,0 +1,361 @@
+use shared::{put_decimal, utf8_step};
+
+const CSV_HEADER: [u8; 10] = [110_u8, 97_u8, 109_u8, 101_u8, 44_u8, 118_u8, 97_u8, 108_u8, 117_u8, 101_u8];
+
+struct CsvLine {
+    used: usize,
+    pending_cr: bool,
+    bare_cr: bool,
+    utf8: u8,
+    bom_prefix: bool,
+    header_ok: bool,
+}
+
+struct CsvScan { next: usize, ready: bool, too_long: bool, }
+
+fn csv_line_begin() -> CsvLine !{} {
+    CsvLine { used: 0_usize, pending_cr: false, bare_cr: false, utf8: 0_u8, bom_prefix: true, header_ok: true }
+}
+
+fn csv_scan(chunk: [u8; 4096], start: usize, end: usize, header: bool, inout line: CsvLine, inout fields: FieldState, inout name: [u8; 256]) -> CsvScan !{panic} {
+    var used = line.used;
+    var pending_cr = line.pending_cr;
+    var bare_cr = line.bare_cr;
+    var utf8 = line.utf8;
+    var bom_prefix = line.bom_prefix;
+    var header_ok = line.header_ok;
+    var block = [0_u8; 64];
+    var fill = 0_usize;
+    var next = start;
+    var ready = false;
+    var too_long = false;
+    let bom = [239_u8, 187_u8, 191_u8];
+    while next < end {
+        let byte = chunk[next];
+        next = next + 1_usize;
+        if byte == 10_u8 { ready = true; break; };
+        if pending_cr {
+            if used == 65536_usize { too_long = true; break; };
+            used = used + 1_usize;
+            bare_cr = true;
+            if used <= 3_usize { bom_prefix = false; };
+        };
+        pending_cr = byte == 13_u8;
+        if utf8 != 8_u8 && (utf8 != 0_u8 || byte >= 128_u8) {
+            utf8 = utf8_step(utf8, byte);
+        };
+        if !pending_cr {
+            if used == 65536_usize { too_long = true; break; };
+            if used < 3_usize && bom_prefix { bom_prefix = byte == bom[used]; };
+            if header && header_ok {
+                header_ok = used < 10_usize && byte == CSV_HEADER[used];
+            };
+            used = used + 1_usize;
+            if !header && !bare_cr && utf8 != 8_u8 {
+                // Field results are provisional until the whole line passes
+                // framing and UTF-8 checks.
+                block[fill] = byte;
+                fill = fill + 1_usize;
+                if fill == 64_usize {
+                    fields = csv_fields_push(fields, inout name, block, 0_usize, fill);
+                    fill = 0_usize;
+                };
+            };
+        };
+    };
+    if fill > 0_usize && !too_long && !bare_cr && utf8 != 8_u8 {
+        fields = csv_fields_push(fields, inout name, block, 0_usize, fill);
+    };
+    line = CsvLine { used, pending_cr, bare_cr, utf8, bom_prefix, header_ok };
+    CsvScan { next, ready, too_long }
+}
+
+// Status order follows the application contract. A final CR without LF is
+// data for the line ceiling and invalid framing once encoding has passed.
+fn csv_line_error(line: CsvLine, eof: bool, header: bool) -> u8 !{} {
+    let final_cr = eof && line.pending_cr;
+    if final_cr && line.used == 65536_usize { return 6_u8; };
+    if line.utf8 != 0_u8 || (line.used >= 3_usize && line.bom_prefix) { return 2_u8; };
+    if line.bare_cr || final_cr { return 3_u8; };
+    if header && (!line.header_ok || line.used != 10_usize) { return 1_u8; };
+    0_u8
+}
+
+fn csv_append_ascii(inout out: [u8; 4096], start: usize, literal: text) -> usize !{panic} {
+    var index = 0_usize;
+    var end = start;
+    loop {
+        let byte = match text::scalar_at(literal, index) {
+            Option::Some(c) => u8(u32(c)),
+            Option::None => { break; },
+        };
+        out[end] = byte;
+        end = end + 1_usize;
+        index = index + 1_usize;
+    };
+    end
+}
+
+fn csv_row_bytes(quoted: usize, value: u32) -> usize !{panic} {
+    // Eight prefix bytes, nine key bytes and two terminator bytes.
+    var size = quoted + 20_usize;
+    var rest = value;
+    while rest >= 10_u32 {
+        rest = rest / 10_u32;
+        size = size + 1_usize;
+    };
+    size
+}
+
+// A control with no short escape still needs its two hexadecimal digits.
+fn csv_escape_tail(byte: u8) -> u8 !{} {
+    match byte {
+        8_u8 => 98_u8, 9_u8 => 116_u8, 10_u8 => 110_u8,
+        12_u8 => 102_u8, 13_u8 => 114_u8, _ => byte,
+    }
+}
+
+// Zero means the complete row needs a fresh batch. Check before writing
+// anything so even the unused suffix stays intact for a short write.
+fn csv_append_row(inout out: [u8; 4096], start: usize, name: [u8; 256], length: usize, value: u32) -> usize !{panic} {
+    if length > 256_usize { panic("invalid validated CSV name"); };
+    if start > 4096_usize { return 0_usize; };
+    // 19 punctuation/key bytes, two quotes, at most ten decimal digits.
+    // Only measure escapes when the worst case might cross the batch end.
+    let room = 4096_usize - start;
+    if 31_usize + 6_usize * length > room {
+        var need = csv_row_bytes(length + 2_usize, value);
+        var j = 0_usize;
+        while j < length {
+            let byte = name[j];
+            if byte < 32_u8 || byte == 34_u8 || byte == 92_u8 {
+                if csv_escape_tail(byte) < 32_u8 { need = need + 5_usize; }
+                else { need = need + 1_usize; };
+            };
+            j = j + 1_usize;
+        };
+        if need > room { return 0_usize; };
+    };
+    // UTF-8 already passed the line check. Copy ordinary bytes directly.
+    out[start + 8_usize] = 34_u8;
+    var end = start + 9_usize;
+    var i = 0_usize;
+    while i < length {
+        let byte = name[i];
+        var tail = byte;
+        if byte < 32_u8 || byte == 34_u8 || byte == 92_u8 {
+            out[end] = 92_u8;
+            end = end + 1_usize;
+            tail = csv_escape_tail(byte);
+            if tail < 32_u8 {
+                let low = byte % 16_u8;
+                out[end] = 117_u8;
+                out[end + 1_usize] = 48_u8;
+                out[end + 2_usize] = 48_u8;
+                out[end + 3_usize] = 48_u8 + byte / 16_u8;
+                end = end + 4_usize;
+                tail = if low < 10_u8 { 48_u8 + low } else { 87_u8 + low };
+            };
+        };
+        out[end] = tail;
+        end = end + 1_usize;
+        i = i + 1_usize;
+    };
+    out[end] = 34_u8;
+    end = end + 1_usize;
+    // ASCII {"name": (eight bytes).
+    out[start] = 123_u8;
+    out[start + 1_usize] = 34_u8;
+    out[start + 2_usize] = 110_u8;
+    out[start + 3_usize] = 97_u8;
+    out[start + 4_usize] = 109_u8;
+    out[start + 5_usize] = 101_u8;
+    out[start + 6_usize] = 34_u8;
+    out[start + 7_usize] = 58_u8;
+    // ASCII ,"value": (nine bytes).
+    out[end] = 44_u8;
+    out[end + 1_usize] = 34_u8;
+    out[end + 2_usize] = 118_u8;
+    out[end + 3_usize] = 97_u8;
+    out[end + 4_usize] = 108_u8;
+    out[end + 5_usize] = 117_u8;
+    out[end + 6_usize] = 101_u8;
+    out[end + 7_usize] = 34_u8;
+    out[end + 8_usize] = 58_u8;
+    end = put_decimal(inout out, end + 9_usize, u64(value));
+    out[end] = 125_u8;
+    out[end + 1_usize] = 10_u8;
+    end + 2_usize
+}
+
+// Return the first line with unaccepted bytes on failure, or zero on
+// success. The only literal LF bytes in the batch terminate whole rows.
+fn csv_write_batch(bytes: [u8; 4096], used: usize, first_line: u64) -> u64 !{io, panic} {
+    var pending = bytes;
+    var remaining = used;
+    while remaining > 0_usize {
+        let accepted = match write_chunk(1_u8, pending, u32(remaining)) {
+            WriteResult::Accepted(count) => usize(count),
+            _ => 0_usize,
+        };
+        if accepted == 0_usize {
+            let accepted_prefix = used - remaining;
+            var failed_line = first_line;
+            var index = 0_usize;
+            while index < accepted_prefix {
+                if bytes[index] == 10_u8 { failed_line = failed_line + 1_u64; };
+                index = index + 1_usize;
+            };
+            return failed_line;
+        };
+        remaining = remaining - accepted;
+        if remaining > 0_usize {
+            var suffix = [0_u8; 4096];
+            var index = 0_usize;
+            while index < remaining {
+                let source = accepted + index;
+                suffix[index] = pending[source];
+                index = index + 1_usize;
+            };
+            pending = suffix;
+        };
+    };
+    0_u64
+}
+
+fn csv_diagnostic(category: u8, line: u64) -> u8 !{io, panic} {
+    let prefix = match category {
+        1_u8 => "anvl-csv: header line=",
+        2_u8 => "anvl-csv: encoding line=",
+        3_u8 => "anvl-csv: framing line=",
+        4_u8 => "anvl-csv: structure line=",
+        5_u8 => "anvl-csv: name line=",
+        6_u8 => "anvl-csv: line_limit line=",
+        7_u8 => "anvl-csv: name_limit line=",
+        8_u8 => "anvl-csv: number line=",
+        9_u8 => "anvl-csv: io line=",
+        _ => panic("invalid CSV category"),
+    };
+    var out = [0_u8; 4096];
+    let start = csv_append_ascii(inout out, 0_usize, prefix);
+    let end = put_decimal(inout out, start, line);
+    out[end] = 10_u8;
+    if write_all(2_u8, out, end + 1_usize) {
+        let ignored = flush(2_u8);
+    };
+    if category == 9_u8 { 4_u8 }
+    else if category == 6_u8 || category == 7_u8 { 5_u8 }
+    else { 2_u8 }
+}
+
+fn main() -> u8 !{io, panic} {
+    var chunk = [0_u8; 4096];
+    var cursor = 0_usize;
+    var extent = 0_usize;
+    var line = csv_line_begin();
+    var fields = csv_fields_begin(0_usize);
+    // Each row overwrites its own prefix. Only that prefix reaches the renderer.
+    var name = [0_u8; 256];
+    var physical_line = 0_u64;
+    var header = true;
+    var eof = false;
+    var committed = false;
+    var output = [0_u8; 4096];
+    var output_used = 0_usize;
+    var first_output_line = 0_u64;
+    var category = 0_u8;
+    while category == 0_u8 && !eof {
+        if cursor == extent {
+            if output_used > 0_usize {
+                let failed = csv_write_batch(output, output_used, first_output_line);
+                if failed != 0_u64 {
+                    physical_line = failed;
+                    category = 9_u8;
+                    break;
+                };
+                committed = true;
+                output = [0_u8; 4096];
+                output_used = 0_usize;
+            };
+            match read_chunk(4096_u32) {
+                ReadResult::Data(count, data) => {
+                    chunk = data;
+                    extent = usize(count);
+                    cursor = 0_usize;
+                    if extent == 0_usize { continue; };
+                },
+                ReadResult::End => { eof = true; },
+                _ => {
+                    if line.used > 0_usize || line.pending_cr { physical_line = physical_line + 1_u64; };
+                    category = 9_u8;
+                    break;
+                },
+            };
+        };
+        if eof {
+            if !header && line.used == 0_usize && !line.pending_cr { break; };
+        } else {
+            let scan = csv_scan(chunk, cursor, extent, header, inout line, inout fields, inout name);
+            cursor = scan.next;
+            if scan.too_long {
+                physical_line = physical_line + 1_u64;
+                category = 6_u8;
+                break;
+            };
+            if !scan.ready { continue; };
+        };
+        physical_line = physical_line + 1_u64;
+        category = csv_line_error(line, eof, header);
+        if category != 0_u8 { break; };
+        if header {
+            header = false;
+        } else {
+            let row = csv_fields_finish(fields);
+            category = match row.status {
+                0_u8 => { if row.number_valid { 0_u8 } else { 8_u8 } },
+                1_u8 => 4_u8,
+                2_u8 => 5_u8,
+                3_u8 => 7_u8,
+                _ => panic("invalid CSV field status"),
+            };
+            if category != 0_u8 { break; };
+            var next_used = csv_append_row(inout output, output_used, name, row.name_length, row.value);
+            if next_used == 0_usize {
+                let failed = csv_write_batch(output, output_used, first_output_line);
+                if failed != 0_u64 {
+                    physical_line = failed;
+                    category = 9_u8;
+                    break;
+                };
+                committed = true;
+                output = [0_u8; 4096];
+                output_used = 0_usize;
+                next_used = csv_append_row(inout output, 0_usize, name, row.name_length, row.value);
+                if next_used == 0_usize { panic("CSV row exceeds empty batch"); };
+            };
+            if output_used == 0_usize { first_output_line = physical_line; };
+            output_used = next_used;
+        };
+        line = csv_line_begin();
+        fields = csv_fields_begin(0_usize);
+    };
+    // Drain rows already queued before reporting a later error. Keep that
+    // first error if draining fails, and make no further stdout calls.
+    var drain_failed = false;
+    if output_used > 0_usize && category != 9_u8 {
+        let failed = csv_write_batch(output, output_used, first_output_line);
+        if failed == 0_u64 { committed = true; }
+        else {
+            drain_failed = true;
+            if category == 0_u8 {
+                physical_line = failed;
+                category = 9_u8;
+            };
+        };
+    };
+    if !drain_failed && (category == 0_u8 || (committed && category != 9_u8)) {
+        let flushed = match flush(1_u8) { FlushResult::Done => true, _ => false, };
+        if !flushed && category == 0_u8 { category = 9_u8; };
+    };
+    if category == 0_u8 { 0_u8 } else { csv_diagnostic(category, physical_line) }
+}

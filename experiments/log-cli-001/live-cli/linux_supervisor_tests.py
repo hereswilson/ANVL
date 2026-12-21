@@ -110,6 +110,18 @@ def peak():
     return report
 
 
+def wrong_unit_peak():
+    unit = "anvl-log-" + "0" * 32 + ".service"
+    membership = Path("/proc/self/cgroup").read_text()
+    assert membership.startswith("0::/") and unit not in membership, membership
+    receipt = evidence / "wrong-unit.json"
+    result = subprocess.run([sys.executable, "-I", str(source), "--peak", unit, str(receipt)],
+                            capture_output=True, timeout=5)
+    assert (result.returncode, result.stdout, result.stderr) == (126, b"", b""), result
+    assert not receipt.exists(), "wrong unit produced a peak receipt"
+    return {"exit_code": result.returncode}
+
+
 def oom():
     report, out, err = run("oom", ["allocate", "134217728"], memory=67108864)
     assert report["unit_result"] == "oom-kill" and report["main_status"] != 0, report
@@ -217,6 +229,7 @@ else:
     case("literal_argv_without_expansion", arguments)
     case("actual_cgroup_limits", limits)
     case("allocate_free_immediate_exit_peak", peak)
+    case("wrong_unit_peak", wrong_unit_peak)
     case("oom_whole_group_cleanup", oom)
     case("blocked_read_ignores_term", lambda: blocked("read"))
     case("blocked_write_ignores_term", lambda: blocked("write"))

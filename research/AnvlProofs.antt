@@ -1,0 +1,305 @@
+from std.List use [], reverse_aux, ◌++◌, ◌∷◌
+from std.Nat use add-lt-add_of_le_of_lt, add-sub_of_le, le_refl, max, ne_of_lt, one, sub-lt_left_of_lt-add, ℕ_discrete, ◌-◌, ◌≤◌
+from std.Bool use Bool, false, false≢true, true
+from std.HLevel use Discrete
+from std.List use List, Nodup, length, reverse
+from std.Logic use if_neg, if_pos, inl, inr, ite, ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Nat use dec_lt, suc, ℕ, ◌+◌, ◌<◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub data Terminal : Type 0 where
+  returned : Terminal
+  panicked : Terminal
+  resourceAbort : Terminal
+  invalid : Terminal
+  incomplete : Terminal
+
+pub data Phase : Type 0 where
+  body : Phase
+  ensures : Phase
+  terminal : Terminal → Phase
+
+pub data Event : Type 0 where
+  bodyReturned : Event
+  bodyPanicked : Event
+  bodyResourceAborted : Event
+  ensuresPassed : Event
+  rejected : Event
+  fuelExhausted : Event
+
+pub step : Phase → Event → Phase
+step (terminal t) e = terminal t
+step body bodyReturned = ensures
+step body bodyPanicked = terminal panicked
+step body bodyResourceAborted = terminal resourceAbort
+step body ensuresPassed = body
+step body rejected = terminal invalid
+step body fuelExhausted = terminal incomplete
+step ensures bodyReturned = ensures
+step ensures bodyPanicked = ensures
+step ensures bodyResourceAborted = ensures
+step ensures ensuresPassed = terminal returned
+step ensures rejected = terminal invalid
+step ensures fuelExhausted = terminal incomplete
+
+partition : (t : Terminal) → (t ≡ returned) ⊎ (t ≡ panicked) ⊎ (t ≡ resourceAbort) ⊎ (t ≡ invalid) ⊎ (t ≡ incomplete)
+partition returned = inl refl
+partition panicked = inr (inl refl)
+partition resourceAbort = inr (inr (inl refl))
+partition invalid = inr (inr (inr (inl refl)))
+partition incomplete = inr (inr (inr (inr refl)))
+
+pub terminal_partition_and_step_determinism :
+  ((t : Terminal) → (t ≡ returned) ⊎ (t ≡ panicked) ⊎ (t ≡ resourceAbort) ⊎ (t ≡ invalid) ⊎ (t ≡ incomplete)) ×
+  ((p : Phase) (e : Event) (x y : Phase) → step p e ≡ x → step p e ≡ y → x ≡ y)
+terminal_partition_and_step_determinism = (partition, λ p e x y a b. sym a ∙ b)
+
+pub data CompleteOutcome : Type 0 where
+  normal : CompleteOutcome
+  panic : CompleteOutcome
+  abort : CompleteOutcome
+
+pub beginsEnsures : CompleteOutcome → Bool
+beginsEnsures normal = true
+beginsEnsures panic = false
+beginsEnsures abort = false
+
+pub ensures_iff_normal_result : (x : CompleteOutcome) → (beginsEnsures x ≡ true) ↔ (x ≡ normal)
+unfolding beginsEnsures
+ensures_iff_normal_result normal = (λ _. refl, λ _. refl)
+ensures_iff_normal_result panic = (λ h. absurd (false≢true h), λ h. ap beginsEnsures h)
+ensures_iff_normal_result abort = (λ h. absurd (false≢true h), λ h. ap beginsEnsures h)
+
+pub commitsActiveInout : CompleteOutcome → Bool
+commitsActiveInout normal = true
+commitsActiveInout panic = true
+commitsActiveInout abort = true
+
+pub complete_outcomes_commit_active_inout : (x : CompleteOutcome) → commitsActiveInout x ≡ true
+unfolding commitsActiveInout
+complete_outcomes_commit_active_inout normal = refl
+complete_outcomes_commit_active_inout panic = refl
+complete_outcomes_commit_active_inout abort = refl
+
+pub panicCleanup {ℓ} : {A : Type ℓ} → List A → List A
+panicCleanup completed = reverse completed
+
+pub panic_cleanup_reverse_exactly_once {ℓ} : {A : Type ℓ} (completed : List A) →
+  Nodup completed → (panicCleanup completed ≡ reverse completed) × Nodup completed
+unfolding panicCleanup
+panic_cleanup_reverse_exactly_once completed distinct = (refl, distinct)
+
+pub cursorAfterMismatch : ℕ → ℕ
+cursorAfterMismatch cursor = cursor
+
+pub data HostValidation : Type 0 where
+  matched : ℕ → HostValidation
+  mismatch : ℕ → HostValidation
+
+pub validateHost : {Key : Type 0} → Discrete Key → List (Key × Key) → ℕ → Key → Key → HostValidation
+validateHost eq transcript cursor request expected =
+  ite (eq request expected)
+    (ite (dec_lt cursor (length transcript)) (matched (suc cursor)) (mismatch (cursorAfterMismatch cursor)))
+    (mismatch (cursorAfterMismatch cursor))
+
+pub host_mismatch_preserves_cursor : {Key : Type 0} (eq : Discrete Key)
+  (transcript : List (Key × Key)) (cursor : ℕ) (request expected : Key) → request ≢ expected →
+  validateHost eq transcript cursor request expected ≡ mismatch cursor
+unfolding validateHost cursorAfterMismatch
+host_mismatch_preserves_cursor eq transcript cursor request expected h =
+  if_neg (eq request expected) h _ _
+
+pub data CapacityOutcome : Type 0 where
+  fits : CapacityOutcome
+  capacityOverflow : CapacityOutcome
+
+pub record CapacityObservation : Type 0 where
+  outcome : CapacityOutcome
+  allocationRequested : Bool
+  responseConsumed : Bool
+
+pub capacityPreflight : ℕ → ℕ → ℕ → CapacityObservation
+capacityPreflight capacity extent additional =
+  ite (dec_lt capacity (extent + additional))
+    (record { outcome = capacityOverflow; allocationRequested = false; responseConsumed = false })
+    (record { outcome = fits; allocationRequested = true; responseConsumed = true })
+
+pub capacity_overflow_precedes_allocation : (capacity extent additional : ℕ) →
+  capacity < extent + additional → capacityPreflight capacity extent additional ≡
+    record { outcome = capacityOverflow; allocationRequested = false; responseConsumed = false }
+unfolding capacityPreflight
+capacity_overflow_precedes_allocation capacity extent additional h =
+  if_pos (dec_lt capacity (extent + additional)) h _ _
+
+pub data Evaluation : Type 0 where
+  complete : CompleteOutcome → Evaluation
+  bad : Evaluation
+  stopped : Evaluation
+
+pub onFuelExhausted : Evaluation
+onFuelExhausted = stopped
+
+isIncomplete : Evaluation → Type 0
+isIncomplete stopped = Unit {0}
+isIncomplete bad = ⊥
+isIncomplete (complete other) = ⊥
+
+pub fuel_exhaustion_is_incomplete :
+  (onFuelExhausted ≡ stopped) × ((x : CompleteOutcome) → onFuelExhausted ≢ complete x) × (onFuelExhausted ≢ bad)
+unfolding onFuelExhausted isIncomplete
+fuel_exhaustion_is_incomplete = (refl, λ x h. subst isIncomplete h tt, λ h. subst isIncomplete h tt)
+-- Additional properties use the transitions themselves.
+pub host_match_advances_once : {Key : Type 0} (eq : Discrete Key)
+  (xs : List (Key × Key)) (i : ℕ) (k : Key) → i < length xs →
+  validateHost eq xs i k k ≡ matched (suc i)
+unfolding validateHost
+host_match_advances_once eq xs i k h =
+  if_pos (eq k k) refl _ _ ∙ if_pos (dec_lt i (length xs)) h _ _
+
+pub host_past_end_stays : {Key : Type 0} (eq : Discrete Key)
+  (xs : List (Key × Key)) (i : ℕ) (k : Key) → (i < length xs → ⊥) →
+  validateHost eq xs i k k ≡ mismatch i
+unfolding validateHost cursorAfterMismatch
+host_past_end_stays eq xs i k h =
+  if_pos (eq k k) refl _ _ ∙ if_neg (dec_lt i (length xs)) h _ _
+
+pub body_fuel_stops : step body fuelExhausted ≡ terminal incomplete
+unfolding step
+body_fuel_stops = refl
+
+pub ensures_fuel_stops : step ensures fuelExhausted ≡ terminal incomplete
+unfolding step
+ensures_fuel_stops = refl
+
+pub terminal_fuel_stable : (t : Terminal) → step (terminal t) fuelExhausted ≡ terminal t
+unfolding step
+terminal_fuel_stable t = refl
+
+pub return_checks_ensures : step body bodyReturned ≡ ensures
+unfolding step
+return_checks_ensures = refl
+-- Projection of index_record after filtering, key lookup and decoding.
+-- Natural arithmetic models the preflight bounds before a machine write.
+pub data Lookup : Type 0 where
+  existing : ℕ → ℕ → ℕ → Lookup
+  fresh : Lookup
+  skipped : Lookup
+
+pub data Update : Type 0 where
+  saved : ℕ → ℕ → ℕ → ℕ → Update
+  groupLimit : ℕ → Update
+  counterLimit : ℕ → Update
+  ignored : ℕ → Update
+
+pub indexRecord : ℕ → ℕ → ℕ → Lookup → ℕ → Update
+indexRecord cap limit used skipped d = ignored used
+indexRecord cap limit used fresh d =
+  ite (ℕ_discrete used cap) (groupLimit used) (saved (suc used) one d d)
+indexRecord cap limit used (existing n total peak) d =
+  ite (ℕ_discrete n limit) (counterLimit used)
+    (ite (dec_lt (limit - total) d) (counterLimit used)
+      (saved used (suc n) (total + d) (max peak d)))
+
+-- Show why the subtraction guard rules out losing a legitimate update.
+guard_safe : (lim total d : ℕ) → total ≤ lim → (lim < total + d → ⊥) → (lim - total < d → ⊥)
+guard_safe lim total d ht safe tooBig =
+  safe (subst (λ x. x < total + d) (add-sub_of_le ht) (add-lt-add_of_le_of_lt (le_refl total) tooBig))
+
+pub repeat_at_capacity : (cap lim n total peak d : ℕ) →
+  n < lim → total ≤ lim → (lim < total + d → ⊥) →
+  indexRecord cap lim cap (existing n total peak) d ≡ saved cap (suc n) (total + d) (max peak d)
+unfolding indexRecord
+repeat_at_capacity cap lim n total peak d hn ht hs =
+  if_neg (ℕ_discrete n lim) (ne_of_lt hn) _ _ ∙
+    if_neg (dec_lt (lim - total) d) (guard_safe lim total d ht hs) _ _
+
+pub reject_extra_group : (cap lim d : ℕ) → indexRecord cap lim cap fresh d ≡ groupLimit cap
+unfolding indexRecord
+reject_extra_group cap lim d = if_pos (ℕ_discrete cap cap) refl _ _
+
+pub accept_fresh : (cap lim used d : ℕ) → used < cap →
+  indexRecord cap lim used fresh d ≡ saved (suc used) one d d
+unfolding indexRecord
+accept_fresh cap lim used d h = if_neg (ℕ_discrete used cap) (ne_of_lt h) _ _
+
+pub reject_sum_overflow : (cap lim used n total peak d : ℕ) →
+  n < lim → total ≤ lim → lim < total + d →
+  indexRecord cap lim used (existing n total peak) d ≡ counterLimit used
+unfolding indexRecord
+reject_sum_overflow cap lim used n total peak d hn ht hs =
+  if_neg (ℕ_discrete n lim) (ne_of_lt hn) _ _ ∙
+    if_pos (dec_lt (lim - total) d) (sub-lt_left_of_lt-add ht hs) _ _
+
+pub reject_count_overflow : (cap lim used total peak d : ℕ) →
+  indexRecord cap lim used (existing lim total peak) d ≡ counterLimit used
+unfolding indexRecord
+reject_count_overflow cap lim used total peak d = if_pos (ℕ_discrete lim lim) refl _ _
+
+pub filtered_at_capacity : (cap lim d : ℕ) → indexRecord cap lim cap skipped d ≡ ignored cap
+unfolding indexRecord
+filtered_at_capacity cap lim d = refl
+-- Name token classes for csv_fields_push, before storage limits.
+-- Accumulate reversed bytes. The first outside comma ends this projection.
+pub data Token : Type 0 where
+  octet : ℕ → Token
+  comma : Token
+  dq : Token
+
+pub data Field : Type 0 where
+  startName : Field
+  bare : List Token → Field
+  quoted : List Token → Field
+  pending : List Token → Field
+  number : List Token → Field
+  malformed : Field
+
+pub push : Field → Token → Field
+push startName dq = quoted []
+push startName comma = number []
+push startName (octet b) = bare (octet b ∷ [])
+push (bare xs) dq = malformed
+push (bare xs) comma = number xs
+push (bare xs) (octet b) = bare (octet b ∷ xs)
+push (quoted xs) dq = pending xs
+push (quoted xs) comma = quoted (comma ∷ xs)
+push (quoted xs) (octet b) = quoted (octet b ∷ xs)
+push (pending xs) dq = quoted (dq ∷ xs)
+push (pending xs) comma = number xs
+push (pending xs) (octet b) = malformed
+push (number xs) b = number xs
+push malformed b = malformed
+
+pub feed : Field → List Token → Field
+feed s [] = s
+feed s (b ∷ bs) = feed (push s b) bs
+
+pub chunk_invariant : (s : Field) (xs ys : List Token) →
+  feed s (xs ++ ys) ≡ feed (feed s xs) ys
+unfolding feed
+chunk_invariant s [] ys = refl
+chunk_invariant s (x ∷ xs) ys = chunk_invariant (push s x) xs ys
+
+-- Encode a quoted name followed by its delimiter. The opening quote is external.
+pub escapedTail : List Token → List Token
+escapedTail [] = dq ∷ comma ∷ []
+escapedTail (dq ∷ xs) = dq ∷ dq ∷ escapedTail xs
+escapedTail (comma ∷ xs) = comma ∷ escapedTail xs
+escapedTail (octet b ∷ xs) = octet b ∷ escapedTail xs
+
+pub decode_tail : (xs acc : List Token) →
+  feed (quoted acc) (escapedTail xs) ≡ number (reverse_aux xs acc)
+unfolding feed push escapedTail
+decode_tail [] acc = refl
+decode_tail (dq ∷ xs) acc = decode_tail xs (dq ∷ acc)
+decode_tail (comma ∷ xs) acc = decode_tail xs (comma ∷ acc)
+decode_tail (octet b ∷ xs) acc = decode_tail xs (octet b ∷ acc)
+
+pub quoted_round_trip : (xs : List Token) →
+  feed startName (dq ∷ escapedTail xs) ≡ number (reverse xs)
+unfolding feed push
+quoted_round_trip xs = decode_tail xs []
+
+pub invalid_after_quote : (xs : List Token) (b : ℕ) →
+  push (pending xs) (octet b) ≡ malformed
+unfolding push
+invalid_after_quote xs b = refl

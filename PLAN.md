@@ -1,0 +1,98 @@
+# Resume work on an ordinary ANVL program
+
+[AGENTS.md](AGENTS.md) sets the current order of work and the checks for a
+compiler change. [VISION.md](VISION.md) explains how these small programs
+relate to larger applications. Follow the [design handbook](DESIGN.md) to
+the relevant accepted decision when a program's intended behavior is unclear.
+
+## Find the first blocker
+
+On a feature branch, build the CLI from this checkout. Run both corpora
+from the repository root with that exact binary. These examples use Windows
+paths. On Unix, use `./target/release/anvl` in place of the executable.
+
+```powershell
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+python examples/basics/run.py target/release/anvl.exe --compare-lowered
+python examples/basics/run.py target/release/anvl.exe --dir examples/basics/programs --compare-lowered
+```
+
+Start with one failing program in the highest priority area in AGENTS.md.
+If the existing cases pass, try a small ordinary program. For example,
+the [offer query](examples/offer-query/main.anvl) selects the cheapest
+eligible offer per requested group, breaking price ties by lower offer ID.
+
+```powershell
+target/release/anvl.exe run examples/offer-query/main.anvl --std --compare-lowered --unwrap --input examples/offer-query/sample.csv
+python -B examples/offer-query/check.py --anvl target/release/anvl.exe
+```
+
+Challenge the [contract](experiments/process-018/ai-native-contract.md#a-contract-that-survives-replacement)
+before changing the query. The [mixed input](examples/offer-query/sample.csv)
+requests `8,2,5,3,8`. Returning one row per distinct group can pick every
+cheapest eligible offer and still lose the last request. Require one row per
+request in order, with `8,42,99` both first and last. Keep the
+[hand answers and SQLite check](examples/offer-query/check.py) fixed when
+trying a replacement. They also cover both tie orders and duplicate IDs
+on ineligible rows. The example covers a bounded numeric format. General
+CSV parsing and database behavior need separate checks.
+
+## Make a change prove itself
+
+Use the smallest relevant check below in the ordinary program already in
+progress. These are examples, not a requirement to run every experiment.
+
+- **Human and agent feedback.** Give a person the location, cause and a
+  next step in plain language. For tools preserve the same facts, including
+  the code, span, input revision, expected and actual behavior, effects or
+  permissions and confidence in a proposed edit where known. Distinguish
+  unsupported input from a malformed value. A retry must not silently
+  change the program's meaning or authority. Compare correct repairs,
+  regressions, abstentions, retries, time, context and human corrections
+  with the ordinary workflow on the same problems.
+- **An edit that still compiles.** In the [validator](examples/telemetry-validation/validator.anvl)
+  change `>=` to `>` in a test copy. With bounds 10–20 and both flags true,
+  reading 10 changes the result from 0 to 4 without changing the interface
+  or effects. The [existing service test](crates/anvl-service/tests/protocol_service.rs)
+  checks that distinction. Aim to show the failing input and changed result
+  to both clients; don't claim a general counterexample generator.
+- **Compiler and runtime.** Start with a hand answer or independent model,
+  then vary a valid input or generate malformed neighbors. Compare reference,
+  SSA and applicable native/Wasm results, including the reason for failure.
+  Preserve a minimized mismatch and seed as a regression. Exercise relevant
+  resource limits or allocation failure without relaxing the budget.
+- **Optional indexing trial.** Try the [LOG slot or CSV name example](research/feature-comparison-and-prospects-2026.md#from-laws-to-application-checks).
+  Can a simpler representation prevent a bad access and preserve the
+  checked program's errors, memory footprint and ease of repair?
+
+### When a workload needs fault tolerance
+
+Use the same validator to separate a program error from corrupted input.
+With those bounds and flags, one bit can change 10 to 8. Both are valid
+`u8` inputs; the correct results are 0 and 3. A type check alone cannot
+recover the original reading. Compare plain input with an independently
+protected reference or redundant channel in an isolated test. Include an
+actually valid 8, a damaged reference and repeated faults. State what is
+trusted, when to stop safely and how to verify restored service.
+
+For stateful systems, inject a bounded fault, remove it and check both
+convergence to a valid state and continued correct operation. Compare
+against cold restart, including duplicate effects, overhead and recovery
+time. For a critical invariant, state the assumptions of a small independent
+model. For [optional proof trials](research/feature-comparison-and-prospects-2026.md#rattle-research-preview-2026-12-18),
+try AnTT first and keep Lean 4 as a backup for independent comparison.
+Keep hardware error correction, watchdogs, physical testing and certification
+separate from software claims.
+
+## Know when to stop
+
+- Establish the expected answer independently. Separate provisional cases
+  from defects in specified behavior. Reduce a failure to one feature and
+  include a boundary case that would detect a plausible incorrect fix.
+- If a library or application change solves the problem, keep it there.
+  Bring new language features, syntax, semantics or host access to the
+  owner for a decision before implementation.
+- After a compiler fix, rerun the focused test and both corpora. Report the
+  before and after scores, any disagreement between interpreters and what
+  remains blocked. Follow the compiler checks in AGENTS.md before committing.
+  The owner decides when changes reach `main`.

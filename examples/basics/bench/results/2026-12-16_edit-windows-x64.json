@@ -1,0 +1,174 @@
+{
+  "functions": 1000,
+  "repeat": 3,
+  "skipped_toolchains": [],
+  "speedup_goal": 10,
+  "time_targets": [
+    {
+      "metric": "clean_build_s",
+      "kernel": null,
+      "peer": "go-dev",
+      "peer_s": 0.6358193000196479,
+      "target_s": 0.0635819300019648
+    },
+    {
+      "metric": "rebuild_s",
+      "kernel": null,
+      "peer": "go-dev",
+      "peer_s": 0.6249442000407726,
+      "target_s": 0.062494420004077254
+    }
+  ],
+  "results": [
+    {
+      "toolchain": "anvl-dev",
+      "samples": [
+        {
+          "clean_build_s": 2.1848585999687202,
+          "rebuild_s": 0.47063579998211935,
+          "post_edit_run_s": 0.7891626000055112,
+          "edit_to_result_s": 1.2597983999876305,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 1,
+          "position": 1
+        },
+        {
+          "clean_build_s": 0.510854099993594,
+          "rebuild_s": 0.49536099995020777,
+          "post_edit_run_s": 0.7947829000186175,
+          "edit_to_result_s": 1.2901438999688253,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 2,
+          "position": 3
+        },
+        {
+          "clean_build_s": 0.45485480001661927,
+          "rebuild_s": 0.42522739997366443,
+          "post_edit_run_s": 0.8105249999789521,
+          "edit_to_result_s": 1.2357523999526165,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 3,
+          "position": 2
+        }
+      ],
+      "lines": 11006,
+      "ok": true,
+      "detail": "",
+      "clean_build_s": 0.510854099993594,
+      "rebuild_s": 0.47063579998211935,
+      "post_edit_run_s": 0.7947829000186175,
+      "edit_to_result_s": 1.2597983999876305,
+      "clean_check_s": null,
+      "recheck_s": null
+    },
+    {
+      "toolchain": "go-dev",
+      "samples": [
+        {
+          "clean_build_s": 5.355760200007353,
+          "rebuild_s": 0.6115224999957718,
+          "post_edit_run_s": 0.21223549998831004,
+          "edit_to_result_s": 0.8237579999840818,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 1,
+          "position": 2
+        },
+        {
+          "clean_build_s": 0.6251868999679573,
+          "rebuild_s": 0.6934065999812447,
+          "post_edit_run_s": 0.2285853999783285,
+          "edit_to_result_s": 0.9219919999595731,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 2,
+          "position": 1
+        },
+        {
+          "clean_build_s": 0.6358193000196479,
+          "rebuild_s": 0.6249442000407726,
+          "post_edit_run_s": 0.20465049997437745,
+          "edit_to_result_s": 0.82959470001515,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 3,
+          "position": 3
+        }
+      ],
+      "lines": 9008,
+      "ok": true,
+      "detail": "",
+      "clean_build_s": 0.6358193000196479,
+      "rebuild_s": 0.6249442000407726,
+      "post_edit_run_s": 0.21223549998831004,
+      "edit_to_result_s": 0.82959470001515,
+      "clean_check_s": null,
+      "recheck_s": null
+    },
+    {
+      "toolchain": "rust-dev",
+      "samples": [
+        {
+          "clean_build_s": 0.8780720999930054,
+          "rebuild_s": 0.6522553999675438,
+          "post_edit_run_s": 0.09915100003127009,
+          "edit_to_result_s": 0.7514063999988139,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 1,
+          "position": 3
+        },
+        {
+          "clean_build_s": 0.8069002999691293,
+          "rebuild_s": 0.6457889000303112,
+          "post_edit_run_s": 0.09859300003154203,
+          "edit_to_result_s": 0.7443819000618532,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 2,
+          "position": 2
+        },
+        {
+          "clean_build_s": 0.8215090999729,
+          "rebuild_s": 0.7051366000087,
+          "post_edit_run_s": 0.09342270001070574,
+          "edit_to_result_s": 0.7985593000194058,
+          "clean_check_s": null,
+          "recheck_s": null,
+          "ok": true,
+          "detail": "",
+          "trial": 3,
+          "position": 1
+        }
+      ],
+      "lines": 11006,
+      "ok": true,
+      "detail": "",
+      "clean_build_s": 0.8215090999729,
+      "rebuild_s": 0.6522553999675438,
+      "post_edit_run_s": 0.09859300003154203,
+      "edit_to_result_s": 0.7514063999988139,
+      "clean_check_s": null,
+      "recheck_s": null
+    }
+  ]
+}

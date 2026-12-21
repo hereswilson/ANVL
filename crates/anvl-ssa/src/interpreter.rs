@@ -2032,7 +2032,8 @@ fn resume_panic<'program>(
 
 fn enter_edge(frame: &mut Frame<'_>, edge: &Edge) {
     let target = usize::try_from(edge.target().get()).expect("verified block index");
-    let live = frame.uses.live_in[target].clone();
+    let uses = Rc::clone(&frame.uses);
+    let live = &uses.live_in[target];
     let mut remaining = BTreeMap::<(ValueId, Option<(bool, u32)>), usize>::new();
     for argument in edge.arguments() {
         *remaining.entry(edge_key(argument)).or_default() += 1;

@@ -310,6 +310,9 @@ impl Emitter<'_> {
                     )?,
                     _ if kind.float() => self.math_float(kind, primitive, arguments)?,
                     // Each check has one definition and its success edge dominates this use.
+                    Primitive::Binary(B::Add) if self.bounds.proven(guards[0]) => {
+                        self.math_binary(B::Add, left, arguments[1])?
+                    }
                     Primitive::Binary(B::Add | B::Subtract | B::Multiply) => {
                         let n = width(kind)?;
                         let check = guards[0];

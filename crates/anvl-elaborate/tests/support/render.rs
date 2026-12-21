@@ -63,12 +63,14 @@ fn assert_render(
     let Some(Outcome::Return(RuntimeValue::Record { fields, .. })) = output.outcome() else {
         panic!("RenderResult")
     };
+    let [actual_status, used] = fields.as_ref() else {
+        panic!("expected render status and end offset");
+    };
+    assert_eq!(actual_status, &unsigned(IntegerWidth::W8, status.into()));
     assert_eq!(
-        fields.as_ref(),
-        [
-            unsigned(IntegerWidth::W8, status.into()),
-            unsigned(pointer, u128::from(start) + bytes.len() as u128),
-        ]
+        used,
+        &unsigned(pointer, u128::from(start) + bytes.len() as u128),
+        "wrong rendered end offset"
     );
     let [RuntimeValue::Array(actual)] = output.inout_outputs() else {
         panic!("output buffer")
@@ -120,24 +122,29 @@ fn boundaries(target: TargetPointerWidth) {
 
 fn faults(target: TargetPointerWidth) {
     let original = source();
-    for (before, after, wrong) in [
+    for (before, after, reason) in [
         (
-            "var octet = 48_u8;",
-            "var octet = 49_u8;",
-            b"2314".as_slice(),
+            "out[cursor] = 48_u8 + u8(remainder % 10_u64);",
+            "out[cursor] = 49_u8 + u8(remainder % 10_u64);",
+            "complete buffer incl prefix/tail",
         ),
-        ("while divisor > 0_u64", "while divisor > 1_u64", b"120"),
+        (
+            "next = start + digits;",
+            "next = start + digits - 1_usize;",
+            "wrong rendered end offset",
+        ),
     ] {
         assert_eq!(original.matches(before).count(), 1);
         let mutant = original.replace(before, after);
-        for (source, expected) in [
-            (&original, b"1203".as_slice()),
-            (&mutant, wrong),
-            (&original, b"1203".as_slice()),
-        ] {
+        for (source, fault) in [(&original, false), (&mutant, true), (&original, false)] {
             let compiled =
                 compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
-            assert_decimal(source, &compiled, target, 1203, 7, 0, expected);
+            let check = || assert_decimal(source, &compiled, target, 1203, 7, 0, b"1203");
+            if fault {
+                assert_render_fault(check, reason);
+            } else {
+                check();
+            }
         }
     }
 }
@@ -372,14 +379,14 @@ fn quote_invalid_metadata(target: TargetPointerWidth) {
 
 fn quote_faults(target: TargetPointerWidth) {
     let original = quote_source();
-    for (before, after, replacements, input, correct, wrong) in [
+    for (before, after, replacements, input, correct, reason) in [
         (
             "digit + 87_u32",
             "digit + 55_u32",
             1,
             "é".as_bytes(),
             br#""\u00e9""#.as_slice(),
-            br#""\u00E9""#.as_slice(),
+            "complete buffer incl prefix/tail",
         ),
         (
             "human && unit.value >= 127_u32",
@@ -387,7 +394,7 @@ fn quote_faults(target: TargetPointerWidth) {
             2,
             "é".as_bytes(),
             br#""\u00e9""#,
-            "\"é\"".as_bytes(),
+            "wrong rendered end offset",
         ),
         (
             "if value == 34_u32 { escaped = 34_u8; };",
@@ -395,26 +402,29 @@ fn quote_faults(target: TargetPointerWidth) {
             1,
             b"\"",
             br#""\"""#,
-            b"\"\"\"",
+            "wrong rendered end offset",
         ),
     ] {
         assert_eq!(original.matches(before).count(), replacements);
-        assert_ne!(
-            correct, wrong,
-            "fault witness must differ from the contract"
-        );
         let mutant = original.replace(before, after);
-        for (source, expected) in [(&original, correct), (&mutant, wrong), (&original, correct)] {
+        for (source, fault) in [(&original, false), (&mutant, true), (&original, false)] {
             let compiled =
                 compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
-            assert_quote(
-                source,
-                &compiled,
-                target,
-                (input, input.len(), 0, true, 7),
-                0,
-                expected,
-            );
+            let check = || {
+                assert_quote(
+                    source,
+                    &compiled,
+                    target,
+                    (input, input.len(), 0, true, 7),
+                    0,
+                    correct,
+                );
+            };
+            if fault {
+                assert_render_fault(check, reason);
+            } else {
+                check();
+            }
         }
     }
 }
@@ -773,7 +783,7 @@ fn composed_reports_w64() {
     composed_reports(TargetPointerWidth::W64);
 }
 
-fn assert_buffer_fault(check: impl FnOnce()) {
+fn assert_render_fault(check: impl FnOnce(), reason: &str) {
     let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(check))
         .expect_err("deliberate wrong output must fail the unchanged oracle");
     let message = failure
@@ -782,7 +792,7 @@ fn assert_buffer_fault(check: impl FnOnce()) {
         .or_else(|| failure.downcast_ref::<&str>().copied())
         .unwrap_or("");
     assert!(
-        message.contains("complete buffer incl prefix/tail"),
+        message.contains(reason),
         "unrelated failure is not an output-oracle kill: {message}"
     );
 }
@@ -810,7 +820,7 @@ fn report_faults(target: TargetPointerWidth) {
             )
         };
         if fault {
-            assert_buffer_fault(check);
+            assert_render_fault(check, "complete buffer incl prefix/tail");
         } else {
             check();
         }
@@ -843,7 +853,7 @@ fn report_faults(target: TargetPointerWidth) {
             )
         };
         if fault {
-            assert_buffer_fault(check);
+            assert_render_fault(check, "complete buffer incl prefix/tail");
         } else {
             check();
         }

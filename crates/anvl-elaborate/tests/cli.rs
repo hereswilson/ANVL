@@ -139,6 +139,20 @@ fn cli_reports_readable_source_errors_with_locations() {
             "Expected",
         ),
         (
+            "import",
+            "module main;\n// use a comment, not an import\n  use digits::is_digit;\nfn main(b: u8) -> bool !{} { is_digit(b) }\n",
+            "CLI0001",
+            ":3:3:",
+            "This CLI cannot load user modules yet. Remove the import and put the definitions in this file.",
+        ),
+        (
+            "pub-use",
+            "module main;\npub /* use */ use digits::is_digit;\nfn main() -> bool { true }\n",
+            "CLI0001",
+            ":2:15:",
+            "This CLI cannot load user modules yet.",
+        ),
+        (
             "missing-pattern",
             "module main;\nenum Maybe<T> { Some(T), None, }\nfn f(take value: Maybe<bool>) -> bool {\n    match value { Maybe::Some(true) => true, Maybe::None => false, }\n}\n",
             "T3020",
@@ -176,6 +190,7 @@ fn cli_reports_readable_source_errors_with_locations() {
             "ParseDiagnostic {",
             "sha256:",
             "Unsupported(",
+            "LimitExceeded(",
         ] {
             assert!(!error.contains(internal), "{error}");
         }
@@ -186,22 +201,26 @@ fn cli_reports_readable_source_errors_with_locations() {
 fn cli_compilation_input_and_output_share_one_budget() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../examples/telemetry-validation/validator.anvl");
-    let invoke = |command: &str, nodes: usize| {
+    let invoke = |command: &str, nodes: usize, compare: bool| {
         let mut process = Command::new(env!("CARGO_BIN_EXE_anvl"));
         process
             .arg(command)
             .arg(&source)
             .args(["--admission-budget", &format!("{nodes},10000,128")]);
+        if compare {
+            process.arg("--compare-ssa");
+        }
         if command == "run" {
             process.args(["42", "10", "100", "true", "true"]);
         }
         process.output().unwrap()
     };
     let (mut low, mut high) = (1, 100_000);
-    assert!(invoke("run", high).status.success());
+    let compared = |nodes| invoke("run", nodes, true);
+    assert!(compared(high).status.success());
     while low < high {
         let mid = low + (high - low) / 2;
-        let result = invoke("run", mid);
+        let result = compared(mid);
         if result.status.success() {
             high = mid;
         } else {
@@ -211,8 +230,8 @@ fn cli_compilation_input_and_output_share_one_budget() {
         }
     }
     assert!(low > 1);
-    assert_eq!(invoke("run", low).stdout, b"0\n");
-    let failure = invoke("run", low - 1);
+    assert_eq!(compared(low).stdout, b"0\n");
+    let failure = compared(low - 1);
     assert!(!failure.status.success());
     assert!(failure.stdout.is_empty());
     assert!(String::from_utf8_lossy(&failure.stderr).contains("Limit(Nodes)"));
@@ -220,11 +239,17 @@ fn cli_compilation_input_and_output_share_one_budget() {
     assert!(String::from_utf8_lossy(&failure.stderr).contains("reference post-execution"));
     let mut saw_ssa_output_limit = false;
     for nodes in (1..low).rev() {
-        let output = invoke("run", nodes);
+        let output = compared(nodes);
         let error = String::from_utf8_lossy(&output.stderr);
         assert!(!output.status.success());
         assert!(output.stdout.is_empty());
         if error.contains("SSA post-execution") {
+            // With the same budget, the single reference output also fails validation.
+            let plain = invoke("run", nodes, false);
+            assert!(!plain.status.success() && plain.stdout.is_empty());
+            let error = String::from_utf8_lossy(&plain.stderr);
+            assert!(error.contains("reference post-execution"), "{error}");
+            assert!(error.contains("Limit(Nodes)"), "{error}");
             saw_ssa_output_limit = true;
             break;
         }
@@ -237,7 +262,11 @@ fn cli_compilation_input_and_output_share_one_budget() {
         "both engine output checks must consume shared fuel"
     );
     // Compilation alone fits; completed execution is not relabeled as an input failure.
-    assert!(invoke("check", low - 1).status.success());
+    assert!(invoke("check", low - 1, false).status.success());
+    // One output validation fits where two don't. It still consumes fuel.
+    let plain = invoke("run", low - 1, false);
+    assert!(plain.status.success());
+    assert_eq!(plain.stdout, b"0\n");
     eprintln!(
         "CLI validator combined node minimum: {low}; one less rejects post-execution typing without printed result"
     );
@@ -247,6 +276,53 @@ fn example() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .join("examples/quickstart.anvl")
+}
+
+#[test]
+fn comparison_requires_interpreted_run_and_reports_complete_agreement() {
+    let invoke = |command: &str, source: PathBuf, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .env_remove("ANVL_PROFILE_COMPILE")
+            .arg(command)
+            .arg(source)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let plain = invoke("run", example(), &[]);
+    assert!(plain.status.success() && plain.stderr.is_empty());
+    assert_eq!(plain.stdout, b"42\n");
+    let checked = invoke("run", example(), &["--compare-ssa"]);
+    assert!(checked.status.success());
+    assert_eq!(checked.stdout, b"42\n");
+    assert_eq!(checked.stderr, b"ssa: matched\n");
+    let panic = invoke(
+        "run",
+        example()
+            .with_file_name("basics")
+            .join("05_overflow_panics.anvl"),
+        &["--compare-ssa"],
+    );
+    assert_eq!(panic.status.code(), Some(1));
+    assert!(panic.stdout.is_empty());
+    assert_eq!(
+        panic.stderr,
+        b"ssa: matched\nanvl: program panicked: Overflow\n"
+    );
+    for (command, args) in [
+        ("run", &["--native", "--compare-ssa"][..]),
+        ("run", &["--compare-ssa", "--native"]),
+        ("check", &["--compare-ssa"]),
+        ("serve", &["--compare-ssa"]),
+    ] {
+        let bad = invoke(command, example(), args);
+        assert_eq!(bad.status.code(), Some(1));
+        assert!(bad.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&bad.stderr).contains("requires interpreted run"));
+    }
+    let literal = invoke("run", example(), &["--", "--compare-ssa"]);
+    assert_eq!(literal.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&literal.stderr).contains("argument admission failed"));
 }
 
 #[test]
@@ -356,6 +432,50 @@ fn run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner() {
 }
 
 #[test]
+fn run_distinguishes_unsupported_float_parameters_from_malformed_integers() {
+    use std::io::Write;
+    let run = |ty: &str, argument: &str| {
+        let path =
+            std::env::temp_dir().join(format!("anvl-cli-scalar-{}.anvl", std::process::id()));
+        let source = format!("module main; fn main(x: {ty}) -> {ty} {{ x }}");
+        std::fs::File::create_new(&path)
+            .unwrap()
+            .write_all(source.as_bytes())
+            .unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .env_remove("ANVL_PROFILE_COMPILE")
+            .arg("run")
+            .arg(&path)
+            .args(BUDGET)
+            .args(["--", argument])
+            .output()
+            .unwrap();
+        std::fs::remove_file(path).unwrap();
+        output
+    };
+
+    let integer = run("u8", "22");
+    assert!(integer.status.success(), "{integer:?}");
+    assert_eq!(integer.stdout, b"22\n");
+
+    let reject = |ty: &str, argument: &str, reason: &str| {
+        let output = run(ty, argument);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(output.stdout.is_empty(), "{output:?}");
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            format!("anvl: argument admission failed: {reason}\n")
+        );
+    };
+    reject("u8", "22.5", "expected a decimal integer");
+    for ty in ["f64", "f32"] {
+        let reason = format!("command-line input is unsupported for {ty} parameters");
+        reject(ty, "22.5", &reason);
+        reject(ty, "22", &reason);
+    }
+}
+
+#[test]
 fn scalar_cli_does_not_hide_inout_updates() {
     use std::io::Write;
     let path = std::env::temp_dir().join(format!("anvl-cli-inout-{}.anvl", std::process::id()));
@@ -452,6 +572,20 @@ fn cli_defaults_run_without_flags_and_machine_limits_are_configurable() {
         "--host-requests",
         "--report-frames",
     ] {
+        let checked = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("check")
+            .arg(example())
+            .args([flag, "1"])
+            .output()
+            .unwrap();
+        assert_eq!(checked.status.code(), Some(1), "{flag}: {checked:?}");
+        assert!(checked.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8(checked.stderr).unwrap(),
+            format!(
+                "anvl: {flag} does not apply to check because it executes no code. Use --admission-budget for program admission.\n"
+            )
+        );
         for value in ["0", "-1", "no", "18446744073709551616"] {
             let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
                 .arg("run")
@@ -488,6 +622,112 @@ fn cli_defaults_run_without_flags_and_machine_limits_are_configurable() {
 }
 
 #[test]
+fn direct_native_rejects_interpreter_limits_in_either_order() {
+    for flag in [
+        "--transitions",
+        "--frames",
+        "--continuations",
+        "--locals",
+        "--report-frames",
+    ] {
+        for args in [
+            &["--native", flag, "1"][..],
+            &[flag, "1", "--native"],
+            &["--native", "--llvm", flag, "1"],
+            &[flag, "1", "--llvm", "--native"],
+        ] {
+            let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+                .arg("run")
+                .arg(example())
+                .args(["--value-depth", "128"])
+                .args(args)
+                .output()
+                .unwrap();
+            assert_eq!(output.status.code(), Some(1), "{args:?}: {output:?}");
+            assert!(output.stdout.is_empty());
+            assert_eq!(
+                String::from_utf8(output.stderr).unwrap(),
+                format!(
+                    "anvl: {flag} is an interpreter limit and does not apply to run --native. Run without --native and --llvm to use the interpreter.\n"
+                )
+            );
+        }
+    }
+}
+
+#[test]
+fn machine_limit_validation_preserves_values_literals_and_comparison() {
+    for (command, args, reason) in [
+        (
+            "check",
+            &["--frames", "0"][..],
+            "--frames requires a positive finite integer",
+        ),
+        (
+            "run",
+            &["--native", "--locals", "0"],
+            "--locals requires a positive finite integer",
+        ),
+        (
+            "run",
+            &[
+                "--native",
+                "--heap-objects",
+                "10",
+                "--value-bytes",
+                "1024",
+                "--value-elements",
+                "100",
+                "--value-depth",
+                "16",
+                "--trace-events",
+                "10",
+                "--allocator-requests",
+                "10",
+                "--host-requests",
+                "10",
+                "--",
+                "--frames",
+            ],
+            "argument admission failed: arguments must match read-only scalar entry parameters",
+        ),
+        (
+            "run",
+            &["--compare-native", "--transitions", "1"],
+            "reference engine hit Transitions",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .env_remove("ANVL_PROFILE_COMPILE")
+            .arg(command)
+            .arg(example())
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(1), "{args:?}: {output:?}");
+        assert!(output.stdout.is_empty());
+        let error = String::from_utf8(output.stderr).unwrap();
+        assert!(error.contains(reason), "{args:?}: {error}");
+    }
+}
+
+#[test]
+fn usage_explains_which_limits_apply_to_each_mode() {
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl")).output().unwrap();
+    let help = String::from_utf8(output.stderr).unwrap();
+    for scope in [
+        "check FILE.anvl [--workers N] [--admission-budget",
+        "For build, the only limit option is --workers",
+        "serve accepts execution and interpreter limits and applies them to each request",
+        "All positive values of --report-frames currently have the same effect",
+        "run --native rejects interpreter limits",
+        "With --compare-native, interpreter limits apply only to the interpreted run",
+    ] {
+        assert!(help.contains(scope), "{help}");
+    }
+}
+
+#[test]
 fn cli_limit_stops_identify_engines_limits_and_raise_flags() {
     let array =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/basics/03_array_max.anvl");
@@ -496,10 +736,23 @@ fn cli_limit_stops_identify_engines_limits_and_raise_flags() {
         ("--value-elements", "ValueElements"),
         ("--value-bytes", "ValueBytes"),
     ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        let plain = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .env_remove("ANVL_PROFILE_COMPILE")
             .arg("run")
             .arg(&array)
             .args([flag, "1"])
+            .output()
+            .unwrap();
+        assert_eq!(plain.status.code(), Some(1));
+        assert!(plain.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8(plain.stderr).unwrap(),
+            format!("anvl: reference engine hit {limit}; raise {flag}\n")
+        );
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(&array)
+            .args(["--compare-ssa", flag, "1"])
             .output()
             .unwrap();
         let error = String::from_utf8(output.stderr).unwrap();
@@ -515,10 +768,11 @@ fn cli_limit_stops_identify_engines_limits_and_raise_flags() {
         );
         assert!(error.contains(&format!("raise {flag}")), "{error}");
         assert!(!error.contains("execution disagree"), "{error}");
+        assert!(!error.contains("ssa: matched"), "{error}");
         let raised = Command::new(env!("CARGO_BIN_EXE_anvl"))
             .arg("run")
             .arg(&array)
-            .args([flag, "1000000"])
+            .args(["--compare-ssa", flag, "1000000"])
             .output()
             .unwrap();
         assert!(

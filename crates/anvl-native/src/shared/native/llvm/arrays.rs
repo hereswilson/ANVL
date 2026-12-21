@@ -20,12 +20,12 @@ impl Emitter<'_> {
         })
     }
 
-    pub(super) fn array_storage(&self, ir: &mut String) -> Result<Arrays, NativeError> {
+    pub(super) fn array_storage(&mut self, ir: &mut String) -> Result<Arrays, NativeError> {
         let mut arrays = Arrays {
-            parameter: self.exclusive_parameter()?,
             locals: vec![None; self.f.locals.len()],
             ..Arrays::default()
         };
+        arrays.parameter = self.exclusive_parameter(&mut arrays.reloaded)?;
         // A hosted worker enters once and terminates on return or panic.
         // A leaf entry cannot re-enter. Reserve at most one private zero-fill
         // region, retaining the original initializer and the normal stack cap.
@@ -64,7 +64,7 @@ impl Emitter<'_> {
     // the array and an immediate commit for EVERY mutation. A local derived
     // from a dead argument can share its slot without being a write through
     // the argument, so liveness by itself is insufficient.
-    fn exclusive_parameter(&self) -> Result<Option<Reg>, NativeError> {
+    fn exclusive_parameter(&mut self, reloaded: &mut Vec<Reg>) -> Result<Option<Reg>, NativeError> {
         let mut params = self
             .f
             .signature
@@ -83,49 +83,181 @@ impl Emitter<'_> {
             .operands(self.f.blocks[0].parameters)
             .map_err(|_| NativeError::Invalid("entry parameters"))?;
         let root = self.slots.root(entry[index]);
-        let place = self.f.operations.iter().find_map(|op| match *op {
+        let ty = *ty;
+        let mut places = self.f.operations.iter().filter_map(|op| match *op {
             Op::ParameterAddress { result, ordinal: 0 } => Some(result),
             _ => None,
         });
-        if self
-            .f
-            .types
-            .iter()
-            .enumerate()
-            .any(|(i, t)| *t == Some(*ty) && self.slots.root(i as Reg) != root)
-        {
-            return Ok(None);
-        }
+        // The entry commit address and a nested access token can be
+        // distinct SSA registers for the same parameter ordinal.
+        let place = places.next();
+        let nested = places.next();
+        let mut reload = None;
+        let mut calls = false;
         for block in &self.f.blocks {
-            let mut pending = false;
-            for op in &self.f.operations[block.operations.clone()] {
+            let mut pending = None;
+            let body = &self.f.operations[block.operations.clone()];
+            let mut ops = body.iter();
+            while let Some(op) = ops.next() {
                 match *op {
-                    Op::Call { .. } => return Ok(None),
                     Op::Copy { result, source }
-                        if self.slots.root(result) == root && self.slots.root(source) == root => {}
+                        if self.repr(result) == ty
+                            && self.slots.root(source) == self.slots.root(result) => {}
                     Op::Store { address, value }
-                        if pending && Some(address) == place && self.slots.root(value) == root =>
+                        if pending == Some(self.slots.root(value)) && Some(address) == place =>
                     {
-                        pending = false
+                        pending = None
                     }
                     Op::Store { .. } => return Ok(None),
-                    _ if pending => return Ok(None),
+                    _ if pending.is_some() => return Ok(None),
                     Op::ArraySet { base, result, .. }
-                        if self.slots.root(base) == root && self.slots.root(result) == root =>
+                        if self.repr(base) == ty
+                            && self.slots.root(base) == self.slots.root(result) =>
                     {
-                        pending = true
+                        pending = Some(self.slots.root(result));
                     }
-                    _ if verify::result(op).is_some_and(|r| self.slots.root(r) == root) => {
+                    Op::Call {
+                        function: Callee::Direct(id),
+                        arguments,
+                        result,
+                        return_slot,
+                        ..
+                    } => {
+                        calls = true;
+                        let args = self
+                            .f
+                            .call_arguments(arguments)
+                            .map_err(|_| NativeError::Invalid("array call"))?;
+                        let sig = &self.p.functions[id as usize].signature;
+                        if return_slot.is_some() {
+                            let prefix = &body[..body.len() - ops.len() - 1];
+                            if !self.record_step(sig, args, result, prefix.last()) {
+                                return Ok(None);
+                            }
+                            continue;
+                        }
+                        if self.repr(result).scalar_kind().is_none() {
+                            return Ok(None);
+                        }
+                        for (arg, &(kind, mode, _)) in args.iter().zip(&sig.parameters) {
+                            if mode == ParameterMode::Read && kind.scalar_kind().is_some() {
+                                continue;
+                            }
+                            // No second address, indirect argument, or intervening use.
+                            if mode != ParameterMode::Inout
+                                || kind != ty
+                                || reload.is_some()
+                                || ![place, nested].contains(&Some(arg.value))
+                            {
+                                return Ok(None);
+                            }
+                            let Some(&Op::Load { result, address }) = ops.next() else {
+                                return Ok(None);
+                            };
+                            if address != arg.value || !self.reload_commit(&mut ops, result, place)
+                            {
+                                return Ok(None);
+                            }
+                            reload = Some(result);
+                        }
+                    }
+                    Op::Call { .. } => return Ok(None),
+                    _ if verify::result(op)
+                        .is_some_and(|r| self.f.types[r as usize] == Some(ty)) =>
+                    {
                         return Ok(None);
                     }
                     _ => {}
                 }
             }
-            if pending {
+            if pending.is_some() {
                 return Ok(None);
             }
         }
+        let second = reload.map(|r| self.slots.root(r)).filter(|&r| r != root);
+        if self.f.types.iter().enumerate().any(|(i, t)| {
+            *t == Some(ty)
+                && self.slots.root(i as Reg) != root
+                && Some(self.slots.root(i as Reg)) != second
+        }) {
+            return Ok(None);
+        }
+        if let Some(other) = second {
+            // All edges of this type already have coalescing preferences.
+            // With no interference their original roots agree on each edge.
+            if !self.slots.join_reload(ty, root, other) {
+                return Ok(None);
+            }
+            self.account_slot(self.size(ty), self.alignment(ty));
+        }
+        if calls {
+            // Call-containing writers used to allocate the entry group too.
+            self.account_slot(self.size(ty), self.alignment(ty));
+        }
+        reloaded.extend(reload);
         Ok(Some(root))
+    }
+
+    // One small, flat state record passed and returned by address, plus
+    // scalar reads. The local or its forwarded initial value and the call
+    // result are distinct from one another and from the plain array.
+    fn record_step(
+        &self,
+        sig: &Signature,
+        args: &[Argument],
+        result: Reg,
+        prev: Option<&Op>,
+    ) -> bool {
+        let Some(Op::LocalAddress {
+            result: addr,
+            initial,
+            ..
+        }) = prev
+        else {
+            return false;
+        };
+        let Some(id) = sig.result.aggregate_id() else {
+            return false;
+        };
+        let Some(((kind, ParameterMode::Read, _), tail)) = sig.parameters.split_first() else {
+            return false;
+        };
+        let layout = &self.p.layouts[id as usize];
+        layout.size <= 16
+            && !layout.fields.is_empty()
+            && layout.fields.len() <= 16
+            && layout
+                .fields
+                .iter()
+                .all(|field| field.repr.scalar_kind().is_some())
+            && args.first().is_some_and(|a| a.value == *addr)
+            && self.slots.root(*initial) != self.slots.root(result)
+            && *kind == sig.result
+            && tail
+                .iter()
+                .all(|(r, m, _)| *m == ParameterMode::Read && r.scalar_kind().is_some())
+    }
+
+    // Only scalar result copies and the exact reload-to-commit chain.
+    fn reload_commit(
+        &self,
+        ops: &mut std::slice::Iter<'_, Op>,
+        mut current: Reg,
+        place: Option<Reg>,
+    ) -> bool {
+        for op in ops {
+            match *op {
+                Op::Copy { result, .. } if self.repr(result).scalar_kind().is_some() => {}
+                Op::Copy { result, source }
+                    if source == current && self.slots.root(result) == self.slots.root(current) =>
+                {
+                    current = result
+                }
+                Op::Store { address, value } => return Some(address) == place && value == current,
+                _ => return false,
+            }
+        }
+        false
     }
 
     // Caller side. The verified address must be used only in this call and

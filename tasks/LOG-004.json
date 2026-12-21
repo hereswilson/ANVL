@@ -59,12 +59,14 @@
     "tools/runtime-schema-check.ps1",
     "anvl_unified_development_guide_v0_4.md",
     "research/language-feature-inventory-2026.md",
-    "research/feature-design-evidence-audit-2026.md"
+    "research/feature-design-evidence-audit-2026.md",
+    "examples/csv-to-jsonl/**"
   ],
   "acceptance": [
     "Decision 0046 and experiments/log-cli-001/owner-approval-0046.json supply the existing owner approval for the exact log-stream-0.1 contract; retain that repository-owner attestation in completion evidence. Only selected input and inherited output handles are granted. Wider scope needs new approval.",
     "Files/stdin, partial reads/writes, errors and bounded buffers work; host code does not parse, filter or aggregate records.",
-    "owner-approval-startup-and-bindings.json authorizes the exact Copy-only startup proposal and trusted declaration compiler-layer extension, not qualification. Freeze the constructor charge/failure contract; test once-only seed effects including zero, independent nested Copy values, expanded admission/accounting, real source-owned buffers and explicit unsupported-route rejection. Preserve all existing defaults and grants."
+    "owner-approval-startup-and-bindings.json authorizes the exact Copy-only startup proposal and trusted declaration compiler-layer extension, not qualification. Freeze the constructor charge/failure contract; test once-only seed effects including zero, independent nested Copy values, expanded admission/accounting, real source-owned buffers and explicit unsupported-route rejection. Preserve all existing defaults and grants.",
+    "A4 (R08 in experiments/log-cli-001/plan.md) requires live converter tests under Decision 0046 with unchanged log-stream-0.1 grants and limits. Exercise file and stdin, split quotes, UTF-8 and CRLF, EOF, short reads and writes, flush failures and denied access. Preserve accepted output prefixes without replay."
   ],
   "required_outputs": [
     "experiments/log-cli-001/plan.md",

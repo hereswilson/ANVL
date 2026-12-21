@@ -367,6 +367,11 @@ fn generated_signature_shapes_match_independent_c_callers_and_callbacks() {
         ),
     ];
 
+    // Pin each C argument width before zip can silently discard a lane.
+    let lanes = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 0, 2, 2, 1, 1, 1];
+    assert_eq!(shapes.each_ref().map(|s| s.2.len()), lanes);
+    assert_eq!(shapes.each_ref().map(|s| s.3.len()), lanes);
+
     for n in 0..=shapes.len() {
         let parameters = shapes[..n]
             .iter()
@@ -410,7 +415,21 @@ fn generated_signature_shapes_match_independent_c_callers_and_callbacks() {
             })
             .unwrap();
         let support = format!(
-            "{}\nstruct Pair {{uint64_t a;double b;}};struct Pair CC callback({}){{{}struct Pair r={{7,1.5}};return r;}}\nint main(void){{typedef struct Pair(CC*Invoke)(uint64_t);struct Pair r=((Invoke)(uintptr_t)anvl_native_functions[{id}])((uint64_t)(uintptr_t)callback);return r.a!=7||r.b!=1.5;}}",
+            r#"{}
+struct Pair {{uint64_t a;double b;}};
+static unsigned calls;
+struct Pair CC callback({}) {{
+    if (++calls != 1) {{fprintf(stderr,"shape {n} repeated callback\n"); exit(9);}}
+    {}
+    struct Pair r={{11,-2.5}};
+    return r;
+}}
+int main(void) {{
+    typedef struct Pair(CC*Invoke)(uint64_t);
+    struct Pair r=((Invoke)(uintptr_t)anvl_native_functions[{id}])((uint64_t)(uintptr_t)callback);
+    if (calls != 1) {{fprintf(stderr,"shape {n} missing callback\n"); return 8;}}
+    return r.a!=11 || r.b!=-2.5;
+}}"#,
             prelude(),
             if cs.is_empty() {
                 "void".into()
@@ -1271,6 +1290,11 @@ fn integer_reference(bits: u8, signed: bool, operation: usize, a: u128, b: u128)
 #[test]
 fn wider_boundaries_match_the_safe_interpreter_and_independent_checked_arithmetic() {
     use anvl_runtime::{IntegerWidth as W, Outcome, PanicPayload, RuntimeValue as V};
+    use std::fmt::Write as _;
+
+    let operations: [&str; 16] = [
+        "+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", "==", "!=", "<", "<=", ">", ">=",
+    ];
     for bits in [32_u8, 64, 128] {
         for signed in [false, true] {
             let ty = format!("{}{bits}", if signed { "i" } else { "u" });
@@ -1299,10 +1323,11 @@ fn wider_boundaries_match_the_safe_interpreter_and_independent_checked_arithmeti
             }
             values.sort_unstable();
             values.dedup();
-            let width = match bits {
-                32 => W::W32,
-                64 => W::W64,
-                128 => W::W128,
+            // The boundary sets have 12, 13 and 15 distinct values, respectively.
+            let (width, pairs) = match bits {
+                32 => (W::W32, 144),
+                64 => (W::W64, 169),
+                128 => (W::W128, 225),
                 _ => unreachable!(),
             };
             let value = |n: u128| {
@@ -1319,13 +1344,16 @@ fn wider_boundaries_match_the_safe_interpreter_and_independent_checked_arithmeti
                     V::Unsigned { width, value: n }
                 }
             };
-            for (operation, op) in [
-                "+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", "==", "!=", "<", "<=", ">",
-                ">=",
-            ]
-            .iter()
-            .enumerate()
-            {
+            // Link once per type, but keep each operator in its own bounded child.
+            let mut objects = Vec::new();
+            let mut source = prelude();
+            source.push_str(
+                r#"struct Case { uint64_t a, ahi, b, bhi, lo, hi, valid; };
+int main(int argc, char **argv) {
+    if (argc != 2) return 8;
+"#,
+            );
+            for (operation, op) in operations.into_iter().enumerate() {
                 let p = lowered(&format!(
                     "module main;fn main(x:{ty},y:{ty})->{} !{{panic}}{{x{op}y}}",
                     if operation >= 10 { "bool" } else { &ty }
@@ -1381,14 +1409,46 @@ fn wider_boundaries_match_the_safe_interpreter_and_independent_checked_arithmeti
                         ));
                     }
                 }
-                let object = super::codegen::primitive_probe(&p, Optimization::Speed);
-                let source = format!(
-                    "{}\nextern void CC primitive_probe(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t*);struct Case {{uint64_t a,ahi,b,bhi,lo,hi,valid;}};const struct Case cases[]={{{}}};int main(void){{for(unsigned i=0;i<{};++i){{const struct Case *c=cases+i;uint64_t got[3];primitive_probe(c->a,c->ahi,c->b,c->bhi,got);if(got[0]!=c->lo||got[1]!=c->hi||got[2]!=c->valid){{fprintf(stderr,\"wide case %u failed\\n\",i);return 7;}}}}return 0;}}",
-                    prelude(),
-                    rows.join(","),
-                    rows.len()
+                assert_eq!(rows.len(), pairs, "{ty} {op}");
+                let name = format!("primitive_probe_{operation}");
+                objects.push(super::codegen::named_primitive_probe(
+                    &p,
+                    Optimization::Speed,
+                    &name,
+                ));
+                writeln!(
+                    source,
+                    r#"    if (strcmp(argv[1], "{op}") == 0) {{
+        extern void CC {name}(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t*);
+        static const struct Case cases[] = {{
+{}
+        }};
+        unsigned i;
+        for (i = 0; i < sizeof cases / sizeof cases[0]; ++i) {{
+            const struct Case *c = cases + i;
+            uint64_t got[3] = {{~c->lo, ~c->hi, ~c->valid}};
+            {name}(c->a, c->ahi, c->b, c->bhi, got);
+            if (got[0] != c->lo || got[1] != c->hi || got[2] != c->valid) {{
+                fprintf(stderr, "wide {ty} %s case %u failed\n", argv[1], i);
+                return 7;
+            }}
+        }}
+        printf("{operation}:%u", i);
+        return 0;
+    }}"#,
+                    rows.join(",\n")
+                )
+                .unwrap();
+            }
+            source.push_str("    return 8;\n}\n");
+            let objects = objects.iter().map(Vec::as_slice).collect::<Vec<_>>();
+            let driver = Driver::new(&objects, &source);
+            for (operation, op) in operations.into_iter().enumerate() {
+                assert_eq!(
+                    driver.success(&[op.to_owned()]),
+                    format!("{operation}:{pairs}"),
+                    "{ty} {op}"
                 );
-                Driver::new(&[&object], &source).success(&[]);
             }
         }
     }

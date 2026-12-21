@@ -130,6 +130,10 @@ impl Emitter<'_> {
             .map_err(|_| NativeError::Invalid("entry parameters"))?;
         for (&r, &(repr, mode, ref wire)) in params.iter().zip(&sig.parameters) {
             if wire.class == WireClass::Address {
+                if self.storage.borrows(r) {
+                    args.push(format!("ptr {}", reg(r)));
+                    continue;
+                }
                 let name = if mode == ParameterMode::Inout {
                     let v = format!("%inout{inout}");
                     inout += 1;
@@ -166,7 +170,9 @@ impl Emitter<'_> {
     pub(super) fn return_value(&mut self, r: Reg) -> Result<(), NativeError> {
         let sig = &self.f.signature;
         if sig.result_wire.class == WireClass::Address {
-            self.copy("%return", &reg(r), sig.result);
+            if self.storage.result != Some(r) {
+                self.copy("%return", &reg(r), sig.result);
+            }
             self.out.push_str("  ret void\n");
         } else {
             let words = self.encode(sig.result, &sig.result_wire, &reg(r))?;

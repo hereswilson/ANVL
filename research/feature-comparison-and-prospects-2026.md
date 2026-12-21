@@ -41,9 +41,11 @@ The evidence below is scoped to the linked workloads.
 | --- | --- | --- |
 | Faster verified changes | Less time from assignment through independent acceptance, including setup, retries and review. Report completion, failures and safe abstentions alongside median and tail time. | **Inconclusive.** The [original trial](../experiments/agent-usability-001/results.json) recorded 63 and 65 secure successes per 100. Repeat matched edits with identical checker inputs and hidden caller tests. |
 | Fewer escaped defects | Fewer defects found after acceptance per accepted change, by severity, over the same follow-up window. Count planted faults caught before acceptance separately. | **Prevention demonstrated on examples.** The [stats tests](../crates/anvl-elaborate/tests/programs.rs) now catch two out-of-range values and a bad merge. Establish a follow-up baseline before claiming fewer escapes. |
+| Catch faults earlier | Compare fixed cases with each added check on the same planted faults. Record which check catches each fault first, misses, diagnosis time and extra runtime. | Use the [testing walkthrough](../examples/testing/README.md) for unit, integration, end-to-end, seeded property-based and bounded model-based tests. The CLI finds 8 for the faulty byte mask and `FW` for the bank fault. Compare diagnosis cost next. Keep finite byte enumeration separate from [formal verification of seven model obligations](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md). |
 | Fewer tokens per verified change | Divide total model input and output across all attempts, including failures and retries, by verified changes. Report missing usage and zero completions as unavailable. | **Open.** Compare source search with [`anvl impact`](../README.md#see-which-callers-might-change) on the same edits. Include tool context and actual model usage. Pair with review time under [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md). |
 | Less human review effort | Less independent human review and rework time at equal or better accuracy. Count missed impacts and false alarms on blinded examples. | **Open.** The [pilot](../experiments/agent-workflow-closure-001/README.md) explains the original 0/20 agent impact score and grading limits. Measure humans on changed, unchanged and invalid edits. |
 | Competitive builds and execution | [Targets](../examples/basics/PERFORMANCE-GOALS.md) include a 300 ms one-function rebuild, 1 s edit to run and release time ≤1.10× checked Rust on geometric mean, ≤1.5× on the worst kernel. Keep memory and size visible. | **Partial.** [Compact Windows packages](../examples/basics/bench/README.md#compact-packages-december-13-2026) were 95.7% smaller at the median and took 16.5% less time across the six kernels. The 809 kB median beats Go's size. Time remains 1.53× checked Rust overall and 2.60× on particles. Profile the remaining launch cost and reuse of unchanged work. Cranelift still needs full-size array support. |
+| Deployment efficiency | Reach the first validated result with fewer shipped bytes, less time or less memory at equal behavior and isolation. Account for build and host costs separately. | **Partial.** The [Windows telemetry baseline](../examples/basics/bench/README.md#deployment-efficiency) measures an 830,588-byte executable and a 9,970-byte offline page. Test the cost of the fixed Wasm memory page with admission and adapters intact. Steady memory and device results remain open. |
 | Easier maintenance | A different maintainer completes a follow-up change correctly with less time, help and rework. Verify affected clients and one unchanged client. | **Open.** Use [LOG R03/R07](../experiments/log-cli-001/plan.md) when two applications share a module. Change the parser once and rerun both clients against independent fixtures. |
 
 **When goals conflict**, keep the simpler working default if evidence is
@@ -270,7 +272,7 @@ the current direction. A closed task alone cannot promote a row.
 | Trace conformance · P08/B10 | Trial | [Worker histories](../crates/anvl-host/tests/worker_protocol.rs) give a baseline. A temporary Python check at `166936e` matched 90 runs and rejected 288 altered copies. The check was not retained and [Spock](https://github.com/leostera/spock) was not run. | Compare an independent model, TLC and Spock on identical histories. Accept both legal race winners. Reject missing, duplicate, wrong-value and post-revocation effects even with the same final status. Retain the smallest failing input and compare cost. |
 | Deterministic simulation · F25–F27/B5 | Deferred | [Scripted host calls](../crates/anvl-runtime/tests/live_dispatch.rs) exercise callbacks. The [scheduling comparison](../experiments/memory-model-001/concurrency-comparison-plan.md) remains open. | When a real concurrent consumer needs it, control time, randomness, scheduling, I/O and allocation failure. Replay a failing seed against an independent history and check real targets separately. |
 | Independent semantic checks · F32/B10 | Demonstrated | [Fixed expectations and a read-to-take mutation](../crates/anvl-ssa/tests/independent_semantics.rs) check both interpreters. [Lean coverage](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) has seven scoped obligations. | Keep independent answers and reject meaningful mutants. Extend proofs only with an explicit statement, assumptions and correspondence to executable behavior. |
-| Application regressions · F32/B10 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](feature-comparison-and-prospects-2026.md#idea-gap-review). | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](../experiments/process-018/quality-metrics.md) separately. |
+| Application regressions · F32/B10 | Partial | [CLI tests](../crates/anvl-elaborate/tests/programs.rs) cover signed endpoints, both just-outside errors and Windows newlines. They caught both widened limits and the [merged defect](feature-comparison-and-prospects-2026.md#idea-gap-review). [Runner regressions](../crates/anvl-elaborate/tests/testing_cli.rs) check that reversing the bank rejection order yields the shortest failing trace `FW`. | Compare merged-only testing with checking each parent as well. Keep the extra work only if it catches missed interactions or shortens diagnosis. Track [quality experiments](../experiments/process-018/quality-metrics.md) separately. |
 | Predictable resource costs · F19/F33/B10 | Partial | [Affine flow](../crates/anvl-type/tests/affine_flow.rs) checks moves. [Storage policy](../spec/decisions/0023-profile-explicit-memory-architecture.md) excludes implicit collectors. These facts do not bound latency. | Compare equivalent checked workloads across supported targets. Report shipped bytes including adapters, startup, throughput, p95/p99, peak and steady memory, allocations and unsupported cases. |
 | Bounded refinements · F24/B6 | Deferred | [Executable contracts](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) cover a restricted expression set. | When a real invariant repeatedly needs runtime checks, compare a bounded proof with the existing contract. Measure checking time and diagnostic quality. |
 | General effect handlers · F24/B6 | Deferred | [Closed effects](../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) remain the baseline. | Require an application where ordinary composition fails. Test cleanup, cancellation and authority before considering an extension. |
@@ -1352,6 +1354,129 @@ Existing coverage found during this update includes SPARK anti-aliasing/ownershi
 Hazel typed holes and diagnostics, Unison identity/refactoring, and
 RI-LIVE-ENVIRONMENT's Smalltalk lineage. Other rows link a relevant research home,
 not a claim that that home already completed a study of the new comparator.
+
+### Rattle research preview, 2026-12-18
+
+**F24, F32 and F34 · B8 and B10.** Reuse the [zlib experiment](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md)
+design. Check several implementations against one small independent
+specification. For ANVL, replay a codec through both interpreters and
+native code, then corrupt one output byte to check the oracle. Compare
+fresh and edited builds after changing a helper body and then its contract.
+Record which obligations each edit invalidates.
+
+The [sub-100 ms incremental build goal](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md)
+is not a measurement. [Interactive rechecking](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/REFERENCE.md)
+gives no verdict and `--unproved --incremental` skips proofs. The
+[opt-in benchmark](../examples/basics/bench/README.md#experimental-rattle-comparator)
+requests proofs and checks answers separately. No Rattle results yet.
+
+The [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md)
+checks overflow but trusts desugaring. The [backend theorem](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/backend/refinement/README.md)
+relates Rattle MIR to a model of x86-64 Linux, excludes foreign code and
+allows resource failure. The [trusted base](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md)
+includes the frontend, AnTT, driver and proof and build caches. Neither
+AnTT nor that backend establishes correspondence with ANVL semantics.
+[Decision 0037](../spec/decisions/0037-bounded-mechanized-assurance-bridge.md)
+covers seven test-only Lean model obligations and remains unchanged.
+
+Use [AnTT first for optional proof exploration](AnvlProofs.antt) and Lean 4
+as the backup for independent comparison on shared claims. Leave any
+disagreement open. Both the model and the [Lean crosscheck](../experiments/mechanized-assurance-001/lean/Crosscheck.lean)
+address two missed faults. An in-bounds host match advances exactly once.
+Exhausting fuel during the body yields an incomplete result.
+The LOG model covers group updates after filtering, decoding and key lookup.
+The CSV model covers first-field tokens before storage limits, including
+quoted fields split across chunks. Neither proves the whole application.
+
+From the repository root, use `antt` and `antt-core` from the
+[pinned upstream revision](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md) on `PATH`.
+Set `ANTT_LIB` to the absolute path of its `antt/lib` directory.
+
+```sh
+(
+  set -eu
+  test -f "$ANTT_LIB/antt-project.json"
+  trial=$(mktemp -d)
+  mkdir "$trial/src"
+  cp research/AnvlProofs.antt "$trial/src/Lib.antt"
+  cd "$trial"
+  python3 - "$ANTT_LIB" > antt-project.json <<'PY'
+import json, sys
+json.dump({"name": "anvl", "mounts": {"std": sys.argv[1]}}, sys.stdout)
+PY
+  export ANTT_CACHE_DIR="$PWD/cache"
+  antt check src && antt-core --kernel both "$ANTT_CACHE_DIR"
+)
+```
+
+This adds no gate, embedded checker or dependency. Upstream
+[pins nightly-2026-08-15](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/rust-toolchain.toml)
+and requires `overflow-checks = true` when embedding to prevent unsound
+proofs from wrapping arithmetic.
+
+### From laws to application checks
+
+For B8 and B10, combine [Bend's separation of laws and proofs](../experiments/process-018/bend-lean.md#other-bend-2-ideas-shared-routing-not-feature-duplication)
+with [Rattle's shared specification](#rattle-research-preview-2026-12-18).
+Start with the [human-owned contract](../experiments/process-018/ai-native-contract.md#a-contract-that-survives-replacement).
+Developer alpha comes first. These optional trials add no gate.
+
+- **CSV.** Compare [actual name storage](../examples/csv-to-jsonl/fields.anvl)
+  with the [token model](AnvlProofs.antt), accounting for its reversed
+  accumulator. For the [quoted comma fixture](../experiments/log-cli-001/csv_fixtures.py),
+  expect `a,b` as the exact byte sequence `61 2c 62` in hex. Change
+  one stored byte without changing the length and require the byte check
+  to fail. A space after the closing quote should produce a structure
+  error on line 2 and no row.
+  A proposed next step is to generate an AnTT obligation for the store
+  from actual compiler output and review the translation independently.
+- **LOG.** Replay the [capacity cases](../experiments/log-cli-001/live-cli/worker_tests.py)
+  against [group updates](../examples/log-analysis/application.anvl).
+  With 4,096 groups, a second sample of 9 ms for `g1000` contributes once,
+  giving count 2, sum 10 ms and maximum 9 ms. A new group on line 4,097
+  must yield `group_limit` with no report.
+
+Track which assumptions connect the contract, function body, lowered code
+and optimized output. Change each separately. Recheck affected claims,
+including callers after a contract change and executable behavior after
+optimization. Validate reuse against a fresh check and retain existing
+checks until removing one is demonstrably safe. Compare with today's tests
+on the same faults, recording edit cost, faults only one method catches
+and effort to repair the code and proofs.
+
+**Optional design comparison for F24/B6.** Start with today's affine
+ownership and access rules (`take`, `read`, `inout`), enums, exhaustive
+matches, `Option`, `Result`, `?` and checked indexing. Compare ways to
+write the same change using inference, immutability by default, expressions,
+explicit effects, composition and compile-time evaluation. Does reducing
+helper and macro boilerplate make human review, diagnosis and repair
+easier? Measure edit latency too. Prefer the simplest clear version.
+
+Where a repeated gap remains, try a bounded refinement tying an index to
+the live length of a particular collection. Compare [F* refinements](https://fstar-lang.org/tutorial/book/part1/part1_getting_off_the_ground.html)
+and [Rattle ghost fields](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/REFERENCE.md#invariants-and-models).
+In the proposed trial, prove invariants at construction and on every
+update. Proof-only fields must never drive runtime decisions. Verify their
+erasure in the emitted code and data layout. This leaves general dependent
+types open and keeps the existing proof scope and alpha checks unchanged.
+
+- In LOG, compare the compact empty marker `4096` with an enum for an
+  empty cell or an occupied cell carrying a bounded index. Check
+  `used <= 4096` and `slot < used` for each occupied cell. With `used = 2`,
+  slot 1 is live, slot 2 is stale despite fitting the array, and 5000
+  exceeds capacity. Preserve the table footprint and error behavior.
+- In CSV, keep the `length < 256` guard on `name[length]`. The decoded
+  byte count saturates at 257 so the parser can flag an overlong name
+  while still checking structure. Only consider removing a second bounds
+  check if the compiler emits one and proves it cannot fail.
+
+Independently check any supplied proof. At the access itself the facts
+must still apply to the same buffer and index, including after mutations
+through aliases. When uncertain, retain the check and panic order. Follow
+the specification for known failures and diagnostics. Keep [Decision 0054](../spec/decisions/0054-shared-native-lowering.md)
+in force with no unsafe opt-out. Compare the compiled candidate against
+the checked baseline on identical inputs, measuring code size, layout,
+runtime and build cost.
 
 ## Integration candidate view
 

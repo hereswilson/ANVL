@@ -8,6 +8,8 @@ use std::time::Instant;
 #[path = "support/admission_alloc.rs"]
 #[allow(dead_code)]
 mod allocation;
+#[path = "support/preflight_source.rs"]
+mod preflight_source;
 #[global_allocator]
 static ALLOCATOR: allocation::CountedSystem = allocation::CountedSystem;
 
@@ -26,13 +28,9 @@ fn main() {
     let maximum: usize = args[2].parse().unwrap();
     assert!((64..=65536).contains(&maximum));
     let kernel = std::fs::read_to_string(&args[1]).unwrap();
-    // Reuse the real two kernel functions, not a Rust reimplementation. Other
-    // unrelated kernel functions and all compilation/input preparation are excluded.
-    let start = kernel.find("fn valid_utf8(").unwrap();
-    let end = kernel.find("fn decimal(").unwrap();
+    let [utf8, preflight] = preflight_source::functions(&kernel);
     let source = format!(
-        "module main;\n{}\nfn main(input: [u8; 65536], end: usize) -> u8 !{{panic}} {{ preflight(input, 0_usize, end, 65536_usize, 32_usize) }}",
-        &kernel[start..end]
+        "module main;\n{utf8}\n{preflight}\nfn main(input: [u8; 65536], end: usize) -> u8 !{{panic}} {{ preflight(input, 0_usize, end, 65536_usize, 32_usize) }}"
     );
     let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
     println!(

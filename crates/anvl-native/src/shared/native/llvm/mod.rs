@@ -59,6 +59,7 @@ fn module(
 ) -> Result<String, NativeError> {
     let layouts = layout::collect(p)?;
     let tagged = aggregate::tagged_layouts(p);
+    let analysis = storage::Analysis::new(p);
     let mut ir = format!("target triple = \"{}\"\n", p.target.triple());
     ir.push_str(
         "declare i64 @anvl_argument_low(i64)
@@ -112,6 +113,8 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
             tagged: &tagged,
             drop_budget: Limits::default().blocks,
             slots: slots::Slots::default(),
+            storage: storage::Plan::default(),
+            bounds: loop_bounds::Plan::default(),
             arrays: arrays::Arrays::default(),
             out: String::new(),
             allocas: String::new(),
@@ -121,7 +124,7 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
         if id == 0 {
             emitter().copy_functions(&mut ir);
         }
-        emitter().function(&mut ir, site_starts[id])?;
+        emitter().function(&mut ir, site_starts[id], &analysis)?;
         if id == p.entry as usize {
             emitter().entry(&mut ir)?;
         }
@@ -152,6 +155,8 @@ struct Emitter<'a> {
     tagged: &'a [bool],
     drop_budget: usize,
     slots: slots::Slots,
+    storage: storage::Plan,
+    bounds: loop_bounds::Plan,
     arrays: arrays::Arrays,
     out: String,
     allocas: String,
@@ -212,13 +217,19 @@ impl Emitter<'_> {
             .unwrap();
         }
     }
-    // Even a temporary used on a loop backedge is allocated exactly once.
-    fn allocate(&mut self, address: &str, size: usize, alignment: usize) {
+    // Retain the original admission bound even when storage is forwarded.
+    fn account_slot(&mut self, size: usize, alignment: usize) {
         let bytes = size.max(1);
         let align = alignment.max(8);
         self.stack = self
             .stack
             .saturating_add(bytes.saturating_add(align - 1) & !(align - 1));
+    }
+    // Even a temporary used on a loop backedge is allocated exactly once.
+    fn allocate(&mut self, address: &str, size: usize, alignment: usize) {
+        self.account_slot(size, alignment);
+        let bytes = size.max(1);
+        let align = alignment.max(8);
         writeln!(
             self.allocas,
             "  {address} = alloca i8, i64 {bytes}, align {align}"
@@ -239,9 +250,24 @@ impl Emitter<'_> {
         ir.push_str("}\n");
         Ok(())
     }
-    fn function(mut self, ir: &mut String, first_site: u32) -> Result<(), NativeError> {
+    fn function(
+        mut self,
+        ir: &mut String,
+        first_site: u32,
+        analysis: &storage::Analysis<'_>,
+    ) -> Result<(), NativeError> {
         self.slots = slots::Slots::plan(self.f, self.p, self.tagged)?;
         self.arrays = self.array_storage(ir)?;
+        self.bounds = loop_bounds::Plan::new(self.f, self.p.target.pointer_width());
+        let no_shared_locals = self.arrays.locals.iter().all(Option::is_none);
+        self.storage = storage::Plan::for_function(
+            analysis,
+            self.id,
+            |r| self.slots.root(r),
+            |r| {
+                self.arrays.parameter != Some(r) && self.arrays.large != Some(r) && no_shared_locals
+            },
+        );
         for (i, repr) in self.f.types.iter().enumerate() {
             if let Some(r) = repr {
                 let slot = self.slots.root(i as Reg);
@@ -249,6 +275,15 @@ impl Emitter<'_> {
                     writeln!(
                         self.allocas,
                         "  %r{i} = getelementptr i8, ptr %r{slot}, i64 0"
+                    )
+                    .unwrap();
+                } else if self.storage.borrows(slot) {
+                    self.account_slot(self.size(*r), self.alignment(*r));
+                } else if let Some(offset) = self.storage.return_offset(slot) {
+                    self.account_slot(self.size(*r), self.alignment(*r));
+                    writeln!(
+                        self.allocas,
+                        "  %r{i} = getelementptr i8, ptr %return, i64 {offset}"
                     )
                     .unwrap();
                 } else if self.arrays.parameter == Some(slot) {
@@ -269,7 +304,9 @@ impl Emitter<'_> {
             }
         }
         for (i, r) in self.f.locals.iter().enumerate() {
-            if self.arrays.locals[i].is_none() {
+            if self.storage.argument(i).is_some() {
+                self.account_slot(self.size(*r), self.alignment(*r));
+            } else if self.arrays.locals[i].is_none() {
                 self.allocate(&format!("%local{i}"), self.size(*r), self.alignment(*r));
             }
         }
@@ -318,7 +355,9 @@ impl Emitter<'_> {
                 slot,
                 initial,
             } => {
-                let local = if let Some(root) = self.arrays.locals[slot as usize] {
+                let local = if let Some(value) = self.storage.argument(slot as usize) {
+                    reg(value)
+                } else if let Some(root) = self.arrays.locals[slot as usize] {
                     reg(root)
                 } else {
                     let local = format!("%local{slot}");
@@ -331,7 +370,7 @@ impl Emitter<'_> {
                 self.store("ptr", &format!("%inout{ordinal}"), &reg(result))
             }
             Op::Load { result, address } => {
-                if self.arrays.reloaded.contains(&result) {
+                if self.arrays.reloaded.contains(&result) || self.storage.reloaded(result) {
                     return Ok(());
                 }
                 let from = self.load("ptr", &reg(address));
@@ -397,6 +436,9 @@ impl Emitter<'_> {
                 writeln!(self.out,"  call void @anvl_panic(i64 {id}, i64 {tag}, i64 {data}, ptr {ptr}, i64 {len})\n  unreachable").unwrap();
             }
             End::Jump(_) => writeln!(self.out, "  br label %e{i}_0").unwrap(),
+            End::Guard { check, .. } if self.bounds.proven(*check) => {
+                writeln!(self.out, "  br label %e{i}_0").unwrap();
+            }
             End::Branch { .. } | End::Guard { .. } => {
                 let c = match end {
                     End::Branch { condition, .. } => {

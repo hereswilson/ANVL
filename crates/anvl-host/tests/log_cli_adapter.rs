@@ -3,19 +3,25 @@
 
 #[path = "../examples/support/log_cli_adapter.rs"]
 mod adapter;
+#[path = "../../../examples/csv-to-jsonl/controller_source.rs"]
+mod csv;
+#[path = "../examples/support/log_cli_program.rs"]
+mod program;
 
-use adapter::{AdapterEvidence, AdapterFailure, execute_source};
-use anvl_elaborate::{CompilationLimits, LiveBoundaryPhase};
+use adapter::{AdapterEvidence, AdapterFailure, execute_controller, execute_source};
+use anvl_elaborate::{CompilationLimits, ElaborationLimits, LiveBoundaryPhase};
 use anvl_runtime::{
-    IntegerWidth, LiveOutputState, MachineLimits, RuntimeValue, TargetPointerWidth, TypedOutcome,
+    IntegerWidth, LiveOutputState, MachineLimits, ReferenceCostPolicy, RuntimeValue,
+    TargetPointerWidth, TypedOutcome,
 };
-use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits, SemanticLimits};
 use std::io::{self, Cursor, ErrorKind, Read, Write};
 
 #[derive(Default)]
 struct Sink {
     bytes: Vec<u8>,
     writes: usize,
+    offers: Vec<Vec<u8>>,
     flushes: usize,
     first_prefix: Option<usize>,
     fail_write: Option<(usize, ErrorKind)>,
@@ -25,6 +31,7 @@ struct Sink {
 impl Write for Sink {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         self.writes += 1;
+        self.offers.push(bytes.to_vec());
         if let Some((call, kind)) = self.fail_write
             && self.writes == call
         {
@@ -348,4 +355,362 @@ fn later_stdout_write_invalidates_previous_flush_and_zero_cap_emits_nothing() {
         evidence.source.unwrap().output().state(),
         LiveOutputState::Stopped { .. }
     ));
+}
+
+struct SplitInput<'a> {
+    chunks: &'a [&'a [u8]],
+    reads: usize,
+}
+
+impl Read for SplitInput<'_> {
+    fn read(&mut self, destination: &mut [u8]) -> io::Result<usize> {
+        let chunk = self.chunks.get(self.reads).copied().unwrap_or_default();
+        self.reads += 1;
+        destination[..chunk.len()].copy_from_slice(chunk);
+        Ok(chunk.len())
+    }
+}
+
+struct ControllerCase<'a> {
+    chunks: &'a [&'a [u8]],
+    reads: usize,
+    code: u128,
+    stdout: &'a [u8],
+    stdout_offers: &'a [&'a [u8]],
+    stdout_flushes: usize,
+    fail_stdout_flush: bool,
+    diagnostic: &'a [u8],
+}
+
+fn controller_profile() -> (CompilationLimits, MachineLimits, AdmissionLimits) {
+    // Same fixed compile, admission, output and reference work profile as the
+    // bounded worker. This call supplies Rust handles directly.
+    let compile = CompilationLimits {
+        max_source_bytes: 131_072,
+        max_declarations: 128,
+        max_resolution_input_bytes: 131_072,
+        type_check: anvl_type::TypeLimits::new(128, 100_000, 1024, 4096, 128, 4096, 262_144)
+            .unwrap(),
+        semantic: SemanticLimits::new(
+            128, 8192, 8192, 131_072, 8192, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512,
+            524_288,
+        )
+        .unwrap(),
+        elaboration: ElaborationLimits::new(64, 8192, 128),
+        ..CompilationLimits::default()
+    };
+    let limits = MachineLimits::generous()
+        .with_transitions(16_000_000)
+        .with_value_elements(768_000_000)
+        .with_value_bytes(1_073_741_824);
+    let admission = AdmissionLimits::new(16_000_000, 10_000, 128).unwrap();
+    (compile, limits, admission)
+}
+
+fn check_controller(source: &str, arguments: Vec<RuntimeValue>, case: ControllerCase<'_>) {
+    let mut input = SplitInput {
+        chunks: case.chunks,
+        reads: 0,
+    };
+    let mut stdout = Sink {
+        first_prefix: Some(3),
+        fail_flush: case.fail_stdout_flush.then_some(ErrorKind::Other),
+        ..Sink::default()
+    };
+    let mut stderr = Sink::default();
+    let (compile, limits, admission) = controller_profile();
+    let evidence = execute_controller(
+        true,
+        source.as_bytes(),
+        TargetPointerWidth::W64,
+        arguments,
+        &mut input,
+        &mut stdout,
+        &mut stderr,
+        8_388_608,
+        compile,
+        limits,
+        &mut AdmissionBudget::new(admission),
+        &mut AdmissionBudget::new(admission),
+        ReferenceCostPolicy::ElementChargeV2,
+    );
+
+    // In these cases the diagnostic has one write and one flush.
+    let calls = (case.reads + case.stdout_offers.len() + case.stdout_flushes + 2) as u64;
+    assert_return(&evidence, case.code, IntegerWidth::W8, calls);
+    assert_eq!(input.reads, case.reads);
+    assert_eq!(stdout.bytes, case.stdout);
+    assert_eq!(stderr.bytes, case.diagnostic);
+    assert_eq!(
+        stdout.offers.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+        case.stdout_offers
+    );
+    assert_eq!(stderr.offers, [case.diagnostic.to_vec()]);
+    assert_eq!((stdout.flushes, stderr.flushes), (case.stdout_flushes, 1));
+    assert_eq!(evidence.stdout_bytes, case.stdout.len() as u64);
+    assert_eq!(evidence.stderr_bytes, case.diagnostic.len() as u64);
+    assert_eq!(
+        evidence.stdout_flushed,
+        case.stdout_flushes == 1 && !case.fail_stdout_flush
+    );
+
+    let output = evidence.source.as_ref().unwrap().output();
+    let summary = output.summary();
+    assert_eq!(
+        (summary.host_attempts, summary.host_responses),
+        (calls, calls)
+    );
+    assert!(!summary.counter_overflow);
+    let metrics = output.metrics();
+    assert!((1..=limits.transitions()).contains(&metrics.transitions));
+    assert!((1..=limits.value_elements()).contains(&metrics.value_elements));
+    assert!((1..=limits.value_bytes()).contains(&metrics.value_bytes));
+}
+
+#[test]
+fn real_log_controller_supplied_handles_preserve_report_and_stop_on_error() {
+    let source = program::application_source().unwrap();
+    let invocation = program::parse_args(&["--".into(), "-".into()]).unwrap();
+    assert_eq!(invocation.input().as_os_str(), "-");
+    assert!(invocation.is_stdin());
+    let arguments = || invocation.arguments(TargetPointerWidth::W64);
+
+    // Reordered fields and a read cut before the duration digit.
+    let first = b"{\"level\":\"info\",\"service\":\"api\",\"duration_ms\":";
+    let last = b"2}\n";
+    let header = b"{\"groups\":[";
+    let row = b"{\"service\":\"api\",\"count\":1,\"duration_sum_ms\":2,\"duration_max_ms\":2}";
+    let end = b"]}\n";
+    check_controller(&source, arguments(), ControllerCase {
+        chunks: &[first, last],
+        reads: 3, // two data reads and EOF
+        code: 4,
+        stdout: b"{\"groups\":[{\"service\":\"api\",\"count\":1,\"duration_sum_ms\":2,\"duration_max_ms\":2}]}\n",
+        stdout_offers: &[header, &header[3..], row, end],
+        stdout_flushes: 1,
+        fail_stdout_flush: true,
+        diagnostic: b"anvl-log: io line=1\n",
+    });
+    check_controller(
+        &source,
+        arguments(),
+        ControllerCase {
+            chunks: &[
+                first,
+                last,
+                b"not json\n",
+                b"{\"service\":\"later\",\"level\":\"info\",\"duration_ms\":1}\n",
+            ],
+            reads: 3, // malformed second line stops before the later record or EOF
+            code: 2,
+            stdout: b"",
+            stdout_offers: &[],
+            stdout_flushes: 0,
+            fail_stdout_flush: false,
+            diagnostic: b"anvl-log: json line=2\n",
+        },
+    );
+}
+
+#[test]
+fn real_csv_controller_supplied_handles_preserve_rows_and_stop_on_error() {
+    let source = csv::controller_source().unwrap();
+    // Frozen first row, split inside the header and row CRLF, the UTF-8
+    // scalar and doubled quote, and before the final digit of u32::MAX.
+    let valid: &[&[u8]] = &[
+        b"name,value\r",
+        b"\n\"\xc3",
+        b"\xa9\"",
+        b"\"x\",\"429496729",
+        b"5\"\r",
+        b"\n",
+    ];
+    let row = b"{\"name\":\"\xc3\xa9\\\"x\",\"value\":4294967295}\n";
+    check_controller(
+        &source,
+        vec![],
+        ControllerCase {
+            chunks: valid,
+            reads: 7, // six data reads and EOF
+            code: 4,
+            stdout: row,
+            stdout_offers: &[row, &row[3..]],
+            stdout_flushes: 1,
+            fail_stdout_flush: true,
+            diagnostic: b"anvl-csv: io line=2\n",
+        },
+    );
+    let mut late = valid.to_vec();
+    late.extend_from_slice(&[b"bad,429496729", b"6\n", b"later,3\n"]);
+    check_controller(
+        &source,
+        vec![],
+        ControllerCase {
+            chunks: &late,
+            reads: 8, // stop on the overflow row, with the next row still unread
+            code: 2,
+            stdout: row,
+            stdout_offers: &[row, &row[3..]],
+            stdout_flushes: 1,
+            fail_stdout_flush: false,
+            diagnostic: b"anvl-csv: number line=3\n",
+        },
+    );
+}
+
+#[test]
+fn csv_exact_batch_and_one_byte_over_drain_before_late_number_error() {
+    let source = csv::controller_source().unwrap();
+    let base = [b"name,value\n".as_slice(), &b"a,0\n".repeat(177)].concat();
+    // 177 * 23 = 4071. Only a 25-byte final row fits, after JSON escaping.
+    let prefix = b"{\"name\":\"a\",\"value\":0}\n".repeat(177);
+    let cases: [(&[u8], &[u8], bool); 4] = [
+        (b"api,0\n", b"{\"name\":\"api\",\"value\":0}\n", true),
+        (b"apis,0\n", b"{\"name\":\"apis\",\"value\":0}\n", false),
+        (b"a\\,0\n", b"{\"name\":\"a\\\\\",\"value\":0}\n", true),
+        (b"aa\\,0\n", b"{\"name\":\"aa\\\\\",\"value\":0}\n", false),
+    ];
+    for (row, last, fits) in cases {
+        let input = [base.as_slice(), row, b"bad,01\n"].concat();
+        let stdout = [prefix.as_slice(), last].concat();
+        // The sink accepts just three bytes of the first offer.
+        let offers: Vec<&[u8]> = if fits {
+            vec![&stdout, &stdout[3..]]
+        } else {
+            vec![&prefix, &prefix[3..], last]
+        };
+        check_controller(
+            &source,
+            vec![],
+            ControllerCase {
+                chunks: &[&input],
+                reads: 1,
+                code: 2,
+                stdout: &stdout,
+                stdout_offers: &offers,
+                stdout_flushes: 1,
+                fail_stdout_flush: false,
+                diagnostic: b"anvl-csv: number line=180\n",
+            },
+        );
+    }
+}
+
+fn csv_delivery(cap: usize, mode: adapter::Controller, expected_nodes: usize) {
+    let data = [b"name,value\n".as_slice(), &b"a,0\n".repeat(323)].concat();
+    let expected = b"{\"name\":\"a\",\"value\":0}\n".repeat(323);
+    assert_eq!((data.len(), expected.len()), (1303, 7429));
+    let chunks = data.chunks(cap).collect::<Vec<_>>();
+    let mut input = SplitInput {
+        chunks: &chunks,
+        reads: 0,
+    };
+    let (mut stdout, mut stderr) = (Sink::default(), Sink::default());
+    let (compile, limits, admission) = controller_profile();
+    let mut budget = AdmissionBudget::new(admission);
+    let evidence = adapter::execute_controller_with_mode(
+        mode,
+        csv::controller_source().unwrap().as_bytes(),
+        TargetPointerWidth::W64,
+        vec![],
+        &mut input,
+        &mut stdout,
+        &mut stderr,
+        8_388_608,
+        compile,
+        limits,
+        &mut budget,
+        &mut AdmissionBudget::new(admission),
+        ReferenceCostPolicy::ElementChargeV2,
+    );
+    let source = evidence.source.as_ref().unwrap();
+    let summary = source.output().summary();
+    let counts = (
+        summary.host_attempts,
+        source.dispatched_calls(),
+        summary.host_responses,
+    );
+    let io = (
+        input.reads,
+        stdout.writes,
+        stdout.bytes.len(),
+        stdout.flushes,
+    );
+    eprintln!(
+        "cap={cap} nodes={} reads/writes/bytes/flushes={io:?} attempts/dispatches/responses={counts:?} boundary={:?}",
+        budget.nodes_used(),
+        source.boundary_failure()
+    );
+    assert_eq!(evidence.failure, None);
+    assert!(!summary.counter_overflow);
+    assert_eq!(evidence.stdout_bytes, stdout.bytes.len() as u64);
+    assert_eq!(
+        (stderr.writes, stderr.flushes, evidence.stderr_bytes),
+        (0, 0, 0)
+    );
+    assert_eq!(budget.nodes_used(), expected_nodes);
+    if cap == 1 && matches!(mode, adapter::Controller::Shared) {
+        use anvl_elaborate::SourceExecutionError::Input;
+        use anvl_runtime::{InvalidInput, TypedInputError::Admission};
+        use anvl_semantic::{AdmissionError::Limit, AdmissionLimit::Nodes};
+
+        assert_eq!(budget.nodes_used(), 16_000_000);
+        let failure = source.boundary_failure().unwrap();
+        assert_eq!(
+            (failure.phase, failure.ordinal),
+            (LiveBoundaryPhase::Response, 1391)
+        );
+        assert!(matches!(failure.reason, Input(Admission(Limit(Nodes)))));
+        assert!(matches!(
+            source.output().state(),
+            LiveOutputState::Stopped {
+                invalid: Some(InvalidInput::HostRequestMismatch),
+                limit: None,
+                ..
+            }
+        ));
+        assert_eq!(counts, (1392, 1392, 1391));
+        assert_eq!(io, (1116, 276, 6348, 0));
+        assert!(!evidence.stdout_flushed);
+        assert_eq!(stdout.bytes, expected[..6348]);
+    } else {
+        let (reads, writes, calls) = if cap == 1 {
+            (1304, 323, 1628)
+        } else {
+            (2, 2, 5)
+        };
+        assert_eq!(io, (reads, writes, 7429, 1));
+        assert_eq!(stdout.bytes, expected);
+        assert!(evidence.stdout_flushed);
+        assert_return(&evidence, 0, IntegerWidth::W8, calls);
+        assert_eq!(counts, (calls, calls, calls));
+    }
+}
+
+// W64 program admission alone, measured before any I/O. From 19,127 nodes,
+// direct JSON output adds 708 and returning field metadata saves 31.
+const CSV_SETUP_NODES: usize = 19_804;
+
+#[test]
+fn fragmented_csv_contiguous_control() {
+    csv_delivery(4096, adapter::Controller::Shared, CSV_SETUP_NODES + 27_414);
+    csv_delivery(
+        4096,
+        adapter::Controller::SharedBuffers,
+        CSV_SETUP_NODES + 12_333,
+    );
+}
+
+#[test]
+fn fragmented_csv_legacy_response_exhaustion() {
+    csv_delivery(1, adapter::Controller::Shared, 16_000_000);
+}
+
+#[test]
+fn fragmented_csv_one_byte_reads_deliver_every_row() {
+    csv_delivery(
+        1,
+        adapter::Controller::SharedBuffers,
+        CSV_SETUP_NODES + 6_678_315,
+    );
 }

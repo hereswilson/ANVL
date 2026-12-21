@@ -6,12 +6,15 @@ use anvl_runtime::{
 };
 use anvl_ssa::SsaInterpreter;
 
+#[path = "../examples/support/preflight_source.rs"]
+mod preflight_source;
+
 #[test]
 fn fused_preflight_preserves_later_higher_priority_errors() {
     let kernel = include_str!("../../../examples/log-analysis/kernel.anvl");
+    let [utf8, preflight] = preflight_source::functions(kernel);
     let source = format!(
-        "module main;\n{}\nfn main(input: [u8; 65536], start: usize, end: usize) -> u8 !{{panic}} {{ preflight(input, start, end, 65536_usize, 1_usize) }}",
-        &kernel[kernel.find("fn valid_utf8(").unwrap()..kernel.find("fn decimal(").unwrap()]
+        "module main;\n{utf8}\n{preflight}\nfn main(input: [u8; 65536], start: usize, end: usize) -> u8 !{{panic}} {{ preflight(input, start, end, 65536_usize, 1_usize) }}"
     );
     let cases: &[(&[u8], u128)] = &[
         (b"[[\r\xff", 3),

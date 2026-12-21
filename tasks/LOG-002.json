@@ -44,7 +44,8 @@
   ],
   "acceptance": [
     "Real failing source tests precede implementation; checked facts feed the existing elaborator/reference/SSA seam.",
-    "Loops, mutation, records/arrays and required scalar/text operations have source witnesses and negative controls; unsupported cases remain explicit."
+    "Loops, mutation, records/arrays and required scalar/text operations have source witnesses and negative controls; unsupported cases remain explicit.",
+    "A4 (R03 in experiments/log-cli-001/plan.md) requires ordinary hermetic imports from examples/log-analysis/shared under existing semantics. Execute shared ANVL byte, text, number and formatting routines on reference and SSA. Reject unresolved imports, visibility violations and signature mismatches."
   ],
   "required_outputs": [
     "experiments/log-cli-001/plan.md",

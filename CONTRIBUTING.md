@@ -482,7 +482,7 @@ suite or introduce a shared testing framework.
 | `cargo test --locked --offline --workspace --all-targets` | Rust workspace checks; ignored tests are excluded. This is not the full repository gate. |
 | `conformance/cases/index.json` and the corresponding `tools/*-conformance.ps1` | Registered public-adapter/corpus contracts; inspect that harness's prerequisites and scope. |
 | `semantics/independent` and experiment-specific harnesses | Independent observations, fault controls and bounded campaigns with their own inputs and budgets. |
-| `pwsh -NoProfile -File scripts/check.ps1` | Fail-fast aggregate, including schemas, evidence and live resource checks. Some historical stages explicitly use recorded evidence. |
+| `pwsh -NoProfile -File scripts/check.ps1 -Level Milestone` | Fail-fast aggregate, including schemas, evidence and live resource checks. Some historical stages explicitly use recorded evidence. |
 
 The commands require the pinned toolchain and cached dependencies for `--offline`;
 external engines/campaigns need their documented prerequisites. Locate exceptions
@@ -491,7 +491,7 @@ harnesses, known execution gaps and historical characterizations. Do not describ
 running every ignored test as one meaningful qualification suite. Use the named
 test's own command and report skipped or unsupported cases separately.
 
-The aggregate can stop at an evidence check before reaching Cargo. Report the
+The aggregate can stop before reaching the workspace tests. Report the
 separate Rust-suite result, first aggregate failure and unreached stages; never
 turn a fail-fast partial run into a full green claim. Keep support modules under
 `tests/common/` or `tests/support/` so Cargo does not discover empty test targets.
@@ -709,7 +709,7 @@ Record:
   State a reason when a dimension is not applicable; do not invent a benchmark.
 - Relevant research/reuse decision, security and supply-chain impact, unresolved
   authority questions, and explicit unsupported behavior.
-- Full `scripts/check.ps1` outcome after the last code change, required outputs
+- Full `scripts/check.ps1 -Level Milestone` outcome after the last code change, required outputs
   and dependency readiness, documentation review, and remaining external gates.
   A scoped suite is not full integration; failed or unavailable checks stay open.
 
@@ -831,7 +831,7 @@ Every change must:
 
 1. name its task and affected rule IDs when rules exist;
 2. make the smallest independently checkable change;
-3. pass `./scripts/check.ps1` at the qualification checkpoint after the last code
+3. pass `./scripts/check.ps1 -Level Milestone` at the qualification checkpoint after the last code
    change; use focused TDD checks during intermediate edits as described above;
 4. avoid network access, new dependencies, and generated files unless the task
    explicitly authorizes them; and

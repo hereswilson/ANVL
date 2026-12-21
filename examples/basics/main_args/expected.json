@@ -198,6 +198,16 @@
     "note": "A negative i32 argument flows through comparison and multiplication: -70000 * 3 - 1. Argument text is plain decimal, with a leading '-' for negative signed values; the CLI usage line ('decimal u8 and true/false') is the only place an argument format is written down. Provisional: the argument text format (leading \"-\" for negatives) and the CLI target width are not specified; confirm before settling."
   },
   {
+    "file": "16_f64_margin.anvl",
+    "args": ["22.5", "23.5"],
+    "expect": {
+      "kind": "value",
+      "value": "1.5"
+    },
+    "provisional": true,
+    "note": "Application request for decimal f64 input. A one-point deficit plus 2.5 yields 1.5. CLI input syntax is undecided. Compare the literal twin."
+  },
+  {
     "file": "20_reject_u8_out_of_range.anvl",
     "args": [
       "256"

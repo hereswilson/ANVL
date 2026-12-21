@@ -17,6 +17,91 @@ All six run with the experimental ANVL LLVM backend on x86-64 Windows
 and Ubuntu. The n-body, text scanning, hash counting and binary tree
 workloads are still proposals.
 
+## Deployment efficiency
+
+How long does the [telemetry validator](../../telemetry-validation/validator.anvl)
+take to return its first answer? Run from the repository root on Windows or
+Ubuntu x64 with the [pinned SDK and compact launcher](../../../README.md#build-a-compact-executable),
+cached dependencies, Python 3 and Node on PATH (tested with Node 26.15.0 on
+Windows). The helper builds the launcher and CLI with `--locked` and sets
+`ANVL_RELEASE_LAUNCHER` for that build. Use its printed CLI path before another
+Cargo build replaces it. The examples assume the default target directory.
+For repeated measurements of unchanged artifacts, rerun only the final command.
+The build steps need unused output paths because the demo writes a fixed HTML path.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+if ((Test-Path target/telemetry.html) -or (Test-Path target/telemetry.exe)) { throw 'Use fresh outputs' }
+$env:CARGO_NET_OFFLINE = 'true'
+$cli = python tools/build_compact.py
+if ($LASTEXITCODE) { throw 'Compiler build failed' }
+node examples/telemetry-validation/browser/build.mjs
+if ($LASTEXITCODE) { throw 'Page build failed' }
+& $cli build examples/telemetry-validation/validator.anvl --native --llvm --release --native-opt speed -o target/telemetry.exe
+if ($LASTEXITCODE) { throw 'Native build failed' }
+python -B examples/basics/bench/deploy.py --page target/telemetry.html --native target/telemetry.exe --repeat 9
+```
+
+```bash
+set -e
+test ! -e target/telemetry.html
+test ! -e target/telemetry
+export CARGO_NET_OFFLINE=true
+cli=$(python3 tools/build_compact.py)
+node examples/telemetry-validation/browser/build.mjs
+"$cli" build examples/telemetry-validation/validator.anvl --native --llvm --release --native-opt speed -o target/telemetry
+python3 -B examples/basics/bench/deploy.py --page target/telemetry.html --native target/telemetry --repeat 9
+```
+
+[deploy.py](deploy.py) checks all ten native answers before timing. Each pair
+starts fresh processes, alternating the order without flushing caches. Native
+runs `42 10 100 true true` and must print `0`. [Node](deploy-wasm.mjs) checks
+the same first call and nine more answers outside the first-result interval.
+The full sequence is `0 0 0 0 1 1 2 2 3 4`. A failed check stops the run.
+
+### Telemetry on Windows x64, December 16, 2026
+
+[Nine pairs](results/2026-12-16_deployment-windows-x64.json) on a Core Ultra 9
+185H with Python 3.13.17 and Node 26.15.0. These diagnostic intervals cover
+different work and cannot rank engines or browsers.
+
+| Interval | Median ms | Range ms |
+|---|---:|---:|
+| Compact LLVM launch through exit, including isolated worker | 185.529 | 176.957–201.679 |
+| Node launch through exit, including helper and checks | 54.903 | 47.995–69.988 |
+| Within Node, local page read through first Wasm result | 0.625 | 0.560–0.749 |
+
+The executable was 830,588 bytes. The 9,970-byte page includes the adapter and
+base64 encoding of the 711-byte import-free Core module. The browser or Node
+runtime is external. Node reads the payload without running the page scripts.
+Phase medians were 0.309 ms to read and decode, 0.187 ms to compile, 0.043 ms
+to check imports and instantiate, and 0.080 ms for the first call. The total
+uses each trial’s own duration. Warmed throughput remains a separate question.
+
+Polling uses optional `psutil` on Windows and `/proc` on Linux. Median sampled
+peaks were 6,639,616 bytes for the native parent alone and 64,778,240 for Node.
+Treat these as lower bounds. Polling can miss a short process’s peak and
+excludes the native worker. In trials 1, 4 and 8 the Node reading fell below
+its own post-call RSS snapshot (median RSS 64,057,344 bytes). Avoid comparing
+these peaks. Exported linear memory capacity after the first call was 65,536
+bytes. Missing memory exports and unavailable peak readings appear as `null`.
+
+For a separate local Chrome 158.0.8127.108 check, first confirm the original
+page displays `42`, `In range` and `Code 0`. In a copy add just
+`    document.documentElement.dataset.resultMs = performance.now();` on a new
+line immediately after the final `render();` in the initial setup (four spaces
+of indentation, LF, 10,037 bytes total). Run each page with a fresh empty
+profile and its absolute local file URI.
+
+```text
+chrome --headless --disable-background-networking --no-first-run --no-default-browser-check --user-data-dir=<fresh-profile> --dump-dom <file-uri>
+```
+
+Check the same display each time. Five navigation-to-result DOM readings from
+`data-result-ms` were 65.5, 58.7, 62.2, 57.8 and 49.6 ms (median 58.7 ms).
+This excludes browser launch and does not measure paint. Chrome logged missing
+extension registry paths on each run. All six invocations exited successfully.
+
 ## Compact packages, December 13, 2026
 
 The [compact compiler build](../../../README.md#build-a-compact-executable)
@@ -273,6 +358,58 @@ component wall time is reported without a gate. The 10.5 wall-time gate applies
 to the whole clean native build, including checking, lowering, code generation,
 object writing and linking.
 
+### Paired edit benchmark
+
+Build the CLI from the repository root in the configured native toolchain
+environment, then run one of these commands from `examples/basics/bench`.
+
+```text
+cargo build --release --locked -p anvl-elaborate --features cli --bin anvl
+```
+
+Windows:
+
+```powershell
+python -B bench.py --anvl ../../../target/release/anvl.exe --require-all --timeout 120 compile --functions 1000 --repeat 3 --toolchains anvl-dev,go-dev,rust-dev
+```
+
+Unix:
+
+```sh
+python3 -B bench.py --anvl ../../../target/release/anvl --require-all --timeout 120 compile --functions 1000 --repeat 3 --toolchains anvl-dev,go-dev,rust-dev
+```
+
+Each round rotates the first toolchain. Each pair starts in a fresh folder
+with global caches available. It keeps the same source path and stamp for
+the local edit. Function 500 changes its multiplier from 31 to 37 while
+the caller stays fixed. The two runs must return 496563360 and 496201327.
+
+The JSON records `repeat` (default 1) and each toolchain's `samples` with
+`trial`, `position`, `ok` and `detail`. For each pair, `edit_to_result_s` adds
+`rebuild_s` to `post_edit_run_s`, the first verified launch through exit.
+It excludes `clean_build_s`, the clean run and harness work between processes.
+Take the median **after pairing**. Adding the two column medians can give a
+different answer. A failed clean phase skips that edit. Any failed pair
+retains its details, invalidates the toolchain's medians and fails the command.
+Interpreter checks use `clean_check_s` and `recheck_s` without executable totals.
+Use `run` for repeated kernel timings. Its peaks cover the parent process only.
+
+#### Windows x64, December 16, 2026
+
+[Three pairs per toolchain](results/2026-12-16_edit-windows-x64.json), all
+answers verified. Medians in seconds on Windows 11, Core Ultra 9 185H,
+Python 3.13.17. ANVL CLI SHA-256
+`6e447ece39c71dda081f372433fd57bc144c7d95fd921ca3c229c1ebd9f4db8b`.
+
+| Development profile | Clean build | Rebuild | First edited run | Edit to result |
+|---|---:|---:|---:|---:|
+| ANVL Cranelift, no optimization | 0.511 | 0.471 | 0.795 | 1.260 |
+| Go 1.27.2, `-N -l` | 0.636 | 0.625 | 0.212 | 0.830 |
+| Rust 1.99.0, incremental, opt-level 0, debug info | 0.822 | 0.652 | 0.099 | 0.751 |
+
+These three repeats are diagnostic only. CPU load sampled before and after
+was 0% and 68%. First clean builds took 2.185 s for ANVL and 5.356 s for Go.
+
 ## Toolchains (bench.json)
 
 | Language | Release | Release with checks | Dev |
@@ -283,6 +420,48 @@ object writing and linking.
 | Go | `go-release` | (Go never checks overflow) | `go-dev` (optimizations off) |
 | Python | `python` (no build step) | | |
 | ANVL | | `anvl-release` (LLVM speed), `anvl-compact` (same backend with `--release`) | `anvl-dev` (Cranelift none), `anvl-interp` |
+
+### Experimental Rattle comparator
+
+`rattle-proved` is opt-in and has not been run here. On x86-64 Linux use a
+trusted, offline environment with Bazel 9.3.1 already installed as `bazel`,
+cached dependencies and a prepared [Rattle module](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md)
+containing `build/rattle`. Choose a dedicated executable work directory
+outside that checkout. From this benchmark directory run
+
+```bash
+export RATTLE_ROOT=/absolute/path/to/rattle/rattle
+work=/absolute/path/to/bench-work
+python3 -B bench.py --work "$work" --require-all run --size small --kernels fib --toolchains rattle-proved --repeat 3
+python3 -B bench.py --work "$work" --require-all compile --functions 2 --toolchains rattle-proved --repeat 3
+```
+
+The first command creates an [external module](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/outside/MODULE.bazel)
+at `$work/rattle-proved`. Keep that path fixed because it determines
+[Bazel's output base](https://bazel.build/remote/output-directories).
+Use a new work directory for a different Rattle checkout.
+If dependencies are missing, the offline build fails. Only in a trusted
+setup where [fetching is permitted](https://bazel.build/external/overview#fetch-a-repository),
+prepare that module separately with the same pinned Bazel and user account
+
+```bash
+(cd "$work/rattle-proved" && bazel --batch --ignore_all_rc_files fetch //...)
+```
+
+Retry the benchmark offline with the same `--work`. Each kernel or edit
+pair gets a fresh package. Both builds in a pair use the same `src/main.rs` path.
+The Rust templates
+and generator are unchanged. Build time includes batch Bazel startup and
+the proof-enabled `program` target with fallback disabled. Cached work can
+still count. `--nofetch` requires local dependencies and is not a sandbox.
+Do not use a launcher that downloads Bazel.
+
+A failed build never launches an old binary. Every run must independently
+return the expected answer, here 6765 for Fibonacci and 30784 then 52060
+for the edit. A proof does not establish those numbers. Unsupported Rust
+features or missing dependencies are failures with `--require-all`.
+Keep [proof-free edit feedback](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/REFERENCE.md)
+separate. Rattle contributes neither ratios nor speed targets pending parity.
 
 ## Rules for the kernels
 

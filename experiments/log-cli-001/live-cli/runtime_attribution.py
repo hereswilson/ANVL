@@ -62,7 +62,7 @@ def prepare(root):
     lib = (REPO / FILES[0]).read_text()
     lib = sub(lib, "mod admission;", '#[path = "../../../experiments/log-cli-001/live-cli/runtime_attribution.rs"]\npub mod diagnostic_attribution;\nmod admission;')
     worker = (REPO / FILES[3]).read_text()
-    worker = sub(worker, ".with_value_elements(256_000_000)\n        .with_value_bytes(1_073_741_824)",
+    worker = sub(worker, ".with_value_elements(768_000_000)\n            .with_value_bytes(1_073_741_824)",
                  ".with_value_elements(32_000_000_000)\n        .with_value_bytes(64_000_000_000)\n        .with_transitions(32_000_000)")
     rewrite(root, state, "prepared", {FILES[0]: lib, FILES[3]: worker})
 

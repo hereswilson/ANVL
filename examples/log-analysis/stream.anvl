@@ -11,17 +11,7 @@ fn write_all(channel: u8, bytes: [u8; 4096], used: usize) -> bool !{io, panic} {
     else {
         var pending = bytes;
         var remaining = used;
-        var request_size = 0_u32;
-        var divisor = 4096_usize;
-        var weight = 4096_u32;
-        // Both count types are bounded by 4096; no cast or per-byte conversion.
-        while divisor > 0_usize {
-            if (used / divisor) % 2_usize == 1_usize {
-                request_size = request_size + weight;
-            };
-            divisor = divisor / 2_usize;
-            weight = weight / 2_u32;
-        };
+        var request_size = u32(used);
         var success = true;
         while success && request_size > 0_u32 {
             let response = write_chunk(channel, pending, request_size);
@@ -32,16 +22,7 @@ fn write_all(channel: u8, bytes: [u8; 4096], used: usize) -> bool !{io, panic} {
             if accepted == 0_u32 { success = false; }
             else {
                 if accepted < request_size {
-                    var offset = 0_usize;
-                    var accepted_divisor = 4096_u32;
-                    var accepted_weight = 4096_usize;
-                    while accepted_divisor > 0_u32 {
-                        if (accepted / accepted_divisor) % 2_u32 == 1_u32 {
-                            offset = offset + accepted_weight;
-                        };
-                        accepted_divisor = accepted_divisor / 2_u32;
-                        accepted_weight = accepted_weight / 2_usize;
-                    };
+                    let offset = usize(accepted);
                     remaining = remaining - offset;
                     // Allocate/copy only for a real partial write. The next
                     // request has exactly the unaccepted suffix and zero tail.

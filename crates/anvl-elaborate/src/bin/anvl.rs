@@ -14,6 +14,9 @@ mod runtime;
 #[path = "anvl/serve.rs"]
 mod serve;
 
+#[path = "anvl/testing.rs"]
+mod testing;
+
 use std::{env, fs, path::Path, process::ExitCode};
 
 use anvl_elaborate::{CompilationLimits, compile_source_for_process_exit_with_workers};
@@ -27,6 +30,8 @@ use anvl_ssa::{SsaInterpreter, SsaType};
 use anvl_type::{CanonicalType, PrimitiveType};
 use runtime::{parse_argument, read_input, render_outcome};
 use std::io::Read;
+
+const DEFAULT_ADMISSION: [usize; 3] = [100_000_000, 10_000_000, 256];
 
 fn main() -> ExitCode {
     anvl_alloc_config::configure_one_shot_cli();
@@ -44,6 +49,9 @@ fn run() -> Result<(), String> {
             .next()
             .and_then(|value| value.into_string().ok())
             .ok_or_else(usage)?;
+        if matches!(command.as_str(), "test" | "verify") {
+            return testing::run(&command, arguments);
+        }
         (command, arguments.next().ok_or_else(usage)?)
     };
     let candidate = if command == "impact" {
@@ -61,11 +69,12 @@ fn run() -> Result<(), String> {
     let mut explicit_optimization = false;
     let mut input_path = None;
     let mut explicit_value_bytes = false;
+    let mut restricted_limit = None;
     let mut listen = None;
     let mut unwrap = false;
     let mut with_std = false;
     let serving = command == "serve";
-    let mut limits = [100_000_000, 10_000_000, 256];
+    let mut limits = DEFAULT_ADMISSION;
     let mut machine_limits = if serving {
         MachineLimits::generous()
     } else {
@@ -76,6 +85,7 @@ fn run() -> Result<(), String> {
         workers = workers.min(std::num::NonZeroUsize::new(4).unwrap());
     }
     let mut values = Vec::new();
+    let mut compare_ssa = false;
     let mut compare_lowered = false;
     let mut native = embedded.is_some();
     let mut compare_native = false;
@@ -210,6 +220,13 @@ fn run() -> Result<(), String> {
                 Some("speed") => shared::native::Optimization::Speed,
                 _ => return Err(usage()),
             };
+        } else if text == "--compare-ssa" {
+            if command != "run" || compare_ssa {
+                return Err(
+                    "--compare-ssa requires interpreted run and may appear only once".into(),
+                );
+            }
+            compare_ssa = true;
         } else if text == "--compare-lowered" {
             compare_lowered = true;
         } else if text == "--workers" {
@@ -233,6 +250,19 @@ fn run() -> Result<(), String> {
         } else {
             let limit_text = arguments.next().ok_or_else(usage)?;
             let value = positive_limit(limit_text.to_str().ok_or_else(usage)?, text)?;
+            // --native may follow the limit. Validate the mode once all options are parsed.
+            if command == "check"
+                || matches!(
+                    text,
+                    "--transitions"
+                        | "--frames"
+                        | "--continuations"
+                        | "--locals"
+                        | "--report-frames"
+                )
+            {
+                restricted_limit.get_or_insert_with(|| text.to_owned());
+            }
             if text == "--transitions" {
                 machine_limits = machine_limits.with_transitions(value);
                 continue;
@@ -259,6 +289,9 @@ fn run() -> Result<(), String> {
         }
     }
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
+    if compare_ssa && native {
+        return Err("--compare-ssa requires interpreted run, not --native".into());
+    }
     if (minimal || single_process) && (!native || !release) {
         return Err(usage());
     }
@@ -305,6 +338,18 @@ fn run() -> Result<(), String> {
         || (native && compare_native)
     {
         return Err(usage());
+    }
+    if let Some(flag) = restricted_limit {
+        if command == "check" {
+            return Err(format!(
+                "{flag} does not apply to check because it executes no code. Use --admission-budget for program admission."
+            ));
+        }
+        if native {
+            return Err(format!(
+                "{flag} is an interpreter limit and does not apply to run --native. Run without --native and --llvm to use the interpreter."
+            ));
+        }
     }
     if hosted_ir && explicit_optimization {
         return Err("--native-opt is unavailable for hosted LLVM export. Select the optimization level with Clang.".into());
@@ -533,7 +578,16 @@ fn run() -> Result<(), String> {
     }
     let native_input = compare_native.then(|| input.clone());
     let shared_input = (compare_lowered && shared.is_some()).then(|| input.clone());
-    let direct = interpret(&graph, &program, input, &mut budget)?;
+    let direct = run_interpreters(
+        &graph,
+        &program,
+        input,
+        &mut budget,
+        compare_ssa || compare_lowered || compare_native,
+    )?;
+    if compare_ssa && direct.complete() {
+        eprintln!("ssa: matched");
+    }
     if compare_lowered && let Some(shared) = shared.as_ref() {
         let observation = shared::interpret_with_input(
             shared,
@@ -727,8 +781,20 @@ fn interpret(
     input: MachineInput,
     budget: &mut AdmissionBudget,
 ) -> Result<anvl_runtime::SemanticObservation, String> {
+    // Test, verify, impact and serve always check both engines.
+    run_interpreters(graph, program, input, budget, true)
+}
+
+fn run_interpreters(
+    graph: &anvl_runtime::ExecutableGraph,
+    program: &anvl_ssa::VerifiedProgram,
+    input: MachineInput,
+    budget: &mut AdmissionBudget,
+    compare: bool,
+) -> Result<anvl_runtime::SemanticObservation, String> {
     let context = program.nominal_context().ok_or("missing checked context")?;
-    let direct = Interpreter::new_with_admitted_input(graph, input.clone())
+    let ssa_input = compare.then(|| input.clone());
+    let direct = Interpreter::new_with_admitted_input(graph, input)
         .map_err(|error| {
             format!(
                 "reference input admission failed: {error:?}{}",
@@ -738,7 +804,42 @@ fn interpret(
         .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
         .run()
         .into_semantic_observation();
-    let lowered = SsaInterpreter::new_with_admitted_input(program, input)
+    // Preserve validation order and shared admission fuel when comparing.
+    let lowered = ssa_input
+        .map(|input| interpret_ssa(program, input, budget))
+        .transpose()?;
+    // Structural validation does not authenticate execution provenance.
+    let direct = direct
+        .validate_structure(context, program.entry(), TargetPointerWidth::W64, budget)
+        .map_err(|failure| output_failure("reference", &failure.reason))?;
+    let recover = |output| match output {
+        anvl_runtime::StructurallyValidatedOutput::Complete(output) => output.into_observation(),
+        anvl_runtime::StructurallyValidatedOutput::Stopped(observation) => observation,
+    };
+    let direct = recover(direct);
+    let lowered = lowered.map(recover);
+    let stops = [
+        ("reference", direct.limit()),
+        ("checked SSA", lowered.as_ref().and_then(|obs| obs.limit())),
+    ]
+    .into_iter()
+    .filter_map(|(engine, limit)| limit.map(|limit| limit_message(engine, limit)))
+    .collect::<Vec<_>>();
+    if !stops.is_empty() {
+        return Err(stops.join("; "));
+    }
+    if lowered.is_some_and(|obs| obs != direct) {
+        return Err("reference and checked SSA execution disagree".into());
+    }
+    Ok(direct)
+}
+
+fn interpret_ssa(
+    program: &anvl_ssa::VerifiedProgram,
+    input: MachineInput,
+    budget: &mut AdmissionBudget,
+) -> Result<anvl_runtime::StructurallyValidatedOutput, String> {
+    SsaInterpreter::new_with_admitted_input(program, input)
         .map_err(|error| {
             format!(
                 "SSA input admission failed: {error:?}{}",
@@ -757,34 +858,8 @@ fn interpret(
             anvl_ssa::TypedExecutionError::AfterExecution(failure) => {
                 output_failure("SSA", &failure.reason)
             }
-        })?
-        .into_output();
-    // This source-owned reference graph supports structural checking, not a
-    // claim of independently authenticated reference execution provenance.
-    let direct = direct
-        .validate_structure(context, program.entry(), TargetPointerWidth::W64, budget)
-        .map_err(|failure| output_failure("reference", &failure.reason))?;
-    let recover = |output| match output {
-        anvl_runtime::StructurallyValidatedOutput::Complete(output) => output.into_observation(),
-        anvl_runtime::StructurallyValidatedOutput::Stopped(observation) => observation,
-    };
-    let direct = recover(direct);
-    let lowered = recover(lowered);
-    let agree = direct == lowered;
-    let stops = [
-        ("reference", direct.limit()),
-        ("checked SSA", lowered.limit()),
-    ]
-    .into_iter()
-    .filter_map(|(engine, limit)| limit.map(|limit| limit_message(engine, limit)))
-    .collect::<Vec<_>>();
-    if !stops.is_empty() {
-        return Err(stops.join("; "));
-    }
-    if !agree {
-        return Err("reference and checked SSA execution disagree".into());
-    }
-    Ok(direct)
+        })
+        .map(|execution| execution.into_output())
 }
 
 fn native_debug_lines(
@@ -999,7 +1074,29 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [--unwrap] [--input PATH | [--] ARGS...]\nIMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)\nSERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]\nBUILD: anvl build FILE.anvl --native [[--llvm] [--release [--minimal] [--single-process]] | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] -o OUT\nLIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build\nNATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution);\nCOMPARISON: --compare-lowered; --compare-native [--llvm] (native speed and none);\nLIMITS: --workers N; --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+    "usage: anvl check FILE.anvl [--workers N] [--admission-budget NODES,INSTANTIATIONS,DEPTH]
+RUN: anvl run FILE.anvl [LIMITS] [--compare-ssa] [--unwrap] [--input PATH | [--] ARGS...]
+TEST: anvl test PATH [--filter SUBSTRING] [--json] (main() -> bool, immediate *_test.anvl files)
+PROPERTY: anvl test FILE.anvl --property [--seed N] [--replay BYTE] [--json] (main(x: u8) -> bool, 32 samples)
+MODEL: anvl test FILE.anvl --model LETTERS --depth 1..8 [--replay TRACE] [--json] (main(trace: text) -> bool, at most 256 traces including empty)
+VERIFY: anvl verify FILE.anvl [--json] (main(x: u8) -> bool, exhaustive evaluation of 0..255 only)
+IMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)
+SERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]
+BUILD: anvl build FILE.anvl --native [[--llvm] [--release [--minimal] [--single-process]] | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] [--workers N] -o OUT
+LIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build
+NATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution)
+COMPARISON: run uses the reference interpreter by default. --compare-ssa also runs checked SSA and reports agreement on stderr.
+  --compare-lowered and --compare-native [--llvm] (native speed and none) also compare both interpreters.
+LIMITS (positive finite integers):
+  Compilation: --workers N, --admission-budget NODES,INSTANTIATIONS,DEPTH
+  Execution: --heap-objects N, --value-bytes N, --value-elements N, --value-depth N, --trace-events N, --allocator-requests N, --host-requests N
+  Interpreter: --transitions N, --frames N, --continuations N, --locals N, --report-frames N
+  check accepts compilation limits only. For build, the only limit option is --workers.
+  serve accepts execution and interpreter limits and applies them to each request.
+  All positive values of --report-frames currently have the same effect.
+  run --native rejects interpreter limits, including with --llvm.
+  With --compare-native, interpreter limits apply only to the interpreted run.
+  For text input, --value-bytes requires interpreted execution without native comparison.".into()
 }
 
 fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {

@@ -269,6 +269,13 @@
         "{out}"
       ]
     },
+    "rattle-proved": {
+      "language": "rs",
+      "rattle": true,
+      "note": "Experimental proof-enabled Rust dialect build. Not a speed target.",
+      "build": ["bazel", "--batch", "--ignore_all_rc_files", "build", "--nofetch", "--repository_disable_download", "--sandbox_default_allow_network=false", "//{package}:program"],
+      "run": ["{out}"]
+    },
     "rust-dev": {
       "language": "rs",
       "build": [

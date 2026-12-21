@@ -19,6 +19,285 @@ preserves its original baseline, not a live claim that accepted output work is p
 
 ## Current execution
 
+### CSV byte traversal and row output — 2026-12-19 (F200)
+
+On Windows x64, the reference worker now checks byte runs together and
+writes plain names directly. Names needing JSON escapes still use the
+quoting path. Four balanced rounds gave these median Job times in ms.
+
+| CSV | Before | Combined | Buffered Rust | Buffered Go |
+| --- | ---: | ---: | ---: | ---: |
+| 10,000 simple rows | 3078 | 1900.5 | 37 | 35 |
+| 1,000 varied rows | 446.5 | 468.5 | 32.5 | 37 |
+
+Both workers produced exact bytes and flushed. The varied median rose
+despite lower work counts. The 100,000 and million-row deliveries still
+exhausted the transition limit in the earlier checks. See [results](results.json)
+under `LOG-004-current.integration_f200` for all four rounds and the native
+lowering blocker. The timing tools are local scratch. Replay the batch
+boundary and late error check from the repository root.
+
+```sh
+cargo test --offline --release --locked -p anvl-host --test log_cli_adapter csv_exact_batch_and_one_byte_over_drain_before_late_number_error -- --exact
+```
+
+F201 tested the same varied input in all six launch orders. Median Job
+times were 545 ms originally, 547 ms with runtime changes alone and
+444.5 ms with the renderer change too. The combined worker used less
+elapsed and CPU time in every round. The earlier slowdown did not recur.
+Runtime-only timings remain inconclusive. See `diagnostic_f201` in the results.
+
+### Local slots and borrowed instructions — 2026-12-18 (F192)
+
+The reference interpreter borrows instruction lists from the checked graph.
+It prepares local slots when building the graph and allocates storage on
+insertion. A dormant 4,096-binding example again requested 704 bytes during
+execution. A high first slot can still allocate the preceding slots.
+
+Windows CSV results were mixed. Across six pairs, median Job time rose from
+3,106 to 4,126.5 ms for 9,000 rows and fell from 4,734 to 2,761.5 ms for
+10,000. The 9,000-row regression remains open. Work charges and both larger
+delivery failures were unchanged. See [results](results.json) under
+`LOG-004-current.integration_f192` for the samples and limits of the comparison.
+Replay the allocation guard from the repository root.
+
+```sh
+cargo test --offline --release --locked -p anvl-runtime --lib environment::tests::dormant_slots_allocate_only_on_prepared_insert -- --exact
+```
+
+### Interpreter validation and depth counts — 2026-12-18 (F179)
+
+The reference interpreter now checks the root value before allocating a
+traversal stack and batches depth counts for consecutive values at the same
+depth. It still visits every value. With 4,096 preallocated scalar inputs,
+validation requested zero temporary bytes, down from 65,536.
+
+On Windows the median Job time for 10,000 simple CSV rows fell from 4,210
+to 2,842 ms across three pairs. One pair took longer. Work charges and both
+larger stops stayed identical. See [results](results.json) under
+`LOG-004-current.integration_f179` for the local profiles and peer comparison.
+Replay the allocation guard from the repository root, then use the file
+case below to check delivery.
+
+```sh
+cargo test --offline --release --locked -p anvl-elaborate --features cli --test reference_call_snapshots scalar_input_shape_avoids_temporary_allocations -- --ignored --exact --nocapture --test-threads=1
+```
+
+### CSV row rendering — 2026-12-18 (F170)
+
+Writing the two fixed JSON keys directly saved 324 interpreter transitions
+per row on both profiled inputs. With the same limits, the Windows worker
+now converts 10,000 simple rows and flushes all 230,000 bytes. Previously
+it stopped after 9,925 rows. The larger program costs 1,267 more admission
+nodes once per run. Stream charges are unchanged.
+
+Build the worker and replay the file case from the repository root.
+See [results](results.json) under `LOG-004-current.integration_f170`
+for the larger stops and the separate Rust, Go and Python comparison.
+
+```sh
+cargo build --offline --locked --release -p anvl-host --example anvl-log-worker
+python -B -c "import sys,tempfile,pathlib; sys.path.insert(0,'experiments/log-cli-001/live-cli'); import csv_tests as t; d=tempfile.TemporaryDirectory(); r=t.run_case(pathlib.Path(d.name),*next(c for c in t.cases() if c[0]=='repeated-10000-file')); print(r); sys.exit(0 if r['passed'] else 1)"
+```
+
+### One admission charge per private stream byte — 2026-12-18 (F163)
+
+In Windows release tests with supplied handles, the explicit `SharedBuffers`
+route checked every fixed buffer slot once, including read padding. With
+one-byte reads it delivered all 323 CSV rows and flushed at 6,695,031
+nodes. The default still stops after 276 rows at the same 16 million
+node limit. Admission counts measure logical work, not elapsed time.
+
+The worker, receipts, grants and defaults remain unchanged. Escaped LOG
+inputs still face separate element and transition limits. See [results](results.json)
+under `LOG-004-current.integration_f163` for the boundary trials. Replay
+the permanent controls from the repository root with
+
+```text
+cargo test --offline --release --locked -p anvl-host --test log_cli_adapter fragmented_csv -- --nocapture --test-threads=1
+```
+
+### Byte admission and workload budgets — 2026-12-18 (F157)
+
+F155 reuses the checked byte type while validating every byte. On Windows,
+2,048 admissions of a 4,096-byte read result took a median 37.51 ms across
+four release trials, down from 416.75 ms at identical charges. This measures
+validation alone. F152 kept the original LOG parser. Both escape shortcuts
+hit T3007 in the extra-render test, even after trying the direct decoder
+without the unused startup fixture. See [results](results.json) under
+`LOG-004-current.integration_f157` for failures, controls and calculations.
+
+**Provisional guidance.** Size finite budgets by workload. In order, the
+figures below count transitions, value elements and logical bytes.
+
+- Keep local development `run` at 1 billion, 1 billion and 2 billion.
+  Keep both engines and exact boundary cases in Commit and Milestone.
+- Keep small `serve` requests at 1 million, 1 million and 64 MiB with
+  4 KiB input. The [offer query](../../examples/offer-query/check.py)
+  justified trying 1 million, 32 million and 256 MiB for that program
+  alone. Logical bytes do not measure RAM.
+- Keep bounded LOG regressions at 16 million, 768 million and 1 GiB.
+  Separately enforce the Windows Job limits of one process and 1 GiB,
+  the 60-second deadline and 8 MiB output cap. Native dev and release
+  use no interpreter fuel. Retain containment and measure total memory
+  and elapsed time across the process tree.
+
+[Shopify](https://shopify.dev/docs/apps/build/functions/optimize-instruction-counts)
+tracks instructions in tests and scales fuel for larger carts.
+[AWS](https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html)
+recommends testing timeout choices against realistic upper workloads.
+[Cloudflare](https://developers.cloudflare.com/workers/platform/limits/)
+separates CPU time from I/O waits. [Wasmtime](https://docs.wasmtime.dev/api/wasmtime/struct.Config.html#method.epoch_interruption)
+distinguishes deterministic fuel from deadlines. Bound blocked host calls
+separately. These are design examples only. [LOG-005](../../tasks/LOG-005.json)
+qualification and stable profiles remain open.
+
+### Escaped service names and interpreter work — 2026-12-17 (F131)
+
+On Windows the bounded launcher now delivers all 23 distinct names below.
+The interpreter reuses facts about the current value. The LOG parser counts
+decoded bytes after validating the whole object. Neither change raises a limit.
+Both orders of 4,096 ordinary names passed. With 4,096 maximally escaped
+names the worker still exits 125 without output, now at the transition limit.
+
+From the repository root after [private setup](#try-the-private-applications),
+replay the 23-name case against an answer built from the decoded names.
+
+```powershell
+cargo build --offline --release --locked -j 2 -p anvl-host --example anvl-log-worker
+if ($LASTEXITCODE -ne 0) { throw 'Worker build failed' }
+@'
+import hashlib, json, subprocess, sys
+keys = ["\0" * 253 + "".join(chr(16 + int(c, 16)) for c in f"{n:03x}") for n in range(23)]
+def encode(value):
+    return (json.dumps(value, separators=(",", ":")) + "\n").encode()
+data = b"".join(encode(dict(service=k, level="info", duration_ms=1)) for k in keys)
+want = encode(dict(groups=[dict(service=k, count=1, duration_sum_ms=1, duration_max_ms=1) for k in keys]))
+if len(data) != 36386 or hashlib.sha256(want).hexdigest() != "5f59668f50e74f6815f8b37b5a2dd6148a3511381eb8091e3ff43ef85f32aba3":
+    raise SystemExit("Fixture mismatch")
+p = subprocess.run([sys.executable, "-B", "experiments/log-cli-001/live-cli/anvl_log.py", "--", "-"],
+                   input=data, capture_output=True, timeout=90)
+if (p.returncode, p.stdout, p.stderr) != (0, want, b""):
+    raise SystemExit(f"23 names failed with exit {p.returncode}, {len(p.stdout)} bytes, {p.stderr!r}")
+print("23 names matched, 36836 bytes")
+'@ | python -B -
+if ($LASTEXITCODE -ne 0) { throw 'LOG replay failed' }
+```
+
+The isolated CSV admission and Linux observer experiments did not change
+the defaults. One-byte CSV reads and reliable Linux peak reporting remain
+open. See [the focused results](results.json) under `LOG-004-current.integration_f131`.
+The current sources still need Ubuntu verification and full qualification.
+
+### Escaped LOG records and remaining limits — 2026-12-17 (F116)
+
+On Windows the bounded worker now delivers the 256-row escaped-key report
+that stopped at F52. It also handles 192 rows with an escaped initial and
+12 rows sharing a fully escaped 256-byte name. Reverse and shuffled inputs
+with 4,096 ordinary groups produced identical reports with fewer charged
+elements. The 256-row control with a NUL in each service still stops before
+output. Only development mode delivered that control.
+
+From the repository root with the [private setup](#try-the-private-applications),
+rebuild the embedded sources and use a fresh evidence directory.
+
+```powershell
+cargo build --offline --release --locked -j 2 -p anvl-host --example anvl-log-worker
+$live = 'experiments/log-cli-001/live-cli'
+python -B "$live/worker_tests.py" --worker target/release/examples/anvl-log-worker.exe `
+  --evidence target/log-focused --case fixed-capacity-192-initial-escape `
+  --case fixed-capacity-256-escaped-key --case bounded-exhaustion `
+  --case launcher-budget --case launcher-development
+```
+
+The extreme LOG names and the earlier one-byte CSV reads need more admission
+nodes than the profile allows. Linux still loses some peak receipts. Neither
+supervisor change landed. For the 1,954-row CSV input, the interpreter outside
+host callbacks took most of the measured time. Compilation dominated one row.
+See [the measurements](results.json) under `LOG-004-current.integration_f116`.
+These focused checks leave acceptance open. No full gate ran on this snapshot.
+
+### Private LOG and CSV delivery — 2026-12-17 (F52)
+
+Both hosts passed the 48 LOG checks, including all six field orders at
+192 rows and the 80-vector corpus. Windows passed 87 CSV checks. On Ubuntu
+the supervisor sometimes returned 125 after the worker wrote the expected
+bytes. Treat an incomplete receipt as failure. Neither trial hook replaced
+the original.
+
+Valid inputs can still exhaust the private profile. A 256-row escaped-key
+LOG and a 4,096-group report with maximally escaped names stopped before
+output. A CSV controller fed one byte at a time stopped after a correct
+prefix. Next, measure cumulative admission and work alongside output size
+and isolate the Linux stop-post timeout. A1, resource and workflow
+qualification and the fresh aggregate remain open. See the
+[replay](plan.md#try-the-private-applications) and
+[measurements](results.json) under `LOG-004-current.integration_f52`.
+
+### Windows assurance update — 2026-12-17 (F53)
+
+The Windows aggregate pending at F52 passed on that snapshot before this
+documentation update. The workspace had 1,593 passes and 87 ignored tests.
+Both hosts passed the four original quickstart examples at F53. Ubuntu
+coverage was focused. The later F56 replay with optimized Python passed
+on Windows. On Ubuntu the revised check caught CSV exit 125 instead of 2
+despite exact output and diagnostic bytes. It stopped before recovery.
+The Linux supervisor failures, valid inputs that exhaust the profile and
+pending quality checks still block qualification. See
+[results](results.json) under `LOG-004-current.integration_f53`.
+
+## Previous private execution — 2026-12-16
+
+### Duration whitespace and replay — 2026-12-16 (E16)
+
+The private LOG worker now handles spaces and tabs around the duration
+number on its ordered fast path. All three 192-row forms produced the
+exact 85-byte report. Reordering the same fields still exhausts the
+bounded worker with exit 125 and no output. Development succeeds.
+This valid input remains a delivery gap.
+
+Windows and WSL Ubuntu each passed 16 LOG and 87 CSV controls plus 24
+LOG fixtures. These working-tree checks leave LOG-005 and developer alpha
+open. Ordinary imports, grants and limits are unchanged. See the
+[current replay](plan.md#replay-the-e16-worker) and
+[results](results.json) under LOG-004-current.integration_e16.
+
+## Previous private worker — 2026-12-16
+
+The D29 results and smoke commands below describe the earlier worker.
+
+### Private LOG and CSV replay — 2026-12-16 (D29)
+
+Both ANVL applications now use the same separately resolved module for
+checked decimal parsing, JSON quoting, UTF-8 validation and u64 formatting.
+The private worker also receives the authenticated stream module. Ordinary imports and host grants
+remain unchanged. On Windows and WSL Ubuntu each, 9 LOG
+checks and 87 CSV checks passed, including expected rejections. The valid
+192-row LOG input with a space before the duration digit still stops with
+exit 125. See [results](results.json), LOG-004-current.integration_d29.
+LOG-005 and developer alpha remain open.
+
+See [replay instructions](plan.md#run-both-private-applications) for setup,
+exact byte checks and the supported routes. Fresh checkout verification remains open.
+
+## Previous checkpoint — 2026-12-16 (D2)
+
+### Developer alpha: private log CLI and shared modules
+
+The private worker now produces the same sorted report for reverse and
+shuffled 4,096-group inputs on Windows and Ubuntu. The bounded parser still
+stops on 192 valid rows with a space before the duration digit. See the
+[replay and limits](plan.md#private-log-and-shared-module-replay) and
+[results](results.json) under `LOG-004-current.integration_d2`.
+
+Next: connect the private three-source route and exercise shared ANVL code
+from both applications against independent outputs and failures. The CSV
+field and quoting tests are component checks, not a running converter.
+LOG-005 and developer alpha remain open. The October assessment below
+records its own scope and earlier queue; it is not the current delivery order.
+
+## Prior assessment scope and handoff
+
 ### Approved repository assessment goal — October9,2026
 
 Owner: "ok I approve that goal". Finish the existing repository assessment and
@@ -3107,10 +3386,225 @@ item and unnecessary reruns; no progress means reassess before continuing.
 These are review-enforced admission rules supported by existing freshness/closure
 checks, not a new autonomous scheduler or an optimal-language guarantee.
 
+## Current replay instructions
+
+### Try the private applications
+
+Use a disposable source-only copy of the full candidate on each host.
+Include candidate-only files and `.cargo/config.toml`. F24 used the F26
+snapshot with fresh targets. The [later results](results.json) include
+F38's stricter receipt checks. A checkout of the base commit alone lacks
+these changes.
+
+Start at the copy root with Python 3, Rust 1.99.0 and the
+[pinned SDK and host prerequisites](plan.md#run-both-private-applications).
+Use a configured MSVC/Clang shell with PowerShell 7.3+ and Windows Jobs,
+or unprivileged Ubuntu 24.04 on WSL2 with Linux-native storage and cgroup v2.
+Keep a separate target per copy and host. Stop on setup or build failure.
+Use only the supervised launchers. Keep the ordinary bounded profile.
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $PWD 'target'
+$PSNativeCommandArgumentPassing = 'Standard'
+```
+
+```bash
+systemctl --user is-system-running  # expect running
+export CARGO_TARGET_DIR="$PWD/target"
+python() { python3 "$@"; }
+```
+
+Run these commands on either host with cached dependencies. Use fresh
+evidence directories. The smoke check compares exits and both byte streams.
+An invalid CSV number preserves the first row. A separate valid run then
+checks recovery.
+
+```sh
+cargo build --release --locked --offline -p anvl-host --example anvl-log-worker
+python -B -c '
+import subprocess, sys
+def check(app, data, expected):
+    cmd = [sys.executable, "-B", f"experiments/log-cli-001/live-cli/anvl_{app}.py", "--", "-"]
+    p = subprocess.run(cmd, input=data, capture_output=True, timeout=90)
+    got = p.returncode, p.stdout, p.stderr
+    print(app, got)
+    if got != expected:
+        raise SystemExit(f"{app} input {data!r} expected {expected!r}, got {got!r}")
+log = b"{\"service\":\"api\",\"level\":\"info\",\"duration_ms\":2}\n"
+report = b"{\"groups\":[{\"service\":\"api\",\"count\":1,\"duration_sum_ms\":2,\"duration_max_ms\":2}]}\n"
+csv = b"name,value\napi,2\n"
+row = b"{\"name\":\"api\",\"value\":2}\n"
+check("log", log, (0, report, b""))
+check("log", log+b"not json\n", (2, b"", b"anvl-log: json line=2\n"))
+check("csv", csv+b"bad,4294967296\n", (2, row, b"anvl-csv: number line=3\n"))
+check("csv", csv, (0, row, b""))'
+cargo test --release --locked --offline -p anvl-elaborate --features cli --test log_application --test shared_codecs --test csv_application
+cargo test --release --locked --offline -p anvl-host --test log_cli_program --test log_cli_adapter
+python -B experiments/log-cli-001/live-cli/csv_tests.py --evidence target/csv-replay
+```
+
+For the shared edit, use service `a\u000b` in LOG and name `a` followed by
+byte 11 in CSV. Save the exact bytes of
+[shared.anvl](../../examples/log-analysis/shared/shared.anvl). In the disposable
+copy change the single `87_u8 + low` to `55_u8 + low` and rebuild the worker.
+Both outputs should change from literal `\u000b` to `\u000B`. Restore the
+saved source even on failure, rebuild and require lowercase again. The
+plain `api` controls must stay unchanged. A mismatched embedded source
+requires rebuilding in the correct target before interpreting any result.
+
+## Historical replay instructions
+
+### Replay the E16 worker
+
+Use the [host prerequisites](plan.md#run-both-private-applications) below.
+Build from the repository root on each platform. Use a Linux-native copy
+with a running systemd user manager on Ubuntu. Keep a dedicated Cargo target
+per checkout and platform. Reusing another mirror's target returned a D29
+worker and LOG test with stale embedded source. Exclude those outputs.
+
+Set `$env:CARGO_TARGET_DIR = Join-Path $PWD 'target'` on Windows or
+`export CARGO_TARGET_DIR="$PWD/target"` on Ubuntu in a fresh isolated
+checkout. This puts the binary where the private launchers expect it.
+For a separate build directory, copy the verified binary into that same
+checkout-relative location as in the Ubuntu example below. Stop on failure.
+Use `python3` and omit `.exe` on Ubuntu. Choose unused evidence directories.
+
+```text
+cargo build --release --locked -p anvl-host --example anvl-log-worker
+python -B -c "from pathlib import Path as P; import os; w=P('target/release/examples/anvl-log-worker'+('.exe' if os.name=='nt' else '')); assert P('examples/log-analysis/application.anvl').read_bytes() in w.read_bytes()"
+cargo test --release --locked -p anvl-elaborate --features cli --test log_application --test log_startup --test preflight_accounting --test shared_codecs --test csv_application
+cargo test --release --locked -p anvl-host --test log_cli_program --test log_cli_adapter
+python -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker.exe --evidence target/e16-log-replay --case fixed-capacity-192-records --case fixed-capacity-192-end-space --case fixed-capacity-192-before-digit --case bounded-exhaustion --case launcher-bounded-192 --case launcher-development-192 --case launcher-bounded-192-end-space --case launcher-development-192-end-space --case launcher-bounded-192-before-digit --case launcher-development-192-before-digit --case launcher-budget --case launcher-development --case shuffled-group-delivery-4096 --case distinct-group-delivery-4096 --case group-edges-4097 --case compact-mixed
+python -B experiments/log-cli-001/live-cli/csv_tests.py --evidence target/e16-csv-replay
+```
+
+Use only the supervised launchers. For manual stdin checks run
+`python -B experiments/log-cli-001/live-cli/anvl_log.py -- -` and
+`python -B experiments/log-cli-001/live-cli/anvl_csv.py -- -`.
+The LOG harness checks the 192-row bounded successes and the reordered
+stop against development. The CSV harness checks both input routes and
+recovery. The nine forced read cuts were a separate Windows diagnostic.
+
 ## Dated delivery checkpoints
 
 Historical results and then-current next steps follow. Use Current execution
 above for the live queue; superseded pending wording does not revoke an approval.
+
+### Run both private applications
+
+These D29 smoke commands are historical. Use the [current replay](plan.md#replay-the-e16-worker)
+for E16 and keep each checkout's build outputs separate.
+
+From the repository root use Python 3, rustup with the pinned Rust 1.99.0,
+and the [build prerequisites](../../README.md#five-minute-quickstart).
+The CLI test lane uses the [pinned SDK](../../crates/anvl-native/src/shared/native-sdk.json)
+and Rust's rust-lld. The commands below reproduce a working tree and a
+hash-matched Linux copy. Fresh checkout verification remains open.
+Build first on each host. Never run the worker directly or share platform outputs.
+
+Windows x64 requires PowerShell 7 on PATH, Windows Jobs, Clang 23.1.3, MSVC
+14.44.35207 and UCRT 10.0.26100.0. Use the configured developer shell
+(or load Enter-ANVL.ps1 first). Stop on any setup or build failure.
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $PWD 'target'
+cargo build --release --locked -p anvl-host --example anvl-log-worker
+```
+
+Ubuntu 24.04 x86-64 under WSL2 requires a Linux-native source directory, systemd
+user manager, cgroup v2, gcc-13-x86-64-linux-gnu and libgcc-13-dev
+13.3.0-6ubuntu2~24.04.2, static glibc 2.39-0ubuntu8.13. Use a separate
+Linux target. The launcher requires the matching binary at a fixed
+checkout-relative path. In a fresh mirror with no worker there:
+
+```bash
+set -e
+systemctl --user is-system-running
+export CARGO_TARGET_DIR="$HOME/.cache/anvl/anvl-alpha-linux"
+cargo build --release --locked -p anvl-host --example anvl-log-worker
+mkdir -p target/release/examples
+test ! -e target/release/examples/anvl-log-worker
+cp "$CARGO_TARGET_DIR/release/examples/anvl-log-worker" target/release/examples/
+cmp "$CARGO_TARGET_DIR/release/examples/anvl-log-worker" target/release/examples/anvl-log-worker
+```
+
+Use `python -B experiments/log-cli-001/live-cli/anvl_log.py -- -` or
+`python -B experiments/log-cli-001/live-cli/anvl_csv.py -- -` (use `python3` on Ubuntu). Replace the final
+literal dash with a path for a single file. For exact bytes, run this
+Python block from the root using `python -B -` (PowerShell here-string)
+or `python3 -B -` (Bash quoted heredoc). Each invocation is independent. Expect
+LOG success, CSV leading-zero error, then CSV recovery.
+
+```python
+import subprocess, sys
+def check(app, data, code, out, err=b""):
+    cmd = [sys.executable, "-B", f"experiments/log-cli-001/live-cli/anvl_{app}.py", "--", "-"]
+    p = subprocess.run(cmd, input=data, capture_output=True)
+    if (p.returncode, p.stdout, p.stderr) != (code, out, err): raise SystemExit(f"{app} mismatch, exit {p.returncode}")
+    print(app, code, repr(out), repr(err))
+check("log", b'{"service":"a b","level":"info","duration_ms":7}\n', 0, b'{"groups":[{"service":"a b","count":1,"duration_sum_ms":7,"duration_max_ms":7}]}\n')
+check("csv", b"name,value\na,01\n", 2, b"", b"anvl-csv: number line=2\n")
+check("csv", b"name,value\napi,2\n", 0, b'{"name":"api","value":2}\n')
+```
+
+Run these at the same root. Use python3 and omit .exe on Ubuntu. Choose
+fresh evidence paths. The CSV harness checks both stdin and selected-file
+delivery. The LOG budget control requires a stop. That input still fails delivery.
+
+```text
+cargo test --release --locked -p anvl-elaborate --features cli --test shared_codecs --test csv_application --test log_application --test log_startup --test log_stream_shared --test log_stream_source_boundary --test csv_fields --test csv_quoted
+cargo test --release --locked -p anvl-host --test log_cli_program --test log_cli_adapter
+python -B experiments/log-cli-001/live-cli/csv_tests.py --evidence target/csv-replay
+python -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker.exe --evidence target/log-replay --case shuffled-group-delivery-4096 --case distinct-group-delivery-4096 --case group-edges-4097 --case compact-mixed --case fixed-capacity-192-records --case fixed-capacity-192-end-space --case bounded-exhaustion --case launcher-budget --case launcher-development
+```
+
+### Private log and shared module replay
+
+2026-12-16, uncommitted integration candidate. B10 stopped on reverse order;
+B15 handled reverse but did not establish order independence. L11 fixed the
+space before `}` but still stopped on both Windows shuffles. G9 uses a hash
+index with full-key comparison and sorts group indices once at EOF. A
+duplicate at capacity updates the report; a new key on line 4,097 gives
+exit 5 and no report. Only the tested orders and key shapes are covered.
+
+Set the platform environment shown below before Cargo. From the source root
+with the pinned toolchain, run these on each platform.
+Use the checkout's absolute `target` on Windows (PowerShell 7, Job) and
+a separate Linux Cargo cache on Ubuntu (WSL, systemd user manager, cgroup v2).
+For the Linux launcher use a fresh Linux-native copy of the same sources
+including untracked inputs and `.cargo/config.toml`; compare file hashes
+and copy the matching worker into its `target/release/examples/`. Never
+replace a Windows worker or run either worker outside its supervisor.
+
+```text
+cargo build --release --locked -p anvl-host --example anvl-log-worker
+cargo test --release --locked -p anvl-elaborate --features cli --test log_application --test log_startup
+cargo test --release --locked -p anvl-elaborate --features cli --test log_application measure_extra_terminal_render_controller_replay -- --ignored --exact --test-threads=1
+cargo test --locked -p anvl-host --test log_cli_program
+cargo test --release --locked -p anvl-elaborate --features cli --test csv_quoted --test csv_fields --test log_stream_source_boundary
+```
+
+Windows (after Enter-ANVL.ps1; substitute unused evidence paths for a rerun):
+
+```powershell
+$env:CARGO_TARGET_DIR = "$PWD/target"
+$env:ANVL_RELEASE_LAUNCHER = "$PWD/target/native-launcher/anvl-launcher.exe"
+python -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker.exe --evidence target/group-g9/win --case shuffled-group-delivery-4096 --case distinct-group-delivery-4096 --case group-edges-4097 --case compact-mixed --case fixed-capacity-192-records --case fixed-capacity-192-end-space --case bounded-exhaustion --case launcher-budget --case launcher-development
+./experiments/log-cli-001/live-cli/windows-worker.tests.ps1 -Worker target/release/examples/anvl-log-worker.exe -EvidenceDirectory target/group-g9/ps -Only bounded-192,bounded-192-end-space,work-exhausted
+```
+
+Ubuntu (from the verified copy; use a fresh evidence directory on replay):
+
+```sh
+export CARGO_TARGET_DIR="$HOME/.cache/anvl/anvl-alpha-linux"
+python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence "$CARGO_TARGET_DIR/group-g9/results" --case shuffled-group-delivery-4096 --case distinct-group-delivery-4096 --case group-edges-4097 --case compact-mixed --case fixed-capacity-192-records --case fixed-capacity-192-end-space --case bounded-exhaustion --case launcher-budget --case launcher-development
+```
+
+G10 was a separate Windows CLI probe with hand-written expected bytes,
+not part of those nine cases. C8b and C10 used ordinary two-module imports
+at W32 and W64 in reference and SSA execution. They did not change the
+trusted stream route. Recheck live corpus, long streams, retained memory
+and the developer workflow on the combined sources before qualification.
 
 October 4 approved controller checkpoint: [source and evidence](decoder-evidence/controller-successor.json)
 connect ANVL-owned buffers, reads, framing, validation, aggregation, report pieces,
