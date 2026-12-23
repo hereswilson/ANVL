@@ -34,10 +34,10 @@ fn unsupported_mode_does_not_blame_the_scalar_type() {
 }
 
 #[test]
-fn i64_identity_is_outside_the_current_component_boundary() {
-    let error = rejection(b"module main; fn main(x: i64) -> i64 !{} { x }");
+fn i16_identity_is_outside_the_component_boundary() {
+    let error = rejection(b"module main; fn main(x: i16) -> i16 !{} { x }");
     assert!(
-        error.contains("parameter 1") && error.contains("i64") && error.contains("u8 or bool"),
+        error.contains("parameter 1") && error.contains("i16") && error.contains("u8 or bool"),
         "{error}"
     );
 }

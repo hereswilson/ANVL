@@ -41,12 +41,44 @@ pub fn admit_component(
     export_name: &str,
     trace: bool,
 ) -> Result<ComponentResources> {
+    admit(bytes, semantic_core, adapter, export_name, trace, None)
+}
+
+/// Structural admission plus an exact WIT check for the signed package CLI.
+pub fn admit_signed_component(
+    bytes: &[u8],
+    semantic_core: &[u8],
+    adapter: &[u8],
+    export_name: &str,
+    wit: &[u8],
+) -> Result<ComponentResources> {
+    if !export_name.ends_with("/entry@0.2.0") {
+        return Err("expected signed Component".into());
+    }
+    admit(bytes, semantic_core, adapter, export_name, false, Some(wit))
+}
+
+fn admit(
+    bytes: &[u8],
+    semantic_core: &[u8],
+    adapter: &[u8],
+    export_name: &str,
+    trace: bool,
+    bound_wit: Option<&[u8]>,
+) -> Result<ComponentResources> {
     if bytes.len() > MAX_MODULE_BYTES
         || semantic_core.len() > MAX_MODULE_BYTES
         || adapter.len() > MAX_MODULE_BYTES
     {
         return Err("component byte budget exceeded".into());
     }
+    let signed = export_name.ends_with("/entry@0.2.0");
+    if signed && trace {
+        return Err("signed Component cannot import a capability".into());
+    }
+    let mut signed_types = Vec::new();
+    let mut signed_invoke = None;
+    let mut aliases = 0;
     let mut resources = ComponentResources {
         component_bytes: bytes.len(),
         core_modules: 0,
@@ -120,6 +152,14 @@ pub fn admit_component(
             Payload::TypeSection(reader) if depth == 1 => {
                 for ty in reader.clone().into_iter_err_on_gc_types() {
                     let ty = ty.map_err(|error| error.to_string())?;
+                    if signed
+                        && current_module == Some(0)
+                        && (ty.params().len() > 16
+                            || !ty.params().iter().all(|p| *p == wasmparser::ValType::I64)
+                            || ty.results() != [wasmparser::ValType::I64])
+                    {
+                        return Err("invalid signed Component Core signature".into());
+                    }
                     if ty.params().len() > 128
                         || ty.results().len() > 1
                         || !ty.params().iter().chain(ty.results()).all(|ty| {
@@ -183,6 +223,12 @@ pub fn admit_component(
                 let module = current_module.unwrap();
                 for export in reader.clone() {
                     let export = export.map_err(|error| error.to_string())?;
+                    if signed
+                        && module == 1
+                        && export.index != 1 + modules[module].exports.len() as u32
+                    {
+                        return Err("invalid signed Component adapter export".into());
+                    }
                     modules[module]
                         .exports
                         .push((export.name.into(), export.kind));
@@ -192,7 +238,15 @@ pub fn admit_component(
             Payload::CustomSection(_) if depth <= 1 => {}
             Payload::ComponentTypeSection(reader) if depth == 0 => {
                 for ty in reader.clone() {
-                    check_component_type(&ty.map_err(|error| error.to_string())?)?;
+                    let ty = ty.map_err(|error| error.to_string())?;
+                    if signed {
+                        if signed_types.len() == 6 {
+                            return Err("excess signed Component types".into());
+                        }
+                        signed_types.push(ty);
+                    } else {
+                        check_component_type(&ty)?;
+                    }
                 }
             }
             Payload::ComponentImportSection(reader) if depth == 0 => {
@@ -234,11 +288,22 @@ pub fn admit_component(
                         CanonicalFunction::Lower { options, .. } if options.is_empty() => {
                             canonical_lowers += 1
                         }
-                        CanonicalFunction::Lift { options, .. }
-                            if options.len() == 2
-                                && matches!(options[0], CanonicalOption::Memory(_))
-                                && matches!(options[1], CanonicalOption::Realloc(_)) =>
+                        CanonicalFunction::Lift {
+                            core_func_index,
+                            type_index,
+                            options,
+                        } if options.len() == 2
+                            && matches!(options[0], CanonicalOption::Memory(_))
+                            && matches!(options[1], CanonicalOption::Realloc(_)) =>
                         {
+                            if signed
+                                && (core_func_index != 0
+                                    || type_index != 5
+                                    || !matches!(options[0], CanonicalOption::Memory(0))
+                                    || !matches!(options[1], CanonicalOption::Realloc(1)))
+                            {
+                                return Err("invalid signed Component lift".into());
+                            }
                             canonical_lifts += 1
                         }
                         _ => return Err("unsupported Canonical ABI operation or option".into()),
@@ -261,6 +326,9 @@ pub fn admit_component(
                                     ("invoke", ComponentExternalKind::Func),
                                 ] =>
                         {
+                            if signed && !exports.iter().map(|e| e.index).eq([0, 1, 2, 4, 0]) {
+                                return Err("invalid signed Component interface".into());
+                            }
                             export_instances += 1
                         }
                         _ => return Err("unsupported Component instance".into()),
@@ -273,14 +341,38 @@ pub fn admit_component(
                     component_exports.push((export.name.name.to_owned(), export.kind));
                 }
             }
-            Payload::ComponentAliasSection(_) if depth == 0 => {}
+            Payload::ComponentAliasSection(reader) if depth == 0 => {
+                if signed {
+                    let expected = [
+                        (0, ExternalKind::Memory, COMPONENT_CORE_MEMORY),
+                        (1, ExternalKind::Func, "invoke"),
+                        (1, ExternalKind::Func, "realloc"),
+                    ];
+                    for alias in reader.clone() {
+                        match alias.map_err(|error| error.to_string())? {
+                            wasmparser::ComponentAlias::CoreInstanceExport {
+                                instance_index,
+                                kind,
+                                name,
+                            } if expected.get(aliases) == Some(&(instance_index, kind, name)) => {
+                                aliases += 1
+                            }
+                            _ => return Err("invalid signed Component alias".into()),
+                        }
+                    }
+                }
+            }
             _ => return Err(format!("out-of-profile Component section: {payload:?}")),
         }
         if let ValidPayload::Func(function, body) = valid {
+            if signed && current_module == Some(1) && signed_invoke.is_none() {
+                signed_invoke = Some(body.clone());
+            }
             inspect_body(
                 function,
                 body,
                 current_module.ok_or("function outside nested module")?,
+                signed,
                 &mut resources,
             )?;
         }
@@ -346,7 +438,162 @@ pub fn admit_component(
     {
         return Err("incorrect Component capability or export closure".into());
     }
+    // Defer name checking until after structural errors (including resource limits).
+    let suffix = if signed {
+        "/entry@0.2.0"
+    } else {
+        "/entry@0.1.0"
+    };
+    let digest = export_name
+        .strip_prefix("anvl:artifact-h")
+        .and_then(|name| name.strip_suffix(suffix))
+        .filter(|digest| {
+            digest.len() == 64
+                && digest
+                    .bytes()
+                    .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        })
+        .ok_or("invalid Component export version or identity")?;
+    if signed {
+        if aliases != 3 || modules[1].functions != 2 {
+            return Err("invalid signed Component adapter closure".into());
+        }
+        check_signed_abi(
+            &signed_types,
+            signed_invoke.ok_or("missing signed Component invoke")?,
+            digest,
+            bound_wit,
+        )?;
+    }
     Ok(resources)
+}
+
+// Only the signed profile has separate status and value lanes. Validate the
+// concrete canonical signature and its direct adapter before accepting it.
+fn check_signed_abi(
+    types: &[ComponentType<'_>],
+    invoke: wasmparser::FunctionBody<'_>,
+    digest: &str,
+    bound_wit: Option<&[u8]>,
+) -> Result<()> {
+    use ComponentDefinedType::{Enum, Record, Result as Outcome};
+    use ComponentType::{Defined, Func};
+    use ComponentValType::{Primitive as P, Type as T};
+    use PrimitiveValType::{Bool, S64, U32, U64};
+    const BAD: &str = "invalid signed Component ABI";
+    let [
+        Defined(Record(digest_fields)),
+        Defined(Enum(payload)),
+        Defined(Record(panic)),
+        Defined(Outcome {
+            ok: Some(P(result)),
+            err: Some(T(2)),
+        }),
+        Defined(Record(observation)),
+        Func(entry),
+    ] = types
+    else {
+        return Err(BAD.into());
+    };
+    if digest_fields.as_ref() != [("a", P(U64)), ("b", P(U64)), ("c", P(U64)), ("d", P(U64))]
+        || payload.as_ref() != ["overflow", "divide-by-zero"]
+        || panic.as_ref()
+            != [
+                ("definition", T(0)),
+                ("owner", T(0)),
+                ("ordinal", P(U32)),
+                ("payload", T(1)),
+            ]
+        || observation.as_ref() != [("outcome", T(3))]
+        || entry.async_
+        || entry.params.len() > 16
+        || entry.result != Some(T(4))
+        || !matches!(result, Bool | S64)
+        || (*result != S64 && !entry.params.iter().any(|(_, ty)| *ty == P(S64)))
+    {
+        return Err(BAD.into());
+    }
+
+    // Validate just the fixed prefix through the success return. Panic sites
+    // depend on the bound semantic program and are not inferred from its bytes.
+    use Operator::*;
+    let mut ops = invoke.get_operators_reader().map_err(|e| e.to_string())?;
+    let mut expect = |expected: Operator<'_>| -> Result<()> {
+        if ops.read().map_err(|e| e.to_string())? != expected {
+            return Err(BAD.into());
+        }
+        Ok(())
+    };
+    let memarg = wasmparser::MemArg {
+        align: 0,
+        max_align: 3,
+        offset: 0,
+        memory: 0,
+    };
+    let byte = wasmparser::MemArg {
+        max_align: 0,
+        ..memarg
+    };
+    expect(I32Const { value: 0 })?;
+    expect(I64Const { value: 0 })?;
+    expect(I64Store { memarg })?;
+    for (index, (name, ty)) in entry.params.iter().enumerate() {
+        if *name != format!("p{index}") || !matches!(ty, P(S64 | Bool)) {
+            return Err(BAD.into());
+        }
+        expect(LocalGet {
+            local_index: index as u32,
+        })?;
+        if *ty == P(Bool) {
+            expect(I64ExtendI32U)?;
+        }
+    }
+    let local_index = entry.params.len() as u32;
+    let branch = || If {
+        blockty: wasmparser::BlockType::Empty,
+    };
+    expect(Call { function_index: 0 })?;
+    expect(LocalSet { local_index })?;
+    expect(I32Const { value: 0 })?;
+    expect(I64Load { memarg })?;
+    expect(LocalTee {
+        local_index: local_index + 1,
+    })?;
+    expect(I64Eqz)?;
+    expect(branch())?;
+    if *result == Bool {
+        expect(LocalGet { local_index })?;
+        expect(I64Const { value: 1 })?;
+        expect(I64GtU)?;
+        expect(branch())?;
+        expect(Unreachable)?;
+        expect(End)?;
+    }
+    expect(I32Const { value: 65024 })?;
+    expect(I32Const { value: 0 })?;
+    expect(I32Store8 { memarg: byte })?;
+    expect(I32Const { value: 65032 })?;
+    expect(LocalGet { local_index })?;
+    if *result == S64 {
+        expect(I64Store { memarg })?;
+    } else {
+        expect(I32WrapI64)?;
+        expect(I32Store8 { memarg: byte })?;
+    }
+    expect(I32Const { value: 65024 })?;
+    expect(Return)?;
+    expect(End)?;
+    if let Some(wit) = bound_wit {
+        let params = entry
+            .params
+            .iter()
+            .map(|(_, ty)| if *ty == P(S64) { "s64" } else { "bool" });
+        let result = if *result == S64 { "s64" } else { "bool" };
+        if component::wit(digest, "0.2.0", params, result, &[], false).as_bytes() != wit {
+            return Err("signed Component WIT mismatch".into());
+        }
+    }
+    Ok(())
 }
 
 fn fixed_memory(memory: wasmparser::MemoryType) -> bool {
@@ -426,6 +673,7 @@ fn inspect_body(
     function: wasmparser::FuncToValidate<wasmparser::ValidatorResources>,
     body: wasmparser::FunctionBody<'_>,
     module: usize,
+    signed: bool,
     resources: &mut ComponentResources,
 ) -> Result<()> {
     let mut function = function.into_validator(Default::default());
@@ -504,7 +752,21 @@ fn inspect_body(
                     | Operator::I32Ne
                     | Operator::I32GtU
             );
-        if !(common || semantic || adapter) {
+        let signed_semantic = signed
+            && module == 0
+            && matches!(
+                operator,
+                Operator::I64DivS
+                    | Operator::I64RemS
+                    | Operator::I64LtS
+                    | Operator::I64GtS
+                    | Operator::I64LeS
+                    | Operator::I64GeS
+                    | Operator::I64Ne
+                    | Operator::I32And
+                    | Operator::I32Xor
+            );
+        if !(common || semantic || adapter || signed_semantic) {
             return Err("out-of-profile nested instruction".into());
         }
         if matches!(operator, Operator::Loop { .. } | Operator::If { .. })

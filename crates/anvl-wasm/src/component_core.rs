@@ -43,6 +43,17 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
     {
         return Err("unsupported component Core program".into());
     }
+    let entry_signature = program
+        .functions()
+        .iter()
+        .map(|f| f.function())
+        .find(|f| f.subject() == program.entry())
+        .ok_or("missing entry")?
+        .signature();
+    let signed = signed::i64_type(entry_signature.result())
+        || entry_signature.parameters().iter().any(signed::i64_type);
+    let accepts: fn(&SsaType) -> bool = if signed { signed::scalar } else { scalar };
+    let expected = if signed { "i64 or bool" } else { "u8 or bool" };
     let imports = u32::from(program.functions().iter().any(|function| {
         function.function().blocks_ref().iter().any(|block| {
             block
@@ -51,11 +62,23 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
                 .any(|instruction| matches!(instruction.operation(), Operation::HostCall { .. }))
         })
     }));
+    if signed && imports != 0 {
+        return Err("signed component Core does not allow host calls".into());
+    }
     let mut calls = CallTable::new();
     let mut offset = 0u32;
     for (index, function) in program.functions().iter().enumerate() {
         let function = function.function();
         let signature = function.signature();
+        if signed
+            && (signature.parameters().len() > 16
+                || signature
+                    .parameter_modes()
+                    .iter()
+                    .any(|m| *m != ParameterMode::Read))
+        {
+            return Err("signed component Core requires at most 16 read-only parameters".into());
+        }
         if signature.parameters().len() > 128
             || signature.parameter_modes().len() != signature.parameters().len()
             || signature
@@ -70,17 +93,17 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
             return Err("unsupported component Core parameters".into());
         }
         for (position, ty) in signature.parameters().iter().enumerate() {
-            if !scalar(ty) {
+            if !accepts(ty) {
                 return Err(format!(
-                    "unsupported component Core parameter {}: expected u8 or bool, got {}",
+                    "unsupported component Core parameter {}: expected {expected}, got {}",
                     position + 1,
                     signature_type_name(ty)
                 ));
             }
         }
-        if !scalar(signature.result()) {
+        if !accepts(signature.result()) {
             return Err(format!(
-                "unsupported component Core return type: expected u8 or bool, got {}",
+                "unsupported component Core return type: expected {expected}, got {}",
                 signature_type_name(signature.result())
             ));
         }
@@ -160,7 +183,7 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
             [ValType::I64],
         );
         functions.function(index as u32 + imports);
-        code.function(&emit_function(function, Some(&calls), &mut panics)?);
+        code.function(&emit_function(function, Some(&calls), signed, &mut panics)?);
     }
     let entry = calls.get(program.entry()).ok_or("missing entry")?;
     let signature = program.functions()[(entry.index - imports) as usize]
@@ -199,16 +222,17 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
             .payload(&payload)
             .map_err(|error| error.to_string())?
         {
-            validate_function_body(function, body, true)?;
+            validate_function_body(function, body, true, signed)?;
         }
     }
     Ok(Artifact {
         bytes,
-        bool_result: !u8_type(signature.result()),
+        bool_result: !u8_type(signature.result()) && !signed::i64_type(signature.result()),
+        signed_profile: signed,
         panics,
         inout_offset: entry.offset,
         trace_import: imports != 0,
-        inout_memory_end: offset,
+        inout_memory_end: if signed { 8 } else { offset },
         inout_types: signature
             .parameters()
             .iter()
@@ -222,6 +246,7 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
 pub(super) fn emit_extended_instruction(
     instruction: &anvl_ssa::Instruction,
     calls: &CallTable,
+    signed: bool,
     locals: &BTreeMap<ValueId, u32>,
     types: &BTreeMap<ValueId, &SsaType>,
     body: &mut Function,
@@ -301,6 +326,21 @@ pub(super) fn emit_extended_instruction(
             let result = local(&instruction.results()[0].id())?;
             body.instruction(&W::Call(layout.index))
                 .instruction(&W::LocalSet(result));
+            if signed {
+                // Capture immediately. Later calls share the same boundary word.
+                body.instruction(&W::I32Const(0))
+                    .instruction(&W::I64Load(MEMARG));
+                if checked {
+                    body.instruction(&W::LocalSet(result + 1));
+                } else {
+                    // An infallible callee returning failure violates the private ABI.
+                    body.instruction(&W::I64Const(0))
+                        .instruction(&W::I64Ne)
+                        .instruction(&W::If(BlockType::Empty))
+                        .instruction(&W::Unreachable)
+                        .instruction(&W::End);
+                }
+            }
             for index in 0..layout.updates {
                 let target = if checked {
                     result + 1 + index

@@ -3,11 +3,13 @@
 This is not yet the complete raw Component admission/containment implementation.
 Reuse the bounded serial invocation policy from the Core host.
 """
+import re
+
 from native_runtime import CoreInvocation, wasmtime
 from trace_host import CAPABILITY, OPERATION, HostFailure, TraceHost
 
 WT = wasmtime()
-from wasmtime.component import Bool, Component, ComponentInstanceType, FuncType, Linker, Record, U8  # noqa: E402
+from wasmtime.component import Bool, Component, ComponentInstanceType, FuncType, Linker, Record, RecordType, ResultType, S64, U8  # noqa: E402
 
 
 class ComponentInvocation(CoreInvocation):
@@ -15,6 +17,10 @@ class ComponentInvocation(CoreInvocation):
         self.engine = engine
         self.module = Component(engine, bytes(artifact['wasm']))
         imports = self.module.type.imports(engine)
+        self.signed_profile = re.fullmatch(
+            r'anvl:artifact-h[0-9a-f]{64}/entry@0\.2\.0', artifact['export_name']) is not None
+        if self.signed_profile and (imports or grants):
+            raise HostFailure('signed Component imports and grants are unsupported')
         self.host = None
         if imports:
             if set(imports) != {CAPABILITY} or not isinstance(imports[CAPABILITY], ComponentInstanceType):
@@ -51,9 +57,21 @@ class ComponentInvocation(CoreInvocation):
                 self.run = self.instance.get_func(self.store, function_index)
         if self.run is None:
             raise HostFailure('incorrect invoke kind')
-        self.parameter_types = [ty for _, ty in self.run.type(self.store).params]
-        if any(not isinstance(ty, (U8, Bool)) for ty in self.parameter_types):
+        signature = self.run.type(self.store)
+        self.parameter_types = [ty for _, ty in signature.params]
+        allowed = (S64, Bool) if self.signed_profile else (U8, Bool)
+        if any(not isinstance(ty, allowed) for ty in self.parameter_types):
             raise HostFailure('unsupported foreign argument type')
+        fields = signature.result.fields if isinstance(signature.result, RecordType) else []
+        outcome = fields[0][1] if fields and fields[0][0] == 'outcome' else None
+        returned = outcome.ok if isinstance(outcome, ResultType) else None
+        if self.signed_profile:
+            if (len(self.parameter_types) > 16 or len(fields) != 1
+                    or not isinstance(returned, allowed)
+                    or not any(isinstance(ty, S64) for ty in [*self.parameter_types, returned])):
+                raise HostFailure('unsupported signed Component signature')
+        elif isinstance(returned, S64):
+            raise HostFailure('unsupported foreign result type')
         self.deadline_ticks = 1
         self.cancelled = False
         self.revoked = False
@@ -69,6 +87,9 @@ class ComponentInvocation(CoreInvocation):
             if isinstance(ty, U8):
                 if type(argument) is not int or not 0 <= argument <= 255:
                     raise HostFailure('invalid foreign u8')
+            elif isinstance(ty, S64):
+                if type(argument) is not int or not -(1 << 63) <= argument < (1 << 63):
+                    raise HostFailure('invalid foreign i64')
             elif type(argument) is not bool:
                 raise HostFailure('invalid foreign bool')
         try:
@@ -97,6 +118,9 @@ def observation(row, invocation, result):
             return {'kind': 'bool', 'value': value}
         if ty == 'u8' and type(value) is int and 0 <= value <= 255:
             return {'kind': 'unsigned', 'width': 'u8', 'value': value}
+        if (ty == 'i64' and invocation.signed_profile and type(value) is int
+                and -(1 << 63) <= value < (1 << 63)):
+            return {'kind': 'signed', 'width': 'i64', 'value': value}
         raise HostFailure('invalid typed scalar')
     if isinstance(result.outcome, Record):
         panic = result.outcome

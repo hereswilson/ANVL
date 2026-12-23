@@ -59,6 +59,17 @@ pub fn emit_component(program: &VerifiedProgram) -> Result<ComponentArtifact> {
         .ok_or("missing Component entry")?
         .function();
     let signature = function.signature();
+    if core.signed_profile()
+        && (core.trace_import
+            || !core.inout_types.is_empty()
+            || signature.parameters().len() > 16
+            || signature
+                .parameter_modes()
+                .iter()
+                .any(|m| *m != anvl_runtime::ParameterMode::Read))
+    {
+        return Err("unsupported signed Component entry".into());
+    }
     let adapter = adapter(&core, signature)?;
     let mut component = ComponentBuilder::default();
     let semantic_module = component.core_module_raw(Some("semantic-core"), core.bytes());
@@ -146,7 +157,15 @@ pub fn emit_component(program: &VerifiedProgram) -> Result<ComponentArtifact> {
     ]);
     bytes.push(interface.id());
     interface.encode(&mut bytes);
-    let export_name = format!("anvl:artifact-h{}/entry@0.1.0", program.entry().digest());
+    let version = if core.signed_profile() {
+        "0.2.0"
+    } else {
+        "0.1.0"
+    };
+    let export_name = format!(
+        "anvl:artifact-h{}/entry@{version}",
+        program.entry().digest()
+    );
     let mut exports = ComponentExportSection::new();
     exports.export(export_name.as_str(), Kind::Instance, export_instance, None);
     bytes.push(exports.id());
@@ -159,7 +178,14 @@ pub fn emit_component(program: &VerifiedProgram) -> Result<ComponentArtifact> {
     )
     .validate_all(&bytes)
     .map_err(|error| error.to_string())?;
-    let wit = wit(program.entry().digest(), signature, &core);
+    let wit = wit(
+        program.entry().digest(),
+        version,
+        signature.parameters().iter().map(type_name),
+        type_name(signature.result()),
+        &core.inout_types,
+        core.trace_import,
+    );
     let resources = admit_component(
         &bytes,
         core.bytes(),
@@ -178,35 +204,48 @@ pub fn emit_component(program: &VerifiedProgram) -> Result<ComponentArtifact> {
 }
 
 fn component_type(ty: &SsaType) -> P {
-    if u8_type(ty) { P::U8 } else { P::Bool }
+    match ty {
+        SsaType::Language(CanonicalType::Primitive(PrimitiveType::I64)) => P::S64,
+        _ if u8_type(ty) => P::U8,
+        _ => P::Bool,
+    }
 }
 fn type_name(ty: &SsaType) -> &'static str {
-    if u8_type(ty) { "u8" } else { "bool" }
+    match component_type(ty) {
+        P::S64 => "s64",
+        P::U8 => "u8",
+        _ => "bool",
+    }
 }
 
-fn wit(digest: &str, signature: &anvl_ssa::FunctionSignature, core: &Artifact) -> String {
+pub(super) fn wit(
+    digest: &str,
+    version: &str,
+    parameters: impl Iterator<Item = &'static str>,
+    result: &str,
+    updates: &[SsaType],
+    trace_import: bool,
+) -> String {
     let mut text = format!(
-        "package anvl:artifact-h{digest}@0.1.0;\n\ninterface entry {{\n    record digest {{ a: u64, b: u64, c: u64, d: u64 }}\n    enum panic-payload {{ overflow, divide-by-zero }}\n    record panic-info {{ definition: digest, owner: digest, ordinal: u32, payload: panic-payload }}\n    record observation {{\n        outcome: result<{}, panic-info>,\n",
-        type_name(signature.result())
+        "package anvl:artifact-h{digest}@{version};\n\ninterface entry {{\n    record digest {{ a: u64, b: u64, c: u64, d: u64 }}\n    enum panic-payload {{ overflow, divide-by-zero }}\n    record panic-info {{ definition: digest, owner: digest, ordinal: u32, payload: panic-payload }}\n    record observation {{\n        outcome: result<{}, panic-info>,\n",
+        result
     );
-    for (index, ty) in core.inout_types.iter().enumerate() {
+    for (index, ty) in updates.iter().enumerate() {
         text.push_str(&format!("        updated{index}: {},\n", type_name(ty)));
     }
-    let params = signature
-        .parameters()
-        .iter()
+    let params = parameters
         .enumerate()
-        .map(|(index, ty)| format!("p{index}: {}", type_name(ty)))
+        .map(|(index, ty)| format!("p{index}: {ty}"))
         .collect::<Vec<_>>()
         .join(", ");
     text.push_str(&format!(
         "    }}\n    invoke: func({params}) -> observation;\n}}\n\nworld run {{\n"
     ));
-    if core.trace_import {
+    if trace_import {
         text.push_str("    import anvl:test/trace@0.1.0;\n");
     }
     text.push_str("    export entry;\n}\n");
-    if core.trace_import {
+    if trace_import {
         // A standard nested package keeps the exact dependency closure in the
         // single WIT object bound by the artifact's approved `wit` input role.
         text.push_str("\npackage anvl:test@0.1.0 {\n    interface trace {\n        echo: func(value: u8) -> u8;\n    }\n}\n");
@@ -229,10 +268,23 @@ fn adapter(core: &Artifact, signature: &anvl_ssa::FunctionSignature) -> Result<V
         std::iter::repeat_n(ValType::I64, parameters as usize),
         [ValType::I64],
     );
-    types.ty().function(
-        std::iter::repeat_n(ValType::I32, abi_parameters as usize),
-        [ValType::I32],
-    );
+    if core.signed_profile() {
+        types.ty().function(
+            signature.parameters().iter().map(|ty| {
+                if component_type(ty) == P::S64 {
+                    ValType::I64
+                } else {
+                    ValType::I32
+                }
+            }),
+            [ValType::I32],
+        );
+    } else {
+        types.ty().function(
+            std::iter::repeat_n(ValType::I32, abi_parameters as usize),
+            [ValType::I32],
+        );
+    }
     types.ty().function([ValType::I32; 4], [ValType::I32]);
     let mut imports = ImportSection::new();
     imports.import("semantic", COMPONENT_CORE_EXPORT, EntityType::Function(0));
@@ -250,6 +302,12 @@ fn adapter(core: &Artifact, signature: &anvl_ssa::FunctionSignature) -> Result<V
     let mut functions = FunctionSection::new();
     functions.function(1).function(2);
     let mut body = Function::new([(2, ValType::I64)]);
+    if core.signed_profile() {
+        // The full i64 range is data. Keep the panic word separate across invocations.
+        body.instruction(&W::I32Const(0))
+            .instruction(&W::I64Const(0))
+            .instruction(&W::I64Store(MEMORY));
+    }
     for index in 0..parameters {
         if indirect {
             body.instruction(&W::LocalGet(0))
@@ -260,7 +318,9 @@ fn adapter(core: &Artifact, signature: &anvl_ssa::FunctionSignature) -> Result<V
         } else {
             body.instruction(&W::LocalGet(index));
         }
-        body.instruction(&W::I64ExtendI32U);
+        if component_type(&signature.parameters()[index as usize]) != P::S64 {
+            body.instruction(&W::I64ExtendI32U);
+        }
     }
     let outcome = abi_parameters;
     body.instruction(&W::Call(0))
@@ -279,20 +339,41 @@ fn adapter(core: &Artifact, signature: &anvl_ssa::FunctionSignature) -> Result<V
             .instruction(&W::I32WrapI64)
             .instruction(&W::I32Store8(MEMORY));
     }
-    body.instruction(&W::LocalGet(outcome))
-        .instruction(&W::I64Const(if core.bool_result { 1 } else { 255 }))
-        .instruction(&W::I64LeU)
-        .instruction(&W::If(BlockType::Empty));
+    let status = if core.signed_profile() {
+        body.instruction(&W::I32Const(0))
+            .instruction(&W::I64Load(MEMORY))
+            .instruction(&W::LocalTee(outcome + 1))
+            .instruction(&W::I64Eqz);
+        outcome + 1
+    } else {
+        body.instruction(&W::LocalGet(outcome))
+            .instruction(&W::I64Const(if core.bool_result { 1 } else { 255 }))
+            .instruction(&W::I64LeU);
+        outcome
+    };
+    body.instruction(&W::If(BlockType::Empty));
+    if core.signed_profile() && component_type(signature.result()) == P::Bool {
+        body.instruction(&W::LocalGet(outcome))
+            .instruction(&W::I64Const(1))
+            .instruction(&W::I64GtU)
+            .instruction(&W::If(BlockType::Empty))
+            .instruction(&W::Unreachable)
+            .instruction(&W::End);
+    }
     store8(&mut body, RESULT, 0);
     body.instruction(&W::I32Const(RESULT + 8))
-        .instruction(&W::LocalGet(outcome))
-        .instruction(&W::I32WrapI64)
-        .instruction(&W::I32Store8(MEMORY))
-        .instruction(&W::I32Const(RESULT))
+        .instruction(&W::LocalGet(outcome));
+    if component_type(signature.result()) == P::S64 {
+        body.instruction(&W::I64Store(MEMORY));
+    } else {
+        body.instruction(&W::I32WrapI64)
+            .instruction(&W::I32Store8(MEMORY));
+    }
+    body.instruction(&W::I32Const(RESULT))
         .instruction(&W::Return)
         .instruction(&W::End);
     for (index, info) in core.panics.iter().enumerate() {
-        body.instruction(&W::LocalGet(outcome))
+        body.instruction(&W::LocalGet(status))
             .instruction(&W::I64Const(panic_word(index, info.payload())))
             .instruction(&W::I64Eq)
             .instruction(&W::If(BlockType::Empty));

@@ -4,8 +4,9 @@ mod component;
 mod component_admission;
 mod component_core;
 mod restricted_admission;
+mod signed;
 pub use component::{ComponentArtifact, emit_component};
-pub use component_admission::{ComponentResources, admit_component};
+pub use component_admission::{ComponentResources, admit_component, admit_signed_component};
 pub use component_core::{
     COMPONENT_CORE_EXPORT, COMPONENT_CORE_MEMORY, TRACE_CAPABILITY, TRACE_OPERATION,
     emit_component_core,
@@ -36,6 +37,7 @@ type Result<T> = std::result::Result<T, String>;
 pub struct Artifact {
     bytes: Vec<u8>,
     bool_result: bool,
+    signed_profile: bool,
     panics: Vec<PanicInfo>,
     inout_types: Vec<SsaType>,
     inout_offset: u32,
@@ -44,6 +46,10 @@ pub struct Artifact {
 }
 
 impl Artifact {
+    /// This Core returns a full-width value and writes its status at memory[0..8].
+    pub fn signed_profile(&self) -> bool {
+        self.signed_profile
+    }
     pub fn bytes(&self) -> &[u8] {
         &self.bytes
     }
@@ -81,6 +87,9 @@ impl Artifact {
         updates: &[i64],
         host: &[HostEvent],
     ) -> Result<SemanticObservation> {
+        if self.signed_profile {
+            return Err("signed component Core requires a separate status word".into());
+        }
         if (!self.trace_import && !host.is_empty()) || host.len() > 128 {
             return Err("unexpected or oversized host trace".into());
         }
@@ -150,6 +159,9 @@ impl Artifact {
 
     /// Differential-test helper; never used to generate Wasm instructions.
     pub fn encode_observation(&self, observation: &SemanticObservation) -> Result<i64> {
+        if self.signed_profile {
+            return Err("signed component Core requires a separate status word".into());
+        }
         let encoded = match observation.outcome() {
             Some(Outcome::Return(RuntimeValue::Bool(value))) if self.bool_result => {
                 i64::from(*value)
@@ -233,12 +245,13 @@ pub fn emit(program: &VerifiedProgram) -> Result<Artifact> {
     }
     let function = program.functions()[0].function();
     let mut panics = Vec::new();
-    let body = emit_function(function, None, &mut panics)?;
+    let body = emit_function(function, None, false, &mut panics)?;
     let bytes = module(body, &[], EXPORT);
     validate(&bytes)?;
     Ok(Artifact {
         bytes,
         bool_result: !u8_type(function.signature().result()),
+        signed_profile: false,
         panics,
         inout_types: Vec::new(),
         inout_offset: 0,
@@ -250,15 +263,16 @@ pub fn emit(program: &VerifiedProgram) -> Result<Artifact> {
 fn emit_function(
     function: &anvl_ssa::Function,
     calls: Option<&component_core::CallTable>,
+    signed: bool,
     panics: &mut Vec<PanicInfo>,
 ) -> Result<Function> {
     let extended = calls.is_some();
+    let accepts: fn(&SsaType) -> bool = if signed { signed::scalar } else { scalar };
     if (!extended && !function.signature().parameters().is_empty())
-        || !scalar(function.signature().result())
-        || function
-            .declared_effects()
-            .iter()
-            .any(|effect| *effect != Effect::Panic && !(extended && *effect == Effect::Io))
+        || !accepts(function.signature().result())
+        || function.declared_effects().iter().any(|effect| {
+            *effect != Effect::Panic && !(extended && !signed && *effect == Effect::Io)
+        })
     {
         return Err("unsupported signature or effect".into());
     }
@@ -279,11 +293,20 @@ fn emit_function(
             .chain(b.instructions().iter().flat_map(|i| i.results()))
     }) {
         let token = extended
+            && !signed
             && *result.ty() == SsaType::AccessToken
             && result.ownership() == Ownership::Affine;
+        // Checked outcomes on the signed path occupy two consecutive locals:
+        // raw result then status. Neither value is reserved as a sentinel.
         let tuple = match result.ty() {
+            SsaType::Checked(inner) if signed && accepts(inner) => Some(1),
             SsaType::CheckedCall { result, inout }
-                if extended && scalar(result) && inout.iter().all(scalar) =>
+                if signed && accepts(result) && inout.is_empty() =>
+            {
+                Some(1)
+            }
+            SsaType::CheckedCall { result, inout }
+                if extended && !signed && scalar(result) && inout.iter().all(scalar) =>
             {
                 Some(inout.len() as u32)
             }
@@ -291,9 +314,9 @@ fn emit_function(
         };
         if !token
             && (result.ownership() != Ownership::Copy
-                || !(scalar(result.ty())
+                || !(accepts(result.ty())
                     || *result.ty() == SsaType::PanicInfo
-                    || matches!(result.ty(), SsaType::Checked(inner) if u8_type(inner))
+                    || matches!(result.ty(), SsaType::Checked(inner) if !signed && u8_type(inner))
                     || tuple.is_some()
                     || extended
                         && *result.ty()
@@ -353,6 +376,11 @@ fn emit_function(
             .zip(function.signature().parameters())
             .enumerate()
         {
+            if signed && signed::i64_type(ty) {
+                body.instruction(&W::LocalGet(index as u32))
+                    .instruction(&W::LocalSet(local(&parameter.id())?));
+                continue;
+            }
             body.instruction(&W::LocalGet(index as u32))
                 .instruction(&W::I64Const(if u8_type(ty) { 255 } else { 1 }))
                 .instruction(&W::I64GtU)
@@ -375,6 +403,7 @@ fn emit_function(
                 && component_core::emit_extended_instruction(
                     instruction,
                     calls,
+                    signed,
                     &locals,
                     &types,
                     &mut body,
@@ -386,6 +415,66 @@ fn emit_function(
                 return Err("requires single-result instructions".into());
             }
             match instruction.operation() {
+                Operation::Constant(Constant::Signed { width: 64, value }) if signed => {
+                    body.instruction(&W::I64Const(
+                        i64::try_from(*value).map_err(|_| "invalid i64 literal")?,
+                    ));
+                }
+                Operation::Pure {
+                    operation: PureOperation::Unary(anvl_runtime::UnaryOperator::LogicalNot),
+                    arguments,
+                    ..
+                } if signed && arguments.len() == 1 => {
+                    body.instruction(&W::LocalGet(local(&arguments[0])?))
+                        .instruction(&W::I64Eqz)
+                        .instruction(&W::I64ExtendI32U);
+                }
+                Operation::Pure {
+                    operation: PureOperation::Binary(operator),
+                    arguments,
+                    ..
+                } if signed
+                    && arguments.len() == 2
+                    && arguments
+                        .iter()
+                        .all(|v| types.get(v).is_some_and(|t| signed::i64_type(t))) =>
+                {
+                    body.instruction(&W::LocalGet(local(&arguments[0])?))
+                        .instruction(&W::LocalGet(local(&arguments[1])?))
+                        .instruction(&signed::comparison(*operator)?)
+                        .instruction(&W::I64ExtendI32U);
+                }
+                Operation::Checked {
+                    operation,
+                    arguments,
+                    result_type,
+                    ..
+                } if signed
+                    && signed::i64_type(result_type)
+                    && arguments
+                        .iter()
+                        .all(|v| types.get(v).is_some_and(|t| signed::i64_type(t))) =>
+                {
+                    let subject = instruction
+                        .semantic_subject()
+                        .ok_or("missing panic subject")?;
+                    let args = arguments.iter().map(local).collect::<Result<Vec<_>>>()?;
+                    signed::checked(
+                        &mut body,
+                        operation,
+                        &args,
+                        local(&instruction.results()[0].id())?,
+                        |payload| {
+                            let word = panic_word(panics.len(), &payload);
+                            panics.push(PanicInfo::new(
+                                function.subject().clone(),
+                                subject.clone(),
+                                payload,
+                            ));
+                            word
+                        },
+                    )?;
+                }
                 Operation::Constant(Constant::Bool(value)) => {
                     body.instruction(&W::I64Const(i64::from(*value)));
                 }
@@ -488,6 +577,11 @@ fn emit_function(
         let transfer = |edge: &Edge, body: &mut Function| -> Result<()> {
             for argument in edge.arguments() {
                 let location = match argument {
+                    EdgeArgument::CheckedPanic(value)
+                    | EdgeArgument::CheckedPanicAt {
+                        outcome: value,
+                        index: 0,
+                    } if signed => local(value)? + 1,
                     EdgeArgument::Value(value)
                     | EdgeArgument::CheckedSuccess(value)
                     | EdgeArgument::CheckedPanic(value) => local(value)?,
@@ -524,12 +618,28 @@ fn emit_function(
                         .instruction(&W::LocalGet(local(value)?))
                         .instruction(&W::I64Store(component_core::MEMARG));
                 }
-                body.instruction(&W::LocalGet(local(result)?))
-                    .instruction(&W::Return);
+                if signed {
+                    signed::exit(
+                        &mut body,
+                        local(result)?,
+                        matches!(block.terminator(), Terminator::PanicWithInout { .. }),
+                    );
+                } else {
+                    body.instruction(&W::LocalGet(local(result)?))
+                        .instruction(&W::Return);
+                }
             }
             Terminator::Return(value) | Terminator::Panic(value) => {
-                body.instruction(&W::LocalGet(local(value)?))
-                    .instruction(&W::Return);
+                if signed {
+                    signed::exit(
+                        &mut body,
+                        local(value)?,
+                        matches!(block.terminator(), Terminator::Panic(_)),
+                    );
+                } else {
+                    body.instruction(&W::LocalGet(local(value)?))
+                        .instruction(&W::Return);
+                }
             }
             Terminator::Jump(edge) => {
                 transfer(edge, &mut body)?;
@@ -553,10 +663,15 @@ fn emit_function(
                 success,
                 panic,
             } => {
-                body.instruction(&W::LocalGet(local(outcome)?))
-                    .instruction(&W::I64Const(255))
-                    .instruction(&W::I64LeU)
-                    .instruction(&W::If(BlockType::Empty));
+                if signed {
+                    body.instruction(&W::LocalGet(local(outcome)? + 1))
+                        .instruction(&W::I64Eqz);
+                } else {
+                    body.instruction(&W::LocalGet(local(outcome)?))
+                        .instruction(&W::I64Const(255))
+                        .instruction(&W::I64LeU);
+                }
+                body.instruction(&W::If(BlockType::Empty));
                 transfer(success, &mut body)?;
                 body.instruction(&W::Else);
                 transfer(panic, &mut body)?;
@@ -778,7 +893,7 @@ pub fn validate(bytes: &[u8]) -> Result<()> {
         if let ValidPayload::Func(function, body) =
             validator.payload(&payload).map_err(|e| e.to_string())?
         {
-            validate_function_body(function, body, false)?;
+            validate_function_body(function, body, false, false)?;
         }
     }
     if sections != 15 {
@@ -791,6 +906,7 @@ fn validate_function_body(
     function: wasmparser::FuncToValidate<wasmparser::ValidatorResources>,
     body: wasmparser::FunctionBody<'_>,
     extended: bool,
+    signed: bool,
 ) -> Result<()> {
     use wasmparser::Operator;
     let mut function = function.into_validator(Default::default());
@@ -814,7 +930,22 @@ fn validate_function_body(
                     | Operator::I32WrapI64
                     | Operator::I64ExtendI32U
             );
+        let signed_op = signed
+            && matches!(
+                operator,
+                Operator::I64DivS
+                    | Operator::I64RemS
+                    | Operator::I64LtS
+                    | Operator::I64GtS
+                    | Operator::I64LeS
+                    | Operator::I64GeS
+                    | Operator::I64Ne
+                    | Operator::I64Eq
+                    | Operator::I32And
+                    | Operator::I32Xor
+            );
         if !(extension
+            || signed_op
             || matches!(
                 operator,
                 Operator::Loop { .. }

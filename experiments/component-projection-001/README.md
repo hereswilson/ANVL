@@ -4,6 +4,28 @@ Decision [0041](../../spec/decisions/0041-bounded-typed-component-projection.md)
 is accepted. This directory contains the completed bounded M2-004 production
 slice; the earlier handwritten preparation fixture remains only feasibility work.
 
+## Experimental signed Component (/0.2)
+
+With the existing pinned Wasmtime test cache and wasm-tools 1.258.0,
+run from the repository root (use the platform executable paths):
+
+```text
+cargo test --locked --profile wasm-package -p anvl-wasm --test signed_cli -- --include-ignored
+python -I -B experiments/component-projection-001/check-signed.py --anvl target/wasm-package/anvl-wasm.exe --wit-tool <pinned-wasm-tools>
+```
+
+An entry with an `i64` argument or result selects /0.2. Functions accept at
+most 16 read-only `i64` or `bool` parameters and return one of those types.
+No mixed `u8`, source loops, recursion, `inout`, imports or grants. The private
+Core keeps panic status at memory offset zero, separate from full-width values.
+The existing /0.1 scalar profile and official restricted host are unchanged.
+
+The signed CLI checks all 17 bound roles, configuration, provenance, nested
+structure, resource counts and canonical WIT. This checks consistency, not
+source equivalence or producer authenticity, and grants no execution authority.
+The test independently compares WIT with the emitted interface via wasm-tools
+and runs generated fixtures in Wasmtime, including recovery after panic.
+
 ## Implemented slice: metadata contract
 
 `test-contract.ps1` tests four separately versioned generated schemas and
