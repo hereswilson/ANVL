@@ -134,6 +134,17 @@ fn entry(program: &VerifiedLoweredProgram) -> Result<(), NativeError> {
     Ok(())
 }
 
+fn development_capacity(parent: usize, payload: usize, worker: u64) -> Option<usize> {
+    if payload > MAX_PAYLOAD {
+        return None;
+    }
+    parent
+        .checked_add(payload)?
+        .checked_add(FOOTER)?
+        .checked_add(usize::try_from(worker).ok()?)
+        .filter(|&size| size <= MAX_IMAGE)
+}
+
 impl LinkedProgram<'_> {
     /// Only the worker freshly emitted by the admitted linker can be packaged.
     pub fn save(&self, source: &[u8], output: &Path) -> Result<(), NativeError> {
@@ -145,7 +156,16 @@ impl LinkedProgram<'_> {
             ));
         }
         let (mut image, len) = image()?;
-        let mut bytes = vec![0; len];
+        // Avoid growing a full CLI buffer on the first append. Metadata is
+        // only a hint: pack still reads and bounds the actual worker bytes.
+        let mut bytes = Vec::new();
+        if let Some(capacity) = fs::metadata(&self.executable)
+            .ok()
+            .and_then(|m| development_capacity(len, source.len(), m.len()))
+        {
+            let _ = bytes.try_reserve_exact(capacity);
+        }
+        bytes.resize(len, 0);
         image.read_exact(&mut bytes).map_err(io_error)?;
         let slot = digest_offset(&bytes, &SLOT.tag)?;
         self.pack(bytes, slot, source, output)
@@ -395,6 +415,15 @@ impl Standalone {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn development_capacity_includes_the_footer_and_rejects_impossible_hints() {
+        assert_eq!(development_capacity(101, 7, 13), Some(161));
+        assert_eq!(development_capacity(MAX_IMAGE - 60, 7, 13), Some(MAX_IMAGE));
+        assert_eq!(development_capacity(MAX_IMAGE - 59, 7, 13), None);
+        assert_eq!(development_capacity(101, MAX_PAYLOAD + 1, 13), None);
+        assert_eq!(development_capacity(101, 7, u64::MAX), None);
+    }
 
     #[test]
     fn reused_process_id_never_reopens_or_cleans_an_existing_worker() {

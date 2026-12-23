@@ -105,6 +105,9 @@ pub fn interpret_with_input(
     input: &MachineInput,
     limits: ExecutionLimits,
 ) -> Result<SemanticObservation, InterpretError> {
+    if program.program.stream {
+        return Err(InterpretError::Invalid("private stream route"));
+    }
     let arguments = input.arguments();
     let p = &program.program;
     let mut machine = Machine {
@@ -1089,6 +1092,9 @@ impl Machine<'_> {
             if let Some(op) = function.operations[block.operations.clone()].get(frame.position) {
                 self.frames.last_mut().unwrap().position += 1;
                 match op {
+                    Op::Stream { .. } | Op::Point { .. } => {
+                        return Err(InterpretError::Invalid("private stream route"));
+                    }
                     Op::Function { result, function } => {
                         self.set(*result, Value::Function(*function))?
                     }

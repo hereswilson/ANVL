@@ -1,0 +1,44 @@
+namespace matmul
+
+priv fn product_sum(n: u64) -> u64 {
+    let cells = n * n
+    let a = Vec.filled<u64>(cells, 0)
+    let b = Vec.filled<u64>(cells, 0)
+    let seed: u64 = 9
+    for i in 0..cells {
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        a[i] = seed % 10
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        b[i] = seed % 10
+    }
+    let total: u64 = 0
+    for row in 0..n {
+        for col in 0..n {
+            let cell: u64 = 0
+            for k in 0..n {
+                cell += a[row * n + k] * b[k * n + col]
+            }
+            total += cell
+        }
+    }
+    total
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() != 1 { return 2 }
+    try {
+        let n = std.num.parse_u64(args[0])?
+        let answer = product_sum(n)
+        std.sys.Stdio.write_out("$answer\n")?
+        0
+    } catch {
+        std.Malformed { .. } => 2,
+        std.Overflow {} => 2,
+        std.sys.IoError { .. } => 1,
+    }
+}
+
+test "matmul small independent answers" {
+    assert product_sum(1) == 72 && product_sum(2) == 220
+}

@@ -19,6 +19,43 @@ preserves its original baseline, not a live claim that accepted output work is p
 
 ## Current execution
 
+### Native stream and standalone peers — 2026-12-22 (F417)
+
+F416 Windows LOG 4,096 groups took 43.44 ms median resume-to-exit versus 12.73 ms
+checked Rust and 10.72 ms Go (16 measured launches per cell). Profile parsing,
+accounting and data movement there first, then CSV. Count dynamic proof and meter
+site visits. Grouped debits must preserve first failing limits, prefix counters
+and peaks, panic order and output. Require one-short, exact-fit and intervening
+overflow controls and retain ordered fallback.
+
+Blood v0.0.19 is a separate Linux standalone peer without ANVL resource accounting.
+Compare on the same OS and preserve containment differences. Partial OS write
+failure remains unverified for Blood CSV. Keep exact fixtures, stops and diagnostics.
+
+### CSV admission boundary — 2026-12-21 (F299)
+
+Windows release, W64, supplied handles, `ElementChargeV2`. Replay the
+[323-row controls](../../crates/anvl-host/tests/log_cli_adapter.rs#L599)
+with the F163 command below. For the two scratch holdouts (not permanent
+tests), use the same `csv_delivery` profile with one-byte reads: `name,value\n`
+then **n** copies of `a,0\n`. Check each write against `{"name":"a","value":0}\n`
+and require empty stderr. Counts below are reads/writes/stdout bytes/flushes
+and host attempts/dispatches/responses.
+
+| Rows and mode | Observed admission nodes | I/O | Calls | Outcome |
+|---|---:|---|---|---|
+| 323 default Shared | 16,000,000 | 1116/276/6348/0 | 1392/1392/1391 | Response stop, ordinal 1391 |
+| 323 opt-in SharedBuffers | 6,698,119 | 1304/323/7429/1 | 1628/1628/1628 | Validated u8 zero |
+| 775 opt-in | 15,980,391 | 3112/775/17825/1 | 3888/3888/3888 | Validated u8 zero |
+| 776 opt-in | 16,000,000 | 3115/775/17825/0 | 3891/3890/3890 | Request stop, ordinal 3890, before the final write |
+
+Opt-in completion costs `19,804 + (11 + 4n) × 4,107 + n × 4,108 + 10`
+nodes (setup, data, writes, EOF and flush): **16,000,927 projected** at
+776, not the [historical F161 success](results.json). Both stops verified
+the expected `Admission(Limit(Nodes))` boundary and `HostRequestMismatch`
+marker, not successful delivery. This is not a CLI or general row limit.
+No activation, charge or limit change. See [performance priorities](../../examples/basics/PERFORMANCE-GOALS.md#work-to-verify-next).
+
 ### CSV byte traversal and row output — 2026-12-19 (F200)
 
 On Windows x64, the reference worker now checks byte runs together and

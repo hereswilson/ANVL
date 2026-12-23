@@ -1,5 +1,110 @@
 # ANVL performance goals and build modes
 
+## Developer Alpha priorities
+
+1. **Keep LOG and CSV correct.** The application and platform owners should
+   resolve intermittent Linux supervisor exit 125 first. Correct bytes with
+   a missing receipt still fail. Preserve isolation, charging, limits, first
+   errors, partial writes and flushes. Keep the [field-order and CSV controls](../../experiments/log-cli-001/plan.md#current-execution).
+
+   First test the [Linux terminal decision](../../research/feature-comparison-and-prospects-2026.md#finite-state-application-logic)
+   before launching processes. Generate event sequences with stale and
+   malformed evidence. Compare faults caught, launches avoided and added
+   overhead against matched fresh [OS controls](../../experiments/log-cli-001/live-cli/linux_supervisor_tests.py).
+   Keep the 250 ms stop deadline.
+
+2. **Shorten the edit and verification loop first.** Under [0052](../../spec/decisions/0052-build-modes-and-cache-correctness.md),
+   profile resident checks and incremental compilation on the [paired edit](bench/README.md#paired-edit-benchmark):
+   private-body and interface/effect edits, fresh comparison and sound invalidation cost.
+   Pursue dependency-aware reuse of no-I/O test results, retaining full verification,
+   fresh bypass, recompute-and-compare and stale-caller fault controls. Report
+   executions, verified reuse and omissions separately. At 1,000 functions aim
+   for a dev rebuild ≤300 ms and edit through correct result ≤1 s.
+   See the [incremental build and bootstrap trials](../../research/feature-comparison-and-prospects-2026.md#incremental-build-and-bootstrap-trials).
+3. **Reduce startup and streaming cost.** The runtime owner should separate
+   launch through exit from kernel time and stream waits. Compare one row,
+   simple and varied inputs. Count copies, allocations and parent plus worker
+   memory. Never score a bounded stop as completed work.
+4. **Improve shared lowering.** The compiler owner should target measured hot
+   loops, copies and redundant checks. Require proof, snapshot and failure
+   controls, and a scalar fallback before SIMD. Measure build cost too.
+   Profile retained and proved checks at the hot function and map them to source.
+   Static proof-site counts need dynamic attribution before optimizing.
+   [Trace array updates](bench/README.md#tracing-array-updates) before tuning
+   instructions. Use ownership and last-use proofs to avoid whole-array copies
+   during lowering when no live reader needs the old value.
+   Start the proposed [Goose loop comparison](bench/README.md#goose-loop-comparison)
+   with independent particle updates. Keep the seed and checksum in order.
+
+Keep the [six full kernels](bench/README.md#anvl-benchmarks), inputs and answers
+fixed. Compare each package separately on the same host and session:
+
+- **Competitive:** launch-to-exit median ratios to checked Rust, geometric
+  mean ≤1.10× and worst ≤1.50×. [December 13 compact](bench/README.md#compact-packages-december-13-2026)
+  measured 1.53× and 2.60× (particles), not a current score.
+- **Leadership:** beat the fastest equivalent correct peer beyond noise on
+  repeated matched runs and held-out workloads. Report losses and missing peers.
+- **10× stretch:** one tenth of the fastest correct peer time per workload
+  or build phase. Planning only, not a gate or evidence of authoring speed.
+
+Retain [Blood v0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19) as an opt-in release peer for the six kernels.
+The December 22 edited checks took 53.89 ms (Blood) and 238.67 ms (ANVL) with
+different checking obligations. Blood's default dev link failed and its opt-in
+x64 launch exited 126. Keep both failures visible and compare on one OS.
+
+**Secondary aspirations** (research only, not ratified gates):
+
+| Measure | Competitive | Leadership | Stretch |
+|---|---:|---:|---:|
+| Startup through first correct minimal result | 20 ms | 5 ms | 1 ms |
+| One-function incremental rebuild | 300 ms | 100 ms | 10 ms |
+| Edit through correct result | 1 s | 250 ms | 100 ms |
+| Peak RAM, parent and worker together, vs Rust | ≤1.2× | ≤1× | ≤0.5× |
+| Shipped bytes, including required adapters | ≤Go | ≤Rust | ≤C |
+
+Compare clean dev compilation against Go separately, aiming for parity.
+Parent-only memory samples cannot establish the combined RAM target.
+
+Outside the fixed series, reuse [native-tools Levenshtein](../native-tools/README.md#measure-computation)
+with held-out inputs and test nested loops at 100M and 1B **total** iterations.
+Then broaden to hash tables, trees, graphs and images. Add matched C++
+comparisons where contracts permit. Compare scalar, auto-vectorized and
+explicit SIMD on one core. Keep multicore, Metal GPU and FPGA trials separate;
+count setup, transfers and synchronization. These are not feature commitments.
+
+The tooling owner should start the [opt-in Rattle comparison](bench/README.md#experimental-rattle-comparator)
+with proof-enabled Fibonacci and a result-changing edit. Keep Rattle outside
+the six-kernel ratios until parity. Use [Eklund’s findings](../../research/feature-comparison-and-prospects-2026.md#rattle-benchmarks-2026-12-21)
+to design a matched LOG CLI diagnostic covering startup, peak memory,
+exact output and first errors.
+
+After correctness, choose the largest reproducible end-user gap. Name one
+owner and one mechanism to test. Repeat independently with a held-out control;
+reject noise or costs merely shifted elsewhere. Use focused checks during
+development, one combined checkpoint for matched measurements and regressions,
+and full assurance at milestones.
+
+### Work to verify next
+
+The December 21 audit identified work to test, not speedups. Start with
+completion, then measure each proposed change against the unchanged path.
+
+| Owner | Finding or experiment | Keep or reject |
+|---|---|---|
+| Platform | A separate Linux [CSV run](../../experiments/log-cli-001/live-cli/csv_tests.py) passed 80/88. Two replay units timed out in [stop-post](../../experiments/log-cli-001/live-cli/linux_supervisor.py); this does not explain all eight failures. | Reproduce exit 125 on success and error paths. Keep 250 ms, fail on missing or wrong-unit peak receipts, and check cleanup. |
+| Runtime | Separate launch, kernel and exit on zero and nonempty inputs. Test reuse of the verified launcher only, with a fresh isolated worker every time. | Reject stale identity, retained state or a wall-time loss. In [Windows LLVM compilation](../../crates/anvl-native/src/shared/native/process.rs#L125), test skipping the unused launcher write (line 38), never the execution launcher. |
+| Application | The [worker](../../crates/anvl-host/examples/anvl-log-worker.rs#L159) assembles and [compiles](../../crates/anvl-elaborate/src/log_stream.rs#L212) fixed LOG/CSV source per invocation. Profile preparing it once, including cold cost and invalidation. | Bind source, policy and limits; keep independent validation, dynamic argument and I/O admission, and all work debits. |
+| Streams | Avoid the discarded [LOG fallback copy](../log-analysis/application.anvl#L61) on unchanged unsplit lines. Measure buffer conversion and padding separately. | Retain split, escaped and malformed lines, dirty tails, short writes and [exact admission stops](../../experiments/log-cli-001/plan.md#csv-admission-boundary--2026-12-21-f299). |
+| Compiler | Profile duplicate discovery and map construction. Test reuse before [SSA lowering](../../crates/anvl-ssa/src/lib.rs#L6559) and precomputed [last-use flags per edge](../../crates/anvl-ssa/src/interpreter.rs#L2033). | Compare fresh and edited builds. Keep independent checks and charges; fall back on uncertain bounds, aliases or stale dependencies. |
+| Runtime | Count [collection path allocations](../../crates/anvl-ssa/src/interpreter.rs#L67) before reusing scratch space. | Check nested access, snapshots and first faults; defer if allocations are minor. |
+| Test tooling | In native [function](../../crates/anvl-native/tests/shared_function.rs), [array](../../crates/anvl-native/tests/shared_array.rs) and [heap](../../crates/anvl-native/tests/shared_heap.rs) helpers, try 10 → 2 interpretations per input, one per target, **only after structural equality** across five worker counts. | Keep both verifier routes, every transcript, native runs and independent answers. |
+| Test tooling | For full [LOG replays](../../crates/anvl-elaborate/tests/log_application.rs#L237) testing execution only, trial a prepared-program API: 6 → 2 compilations, one per width. | Keep cold compilation tests and separate admission, execution and validation for each engine and transcript. |
+
+The [six optional local reuse suites](../../scripts/check.ps1#L167) recorded
+254.4 s of test-body time in one run, not guaranteed savings. Defer low-value
+bootstrap repeats and further platform expansion until evidence justifies
+them. Preserve Wasm and bounded AnTT/Lean checks.
+
 ## How to use the targets now
 
 The [targets](#targets) guide comparisons. The October proposal below records
@@ -31,16 +136,45 @@ for `anvl-dev` and experimental hosted LLVM for `anvl-release`. See the
 [compact package comparison](bench/README.md#compact-packages-december-13-2026) for measured
 costs and remaining gaps. Use `--require-all` to reject missing toolchains.
 
+The experimental [executable build modes](../../README.md#choose-an-executable-build-mode)
+make three opt-in routes explicit. `development` retains the checked
+Cranelift development package, `isolated-release` selects the checked compact
+LLVM package, and `native-release` links an ordinary executable only for the
+existing verified freestanding scalar subset. Use the latter for trusted
+components. Its OS execution boundary differs from the isolated worker
+routes. Testing and assurance are independent of executable selection.
+
+Preserve the benchmark identities and historical comparisons.
+The December 22 compact Levenshtein package was about 92% smaller with
+isolation retained. Measure compact deployment separately, including build
+cost and whole-process latency.
+`anvl-dev` maps to development, `anvl-compact` to isolated release, and the
+existing `anvl-release` label remains the hosted LLVM source-rechecking
+package. The ordinary native-release route belongs in a separate bounded
+freestanding comparison. Report matched input, exit, output, build cost,
+launch-to-exit and containment differences. LOG and CSV comparisons retain
+their private supervised streaming route and independently checked Rust and Go
+answers. Keep unsupported or incomplete workload results visible.
+
+Following [0046](../../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md),
+extend the ANVL scanner/parser bootstrap comparison through an edit and malformed
+input, retaining Rust for comparison and recovery. Keep stage convergence,
+diverse compilation and qualification obligations before any replacement.
+
 ## What to measure next
 
-1. **Make the general LOG parser finish.** [Replay E16](../../experiments/log-cli-001/plan.md#replay-the-e16-worker)
+1. **Keep the LOG field-order regression.** [F52](../../experiments/log-cli-001/plan.md#private-log-and-csv-delivery--2026-12-17-f52)
+   passed all six orders on both hosts. This supersedes the original next step
+   below; retain it as the historical failure case.
+
+   [Replay E16](../../experiments/log-cli-001/plan.md#replay-the-e16-worker)
    with 192 valid rows. Keep values and whitespace fixed, moving `level` before
    `service`. The [E16 results](../../experiments/log-cli-001/results.json)
    show 85 correct bytes in the original order. Reordered input hit
    `ValueElements` and exited 125 with empty output. Require the same 85 bytes
    under unchanged limits and charging rules. Preserve preflight, first-error
    order and line numbers. Rerun malformed inputs, limit boundaries and all
-   87 CSV controls. [Anthropic’s migration](https://www.anthropic.com/research/migrating-api-to-rust)
+   88 CSV controls (87 at F52). [Anthropic’s migration](https://www.anthropic.com/research/migrating-api-to-rust)
    illustrates why representative comparisons matter. At one point about 98% of tests
    passed while only about a quarter of production inputs matched. Use synthetic
    fixtures with independently derived answers.

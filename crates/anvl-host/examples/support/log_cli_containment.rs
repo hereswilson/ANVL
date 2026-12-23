@@ -30,6 +30,27 @@ pub fn admitted() -> bool {
 }
 
 #[cfg(target_os = "linux")]
+fn service_path(membership: &str) -> Option<&str> {
+    let relative = membership.strip_prefix("0::/")?.strip_suffix('\n')?;
+    let (user, _) = relative
+        .strip_prefix("user.slice/user-")?
+        .split_once(".slice/")?;
+    let uid = user.parse::<u32>().ok()?;
+    let (_, unit) = relative.rsplit_once('/')?;
+    let id = unit.strip_prefix("anvl-log-")?.strip_suffix(".service")?;
+    if id.len() != 32 || !id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+        return None;
+    }
+    // Compare the raw membership before any path normalization. The private
+    // slice and its service must carry the same invocation ID.
+    let expected = format!(
+        "user.slice/user-{uid}.slice/user@{uid}.service/app.slice/\
+         app-anvl{id}.slice/anvl-log-{id}.service"
+    );
+    (relative == expected).then_some(relative)
+}
+
+#[cfg(target_os = "linux")]
 pub fn admitted() -> bool {
     use std::{fs::File, io::Read, path::Path};
 
@@ -45,37 +66,9 @@ pub fn admitted() -> bool {
     let Some(text) = read(Path::new("/proc/self/cgroup")) else {
         return false;
     };
-    let Some(relative) = text.strip_prefix("0::/").and_then(|s| s.strip_suffix('\n')) else {
+    let Some(relative) = service_path(&text) else {
         return false;
     };
-    // This diagnostic launcher qualifies the systemd user-service layout only.
-    // Reject namespaces/subgroups/path normalization rather than infer ownership.
-    let parts: Vec<_> = relative.split('/').collect();
-    let ["user.slice", user, manager, "app.slice", unit] = parts.as_slice() else {
-        return false;
-    };
-    let Some(uid) = user
-        .strip_prefix("user-")
-        .and_then(|s| s.strip_suffix(".slice"))
-    else {
-        return false;
-    };
-    let Some(id) = unit
-        .strip_prefix("anvl-log-")
-        .and_then(|s| s.strip_suffix(".service"))
-    else {
-        return false;
-    };
-    if uid.is_empty()
-        || !uid.bytes().all(|b| b.is_ascii_digit())
-        || *manager != format!("user@{uid}.service")
-        || id.len() != 32
-        || !id
-            .bytes()
-            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-    {
-        return false;
-    }
     let group = Path::new("/sys/fs/cgroup").join(relative);
     [
         ("memory.max", format!("{MEMORY_BYTES}\n")),
@@ -85,4 +78,36 @@ pub fn admitted() -> bool {
     ]
     .into_iter()
     .all(|(name, expected)| read(&group.join(name)).as_deref() == Some(&expected))
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn requires_matching_private_slice_and_service() {
+    const ID: &str = "0123456789abcdef0123456789abcdef";
+    const PATH: &str = concat!(
+        "user.slice/user-1000.slice/user@1000.service/app.slice/",
+        "app-anvl0123456789abcdef0123456789abcdef.slice/",
+        "anvl-log-0123456789abcdef0123456789abcdef.service",
+    );
+    let line = format!("0::/{PATH}\n");
+    assert_eq!(service_path(&line), Some(PATH));
+    for invalid in [
+        line.replace(&format!("app-anvl{ID}.slice/"), ""),
+        line.replace("app-anvl0", "app-anvl1"),
+        line.replace("anvl-log-0", "anvl-log-1"),
+        line.replace(ID, &ID[1..]),
+        line.replace(ID, &format!("{ID}0")),
+        line.replace(ID, &ID.to_uppercase()),
+        line.replace(ID, &ID.replace('f', "g")),
+        line.replace("user@1000", "user@1001"),
+        line.replace("1000", "01000"),
+        line.replace("1000", "x"),
+        line.replace("app.slice/", "app.slice//"),
+        line.replace("app.slice/", "app.slice/../"),
+        format!("0::/{PATH}/control\n"),
+        format!("{line}{line}"),
+        format!("0::/{PATH}"),
+    ] {
+        assert_eq!(service_path(&invalid), None, "{invalid:?}");
+    }
 }

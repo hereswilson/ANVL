@@ -26,6 +26,22 @@ class BoundedProbeTests(unittest.TestCase):
         # Hand-counted from the 3*2*3*2*2 domain, not from observe()/violations().
         self.assertEqual(result["mutation_kill_counts"], dict(zip(expected, (24, 12, 8, 16, 12, 36, 36, 24))))
 
+    def test_terminal_identity_and_nonpanic_cleanup(self) -> None:
+        case = dict(outcome="return", wrote_inout=True, live=("a", "b"),
+                    host_match=True, capacity_overflow=False)
+        observation = dict(outcome="return", ensures_ran=True, inout_output=1, cleanup=None,
+                           cleanup_claim="not_claimed", host_cursor=1, allocation_requests=1)
+        self.assertEqual(PROBE.violations(case, observation), [])
+        with self.subTest(fault="relabel"):
+            self.assertEqual(PROBE.violations(case, dict(observation, outcome="resource_abort")),
+                             ["terminal_partition"])
+        for result in ("return", "resource_abort"):
+            for fault in (dict(cleanup=("b", "a")), dict(cleanup=()), dict(cleanup_claim="reverse_exactly_once")):
+                with self.subTest(result=result, fault=fault):
+                    wrong = dict(observation, outcome=result, ensures_ran=result == "return", **fault)
+                    self.assertEqual(PROBE.violations(dict(case, outcome=result), wrong),
+                                     ["unexpected_nonpanic_cleanup"])
+
     def test_replay_is_deterministic(self) -> None:
         frozen = json.loads((ROOT / "probe-results.json").read_text(encoding="utf-8"))
         expected = json.JSONEncoder(sort_keys=True, separators=(",", ":")).encode(frozen)

@@ -2,7 +2,8 @@
 
 Six kernels written in ANVL, C, Rust, Zig, Go and Python with the same
 algorithm and data layout, plus a generated program for compile-time
-measurement. Targets and build modes are in `../PERFORMANCE-GOALS.md`.
+measurement. See [Developer Alpha priorities](../PERFORMANCE-GOALS.md#developer-alpha-priorities)
+for the comparison order, targets and limits.
 
 | Kernel | Measures | Full workload |
 |---|---|---|
@@ -16,6 +17,69 @@ measurement. Targets and build modes are in `../PERFORMANCE-GOALS.md`.
 All six run with the experimental ANVL LLVM backend on x86-64 Windows
 and Ubuntu. The n-body, text scanning, hash counting and binary tree
 workloads are still proposals.
+
+## Compiler workload
+
+From the repository root, point `--anvl` at a freshly built Rust bootstrap CLI.
+On Linux omit `.exe`. Each command runs one profile with no fallback.
+
+```powershell
+python -B examples/basics/bench/bench.py --anvl target/release/anvl.exe compiler --repeat 3
+python -B examples/basics/bench/bench.py --anvl target/release/anvl.exe compiler --toolchain anvl-dev --repeat 3
+python -B examples/basics/bench/bench.py --anvl target/release/anvl.exe compiler --toolchain anvl-compact --repeat 3
+python -B examples/basics/bench/bench.py --anvl target/release/anvl.exe compiler --toolchain anvl-release --repeat 3
+```
+
+Each trial checks and runs the [ANVL scanner](../../bootstrap/lexer.anvl)
+on `let x`, checks every token and trivia width of the complete
+[quickstart](../../quickstart.anvl) against a hand-counted LF fixture
+(`quickstart_run`), verifies a leading BOM diagnostic, then edits the entry to append
+`?` before scanning. The edited result must contain the extra token. The same
+source path must reject a missing binding pattern with P1101 at the edit
+and produce the original result after restoration. Inputs and edits use a
+temporary directory. A failed phase stops the command without a score.
+
+Each successful command saves a JSON report under `work/results/` (or
+`<--work directory>/results/`) with raw seconds, sampled parent peak bytes
+when available, and phase medians. Checks measure `anvl check --std`.
+The default `anvl-interp` runs include compilation, both interpreters and
+lowered comparison. Native profiles measure builds and fresh executable
+launches separately. All times include process startup and file I/O.
+
+On supported x64 hosts, `anvl-dev` uses the Cranelift development package.
+`anvl-compact` uses the LLVM [isolated-release profile](../../../README.md#build-a-compact-executable)
+and requires a CLI built with the compact launcher. The older `anvl-release`
+uses LLVM with source rechecking at launch. The scanner uses text, allocation
+and panic, outside the freestanding scalar `native-release` subset.
+This exercises one ANVL frontend component compiled by Rust's bootstrap CLI.
+The six-kernel series and ratios exclude this workload.
+
+## Private native stream replay
+
+On Windows x64 with the pinned SDK and PowerShell 7.3 or later, build a
+fixed CSV controller from the repository root. Use a fresh local build
+directory. The builder writes `csv.exe` and `csv.json` without running them.
+
+```powershell
+cargo build --release --offline --locked -p anvl-elaborate --features cli --example stream_worker
+$build = Join-Path $PWD 'target/stream-build'
+./target/release/examples/stream_worker.exe csv $build
+```
+
+Supply `$imageSha` and `$manifestSha` as separate SHA-256 pins recorded
+from the trusted build, independent of the files being replayed. Use an
+absolute local `$inputFile` and an unused absolute `$newOutput` path under
+an existing directory. Launch only through the supervisor.
+
+```powershell
+pwsh -NoProfile -File ./examples/basics/bench/stream/run.ps1 csv $build $imageSha $manifestSha $inputFile $newOutput
+```
+
+The supervisor uses a fresh AppContainer and Job. Check the process report,
+exit code, `stdout.bin`, `stderr.bin` and `worker.json` against an independent
+fixture. Exit 125 denotes a stop or infrastructure failure. For the fixed
+default LOG controller use `log` in both commands and its own two pins.
+This private replay does not qualify either backend or change the CLI default.
 
 ## Deployment efficiency
 
@@ -320,10 +384,33 @@ wall times and arguments. Ratios use the median for each kernel and require
 all selected kernels to pass. `--require-all` also rejects missing selections
 before timing. Use a fresh work folder, AC power and an idle machine.
 
-The timed command launches a compiled executable. `anvl-release` includes
-source admission, package checks, worker staging and sandbox startup on each
-launch. `anvl-compact` moves source admission into the build. Both sizes
-include the trusted parent. The memory column samples the
+Run times cover launch through exit. The console and JSON label each execution
+class. Generic `--baseline` ratios stay within isolated ANVL native packages,
+ordinary external native programs or interpreters. Rattle remains excluded.
+A shared class does not guarantee equal semantics. For matched isolation,
+give every peer the same restrictions and worker lifecycle. For compute
+alone, measure the same kernel boundaries inside each process.
+
+The console and saved JSON `progress` compare each requested `anvl-release`
+and `anvl-compact` separately to `rust-release-checked`, regardless of
+`--baseline`. This goal compares end-to-end deployment of the tested packages
+only. ANVL isolates its worker and Rust runs directly. Use all six full
+workloads above. Replace CLI with the path printed by the compact build.
+
+```text
+python -B bench.py --anvl CLI --require-all run --size full --warmup 1 --repeat 9 --toolchains anvl-release,anvl-compact,rust-release-checked
+```
+
+`within` requires both a geometric mean ≤1.10× and a worst ratio ≤1.50×;
+`above` misses at least one. Smaller inputs, subsets, missing comparisons,
+failed answers or incomplete samples give `incomplete` with a reason, never
+a full score. A selected-subset mean is diagnostic only. The separate
+`time_targets` are 10× planning budgets against the fastest successful
+peer measured per kernel or build phase. Timing targets never decide exit status.
+
+`anvl-release` includes source admission, package checks, worker staging
+and sandbox startup on each launch. `anvl-compact` moves source admission
+into the build. Both sizes include the trusted parent. The memory column samples the
 parent process only and cannot establish total worker memory. To isolate
 ANVL's kernel, set `ANVL_PROFILE_COMPILE=1` and run the generated source with
 `anvl run FILE --native --llvm --native-opt speed ARGS`. Keep these internal
@@ -349,6 +436,11 @@ lexing), resolution, type checking, semantic graph construction, elaboration,
 SSA lowering and verification, metadata, and admission to stderr. The normal
 check/run result stays on stdout. Per-stage times exclude source IO and cleanup;
 whole-process measurements include them.
+The native build also reports Cranelift or LLVM IR, native object, SDK verification,
+staging, link and packaging stages. Launch a development package with
+`ANVL_PROFILE_COMPILE=1` to additionally report embedded admission, bundle
+execution, native child and kernel duration. Bundle, child and kernel are
+nested intervals. Keep these profiling runs separate from matched latency samples.
 The CLI's ordinary resource profile admits 16,384 declarations. The original
 4,096-declaration profile remains available as `CompilationLimits::restricted_programs()`.
 Use `python bench.py --anvl <binary> compile --scaling-check` for the 1k/10k
@@ -394,6 +486,107 @@ retains its details, invalidates the toolchain's medians and fails the command.
 Interpreter checks use `clean_check_s` and `recheck_s` without executable totals.
 Use `run` for repeated kernel timings. Its peaks cover the parent process only.
 
+For 1,000 functions, `progress` compares the verified `anvl-dev` rebuild and
+paired edit-to-result medians with 0.300 s and 1.000 s respectively.
+
+The session driver compares one-shot, fresh, reused and recomputed check/test
+decisions, including edits with preserved timestamps and failure/repair controls.
+From the repository root on Unix (on Windows, pass the absolute CLI `.exe` path):
+
+```sh
+python3 -I -B examples/basics/bench/session.py --anvl "$(realpath "${CARGO_TARGET_DIR:-target}/release/anvl")" --smoke
+```
+
+Omit `--smoke` for repeated edit cycles. Inspect the JSON outcomes and counts
+before comparing latency. Reused test verdicts must be reported as reuse.
+
+Add `--build` for paired development builds and verified executable launches,
+using the existing SDK and supported host. Run from the repository root on Unix.
+
+```sh
+python3 -I -B examples/basics/bench/session.py --anvl "$(realpath "${CARGO_TARGET_DIR:-target}/release/anvl")" --smoke --build
+```
+
+The driver requires a fresh caller-owned output for each build. It verifies
+the new package against the CLI and source, moves it to an unused name and
+launches its existing isolated parent. Compare build and launch times separately
+and combine them only within each verified pair. The collision and type-error
+controls must fail without changing an occupied output or running a stale file.
+Omit `--smoke` for repeated edits.
+
+Keep the `edit` pairs and `same` pairs separate in the build report.
+Edits alternate changed source bytes. The `same` step repeats the edited
+source byte-for-byte after successful builds and compares one-shot, resident
+and verify arms. Only exact-source builds can skip the complete front end.
+Check `frontend_reused`, its body and SSA counts, and the separate codegen
+counts. The verify arm recomputes and compares hits and the `fresh` bypass
+must rebuild with empty resident state. Both controls retain independent
+answers and package checks. Measure each pair through fresh linking, packaging
+and supervised launch. Report unchanged-source latency separately from edits.
+
+Before whole-front-end snapshot reuse, F419 Windows profiled the same
+generated 1,000-function edit in two order blocks with the development
+codegen session. The table reports median
+Cranelift-stage milliseconds and user-body counts per session request.
+Every one-shot build compiles all 1001 user bodies.
+
+| Step | One-shot ms | Session ms | Session reused / compiled |
+|---|---:|---:|---:|
+| Cold | 45.37 | 46.28 | 0 / 1001 |
+| Edited | 40.19 | 32.04 | 805 / 196 |
+| Restored | 44.95 | 36.04 | 805 / 196 |
+| Unchanged | 35.71 | 2.62 | 1001 / 0 |
+
+The successful packages matched and both wrong-type controls rejected.
+The maximum session-process peak RSS was 160.3 MiB, and the maximum
+sampled private memory was 231.1 MiB. These are total process figures.
+Incremental cache memory needs a separate baseline.
+
+The separate unprofiled paired run completed on Windows. Values are median
+ms in one-shot / session order, including the first verified package launch.
+
+| Step | Build | Launch | Paired total | Session faster total |
+|---|---:|---:|---:|---:|
+| Cold | 576.09 / 542.84 | 1348.18 / 3688.11 | 1924.28 / 4230.94 | 0/2 |
+| Edited | 2462.37 / 507.88 | 838.03 / 855.50 | 3557.29 / 1387.53 | 4/6 |
+
+Both cold session totals were slower. The two slower edit-session totals
+were 4189.55 versus 3951.56 ms and 2632.09 versus 2413.87 ms. The session
+records fewer body compilations. SDK verification, linking, packaging and launch
+remain fresh. Windows stalls leave attribution of end-to-end latency
+inconclusive. Keep phase measurements and complete paired totals separate.
+
+For a direct native run against fresh build plus launch, use the opt-in
+`--direct` comparison from the repository root. Run it twice for two blocks.
+
+```sh
+python3 -I -B examples/basics/bench/session.py --anvl "$(realpath "${CARGO_TARGET_DIR:-target}/release/anvl")" --direct
+```
+
+Use the absolute matching CLI `.exe` on Windows. This sets `CI=1` for the
+Cranelift verifier in both arms and checks every answer and wrong-type refusal.
+The direct run returns the answer through the normal supervised parent without
+delivering a package. The package arm includes building and its first launch.
+
+F419 Windows medians in ms over two blocks with the same CLI and inputs.
+All 12 valid pairs and both wrong-type rejection pairs matched independently.
+
+| Workload | Direct run | Build + launch | Pairs faster direct |
+|---|---:|---:|---:|
+| Generated 1,000 functions | 739.44 | 2709.0 | 7/8 |
+| Quickstart | 443.39 | 2210.4 | 4/4 |
+
+One generated direct run took 3,893 ms against a 1,431 ms matched build plus
+launch. Package timings varied substantially too. Packaged launches recheck
+embedded source, and process creation varies across both routes. The bounded
+edit-to-answer measurements include these costs. Profile stages to attribute them.
+
+The table above covers the pilot before codegen reuse. On the final Windows
+CLI, median direct vs build-plus-launch times were 1,852.79 vs 2,065.29 ms
+for the generated program (direct faster in 2/4 pairs, two direct runs over
+3 seconds) and 661.64 vs 850.26 ms for quickstart (1/2). Windows latency
+was unstable and the large pilot advantage did not repeat.
+
 #### Windows x64, December 16, 2026
 
 [Three pairs per toolchain](results/2026-12-16_edit-windows-x64.json), all
@@ -410,6 +603,32 @@ Python 3.13.17. ANVL CLI SHA-256
 These three repeats are diagnostic only. CPU load sampled before and after
 was 0% and 68%. First clean builds took 2.185 s for ANVL and 5.356 s for Go.
 
+#### Compare Cranelift packages on Linux
+
+From the repository root on Linux x64 with the pinned SDK and Go on `PATH`,
+prepare the CLI once and run six paired edits. Launcher preparation is
+outside the measured builds.
+
+```sh
+cli=$(CI=1 python3 -B tools/build_compact.py) &&
+CI=1 python3 -B examples/basics/bench/bench.py --anvl "$cli" --require-all --timeout 120 \
+  compile --functions 1000 --repeat 6 --toolchains anvl-dev,anvl-cranelift-compact,go-dev
+```
+
+Both Cranelift profiles disable optimization. `anvl-dev` keeps debug lines
+and rechecks source at launch. The opt-in `anvl-cranelift-compact` adds
+`--release` to check source at build time, use a different link path and
+omit debug lines. Each launch verifies the package, checks inputs, starts
+a fresh isolated worker and validates its result. `anvl-compact` uses
+optimized LLVM.
+
+To build the Cranelift compact package yourself, use the same CLI and a
+fresh output name.
+
+```sh
+CI=1 "$cli" build examples/quickstart.anvl --native --native-opt none --release -o quickstart-compact
+```
+
 ## Toolchains (bench.json)
 
 | Language | Release | Release with checks | Dev |
@@ -421,7 +640,28 @@ was 0% and 68%. First clean builds took 2.185 s for ANVL and 5.356 s for Go.
 | Python | `python` (no build step) | | |
 | ANVL | | `anvl-release` (LLVM speed), `anvl-compact` (same backend with `--release`) | `anvl-dev` (Cranelift none), `anvl-interp` |
 
+### Optional Blood release comparator
+
+Use a locally installed [Blood v0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+compiler on Linux x86-64 with its build tools already available. From this folder:
+
+```sh
+python3 -B bench.py --blood /absolute/path/to/blood --require-all run --size full --warmup 1 --repeat 3 --baseline rust-release-checked --toolchains blood-release,rust-release-checked,go-release
+```
+
+The opt-in `blood-release` toolchain builds offline in a fresh project using
+the local toolchain, records compiler version/SHA-256 and checks every answer.
+It supports `run` only. Ratios require an explicit ordinary-native peer baseline.
+Blood is excluded from the six-kernel goal ratios and planning time budgets.
+Report same-host launch-to-exit times and differences in arithmetic and containment.
+
 ### Experimental Rattle comparator
+
+Run the offline Fibonacci command below first, then the two-function edit
+with fallback disabled. [Eklund’s external module](../../../research/feature-comparison-and-prospects-2026.md#rattle-benchmarks-2026-12-21)
+failed before proof because `bazel/hash_library.sh` was missing. We have
+not reproduced that failure. Record setup errors, unsupported input and
+proof rejection separately, with the first diagnostic.
 
 `rattle-proved` is opt-in and has not been run here. On x86-64 Linux use a
 trusted, offline environment with Bazel 9.3.1 already installed as `bazel`,
@@ -462,6 +702,71 @@ for the edit. A proof does not establish those numbers. Unsupported Rust
 features or missing dependencies are failures with `--require-all`.
 Keep [proof-free edit feedback](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/REFERENCE.md)
 separate. Rattle contributes neither ratios nor speed targets pending parity.
+
+### Optional Zerolang byte search
+
+From this directory on Linux x64, use a freshly built native-capable CLI,
+an empty work directory and, optionally, the [ten public cases](https://github.com/vercel-labs/zerolang/blob/523dc7471ff62e69ec4bed3e393d6028bac86627/catalog/core/find_byte@0.0.0/tests/public.json)
+from a local checkout. Omit the `--public` argument to run just the independent
+holdouts. The public file's SHA-256 is
+`e155728281f6622e5896599d87b611a7e4d495b47945ae8997bd266b9af2ec2d`.
+
+```bash
+set -e
+ANVL=/absolute/path/to/anvl
+work=/absolute/path/to/empty-work
+ZERO=/absolute/path/to/zerolang
+"$ANVL" build find_byte.anvl --native --native-opt none -o "$work/find_byte"
+python3 -B zerolang.py --anvl-exe "$work/find_byte" --public "$ZERO/catalog/core/find_byte@0.0.0/tests/public.json" --repeat 5
+```
+
+After `--` pass one text argument. Encode offset, length, needle and every
+byte of the whole buffer in order, one `chr(256 + n)` per value. Before
+searching, ANVL checks the three header scalars (offset and length 0–4096,
+needle 0–255), decodes up to 4,096 bytes and validates the window against
+the decoded size. Expect one decimal result with LF, exit 0 and empty
+stderr. Only the harness uses 4097 for malformed data or an invalid window.
+Times include ANVL launch, transport and exit. This [contract check](../../../research/feature-comparison-and-prospects-2026.md#zerolang-byte-search)
+runs no Zero code and contributes no ratios to the six kernels.
+
+### Goose loop comparison
+
+Goose is a proposed research comparator outside the fixed six and their
+ratios. Use its [loop study](https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/bench/spmd/README.md)
+to design a one-core trial. Match inputs, layout, arithmetic and outputs.
+
+- Start with the independent `i64` updates within one [particle step](kernels/particles/particles.anvl).
+  Preserve seed, step and checksum order. Then try independent [matrix cells](kernels/matmul/matmul.anvl)
+  with checked dot products and the final sum in scalar order. Reserve
+  Mandelbrot as a holdout for branches that diverge across lanes.
+- Check independent answers, empty inputs, tails shorter than a vector and competing
+  panics. Require the same first fault and prior writes. Overlapping writes
+  must block vectorization. Use scalar execution whenever proof fails.
+- Compare plain loops (the compiler may vectorize), forced scalar and
+  explicit SIMD. Record compiler flags, CPU and the lowering report. Check
+  generated instructions and which path ran, including scalar fallback.
+  Measure multicore separately. Report paired compute and launch-to-exit
+  times, build time and shipped bytes. Defer if gains vanish end to end.
+
+### Tracing array updates
+
+Follow a hot update from ownership checks through lowering to machine code.
+Check for copies into call arguments and back out on return. Try an in-place
+update only when aliases, snapshots and first faults remain correct. Report
+logical copy sizes separately from measured memory traffic. Track build time
+and compiler memory too, especially if scalar replacement of aggregates
+(SROA) splits large copies into many operations.
+
+After removing avoidable copies, check data layout and cache-line locality,
+then branch prediction and instruction scheduling. Try prefetching or SIMD
+only for a remaining measured bottleneck. The [post](https://x.com/BetterSoftwareC/status/2135415914245886112)
+and [conference talk](https://youtu.be/xfijboWDHqc) are research leads.
+
+Compare matched builds in both orders on the same machine. Keep inputs,
+isolation, budgets, receipts and output checks fixed. Repeat on held-out
+inputs, including failures. Separate worker time from end-to-end time.
+Report cycles, instructions, cache misses and branch misses per completed
+row or group for the same interval. Mark unavailable counters explicitly.
 
 ## Rules for the kernels
 

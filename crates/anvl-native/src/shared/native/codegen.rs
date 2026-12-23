@@ -25,6 +25,8 @@ mod scan;
 pub(super) use scan::whole_scan;
 #[cfg(test)]
 mod scan_tests;
+mod session;
+pub use session::SessionCodegen;
 pub(super) mod storage;
 #[cfg(test)]
 mod test_support;
@@ -109,6 +111,8 @@ fn lanes(repr: Repr, meta: &Metadata) -> Vec<ir::Type> {
         .map(|c| c.ty)
         .collect()
 }
+const STACK_LIMIT: usize = 16 * 1024 * 1024;
+
 fn create_slot(
     b: &mut FunctionBuilder<'_>,
     repr: Repr,
@@ -118,7 +122,7 @@ fn create_slot(
     let size = repr.size(&p.layouts).max(1);
     *bytes = bytes
         .checked_add(size)
-        .filter(|n| *n <= 16 * 1024 * 1024)
+        .filter(|n| *n <= STACK_LIMIT)
         .ok_or(NativeError::Unsupported("native stack storage budget"))?;
     Ok(b.create_sized_stack_slot(StackSlotData::new(
         StackSlotKind::ExplicitSlot,
@@ -263,7 +267,7 @@ pub fn compile<'a>(
     program: &'a VerifiedLoweredProgram,
     options: &Options,
 ) -> Result<Artifact<'a>, NativeError> {
-    compile_inner(program, options, None)
+    compile_inner(program, options, false, None)
 }
 
 /// Prefer a freestanding Linux worker for release packaging. Decide once,
@@ -272,16 +276,20 @@ pub fn compile_minimal<'a>(
     program: &'a VerifiedLoweredProgram,
     options: &Options,
 ) -> Result<Artifact<'a>, NativeError> {
-    compile_inner(program, options, MINIMAL)
+    compile_inner(program, options, true, None)
 }
 
 fn compile_inner<'a>(
     program: &'a VerifiedLoweredProgram,
     options: &Options,
-    minimal: Option<&'static MinimalWorker>,
+    prefer_minimal: bool,
+    mut session: Option<&mut SessionCodegen>,
 ) -> Result<Artifact<'a>, NativeError> {
     let started = Instant::now();
     let p = &program.program;
+    if p.stream {
+        return Err(NativeError::Unsupported("private stream route"));
+    }
     let isa = isa(p.target, options)?;
     let (contract, site_starts) = artifact_identity(p)?;
     let mut metadata = Metadata {
@@ -321,6 +329,11 @@ fn compile_inner<'a>(
             )
             .ok_or(NativeError::Invalid("literal count"))?;
     }
+    let hits = session
+        .as_deref_mut()
+        .map(|s| s.prepare(p, &options.debug, &metadata, &*isa))
+        .unwrap_or_default();
+    let comparing = session.as_deref().is_some_and(SessionCodegen::comparing);
     struct Worker {
         context: Context,
         frontend: FunctionBuilderContext,
@@ -330,6 +343,9 @@ fn compile_inner<'a>(
         frontend: FunctionBuilderContext::new(),
     };
     let build = |id: usize, w: &mut Worker| {
+        if !comparing && let Some(Some(hit)) = hits.get(id) {
+            return Ok(hit.clone());
+        }
         let result = (|| {
             if id > p.functions.len() {
                 build_panic_bridge(
@@ -365,6 +381,12 @@ fn compile_inner<'a>(
                 .values()
                 .cloned()
                 .collect::<Vec<_>>();
+            if prefer_minimal
+                && id == p.entry as usize
+                && names.iter().any(|n| n.namespace == arrays::ENTRY_ARRAY_NS)
+            {
+                return Err(NativeError::Unsupported("native stack storage budget"));
+            }
             let code = w
                 .context
                 .compile(&*isa, &mut ControlPlane::default())
@@ -406,10 +428,11 @@ fn compile_inner<'a>(
         result
     };
     let mut jobs = (0..p.functions.len() + 2).collect::<Vec<_>>();
-    let width = if jobs.len() < 32 {
+    let pending = jobs.len() - session.as_ref().map_or(0, |s| s.counts().1 - s.counts().2);
+    let width = if pending < 32 {
         1
     } else {
-        options.workers.get().min(jobs.len())
+        options.workers.get().min(pending)
     };
     let compiled = if width == 1 {
         let mut worker = init();
@@ -461,8 +484,9 @@ fn compile_inner<'a>(
     let started = Instant::now();
     // Check every function, including indirect callees. Numeric primitives
     // lowered directly to machine code need no libm runtime.
-    let minimal = minimal.filter(|_| {
-        p.target == Target::LinuxX64V2
+    let minimal = MINIMAL.filter(|_| {
+        prefer_minimal
+            && p.target == Target::LinuxX64V2
             && !p.functions.iter().flat_map(|f| &f.operations).any(|op| {
                 matches!(
                     op,
@@ -488,15 +512,21 @@ fn compile_inner<'a>(
     } else {
         contract
     };
-    let object = object::emit(
-        p,
-        &compiled,
-        &metadata.literal_starts,
-        &contract,
-        &options.debug,
-        isa.create_systemv_cie(),
-        minimal.is_some(),
-    )?;
+    let emit = |bodies: &[Compiled]| {
+        object::emit(
+            p,
+            bodies,
+            &metadata.literal_starts,
+            &contract,
+            &options.debug,
+            isa.create_systemv_cie(),
+            minimal.is_some(),
+        )
+    };
+    let object = emit(&compiled)?;
+    if let Some(session) = session {
+        session.finish(compiled, hits, &object, emit)?;
+    }
     Ok(Artifact {
         program,
         minimal,
@@ -826,11 +856,11 @@ impl Builder<'_, '_> {
         }
         Ok(())
     }
-    fn global(&mut self, literal: u32) -> Value {
+    fn global(&mut self, namespace: u32, index: u32) -> Value {
         let name = self
             .b
             .func
-            .declare_imported_user_function(UserExternalName::new(2, literal));
+            .declare_imported_user_function(UserExternalName::new(namespace, index));
         let gv = self.b.func.create_global_value(GlobalValueData::Symbol {
             name: ExternalName::user(name),
             offset: 0.into(),
@@ -1363,6 +1393,9 @@ impl Builder<'_, '_> {
     }
     fn operation(&mut self, op: &Op, optimization: Optimization) -> Result<(), NativeError> {
         match op {
+            Op::Point { .. } | Op::Stream { .. } => {
+                return Err(NativeError::Unsupported("private stream route"));
+            }
             Op::Function { result, function } => {
                 let function = self.function(0, *function);
                 let value = self.b.ins().func_addr(types::I64, function);
@@ -1404,8 +1437,17 @@ impl Builder<'_, '_> {
                     .unwrap();
                 let seed = self.values(*seed)?;
                 if self.indirect(repr) {
-                    let address = self.slot(repr)?;
-                    self.zero_bytes(address, repr.size(&self.p.layouts));
+                    let size = repr.size(&self.p.layouts);
+                    let address = if size > STACK_LIMIT
+                        && self.id == self.p.entry as usize
+                        && self.private_arrays.contains(result)
+                        && arrays::entry_array(self.p) == Some((*result, size))
+                    {
+                        self.global(arrays::ENTRY_ARRAY_NS, *result)
+                    } else {
+                        self.slot(repr)?
+                    };
+                    self.zero_bytes(address, size);
                     if optimization == Optimization::Speed
                         && arrays::flat_element(self.p, a.element)
                         && arrays::zero_seed(&self.b.func.dfg, &seed)
@@ -1596,7 +1638,7 @@ impl Builder<'_, '_> {
                 self.put(*result, values);
             }
             Op::TextLiteral { result, literal } => {
-                let address = self.global(self.meta.literal_starts[self.id] + literal);
+                let address = self.global(2, self.meta.literal_starts[self.id] + literal);
                 let len = self.int(self.f.literals[*literal as usize].len() as u64);
                 let kind = self.int(0);
                 self.put(*result, [address, len, kind]);
@@ -2109,7 +2151,7 @@ fn build_function(
     let mut values = vec![None; f.types.len()];
     let mut stack_bytes = 0usize;
     let mut phi_slots = FxHashMap::default();
-    let private_arrays = arrays::private_arrays(p, f, options.optimization);
+    let private_arrays = arrays::private_arrays(p, f);
     let mut blocks = Vec::with_capacity(f.blocks.len());
     for block in &f.blocks {
         let clif = b.create_block();

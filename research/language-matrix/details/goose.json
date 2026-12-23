@@ -1,0 +1,29 @@
+{
+  "id": "goose",
+  "version_scope": "Goose at aardappel/goose 6a4acbf24437950c4b6351f7839840149f2415c6. Selected parallel loop documentation and upstream SPMD benchmark reports only.",
+  "reviewed_on": "2026-12-22",
+  "coverage_note": "Two loop mechanisms reviewed. All omitted questions remain unknown. No local execution.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F06.simd"
+      ],
+      "support": "partial",
+      "note": "`simd for` groups ordinary scalar operations into implicit lanes. For f32, SSE2 has four lanes and AVX2 has eight. The loop offers no programmer-visible lane index or cross-lane operations and requires no explicit vector type. `goose run` uses a plain loop.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F26.parallel_collections"
+      ],
+      "support": "language",
+      "note": "`par for` can split an array into contiguous runs. The caller processes one run and waits for the rest. Array writes require owned elements or chunks. An inner `par for` runs sequentially within an outer `par for`. A nested `simd for` can still use vector lanes.",
+      "sources": [
+        "S1"
+      ]
+    }
+  ]
+}

@@ -56,6 +56,21 @@ pub(super) fn emit_object(
         .map_err(|e| format!("cannot write native object {}: {e}", output.display()))
 }
 
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+fn profiling() -> bool {
+    std::env::var_os("ANVL_PROFILE_COMPILE").is_some()
+}
+
+#[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
+fn stage(name: &str, time: std::time::Duration) {
+    use std::io::Write;
+    let _ = writeln!(
+        std::io::stderr(),
+        "compile stage: {name}: {:.3} ms",
+        time.as_secs_f64() * 1000.
+    );
+}
+
 pub(super) struct Embedded {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     bundle: native::Standalone,
@@ -63,9 +78,17 @@ pub(super) struct Embedded {
 
 pub(super) fn embedded() -> Result<Option<Embedded>, String> {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-    return native::Standalone::current()
-        .map(|result| result.map(|bundle| Embedded { bundle }))
-        .map_err(|e| format!("standalone admission failed: {e:?}"));
+    {
+        let started = profiling().then(std::time::Instant::now);
+        let bundle = native::Standalone::current()
+            .map_err(|e| format!("standalone admission failed: {e:?}"))?;
+        Ok(bundle.map(|bundle| {
+            if let Some(started) = started {
+                stage("embedded admission", started.elapsed());
+            }
+            Embedded { bundle }
+        }))
+    }
     #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     Ok(None)
 }
@@ -84,11 +107,20 @@ impl Embedded {
         input: &MachineInput,
     ) -> Result<SemanticObservation, String> {
         #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
-        return self
-            .bundle
-            .execute(program, input)
-            .map(|execution| execution.observation)
-            .map_err(|e| format!("native execution failed: {e:?}"));
+        {
+            let started = profiling().then(std::time::Instant::now);
+            let execution = self
+                .bundle
+                .execute(program, input)
+                .map_err(|e| format!("native execution failed: {e:?}"))?;
+            if let Some(started) = started {
+                // Nested intervals: the child includes the kernel and isolation.
+                stage("bundle execution", started.elapsed());
+                stage("native child", execution.wall_time);
+                stage("native kernel", execution.kernel_time);
+            }
+            Ok(execution.observation)
+        }
         #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
         {
             let _ = (program, input);
@@ -110,6 +142,7 @@ pub(super) fn emit(
     backend: Backend,
     output: &Path,
     options: native::Options,
+    session: Option<&mut native::SessionCodegen>,
 ) -> Result<(), String> {
     #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
     {
@@ -121,12 +154,32 @@ pub(super) fn emit(
                 "release launcher unavailable. Rebuild the CLI with ANVL_RELEASE_LAUNCHER set to the absolute path of the matching anvl-launcher binary".into(),
             );
         }
-        let linked = if backend.minimal {
+        let profile = profiling();
+        let linked = if let Some(cache) = session {
+            if release.is_some()
+                || backend.minimal
+                || backend.llvm
+                || backend.single_process
+                || options.optimization != native::Optimization::None
+                || !options.verifier
+            {
+                return Err("codegen reuse requires a verified development build".into());
+            }
+            cache.compile(program, &options)
+        } else if backend.minimal {
             native::compile_minimal(program, &options)
         } else {
             compile(backend.llvm, program, &options)
         }
         .and_then(|artifact| {
+            if profile {
+                if backend.llvm && !backend.minimal {
+                    stage("LLVM IR", artifact.times.llvm);
+                } else {
+                    stage("Cranelift", artifact.times.cranelift);
+                }
+                stage("native object", artifact.times.object);
+            }
             if release.is_some() {
                 artifact.link_release(options.workers)
             } else {
@@ -134,6 +187,17 @@ pub(super) fn emit(
             }
         })
         .map_err(|e| format!("native build failed: {e:?}"))?;
+        if profile {
+            stage("native SDK verification", linked.sdk_time);
+            stage("native staging", linked.staging_time);
+            stage("native link", linked.link_time);
+        }
+        let started = profile.then(std::time::Instant::now);
+        let packaged = |_: &()| {
+            if let Some(started) = started {
+                stage("native packaging", started.elapsed());
+            }
+        };
         #[cfg(anvl_release_launcher)]
         if let Some(compiled) = release {
             fn rows<'a, T>(
@@ -165,15 +229,17 @@ pub(super) fn emit(
                         })
                     },
                 )
+                .inspect(packaged)
                 .map_err(|e| format!("native build failed: {e:?}"));
         }
         linked
             .save(source, output)
+            .inspect(packaged)
             .map_err(|e| format!("native build failed: {e:?}"))
     }
     #[cfg(not(all(any(target_os = "linux", windows), target_arch = "x86_64")))]
     {
-        let _ = (program, source, release, backend, output, options);
+        let _ = (program, source, release, backend, output, options, session);
         Err("standalone native build requires Linux or Windows x86-64".into())
     }
 }

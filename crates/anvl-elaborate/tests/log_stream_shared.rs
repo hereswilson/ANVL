@@ -16,7 +16,7 @@ use anvl_runtime::{
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_semantic::{AdmissionError, AdmissionLimit};
-use anvl_type::CanonicalType;
+use anvl_type::{CanonicalType, CheckedDeclarationPayload, CheckedDeclarationShape};
 
 const APP: &[u8] = b"module main;
     use shared::{DecimalState, decimal_begin, decimal_push};
@@ -69,11 +69,19 @@ fn flush_done(compiled: &Compilation) -> HostTranscriptEntry {
 
 #[test]
 fn imported_decimal_replays_one_authenticated_flush() {
+    use anvl_elaborate::PreparedLogStreamReplay;
+    use anvl_runtime::OutputValidationError;
+
+    let capped = |nodes| AdmissionBudget::new(AdmissionLimits::new(nodes, 10_000, 128).unwrap());
+    let exhausted = AdmissionError::Limit(AdmissionLimit::Nodes);
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-        let compiled = compile(APP, target, CompilationLimits::default()).expect("shared import");
-        let flush = flush_done(&compiled);
+        let prepared = PreparedLogStreamReplay::compile(APP, target, CompilationLimits::default())
+            .expect("shared import");
+        let flush = flush_done(prepared.compilation());
         let mut observations = Vec::new();
         for engine in [ReplayEngine::Reference, ReplayEngine::Ssa] {
+            let mut input = budget();
+            let mut output = budget();
             let result = replay(
                 APP,
                 target,
@@ -82,14 +90,14 @@ fn imported_decimal_replays_one_authenticated_flush() {
                 engine,
                 CompilationLimits::default(),
                 MachineLimits::generous(),
-                &mut budget(),
-                &mut budget(),
+                &mut input,
+                &mut output,
             )
             .unwrap();
-            let StructurallyValidatedOutput::Complete(output) = result else {
+            let StructurallyValidatedOutput::Complete(cold) = result else {
                 panic!("incomplete replay")
             };
-            let observed = output.into_observation();
+            let observed = cold.into_observation();
             assert!(observed.complete());
             assert_eq!(observed.outcome(), Some(&Outcome::Return(answer())));
             assert!(observed.inout_outputs().is_empty());
@@ -97,9 +105,122 @@ fn imported_decimal_replays_one_authenticated_flush() {
             assert_eq!(observed.host_events()[0].request(), flush.request());
             let HostResponse::Value(done) = flush.response();
             assert_eq!(observed.host_events()[0].response(), done);
+            let charges = (input.nodes_used(), output.nodes_used());
+            assert!(charges.0 > 1 && charges.1 > 1);
+            let run = |entry: HostTranscriptEntry, nodes, out_nodes| {
+                let mut input = capped(nodes);
+                let mut output = capped(out_nodes);
+                let result = prepared.replay(
+                    vec![],
+                    vec![entry],
+                    engine,
+                    MachineLimits::generous(),
+                    &mut input,
+                    &mut output,
+                );
+                (result, (input.nodes_used(), output.nodes_used()))
+            };
+            let valid = || {
+                let (result, used) = run(flush.clone(), charges.0, charges.1);
+                let StructurallyValidatedOutput::Complete(result) = result.unwrap() else {
+                    panic!("incomplete prepared flush")
+                };
+                assert_eq!(result.into_observation(), observed);
+                assert_eq!(used, charges);
+            };
+            valid();
+            let entry = |ordinal, response| {
+                HostTranscriptEntry::new(
+                    ordinal,
+                    "log-stream-0.1",
+                    "flush",
+                    flush.request().arguments().to_vec(),
+                    HostResponse::Value(response),
+                )
+            };
+            assert!(matches!(
+                run(entry(1, done.clone()), charges.0, charges.1),
+                (
+                    Err(SourceExecutionError::Input(TypedInputError::Invalid(
+                        InvalidInput::HostOrdinal
+                    ))),
+                    (_, 0)
+                )
+            ));
+            assert!(matches!(
+                run(flush.clone(), 1, charges.1),
+                (Err(SourceExecutionError::Compilation(CheckedCompilationError::Link(
+                    anvl_ssa::LoweringError::Admission(reason)
+                ))), (1, 0)) if reason == exhausted
+            ));
+            assert!(matches!(
+                run(flush.clone(), charges.0 - 1, charges.1),
+                (Err(SourceExecutionError::Input(TypedInputError::Admission(reason))), (used, 0))
+                    if reason == exhausted && used == charges.0 - 1
+            ));
+            let (result, used) = run(flush.clone(), charges.0, charges.1 - 1);
+            let Err(SourceExecutionError::Output(failure)) = result else {
+                panic!("expected exhausted output validation")
+            };
+            assert_eq!(failure.reason, OutputValidationError::Admission(exhausted));
+            assert_eq!(failure.observation, observed);
+            assert_eq!(used, (charges.0, charges.1 - 1));
+
+            let failed = failed_flush(prepared.compilation());
+            let (result, _) = run(entry(0, failed.clone()), 100_000, 100_000);
+            let StructurallyValidatedOutput::Complete(result) = result.unwrap() else {
+                panic!("incomplete failed flush")
+            };
+            let changed = result.into_observation();
+            assert!(changed.complete());
+            assert_eq!(
+                changed.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W64,
+                    value: 1,
+                }))
+            );
+            assert!(changed.inout_outputs().is_empty());
+            assert_eq!(changed.host_events().len(), 1);
+            assert_eq!(changed.host_events()[0].request(), flush.request());
+            assert_eq!(changed.host_events()[0].response(), &failed);
+            valid();
             observations.push(observed);
         }
         assert_eq!(observations[0], observations[1]);
+    }
+}
+
+// Published FlushResult::Failed(IoFailure::Failed). Only identities come from the catalog.
+fn failed_flush(compiled: &Compilation) -> RuntimeValue {
+    let context = compiled.semantic.nominal_context().unwrap();
+    let (_, CanonicalType::Function { result, .. }) = context
+        .log_stream_function(LogStreamOperation::Flush)
+        .unwrap()
+    else {
+        panic!("flush signature")
+    };
+    let CanonicalType::Nominal { symbol, .. } = result.as_ref() else {
+        panic!("flush result")
+    };
+    let declaration = context.declaration(symbol).unwrap();
+    let CheckedDeclarationShape::Enum(variants) = declaration.shape() else {
+        panic!("flush variants")
+    };
+    let CheckedDeclarationPayload::Tuple(fields) = &variants[1].1 else {
+        panic!("Failed payload")
+    };
+    let CanonicalType::Nominal { symbol, .. } = &fields[0] else {
+        panic!("IoFailure")
+    };
+    RuntimeValue::Variant {
+        definition: declaration.subject().clone(),
+        variant_ordinal: 1,
+        payload: Some(Box::new(RuntimeValue::Variant {
+            definition: context.declaration(symbol).unwrap().subject().clone(),
+            variant_ordinal: 2,
+            payload: None,
+        })),
     }
 }
 

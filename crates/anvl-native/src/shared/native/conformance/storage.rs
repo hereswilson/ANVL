@@ -22,7 +22,7 @@ fn check_storage(source: &str, original: usize, optimized: usize) {
             f,
             &layouts,
             optimization,
-            &codegen::arrays::private_arrays(p, f, optimization),
+            &codegen::arrays::private_arrays(p, f),
             &mut bytes,
         )
         .unwrap();
@@ -91,7 +91,7 @@ fn private_array_inout_can_borrow_the_original_buffer() {
             update(inout x);
             x[0_usize]==3_u32 && x[7_usize]==23_u32
         }"#,
-        32,
+        0,
         0,
     );
 }

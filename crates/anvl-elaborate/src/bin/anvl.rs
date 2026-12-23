@@ -14,6 +14,8 @@ mod runtime;
 #[path = "anvl/serve.rs"]
 mod serve;
 
+#[path = "anvl/session.rs"]
+mod session;
 #[path = "anvl/testing.rs"]
 mod testing;
 
@@ -34,14 +36,53 @@ use std::io::Read;
 const DEFAULT_ADMISSION: [usize; 3] = [100_000_000, 10_000_000, 256];
 
 fn main() -> ExitCode {
-    anvl_alloc_config::configure_one_shot_cli();
     runtime::finish(run())
+}
+
+enum BuildMode {
+    Development,
+    NativeRelease,
+    IsolatedRelease,
+}
+
+fn native_release_target() -> Result<shared::Target, String> {
+    let triple = if cfg!(all(
+        target_arch = "x86_64",
+        target_os = "windows",
+        target_env = "msvc"
+    )) {
+        "x86_64-pc-windows-msvc"
+    } else if cfg!(all(
+        target_arch = "x86_64",
+        target_os = "linux",
+        target_env = "gnu",
+        target_pointer_width = "64"
+    )) {
+        "x86_64-unknown-linux-gnu"
+    } else {
+        return Err("native-release requires x86-64 Windows MSVC or x86-64 Linux GNU".into());
+    };
+    shared::llvm::target(triple).map_err(|e| format!("native-release target failed: {e:?}"))
+}
+
+fn native_release_unsupported(reason: &str) -> String {
+    format!(
+        "native-release requires a freestanding scalar program: {reason}. Try --mode isolated-release."
+    )
 }
 
 fn run() -> Result<(), String> {
     let compilation_started = std::time::Instant::now();
-    let mut arguments = env::args_os().skip(1);
+    let arguments = env::args_os().skip(1).collect::<Vec<_>>();
     let mut embedded = build::embedded()?;
+    if embedded.is_none()
+        && let Some(result) = session::dispatch(&arguments)
+    {
+        return result;
+    }
+    // Resident processes keep the allocator's normal purging policy.
+    anvl_alloc_config::configure_one_shot_cli();
+    let mut arguments = arguments.into_iter();
     let (command, path) = if embedded.is_some() {
         (String::from("run"), std::ffi::OsString::from("<embedded>"))
     } else {
@@ -61,6 +102,8 @@ fn run() -> Result<(), String> {
     };
     let mut cases: Vec<Vec<String>> = Vec::new();
     let mut output = None;
+    let mut build_mode = None;
+    let mut worker_options = 0usize;
     let mut release = false;
     let mut minimal = false;
     let mut single_process = false;
@@ -129,7 +172,8 @@ fn run() -> Result<(), String> {
         if command == "build"
             && !matches!(
                 text,
-                "-o" | "--native"
+                "-o" | "--mode"
+                    | "--native"
                     | "--llvm"
                     | "--release"
                     | "--minimal"
@@ -159,6 +203,20 @@ fn run() -> Result<(), String> {
             with_std = true;
         } else if command == "build" && text == "-o" && output.is_none() {
             output = Some(arguments.next().ok_or_else(usage)?);
+        } else if text == "--mode" {
+            if command != "build" || build_mode.is_some() {
+                return Err("--mode is available only once on build".into());
+            }
+            build_mode = Some(match arguments.next().as_deref().and_then(|s| s.to_str()) {
+                Some("development") => BuildMode::Development,
+                Some("native-release") => BuildMode::NativeRelease,
+                Some("isolated-release") => BuildMode::IsolatedRelease,
+                _ => {
+                    return Err(
+                        "--mode requires development, native-release or isolated-release".into(),
+                    );
+                }
+            });
         } else if text == "--release" {
             if command != "build" || release {
                 return Err(usage());
@@ -230,6 +288,7 @@ fn run() -> Result<(), String> {
         } else if text == "--compare-lowered" {
             compare_lowered = true;
         } else if text == "--workers" {
+            worker_options += 1;
             let count = arguments.next().ok_or_else(usage)?;
             let count = usize::try_from(positive_limit(count.to_str().ok_or_else(usage)?, text)?)
                 .map_err(|_| usage())?;
@@ -286,6 +345,33 @@ fn run() -> Result<(), String> {
                 "--report-frames" => machine_limits.with_report_frames(value),
                 _ => return Err(usage()),
             };
+        }
+    }
+    // Resolve modes after parsing so legacy flags cannot override them in either order.
+    let native_release = matches!(build_mode, Some(BuildMode::NativeRelease));
+    if let Some(mode) = build_mode {
+        if native
+            || llvm
+            || release
+            || minimal
+            || single_process
+            || explicit_optimization
+            || object_target.is_some()
+        {
+            return Err("--mode cannot be combined with backend, packaging or export flags".into());
+        }
+        if worker_options > 1 {
+            return Err("use --workers only once with --mode".into());
+        }
+        native = true;
+        match mode {
+            BuildMode::Development => native_optimization = shared::native::Optimization::None,
+            BuildMode::NativeRelease => object_target = Some(native_release_target()),
+            BuildMode::IsolatedRelease => {
+                llvm = true;
+                release = true;
+                native_optimization = shared::native::Optimization::Speed;
+            }
         }
     }
     let limits = AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?;
@@ -395,13 +481,7 @@ fn run() -> Result<(), String> {
     };
     let compiled =
         compile.map_err(|error| source_error(error, diagnostic, &bytes, Path::new(&path)))?;
-    for (name, count) in &compiled.generic_copies {
-        eprintln!("generic copies: {name}: {count}");
-    }
-    let total = compiled.generic_copies.values().sum::<usize>();
-    if total > 10_000 {
-        eprintln!("warning: {total} generic copies (more than 10,000)");
-    }
+    report_generic_copies(&compiled.generic_copies);
     if command == "check" {
         if compare_lowered {
             // Checking the native form needs SSA, not either interpreter's inputs.
@@ -422,7 +502,7 @@ fn run() -> Result<(), String> {
                     started.elapsed().as_secs_f64() * 1000.0
                 );
             }
-            let lowered = compare_lowering(&program, workers, None)?;
+            let lowered = compare_lowering(&program, workers, None, false)?;
             std::mem::forget((program, lowered));
         } else {
             std::mem::forget(compiled);
@@ -431,12 +511,21 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     let shared = if compare_lowered || native || compare_native {
-        compare_lowering(&compiled.program, workers, object_target)?
+        compare_lowering(&compiled.program, workers, object_target, native_release)?
     } else {
         None
     };
     if let Some(output) = output {
         let program = shared.as_ref().ok_or("native lowering is unsupported")?;
+        if native_release {
+            return shared::native::save_native_release(program, Path::new(&output), workers)
+                .map_err(|error| match error {
+                    shared::native::NativeError::Unsupported(reason) => {
+                        native_release_unsupported(reason)
+                    }
+                    other => format!("native-release build failed: {other:?}"),
+                });
+        }
         if hosted_ir || matches!(program.target(), shared::Target::Freestanding(_)) {
             return build::emit_llvm(program, Path::new(&output));
         }
@@ -464,6 +553,7 @@ fn run() -> Result<(), String> {
             },
             Path::new(&output),
             options,
+            None,
         );
     }
     let graph = compiled.graph;
@@ -637,6 +727,16 @@ fn run() -> Result<(), String> {
     )?;
     println!("{output}");
     Ok(())
+}
+
+fn report_generic_copies(copies: &std::collections::BTreeMap<Box<str>, usize>) {
+    for (name, count) in copies {
+        eprintln!("generic copies: {name}: {count}");
+    }
+    let total = copies.values().sum::<usize>();
+    if total > 10_000 {
+        eprintln!("warning: {total} generic copies (more than 10,000)");
+    }
 }
 
 fn read_source(path: &Path) -> Result<Vec<u8>, String> {
@@ -998,6 +1098,7 @@ fn compare_lowering(
     program: &anvl_ssa::VerifiedProgram,
     workers: std::num::NonZeroUsize,
     target: Option<shared::Target>,
+    native_release: bool,
 ) -> Result<Option<shared::VerifiedLoweredProgram>, String> {
     let target = target.unwrap_or(if cfg!(windows) {
         shared::Target::WindowsX64V2
@@ -1009,6 +1110,9 @@ fn compare_lowering(
         match shared::lower_and_verify(program, target, shared::Limits::default(), workers) {
             Ok(verified) => verified,
             Err(shared::Error::Unsupported(reason)) => {
+                if native_release {
+                    return Err(native_release_unsupported(reason));
+                }
                 eprintln!("lowered: unsupported: {reason}");
                 return Ok(None);
             }
@@ -1082,6 +1186,12 @@ MODEL: anvl test FILE.anvl --model LETTERS --depth 1..8 [--replay TRACE] [--json
 VERIFY: anvl verify FILE.anvl [--json] (main(x: u8) -> bool, exhaustive evaluation of 0..255 only)
 IMPACT: anvl impact BASE.anvl CANDIDATE.anvl [LIMITS] [--case ARGS...]... (up to 16 cases)
 SERVE: anvl serve FILE.anvl --listen 127.0.0.1:PORT [--workers 1..16] [--unwrap]
+BUILD: anvl build FILE.anvl --mode development|native-release|isolated-release [--workers N] -o OUT
+  development builds a Cranelift package with --native-opt none and source rechecking.
+  native-release links a trusted freestanding component without worker isolation on x86-64 Windows MSVC or Linux GNU.
+    Only effect-free acyclic scalar code with bool or 8/16/32-bit integers. Typed arguments in, result on stdout.
+  isolated-release builds an optimized LLVM package with an isolated worker and input and result checks.
+  Use one --mode or the existing flags below. Testing and assurance remain separate.
 BUILD: anvl build FILE.anvl --native [[--llvm] [--release [--minimal] [--single-process]] | --emit-object aarch64-unknown-linux-gnu | --emit-llvm TRIPLE | --emit-hosted-llvm TRIPLE] [--workers N] -o OUT
 LIBRARY: --std adds Vec, Map and StringBuilder to check, run, serve and build
 NATIVE: --native [--llvm] [--native-opt speed|none] (opt-in child execution)

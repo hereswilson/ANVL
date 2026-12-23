@@ -7,6 +7,7 @@
     "execution": "Measure the same inputs and required outputs with equivalent guarantees. Separate process launch through result from warm execution. Preserve checked arithmetic, ownership, contracts and host restrictions."
   },
   "notes": [
+    "Goose is a proposed loop comparator outside the fixed six and their ratios. See Goose loop comparison in README.md.",
     "Each kernel exists in ANVL, C, Rust, Zig, Go and Python with the same algorithm and data layout: no parallelism, no unsafe tricks, no SIMD intrinsics.",
     "Sources are templates: {{N}}-style placeholders are filled in from the chosen size.",
     "No kernel overflows, so ANVL's always-checked arithmetic and Rust's unchecked release arithmetic produce the same answers.",
@@ -345,6 +346,12 @@
         "{out}"
       ]
     },
+    "blood-release": {
+      "language": "blood",
+      "note": "Opt-in Linux x86-64 release comparator. Pass --blood with an installed compiler and specify --baseline for ratios within ordinary external native programs. Excluded from goals and time budgets.",
+      "build": ["{blood}", "build", "--release", "{entry}", "-o", "{out}"],
+      "run": ["{out}"]
+    },
     "go-release": {
       "language": "go",
       "build": [
@@ -411,6 +418,24 @@
         "--native",
         "--native-opt",
         "none",
+        "-o",
+        "{out}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "anvl-cranelift-compact": {
+      "language": "anvl",
+      "note": "Cranelift compact package with native optimization disabled.",
+      "build": [
+        "{anvl}",
+        "build",
+        "{src}",
+        "--native",
+        "--native-opt",
+        "none",
+        "--release",
         "-o",
         "{out}"
       ],

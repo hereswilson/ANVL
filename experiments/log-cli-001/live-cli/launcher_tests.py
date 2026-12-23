@@ -143,17 +143,172 @@ def profile_contract(report, receipt, backend):
     return accepted, rejected
 
 
+def linux_terminal_contract(receipt):
+    from unittest.mock import Mock, patch
+    sup = anvl_log.linux_supervisor
+    unit, lease = "anvl-log-a.service", "anvl-leasea.scope"
+    live = dict(MainPID="712", Slice="app-anvla.slice", InvocationID="b" * 32)
+    good = dict(Id=unit, InvocationID=live["InvocationID"], LoadState="loaded", Transient="yes",
+                Slice=live["Slice"], After=lease, BindsTo=lease, MainPID="0", ControlPID="0",
+                ExecMainCode="1", ExecMainPID="712", ExecMainStatus="0", Result="success",
+                ActiveState="inactive", SubState="dead", ControlGroup="")
+
+    def reject(message, function, *args):
+        try:
+            function(*args)
+        except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
+            assert message in str(error), (message, error)
+        else:
+            raise AssertionError(("accepted bad evidence", args))
+
+    def outcome(state, client=0):
+        return sup.terminal_outcome(state, unit, lease, live, client)
+
+    def complete(state, client, worker):
+        report = dict(outcome(state, client), reaped=True, peak_memory_bytes=701,
+                      peak_source="cgroup.memory.peak_parent")
+        return anvl_log.completion(report, worker)
+
+    assert complete(good, 0, receipt) == 0
+    for code in (2, 3):
+        state = dict(good, ActiveState="failed", SubState="failed", Result="exit-code",
+                     ExecMainStatus=str(code))
+        worker = dict(receipt, exit_code=code, validated_return=code, stdout_flushed=False)
+        if code == 3:
+            worker.update(state="invocation", diagnostic_written=True)
+        assert complete(state, code, worker) == code
+        assert complete(state, 0, worker) == 125
+        reject("invalid terminal", outcome, dict(state, Result="success"), code)
+        reject("invalid terminal", outcome, dict(state, ControlGroup="/remaining"), code)
+    for key, value in (("Id", "wrong"), ("LoadState", "not-found"), ("Transient", "no"),
+                       ("InvocationID", "c" * 32), ("BindsTo", ""), ("After", "elsewhere")):
+        reject("stale unit", outcome, dict(good, **{key: value}))
+    for key, value in (("ExecMainPID", "713"), ("Slice", "other"), ("MainPID", "712"),
+                       ("ControlPID", "14"), ("ActiveState", "active"), ("SubState", "stop-post"),
+                       ("ExecMainCode", "0"), ("ControlGroup", "/remaining")):
+        reject("invalid terminal", outcome, dict(good, **{key: value}))
+    for value in ("", "bad", "TERM", "٠", "+0", "256", False, 0, None):
+        reject("invalid status", outcome, dict(good, ExecMainStatus=value))
+    reject("invalid terminal", outcome, good, False)
+    assert complete(good, 1, receipt) == 125
+    assert complete(dict(good, ExecMainStatus="2"), 0, receipt) == 125
+    for result, signum in (("success", 15), ("signal", 15), ("timeout", 9), ("oom-kill", 9)):
+        state = dict(good, Result=result, ExecMainCode="2", ExecMainStatus=str(signum))
+        if result != "success":
+            state.update(ActiveState="failed", SubState="failed")
+        report = outcome(state)
+        assert report["unit_result"] == ("client-failure" if result == "success" else result)
+        assert report["deadline_exceeded"] == (result == "timeout")
+        assert complete(state, 0, receipt) == 125
+
+    # Exactly two fresh records, not two copies of either unit or an old pair.
+    parent = live["Slice"]
+    service = dict(good, CollectMode="inactive-or-failed")
+    group_state = dict(Id=parent, InvocationID="f" * 32, Transient="yes", LoadState="loaded",
+                       ActiveState="active", SubState="active", Slice="app.slice", After=lease,
+                       BindsTo=lease, CollectMode="inactive", ControlGroup="/app.slice/" + parent)
+
+    def block(state):
+        return "".join(f"{k}={v}\n" for k, v in state.items())
+
+    a, b = block(service), block(group_state)
+    response = Mock(returncode=0, stderr="", stdout=a + "\n" + b)
+    with patch.object(subprocess, "run", return_value=response) as query:
+        assert sup._show(unit, parent) == (service, group_state)
+        query.assert_called_once()
+        assert query.call_args.args[0][3:5] == [unit, parent]
+        for text in (a, a + "\n" + a, a + "\n" + b + "\n" + b,
+                     a + "Id=" + unit + "\n\n" + b, a + "\n" + b.replace(parent, "old.slice"),
+                     a + "\n" + b.replace("Transient=yes\n", ""), a + "\n" + b + "Other=1\n"):
+            response.stdout = text
+            reject("invalid systemd", sup._show, unit, parent)
+        response.stdout = block(dict(service, InvocationID="a" * 32)) + "\n" + b
+        stale, current = sup._show(unit, parent)
+        reject("stale unit", outcome, stale)
+        reject("stale unit", sup.verify_unit, current, parent, lease, "e" * 32)
+
+    # Absence is observable after cleanup, never while the service is pinned.
+    absent = dict(Id=unit, LoadState="not-found")
+    missing = block(absent)
+    with patch.object(subprocess, "run", return_value=Mock(returncode=0, stderr="")) as query:
+        reply = query.return_value
+        reply.stdout = a
+        assert sup.properties(unit) == service
+        reply.stdout = missing
+        for reply.returncode in (0, 4):
+            assert sup._show(unit) == (absent,)
+        reply.returncode = -9
+        reject("control unavailable", sup._show, unit)
+        reply.returncode, reply.stderr = 4, "failed"
+        reject("control unavailable", sup._show, unit)
+
+    for code, text, reason in ((-9, missing, "control unavailable"),
+                               (4, missing, "not loaded"), (0, missing, "not loaded"),
+                               (0, block(dict(service, LoadState="error")), "not loaded")):
+        client = Mock(returncode=0)
+        client.poll.return_value = 0
+        client.wait.side_effect = [subprocess.TimeoutExpired("client", .25), 0]
+        replies = [Mock(returncode=code, stderr="", stdout=text),
+                   Mock(returncode=0, stderr="", stdout=a + "\n" + b)]
+        with (patch.object(subprocess, "run", side_effect=replies) as query,
+              patch.object(sup.time, "monotonic", return_value=0)):
+            reject(reason, sup.wait_terminal, client, unit, parent, 1)
+            query.assert_called_once()
+            client.wait.assert_called_once_with(timeout=.25)
+
+    # A live sample cannot replace the mandatory post-wait observation.
+    process = Mock(returncode=0)
+    process.poll.return_value = 0
+    process.wait.side_effect = [subprocess.TimeoutExpired("client", .25), 0]
+    with (patch.object(sup, "properties", return_value={"Result": "timeout"}) as show,
+          patch.object(sup, "_show", return_value=(good, group_state)) as fresh,
+          patch.object(sup.time, "monotonic", return_value=0)):
+        assert sup.wait_terminal(process, unit, parent, 1) == (good, group_state, 0)
+        show.assert_called_once_with(unit)
+        fresh.assert_called_once_with(unit, parent)
+        assert process.wait.call_args.kwargs["timeout"] == .25
+        reject("deadline", sup.wait_terminal, process, unit, parent, 0)
+    process.wait.side_effect = None
+    for waited in (False, 2):
+        process.wait.return_value = waited
+        reject("inconsistent client", sup.wait_terminal, process, unit, parent, time.monotonic() + 1)
+    process.wait.return_value = 0
+    with patch.object(sup, "_show", side_effect=subprocess.TimeoutExpired("show", 1)):
+        reject("show", sup.wait_terminal, process, unit, parent, time.monotonic() + 1)
+    with patch.object(subprocess, "run", return_value=Mock(returncode=0, stderr="",
+                                                          stdout="Result=success\nResult=success\n")):
+        reject("invalid systemd", sup.properties, unit)
+    group = sup.CGROUP_ROOT / "app.slice" / live["Slice"] / unit
+    path = "/" + group.relative_to(sup.CGROUP_ROOT).as_posix()
+    with tempfile.TemporaryDirectory() as directory:
+        ready = Path(directory) / "guard.ready"
+        assert sup.guard_group(ready, unit, group) is None
+        for bad in (path + "/control", "/other/" + unit, path + "x", path[1:], "/../" + unit):
+            ready.write_bytes(bad.encode())
+            reject("invalid guard", sup.guard_group, ready, unit, group)
+        ready.write_bytes(path.encode())
+        assert sup.guard_group(ready, unit, group) == group
+        pending = ready.with_name("guard.pending")
+        pending.write_bytes(path.encode())
+        ack = ready.with_name(unit + ".ack")
+        ack.write_bytes(path.encode())
+        reject("wrong guard acknowledgement", sup.wait_for_pin, unit, ready, time.monotonic() + 1)
+
+
 def completion_contract():
     report = {"main_code": 1, "main_status": 0, "client_status": 0,
               "main_result": "success", "unit_result": "success", "reaped": True,
               "deadline_exceeded": False, "peak_memory_bytes": 140_000_000,
-              "peak_source": "cgroup.memory.peak_stop_post"}
+              "peak_source": "cgroup.memory.peak_parent"}
     receipt = {"state": "complete", "exit_code": 0, "validated_return": 0,
                "diagnostic_memory_bytes": 1_073_741_824, "stdout_flushed": True,
                "stdout_bytes": 14, "stderr_bytes": 0, "adapter_failure": None,
                "boundary_failure": None, "host_attempts": 4, "host_responses": 4,
                "dispatched_calls": 4, "work_limits": BOUNDED, "metrics": WORK,
                "output_byte_ceiling": 8_388_608}
+    assert anvl_log.completion(dict(report, peak_source="cgroup.memory.peak_stop_post"), receipt) == 125
+    assert anvl_log.completion(report, receipt) == 0
+    linux_terminal_contract(receipt)
     accepted = 0
     for code in (0, 2, 4, 5):
         r, w = deepcopy(report), deepcopy(receipt)

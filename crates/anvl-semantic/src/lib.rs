@@ -1531,6 +1531,10 @@ impl AdmissionBudget {
         self.nodes
     }
 
+    pub const fn instantiations_used(&self) -> usize {
+        self.instantiations
+    }
+
     /// Charge before inspecting a node or expanding its requested instantiation.
     /// One budget is shared across the entire admission, never reset per field.
     pub fn charge(&mut self, depth: usize, instantiate: bool) -> Result<(), AdmissionError> {

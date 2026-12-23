@@ -408,8 +408,7 @@ fn sorted_order(groups: [Group; 4096], used: usize) -> [usize; 4096] !{panic} {
         while rank > 0_usize {
             rank = rank - 1_usize;
             let slot = order[rank];
-            let group = groups[slot];
-            let digit = if depth < group.length { 1_usize + usize(group.bytes[depth]) } else { 0_usize };
+            let digit = if depth < groups[slot].length { 1_usize + usize(groups[slot].bytes[depth]) } else { 0_usize };
             link[slot] = head[digit];
             head[digit] = slot;
         };

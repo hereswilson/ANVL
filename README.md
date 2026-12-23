@@ -281,6 +281,61 @@ result. The digest detects corruption. It does not authenticate the publisher.
 Function-valued results and metadata over 4 MiB are unsupported. Omit
 `--release` for the existing development package with source rechecking.
 
+### Choose an executable build mode
+
+For a compiler with the experimental `build --mode` interface, select exactly
+one mode. Existing build flags and defaults continue to work. Keep the mode
+separate from backend, packaging and object/IR export flags.
+
+| Mode | Use | Execution boundary |
+| --- | --- | --- |
+| `development` | Fast edit and run | Existing Cranelift `--native --native-opt none` package with source rechecking and an isolated worker |
+| `native-release` | Link a trusted freestanding scalar component | Ordinary executable with typed CLI arguments and a result on stdout |
+| `isolated-release` | Deploy a supported program with worker isolation | Existing `--native --llvm --release --native-opt speed` compact package with argument, worker handshake and result validation |
+
+All three retain the existing source checks. The ordinary `native-release`
+route is limited to the verified [freestanding subset](#export-a-freestanding-function-with-llvm)
+on Windows x86-64 MSVC. Linux x86-64 GNU still needs verification for this
+mode. It accepts effect-free, acyclic
+scalar code using booleans and fixed 8-, 16- or 32-bit integers. Effects,
+operations requiring a panic path, loops, recursion, mutable storage,
+escaping references and unsupported representations are rejected. A failed
+build reports an error without falling back to another mode.
+
+Use ordinary native release only for trusted components. It runs in the
+caller's OS process context with the ambient permissions of an ordinary
+executable. The isolated modes retain their existing worker containment and
+validation contracts. Language checks and OS containment address different
+risks.
+
+With the pinned SDK, build the CLI using the compact helper above so all three
+commands can use its printed CLI path. From the repository root on Linux,
+assuming that CLI is available as `anvl`, use fresh output names:
+
+```sh
+anvl build examples/telemetry-validation/validator.anvl --mode development -o validator-dev
+anvl build examples/telemetry-validation/validator.anvl --mode native-release -o validator-native
+anvl build examples/telemetry-validation/validator.anvl --mode isolated-release -o validator-isolated
+./validator-dev 42 10 100 true true
+./validator-native 42 10 100 true true
+./validator-isolated 42 10 100 true true
+```
+
+Each executable should print `0`. On Windows add `.exe` to the output names
+and use the matching executable names. These examples need verification on
+the current compiler and supported host before making a release claim.
+
+Plain `anvl run` remains interpreted. Use `--compare-ssa` or
+`--compare-native` on supported programs for differential checks. The
+[testing walkthrough](examples/testing/README.md) and
+[assurance checks](CONTRIBUTING.md) remain separate verification levels.
+
+LOG and CSV depend on the fixed private streaming host contract and
+supervised launchers. Continue using the
+[private application replay instructions](experiments/log-cli-001/plan.md#try-the-private-applications)
+for those programs. The build modes do not add general streaming or file-I/O
+support.
+
 ## Export a freestanding function with LLVM
 
 Use a freshly built CLI with the `cli` feature. This experimental path shares
@@ -529,6 +584,19 @@ observation/replay protocol. Unsupported representations produce an error.
 Plain `anvl run` uses the reference interpreter. Add `--compare-ssa` to
 run checked SSA as well, without invoking a native backend.
 
+For an edit-to-answer loop without a delivered executable, use the direct
+native development path with Cranelift verification enabled.
+
+```sh
+CI=1 "${CARGO_TARGET_DIR:-target}/release/anvl" run examples/quickstart.anvl --native --native-opt none
+```
+
+On Windows set `$env:CI = '1'` in PowerShell and use the matching `.exe`.
+The CLI compiles and runs through the existing supervised parent and prints `42`.
+Use the same `CI=1` for a matching development build and launch.
+See the [paired edit comparison](examples/basics/bench/README.md#paired-edit-benchmark)
+for measured command-to-answer costs. Default invocation and ordinary checks remain unchanged.
+
 **Experimental Linux Arm64 objects.** Build the CLI with `native-arm64`
 to cross-compile without an Arm64 machine. The output is a relocatable
 Armv8-A ELF object for ANVL's private worker ABI. Linking requires an
@@ -634,6 +702,75 @@ how to replay a failing input and check a bank model.
 ./target/release/anvl test examples/testing --filter pages
 ```
 
+### Reuse checks, tests and development builds during edits
+
+Start either fixed-path session with the CLI you just built (`.exe` on Windows).
+
+```sh
+./target/release/anvl check examples/quickstart.anvl --session
+./target/release/anvl test examples/testing --session --verify-reuse
+```
+
+Send `run` and a newline on stdin for each check or test. Save edits between
+requests. Send `fresh` to discard resident state and run again. Each request
+returns one JSON line on stdout. Closing stdin exits unsuccessfully if no
+requests ran or any response failed or was incomplete, even after repair.
+
+The check session can reuse body checks and SSA verification across edits,
+and a successful unchanged-source decision. Ordinary tests reuse only complete
+passing no-I/O results keyed by file path and exact source bytes. Add
+`--verify-reuse` after `--session` to recompute and compare every cache hit.
+Check responses give separate body and SSA counts. Test executions include
+compared hits. Incomplete requests clear resident state. Sessions use the default
+single-file source profile with no imports or external test inputs. Test paths
+can be ordinary `main() -> bool` files or directories of `*_test.anvl` files.
+Reuse lasts only for the process. Keep ordinary one-shot verification gates fresh.
+
+With the existing development SDK and supported host, start a build session
+using a fixed source path and an absent output path owned by the caller.
+Use `.exe` for the CLI and output names on Windows.
+
+```sh
+./target/release/anvl build examples/quickstart.anvl --native --native-opt none -o target/quickstart-dev --session --verify-reuse
+```
+
+The build session uses the same `run`, `fresh`, EOF and JSON-line protocol.
+Responses have `mode="build"`, status `pass` or `incomplete`, the check counters
+and error field, and `unchanged=false`. On reaching native emission,
+`frontend_reused` reports an exact-byte match with the previous successful
+build. A normal hit retains the verified SSA, source locations and generic
+copy counts and skips the whole front end. On that hit, `checked`, `reused`,
+`compared`, `ssa_verified`, `ssa_reused` and `ssa_compared` are all zero.
+With `--verify-reuse` the flag still reports the match. The compiler
+recomputes and compares per-function work, independently re-admits the
+retained program and compares source metadata, admission counts, entry and
+the complete native lowered program.
+
+Edited sources continue through resident body and SSA checks. Eligible
+compiled user functions can be reused from the previous successful generation.
+A codegen hit must match its function slot and lowered body,
+target, layout, ISA settings, site/literal numbering and debug information.
+If the ordered signature or entry table changes, only matching independent
+scalar leaves can hit. ABI bridges are rebuilt.
+
+The session retains the exact source, verified program, metadata and compiled
+bodies in memory. `codegen_compiled` counts user-body misses, `codegen_reused` counts hits,
+and `codegen_compared` counts hits independently recompiled under `--verify-reuse`.
+New bodies use the existing verifier. Verification compares compiled bodies
+and reassembled object bytes. `fresh` or an incomplete request drops resident state.
+Each successful request freshly admits and lowers the program, reassembles the
+object, verifies the SDK, links and packages it through the existing checks.
+The existing isolated package parent, limits and safety checks remain in force.
+
+The packager uses exclusive creation (`create_new`). The session never overwrites,
+moves, deletes or executes an existing output. After a passing response the
+caller must verify that the output is newly built and move it to a fresh path
+it owns before sending another request. Refuse stale or failed artifacts.
+If a write fails and leaves a partial file, start a session with an absent output
+path. Use the exact development flag sequence above with optional `--verify-reuse`.
+Ordinary one-shot options, direct native runs, release modes and platform
+support are unchanged.
+
 <details>
 <summary>Recorded delivery and recovery checkpoints</summary>
 
@@ -660,6 +797,10 @@ From `experiments/log-cli-001/live-cli`, use `python -B anvl_log.py -- INPUT`
 for the bounded regression or `python -B -c "import anvl_log; raise SystemExit(anvl_log.main(development=True))" -- INPUT`
 to diagnose a larger workload. Use `-` for stdin. Both profiles use the
 reference interpreter's element accounting and never retry with more resources.
+
+From the same directory, run `python -B anvl_csv.py -- INPUT` (use `-` for stdin).
+CSV uses the same supervised worker and only the bounded profile.
+[Try both private applications](experiments/log-cli-001/plan.md#try-the-private-applications).
 
 | Cumulative logical work | Bounded (default) | Development (`anvl run` defaults) |
 | --- | ---: | ---: |

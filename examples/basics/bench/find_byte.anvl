@@ -1,0 +1,48 @@
+module main;
+
+// Three header scalars encode offset, length and needle as U+0100 + value.
+// Each following scalar U+0100..U+01FF transports one byte.
+fn header_code(src: text, pos: usize) -> u32 !{panic} {
+    match text::scalar_at(src, pos) {
+        Option::Some(c) => u32(c),
+        Option::None => 0_u32,
+    }
+}
+
+fn main(src: text) -> usize !{panic} {
+    let offset_code = header_code(src, 0_usize);
+    let length_code = header_code(src, 1_usize);
+    let needle_code = header_code(src, 2_usize);
+    if offset_code < 256_u32 || offset_code > 4352_u32 ||
+        length_code < 256_u32 || length_code > 4352_u32 ||
+        needle_code < 256_u32 || needle_code > 511_u32 {
+        return 4097_usize;
+    };
+    let offset = usize(offset_code - 256_u32);
+    let length = usize(length_code - 256_u32);
+    let needle = u8(needle_code - 256_u32);
+
+    var bytes = [0_u8; 4096];
+    var used = 0_usize;
+    loop {
+        let scalar = match text::scalar_at(src, used + 3_usize) {
+            Option::Some(c) => u32(c),
+            Option::None => { break; },
+        };
+        if used >= 4096_usize || scalar < 256_u32 || scalar > 511_u32 {
+            return 4097_usize;
+        };
+        bytes[used] = u8(scalar - 256_u32);
+        used = used + 1_usize;
+    };
+
+    if offset > used { return 4097_usize; };
+    if length > used - offset { return 4097_usize; };
+
+    var i = 0_usize;
+    while i < length {
+        if bytes[offset + i] == needle { return i; };
+        i = i + 1_usize;
+    };
+    length
+}

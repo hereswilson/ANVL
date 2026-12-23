@@ -4,7 +4,7 @@ from std.Bool use Bool, false, false≢true, true
 from std.HLevel use Discrete
 from std.List use List, Nodup, length, reverse
 from std.Logic use if_neg, if_pos, inl, inr, ite, ◌↔◌, ◌≢◌, ◌⊎◌
-from std.Nat use dec_lt, suc, ℕ, ◌+◌, ◌<◌
+from std.Nat use dec_lt, suc, zero, ℕ, ◌+◌, ◌<◌
 from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
 pub data Terminal : Type 0 where
@@ -131,6 +131,13 @@ unfolding capacityPreflight
 capacity_overflow_precedes_allocation capacity extent additional h =
   if_pos (dec_lt capacity (extent + additional)) h _ _
 
+pub capacity_fits_requests_and_consumes : (capacity extent additional : ℕ) →
+  (capacity < extent + additional → ⊥) → capacityPreflight capacity extent additional ≡
+    record { outcome = fits; allocationRequested = true; responseConsumed = true }
+unfolding capacityPreflight
+capacity_fits_requests_and_consumes capacity extent additional h =
+  if_neg (dec_lt capacity (extent + additional)) h _ _
+
 pub data Evaluation : Type 0 where
   complete : CompleteOutcome → Evaluation
   bad : Evaluation
@@ -178,6 +185,23 @@ terminal_fuel_stable t = refl
 pub return_checks_ensures : step body bodyReturned ≡ ensures
 unfolding step
 return_checks_ensures = refl
+
+pub body_panic_terminates : step body bodyPanicked ≡ terminal panicked
+unfolding step
+body_panic_terminates = refl
+
+pub body_resource_abort_terminates : step body bodyResourceAborted ≡ terminal resourceAbort
+unfolding step
+body_resource_abort_terminates = refl
+
+pub ensures_rejection_is_invalid : step ensures rejected ≡ terminal invalid
+unfolding step
+ensures_rejection_is_invalid = refl
+
+pub ensures_success_returns : step ensures ensuresPassed ≡ terminal returned
+unfolding step
+ensures_success_returns = refl
+
 -- Projection of index_record after filtering, key lookup and decoding.
 -- Natural arithmetic models the preflight bounds before a machine write.
 pub data Lookup : Type 0 where
@@ -205,11 +229,11 @@ guard_safe : (lim total d : ℕ) → total ≤ lim → (lim < total + d → ⊥)
 guard_safe lim total d ht safe tooBig =
   safe (subst (λ x. x < total + d) (add-sub_of_le ht) (add-lt-add_of_le_of_lt (le_refl total) tooBig))
 
-pub repeat_at_capacity : (cap lim n total peak d : ℕ) →
+pub repeat_preserves_used : (cap lim used n total peak d : ℕ) →
   n < lim → total ≤ lim → (lim < total + d → ⊥) →
-  indexRecord cap lim cap (existing n total peak) d ≡ saved cap (suc n) (total + d) (max peak d)
+  indexRecord cap lim used (existing n total peak) d ≡ saved used (suc n) (total + d) (max peak d)
 unfolding indexRecord
-repeat_at_capacity cap lim n total peak d hn ht hs =
+repeat_preserves_used cap lim used n total peak d hn ht hs =
   if_neg (ℕ_discrete n lim) (ne_of_lt hn) _ _ ∙
     if_neg (dec_lt (lim - total) d) (guard_safe lim total d ht hs) _ _
 
@@ -235,9 +259,10 @@ pub reject_count_overflow : (cap lim used total peak d : ℕ) →
 unfolding indexRecord
 reject_count_overflow cap lim used total peak d = if_pos (ℕ_discrete lim lim) refl _ _
 
-pub filtered_at_capacity : (cap lim d : ℕ) → indexRecord cap lim cap skipped d ≡ ignored cap
+pub filtered_preserves_used : (cap lim used d : ℕ) → indexRecord cap lim used skipped d ≡ ignored used
 unfolding indexRecord
-filtered_at_capacity cap lim d = refl
+filtered_preserves_used cap lim used d = refl
+
 -- Name token classes for csv_fields_push, before storage limits.
 -- Accumulate reversed bytes. The first outside comma ends this projection.
 pub data Token : Type 0 where
@@ -268,6 +293,11 @@ push (pending xs) comma = number xs
 push (pending xs) (octet b) = malformed
 push (number xs) b = number xs
 push malformed b = malformed
+
+pub bare_keeps_octet : (xs : List Token) (b : ℕ) →
+  push (bare xs) (octet b) ≡ bare (octet b ∷ xs)
+unfolding push
+bare_keeps_octet xs b = refl
 
 pub feed : Field → List Token → Field
 feed s [] = s
@@ -303,3 +333,42 @@ pub invalid_after_quote : (xs : List Token) (b : ℕ) →
   push (pending xs) (octet b) ≡ malformed
 unfolding push
 invalid_after_quote xs b = refl
+
+-- Indexed T05, assuming room for a trace event. The first component is
+-- the recorded request, the second its response. Missing entries and
+-- mismatches share a cursor observation here, not a runtime diagnostic.
+shiftValidation : HostValidation → HostValidation
+shiftValidation (matched i) = matched (suc i)
+shiftValidation (mismatch i) = mismatch (suc i)
+
+pub validateIndexed : {Key : Type 0} → Discrete Key → List (Key × Key) → ℕ → Key → HostValidation
+validateIndexed eq [] i request = mismatch i
+validateIndexed eq (entry ∷ rest) (suc i) request =
+  shiftValidation (validateIndexed eq rest i request)
+validateIndexed eq ((key, response) ∷ rest) zero request =
+  ite (eq request key) (matched (suc zero)) (mismatch zero)
+
+-- Vary the entire prefix independently of the key, response and suffix.
+pub indexed_match_advances_once : {Key : Type 0} (eq : Discrete Key)
+  (pre post : List (Key × Key)) (key response : Key) →
+  validateIndexed eq (pre ++ ((key, response) ∷ post)) (length pre) key ≡ matched (suc (length pre))
+unfolding validateIndexed shiftValidation
+indexed_match_advances_once eq [] post key response = if_pos (eq key key) refl _ _
+indexed_match_advances_once eq (entry ∷ pre) post key response =
+  ap shiftValidation (indexed_match_advances_once eq pre post key response)
+
+pub indexed_mismatch_preserves_cursor : {Key : Type 0} (eq : Discrete Key)
+  (pre post : List (Key × Key)) (key response request : Key) → request ≢ key →
+  validateIndexed eq (pre ++ ((key, response) ∷ post)) (length pre) request ≡ mismatch (length pre)
+unfolding validateIndexed shiftValidation
+indexed_mismatch_preserves_cursor eq [] post key response request h =
+  if_neg (eq request key) h _ _
+indexed_mismatch_preserves_cursor eq (entry ∷ pre) post key response request h =
+  ap shiftValidation (indexed_mismatch_preserves_cursor eq pre post key response request h)
+
+pub indexed_end_stays : {Key : Type 0} (eq : Discrete Key)
+  (xs : List (Key × Key)) (request : Key) →
+  validateIndexed eq xs (length xs) request ≡ mismatch (length xs)
+unfolding validateIndexed shiftValidation
+indexed_end_stays eq [] request = refl
+indexed_end_stays eq (entry ∷ xs) request = ap shiftValidation (indexed_end_stays eq xs request)

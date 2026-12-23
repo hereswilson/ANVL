@@ -48,17 +48,53 @@ pub(super) fn flat_element(p: &LoweredProgram, element: Repr) -> bool {
     }
 }
 
-pub fn private_arrays(
-    p: &LoweredProgram,
-    f: &Function,
-    optimization: Optimization,
-) -> FxHashSet<Reg> {
-    let mut private = FxHashSet::default();
-    if optimization != Optimization::Speed
-        || !f
-            .operations
+pub(in super::super) const ENTRY_ARRAY_NS: u32 = 4;
+
+// Only the hosted, single-invocation leaf entry may have one oversized plain
+// repeat. The emitter also requires its successful private version proof.
+pub(in super::super) fn entry_array(p: &LoweredProgram) -> Option<(Reg, usize)> {
+    let f = &p.functions[p.entry as usize];
+    if !matches!(p.target, Target::WindowsX64V2 | Target::LinuxX64V2)
+        || f.signature.result.scalar_kind().is_none()
+        || f.signature
+            .parameters
             .iter()
-            .any(|op| matches!(op, Op::ArraySet { .. } | Op::LocalAddress { .. }))
+            .any(|(r, mode, _)| *mode != ParameterMode::Read || r.scalar_kind().is_none())
+    {
+        return None;
+    }
+    let mut root = None;
+    for op in &f.operations {
+        let result = match *op {
+            Op::Call { .. } => return None,
+            Op::Repeat { result, .. } | Op::Compose { result, .. } => result,
+            _ => continue,
+        };
+        let repr = f.types[result as usize]?;
+        let size = repr.size(&p.layouts);
+        if size <= STACK_LIMIT {
+            continue;
+        }
+        let layout = &p.layouts[repr.aggregate_id()? as usize];
+        if root.is_some()
+            || !matches!(op, Op::Repeat { .. })
+            || size > 64 * 1024 * 1024
+            || layout.wire != WireClass::Address
+            || layout.array?.element.scalar_kind().is_none()
+        {
+            return None;
+        }
+        root = Some((result, size));
+    }
+    root
+}
+
+pub fn private_arrays(p: &LoweredProgram, f: &Function) -> FxHashSet<Reg> {
+    let mut private = FxHashSet::default();
+    if !f
+        .operations
+        .iter()
+        .any(|op| matches!(op, Op::ArraySet { .. } | Op::LocalAddress { .. }))
     {
         return private;
     }
@@ -70,8 +106,8 @@ pub fn private_arrays(
         (layout.wire == WireClass::Address && flat_element(p, layout.array?.element))
             .then_some(result)
     });
-    let writes = inout::writebacks(p, f);
     let parameter = inout::parameter(p, f).map(|(r, address)| (r, Some(address)));
+    let writes = inout::writebacks(p, f);
     // Bound optional work even in functions containing many array literals.
     let cost = f.blocks.len() + f.operations.len() + f.operand_data.len();
     for (root, address) in parameter
@@ -121,6 +157,7 @@ fn prove(
         for i in block.operations.clone() {
             let op = &f.operations[i];
             match *op {
+                Op::Point { .. } | Op::Stream { .. } => return None,
                 Op::Repeat { result, .. } | Op::Compose { result, .. } if result == root => {
                     versions.insert(root, root);
                     current = Some(root);

@@ -2,85 +2,6 @@ use shared::{put_decimal, utf8_step};
 
 const CSV_HEADER: [u8; 10] = [110_u8, 97_u8, 109_u8, 101_u8, 44_u8, 118_u8, 97_u8, 108_u8, 117_u8, 101_u8];
 
-struct CsvLine {
-    used: usize,
-    pending_cr: bool,
-    bare_cr: bool,
-    utf8: u8,
-    bom_prefix: bool,
-    header_ok: bool,
-}
-
-struct CsvScan { next: usize, ready: bool, too_long: bool, }
-
-fn csv_line_begin() -> CsvLine !{} {
-    CsvLine { used: 0_usize, pending_cr: false, bare_cr: false, utf8: 0_u8, bom_prefix: true, header_ok: true }
-}
-
-fn csv_scan(chunk: [u8; 4096], start: usize, end: usize, header: bool, inout line: CsvLine, inout fields: FieldState, inout name: [u8; 256]) -> CsvScan !{panic} {
-    var used = line.used;
-    var pending_cr = line.pending_cr;
-    var bare_cr = line.bare_cr;
-    var utf8 = line.utf8;
-    var bom_prefix = line.bom_prefix;
-    var header_ok = line.header_ok;
-    var block = [0_u8; 64];
-    var fill = 0_usize;
-    var next = start;
-    var ready = false;
-    var too_long = false;
-    let bom = [239_u8, 187_u8, 191_u8];
-    while next < end {
-        let byte = chunk[next];
-        next = next + 1_usize;
-        if byte == 10_u8 { ready = true; break; };
-        if pending_cr {
-            if used == 65536_usize { too_long = true; break; };
-            used = used + 1_usize;
-            bare_cr = true;
-            if used <= 3_usize { bom_prefix = false; };
-        };
-        pending_cr = byte == 13_u8;
-        if utf8 != 8_u8 && (utf8 != 0_u8 || byte >= 128_u8) {
-            utf8 = utf8_step(utf8, byte);
-        };
-        if !pending_cr {
-            if used == 65536_usize { too_long = true; break; };
-            if used < 3_usize && bom_prefix { bom_prefix = byte == bom[used]; };
-            if header && header_ok {
-                header_ok = used < 10_usize && byte == CSV_HEADER[used];
-            };
-            used = used + 1_usize;
-            if !header && !bare_cr && utf8 != 8_u8 {
-                // Field results are provisional until the whole line passes
-                // framing and UTF-8 checks.
-                block[fill] = byte;
-                fill = fill + 1_usize;
-                if fill == 64_usize {
-                    fields = csv_fields_push(fields, inout name, block, 0_usize, fill);
-                    fill = 0_usize;
-                };
-            };
-        };
-    };
-    if fill > 0_usize && !too_long && !bare_cr && utf8 != 8_u8 {
-        fields = csv_fields_push(fields, inout name, block, 0_usize, fill);
-    };
-    line = CsvLine { used, pending_cr, bare_cr, utf8, bom_prefix, header_ok };
-    CsvScan { next, ready, too_long }
-}
-
-// Status order follows the application contract. A final CR without LF is
-// data for the line ceiling and invalid framing once encoding has passed.
-fn csv_line_error(line: CsvLine, eof: bool, header: bool) -> u8 !{} {
-    let final_cr = eof && line.pending_cr;
-    if final_cr && line.used == 65536_usize { return 6_u8; };
-    if line.utf8 != 0_u8 || (line.used >= 3_usize && line.bom_prefix) { return 2_u8; };
-    if line.bare_cr || final_cr { return 3_u8; };
-    if header && (!line.header_ok || line.used != 10_usize) { return 1_u8; };
-    0_u8
-}
-
 fn csv_append_ascii(inout out: [u8; 4096], start: usize, literal: text) -> usize !{panic} {
     var index = 0_usize;
     var end = start;
@@ -252,7 +173,12 @@ fn main() -> u8 !{io, panic} {
     var chunk = [0_u8; 4096];
     var cursor = 0_usize;
     var extent = 0_usize;
-    var line = csv_line_begin();
+    var used = 0_usize;
+    var pending_cr = false;
+    var bare_cr = false;
+    var utf8 = 0_u8;
+    var bom_prefix = true;
+    var header_ok = true;
     var fields = csv_fields_begin(0_usize);
     // Each row overwrites its own prefix. Only that prefix reaches the renderer.
     var name = [0_u8; 256];
@@ -286,26 +212,72 @@ fn main() -> u8 !{io, panic} {
                 },
                 ReadResult::End => { eof = true; },
                 _ => {
-                    if line.used > 0_usize || line.pending_cr { physical_line = physical_line + 1_u64; };
+                    if used > 0_usize || pending_cr { physical_line = physical_line + 1_u64; };
                     category = 9_u8;
                     break;
                 },
             };
         };
         if eof {
-            if !header && line.used == 0_usize && !line.pending_cr { break; };
+            if !header && used == 0_usize && !pending_cr { break; };
         } else {
-            let scan = csv_scan(chunk, cursor, extent, header, inout line, inout fields, inout name);
-            cursor = scan.next;
-            if scan.too_long {
+            var block = [0_u8; 64];
+            var fill = 0_usize;
+            var ready = false;
+            var too_long = false;
+            let bom = [239_u8, 187_u8, 191_u8];
+            while cursor < extent {
+                let byte = chunk[cursor];
+                cursor = cursor + 1_usize;
+                if byte == 10_u8 { ready = true; break; };
+                if pending_cr {
+                    if used == 65536_usize { too_long = true; break; };
+                    used = used + 1_usize;
+                    bare_cr = true;
+                    if used <= 3_usize { bom_prefix = false; };
+                };
+                pending_cr = byte == 13_u8;
+                if utf8 != 8_u8 && (utf8 != 0_u8 || byte >= 128_u8) {
+                    utf8 = utf8_step(utf8, byte);
+                };
+                if !pending_cr {
+                    if used == 65536_usize { too_long = true; break; };
+                    if used < 3_usize && bom_prefix { bom_prefix = byte == bom[used]; };
+                    if header && header_ok {
+                        header_ok = used < 10_usize && byte == CSV_HEADER[used];
+                    };
+                    used = used + 1_usize;
+                    if !header && !bare_cr && utf8 != 8_u8 {
+                        // Field results are provisional until the whole line passes
+                        // framing and UTF-8 checks.
+                        block[fill] = byte;
+                        fill = fill + 1_usize;
+                        if fill == 64_usize {
+                            fields = csv_fields_push(fields, inout name, block, 0_usize, fill);
+                            fill = 0_usize;
+                        };
+                    };
+                };
+            };
+            if fill > 0_usize && !too_long && !bare_cr && utf8 != 8_u8 {
+                fields = csv_fields_push(fields, inout name, block, 0_usize, fill);
+            };
+            if too_long {
                 physical_line = physical_line + 1_u64;
                 category = 6_u8;
                 break;
             };
-            if !scan.ready { continue; };
+            if !ready { continue; };
         };
         physical_line = physical_line + 1_u64;
-        category = csv_line_error(line, eof, header);
+        // Status order follows the application contract. A final CR without LF is
+        // data for the line ceiling and invalid framing once encoding has passed.
+        let final_cr = eof && pending_cr;
+        category = if final_cr && used == 65536_usize { 6_u8 }
+            else if utf8 != 0_u8 || (used >= 3_usize && bom_prefix) { 2_u8 }
+            else if bare_cr || final_cr { 3_u8 }
+            else if header && (!header_ok || used != 10_usize) { 1_u8 }
+            else { 0_u8 };
         if category != 0_u8 { break; };
         if header {
             header = false;
@@ -336,7 +308,12 @@ fn main() -> u8 !{io, panic} {
             if output_used == 0_usize { first_output_line = physical_line; };
             output_used = next_used;
         };
-        line = csv_line_begin();
+        used = 0_usize;
+        pending_cr = false;
+        bare_cr = false;
+        utf8 = 0_u8;
+        bom_prefix = true;
+        header_ok = true;
         fields = csv_fields_begin(0_usize);
     };
     // Drain rows already queued before reporting a later error. Keep that

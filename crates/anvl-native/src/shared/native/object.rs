@@ -184,6 +184,27 @@ pub(super) fn emit(
             literals.push(id);
         }
     }
+    // The relocation carries the proven root register, never a byte count.
+    let entry_array = if !minimal
+        && compiled[p.entry as usize]
+            .relocations
+            .iter()
+            .any(|r| r.2 == codegen::arrays::ENTRY_ARRAY_NS)
+    {
+        let (root, size) =
+            codegen::arrays::entry_array(p).ok_or(NativeError::Invalid("entry array layout"))?;
+        let section = object.section_id(StandardSection::UninitializedData);
+        let id = symbol(
+            &mut object,
+            b"anvl_entry_array".to_vec(),
+            SymbolKind::Data,
+            SymbolScope::Compilation,
+        );
+        object.add_symbol_bss(id, section, size as u64, 16);
+        Some((root, id))
+    } else {
+        None
+    };
     let helpers = Helper::ALL
         .iter()
         .map(|h| {
@@ -202,11 +223,27 @@ pub(super) fn emit(
                 1 => helpers.get(index as usize),
                 2 => literals.get(index as usize),
                 3 => functions.get(p.functions.len() + 1 + index as usize),
+                codegen::arrays::ENTRY_ARRAY_NS
+                    if i == p.entry as usize
+                        && matches!((kind, addend), (Reloc::X86CallPCRel4, -4)) =>
+                {
+                    entry_array
+                        .as_ref()
+                        .filter(|(root, _)| *root == index)
+                        .map(|(_, id)| id)
+                }
                 _ => None,
             }
             .copied()
             .ok_or(NativeError::Invalid("object symbol"))?;
             let flags = match (architecture, kind) {
+                // Cranelift also uses X86CallPCRel4 for a near RIP-relative LEA.
+                // The private array is local data, so never request a PLT entry.
+                (Architecture::X86_64, Reloc::X86CallPCRel4)
+                    if ns == codegen::arrays::ENTRY_ARRAY_NS =>
+                {
+                    generic(RelocationKind::Relative, RelocationEncoding::Generic, 32)
+                }
                 (Architecture::X86_64, Reloc::X86CallPCRel4) => generic(
                     if coff {
                         RelocationKind::Relative

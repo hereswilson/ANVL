@@ -12,11 +12,14 @@ pub use log_stream::{
 };
 #[doc(hidden)]
 pub use log_stream::{
-    execute_log_stream_source_with_shared, execute_log_stream_source_with_shared_buffers,
-    replay_log_stream_source_with_shared,
+    PreparedLogStreamReplay, execute_log_stream_source_with_shared,
+    execute_log_stream_source_with_shared_buffers, replay_log_stream_source_with_shared,
 };
 #[doc(hidden)]
 pub use pipeline::compile_log_stream_source_with_shared;
+#[cfg(feature = "cli")]
+#[doc(hidden)]
+pub use pipeline::compile_native_stream_source_with_shared;
 pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
     DisplayShape, NominalDisplay, PreparedSourceReference, ResidentCompiler, SourceExecutionError,

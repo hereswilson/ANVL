@@ -8,6 +8,7 @@ mod object;
 mod process;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 mod scan_plan;
+mod stream_worker;
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 use scan_plan::{ScanField, ScanPlan};
 mod value;
@@ -98,6 +99,7 @@ impl Artifact<'_> {
         &self.object
     }
 }
+#[derive(Clone, PartialEq)]
 struct Compiled {
     code: Vec<u8>,
     relocations: Vec<(u32, Reloc, u32, u32, i64)>,
@@ -218,10 +220,11 @@ fn panic_code(payload: &anvl_runtime::PanicPayload) -> (u64, u64) {
     }
 }
 
-pub use codegen::{compile, compile_minimal};
-pub use llvm::{compile_llvm, emit_hosted_llvm};
+pub use codegen::{SessionCodegen, compile, compile_minimal};
+pub use llvm::{StreamObject, compile_llvm, compile_stream_llvm, emit_hosted_llvm};
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub use process::PreparedWorker;
-pub use process::{Execution, LinkedProgram};
+pub use process::{Execution, LinkedProgram, save_native_release};
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 pub use process::{Release, Standalone};
+pub use stream_worker::save_stream_worker;

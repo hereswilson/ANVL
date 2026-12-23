@@ -1,7 +1,7 @@
 //! Real source controller through bounded replay; not live CLI qualification.
 use anvl_elaborate::{
-    Compilation, CompilationLimits, ElaborationLimits, ReplayEngine, compile_log_stream_source,
-    compile_log_stream_source_with_shared, replay_log_stream_source,
+    Compilation, CompilationLimits, ElaborationLimits, PreparedLogStreamReplay, ReplayEngine,
+    compile_log_stream_source, compile_log_stream_source_with_shared, replay_log_stream_source,
     replay_log_stream_source_with_shared,
 };
 use anvl_resolve::LogStreamOperation;
@@ -234,7 +234,17 @@ fn check_case(
     for &target in targets {
         let base = if measured { allocation::reset() } else { 0 };
         let started = Instant::now();
-        let compiled = compile(source.as_bytes(), target, compilation_limits()).unwrap();
+        let prepared = matches!(case, ReplayCase::Controller).then(|| {
+            PreparedLogStreamReplay::compile(source.as_bytes(), target, compilation_limits())
+                .unwrap()
+        });
+        let cold_compiled;
+        let compiled = if let Some(prepared) = &prepared {
+            prepared.compilation()
+        } else {
+            cold_compiled = compile(source.as_bytes(), target, compilation_limits()).unwrap();
+            &cold_compiled
+        };
         if measured {
             let ns = started.elapsed().as_nanos();
             let memory = allocation::requests_and_peak(base);
@@ -255,7 +265,7 @@ fn check_case(
                     .sum::<usize>()
             );
         }
-        let host = transcript(&compiled, steps);
+        let host = transcript(compiled, steps);
         for &engine in engines {
             // Reuse the prior three-line composition diagnostic allowances.
             // Reference counts cumulative elements; SSA counts live elements.
@@ -266,19 +276,31 @@ fn check_case(
             };
             let base = if measured { allocation::reset() } else { 0 };
             let started = Instant::now();
-            let result = replay(
-                source.as_bytes(),
-                target,
-                vec![],
-                host.clone(),
-                engine,
-                compilation_limits(),
-                MachineLimits::generous()
-                    .with_value_elements(elements)
-                    .with_value_bytes(1_073_741_824),
-                &mut budget(),
-                &mut budget(),
-            )
+            let limits = MachineLimits::generous()
+                .with_value_elements(elements)
+                .with_value_bytes(1_073_741_824);
+            let result = if let Some(prepared) = &prepared {
+                prepared.replay(
+                    vec![],
+                    host.clone(),
+                    engine,
+                    limits,
+                    &mut budget(),
+                    &mut budget(),
+                )
+            } else {
+                replay(
+                    source.as_bytes(),
+                    target,
+                    vec![],
+                    host.clone(),
+                    engine,
+                    compilation_limits(),
+                    limits,
+                    &mut budget(),
+                    &mut budget(),
+                )
+            }
             .unwrap();
             if measured {
                 let ns = started.elapsed().as_nanos();

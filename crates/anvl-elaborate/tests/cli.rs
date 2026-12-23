@@ -1,5 +1,16 @@
 use std::{path::PathBuf, process::Command};
 
+#[cfg(all(
+    target_arch = "x86_64",
+    target_pointer_width = "64",
+    any(
+        all(windows, target_env = "msvc"),
+        all(target_os = "linux", target_env = "gnu")
+    )
+))]
+#[path = "cli/build_modes.rs"]
+mod build_modes;
+
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
 #[cfg(not(anvl_native_sdk))]

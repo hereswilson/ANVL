@@ -326,6 +326,56 @@ pub fn replay_log_stream_source(
     )
 }
 
+/// Sealed preparation for execution-only tests of the shared LOG controller.
+/// Every replay still admits its own program, inputs, transcript and output.
+#[doc(hidden)]
+pub struct PreparedLogStreamReplay {
+    target: TargetPointerWidth,
+    compiled: crate::Compilation,
+}
+
+impl PreparedLogStreamReplay {
+    #[allow(clippy::result_large_err)]
+    pub fn compile(
+        bytes: &[u8],
+        target: TargetPointerWidth,
+        limits: CompilationLimits,
+    ) -> Result<Self, SourceExecutionError> {
+        let compiled = StreamSources::WithShared.compile(bytes, target, limits)?;
+        Ok(Self { target, compiled })
+    }
+
+    /// Allows construction of the matching transcript without substituting the program.
+    pub fn compilation(&self) -> &crate::Compilation {
+        &self.compiled
+    }
+
+    #[allow(clippy::too_many_arguments, clippy::result_large_err)]
+    pub fn replay(
+        &self,
+        arguments: Vec<RuntimeValue>,
+        host: Vec<HostTranscriptEntry>,
+        engine: ReplayEngine,
+        limits: MachineLimits,
+        admission: &mut AdmissionBudget,
+        output_budget: &mut AdmissionBudget,
+    ) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
+        validate_operations(&self.compiled, false)?;
+        replay_compiled(
+            &self.compiled.graph,
+            self.compiled.program.clone(),
+            self.target,
+            arguments,
+            host,
+            engine,
+            limits,
+            admission,
+            output_budget,
+            false,
+        )
+    }
+}
+
 /// Same transcript validation, with the fixed shared source.
 #[doc(hidden)]
 #[allow(clippy::too_many_arguments, clippy::result_large_err)]
@@ -400,8 +450,34 @@ fn replay_source(
 ) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
     let compiled = sources.compile(bytes, target, compilation_limits)?;
     validate_operations(&compiled, flush_only)?;
-    let program = compiled
-        .program
+    replay_compiled(
+        &compiled.graph,
+        compiled.program,
+        target,
+        arguments,
+        host,
+        engine,
+        limits,
+        admission,
+        output_budget,
+        flush_only,
+    )
+}
+
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+fn replay_compiled(
+    graph: &anvl_runtime::ExecutableGraph,
+    program: anvl_ssa::VerifiedProgram,
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    host: Vec<HostTranscriptEntry>,
+    engine: ReplayEngine,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    flush_only: bool,
+) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
+    let program = program
         .admit(admission)
         .map_err(|error| SourceExecutionError::Compilation(CheckedCompilationError::Link(error)))?;
     let context = program
@@ -439,7 +515,7 @@ fn replay_source(
     )
     .map_err(SourceExecutionError::Input)?;
     let observation = match engine {
-        ReplayEngine::Reference => Interpreter::new_with_admitted_input(&compiled.graph, input)
+        ReplayEngine::Reference => Interpreter::new_with_admitted_input(graph, input)
             .map_err(SourceExecutionError::Binding)?
             .run()
             .into_semantic_observation(),

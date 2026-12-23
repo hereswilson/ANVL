@@ -17,7 +17,6 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--evidence", type=Path, required=True)
 parser.add_argument("--supervisor", type=Path, default=Path(__file__).with_name("linux_supervisor.py"))
 parser.add_argument("--case", action="append", default=[])
-parser.add_argument("--expect-hook-failure", action="store_true")
 args = parser.parse_args()
 evidence = args.evidence.resolve()
 evidence.mkdir(parents=True, exist_ok=False)
@@ -49,7 +48,7 @@ def run(name, arguments, memory=268435456, deadline=5000, blocking=None, tasks=1
         if pipe:
             for fd in pipe:
                 os.close(fd)
-    assert report["reaped"], report
+    assert report["reaped"] and report["peak_source"] == "cgroup.memory.peak_parent", report
     # Unit removal is a separate observation, not just the launcher's return code.
     state = subprocess.run(["systemctl", "--user", "show", report["unit"], "-p", "LoadState"],
                            capture_output=True, text=True, timeout=3, check=False)
@@ -102,24 +101,40 @@ def limits():
 
 
 def peak():
-    report, out, err = run("peak", ["allocate", "134217728"])
+    # Check the real transient systemd argv path, not only direct hook execution.
+    from unittest.mock import patch
+    scratch = evidence / """peak 'space' "quoted" %s $name"""
+    scratch.mkdir()
+    with patch.object(module.tempfile, "tempdir", str(scratch)):
+        report, out, err = run("peak", ["allocate", "134217728"])
     assert report["unit_result"] == "success" and report["main_status"] == 0, report
     assert out == b"allocated-and-freed" and err == b"before-allocation", (out, err)
-    assert report["peak_source"] == "cgroup.memory.peak_stop_post", report
+    assert report["peak_source"] == "cgroup.memory.peak_parent", report
     assert report["peak_memory_bytes"] >= 134217728, report
     return report
 
 
 def wrong_unit_peak():
-    unit = "anvl-log-" + "0" * 32 + ".service"
-    membership = Path("/proc/self/cgroup").read_text()
-    assert membership.startswith("0::/") and unit not in membership, membership
-    receipt = evidence / "wrong-unit.json"
-    result = subprocess.run([sys.executable, "-I", str(source), "--peak", unit, str(receipt)],
-                            capture_output=True, timeout=5)
-    assert (result.returncode, result.stdout, result.stderr) == (126, b"", b""), result
-    assert not receipt.exists(), "wrong unit produced a peak receipt"
-    return {"exit_code": result.returncode}
+    from unittest.mock import patch
+    real = module.verify_parent
+    seen = []
+
+    def mismatch(root, fd, lease, nonce, tasks, phase, state):
+        seen.append(phase)
+        if phase == "final":
+            nonce = "0" * 32
+        return real(root, fd, lease, nonce, tasks, phase, state)
+
+    with patch.object(module, "verify_parent", mismatch):
+        try:
+            run("wrong-unit", ["stdio"])
+        except RuntimeError as error:
+            assert "stale unit identity" in str(error) and "group_empty=True" in str(error), error
+        else:
+            raise AssertionError("accepted wrong generation")
+    assert seen == ["new", "live", "final"]
+    assert (evidence / "wrong-unit.stdout").read_bytes() == b"OUT\x00\xff:\x00A\xff\n"
+    return seen
 
 
 def oom():
@@ -154,31 +169,37 @@ def unrelated_fd():
     return report
 
 
-def control_failure(known_group=True):
-    original_properties, original_popen = module.properties, subprocess.Popen
+def control_failure(known_group=True, marker=True):
+    original_show, original_popen = module._show, subprocess.Popen
+    original_guard = module.guard_group
     observed, launched = {}, []
 
     def capture_launch(command, *positional, **keywords):
         child = original_popen(command, *positional, **keywords)
-        if command[0] == "systemd-run":
+        if command[0] == "systemd-run" and "--scope" not in command:
             launched.append(child)
         return child
 
-    def fail_after_start(unit):
+    def fail_after_start(unit, *args):
+        if not unit.endswith(".service"):
+            return original_show(unit, *args)
         if not known_group:
             observed.update(unit=unit)
             raise RuntimeError("injected control-query failure before observation")
         if observed:
             raise RuntimeError("injected control-query failure")
-        state = original_properties(unit)
+        states = original_show(unit, *args)
+        state = states[0]
         if state.get("ControlGroup") and int(state.get("ExecMainPID", "0")):
             observed.update(unit=unit, group=module.group_path(state["ControlGroup"], unit))
-        return state
+        return states
 
     pipe = os.pipe()
-    prefix = "control" if known_group else "control-early"
+    prefix = "control" if known_group else ("control-early" if marker else "control-no-marker")
     try:
-        module.properties, subprocess.Popen = fail_after_start, capture_launch
+        if not marker:
+            module.guard_group = lambda ready, unit, known: None  # No guard observation either.
+        module._show, subprocess.Popen = fail_after_start, capture_launch
         with (evidence / (prefix + ".stdout")).open("xb") as out, (evidence / (prefix + ".stderr")).open("xb") as err:
             try:
                 module.run(sys.executable, ["-I", str(probe), "read"], pipe[0], out, err,
@@ -189,18 +210,21 @@ def control_failure(known_group=True):
                 raise AssertionError("control failure became success")
         assert observed and len(launched) == 1
         assert launched[0].returncode is not None, "supervisor returned without reaping client"
-        if not known_group:
+        if not marker:
             assert "group_empty=False" in failure, "unavailable control claimed confirmed cleanup"
-        state = original_properties(observed["unit"])
-        if state.get("ControlGroup"):
-            assert not module.populated(module.group_path(state["ControlGroup"], observed["unit"])), state
-        else:
-            assert state.get("LoadState") == "not-found" or state.get("ActiveState") in ("failed", "inactive"), state
+        elif not known_group:
+            assert "group_empty=True" in failure, "guard identity did not confirm reaping"
+        assert "injected control-query failure" in failure
+        assert original_show(observed["unit"])[0]["LoadState"] == "not-found"
+        if known_group:
+            assert not observed["group"].exists()
+            assert (evidence / (prefix + ".stderr")).read_bytes() == b"before-read"
         return {"injected": "control query after startup" if known_group else "before any group observation",
                 "client_reaped": True, "independently_observed_group_empty": True,
                 "reported_failure": failure}
     finally:
-        module.properties, subprocess.Popen = original_properties, original_popen
+        module.guard_group = original_guard
+        module._show, subprocess.Popen = original_show, original_popen
         for fd in pipe:
             os.close(fd)
         # Test cleanup remains active when the deliberately broken candidate fails.
@@ -213,30 +237,197 @@ def control_failure(known_group=True):
             child.wait(timeout=5)
 
 
-def failed_hook():
-    report, out, err = run("failed-hook", ["stdio"])
-    assert out == b"OUT\x00\xff:\x00A\xff\n" and err == b"ERR\x00\xfe", (out, err)
-    assert report["main_code"] == 1 and report["main_status"] == 0, report
-    assert report["client_status"] != 0 and report["unit_result"] != "success", report
-    assert report["main_result"] == "success", report
+def failed_evidence():
+    from unittest.mock import patch
+    real = module._show
+    seen = []
+
+    def damaged(unit, *args):
+        states = real(unit, *args)
+        if not unit.endswith(".service"):
+            return states
+        state = states[0]
+        if state["MainPID"] == "0":
+            assert state["ExecMainCode"] == "1" and state["ExecMainStatus"] == "0"
+            seen.append(unit)
+            del state["ExecMainPID"]
+        return states
+
+    with patch.object(module, "_show", damaged):
+        try:
+            run("bad-post", ["stdio"])
+        except RuntimeError as error:
+            assert "invalid terminal evidence" in str(error) and "group_empty=True" in str(error), error
+        else:
+            raise AssertionError("accepted missing terminal PID")
+    assert (evidence / "bad-post.stdout").read_bytes() == b"OUT\x00\xff:\x00A\xff\n"
+    assert (evidence / "bad-post.stderr").read_bytes() == b"ERR\x00\xfe"
+    assert len(seen) == 1 and real(seen[0])[0]["LoadState"] == "not-found"
+    return seen
+
+
+def termination(signal):
+    report, out, err = run("terminated" if signal else "two", ["term" if signal else "two"])
+    assert out == err == b""
+    observed = tuple(report[k] for k in ("main_code", "main_status", "client_status", "unit_result"))
+    assert observed == ((2, 15, 0, "client-failure") if signal else (1, 2, 2, "exit-code")), report
     return report
 
 
-if args.expect_hook_failure:
-    case("completed_worker_failed_hook", failed_hook)
-else:
-    case("distinct_binary_stdio", stdio)
-    case("literal_argv_without_expansion", arguments)
-    case("actual_cgroup_limits", limits)
-    case("allocate_free_immediate_exit_peak", peak)
-    case("wrong_unit_peak", wrong_unit_peak)
-    case("oom_whole_group_cleanup", oom)
-    case("blocked_read_ignores_term", lambda: blocked("read"))
-    case("blocked_write_ignores_term", lambda: blocked("write"))
-    case("zero_exit_does_not_leave_descendant", descendants)
-    case("unrelated_fd_is_not_inherited", unrelated_fd)
-    case("control_failure_still_reaps", control_failure)
-    case("early_control_failure_still_reaps", lambda: control_failure(False))
+def owner_loss():
+    import select
+    import signal
+    import tempfile
+    # Only the disposable parent is killed. No controller survives to stop the service.
+    with tempfile.TemporaryDirectory(dir=evidence) as scratch:
+        read, write = os.pipe()
+        block, keep = os.pipe()
+        child = os.fork()
+        if not child:
+            try:
+                os.close(read)
+                module.tempfile.tempdir = scratch
+                wait = module.wait_terminal
+
+                def announce(process, unit, parent, end):
+                    state = module.properties(unit)
+                    os.write(write, f"{unit} {state['MainPID']} {process.pid}".encode())
+                    return wait(process, unit, parent, end)
+
+                module.wait_terminal = announce
+                with (evidence / "lost.stderr").open("xb") as err:
+                    module.run(sys.executable, ["-I", str(probe), "read"], block, err, err,
+                               memory_bytes=67108864, deadline_ms=5000, tasks_max=1)
+            finally:
+                os._exit(125)
+        os.close(write)
+        try:
+            assert select.select([read], [], [], 3)[0]
+            unit, worker, client = os.read(read, 512).decode().split()
+            end = time.monotonic() + 1
+            while (evidence / "lost.stderr").read_bytes() != b"before-read":
+                assert time.monotonic() < end, "worker never ran"
+                time.sleep(.005)
+        finally:
+            os.close(read)
+            os.kill(child, signal.SIGKILL)
+            assert os.waitpid(child, 0)[1] == signal.SIGKILL
+        token = unit.removeprefix("anvl-log-").removesuffix(".service")
+        lease, parent = "anvl-lease" + token + ".scope", "app-anvl" + token + ".slice"
+        end = time.monotonic() + 3
+        while Path("/proc", worker).exists() or Path("/proc", client).exists():
+            assert time.monotonic() < end, "launcher death leaked tasks"
+            time.sleep(.01)
+        check = subprocess.run(["systemctl", "--user", "list-units", "--all", "--no-legend",
+                                "--plain", "--no-pager", unit, lease, parent], timeout=1,
+                               capture_output=True, check=True)
+        assert not check.stdout.strip() and not check.stderr, check
+        os.close(block)
+        os.close(keep)
+        return [unit, lease, parent]
+
+
+def parent_controls():
+    from unittest.mock import patch
+    parent = evidence / "controlled.slice"
+    parent.mkdir()
+    state = dict(Id=parent.name, Transient="yes", InvocationID="a" * 32, LoadState="loaded",
+                 ActiveState="active", SubState="active", Slice="app.slice", BindsTo="lease",
+                 After="lease", ControlGroup="/" + parent.name)
+    files = {"cgroup.events": "populated 0", "cgroup.stat": "nr_descendants 0",
+             "pids.current": "0", "pids.max": "1", "cgroup.procs": "", "memory.peak": "7733"}
+    for name, value in files.items():
+        (parent / name).write_text(value)
+    fd = os.open(parent, os.O_DIRECTORY)
+    other = os.open(evidence, os.O_DIRECTORY)
+    try:
+        with patch.object(module, "CGROUP_ROOT", evidence):
+            def verify(phase, handle=fd):
+                return module.verify_parent(parent, handle, "lease", "a" * 32, 1, phase, state)
+
+            assert verify("final")[1] == 7733
+            for name, value, phase, reason in (
+                    ("memory.peak", "7733", "new", "invalid parent peak"),
+                    ("memory.peak", "0", "final", "invalid parent peak"),
+                    ("memory.peak", "-1", "final", "invalid parent peak"),
+                    ("cgroup.stat", "nr_descendants 1", "final", "unexpected slice population"),
+                    ("cgroup.events", "populated 1", "final", "unexpected slice population"),
+                    ("cgroup.procs", "701", "final", "unexpected slice population"),
+                    ("pids.current", "1", "final", "unexpected slice population"),
+                    ("pids.max", "2", "final", "unexpected slice population"),
+                    ("pids.max", "1", "final", "wrong parent cgroup")):
+                (parent / name).write_text(value)
+                try:
+                    verify(phase, other if reason == "wrong parent cgroup" else fd)
+                except RuntimeError as error:
+                    assert str(error) == reason, error
+                else:
+                    raise AssertionError((name, value, phase))
+                (parent / name).write_text(files[name])
+    finally:
+        os.close(fd)
+        os.close(other)
+    return "fresh, complete and same directory required"
+
+
+def lease_not_ready(missing=False):
+    from unittest.mock import patch
+    real = module._show
+    seen = []
+
+    def inactive(unit, root, timeout):
+        state, parent = real(unit, root, timeout)
+        assert unit.endswith(".scope") and state["ActiveState"] == "active", state
+        seen.append(unit)
+        return dict(state, ActiveState="inactive"), parent
+
+    name = "no-pidfd" if missing else "no-lease"
+    fault = (patch.object(os, "pidfd_open", side_effect=OSError("missing PIDFD")) if missing
+             else patch.object(module, "_show", inactive))
+    with fault, patch.object(subprocess, "Popen", wraps=subprocess.Popen) as launch:
+        try:
+            run(name, ["stdio"])
+        except RuntimeError as error:
+            reason = "missing PIDFD" if missing else "missing scope lease"
+            assert reason in str(error) and "group_empty=False" in str(error), error
+        else:
+            raise AssertionError("started worker after lease failure")
+    assert not any(c.args[0][0] == "systemd-run" for c in launch.call_args_list)
+    assert not (evidence / (name + ".stdout")).read_bytes()
+    assert not (evidence / (name + ".stderr")).read_bytes()
+    if missing:
+        assert not seen
+    else:
+        lease, = seen
+        token = lease.removeprefix("anvl-lease").removesuffix(".scope")
+        parent = "app-anvl" + token + ".slice"
+        result = subprocess.run(["systemctl", "--user", "list-units", "--all", "--plain",
+                                 "--no-legend", "--no-pager", lease, parent, "anvl-log-" + token + ".service"],
+                                capture_output=True, timeout=1, check=True)
+        assert not result.stdout.strip() and not result.stderr
+    return "rejected before admission"
+
+
+case("missing_pidfd", lambda: lease_not_ready(True))
+case("lease_not_ready", lease_not_ready)
+case("parent_controls", parent_controls)
+case("abrupt_launcher_loss", owner_loss)
+case("completed_worker_missing_evidence", failed_evidence)
+case("sigterm_is_not_success", lambda: termination(True))
+case("worker_exit_two", lambda: termination(False))
+case("distinct_binary_stdio", stdio)
+case("literal_argv_without_expansion", arguments)
+case("actual_cgroup_limits", limits)
+case("allocate_free_immediate_exit_peak", peak)
+case("wrong_unit_peak", wrong_unit_peak)
+case("oom_whole_group_cleanup", oom)
+case("blocked_read_ignores_term", lambda: blocked("read"))
+case("blocked_write_ignores_term", lambda: blocked("write"))
+case("zero_exit_does_not_leave_descendant", descendants)
+case("unrelated_fd_is_not_inherited", unrelated_fd)
+case("control_failure_still_reaps", control_failure)
+case("early_control_failure_still_reaps", lambda: control_failure(False))
+case("unobserved_group_stays_unconfirmed", lambda: control_failure(False, False))
 assert cases and (not args.case or {item["name"] for item in cases} == set(args.case)), "unknown case"
 for path, digest in bindings.items():
     assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path

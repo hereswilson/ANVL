@@ -9,6 +9,10 @@ mode = sys.argv[1]
 if mode == "stdio":
     os.write(1, b"OUT\x00\xff:" + os.read(0, 256))
     os.write(2, b"ERR\x00\xfe")
+elif mode == "term":
+    os.kill(os.getpid(), signal.SIGTERM)
+elif mode == "two":
+    sys.exit(2)
 elif mode == "arguments":
     os.write(1, json.dumps(sys.argv[2:], ensure_ascii=False).encode())
 elif mode == "allocate":

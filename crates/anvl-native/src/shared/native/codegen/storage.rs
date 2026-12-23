@@ -35,7 +35,8 @@ pub fn allocate(
     private_arrays: &rustc_hash::FxHashSet<Reg>,
     bytes: &mut usize,
 ) -> Result<Vec<Option<ir::StackSlot>>, NativeError> {
-    if f.locals.is_empty() || optimization == Optimization::None {
+    let speed = optimization == Optimization::Speed;
+    if f.locals.is_empty() || (!speed && private_arrays.is_empty()) {
         return f
             .locals
             .iter()
@@ -130,7 +131,8 @@ pub fn allocate(
                 .map(|(_, position)| Role::Argument(*position)),
             _ => None,
         };
-        let slot = if let Some(role) = role
+        let slot = if speed
+            && let Some(role) = role
             && !repr.needs_drop(&p.layouts)
         {
             if matches!(role, Role::Argument(_)) && indirect(repr, layouts) {

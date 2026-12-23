@@ -271,6 +271,8 @@ struct Witness {
 
 #[derive(Default, Serialize)]
 struct Row {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reused: Option<bool>,
     status: &'static str,
     file: String,
     passed: usize,
@@ -363,7 +365,7 @@ fn evaluate(
     Ok(())
 }
 
-fn check_file(path: &Path, plan: &Plan<'_>, row: &mut Row) -> Result<(), String> {
+fn read_test(path: &Path) -> Result<Vec<u8>, String> {
     // Other files may have been compiled since discovery.
     let meta = path
         .symlink_metadata()
@@ -371,21 +373,29 @@ fn check_file(path: &Path, plan: &Plan<'_>, row: &mut Row) -> Result<(), String>
     if !meta.is_file() || link(&meta) {
         return Err("expected a regular source file without a symbolic link".into());
     }
-    let bytes = super::read_source(path)?;
+    super::read_source(path)
+}
+
+fn check_file(
+    bytes: &[u8],
+    plan: &Plan<'_>,
+    row: &mut Row,
+    executed: &mut usize,
+) -> Result<bool, String> {
     let [nodes, instantiations, depth] = super::DEFAULT_ADMISSION;
     let limits =
         AdmissionLimits::new(nodes, instantiations, depth).ok_or("invalid CLI admission limits")?;
     let mut budget = AdmissionBudget::new(limits);
     let mut diagnostic = None;
     let compiled = anvl_elaborate::compile_source_with_profile_and_workers(
-        &bytes,
+        bytes,
         TargetPointerWidth::W64,
         &mut budget,
         CompilationLimits::ordinary_programs(),
         &mut diagnostic,
         std::thread::available_parallelism().unwrap_or(std::num::NonZeroUsize::MIN),
     )
-    .map_err(|error| super::source_error(error, diagnostic, &bytes, Path::new(&row.file)))?;
+    .map_err(|error| super::source_error(error, diagnostic, bytes, Path::new(&row.file)))?;
     let program = &compiled.program;
     let signature = super::entry_signature(program)?;
     let primitive = |ty| SsaType::Language(CanonicalType::Primitive(ty));
@@ -432,6 +442,7 @@ fn check_file(path: &Path, plan: &Plan<'_>, row: &mut Row) -> Result<(), String>
             false,
             admission,
         )?;
+        *executed += 1;
         let observation = super::interpret(&compiled.graph, program, input, admission)
             .map_err(|error| {
                 if error.contains("raise --") {
@@ -447,7 +458,17 @@ fn check_file(path: &Path, plan: &Plan<'_>, row: &mut Row) -> Result<(), String>
             Some(Outcome::ResourceAbort(reason)) => Err(format!("resource exhausted: {reason:?}")),
             _ => Err("no complete boolean outcome".into()),
         }
-    })
+    })?;
+    // Only session rows are candidates. Include all verified callees, even
+    // indirect ones, and reject unknown effects by default (Decision 0052).
+    use anvl_type::Effect;
+    Ok(row.reused.is_some()
+        && program.functions().iter().all(|f| {
+            f.function()
+                .declared_effects()
+                .iter()
+                .all(|effect| matches!(effect, Effect::Panic | Effect::Alloc))
+        }))
 }
 
 fn status(incomplete: bool, failed: usize) -> &'static str {
@@ -460,13 +481,102 @@ fn status(incomplete: bool, failed: usize) -> &'static str {
     }
 }
 
-fn suite(command: &str, args: &[&str], json_output: bool) -> Result<bool, String> {
-    let (&name, options) = args
-        .split_first()
-        .filter(|(path, _)| !path.is_empty() && !path.starts_with("--"))
-        .ok_or_else(|| format!("{command} requires a path before options"))?;
-    let plan = parse(command, options)?;
-    let paths = discover(Path::new(name), &plan)?;
+// The only reusable outcome is one complete true result. Any other fresh
+// outcome, including an admission error, disproves a matching cached pass.
+fn observe(
+    plan: &Plan<'_>,
+    row: &mut Row,
+    source: Result<Vec<u8>, String>,
+    previous: Option<&[u8]>,
+    verify: bool,
+    executed: &mut usize,
+) -> Result<Option<Vec<u8>>, String> {
+    let hit = matches!((previous, source.as_deref()), (Some(old), Ok(bytes)) if old == bytes);
+    if let Some(reused) = &mut row.reused {
+        *reused = hit;
+    }
+    if hit && !verify {
+        row.passed = 1;
+        row.status = "pass";
+        return Ok(source.ok());
+    }
+    let mut retain = None;
+    row.error = source
+        .and_then(|bytes| {
+            if check_file(&bytes, plan, row, executed)? && row.passed == 1 && row.failed == 0 {
+                retain = Some(bytes);
+            }
+            Ok(())
+        })
+        .err()
+        .map(|error| {
+            if row.shrink_checks > 0 {
+                format!("shrinking incomplete: {error}")
+            } else {
+                error
+            }
+        });
+    row.status = status(row.error.is_some(), row.failed);
+    if hit && retain.is_none() {
+        let reason = row
+            .error
+            .as_deref()
+            .or_else(|| row.witness.as_ref().map(|w| w.kind))
+            .unwrap_or("ineligible result");
+        return Err(format!(
+            "test reuse mismatch for {}: cached pass, fresh {reason}",
+            row.file
+        ));
+    }
+    Ok(retain)
+}
+
+// The ordinary compiler accepts one source and no imports. If external
+// dependencies become possible, their identities must join this key.
+#[derive(Default)]
+pub(super) struct Session {
+    passes: std::collections::BTreeMap<OsString, Box<[u8]>>,
+}
+
+impl Session {
+    pub(super) fn run(&mut self, path: &Path, verify: bool) -> Result<serde_json::Value, String> {
+        let plan = parse("test", &[])?;
+        let (rows, executed) = collect(path, &plan, Some(self), verify)?;
+        let reused = rows.iter().filter(|r| r.reused == Some(true)).count();
+        let (passed, failed, incomplete) = totals(&rows);
+        Ok(json!({
+            "version":1,"mode":"test","status":status(incomplete!=0,failed),
+            "planned":rows.len(),"passed":passed,"failed":failed,"incomplete_files":incomplete,
+            "executed":executed,"reused":reused,"compared":if verify {reused} else {0},
+            "results":rows,
+        }))
+    }
+}
+
+fn collect(
+    path: &Path,
+    plan: &Plan<'_>,
+    mut session: Option<&mut Session>,
+    verify: bool,
+) -> Result<(Vec<Row>, usize), String> {
+    // Take before discovery so errors and comparison failures discard history.
+    let mut previous = session
+        .as_deref_mut()
+        .map(std::mem::take)
+        .unwrap_or_default()
+        .passes;
+    if path.to_str().is_none() {
+        return Err("test paths and options must be UTF-8".into());
+    }
+    let paths = discover(path, plan)?;
+    let mut next = Session::default();
+    // Account for both old and new keys and snapshots during replacement.
+    // A deleted file can cost a miss here, but never survives the request.
+    let mut room = CompilationLimits::ordinary_programs().max_source_bytes;
+    for (key, bytes) in &previous {
+        room -= key.len() + bytes.len();
+    }
+    let mut executed = 0;
     let mut rows = Vec::new();
     for path in paths {
         let file = path
@@ -476,21 +586,54 @@ fn suite(command: &str, args: &[&str], json_output: bool) -> Result<bool, String
             .to_owned();
         let mut row = Row {
             file,
+            reused: session.as_ref().map(|_| false),
             ..Row::default()
         };
-        row.error = check_file(&path, &plan, &mut row).err().map(|error| {
-            if row.shrink_checks > 0 {
-                format!("shrinking incomplete: {error}")
-            } else {
-                error
+        let old = previous.remove(path.as_os_str());
+        let retain = observe(
+            plan,
+            &mut row,
+            read_test(&path),
+            old.as_deref(),
+            verify,
+            &mut executed,
+        )?;
+        if let Some(bytes) = old {
+            room += path.as_os_str().len() + bytes.len();
+        }
+        if let Some(bytes) = retain {
+            let size = path.as_os_str().len() + bytes.len();
+            if size <= room {
+                room -= size;
+                next.passes
+                    .insert(path.into_os_string(), bytes.into_boxed_slice());
             }
-        });
-        row.status = status(row.error.is_some(), row.failed);
+        }
         rows.push(row);
     }
-    let passed: usize = rows.iter().map(|r| r.passed).sum();
-    let failed: usize = rows.iter().map(|r| r.failed).sum();
+    if let Some(session) = session
+        && rows.iter().all(|row| row.error.is_none())
+    {
+        *session = next;
+    }
+    Ok((rows, executed))
+}
+
+fn totals(rows: &[Row]) -> (usize, usize, usize) {
+    let passed = rows.iter().map(|r| r.passed).sum();
+    let failed = rows.iter().map(|r| r.failed).sum();
     let incomplete = rows.iter().filter(|r| r.error.is_some()).count();
+    (passed, failed, incomplete)
+}
+
+fn suite(command: &str, args: &[&str], json_output: bool) -> Result<bool, String> {
+    let (&name, options) = args
+        .split_first()
+        .filter(|(path, _)| !path.is_empty() && !path.starts_with("--"))
+        .ok_or_else(|| format!("{command} requires a path before options"))?;
+    let plan = parse(command, options)?;
+    let (rows, _) = collect(Path::new(name), &plan, None, false)?;
+    let (passed, failed, incomplete) = totals(&rows);
     let result = status(incomplete != 0, failed);
     let replay = plan.replay.then(|| plan.inputs[0].as_str());
     let planned = plan.inputs.len() * rows.len();
@@ -586,6 +729,30 @@ pub(super) fn run(command: &str, arguments: impl Iterator<Item = OsString>) -> R
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn comparing_a_spurious_pass_rejects_the_fresh_false_result() {
+        let plan = parse("test", &[]).unwrap();
+        let bad = b"module main;\nfn main() -> bool !{} { false }\n";
+        let mut executed = 0;
+        let mut row = Row {
+            file: "wrong.anvl".into(),
+            reused: Some(false),
+            ..Row::default()
+        };
+        let result = observe(
+            &plan,
+            &mut row,
+            Ok(bad.to_vec()),
+            Some(bad),
+            true,
+            &mut executed,
+        );
+        assert_eq!(executed, 1);
+        assert_eq!(row.failed, 1);
+        assert_eq!(row.witness.unwrap().kind, "false");
+        assert!(result.unwrap_err().contains("reuse mismatch"));
+    }
 
     #[test]
     fn sample_is_seeded_distinct_and_includes_boundaries() {

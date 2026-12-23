@@ -1,4 +1,6 @@
 use super::*;
+mod native_release;
+pub use native_release::save_native_release;
 #[cfg(all(any(target_os = "linux", windows), target_arch = "x86_64"))]
 mod package;
 use anvl_runtime::{
@@ -115,6 +117,15 @@ pub(super) fn llvm_object(
     ir: &str,
     opt: Optimization,
 ) -> Result<Vec<u8>, NativeError> {
+    llvm_object_checked(target, ir, opt, None)
+}
+
+pub(super) fn llvm_object_checked(
+    target: Target,
+    ir: &str,
+    opt: Optimization,
+    stream: Option<&LoweredProgram>,
+) -> Result<Vec<u8>, NativeError> {
     RUNTIME.map_err(|reason| NativeError::Sdk(reason.into()))?;
     let sdk =
         crate::dev_sdk::Sdk::admit(target.triple(), Path::new(env!("ANVL_NATIVE_RUST_SYSROOT")))
@@ -134,6 +145,10 @@ pub(super) fn llvm_object(
                 std::env::var_os("SystemRoot").ok_or(NativeError::Invalid("SystemRoot"))?,
             )
             .arg("-mno-incremental-linker-compatible");
+    }
+    if stream.is_some() {
+        directory.stage("module.su");
+        command.args(["-fstack-usage", "-mno-red-zone"]);
     }
     let result = command
         .args([
@@ -162,7 +177,12 @@ pub(super) fn llvm_object(
                 .collect(),
         ));
     }
-    fs::read(object).map_err(io_error)
+    let bytes = fs::read(object).map_err(io_error)?;
+    if let Some(program) = stream {
+        let usage = fs::read_to_string(directory.0.join("module.su")).map_err(io_error)?;
+        llvm::streaming::check_stack(program, &usage, &bytes)?;
+    }
+    Ok(bytes)
 }
 
 pub struct LinkedProgram<'a> {

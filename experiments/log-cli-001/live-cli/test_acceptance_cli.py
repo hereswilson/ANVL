@@ -12,6 +12,21 @@ import acceptance_cli
 
 
 class StopOnFailure(unittest.TestCase):
+    def test_empty_corpus_fails_before_launch(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(acceptance_cli, "collect", return_value=([], {})), \
+                patch.object(acceptance_cli.subprocess, "run") as run:
+            root = Path(directory)
+            with self.assertRaisesRegex(RuntimeError, "empty acceptance corpus"):
+                acceptance_cli.replay(root, root, Mock())
+            run.assert_not_called()
+            self.assertFalse((root / "acceptance-summary.json").exists())
+
+    def test_real_corpus_retains_success_and_error_classes(self):
+        vectors, _ = acceptance_cli.collect()
+        self.assertGreaterEqual(len(vectors), 80)
+        self.assertLessEqual({0, 2, 3, 5}, {v["expected"][0] for v in vectors})
+
     def test_boundary_checks_refuse_assertion_disabled_startup(self):
         for name in ("launcher_tests.py", "linux_supervisor_tests.py"):
             for optimization in ("-O", "-OO"):

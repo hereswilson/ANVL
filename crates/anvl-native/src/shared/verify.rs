@@ -88,6 +88,31 @@ pub fn verify(
     limits: Limits,
     workers: NonZeroUsize,
 ) -> Result<VerifiedLoweredProgram, Error> {
+    if program.stream {
+        return Err(Error::Unsupported("private stream route"));
+    }
+    verify_inner(source, program, limits, workers, None)
+}
+
+pub(super) fn verify_stream(
+    source: &VerifiedProgram,
+    program: LoweredProgram,
+    limits: Limits,
+    workers: NonZeroUsize,
+) -> Result<VerifiedLoweredProgram, Error> {
+    let charges = source
+        .stream_charges()
+        .ok_or(Error::Invalid("stream charges"))?;
+    verify_inner(source, program, limits, workers, Some(charges))
+}
+
+fn verify_inner(
+    source: &VerifiedProgram,
+    program: LoweredProgram,
+    limits: Limits,
+    workers: NonZeroUsize,
+    charges: Option<&anvl_ssa::csv_meter::ProgramCharges>,
+) -> Result<VerifiedLoweredProgram, Error> {
     if program.functions.len() > limits.functions {
         return Err(Error::Limit("functions"));
     }
@@ -131,7 +156,7 @@ pub fn verify(
             if !lower::signature_matches(s, &representations, &f.signature)? {
                 return Err(Error::Invalid("signature binding"));
             }
-            verify_function(s, f, &targets, &representations, limits, scratch)
+            verify_function(s, f, &targets, &representations, limits, scratch, charges)
         },
         |_, result| fuel.charge(result?),
     )?;
@@ -142,6 +167,9 @@ pub fn verify(
         &representations,
         &mut fuel,
     )?;
+    if charges.is_some() {
+        stream::verify_locations(source, &program, &mut fuel)?;
+    }
     admit(program)
 }
 
@@ -157,7 +185,10 @@ pub fn lower_and_verify(
     let program = lower::lower_with(
         source,
         target,
-        limits,
+        lower::Profile {
+            limits,
+            stream: false,
+        },
         workers,
         representations.work,
         |source, f, targets, _, scratch| {
@@ -166,7 +197,7 @@ pub fn lower_and_verify(
             {
                 return Err(Error::Invalid("signature binding"));
             }
-            verify_function(source, f, targets, &representations, limits, scratch)
+            verify_function(source, f, targets, &representations, limits, scratch, None)
         },
         |functions, fuel| keys::verify_all(source, target, functions, &representations, fuel),
     )?;
@@ -402,6 +433,7 @@ fn dominance<'a>(
 pub(super) fn result(op: &Op) -> Option<Reg> {
     match op {
         Op::Function { result, .. }
+        | Op::Stream { result, .. }
         | Op::FunctionView { result, .. }
         | Op::Repeat { result, .. }
         | Op::Index { result, .. }
@@ -553,6 +585,7 @@ fn verify_function(
     representations: &Representations,
     limits: Limits,
     scratch: &mut Scratch,
+    charges: Option<&anvl_ssa::csv_meter::ProgramCharges>,
 ) -> Result<usize, Error> {
     let Scratch {
         owned,
@@ -853,6 +886,33 @@ fn verify_function(
             let origin = f.origins[b.operations.start + oi];
             let heap = facts.heap.get(&origin);
             match op {
+                Op::Point { block, pos } => {
+                    let charges = charges.ok_or(Error::Unsupported("private stream route"))?;
+                    if verified
+                        .function()
+                        .blocks_ref()
+                        .get(*block as usize)
+                        .is_none_or(|b| *pos as usize > b.instructions().len())
+                    {
+                        return Err(Error::Invalid("stream point"));
+                    }
+                    let events = charges.ordered(&f.subject, *block, *pos);
+                    fuel.charge(events.len())?;
+                    for event in events {
+                        if let anvl_ssa::csv_meter::Event::Shape { value, .. } = event {
+                            read(value.get())?;
+                            value_type(f, value.get())?;
+                        }
+                    }
+                }
+                Op::Stream { args, .. } => {
+                    if charges.is_none() {
+                        return Err(Error::Unsupported("private stream route"));
+                    }
+                    for &r in f.operands(*args)? {
+                        read(r)?;
+                    }
+                }
                 Op::Function { result, function } => {
                     let target = functions
                         .get(*function as usize)

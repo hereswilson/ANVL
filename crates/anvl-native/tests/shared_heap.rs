@@ -38,12 +38,12 @@ fn compare_program<const N: usize>(
     program: &anvl_ssa::VerifiedProgram,
     inputs: [MachineInput; N],
 ) -> [SemanticObservation; N] {
+    assert!(!inputs.is_empty(), "expected at least one heap input");
     let references = inputs
         .each_ref()
         .map(|input| anvl_ssa::SsaInterpreter::new(program, input.clone()).run());
     for target in [Target::WindowsX64V2, Target::LinuxX64V2] {
-        let mut first = None;
-        for count in [1, 2, 3, 7, 22] {
+        let verify = |count| {
             let workers = NonZeroUsize::new(count).unwrap();
             let raw = shared::lower(program, target, Limits::default(), workers).unwrap();
             let verified = shared::verify(program, raw, Limits::default(), workers).unwrap();
@@ -51,50 +51,48 @@ fn compare_program<const N: usize>(
                 verified,
                 shared::lower_and_verify(program, target, Limits::default(), workers).unwrap()
             );
-            if let Some(first) = &first {
-                assert_eq!(first, &verified);
+            verified
+        };
+        let verified = verify(1);
+        for workers in [2, 3, 7, 22] {
+            assert_eq!(verified, verify(workers), "{target:?}, {workers} workers");
+        }
+        for (input, reference) in inputs.iter().zip(&references) {
+            assert_eq!(
+                shared::interpret_with_input(&verified, input, ExecutionLimits::default()).unwrap(),
+                *reference
+            );
+        }
+        #[cfg(all(feature = "native-dev", anvl_native_sdk))]
+        if target
+            == if cfg!(windows) {
+                Target::WindowsX64V2
             } else {
-                first = Some(verified.clone());
+                Target::LinuxX64V2
             }
-            for (input, reference) in inputs.iter().zip(&references) {
-                assert_eq!(
-                    shared::interpret_with_input(&verified, input, ExecutionLimits::default())
-                        .unwrap(),
-                    *reference
-                );
-            }
-            #[cfg(all(feature = "native-dev", anvl_native_sdk))]
-            if count == 1
-                && target
-                    == if cfg!(windows) {
-                        Target::WindowsX64V2
-                    } else {
-                        Target::LinuxX64V2
-                    }
-            {
-                use shared::native::{self, NativeError, Optimization, Options};
-                for optimization in [Optimization::None, Optimization::Speed] {
-                    let artifact = native::compile(
-                        &verified,
-                        &Options {
-                            optimization,
-                            verifier: true,
-                            ..Options::default()
-                        },
-                    )
-                    .unwrap();
-                    let linked = artifact.link(NonZeroUsize::MIN).unwrap();
-                    for (input, reference) in inputs.iter().zip(&references) {
-                        match linked.execute(input) {
-                            Ok(result) => assert_eq!(result.observation, *reference),
-                            Err(NativeError::InvalidInput(invalid)) => {
-                                assert_eq!(Some(&invalid), reference.invalid())
-                            }
-                            Err(NativeError::Incomplete(limit)) => {
-                                assert_eq!(Some(limit), reference.limit())
-                            }
-                            Err(error) => panic!("native heap contract: {error:?}"),
+        {
+            use shared::native::{self, NativeError, Optimization, Options};
+            for optimization in [Optimization::None, Optimization::Speed] {
+                let artifact = native::compile(
+                    &verified,
+                    &Options {
+                        optimization,
+                        verifier: true,
+                        ..Options::default()
+                    },
+                )
+                .unwrap();
+                let linked = artifact.link(NonZeroUsize::MIN).unwrap();
+                for (input, reference) in inputs.iter().zip(&references) {
+                    match linked.execute(input) {
+                        Ok(result) => assert_eq!(result.observation, *reference),
+                        Err(NativeError::InvalidInput(invalid)) => {
+                            assert_eq!(Some(&invalid), reference.invalid())
                         }
+                        Err(NativeError::Incomplete(limit)) => {
+                            assert_eq!(Some(limit), reference.limit())
+                        }
+                        Err(error) => panic!("native heap contract: {error:?}"),
                     }
                 }
             }

@@ -2,6 +2,46 @@ use anvl_elaborate::compile_source;
 use anvl_runtime::TargetPointerWidth;
 use anvl_wasm::{emit, emit_component_core};
 
+fn rejection(source: &[u8]) -> String {
+    let compiled = compile_source(source, TargetPointerWidth::W32).unwrap();
+    emit_component_core(&compiled.program)
+        .err()
+        .expect("unsupported signature accepted")
+}
+
+#[test]
+fn unsupported_parameter_names_its_position_and_type() {
+    let error = rejection(b"module main; fn main(x: u8, y: i32) -> u8 !{} { x }");
+    assert!(
+        error.contains("parameter 2") && error.contains("i32") && error.contains("u8 or bool"),
+        "{error}"
+    );
+}
+
+#[test]
+fn unsupported_return_names_its_type() {
+    let error = rejection(b"module main; fn main(x: bool) -> i32 !{} { 1_i32 }");
+    assert!(
+        error.contains("return") && error.contains("i32") && error.contains("u8 or bool"),
+        "{error}"
+    );
+}
+
+#[test]
+fn unsupported_mode_does_not_blame_the_scalar_type() {
+    let error = rejection(b"module main; fn main(take x: u8) -> u8 !{} { x }");
+    assert_eq!(error, "unsupported component Core parameters");
+}
+
+#[test]
+fn i64_identity_is_outside_the_current_component_boundary() {
+    let error = rejection(b"module main; fn main(x: i64) -> i64 !{} { x }");
+    assert!(
+        error.contains("parameter 1") && error.contains("i64") && error.contains("u8 or bool"),
+        "{error}"
+    );
+}
+
 #[test]
 fn recursive_calls_wrong_targets_and_incomplete_observations_fail_closed() {
     let recursive = compile_source(

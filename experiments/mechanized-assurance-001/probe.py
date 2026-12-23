@@ -89,7 +89,8 @@ def observe(case: JSON, mutant: str | None = None) -> JSON:
 
 def violations(case: JSON, observation: JSON) -> list[str]:
     failures = []
-    if observation["outcome"] not in {"return", "panic", "resource_abort"}:
+    if (observation["outcome"] != case["outcome"]
+            or observation["outcome"] not in {"return", "panic", "resource_abort"}):
         failures.append("terminal_partition")
     if observation["ensures_ran"] != (case["outcome"] == "return"):
         failures.append("ensures_only_after_normal_result")
@@ -99,6 +100,8 @@ def violations(case: JSON, observation: JSON) -> list[str]:
         expected = tuple(reversed(case["live"]))
         if observation["cleanup"] != expected or len(set(observation["cleanup"])) != len(observation["cleanup"]):
             failures.append("panic_cleanup_reverse_exactly_once")
+    elif observation["cleanup"] is not None or observation["cleanup_claim"] != "not_claimed":
+        failures.append("unexpected_nonpanic_cleanup")
     if observation["host_cursor"] != (1 if case["host_match"] else 0):
         failures.append("host_mismatch_does_not_shift_cursor")
     if observation["allocation_requests"] != (0 if case["capacity_overflow"] else 1):

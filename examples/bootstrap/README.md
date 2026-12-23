@@ -70,6 +70,22 @@ cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_
 cargo test --locked -p anvl-syntax --example lexer_xid --example lexer_nfc
 ```
 
+After building the CLI and Rust comparison executable above, run the parser
+edit pilot from the repository root (add `.exe` on Windows).
+
+```sh
+python3 -I -B examples/bootstrap/parse_edit.py --anvl target/release/anvl --rust target/release/examples/bootstrap
+```
+
+The pilot checks exact hand-derived postorder nodes against the ANVL parser and
+fresh Rust results on a disposable same-path edit. Expected unchanged-caller
+answers are `41`, `42` after the edit and `43` after repair. Malformed input
+must produce `error 48` and a P1101 execution rejection. The `io` effect parses
+but execution must reject it with CLI0001. All five fresh comparisons passed
+in the Windows pilot. The parser is an ANVL-written component and Rust remains
+the compiler front end and recovery path. For the next parser slice, edit its
+implementation against the same independent fixtures and failure controls.
+
 On Linux with the native SDK, compile once and time fresh processes.
 Substitute `values` or `scan` and its corresponding source for the other modes.
 

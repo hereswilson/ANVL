@@ -2,6 +2,8 @@
 
 //! Bounded compiler-private Core SSA for ANVL.
 
+#[doc(hidden)]
+pub mod csv_meter;
 mod interpreter;
 mod pattern_admission;
 
@@ -1571,6 +1573,7 @@ fn collect_layout_types<'a>(
 
 #[derive(Clone, Debug)]
 pub struct VerifiedProgram {
+    stream_charges: Option<Arc<csv_meter::ProgramCharges>>,
     // Set only by the bounded checked linker, never by attaching a context.
     admitted: bool,
     nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
@@ -1581,20 +1584,29 @@ pub struct VerifiedProgram {
 }
 
 impl VerifiedProgram {
+    /// Only the bounded checked re-link releases a lowering trace to native consumers.
+    #[doc(hidden)]
+    pub fn stream_charges(&self) -> Option<&csv_meter::ProgramCharges> {
+        self.stream_charges.as_deref().filter(|_| self.admitted)
+    }
+
     /// Re-admit an owned program without cloning its functions or resetting fuel.
     /// A retained source context is required; raw programs cannot acquire one here.
     pub fn admit(self, budget: &mut anvl_semantic::AdmissionBudget) -> Result<Self, LoweringError> {
         let context = self.nominal_context.ok_or(LoweringError::Admission(
             anvl_semantic::AdmissionError::ContextMismatch,
         ))?;
-        link_program_with_admission(
+        let mut admitted = link_program_with_admission(
             self.entry,
             self.target_pointer_width,
             self.runtime_nominals,
             self.functions.into_vec(),
             context,
             budget,
-        )
+        )?;
+        // Re-linking preserves the functions, keyed by subject rather than input order.
+        admitted.stream_charges = self.stream_charges;
+        Ok(admitted)
     }
 
     pub fn nominal_context(&self) -> Option<Arc<anvl_semantic::CheckedNominalContext>> {
@@ -2839,6 +2851,7 @@ impl<T> CompileFlow<T> {
 }
 
 struct Lowerer<'graph> {
+    csv: Option<Box<csv_meter::Trace>>,
     graph: &'graph ExecutableGraph,
     result_type: SsaType,
     blocks: Vec<DraftBlock>,
@@ -2854,6 +2867,7 @@ struct Lowerer<'graph> {
 }
 
 struct LoweredBody {
+    csv: Option<Box<csv_meter::Trace>>,
     blocks: Box<[Block]>,
     source_subjects: Box<[NodeSubject]>,
 }
@@ -2868,6 +2882,7 @@ impl<'graph> Lowerer<'graph> {
         Self {
             graph,
             result_type,
+            csv: None,
             blocks: vec![DraftBlock {
                 parameters: Vec::new(),
                 instructions: Vec::new(),
@@ -3384,6 +3399,21 @@ impl<'graph> Lowerer<'graph> {
         block: BlockId,
         environment: &mut LoweringEnvironment,
     ) -> Result<CompileFlow, LoweringError> {
+        if self.csv.is_none() {
+            return self.compile_node(node, block, environment);
+        }
+        self.csv_enter(node, block, environment)?;
+        let flow = self.compile_node(node, block, environment)?;
+        self.csv_leave(&flow)?;
+        Ok(flow)
+    }
+
+    fn compile_node(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        environment: &mut LoweringEnvironment,
+    ) -> Result<CompileFlow, LoweringError> {
         self.charge()?;
         let executable = usize::try_from(node.get())
             .ok()
@@ -3581,6 +3611,7 @@ impl<'graph> Lowerer<'graph> {
                                 // Source statement sequences form a block-tail chain.
                                 // Walk it without adding a Rust stack frame per line.
                                 self.charge()?;
+                                self.csv_fold(current, next);
                                 container = next;
                                 statements = next_statements;
                                 tail = *next_tail;
@@ -3910,6 +3941,7 @@ impl<'graph> Lowerer<'graph> {
                 else {
                     return Ok(CompileFlow::Terminated);
                 };
+                self.csv_repeat(current, node)?;
                 let result = self.emit(
                     current,
                     node,
@@ -4866,6 +4898,7 @@ impl<'graph> Lowerer<'graph> {
                     owned,
                 )?;
                 let flow = self.compile(arm.body(), body_start, &mut arm_environment)?;
+                self.csv_arm(arm.body(), &flow)?;
                 let end = match flow {
                     CompileFlow::Open(end, _) => Some(end),
                     CompileFlow::Terminated => None,
@@ -5413,6 +5446,7 @@ impl<'graph> Lowerer<'graph> {
         let (condition_block, left_value) = self.compile(left, block, environment)?.open()?;
         let right_block = self.new_block(None)?;
         let short_block = self.new_block(None)?;
+        self.csv_charge(short_block, 1, 1);
         let mut right_environment = environment.clone();
         let mut short_environment = environment.clone();
         let right_arguments = self.transfer_affine(right_block, &mut right_environment)?;
@@ -5693,6 +5727,7 @@ impl<'graph> Lowerer<'graph> {
                 .remove(&binding)
                 .ok_or(LoweringError::Signature)?;
         }
+        self.csv_call(current)?;
         let result = if effects.contains(&Effect::Panic) {
             self.compile_checked_call(
                 node,
@@ -6044,7 +6079,11 @@ impl<'graph> Lowerer<'graph> {
                 terminator,
             ));
         }
+        if let Some(trace) = &mut self.csv {
+            trace.remap(&value_map)?;
+        }
         Ok(LoweredBody {
+            csv: self.csv,
             blocks: blocks.into_boxed_slice(),
             source_subjects: self
                 .source_subjects
@@ -6168,7 +6207,7 @@ pub fn lower_definition(
     signature: LoweringSignature,
     limits: SsaLimits,
 ) -> Result<VerifiedFunction, LoweringError> {
-    let function = lower_function(graph, definition, signature, limits)?;
+    let (function, _) = lower_function(graph, definition, signature, limits, None)?;
     let nominal_context = graph.nominal_context();
     let proof = verify_with_context(function, limits, &mut || nominal_context.as_deref())?;
     Ok(VerifiedFunction {
@@ -6182,7 +6221,8 @@ fn lower_function(
     definition: DefinitionIndex,
     signature: LoweringSignature,
     limits: SsaLimits,
-) -> Result<Function, LoweringError> {
+    csv: Option<Box<csv_meter::Trace>>,
+) -> Result<(Function, Option<Box<csv_meter::Trace>>), LoweringError> {
     let definition = usize::try_from(definition.get())
         .ok()
         .and_then(|index| graph.definitions().get(index))
@@ -6222,6 +6262,7 @@ fn lower_function(
             .map(|parameter| parameter.binder.clone()),
         signature.result.clone(),
     );
+    lowerer.csv = csv;
     let mut environment = BTreeMap::new();
     for parameter in &signature.parameters {
         let id =
@@ -6400,7 +6441,28 @@ fn lower_function(
     )
     .source_subjects_unverified(lowered.source_subjects)
     .blocks(lowered.blocks);
-    Ok(function)
+    Ok((function, lowered.csv))
+}
+
+/// Private stream compiler only. The caller still has to admit the program and
+/// authenticate its source, operation bindings and grant before native lowering.
+#[doc(hidden)]
+pub fn lower_stream_program(
+    graph: &ExecutableGraph,
+    signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+) -> Result<VerifiedProgram, LoweringError> {
+    lower_stream_program_with_workers(graph, signatures, limits, std::num::NonZeroUsize::MIN)
+}
+
+#[doc(hidden)]
+pub fn lower_stream_program_with_workers(
+    graph: &ExecutableGraph,
+    signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+    workers: std::num::NonZeroUsize,
+) -> Result<VerifiedProgram, LoweringError> {
+    lower_program_inner(graph, signatures, limits, workers, None, true).map(|(program, _)| program)
 }
 
 pub fn lower_program(
@@ -6563,7 +6625,7 @@ impl VerificationCache {
         limits: SsaLimits,
         workers: std::num::NonZeroUsize,
     ) -> Result<(VerifiedProgram, VerificationStats), LoweringError> {
-        lower_program_inner(graph, signatures, limits, workers, Some(self))
+        lower_program_inner(graph, signatures, limits, workers, Some(self), false)
     }
 }
 
@@ -6573,7 +6635,7 @@ pub fn lower_program_with_workers(
     limits: SsaLimits,
     workers: std::num::NonZeroUsize,
 ) -> Result<VerifiedProgram, LoweringError> {
-    lower_program_inner(graph, signatures, limits, workers, None).map(|(program, _)| program)
+    lower_program_inner(graph, signatures, limits, workers, None, false).map(|(program, _)| program)
 }
 
 enum Check {
@@ -6631,7 +6693,10 @@ fn lower_program_inner(
     limits: SsaLimits,
     workers: std::num::NonZeroUsize,
     cache: Option<&mut VerificationCache>,
+    stream: bool,
 ) -> Result<(VerifiedProgram, VerificationStats), LoweringError> {
+    let sites = stream.then(|| csv_meter::validate(graph)).transpose()?;
+    let mut charges = stream.then(csv_meter::ProgramCharges::default);
     let mut signatures_by_index = BTreeMap::new();
     for (index, signature) in signatures {
         if signatures_by_index.insert(index.get(), signature).is_some() {
@@ -6664,15 +6729,15 @@ fn lower_program_inner(
         &jobs,
         workers,
         |job, (index, signature)| {
-            let function = lower_function(
-                graph,
-                DefinitionIndex::new(*index),
-                signature.clone(),
-                limits,
-            )?;
+            let definition = DefinitionIndex::new(*index);
+            let trace = sites
+                .as_ref()
+                .map(|sites| csv_meter::Trace::new(sites.get(index).copied()));
+            let (function, trace) =
+                lower_function(graph, definition, signature.clone(), limits, trace)?;
             let (mut proof, check) = verify_lowered(function, key, context.as_deref(), prior, job)?;
             if matches!(check, Check::Reused) {
-                return Ok::<_, LoweringError>((proof, check));
+                return Ok::<_, LoweringError>((proof, check, trace));
             }
             let mut pool = pools[job % pool_count]
                 .lock()
@@ -6686,10 +6751,13 @@ fn lower_program_inner(
                     pool.intern(instruction);
                 }
             }
-            Ok((proof, check))
+            Ok((proof, check, trace))
         },
         |_, result| {
-            let (proof, check) = result?;
+            let (proof, check, trace) = result?;
+            if let Some(charges) = &mut charges {
+                charges.add(&proof.body.function, trace.ok_or(LoweringError::Signature)?)?;
+            }
             if let Some(next) = &mut next {
                 let reused = matches!(check, Check::Reused);
                 stats.reused += usize::from(reused);
@@ -6724,7 +6792,7 @@ fn lower_program_inner(
         .ok_or(LoweringError::UnknownDefinition)?
         .subject()
         .clone();
-    let program = link_program_with_context(
+    let mut program = link_program_with_context(
         entry,
         graph.target_pointer_width(),
         graph.runtime_nominals().cloned(),
@@ -6735,6 +6803,7 @@ fn lower_program_inner(
         cache.proofs = proofs;
         cache.key = Some(key);
     }
+    program.stream_charges = charges.map(Arc::new);
     Ok((program, stats))
 }
 
@@ -6848,6 +6917,7 @@ pub fn link_program_with_admission(
     // Signatures and call relationships already passed bounded checked-context
     // comparison. Do not repeat them through the legacy recursive comparator.
     Ok(VerifiedProgram {
+        stream_charges: None,
         admitted: true,
         nominal_context: Some(context),
         entry,
@@ -6922,6 +6992,7 @@ pub fn link_program_with_context(
             .map_err(LoweringError::Admission)?;
     }
     Ok(VerifiedProgram {
+        stream_charges: None,
         admitted: false,
         nominal_context,
         entry,

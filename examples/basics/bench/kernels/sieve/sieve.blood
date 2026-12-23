@@ -1,0 +1,36 @@
+namespace sieve
+
+priv fn count_primes(n: u64) -> u64 {
+    let composite = Vec.filled(n, false)
+    let count: u64 = 0
+    for i in 2..n {
+        if !composite[i] {
+            count += 1
+            let j = i * i
+            while j < n {
+                composite[j] = true
+                j += i
+            }
+        }
+    }
+    count
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() != 1 { return 2 }
+    try {
+        let n = std.num.parse_u64(args[0])?
+        let answer = count_primes(n)
+        std.sys.Stdio.write_out("$answer\n")?
+        0
+    } catch {
+        std.Malformed { .. } => 2,
+        std.Overflow {} => 2,
+        std.sys.IoError { .. } => 1,
+    }
+}
+
+test "sieve small independent answers" {
+    assert count_primes(11) == 4 && count_primes(12) == 5
+}

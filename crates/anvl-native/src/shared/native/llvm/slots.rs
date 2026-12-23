@@ -53,6 +53,7 @@ impl Slots {
         f: &Function,
         p: &LoweredProgram,
         tagged: &[bool],
+        hooks: Option<&Hooks>,
     ) -> Result<Self, NativeError> {
         let mut candidates = Vec::new();
         for (r, ty) in f.types.iter().enumerate() {
@@ -102,6 +103,15 @@ impl Slots {
         for op in &f.operations {
             let def = verify::result(op).map_or(0, mask);
             let uses = match *op {
+                Op::Stream { args, .. } => operands(args)?.iter().fold(0, |set, &r| set | mask(r)),
+                Op::Point { block, pos } => hooks
+                    .and_then(|h| h.get(&(f.source_index, block, pos)))
+                    .ok_or(NativeError::Invalid("missing stream point"))?
+                    .iter()
+                    .fold(0, |set, hook| match *hook {
+                        Hook::Shape(_, r) => set | mask(r),
+                        Hook::Tick(..) => set,
+                    }),
                 Op::Copy { .. } => {
                     ops.push((0, 0));
                     continue;

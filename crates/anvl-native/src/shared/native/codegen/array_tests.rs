@@ -41,8 +41,22 @@ fn array_loop_keeps_one_buffer() {
     let p = lowered(LOOP);
     // For this scalar result, only initialization and whole-array copies
     // call the owned helper. Only initialization should survive.
-    assert!(helper_calls(&p, Optimization::None) > 1);
+    assert_eq!(helper_calls(&p, Optimization::None), 1);
     assert_eq!(helper_calls(&p, Optimization::Speed), 1);
+}
+
+#[test]
+fn saved_array_keeps_its_snapshot_without_optimization() {
+    // One repeat initialization. Reading both versions requires a separate copy.
+    let p = lowered(
+        "module main; fn main()->bool !{panic} {
+            var a=[7_u32;128];
+            let saved=a;
+            a[0_usize]=9_u32;
+            saved[0_usize]<a[0_usize]
+        }",
+    );
+    assert!(helper_calls(&p, Optimization::None) > 1);
 }
 
 const PARTICLES: &str = "module main;
@@ -63,7 +77,7 @@ const PARTICLES: &str = "module main;
 #[test]
 fn record_array_loop_keeps_one_buffer() {
     let p = lowered(PARTICLES);
-    assert!(helper_calls(&p, Optimization::None) > 1);
+    assert_eq!(helper_calls(&p, Optimization::None), 1);
     assert_eq!(helper_calls(&p, Optimization::Speed), 1);
 }
 
@@ -271,3 +285,178 @@ mod execution {
 
 #[path = "inout_tests.rs"]
 mod inout_tests;
+
+fn nested_rows_source(snapshot: bool) -> String {
+    let (save, check) = if snapshot {
+        (
+            "let saved=rows;",
+            "saved[1024_usize]==11_u32 && saved[2049_usize]==7_u32 &&",
+        )
+    } else {
+        ("", "")
+    };
+    format!(
+        "module main; fn main(last:usize)->bool !{{panic}} {{
+            var rows=[7_u32;2050];
+            rows[last]=11_u32;
+            {save}
+            var prev=0_usize;
+            var next=1025_usize;
+            var row=0_usize;
+            while row<2_usize {{
+                var col=1023_usize;
+                while col<=last {{
+                    rows[next+col]=rows[prev+col]+1_u32;
+                    col=col+1_usize;
+                }};
+                let tmp=prev;
+                prev=next;
+                next=tmp;
+                row=row+1_usize;
+            }};
+            {check}
+            rows[2048_usize]==8_u32 && rows[2049_usize]==12_u32 &&
+            rows[1023_usize]==9_u32 && rows[1024_usize]==13_u32
+        }}"
+    )
+}
+
+#[test]
+fn nested_rows_keep_one_private_buffer() {
+    let p = lowered(&nested_rows_source(false));
+    // One initialization site. No whole-array copies for stores or loop edges.
+    for mode in [Optimization::Speed, Optimization::None] {
+        assert_eq!(helper_calls(&p, mode), 1, "{mode:?}");
+    }
+}
+
+#[cfg(anvl_native_sdk)]
+#[test]
+fn nested_rows_preserve_snapshots_and_first_bounds_failure() {
+    for snapshot in [false, true] {
+        let source = nested_rows_source(snapshot);
+        // (7, 11) -> (8, 12) in the second row -> (9, 13) in the first.
+        execution::check(&source, Some(1024), false);
+        // First row, col 1025: valid source 1025, invalid destination 2050.
+        execution::check(&source, Some(1025), true);
+    }
+}
+
+fn check_large_repeat(source: &str, expected_bytes: Option<u64>) {
+    use ::object::{BinaryFormat, SectionKind};
+    use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+
+    let mut budget =
+        AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
+    let unit = anvl_elaborate::compile_source_with_admission(
+        source.as_bytes(),
+        anvl_runtime::TargetPointerWidth::W64,
+        &mut budget,
+    )
+    .unwrap();
+    for (target, format) in [
+        (Target::LinuxX64V2, BinaryFormat::Elf),
+        (Target::WindowsX64V2, BinaryFormat::Coff),
+    ] {
+        let p =
+            lower_and_verify(&unit.program, target, Limits::default(), NonZeroUsize::MIN).unwrap();
+        for optimization in [Optimization::None, Optimization::Speed] {
+            let case = format!("{target:?} {optimization:?} {source}");
+            let options = Options {
+                optimization,
+                verifier: true,
+                ..Options::default()
+            };
+            let result = compile(&p, &options);
+            let Some(size) = expected_bytes else {
+                assert_eq!(
+                    result.err(),
+                    Some(NativeError::Unsupported("native stack storage budget")),
+                    "{case}"
+                );
+                continue;
+            };
+            assert_eq!(
+                compile_minimal(&p, &options).err(),
+                Some(NativeError::Unsupported("native stack storage budget")),
+                "minimal {case}"
+            );
+            let artifact = result.unwrap_or_else(|e| panic!("{case}: {e:?}"));
+            let bytes = artifact.object_bytes();
+            assert!(bytes.len() < 16 * 1024 * 1024, "{case}");
+            let file = ::object::File::parse(bytes).unwrap();
+            assert_eq!(file.format(), format);
+            let mut regions = file
+                .sections()
+                .filter(|s| s.kind() == SectionKind::UninitializedData && s.size() != 0);
+            let bss = regions.next().expect("missing zero-fill storage");
+            assert!(regions.next().is_none(), "{case}");
+            assert_eq!(bss.size(), size, "{case}");
+            assert!(
+                bss.align() >= 16 && bss.data().unwrap().is_empty(),
+                "{case}"
+            );
+
+            // COFF data symbols need not carry a size. Check the section extent above.
+            let mut symbols = file
+                .symbols()
+                .filter(|s| s.section_index() == Some(bss.index()))
+                .peekable();
+            assert!(symbols.peek().is_some(), "{case}");
+            assert!(symbols.all(|s| s.is_local() && s.address() == 0), "{case}");
+            let text = file.section_by_name(".text").unwrap();
+            let used = text.relocations().any(|(offset, r)| {
+                let section = match r.target() {
+                    RelocationTarget::Symbol(i) => file.symbol_by_index(i).unwrap().section_index(),
+                    RelocationTarget::Section(i) => Some(i),
+                    _ => None,
+                };
+                offset < text.size() && section == Some(bss.index())
+            });
+            assert!(used, "missing code reference: {case}");
+        }
+    }
+}
+
+#[test]
+fn large_repeat_uses_one_private_zero_fill_region() {
+    // First eligible byte and last eligible byte, with a wider scalar at the upper bound.
+    check_large_repeat(
+        "module main; fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;16777217]; a[i]=42_u8; a[0_usize]+a[i] }",
+        Some(16_777_217),
+    );
+    check_large_repeat(
+        "module main; fn main(i:usize)->u32 !{panic} {
+            var a=[7_u32;16777216]; a[i]=42_u32; a[0_usize]+a[i] }",
+        Some(67_108_864),
+    );
+}
+
+#[test]
+fn large_repeat_keeps_stack_rejections() {
+    for source in [
+        "module main; fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;67108865]; a[i]=42_u8; a[i] }",
+        "module main; fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;16777217]; a[i]=42_u8;
+            if i==0_usize { a[i] } else { main(0_usize)+a[i] } }",
+        "module main; fn fill(i:usize)->u8 !{panic} {
+            var a=[7_u8;16777217]; a[i]=42_u8; a[0_usize]+a[i] }
+            fn main(i:usize)->u8 !{panic} { fill(i) }",
+        "module main; fn next(i:usize)->usize !{panic} { i+1_usize }
+            fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;16777217]; a[i]=42_u8; a[next(i)] }",
+        "module main; fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;16777217]; let saved=a; a[i]=42_u8; saved[i]+a[i] }",
+        "module main; fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;16777217]; var b=[9_u8;16777217];
+            a[i]=42_u8; b[i]=13_u8; a[i]+b[i] }",
+        // Neither local qualifies individually. Their combined stack exceeds 16 MiB.
+        "module main; fn main(i:usize)->u8 !{panic} {
+            var a=[7_u8;8388608]; var b=[9_u8;8388609];
+            a[i]=42_u8; b[i]=13_u8; a[i]+b[i] }",
+    ] {
+        check_large_repeat(source, None);
+    }
+}

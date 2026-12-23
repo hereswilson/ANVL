@@ -687,9 +687,9 @@ fn csv_delivery(cap: usize, mode: adapter::Controller, expected_nodes: usize) {
     }
 }
 
-// W64 program admission alone, measured before any I/O. From 19,127 nodes,
-// direct JSON output adds 708 and returning field metadata saves 31.
-const CSV_SETUP_NODES: usize = 19_804;
+// W64 program admission alone, measured before any I/O. Keeping line state
+// in the scanner loop saves 177 nodes. Stream charges are unchanged.
+const CSV_SETUP_NODES: usize = 19_627;
 
 #[test]
 fn fragmented_csv_contiguous_control() {

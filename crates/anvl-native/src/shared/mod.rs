@@ -16,6 +16,10 @@ mod scalar;
 mod source;
 #[cfg(any(feature = "native-dev", test))]
 mod storage;
+#[doc(hidden)]
+pub mod stream;
+#[cfg(feature = "native-dev")]
+pub(super) mod stream_meter;
 #[cfg(test)]
 mod tests;
 mod verify;
@@ -312,6 +316,16 @@ enum Callee {
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Op {
+    Stream {
+        site: u64,
+        op: u32,
+        args: Operands,
+        result: Reg,
+    },
+    Point {
+        block: u32,
+        pos: u32,
+    },
     Function {
         result: Reg,
         function: FunctionId,
@@ -602,6 +616,7 @@ impl Function {
 /// Opaque unverified output. No public IR or deserialization constructor.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LoweredProgram {
+    pub(super) stream: bool,
     target: Target,
     entry: FunctionId,
     functions: Vec<Function>,

@@ -6,13 +6,24 @@ pub(super) const STACK_LIMIT: usize = 16 * 1024 * 1024;
 #[derive(Default)]
 pub(super) struct Arrays {
     pub(super) large: Option<Reg>,
-    pub(super) parameter: Option<Reg>,
+    parameter: Option<Reg>,
+    multiple: Vec<Reg>,
     pub(super) locals: Vec<Option<Reg>>,
     pub(super) reloaded: Vec<Reg>,
 }
 
+impl Arrays {
+    pub(super) fn ordinal(&self, root: Reg) -> Option<usize> {
+        if self.parameter == Some(root) {
+            Some(0)
+        } else {
+            self.multiple.iter().position(|&r| r == root)
+        }
+    }
+}
+
 impl Emitter<'_> {
-    fn plain_array(&self, r: Repr) -> bool {
+    pub(super) fn plain_array(&self, r: Repr) -> bool {
         r.aggregate_id().is_some_and(|id| {
             self.p.layouts[id as usize].array.is_some()
                 && !self.tagged[id as usize]
@@ -26,6 +37,15 @@ impl Emitter<'_> {
             ..Arrays::default()
         };
         arrays.parameter = self.exclusive_parameter(&mut arrays.reloaded)?;
+        if self.p.stream
+            && let Some(roots) = self.stream_parameters()
+        {
+            for &root in &roots {
+                let ty = self.repr(root);
+                self.account_slot(self.size(ty), self.alignment(ty));
+            }
+            arrays.multiple = roots;
+        }
         // A hosted worker enters once and terminates on return or panic.
         // A leaf entry cannot re-enter. Reserve at most one private zero-fill
         // region, retaining the original initializer and the normal stack cap.
@@ -92,8 +112,15 @@ impl Emitter<'_> {
         // distinct SSA registers for the same parameter ordinal.
         let place = places.next();
         let nested = places.next();
+        if self.p.stream
+            && (place.is_none()
+                || places.next().is_some()
+                || self.f.signature.result_wire.class == WireClass::Address)
+        {
+            return Ok(None);
+        }
         let mut reload = None;
-        let mut calls = false;
+        let mut account_entry = false;
         for block in &self.f.blocks {
             let mut pending = None;
             let body = &self.f.operations[block.operations.clone()];
@@ -114,7 +141,15 @@ impl Emitter<'_> {
                         if self.repr(base) == ty
                             && self.slots.root(base) == self.slots.root(result) =>
                     {
-                        pending = Some(self.slots.root(result));
+                        if self.p.stream {
+                            // Follow the actual SSA value through the checked success edge.
+                            if !self.immediate_commit(&mut ops, result, place) {
+                                return Ok(None);
+                            }
+                            account_entry = true;
+                        } else {
+                            pending = Some(self.slots.root(result));
+                        }
                     }
                     Op::Call {
                         function: Callee::Direct(id),
@@ -123,7 +158,7 @@ impl Emitter<'_> {
                         return_slot,
                         ..
                     } => {
-                        calls = true;
+                        account_entry = true;
                         let args = self
                             .f
                             .call_arguments(arguments)
@@ -131,7 +166,8 @@ impl Emitter<'_> {
                         let sig = &self.p.functions[id as usize].signature;
                         if return_slot.is_some() {
                             let prefix = &body[..body.len() - ops.len() - 1];
-                            if !self.record_step(sig, args, result, prefix.last()) {
+                            if self.p.stream || !self.record_step(sig, args, result, prefix.last())
+                            {
                                 return Ok(None);
                             }
                             continue;
@@ -148,20 +184,22 @@ impl Emitter<'_> {
                                 || kind != ty
                                 || reload.is_some()
                                 || ![place, nested].contains(&Some(arg.value))
+                                || (self.p.stream && nested != Some(arg.value))
                             {
                                 return Ok(None);
                             }
                             let Some(&Op::Load { result, address }) = ops.next() else {
                                 return Ok(None);
                             };
-                            if address != arg.value || !self.reload_commit(&mut ops, result, place)
+                            if address != arg.value
+                                || !self.immediate_commit(&mut ops, result, place)
                             {
                                 return Ok(None);
                             }
                             reload = Some(result);
                         }
                     }
-                    Op::Call { .. } => return Ok(None),
+                    Op::Call { .. } | Op::Stream { .. } => return Ok(None),
                     _ if verify::result(op)
                         .is_some_and(|r| self.f.types[r as usize] == Some(ty)) =>
                     {
@@ -190,8 +228,8 @@ impl Emitter<'_> {
             }
             self.account_slot(self.size(ty), self.alignment(ty));
         }
-        if calls {
-            // Call-containing writers used to allocate the entry group too.
+        if account_entry {
+            // Preserve the original entry allocation even for leaf stream writers.
             self.account_slot(self.size(ty), self.alignment(ty));
         }
         reloaded.extend(reload);
@@ -238,8 +276,9 @@ impl Emitter<'_> {
                 .all(|(r, m, _)| *m == ParameterMode::Read && r.scalar_kind().is_some())
     }
 
-    // Only scalar result copies and the exact reload-to-commit chain.
-    fn reload_commit(
+    // Checked success can also project a scalar call result. Points remain
+    // in the emitted code: only a proven empty hook list may precede a commit.
+    fn immediate_commit(
         &self,
         ops: &mut std::slice::Iter<'_, Op>,
         mut current: Reg,
@@ -247,6 +286,12 @@ impl Emitter<'_> {
     ) -> bool {
         for op in ops {
             match *op {
+                Op::Point { block, pos }
+                    if self.p.stream
+                        && self
+                            .hooks
+                            .and_then(|h| h.get(&(self.f.source_index, block, pos)))
+                            .is_some_and(Vec::is_empty) => {}
                 Op::Copy { result, .. } if self.repr(result).scalar_kind().is_some() => {}
                 Op::Copy { result, source }
                     if source == current && self.slots.root(result) == self.slots.root(current) =>
@@ -262,11 +307,18 @@ impl Emitter<'_> {
 
     // Caller side. The verified address must be used only in this call and
     // its immediate reload. A saved snapshot forces a different reload root.
-    fn exclusive_calls(&self, arrays: &mut Arrays) -> Result<(), NativeError> {
+    fn exclusive_calls(&mut self, arrays: &mut Arrays) -> Result<(), NativeError> {
         let mut uses = vec![0u8; self.f.types.len()];
         let mut slots = vec![0u8; arrays.locals.len()];
         for op in &self.f.operations {
             match *op {
+                Op::Call {
+                    return_slot: Some(s),
+                    ..
+                } if self.p.stream => {
+                    let count = &mut slots[s.get() as usize - 1];
+                    *count = count.saturating_add(1);
+                }
                 Op::LocalAddress { slot, .. } => {
                     let count = &mut slots[slot as usize];
                     *count = count.saturating_add(1);
@@ -290,9 +342,29 @@ impl Emitter<'_> {
                 }
             }
         }
+        let stream_caller = self.p.stream
+            && arrays.large.is_none()
+            && self
+                .f
+                .signature
+                .parameters
+                .iter()
+                .all(|(_, m, _)| *m == ParameterMode::Read);
         for block in &self.f.blocks {
             let ops = &self.f.operations[block.operations.clone()];
             for (i, op) in ops.iter().enumerate() {
+                if stream_caller
+                    && let Some(plan) =
+                        self.stream_call_storage(&ops[..i], op, &ops[i + 1..], &uses, &slots)
+                {
+                    for (slot, root, result) in plan {
+                        let ty = self.f.locals[slot];
+                        self.account_slot(self.size(ty), self.alignment(ty));
+                        arrays.locals[slot] = Some(root);
+                        arrays.reloaded.push(result);
+                    }
+                    continue;
+                }
                 let Op::LocalAddress {
                     result: addr,
                     slot,

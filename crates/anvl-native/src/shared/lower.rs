@@ -90,7 +90,10 @@ pub fn lower(
     lower_with(
         source,
         target,
-        limits,
+        Profile {
+            limits,
+            stream: false,
+        },
         workers,
         0,
         |_, _, _, _, _| Ok(0),
@@ -98,10 +101,15 @@ pub fn lower(
     )
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct Profile {
+    pub limits: Limits,
+    pub stream: bool,
+}
 pub(super) fn lower_with(
     source: &VerifiedProgram,
     target: Target,
-    limits: Limits,
+    profile: Profile,
     workers: NonZeroUsize,
     verification_work: usize,
     check: impl Fn(
@@ -114,6 +122,7 @@ pub(super) fn lower_with(
     + Sync,
     final_check: impl Fn(&[Function], &mut Fuel) -> Result<(), Error>,
 ) -> Result<LoweredProgram, Error> {
+    let limits = profile.limits;
     if source.target_pointer_width() != target.pointer_width() {
         return Err(Error::Unsupported("target width"));
     }
@@ -185,7 +194,7 @@ pub(super) fn lower_with(
                 &ids,
                 &representations,
                 &targets[ordinal],
-                limits,
+                profile,
                 &mut scratch.lower,
             )?;
             let verified_work = check(
@@ -208,6 +217,7 @@ pub(super) fn lower_with(
     keys::attach(source, target, &mut functions, &representations, &mut fuel)?;
     final_check(&functions, &mut verification_fuel)?;
     Ok(LoweredProgram {
+        stream: profile.stream,
         target,
         entry: *ids.get(source.entry()).ok_or(Error::Invalid("entry"))?,
         functions,
@@ -216,6 +226,7 @@ pub(super) fn lower_with(
 }
 
 struct Builder<'a> {
+    stream: bool,
     source: &'a VerifiedFunction,
     source_block: u32,
     admission: anvl_semantic::AdmissionBudget,
@@ -269,9 +280,10 @@ fn lower_function<'a>(
     ids: &'a HashMap<&'a DigestDescriptor, u32>,
     representations: &'a Representations,
     binding: &CallTarget,
-    limits: Limits,
+    profile: Profile,
     scratch: &mut Scratch,
 ) -> Result<(Function, usize), Error> {
+    let Profile { limits, stream } = profile;
     let source = verified.function();
     if source.blocks_ref().len() > limits.blocks {
         return Err(Error::Limit("blocks"));
@@ -404,6 +416,7 @@ fn lower_function<'a>(
     blocks.clear();
     blocks.resize(source.blocks_ref().len(), None);
     let mut b = Builder {
+        stream,
         source: verified,
         source_block: 0,
         admission: anvl_semantic::AdmissionBudget::new(
@@ -543,8 +556,22 @@ fn lower_function<'a>(
             let mut result_start = b.block_parameters[id as usize].end;
             for (i, ins) in block.instructions().iter().enumerate() {
                 b.current_origin = origin_offsets[id as usize] + i as u32;
+                if stream {
+                    ops.current = b.current_origin;
+                    ops.push(Op::Point {
+                        block: id,
+                        pos: i as u32,
+                    });
+                }
                 b.instruction(ins, result_start, &mut current, &mut ops)?;
                 result_start += ins.results().len() as u32;
+            }
+            if stream {
+                ops.current = 0;
+                ops.push(Op::Point {
+                    block: id,
+                    pos: block.instructions().len() as u32,
+                });
             }
             if let T::Jump(edge) | T::CheckedSwitch { success: edge, .. } = block.terminator()
                 && inline[edge.target().get() as usize]
@@ -1140,6 +1167,29 @@ impl Builder<'_> {
                 if self.owned[value.get() as usize] && !paths.iter().any(|p| p.is_empty()) {
                     self.drop_value(value.get(), paths, ops)?;
                 }
+            }
+            S::HostCall {
+                capability,
+                operation,
+                arguments,
+                effect: anvl_type::Effect::Io,
+                ..
+            } if self.stream && capability.as_ref() == "log-stream-0.1" => {
+                let op = match operation.as_ref() {
+                    "read_chunk" => 1,
+                    "write_chunk" => 2,
+                    "flush" => 3,
+                    _ => return Err(Error::Unsupported("stream operation")),
+                };
+                let args = self.operands(arguments.iter().map(|v| v.get()))?;
+                let site =
+                    (u64::from(self.output.source_index) << 32) | u64::from(self.source_block);
+                ops.push(Op::Stream {
+                    site,
+                    op,
+                    args,
+                    result: r.ok_or(Error::Invalid("stream result"))?,
+                });
             }
             _ => return Err(Error::Unsupported("representation family")),
         }

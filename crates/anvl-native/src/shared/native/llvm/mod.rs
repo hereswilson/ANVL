@@ -1,14 +1,20 @@
 //! Experimental hosted backend. Only verified operations and numeric IDs
 //! become instructions. User strings are byte-escaped constant data.
 use super::*;
-use std::{fmt::Write, time::Instant};
+use std::{cell::Cell, fmt::Write, time::Instant};
 
 mod abi;
 mod aggregate;
 mod arrays;
+mod inout;
 mod math;
 mod owned;
 mod slots;
+#[cfg(test)]
+mod stream_inout_tests;
+pub(super) mod streaming;
+use crate::shared::stream_meter::{Hook, Hooks};
+pub use streaming::{StreamObject, compile_stream_llvm};
 
 pub fn compile_llvm<'a>(
     program: &'a VerifiedLoweredProgram,
@@ -16,11 +22,14 @@ pub fn compile_llvm<'a>(
 ) -> Result<Artifact<'a>, NativeError> {
     let started = Instant::now();
     let p = &program.program;
+    if p.stream {
+        return Err(NativeError::Unsupported("private stream route"));
+    }
     if p.target != process::host_target()? {
         return Err(NativeError::Unsupported("LLVM host target"));
     }
     let (contract, site_starts) = codegen::artifact_identity(p)?;
-    let ir = module(p, &contract, &site_starts)?;
+    let ir = module(p, &contract, &site_starts, None)?;
     let llvm = started.elapsed();
     let started = Instant::now();
     let object = process::llvm_object(p.target, &ir, options.optimization)?;
@@ -42,6 +51,9 @@ pub fn compile_llvm<'a>(
 /// Target selection never picks an executable, a runtime or a launcher.
 pub fn emit_hosted_llvm(program: &VerifiedLoweredProgram) -> Result<String, NativeError> {
     let p = &program.program;
+    if p.stream {
+        return Err(NativeError::Unsupported("private stream route"));
+    }
     match p.target {
         Target::DarwinX64V2 | Target::DarwinArm64 => {}
         #[cfg(feature = "native-arm64")]
@@ -49,14 +61,18 @@ pub fn emit_hosted_llvm(program: &VerifiedLoweredProgram) -> Result<String, Nati
         _ => return Err(NativeError::Unsupported("hosted LLVM export target")),
     }
     let (contract, site_starts) = codegen::artifact_identity(p)?;
-    module(p, &contract, &site_starts)
+    module(p, &contract, &site_starts, None)
 }
 
 fn module(
     p: &LoweredProgram,
     contract: &[u8; 32],
     site_starts: &[u32],
+    hooks: Option<&Hooks>,
 ) -> Result<String, NativeError> {
+    if p.stream != hooks.is_some() {
+        return Err(NativeError::Unsupported("private stream route"));
+    }
     let layouts = layout::collect(p)?;
     let tagged = aggregate::tagged_layouts(p);
     let analysis = storage::Analysis::new(p);
@@ -76,6 +92,9 @@ declare void @llvm.memmove.p0.p0.i64(ptr, ptr, i64, i1 immarg)
 declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
 ",
     );
+    if p.stream {
+        ir.push_str(streaming::DECLARATIONS);
+    }
     math::declarations(&mut ir);
     let (types, fields) = layout::descriptors(p);
     bytes(&mut ir, "anvl_program_contract", contract);
@@ -101,14 +120,17 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
         write!(ir, "ptr @f{id}").unwrap();
     }
     ir.push_str("]\n");
+    let bulk = Cell::new(false);
     for (id, f) in p.functions.iter().enumerate() {
         for (i, text) in f.literals.iter().enumerate() {
             bytes(&mut ir, &format!("lit{id}_{i}"), text.as_bytes());
         }
         let emitter = || Emitter {
             p,
+            bulk: p.stream.then_some(&bulk),
             f,
             id,
+            hooks,
             layouts: &layouts,
             tagged: &tagged,
             drop_budget: Limits::default().blocks,
@@ -129,7 +151,67 @@ declare void @llvm.memset.p0.i64(ptr, i8, i64, i1 immarg)
             emitter().entry(&mut ir)?;
         }
     }
+    if bulk.get() {
+        ir.push_str(BULK_COPY);
+    }
     Ok(ir)
+}
+
+// Keep large stream copies opaque to scalar replacement in the caller.
+// The dynamic length preserves overlap-safe memmove and a separate stack record.
+const BULK_COPY: &str = "define internal void @copy_bulk(ptr %to, ptr %from, i64 %n) noinline {
+  call void @llvm.memmove.p0.p0.i64(ptr %to, ptr %from, i64 %n, i1 false)
+  ret void
+}
+";
+
+fn emit_copy_bytes(out: &mut String, bulk: Option<&Cell<bool>>, to: &str, from: &str, size: usize) {
+    if size == 0 || to == from {
+        return;
+    }
+    if let Some(used) = bulk
+        && size > 4096
+    {
+        used.set(true);
+        writeln!(
+            out,
+            "  call void @copy_bulk(ptr {to}, ptr {from}, i64 {size})"
+        )
+        .unwrap();
+    } else {
+        writeln!(
+            out,
+            "  call void @llvm.memmove.p0.p0.i64(ptr {to}, ptr {from}, i64 {size}, i1 false)"
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn stream_bulk_copy_preserves_small_and_ordinary_moves() {
+    let used = Cell::new(false);
+    let mut out = String::new();
+    emit_copy_bytes(&mut out, Some(&used), "%a", "%b", 0);
+    emit_copy_bytes(&mut out, Some(&used), "%a", "%a", 8192);
+    assert!(out.is_empty());
+    emit_copy_bytes(&mut out, Some(&used), "%a", "%b", 1);
+    emit_copy_bytes(&mut out, Some(&used), "%a", "%b", 4096);
+    emit_copy_bytes(&mut out, None, "%a", "%b", 4097);
+    assert!(!used.get());
+    assert_eq!(
+        out,
+        concat!(
+            "  call void @llvm.memmove.p0.p0.i64(ptr %a, ptr %b, i64 1, i1 false)\n",
+            "  call void @llvm.memmove.p0.p0.i64(ptr %a, ptr %b, i64 4096, i1 false)\n",
+            "  call void @llvm.memmove.p0.p0.i64(ptr %a, ptr %b, i64 4097, i1 false)\n",
+        )
+    );
+    out.clear();
+    emit_copy_bytes(&mut out, Some(&used), "%a", "%b", 4097);
+    assert!(used.get());
+    assert_eq!(out, "  call void @copy_bulk(ptr %a, ptr %b, i64 4097)\n");
+    assert!(BULK_COPY.contains("@llvm.memmove.p0.p0.i64(ptr %to, ptr %from, i64 %n, i1 false)"));
+    assert!(BULK_COPY.contains("noinline"));
 }
 
 fn bytes(out: &mut String, name: &str, data: &[u8]) {
@@ -149,8 +231,10 @@ fn reg(r: Reg) -> String {
 
 struct Emitter<'a> {
     p: &'a LoweredProgram,
+    bulk: Option<&'a Cell<bool>>,
     f: &'a Function,
     id: usize,
+    hooks: Option<&'a Hooks>,
     layouts: &'a [layout::ValueLayout],
     tagged: &'a [bool],
     drop_budget: usize,
@@ -200,13 +284,7 @@ impl Emitter<'_> {
         self.inst(format_args!("getelementptr i8, ptr {base}, i64 {n}"))
     }
     fn copy_bytes(&mut self, to: &str, from: &str, size: usize) {
-        if size != 0 && to != from {
-            writeln!(
-                self.out,
-                "  call void @llvm.memmove.p0.p0.i64(ptr {to}, ptr {from}, i64 {size}, i1 false)"
-            )
-            .unwrap();
-        }
+        emit_copy_bytes(&mut self.out, self.bulk, to, from, size);
     }
     fn zero(&mut self, address: &str, size: usize) {
         if size != 0 {
@@ -256,7 +334,7 @@ impl Emitter<'_> {
         first_site: u32,
         analysis: &storage::Analysis<'_>,
     ) -> Result<(), NativeError> {
-        self.slots = slots::Slots::plan(self.f, self.p, self.tagged)?;
+        self.slots = slots::Slots::plan(self.f, self.p, self.tagged, self.hooks)?;
         self.arrays = self.array_storage(ir)?;
         self.bounds = loop_bounds::Plan::new(self.f, self.p.target.pointer_width());
         let no_shared_locals = self.arrays.locals.iter().all(Option::is_none);
@@ -265,7 +343,7 @@ impl Emitter<'_> {
             self.id,
             |r| self.slots.root(r),
             |r| {
-                self.arrays.parameter != Some(r) && self.arrays.large != Some(r) && no_shared_locals
+                self.arrays.ordinal(r).is_none() && self.arrays.large != Some(r) && no_shared_locals
             },
         );
         for (i, repr) in self.f.types.iter().enumerate() {
@@ -286,10 +364,10 @@ impl Emitter<'_> {
                         "  %r{i} = getelementptr i8, ptr %return, i64 {offset}"
                     )
                     .unwrap();
-                } else if self.arrays.parameter == Some(slot) {
+                } else if let Some(ordinal) = self.arrays.ordinal(slot) {
                     writeln!(
                         self.allocas,
-                        "  %r{i} = getelementptr i8, ptr %inout0, i64 0"
+                        "  %r{i} = getelementptr i8, ptr %inout{ordinal}, i64 0"
                     )
                     .unwrap();
                 } else if self.arrays.large == Some(slot) {
@@ -314,8 +392,13 @@ impl Emitter<'_> {
         self.out.push_str("  br label %b0\n");
         for (i, b) in self.f.blocks.iter().enumerate() {
             writeln!(self.out, "b{i}:").unwrap();
-            for op in &self.f.operations[b.operations.clone()] {
-                self.operation(op)?;
+            let ops = &self.f.operations[b.operations.clone()];
+            if self.p.stream {
+                self.stream_block(ops)?;
+            } else {
+                for op in ops {
+                    self.operation(op)?;
+                }
             }
             self.terminator(i, &b.end, first_site)?;
         }
@@ -323,6 +406,13 @@ impl Emitter<'_> {
     }
     fn operation(&mut self, op: &Op) -> Result<(), NativeError> {
         match *op {
+            Op::Point { block, pos } => self.stream_point(block, pos)?,
+            Op::Stream {
+                site,
+                op,
+                args,
+                result,
+            } => self.stream_call(site, op, args, result)?,
             Op::Constant { result, bits } => {
                 let k = self
                     .repr(result)
@@ -377,7 +467,7 @@ impl Emitter<'_> {
                 self.copy(&reg(result), &from, self.repr(result));
             }
             Op::Store { address, value } => {
-                if self.arrays.parameter == Some(self.slots.root(value)) {
+                if self.arrays.ordinal(self.slots.root(value)).is_some() {
                     return Ok(());
                 }
                 let to = self.load("ptr", &reg(address));

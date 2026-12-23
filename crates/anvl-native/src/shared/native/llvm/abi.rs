@@ -142,7 +142,7 @@ impl Emitter<'_> {
                     self.fresh()
                 };
                 args.push(format!("ptr {name}"));
-                if self.arrays.parameter != Some(self.slots.root(r)) {
+                if self.arrays.ordinal(self.slots.root(r)).is_none() {
                     self.copy(&reg(r), &name, repr);
                 }
             } else {
@@ -157,11 +157,12 @@ impl Emitter<'_> {
         }
         writeln!(
             ir,
-            "define internal {} {} @f{}({}) {{\nentry:",
+            "define internal {} {} @f{}({}){} {{\nentry:",
             self.convention(),
             result_type(&sig.result_wire),
             self.id,
-            args.join(", ")
+            args.join(", "),
+            if self.p.stream { " noinline" } else { "" }
         )
         .unwrap();
         Ok(())
@@ -239,7 +240,21 @@ impl Emitter<'_> {
                 }
             }
         }
-        self.invoke(&name, &sig, args, &reg(r))
+        // The checked stream graph permits just one direct self-edge.
+        if self.p.stream && function == Callee::Direct(self.id as u32) {
+            let depth = self.load("i32", "@stream_depth");
+            let ok = self.inst(format!("icmp ult i32 {depth}, 32"));
+            let label = self.fresh();
+            let label = &label[1..];
+            writeln!(self.out, "  br i1 {ok}, label %{label}_call, label %{label}_stop\n{label}_stop:\n  call void @llvm.trap()\n  unreachable\n{label}_call:").unwrap();
+            let next = self.inst(format!("add i32 {depth}, 1"));
+            self.store("i32", &next, "@stream_depth");
+            self.invoke(&name, &sig, args, &reg(r))?;
+            self.store("i32", &depth, "@stream_depth");
+            Ok(())
+        } else {
+            self.invoke(&name, &sig, args, &reg(r))
+        }
     }
 
     fn invoke(
@@ -283,6 +298,10 @@ impl Emitter<'_> {
         let sig = &self.f.signature;
         let mut args = Vec::new();
         for (i, (repr, mode, wire)) in sig.parameters.iter().enumerate() {
+            if self.p.stream {
+                args.push(self.stream_argument(i)?);
+                continue;
+            }
             if text_entry(self.p) {
                 let raw = self.inst("call i64 @anvl_argument_text()");
                 let ptr = self.inst(format!("inttoptr i64 {raw} to ptr"));

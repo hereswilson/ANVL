@@ -740,6 +740,59 @@ pub fn compile_log_stream_source_with_shared(
     )
 }
 
+/// Only the two fixed, reviewed worker controllers may request a stream trace.
+/// The resolver authenticates the trusted type source and operation catalog.
+#[cfg(feature = "cli")]
+#[doc(hidden)]
+pub fn compile_native_stream_source_with_shared(
+    app: &str,
+    bytes: &[u8],
+) -> Result<Compilation, String> {
+    fn matches_pin(bytes: &[u8], expected: &str) -> bool {
+        use std::fmt::Write;
+        let mut hash = anvl_semantic::BootstrapSha256::default();
+        hash.update(bytes);
+        let mut hex = String::with_capacity(64);
+        for byte in hash.finish() {
+            write!(hex, "{byte:02x}").unwrap();
+        }
+        hex == expected
+    }
+    let expected = match (app, bytes.len()) {
+        ("csv", 17866) => "16e3d9d12f1ffc44224fb33829ac9d1054d8a1912a849cce771720627db3f591",
+        ("log", 70254) => "c67455092808205f08eaa5bf00007c92af21d1310fe755e3ccd1929b9ee8a7bf",
+        _ => return Err("unknown native stream source".into()),
+    };
+    if !matches_pin(bytes, expected)
+        || !matches_pin(
+            SHARED,
+            "a5c5f558503a1fa024cfcc448cf0386f2a8eee43061e88c31f5cb531cb6fee5f",
+        )
+    {
+        return Err("unknown native stream source".into());
+    }
+    let limits = CompilationLimits {
+        max_source_bytes: 131_072,
+        max_declarations: 128,
+        max_resolution_input_bytes: 131_072,
+        type_check: TypeLimits::new(128, 100_000, 1024, 4096, 128, 4096, 262_144).unwrap(),
+        semantic: SemanticLimits::new(
+            128, 8192, 8192, 131_072, 8192, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512,
+            524_288,
+        )
+        .unwrap(),
+        elaboration: ElaborationLimits::new(64, 8192, 128),
+        ..CompilationLimits::default()
+    };
+    compile_pipeline(
+        bytes,
+        TargetPointerWidth::W64,
+        limits,
+        SourceMode::NativeStream,
+        &mut None,
+    )
+}
+
 fn default_semantic_limits() -> Result<SemanticLimits, String> {
     SemanticLimits::new(
         64, 512, 2048, 65_536, 512, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512, 524_288,
@@ -821,6 +874,34 @@ impl ResidentCompiler {
             diagnostic,
         )
     }
+
+    /// A CLI session needs the verified program for admission, but not the build
+    /// graph once its elaboration metadata has been extracted.
+    #[cfg(feature = "cli")]
+    #[doc(hidden)]
+    pub fn compile_for_session_with_workers(
+        &mut self,
+        bytes: &[u8],
+        target: TargetPointerWidth,
+        limits: CompilationLimits,
+        diagnostic: &mut Option<CompilationDiagnostic>,
+        workers: std::num::NonZeroUsize,
+        capture_sources: bool,
+    ) -> Result<Compilation<()>, String> {
+        *diagnostic = None;
+        self.stats = Default::default();
+        self.ssa_stats = Default::default();
+        compile_pipeline_inner(
+            bytes,
+            target,
+            limits,
+            SourceMode::Resident(self),
+            diagnostic,
+            |_, _, _, _| Ok(()),
+            workers,
+            capture_sources,
+        )
+    }
 }
 
 fn parse_source(
@@ -889,6 +970,8 @@ enum SourceMode<'a> {
     Standalone,
     LogStream,
     LogStreamWithShared,
+    #[cfg(feature = "cli")]
+    NativeStream,
     Resident(&'a mut ResidentCompiler),
 }
 
@@ -939,6 +1022,8 @@ fn compile_pipeline_inner<'a, S>(
 ) -> Result<Compilation<S>, String> {
     let mut mode = mode.into();
     let with_shared = matches!(mode, SourceMode::LogStreamWithShared);
+    #[cfg(feature = "cli")]
+    let with_shared = with_shared || matches!(mode, SourceMode::NativeStream);
     let log_stream = with_shared || matches!(mode, SourceMode::LogStream);
     if with_shared
         && bytes
@@ -1491,15 +1576,20 @@ fn compile_pipeline_inner<'a, S>(
             ))
         })
         .collect::<Result<Vec<_>, &str>>()?;
-    let program = if let SourceMode::Resident(compiler) = mode {
-        let (program, stats) = compiler
-            .ssa
-            .lower_program(&graph, signatures, limits.ssa, workers)
-            .map_err(debug)?;
-        compiler.ssa_stats = stats;
-        program
-    } else {
-        lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?
+    let program = match mode {
+        SourceMode::Resident(compiler) => {
+            let (program, stats) = compiler
+                .ssa
+                .lower_program(&graph, signatures, limits.ssa, workers)
+                .map_err(debug)?;
+            compiler.ssa_stats = stats;
+            program
+        }
+        #[cfg(feature = "cli")]
+        SourceMode::NativeStream => {
+            anvl_ssa::lower_stream_program(&graph, signatures, limits.ssa).map_err(debug)?
+        }
+        _ => lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?,
     };
     timer.finish("SSA");
     Ok(Compilation {

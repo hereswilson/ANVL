@@ -1,0 +1,43 @@
+namespace collatz
+
+priv fn chain_length(start: u64) -> u64 {
+    let n = start
+    let steps: u64 = 0
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 }
+        steps += 1
+    }
+    steps
+}
+
+priv fn longest(limit: u64) -> u64 {
+    let best_start: u64 = 1
+    let best_length: u64 = 0
+    for start in 1..limit {
+        let length = chain_length(start)
+        if length > best_length {
+            best_start = start
+            best_length = length
+        }
+    }
+    best_start
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() != 1 { return 2 }
+    try {
+        let n = std.num.parse_u64(args[0])?
+        let answer = longest(n)
+        std.sys.Stdio.write_out("$answer\n")?
+        0
+    } catch {
+        std.Malformed { .. } => 2,
+        std.Overflow {} => 2,
+        std.sys.IoError { .. } => 1,
+    }
+}
+
+test "collatz small independent answers" {
+    assert longest(20) == 18 && longest(10) == 9
+}

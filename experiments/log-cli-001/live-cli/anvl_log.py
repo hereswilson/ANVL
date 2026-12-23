@@ -54,7 +54,7 @@ def completion(report, receipt, *, backend="linux", development=False, csv=False
                     or report["reaped"] is not True or report["deadline_exceeded"] is not False:
                 return 125
             if type(report["peak_memory_bytes"]) is not int or report["peak_memory_bytes"] <= 0 \
-                    or report["peak_source"] != "cgroup.memory.peak_stop_post":
+                    or report["peak_source"] != "cgroup.memory.peak_parent":
                 return 125
         else:
             return 125

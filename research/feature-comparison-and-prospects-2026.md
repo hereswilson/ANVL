@@ -1414,6 +1414,218 @@ This adds no gate, embedded checker or dependency. Upstream
 and requires `overflow-checks = true` when embedding to prevent unsound
 proofs from wrapping arithmetic.
 
+### Rattle benchmarks, 2026-12-21
+
+[Wes Eklund’s thread](https://x.com/WesEklund/status/2135060692575072467)
+reports external results for Rattle `3237c149`. In [experiment E](https://github.com/weklund/rattle-bench/blob/43e22aeb2533af7758688699d4ac0ccda7352999/results/phase3a/report.md),
+cold debug builds took 488 ms with `--unproved` versus 106 ms with Cargo
+at 111 lines, and 565 versus 4,086 ms at 99,987 lines. At that size a
+warm session edit took 49 ms versus 1,353 ms for incremental compilation
+in a fresh Cargo process. D2 compared different commands (about 1.5 s for
+a `.dev` recheck without linking versus 2 ms unproved). This cannot isolate
+proof cost. Time recheck, proof verdict, linked binary and correct result
+separately.
+
+On the same four Rust files, [logpulse](https://github.com/weklund/rattle-bench/blob/43e22aeb2533af7758688699d4ac0ccda7352999/results/phase5/raw/experiment_l.json)
+medians were 29.85 ms in the unproved dialect and 43.27 ms in Rust.
+A [separate native proof attempt](https://github.com/weklund/rattle-bench/blob/43e22aeb2533af7758688699d4ac0ccda7352999/results/phase5/raw/l3-proof.json)
+left ten functions open after automation. The [eight failed proof-enabled builds](https://github.com/weklund/rattle-bench/blob/43e22aeb2533af7758688699d4ac0ccda7352999/results/phase6/raw/n2_probes.csv)
+included unsupported input. Check planted faults independently of the trusted
+frontend and confirm the reason for each rejection.
+
+[Native i32 matrix multiplication](https://github.com/weklund/rattle-bench/blob/43e22aeb2533af7758688699d4ac0ccda7352999/results/phase4/report.md)
+took about 1.28 ms both proved and unproved, versus 14.06 ms with checked
+dialect slices. Inspect generated code, require bounds and overflow proofs
+before removing checks, and retain failure cases. Count allocations before
+attributing [small vector churn](https://github.com/weklund/rattle-bench/blob/43e22aeb2533af7758688699d4ac0ccda7352999/results/phase3b/report.md) to the allocator.
+
+### Finite-state application logic
+
+[@DavidKPiano](https://x.com/DavidKPiano/status/2135016077558210695)
+and [his exchange with Michael Arnaldi](https://x.com/DavidKPiano/status/2135027089619169704)
+suggest separating finite control states from
+[data](https://stately.ai/docs/context), retaining values that change which
+transitions are legal. In [CSV](../examples/csv-to-jsonl/fields.anvl),
+the same phase handles names and numbers. The field determines what a
+comma means, and 256 versus 257 name bytes changes the result.
+
+Start with [Developer Alpha](../examples/basics/PERFORMANCE-GOALS.md#developer-alpha-priorities).
+The [Linux terminal decision](../experiments/log-cli-001/live-cli/linux_supervisor.py#L55)
+uses the sample taken after observing client exit or on a forced deadline.
+Capture evidence before cleanup. Cleanup cannot erase failure.
+[Completion](../experiments/log-cli-001/live-cli/anvl_log.py#L22)
+distinguishes validated worker outcomes 0/2/3/4/5 from incomplete supervision
+(125). Keep effects outside the decision. Verify real clocks, cgroups,
+receipt identity and bytes, and whole-group cleanup on the OS.
+
+Follow the [bank trace walker](../examples/testing/README.md#explore-traces-with-bounded-model-based-testing).
+Check [generated traces](https://stately.ai/docs/graph) against independent
+invariants and report the first difference on a shortest failing trace.
+[Finite model checking](https://lamport.azurewebsites.net/tla/tools.html)
+complements theorem proving. This bounded trial needs no new syntax,
+external checker or runtime.
+
+On 2026-12-21 we rejected the lightweight stop hook after 10/12 correct
+CSV exits versus 12/12 with the unchanged baseline, despite matching bytes.
+
+The integrated terminal decision (C) rejects stale evidence. Replay
+[33 simulated histories](../experiments/log-cli-001/live-cli/launcher_tests.py#L146)
+without a worker from `live-cli` with
+`python -B -c "import launcher_tests as t; print(t.completion_contract())"`.
+On Linux, C passed 9/12 OS controls and 78/88 CSV cases. Eight CSV
+failures had stop-post timeouts and two stopped without output.
+Waiting for client exit between queries (scratch D) cut property calls
+from 146 to 41 across seven matched launches but passed only 5/7 versus
+C’s 7/7. Reject D. Next, timestamp hook entry and receipt creation to test
+whether startup consumes the 250 ms window.
+
+### Developer Alpha research leads, 2026-12-21
+
+Keep [Linux completion and startup](../examples/basics/PERFORMANCE-GOALS.md#developer-alpha-priorities)
+first. These are proposed comparisons. All external timings below come from
+the projects. We have not reproduced them.
+
+**Explain an expensive copy.** [Yariv Sadan](https://x.com/yarivs/status/2135068541208654223)
+documents [Alien’s optimizer diagnostics and scalar references](https://github.com/alienlang/alien/blob/ff36c3cd1ede2d3aa464a5120c6e2cf56bbd6403/bench/rattle/README.md#clean-room-ideas-inspired-by-rattle).
+For a measured hot copy, try reporting where the [private array analysis](../crates/anvl-native/src/shared/native/codegen/arrays.rs)
+retained a snapshot and why. Compare a single buffer with a branch that
+swaps two buffers. Check the old values and charges independently. Measure
+time to locate the copy and build cost.
+Compare executable bytes with diagnostics on and off. A hot profile cannot
+establish safe aliasing.
+
+**Match the work and the proof.** [Edgars Nemše](https://x.com/EdgarsNemse/status/2134778331371311168)
+points to [Rattle JSON](https://pnp.fun/rattle-json/). The [nine-file means](https://github.com/MuncleUscles/rattle-json-ratchets/blob/7ebb8a127241859f9d4b6c94c335152d6d65c868/README.md#L40-L49)
+put Rattle JSON ahead of simdjson for DOM construction (3.68 vs 2.89 GB/s)
+and behind with eager traversal and float conversion (2.04 vs 2.37 GB/s).
+Keep both separate from validation, typed decoding and modeled cycles.
+The [parser contract](https://github.com/MuncleUscles/rattle-json-ratchets/blob/7ebb8a127241859f9d4b6c94c335152d6d65c868/candidate/dom_parser.rattle#L780-L781)
+covers tape and string output. The [library build](https://github.com/MuncleUscles/rattle-json-ratchets/blob/7ebb8a127241859f9d4b6c94c335152d6d65c868/scripts/build_ffi_lib.sh#L145-L184)
+uses `link --unproved` and the [Rust wrapper](https://github.com/MuncleUscles/rattle-json-ratchets/blob/7ebb8a127241859f9d4b6c94c335152d6d65c868/crates/rattle-json-rs/src/lib.rs#L317-L345)
+also converts numbers. Keep parser proofs, wrapper tests and evidence
+for the shipped binary separate. In [LOG](../examples/log-analysis/kernel.anvl),
+split `\uD83D\uDE00\u0000` at each input boundary in a valid service name.
+Expect decoded bytes
+`f0 9f 98 80 00`. Remove the low surrogate and require a Unicode error.
+
+**Challenge the claim.** [Hillel Wayne](https://buttondown.com/hillelwayne/archive/formal-methods-theater/)
+asks what a proof buys us. For ANVL, describe the failure it rules out,
+who can check the intended rule, which assumptions it needs and what
+connects the model to the running program. Pick the simplest check that
+exposes the fault. For a proof claim, rerun the checker on the named target.
+
+On 2026-12-21 AnTT accepted all 50 declarations in the original model.
+In a temporary copy we replaced every `push` equation with `push s b = s`.
+The prefix through [chunk_invariant](AnvlProofs.antt#L273-L280) still
+passed. Ignoring every token is consistent across chunk boundaries.
+The full copy failed in [decode_tail](AnvlProofs.antt#L289-L300), which
+[quoted_round_trip](AnvlProofs.antt#L297-L300) needs. A separate check for
+`"",` reached `number []` in the original and stayed in `startName` in the
+faulty copy. This checks the transition before name-length validation.
+Neither theorem covers the [actual byte store](../examples/csv-to-jsonl/fields.anvl#L73).
+Keep the [quoted comma and 256/257-byte controls](../experiments/log-cli-001/csv_fixtures.py)
+on the executable. Likewise, rejecting missing shutdown evidence is a
+safety property. Whether the evidence arrives within 250 ms needs an OS test.
+
+**Find affected work.** [Mark Kretschmann](https://x.com/mark_k/status/2134987138684899572)
+describes [SpannerCG](https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/README.md#language-support).
+Start locally with [ANVL direct callers](../DESIGN.md#caller-impact) and
+[Cargo test selection](../tools/affected.py). Compare time, files read and
+missed dependents against ordinary search. Include an indirect call and a
+stale index. Broaden checks when dependencies are unknown.
+[Tomas Vykruta](https://x.com/tvykruta/status/2135051134892912721)
+highlights conflicts between individually green edits. Keep checking the
+[combined candidate](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue). Count repeated tests, waiting and missed failures.
+[François Chollet](https://x.com/fchollet/status/2135076988218146893)
+warns how hard it is to remove complexity. For each added tool, measure
+both the work it removes and its upkeep.
+
+**Later comparisons outside the fixed scores.**
+
+- [Adam Hearn](https://x.com/adamhearn/status/2134904329954025794) and
+  [Blood](https://blood-lang.org/) suggest testing per-function reuse in the
+  [paired edit](../examples/basics/bench/README.md#paired-edit-benchmark).
+  Change a callee’s effects and compare the caller diagnostics with a fresh
+  build. Time through a correct result as well as rechecking.
+- [Ludo](https://x.com/ludo_txtx/status/2135020491270156786) asks whether
+  tooling can carry a new language idea. Try a check on existing compiler
+  data first. For future accelerators, borrow [Vx placement and transfer rules](https://vxlang.org/docs/heterogeneous.html).
+  Reject an unreachable transfer and include copies and synchronization in
+  any comparison with the scalar CPU path.
+- [Marcelo Design X](https://x.com/MarceloDesignX/status/2134832695360286869)
+  suggests a CPU rendering workload. [Prisma’s comparison](https://github.com/Mdx2025/prisma-render/blob/f7a91712204d5c6326826a230018a159b6e488cd/README.md#cpu-benchmarks)
+  changes winner with resolution. Fix scene, camera, thread count and an
+  image error target. Report scene preparation and rendering separately.
+
+### Which faults could the checks see? 2026-12-21
+
+This audit changed temporary copies of the [AnTT model](AnvlProofs.antt)
+and [Lean model](../experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean).
+On Ubuntu the original AnTT model passed both kernels with fresh caches.
+Lean 4.33.1 reported seven axiom-free theorems and reproduced the frozen
+[72 abstract rows and seven selected results](../experiments/mechanized-assurance-001/lean/Crosscheck.lean).
+These trials measure sensitivity to chosen faults. They establish neither
+a compiler bug rate nor a ranking of proof assistants.
+
+| Same 20 one-change faults | AnTT proofs rejected | Lean proofs rejected | Additional detections from Lean execution |
+|---|---:|---:|---:|
+| [Eight frozen controls](../experiments/mechanized-assurance-001/test_mechanization.py#L18-L27) | 8 | 8 | — |
+| Return bypasses postconditions, cursor skips one or accepts end of input, fuel misclassified in either phase | 5 | 0 | 5 |
+| Fitting capacity rejected, allocation skipped, or only the outcome tag wrong | 0 | 0 | 2 |
+| Panic enters postconditions, resource abort returns, failed postcondition returns, passed postcondition stalls | 0 | 0 | 0 |
+
+Both missed the four transitions and the tag-only error. Adding those four
+transition equations and the full successful capacity result in scratch
+caught all seven targeted faults in each model. Retain one clean control.
+An equivalent change from `i < n` to `i + 1 < n + 1` on naturals also broke
+the AnTT host proof. A broken proof can mean the argument needs updating.
+
+In an overlapping AnTT trial, ten of 30 faulty variants passed. Besides the seven above, changing the LOG used count to capacity
+for existing or filtered records survived because the two success properties
+assume a full table. Dropping a byte from an unquoted CSV name survived too.
+Generalizing both counts and checking one bare-field step, together with
+the five shared properties, rejected all ten. All additions stayed in scratch.
+
+**Keep, repair or combine**
+
+- Keep real panic, fuel, bounds and snapshot checks. [T01](AnvlProofs.antt#L43-L55)
+  gives uniqueness for a function even when its answer is wrong. T04
+  assumes distinct input and restates it. Reversal constrains order, but
+  cannot establish what ran during cleanup. T05 accepts an expected key
+  separately. Lean matched request B against supplied B with only A in the
+  transcript. The [runtime](../crates/anvl-runtime/src/lib.rs#L4181-L4196)
+  compares the indexed request. Check that relationship directly.
+- Repair [the mutation verdict](../experiments/mechanized-assurance-001/test_mechanization.py#L107-L117)
+  first. Eight simulated tool failures passed this test. Require a healthy
+  baseline and the intended theorem error. The real eight failed as intended.
+  One fresh run of [Crosscheck](../experiments/mechanized-assurance-001/check-mechanization.ps1#L78-L89)
+  can feed three consumers under identical inputs. Keep the exit code, exact
+  rows and digest. Three failing variants still printed the full correct output.
+- The [Python probe](../experiments/mechanized-assurance-001/probe.py#L90-L107)
+  caught its eight controls yet accepted a normal return relabeled as an
+  abort on all 16 sampled return cases with live values. Compare the actual
+  outcome to the intended outcome. A [scoreboard](../examples/basics/run.py#L328-L350)
+  simulation passed with zero settled cases. Require a nonempty settled set.
+- The [Linux completion checks](../experiments/log-cli-001/live-cli/launcher_tests.py#L342)
+  rejected nine of twelve in-memory changes. Add focused checks for a Boolean
+  client status, a remaining control group and disagreement between hook and
+  unit before taking the short cleanup path. Keep OS timing tests separate.
+
+**Two external comparisons**
+
+[Ivan Novikov](https://x.com/d0znpp/status/2135070811765838079) raises the
+question of what is trusted. The [AnTT tally](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/docs/overview.md#L75-L81)
+groups checker, elaboration and cache issues. It does not establish eight
+open kernel defects. The post's overall counts remain unverified here.
+Use independent executable controls even when two models agree.
+
+[Vincent Koc’s post](https://x.com/vincent_koc/status/2134872741446889622)
+links a [maze comparison](https://github.com/vincentkoc/maze-eval/blob/11980da696ae9d6e3d2d8b301c578eda8881068b/README.md).
+Only one board was timed, the winners used different algorithms and both
+Rattle runs disabled proofs. For a future graph comparison, check complete
+routes and unreachable exits on held-out boards. Time the same checked FIFO
+search first, then compare algorithm changes separately.
+
 ### From laws to application checks
 
 For B8 and B10, combine [Bend's separation of laws and proofs](../experiments/process-018/bend-lean.md#other-bend-2-ideas-shared-routing-not-feature-duplication)
@@ -1477,6 +1689,96 @@ the specification for known failures and diagnostics. Keep [Decision 0054](../sp
 in force with no unsafe opt-out. Compare the compiled candidate against
 the checked baseline on identical inputs, measuring code size, layout,
 runtime and build cost.
+
+### Zerolang byte search
+
+Use the [pinned `core/find_byte@0.0.0`](https://github.com/vercel-labs/zerolang/tree/523dc7471ff62e69ec4bed3e393d6028bac86627/catalog/core/find_byte@0.0.0/)
+as a small [offline comparison](../examples/basics/bench/README.md#optional-zerolang-byte-search).
+Check `offset <= used` before `length <= used - offset`. The scan takes at
+most `length` iterations and returns `r <= length`. Callers may index at
+`offset + r` only if `r < length`. Always returning `length` satisfies these
+bounds but misses every hit. Require the first relative match, or `length`
+on a miss (zero for an empty window). For hex `ff 00 ff ff`, offset 1 and
+length 3, searching for `ff` gives 1. Changing only the offset to 0 or only
+the needle to `00` gives 0.
+
+At this revision [`zero catalog verify`](https://github.com/vercel-labs/zerolang/blob/523dc7471ff62e69ec4bed3e393d6028bac86627/src/catalog/execute.ts#L327-L336)
+lacks a `core/find_byte` adapter and leaves guest `rdx` at zero. A skip
+can report `ok=true` with `executed=false`. The separate [emulator test](https://github.com/vercel-labs/zerolang/blob/523dc7471ff62e69ec4bed3e393d6028bac86627/packages/zl-emu/test/core.test.ts#L427-L433)
+sets both needle and offset. The [x86-64 proof card](https://github.com/vercel-labs/zerolang/blob/523dc7471ff62e69ec4bed3e393d6028bac86627/catalog/core/find_byte@0.0.0/x86_64/proof-card.md)
+reports 21 code bytes and no benchmark. See the [catalog](https://zerolang.ai/docs/catalog)
+and [benchmark methodology](https://zerolang.ai/docs/benchmarks).
+
+Reuse the window contract and boundary cases. Keep the newline test inside
+the [LOG framing loop](../examples/log-analysis/kernel.anvl#L19) and the
+[CSV validation loop](../examples/csv-to-jsonl/application.anvl#L229).
+LOG still copies content into the line buffer. CSV still checks UTF-8 and
+collects fields. Both must resolve a trailing CR when the next chunk arrives.
+
+A separate scalar LF search reads every byte up to and including each LF.
+Revisiting just the content would add 30,010 byte visits for
+[10,000 CSV rows](../experiments/log-cli-001/live-cli/csv_tests.py#L62)
+(40,011 bytes, 10,001 LF) and 203,800 for
+[4,096 shuffled LOG groups](../experiments/log-cli-001/live-cli/worker_tests.py#L540)
+(207,896 bytes, 4,096 LF). These counts model two passes. They do not
+predict elapsed time. Reconsider a fused scan if it can also replace existing
+work. Compare complete parsers on held-out inputs in randomized paired runs,
+separate cold launches from warm calls and include helper bytes in package
+size. No Zero leaf timing is available here.
+
+### Goose parallel loops
+
+Reviewed 2026-12-22 at `6a4acbf`. The [Goose loop guide](https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/docs/parallel_loops.md)
+describes `simd for` on one thread, `par for` across threads and
+`par simd for` combining both. Reuse the checks for disjoint writes and
+the masks that switch off finished lanes. Goose permits any failing
+iteration to report an error. Regrouping a checked sum can change where
+it overflows. Goose currently leaves SIMD reductions to the C compiler.
+
+The author's [December 19 results](https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/bench/spmd/RESULTS.md)
+give best kernel times on one Ryzen 9 9950X3D core under Windows 11
+(three interleaved rounds of 15 repetitions). Plain and SIMD loops used
+the same flags. With clang-cl `/O2 /arch:AVX512`, Mandelbrot went from
+89.7 to 12.7 ms (reported 7.04×) and particles from 68.1 to 31.9 ms
+(2.13×). Clang’s faster particle run used `/O2 /arch:AVX2`, 33.8 to 29.1 ms
+(1.16×). MSVC `/O2 /arch:AVX512` regressed from 30.2 to 35.5 ms.
+Goose’s [particle kernel](https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/bench/spmd/kernels/particles.goose)
+uses 3D floats, gravity and damping. [ANVL’s kernel](../examples/basics/bench/kernels/particles/particles.anvl)
+uses 2D integer motion. These timings apply only to Goose. We did not run
+Goose locally.
+
+For native lowering (F04/F06, B2), extend the approach in ANVL's
+[guarded ASCII scan proof](../crates/anvl-native/src/shared/native/codegen/scan/proof.rs)
+and [scalar controls](../crates/anvl-native/src/shared/native/codegen/scan_tests.rs).
+Try the [particle loop](../examples/basics/bench/README.md#goose-loop-comparison)
+only if inactive lanes cannot fault or write and scalar first-error order
+is preserved. Keep the original loop when those facts are unknown.
+
+### Incremental build and bootstrap trials
+
+F418 recorded successful Windows full check/test and paired-build runs, and
+Ubuntu check/test smoke and paired-build runs, including the expected negative
+controls. Check and build reuse body checks and SSA verification in one process.
+Eligible no-I/O tests reuse exact-file, exact-source passes. Builds still lower,
+emit and link a new package. The trials below extend this bounded [session driver](../examples/basics/bench/session.py).
+They are candidate experiments under [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md).
+
+| Primary design reference | Bounded ANVL trial | Rejection control |
+| --- | --- | --- |
+| [Rust red/green queries](https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html) validate dependencies and compare recomputed query results. | Bind resident lowering reuse to complete recorded inputs. Compare private-body edits with interface, effect and layout edits in the paired workload. | Change a callee while retaining caller bytes and timestamps. Require fresh equivalence of diagnostics, SSA and admission with the original lowering path. |
+| [Zig 0.16 incremental updates](https://ziglang.org/download/0.16.0/release-notes.html) narrow reanalysis and distinguish bitcode construction from LLVM object emission. | Count rechecked and lowered functions, then time native lowering, debug metadata, object emission and linking separately. Try avoiding redundant lowering only within a proven unchanged dependency closure. | Changed nominal context or source locations must recheck affected work. Report over-invalidation and compare the final artifact to a fresh build. |
+| [Go build IDs](https://go.dev/src/cmd/go/internal/work/buildid.go) distinguish the identity of inputs from the identity of produced bytes. | Test a process-local exact object or link-result key including compiler, target, profile, verified inputs, debug facts and SDK/link inputs. Verify content separately and include validation cost. | Mutate the target, SDK, debug inputs or one object byte. Require a miss or rejection and a fresh complete build. |
+| [GCC precompiled headers](https://gcc.gnu.org/onlinedocs/gcc/Precompiled-Headers.html) require matching context, and [Clang AST files](https://clang.llvm.org/docs/PCHInternals.html) load declarations on demand. | Measure whether resident verified metadata can avoid repeated materialization in the existing single-source profile. Keep completeness and memory costs visible. | Alter an observed type, declaration or compilation option and request a previously unused declaration. Fresh lookup, diagnostics and layout must agree. |
+| [LLVM ThinLTO](https://clang.llvm.org/docs/ThinLTO.html) uses module summaries for cross-module analysis before parallel backends and supports an incremental backend cache. | Test whether a small closed lowered component has sufficient dependency and relocation information for independently reusable object emission. Measure relinking and packaging too. | Cross-component call, layout, generic instantiation or linker input edits must invalidate dependent objects. Use the whole-program path when summaries are incomplete. |
+| [Go test input IDs](https://go.dev/src/cmd/go/internal/test/test.go) track observed inputs. [Blood verdict context](https://github.com/anomalyco/blood/blob/2d107f137191b2c89b36998034017627a48fbf34/compiler/drive/test_run/verdicts.blood) distinguishes pure VM tests from native contexts. | Experiment with dependency-aware no-I/O test reuse under the existing effect restrictions. Compare actual executions, hits, recomputed hits and omissions. | A helper edit breaks the unchanged caller, while an unrelated pass remains valid. Reject external or unknown inputs, effect changes and any differing fresh verdict. |
+| F418 paired launches of byte-identical packages showed different elapsed times on Windows. | Repeat matched launches, attributing source recheck, staging, isolation setup, worker execution and waits. Report same-host ranges and parent plus worker costs. | Retain exact answers, failures, admission and containment. Missing termination evidence fails the sample. Keep build and executable timing separate before pairing. |
+| [Rust bootstrap stages](https://rustc-dev-guide.rust-lang.org/building/bootstrapping/what-bootstrapping-does.html) progress from a previous compiler to successive self-compiled stages and a repeat-stage check. | Extend the existing [ANVL scanner/parser comparison](../examples/bootstrap/README.md) with an edit, retained caller and independent Rust results. Measure equivalent outputs and costs before the next component. | Require exact token spans, parsed nodes, malformed diagnostics and authority refusal. Retain the Rust recovery compiler, stage convergence and diverse-compilation gates under [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md). |
+
+Use the current complete compilation path for unknown dependencies or rejected
+cache entries. Keep the whole-program fresh bypass and recompute-and-compare,
+independent expected answers and existing verification gates. Respect the
+CI-only write boundary for proposed shared definition caches in 0052. Measure
+the costs of misses, validation and repeats before proposing adoption.
 
 ## Integration candidate view
 

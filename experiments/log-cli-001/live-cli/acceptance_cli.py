@@ -73,6 +73,8 @@ def collect():
 
 def replay(repo, evidence, diagnose, *, stop_on_failure=False):
     vectors, report = collect()
+    if not vectors:
+        raise RuntimeError("empty acceptance corpus")
     mapping = {"service":"--service", "min_level":"--min-level", "max_line":"--max-line-bytes",
                "max_depth":"--max-depth", "max_groups":"--max-groups", "max_service":"--max-service-bytes"}
     script = repo / "experiments/log-cli-001/live-cli/anvl_log.py"

@@ -17,6 +17,46 @@ spec.loader.exec_module(runner)
 
 
 class ExpectationTests(unittest.TestCase):
+    def test_values_preserve_whitespace_and_require_one_cli_newline(self):
+        for value in ("", " hello\t", "a\r\nb", "hello\n"):
+            case = {"expect": {"kind": "value", "value": value}}
+            with self.subTest(value=value):
+                self.assertTrue(runner.check(case, value + "\n", "", 0))
+                self.assertFalse(runner.check(case, value + "\n", "", 1))
+        case = {"expect": {"kind": "value", "value": "hello"}}
+        for stdout in ("hello", " hello\n", "hello \n", "hello\r\n", "hello\n\n"):
+            with self.subTest(stdout=stdout):
+                self.assertFalse(runner.check(case, stdout, "", 0))
+
+    def test_provisional_only_reports_results_without_settled_success(self):
+        case = {"file": "case.anvl", "args": [], "provisional": True,
+                "expect": {"kind": "value", "value": "hello"}}
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "expected.json").write_text(json.dumps([case]), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(sys, "argv", ["run.py", __file__, "--dir", directory, "--compare-workers"]), \
+                 patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+                     [], 0, b"hello\n", b"ssa: matched\n")), contextlib.redirect_stdout(output):
+                status = runner.main()
+            self.assertIn("PROV-PASS", output.getvalue())
+            self.assertEqual(status, 2)
+            self.assertIn("no settled cases", output.getvalue())
+            self.assertNotIn("0 of 0 settled cases pass", output.getvalue())
+
+    def test_ordinary_run_does_not_translate_crlf_into_the_cli_newline(self):
+        case = {"file": "case.anvl", "args": [], "expect": {"kind": "value", "value": "hello"}}
+
+        def run(command, **options):
+            if options.get("text"):
+                return subprocess.CompletedProcess(command, 0, "hello\n", "")
+            return subprocess.CompletedProcess(command, 0, b"hello\r\n", b"")
+
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "expected.json").write_text(json.dumps([case]), encoding="utf-8")
+            with patch.object(sys, "argv", ["run.py", __file__, "--dir", directory]), \
+                 patch.object(subprocess, "run", side_effect=run), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.main(), 1)
+
     def test_rejection_must_match_the_diagnostic_code_and_requested_location(self):
         case = {"expect": {"kind": "reject", "value": "7:20: T3003"}}
         error = r"anvl: source admission failed: C:\work\T3003.anvl:7:20: T3003: conversion"
@@ -434,7 +474,7 @@ class LocalCheckTests(unittest.TestCase):
             (root / "target/slow-tests.generation").write_text("damaged")
             (root / "run").write_text(
                 "import sys\nif '--compare-ssa' not in sys.argv: sys.exit(2)\n"
-                "print('ssa: matched', file=sys.stderr)\nprint(42)")
+                "print('ssa: matched', file=sys.stderr)\nsys.stdout.buffer.write(b'42\\n')")
             command = """
                 function cargo {
                     Write-Host "cargo $args"
@@ -456,10 +496,13 @@ class LocalCheckTests(unittest.TestCase):
             ]:
                 with self.subTest(options=options, ci=ci, first=first, second=second, provisional=provisional):
                     for folder, value in [(basics, first), (programs, second)]:
-                        (folder / "expected.json").write_text(json.dumps([{
+                        cases = [{
                             "file": "case.anvl", "args": [], "provisional": provisional and folder == basics,
                             "expect": {"kind": "value", "value": value},
-                        }]))
+                        }]
+                        if cases[0]["provisional"]:
+                            cases.append({"file": "settled.anvl", "args": [], "expect": {"kind": "value", "value": "42"}})
+                        (folder / "expected.json").write_text(json.dumps(cases))
                     result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command",
                                              command.replace("OPTIONS", options)],
                                             cwd=root, env={**os.environ, "TEST_PYTHON": sys.executable, "CI": ci},
@@ -476,7 +519,7 @@ class LocalCheckTests(unittest.TestCase):
                     self.assertEqual("cargo metadata" in result.stdout, milestone, result)
                     self.assertEqual(result.stdout.count("settled cases pass"), 2, result)
                     self.assertEqual(result.stdout.count("PROV-FAIL"), int(provisional), result)
-                    self.assertEqual(result.stdout.count("PASS "), int(first == "42") + int(second == "42"), result)
+                    self.assertEqual(result.stdout.count("PASS "), int(first == "42") + int(second == "42") + int(provisional), result)
                     self.assertEqual(result.returncode, expected, result)
 
 
@@ -511,16 +554,20 @@ class LoweredComparisonTests(unittest.TestCase):
     def run_case(self, stderr, provisional=False, mode="lowered", timeout=False, panic=False):
         with tempfile.TemporaryDirectory() as directory:
             corpus = Path(directory)
-            (corpus / "expected.json").write_text(json.dumps([
+            cases = [
                 {"file": "case.anvl", "args": [],
                  "expect": {"kind": "panic", "value": "Overflow"} if panic else {"kind": "value", "value": "66"},
                  "provisional": provisional}
-            ]), encoding="utf-8")
+            ]
+            results = [subprocess.TimeoutExpired("anvl", 120) if timeout else
+                       subprocess.CompletedProcess([], int(panic), b"" if panic else b"66\n", stderr.encode())]
+            if provisional:
+                cases.append({"file": "settled.anvl", "args": [], "expect": {"kind": "value", "value": "42"}})
+                results.append(subprocess.CompletedProcess([], 0, b"42\n", f"{mode}: matched\n".encode()))
+            (corpus / "expected.json").write_text(json.dumps(cases), encoding="utf-8")
             argv = ["run.py", __file__, "--dir", directory, f"--compare-{mode}"]
             output = io.StringIO()
-            with patch.object(sys, "argv", argv), patch.object(runner.subprocess, "run",
-                    side_effect=subprocess.TimeoutExpired("anvl", 120) if timeout else None,
-                    return_value=subprocess.CompletedProcess([], int(panic), "" if panic else "66\n", stderr)) as execute:
+            with patch.object(sys, "argv", argv), patch.object(runner.subprocess, "run", side_effect=results) as execute:
                 with contextlib.redirect_stdout(output):
                     status = runner.main()
                 self.assertIn(f"--compare-{mode}", execute.call_args.args[0])

@@ -17,11 +17,12 @@ passed, 1 means an expectation failed, and 2 means verification was incomplete.
     cargo build --locked -p anvl-elaborate --features cli --bin anvl
 
 Rules:
-- value:  exit code 0 and stdout equals the expected value
+- value:  exit code 0 and stdout equals the expected value plus one LF
 - panic:  exit 1, no stdout and an ANVL panic with the expected payload or variant
 - reject: exit 1, no stdout and the expected admission diagnostic and location if specified
 Provisional cases (unsettled syntax or display format) are reported separately
-and never count as passes or failures of the language.
+and never count as passes or failures of the language. A corpus without
+settled cases exits 2.
 """
 import argparse
 import hashlib
@@ -51,7 +52,7 @@ def default_binary() -> Path:
 def check(case: dict, stdout: str, stderr: str, code: int) -> bool:
     kind, value = case["expect"]["kind"], case["expect"]["value"]
     if kind == "value":
-        return code == 0 and stdout.strip() == value
+        return code == 0 and stdout == value + "\n"
     if code != 1 or stdout or not stderr:
         return False
     # Profiling and engine comparison messages can precede the CLI's final error.
@@ -142,12 +143,7 @@ def run_change_case(options, engines, source, args, expected):
         if (f"{engine} comparison failed:" in stderr
                 or (expected["kind"] != "reject" and f"{engine}: matched" not in stderr.splitlines())):
             raise ValueError(f"{engine} comparison unavailable or failed. {stderr[-240:]}")
-    if expected["kind"] == "value":
-        # Preserve meaningful spaces and newlines in returned text.
-        passed = result.returncode == 0 and stdout == expected["value"] + "\n"
-    else:
-        passed = check({"expect": expected}, stdout, stderr, result.returncode)
-    if passed:
+    if check({"expect": expected}, stdout, stderr, result.returncode):
         return {"status": "passed", "kind": expected["kind"]}
     return {"status": "failed", "expected": expected, "exit": result.returncode,
             "stdout": stdout[:240], "stderr": stderr[-240:]}
@@ -288,14 +284,15 @@ def main() -> int:
             executable += 1
         try:
             if options.compare_workers:
-                serial = run_workers(command, options.timeout)
-                if serial is None:
+                raw = run_workers(command, options.timeout)
+                if raw is None:
                     print(f"WORKER-MISMATCH {case['file']}: exit status, stdout or stderr differs")
                     return 2
-                result = subprocess.CompletedProcess(command, serial.returncode,
-                                                     serial.stdout.decode("utf-8"), serial.stderr.decode("utf-8"))
             else:
-                result = subprocess.run(command, capture_output=True, text=True, timeout=options.timeout)
+                raw = subprocess.run(command, capture_output=True, timeout=options.timeout)
+            # Text mode would normalize CRLF even inside the returned value.
+            result = subprocess.CompletedProcess(command, raw.returncode,
+                                                 raw.stdout.decode("utf-8"), raw.stderr.decode("utf-8"))
         except subprocess.TimeoutExpired:
             outcome, detail = "TIMEOUT", f"no result after {options.timeout:g}s"
             ok = False
@@ -317,6 +314,8 @@ def main() -> int:
                     and "native: matched" in result.stderr.splitlines()):
                 native_matches += 1
             ok = check(case, result.stdout, result.stderr, result.returncode)
+            if not ok and result.returncode == 0 and case["expect"]["kind"] == "value":
+                combined = f"expected {case['expect']['value']!r} + LF, got {result.stdout!r}"
             if options.compare_ssa and case["expect"]["kind"] in ("value", "panic") and ok:
                 if "ssa: matched" not in result.stderr.splitlines():
                     ok = False
@@ -338,16 +337,21 @@ def main() -> int:
 
     settled = len(cases) - provisional
     passed = sum(passed_by_kind.values())
-    print(f"\n{passed} of {settled} settled cases pass "
-          f"({passed_by_kind['value']} values, {passed_by_kind['panic']} panics, {passed_by_kind['reject']} rejections); "
-          f"{failures} fail, {timeouts} timed out; {provisional} provisional reported separately")
+    if settled:
+        print(f"\n{passed} of {settled} settled cases pass "
+              f"({passed_by_kind['value']} values, {passed_by_kind['panic']} panics, {passed_by_kind['reject']} rejections); "
+              f"{failures} fail, {timeouts} timed out; {provisional} provisional reported separately")
+        status = 0 if passed == settled else 1
+    else:
+        print(f"\nScoreboard incomplete. Found no settled cases in {corpus} and reported {provisional} provisional.")
+        status = 2
     if options.compare_lowered:
         print(f"{lowered_matches} of {executable} executable probes lowered and matching "
               "(settled and provisional; rejection probes excluded)")
     if options.compare_native:
         print(f"{native_matches} of {executable} executable probes native and matching "
               "(settled and provisional; rejection probes excluded)")
-    return 0 if passed == settled else 1
+    return status
 
 
 if __name__ == "__main__":

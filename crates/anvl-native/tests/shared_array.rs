@@ -22,8 +22,7 @@ fn compare_program(
         .with_sufficient_resources();
     let reference = anvl_ssa::SsaInterpreter::new(program, input.clone()).run();
     for target in [Target::WindowsX64V2, Target::LinuxX64V2] {
-        let mut first = None;
-        for n in [1, 2, 3, 7, 22] {
+        let verify = |n| {
             let workers = NonZeroUsize::new(n).unwrap();
             let raw = shared::lower(program, target, Limits::default(), workers).unwrap();
             let verified = shared::verify(program, raw, Limits::default(), workers).unwrap();
@@ -31,47 +30,45 @@ fn compare_program(
                 verified,
                 shared::lower_and_verify(program, target, Limits::default(), workers).unwrap()
             );
-            if let Some(first) = &first {
-                assert_eq!(first, &verified);
-            } else {
-                first = Some(verified.clone());
-            }
-            assert_eq!(
-                shared::interpret_with_input(&verified, &input, ExecutionLimits::default())
-                    .unwrap(),
-                reference
-            );
-            #[cfg(all(feature = "native-dev", anvl_native_sdk))]
-            if n == 1
-                && arguments.is_empty()
-                && target
-                    == if cfg!(windows) {
-                        Target::WindowsX64V2
-                    } else {
-                        Target::LinuxX64V2
-                    }
-            {
-                use shared::native::{self, Optimization, Options};
-                for optimization in [Optimization::None, Optimization::Speed] {
-                    let artifact = native::compile(
-                        &verified,
-                        &Options {
-                            optimization,
-                            verifier: true,
-                            ..Options::default()
-                        },
-                    )
-                    .unwrap();
-                    assert_eq!(
-                        artifact
-                            .link(NonZeroUsize::MIN)
-                            .unwrap()
-                            .execute(&input)
-                            .unwrap()
-                            .observation,
-                        reference
-                    );
+            verified
+        };
+        let verified = verify(1);
+        for workers in [2, 3, 7, 22] {
+            assert_eq!(verified, verify(workers), "{target:?}, {workers} workers");
+        }
+        assert_eq!(
+            shared::interpret_with_input(&verified, &input, ExecutionLimits::default()).unwrap(),
+            reference
+        );
+        #[cfg(all(feature = "native-dev", anvl_native_sdk))]
+        if arguments.is_empty()
+            && target
+                == if cfg!(windows) {
+                    Target::WindowsX64V2
+                } else {
+                    Target::LinuxX64V2
                 }
+        {
+            use shared::native::{self, Optimization, Options};
+            for optimization in [Optimization::None, Optimization::Speed] {
+                let artifact = native::compile(
+                    &verified,
+                    &Options {
+                        optimization,
+                        verifier: true,
+                        ..Options::default()
+                    },
+                )
+                .unwrap();
+                assert_eq!(
+                    artifact
+                        .link(NonZeroUsize::MIN)
+                        .unwrap()
+                        .execute(&input)
+                        .unwrap()
+                        .observation,
+                    reference
+                );
             }
         }
     }
@@ -143,6 +140,28 @@ fn array_equality_obeys_ieee_and_repetition_does_not_copy_a_seed_effect() {
     );
     assert_eq!(
         result.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+}
+#[test]
+fn returning_saved_array_preserves_the_version_before_an_indexed_write() {
+    let observation = compare(
+        r#"module main;
+fn snapshot(i:usize)->[u64;16] !{panic} {
+    var data=[3_u64;16];
+    let saved=data;
+    data[i]=9_u64;
+    saved
+}
+fn main()->bool !{panic} {
+    let result=snapshot(0_usize);
+    result[0]==3_u64 && result[15]==3_u64
+}
+"#,
+        &[],
+    );
+    assert_eq!(
+        observation.outcome(),
         Some(&Outcome::Return(RuntimeValue::Bool(true)))
     );
 }

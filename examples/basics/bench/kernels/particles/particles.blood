@@ -1,0 +1,78 @@
+namespace particles
+
+@derive(Copy)
+priv struct Particle {
+    priv x: i64
+    priv y: i64
+    priv vx: i64
+    priv vy: i64
+}
+
+priv fn advance(seed: i64) -> i64 {
+    (seed * 1103515245 + 12345) % 2147483648
+}
+
+priv fn simulate(count: u64, steps: u64) -> i64 {
+    let ps = Vec.filled(count, Particle { x: 0, y: 0, vx: 0, vy: 0 })
+    let seed: i64 = 5
+    for i in 0..count {
+        seed = advance(seed)
+        let x = seed % 10000
+        seed = advance(seed)
+        let y = seed % 10000
+        seed = advance(seed)
+        let vx = seed % 41 - 20
+        seed = advance(seed)
+        let vy = seed % 41 - 20
+        ps[i] = Particle { x, y, vx, vy }
+    }
+    for _ in 0..steps {
+        for k in 0..count {
+            let p = ps[k]
+            p.x += p.vx
+            p.y += p.vy
+            if p.x < 0 {
+                p.x = -p.x
+                p.vx = -p.vx
+            }
+            if p.x > 10000 {
+                p.x = 20000 - p.x
+                p.vx = -p.vx
+            }
+            if p.y < 0 {
+                p.y = -p.y
+                p.vy = -p.vy
+            }
+            if p.y > 10000 {
+                p.y = 20000 - p.y
+                p.vy = -p.vy
+            }
+            ps[k] = p
+        }
+    }
+    let checksum: i64 = 0
+    for i in 0..count {
+        checksum += ps[i].x * 3 + ps[i].y
+    }
+    checksum
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() != 2 { return 2 }
+    try {
+        let n = std.num.parse_u64(args[0])?
+        let steps = std.num.parse_u64(args[1])?
+        let answer = simulate(n, steps)
+        std.sys.Stdio.write_out("$answer\n")?
+        0
+    } catch {
+        std.Malformed { .. } => 2,
+        std.Overflow {} => 2,
+        std.sys.IoError { .. } => 1,
+    }
+}
+
+test "particles small independent answers" {
+    assert simulate(2, 0) == 35106 && simulate(2, 1000) == 63538
+}

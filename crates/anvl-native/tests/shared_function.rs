@@ -23,8 +23,7 @@ fn compare_with_arguments(
         .with_sufficient_resources();
     let reference = anvl_ssa::SsaInterpreter::new(&program, input.clone()).run();
     for target in [Target::WindowsX64V2, Target::LinuxX64V2] {
-        let mut first = None;
-        for n in [1, 2, 3, 7, 22] {
+        let verify = |n| {
             let workers = NonZeroUsize::new(n).unwrap();
             let raw = shared::lower(&program, target, Limits::default(), workers).unwrap();
             let verified = shared::verify(&program, raw, Limits::default(), workers).unwrap();
@@ -32,47 +31,45 @@ fn compare_with_arguments(
                 verified,
                 shared::lower_and_verify(&program, target, Limits::default(), workers).unwrap()
             );
-            if let Some(first) = &first {
-                assert_eq!(first, &verified);
-            } else {
-                first = Some(verified.clone());
-            }
-            assert_eq!(
-                shared::interpret_with_input(&verified, &input, ExecutionLimits::default())
-                    .unwrap(),
-                reference
-            );
-            #[cfg(all(feature = "native-dev", anvl_native_sdk))]
-            if n == 1
-                && arguments.is_empty()
-                && target
-                    == if cfg!(windows) {
-                        Target::WindowsX64V2
-                    } else {
-                        Target::LinuxX64V2
-                    }
-            {
-                use shared::native::{self, Optimization, Options};
-                for optimization in [Optimization::None, Optimization::Speed] {
-                    let artifact = native::compile(
-                        &verified,
-                        &Options {
-                            optimization,
-                            verifier: true,
-                            ..Options::default()
-                        },
-                    )
-                    .unwrap();
-                    assert_eq!(
-                        artifact
-                            .link(NonZeroUsize::MIN)
-                            .unwrap()
-                            .execute(&input)
-                            .unwrap()
-                            .observation,
-                        reference
-                    );
+            verified
+        };
+        let verified = verify(1);
+        for workers in [2, 3, 7, 22] {
+            assert_eq!(verified, verify(workers), "{target:?}, {workers} workers");
+        }
+        assert_eq!(
+            shared::interpret_with_input(&verified, &input, ExecutionLimits::default()).unwrap(),
+            reference
+        );
+        #[cfg(all(feature = "native-dev", anvl_native_sdk))]
+        if arguments.is_empty()
+            && target
+                == if cfg!(windows) {
+                    Target::WindowsX64V2
+                } else {
+                    Target::LinuxX64V2
                 }
+        {
+            use shared::native::{self, Optimization, Options};
+            for optimization in [Optimization::None, Optimization::Speed] {
+                let artifact = native::compile(
+                    &verified,
+                    &Options {
+                        optimization,
+                        verifier: true,
+                        ..Options::default()
+                    },
+                )
+                .unwrap();
+                assert_eq!(
+                    artifact
+                        .link(NonZeroUsize::MIN)
+                        .unwrap()
+                        .execute(&input)
+                        .unwrap()
+                        .observation,
+                    reference
+                );
             }
         }
     }

@@ -21,6 +21,18 @@ pub(super) struct CallLayout {
 }
 pub(super) type CallTable = BTreeMap<DigestDescriptor, CallLayout>;
 
+fn signature_type_name(ty: &SsaType) -> &'static str {
+    match ty {
+        SsaType::Language(CanonicalType::Primitive(primitive)) => primitive.as_str(),
+        SsaType::Language(CanonicalType::Tuple(_)) => "tuple",
+        SsaType::Language(CanonicalType::Array { .. }) => "array",
+        SsaType::Language(CanonicalType::Function { .. }) => "function",
+        SsaType::Language(CanonicalType::Nominal { .. }) => "nominal type",
+        SsaType::Language(CanonicalType::Parameter { .. }) => "type parameter",
+        _ => "internal SSA type",
+    }
+}
+
 /// Emit only the semantic Core, using the shared lowering. This does not package
 /// or admit a Component and must not be accepted as an old restricted artifact.
 pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
@@ -45,7 +57,6 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
         let function = function.function();
         let signature = function.signature();
         if signature.parameters().len() > 128
-            || !signature.parameters().iter().all(scalar)
             || signature.parameter_modes().len() != signature.parameters().len()
             || signature
                 .parameter_modes()
@@ -57,6 +68,21 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
                 .any(|ownership| *ownership != Ownership::Copy)
         {
             return Err("unsupported component Core parameters".into());
+        }
+        for (position, ty) in signature.parameters().iter().enumerate() {
+            if !scalar(ty) {
+                return Err(format!(
+                    "unsupported component Core parameter {}: expected u8 or bool, got {}",
+                    position + 1,
+                    signature_type_name(ty)
+                ));
+            }
+        }
+        if !scalar(signature.result()) {
+            return Err(format!(
+                "unsupported component Core return type: expected u8 or bool, got {}",
+                signature_type_name(signature.result())
+            ));
         }
         let updates = signature
             .parameter_modes()

@@ -1,0 +1,219 @@
+{
+  "id": "goose",
+  "version_scope": "Goose at aardappel/goose 6a4acbf24437950c4b6351f7839840149f2415c6. Selected parallel loop documentation and upstream SPMD benchmark reports only.",
+  "reviewed_on": "2026-12-22",
+  "name": "Goose",
+  "review_status": "partial_review",
+  "executed": false,
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Goose parallel loops",
+      "url": "https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/docs/parallel_loops.md",
+      "inspected": "Sections 1–6, 9 and 10 on independence, masks, tails, faults, targets, partitions and build costs.",
+      "limits": "Documented rules and lowering. Compiler enforcement and runtime behavior were not tested locally."
+    },
+    {
+      "id": "S2",
+      "title": "SPMD comparison method",
+      "url": "https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/bench/spmd/README.md",
+      "inspected": "Plain and marked Goose loops, compiler flags, deterministic inputs, kernel timing and output checksums.",
+      "limits": "The C compiler may vectorize plain loops. Matching checksums can miss shared errors."
+    },
+    {
+      "id": "S3",
+      "title": "SPMD results of 2026-12-19",
+      "url": "https://github.com/aardappel/goose/blob/6a4acbf24437950c4b6351f7839840149f2415c6/bench/spmd/RESULTS.md",
+      "inspected": "Test setup, Windows AVX2 particles and stencil rows, WSL comparisons and compiler reports.",
+      "limits": "Upstream spmd branch on one Ryzen 9 9950X3D. Best of three interleaved rounds with 15 timed repetitions each. The exact measured revision remains unverified."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "unknown",
+      "note": "Basic expressions and bindings unreviewed.",
+      "sources": []
+    },
+    "F02": {
+      "support": "unknown",
+      "note": "Ordinary iteration unreviewed.",
+      "sources": []
+    },
+    "F03": {
+      "support": "unknown",
+      "note": "Records and pattern matching unreviewed.",
+      "sources": []
+    },
+    "F04": {
+      "support": "unknown",
+      "note": "Collection APIs unreviewed.",
+      "sources": []
+    },
+    "F05": {
+      "support": "unknown",
+      "note": "Text and binary data unreviewed.",
+      "sources": []
+    },
+    "F06": {
+      "support": "partial",
+      "note": "`simd for` exposes data parallelism in scalar arithmetic. The compiler chooses lane width. Numeric coverage beyond loop lowering remains open.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "unknown",
+      "note": "Closures and higher-order calls unreviewed.",
+      "sources": []
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Lazy sequences unreviewed.",
+      "sources": []
+    },
+    "F09": {
+      "support": "unknown",
+      "note": "Argument conventions unreviewed.",
+      "sources": []
+    },
+    "F10": {
+      "support": "unknown",
+      "note": "Encapsulation unreviewed.",
+      "sources": []
+    },
+    "F11": {
+      "support": "unknown",
+      "note": "Methods and extensions unreviewed.",
+      "sources": []
+    },
+    "F12": {
+      "support": "unknown",
+      "note": "Traits and protocols unreviewed.",
+      "sources": []
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "Runtime dispatch unreviewed.",
+      "sources": []
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Inheritance unreviewed.",
+      "sources": []
+    },
+    "F15": {
+      "support": "unknown",
+      "note": "Generic specialization unreviewed.",
+      "sources": []
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "Type narrowing unreviewed.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Advanced type relations unreviewed.",
+      "sources": []
+    },
+    "F18": {
+      "support": "unknown",
+      "note": "Module boundaries unreviewed.",
+      "sources": []
+    },
+    "F19": {
+      "support": "unknown",
+      "note": "General alias and ownership rules unreviewed.",
+      "sources": []
+    },
+    "F20": {
+      "support": "unknown",
+      "note": "Resource cleanup unreviewed.",
+      "sources": []
+    },
+    "F21": {
+      "support": "unknown",
+      "note": "Automatic memory management unreviewed.",
+      "sources": []
+    },
+    "F22": {
+      "support": "unknown",
+      "note": "FFI and atomics unreviewed.",
+      "sources": []
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Recoverable errors unreviewed.",
+      "sources": []
+    },
+    "F24": {
+      "support": "unknown",
+      "note": "Effects and authority unreviewed.",
+      "sources": []
+    },
+    "F25": {
+      "support": "unknown",
+      "note": "Task cancellation unreviewed.",
+      "sources": []
+    },
+    "F26": {
+      "support": "language",
+      "note": "`par for` distributes independent iterations across a thread pool and joins them. This finding covers array work only.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Supervision unreviewed.",
+      "sources": []
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "Compile-time computation unreviewed.",
+      "sources": []
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Reflection unreviewed.",
+      "sources": []
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "I/O unreviewed.",
+      "sources": []
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Package resolution unreviewed.",
+      "sources": []
+    },
+    "F32": {
+      "support": "unknown",
+      "note": "General developer tooling unreviewed.",
+      "sources": []
+    },
+    "F33": {
+      "support": "unknown",
+      "note": "General deployment and interop unreviewed.",
+      "sources": []
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Agent workflows unreviewed.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Goose checks iteration independence before permitting lanes, threads or both. A write to the current element can qualify even when a computed scatter would be rejected. [S1]",
+    "implementation": "Varying branches use masks. Remaining elements run in a scalar tail. Reductions pass to the C compiler for possible vectorization. [S1]",
+    "strengths": "The loop report identifies scalar work inside a lowered loop and explains when values need wider lanes. [S1,S3]",
+    "tradeoffs": "Divergence keeps a vector busy until its slowest lane finishes. Emitting multiple instruction sets can increase build time and binary size. The particles results change direction across C compilers. [S1,S3]",
+    "boundary": "An inactive lane must suppress an invalid lookup. Several active failures may report any one of them in Goose. A malformed partition can fail before the first iteration. [S1]",
+    "alternatives": "Compare a plain loop under identical C flags and inspect its generated instructions. For a histogram, try partition-local bins followed by a separate merge. [S1,S2]",
+    "anvl_action": "Use the F06 comparison when a real map over independent elements dominates runtime. Preserve checked arithmetic and observable faults. Keep F26 thread scheduling separate.",
+    "experiment": "Compare complete outputs and faults against hand cases at one lane below, at and above a vector width. Record one-core time, build cost and package bytes. Keep regressions visible. [S1,S2,S3]",
+    "ai_native": "A proposed repair should identify the blocked write or scalar operation and preserve a failing input. A lowering report alone cannot establish a speed gain. [S1,S3]",
+    "open_questions": "Which loops retain a gain across targets after build and launch costs? Can an ANVL lowering preserve every required fault and visible write?"
+  }
+}

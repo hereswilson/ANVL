@@ -1,7 +1,9 @@
 module main;
 
-fn main() -> bool !{panic} {
+fn main() -> bool !{alloc, panic} {
     let a = "hello";
     let b = "hello";
-    a == b
+    let joined = text::concat("hel", "lo");
+    let different = text::concat("hel", "lp");
+    a == b && !(a == "hellp") && joined == a && !(joined == different)
 }
