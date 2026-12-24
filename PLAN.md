@@ -14,11 +14,12 @@ The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
 redundant prefix parses and exposed a duplicate copy in recovery. It is not
 an [analyzer](research/feature-comparison-and-prospects-2026.md#complexity-regressions-in-the-bootstrap-front-end).
 The 128/256/512-declaration omit/repair trial now checks interpreter work
-and logical allocation growth with ASCII and Greek initials. Next trace
-actual scanner lookbacks through scalar lookup on the same inputs. Count
-decoded scalars before and after a test-only prefix rescan at each token.
-Require the warning to locate the extra work
-without changing tokens, node order, error locations or existing limits.
+and logical allocation growth with ASCII and Greek initials. Scanner
+lookbacks [no longer rescan the source prefix](examples/bootstrap/README.md#parser-cost-pilot).
+Next make decoded scalars visible to the pilot. Compare them before and after
+a test-only prefix rescan at each token and require the warning to locate the
+extra work without changing tokens, node order, error locations or existing
+limits. Then reduce repeated decoding in the Unicode identifier table.
 
 Then move name resolution and dependencies, followed by types, ownership
 and effects, lowering and verification, and native backend integration and

@@ -182,8 +182,17 @@ A separate Windows test replayed `const ` 128/256/512 times on one fresh
 [`TextSnapshot`](../../crates/anvl-runtime/src/text.rs) per case. Reading
 each six-scalar group forward decoded 1,535/3,071/6,143 scalars. Also
 rereading the five keyword letters after each space decoded
-51,582/201,470/796,158: a backward index restarts decoding at zero.
-This isolated lookup sequence does not measure the whole scanner or parser.
+51,582/201,470/796,158 when a backward index restarted decoding at zero.
+
+Keyword checks made the actual scanner do the same. On the ASCII declarations
+above it decoded 581,435/2,293,371/9,108,731 source scalars, about 4x per
+doubling. Lookup now walks back from the last position when that is shorter,
+decoding 16,887/33,783/67,575. For the assembled parser reading its own 64,368
+scalars, this fell from 89,816,002 to 172,921. In two alternating Windows runs
+the reference interpreter averaged 2.53 s before and 2.07 s after, SSA 8.04 s
+and 7.26 s. These counts came from a temporary counter in a separate copy.
+The [lookup test](../../crates/anvl-runtime/src/text.rs) keeps the bound for
+this access pattern. Decoding within the Unicode table is almost unchanged.
 
 ## Unicode tables
 

@@ -10,7 +10,7 @@
     "declared_scope_only": 892,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
-    "stale_watchpoints": 6,
+    "stale_watchpoints": 7,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
@@ -15405,9 +15405,15 @@
       ],
       "required_before": "Current native comparison and promotion. The previous replay remains archived.",
       "inputs": 78,
-      "stale": [],
+      "stale": [
+        {
+          "path": "crates/anvl-runtime/src/text.rs",
+          "expected": "3d9f91d50ef6fe96d584118be9ec299f0bf9f633835a6cd719cd08cffd0196b5",
+          "missing": false
+        }
+      ],
       "unverified": [],
-      "status": "inputs_match_not_requalified"
+      "status": "stale_before_reuse"
     },
     {
       "record": "experiments/native-backend-001/layout-live-inputs.json",

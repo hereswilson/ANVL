@@ -53,6 +53,15 @@ impl TextSnapshot {
         let text = self.as_str();
         let (mut ordinal, mut start) = self.position.get();
         if index < ordinal {
+            let steps = ordinal - index;
+            if steps < index {
+                // Nearer than the start of the text, as in a scanner lookback.
+                let (offset, scalar) = text[..start].char_indices().rev().nth(steps - 1)?;
+                #[cfg(test)]
+                self.decoded.set(self.decoded.get() + steps);
+                self.position.set((index, offset));
+                return Some(scalar);
+            }
             (ordinal, start) = (0, 0);
         }
         for (offset, scalar) in text[start..].char_indices() {
@@ -84,5 +93,31 @@ mod tests {
         assert!(text.decoded.get() <= 1024, "rescan of UTF-8 prefixes");
         assert_eq!(text.scalar_at(usize::MAX), None);
         assert_eq!(text.scalar_at(2), Some('水'));
+    }
+
+    #[test]
+    fn backward_queries_match_every_position_and_decode_the_shorter_side() {
+        let chars = ['a', 'é', '水', '🦀', '\0', 'e', '\u{301}'];
+        let text = TextSnapshot::new(chars.iter().cycle().take(70).collect::<String>().into());
+        let expected = |i: usize| (i < 70).then(|| chars[i % 7]);
+        for from in 0..72 {
+            for to in (0..72).chain([usize::MAX]) {
+                assert_eq!(text.scalar_at(from), expected(from));
+                assert_eq!(text.scalar_at(to), expected(to), "{from} -> {to}");
+            }
+        }
+
+        // Return to the start of a five-scalar word after reading past it,
+        // as the bootstrap scanner does for each keyword candidate.
+        for n in [128, 256, 512] {
+            let text = TextSnapshot::new("const ".repeat(n).into());
+            for word in 0..n {
+                assert_eq!(text.scalar_at(6 * word + 5), Some(' '));
+                for (i, c) in "const".chars().enumerate() {
+                    assert_eq!(text.scalar_at(6 * word + i), Some(c));
+                }
+            }
+            assert!(text.decoded.get() <= 24 * n, "{n}: {}", text.decoded.get());
+        }
     }
 }
