@@ -1,0 +1,42 @@
+{
+  "id": "buk",
+  "version_scope": "Buk at RtlZeroMemory/Buk e6e83b7431d1c49beddfce4b589f64f4fb4e74fa. Selected documentation on borrowing, API comparison and incremental compilation only.",
+  "reviewed_on": "2026-12-23",
+  "coverage_note": "Only documented access rules and incremental dependency distinctions. Unreviewed questions remain unknown; no execution.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow"
+      ],
+      "support": "partial",
+      "note": "The documentation distinguishes shared access from exclusive mutation through explicit views.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "The public access bound constrains implementations; the solver describes access to public places separately from origin relations.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "partial",
+      "note": "The design distinguishes binding dependents from consumers of bodies, specializations, constants and generated code. API comparisons include normalized access, origins and cleanup.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    }
+  ]
+}

@@ -199,7 +199,7 @@ impl Frontend {
         prior: Option<Self>,
     ) -> Result<VerifiedLoweredProgram, String> {
         let lower = |program: &anvl_ssa::VerifiedProgram| {
-            super::compare_lowering(program, workers, None, false)?
+            super::compare_lowering(program, workers, None, false, true)?
                 .ok_or_else(|| "native lowering is unsupported".to_owned())
         };
         let current = lower(&self.program)?;

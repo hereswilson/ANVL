@@ -587,6 +587,18 @@ for the generated program (direct faster in 2/4 pairs, two direct runs over
 3 seconds) and 661.64 vs 850.26 ms for quickstart (1/2). Windows latency
 was unstable and the large pilot advantage did not repeat.
 
+F422 compared eight matched pairs per platform across two blocks with
+1,000 generated helpers and `CI=1`. Median direct run vs one-shot build
+plus launch was 925 vs 1,936 ms on Windows (direct faster in 8/8) and
+377 vs 886 ms on Ubuntu WSL2 (7/8). On each platform 7/8 direct runs
+finished under one second. Direct runs retain SDK checks and supervision
+but deliver no package.
+
+This was not a resident rebuild speedup. In the separate `--build` trial,
+stable slots cut recompiled user bodies from 196 to 2, but median edit
+build time rose from 625 to 760 ms on Windows and 451 to 557 ms on Ubuntu
+WSL2 (six edits per version and platform).
+
 #### Windows x64, December 16, 2026
 
 [Three pairs per toolchain](results/2026-12-16_edit-windows-x64.json), all

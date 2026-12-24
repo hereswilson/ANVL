@@ -15,6 +15,15 @@ fn check_bodies(
             "fn f_{index}(read x: i32) -> i32 !{{panic}} {{ x + {index} }}\n"
         ));
     }
+    check_source(&source, workers, operations, cache)
+}
+
+fn check_source(
+    source: &str,
+    workers: usize,
+    operations: usize,
+    cache: Option<&mut BodyCache>,
+) -> Result<CheckedGraph, TypeError> {
     let text = anvl_syntax::SourceText::new(source.as_bytes());
     let lexical = anvl_syntax::lex(&text, anvl_syntax::LexLimits::new(1 << 20)).unwrap();
     let parsed = anvl_syntax::parse(
@@ -54,6 +63,62 @@ fn check_bodies(
         PatternConfig::core0(),
         workers,
     )
+}
+
+#[test]
+fn body_growth_preserves_prior_hits_but_header_growth_invalidates_all() {
+    let base = "fn first()->u8 !{} { 7_u8 } fn second(read x:u8)->u8 !{} { 1_u8 } fn main()->u8 !{} { second(first()) }";
+    for (edit, hits) in [
+        (base.replace("1_u8", "12_u8"), 1),
+        (base.replace("read x", "take  x"), 0),
+        (base.replace("read x", "take y"), 0),
+        (base.replace("read x", "take x").replace("7_u8", "9_u8"), 0),
+    ] {
+        let mut cache = BodyCache::new(true);
+        for src in [base, edit.as_str()] {
+            assert!(
+                check_source(src, 1, 1_000_000, Some(&mut cache))
+                    .unwrap()
+                    .is_build_accepted()
+            );
+        }
+        assert_eq!(cache.stats().compared, hits, "{edit}");
+        assert_eq!(cache.stats().checked, 3 - hits);
+    }
+}
+
+#[test]
+fn signature_reuse_never_masks_a_bad_function_value_or_a_tight_effect_bound() {
+    for (body, from, to, code) in [
+        ("let g:fn(u8)->u8 !{}=f; g(2_u8)", "read", "take", "T3001"),
+        ("f(2_u8)", "!{     }", "!{panic}", "E5001"),
+    ] {
+        let base = format!(
+            "fn f(read x:u8)->u8 !{{     }} {{ x }} fn other()->u8 !{{}} {{ 8_u8 }} fn main()->u8 !{{}} {{ {body} }}"
+        );
+        let changed = base.replace(from, to);
+        let fresh = check_source(&changed, 1, 1_000_000, None).unwrap();
+        assert_eq!(fresh.diagnostics()[0].code(), code);
+        for verify in [false, true] {
+            let mut cache = BodyCache::new(verify);
+            assert!(
+                check_source(&base, 1, 1_000_000, Some(&mut cache))
+                    .unwrap()
+                    .is_build_accepted()
+            );
+            let rejected = check_source(&changed, 4, 1_000_000, Some(&mut cache)).unwrap();
+            assert_eq!(rejected.diagnostics(), fresh.diagnostics());
+            assert_eq!(rejected.metrics(), fresh.metrics());
+            assert_eq!(cache.stats().reused, 1);
+            assert_eq!(cache.stats().invalidated_unchanged, 2);
+            assert!(
+                check_source(&base, 1, 1_000_000, Some(&mut cache))
+                    .unwrap()
+                    .is_build_accepted()
+            );
+            assert_eq!(cache.stats().reused, 0);
+        }
+    }
 }
 
 #[test]

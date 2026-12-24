@@ -4,7 +4,7 @@ Generated from the linked owners. This is a question-by-question inventory, not 
 
 [Broad matrix](MATRIX.md) · [Method and meanings](README.md) · [Question catalogue](subfeatures.json) · [ANVL detail](detail-profiles/anvl.md)
 
-365 subfeatures under 34 existing groups; 65 comparators plus ANVL. 8040/23725 classified comparator cells; 15685 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
+365 subfeatures under 34 existing groups; 67 comparators plus ANVL. 8046/24455 classified comparator cells; 16409 unknown. Classified includes documented absence and partial mechanisms, not just available features. Coverage counts are not a completion percentage or evidence of runtime qualification.
 
 Unknown children do not inherit a parent's support. ANVL intent is separate from implementation; unselected is not rejection, and no comparator finding approves ANVL semantics.
 
@@ -117,3 +117,5 @@ Unknown children do not inherit a parent's support. ANVL intent is separate from
 | [Sun](detail-profiles/sun.md) | 150 | 215 | 2026-10-12 |
 | [Vx](detail-profiles/vx.md) | 91 | 274 | 2026-10-12 |
 | [Kaikai](detail-profiles/kaikai.md) | 150 | 215 | 2026-10-12 |
+| [Goose](detail-profiles/goose.md) | 2 | 363 | 2026-12-22 |
+| [Buk](detail-profiles/buk.md) | 4 | 361 | 2026-12-23 |

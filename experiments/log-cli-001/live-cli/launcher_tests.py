@@ -64,6 +64,23 @@ def csv_completion_contract(report, receipt, backend):
             assert anvl_log.completion(report, with_calls(sample, count), backend=backend, csv=True) == 125, (
                 backend, "CSV", size, count)
         assert anvl_log.completion(report, with_calls(sample, minimum), backend=backend, csv=True) == 0
+    for code in (2, 4, 5):
+        native = (dict(report, ExitCode=code) if backend == "windows" else
+                  dict(report, main_status=code, client_status=code,
+                       main_result="exit-code", unit_result="exit-code"))
+        # Lower bounds only: read, diagnostic attempt (even if it fails), and
+        # separate writes for any stdout prefix. No guaranteed flush on error.
+        for stdout, stderr, minimum in ((0, 24, 2), (0, 0, 2), (1, 0, 3), (4097, 1, 4)):
+            error = dict(csv, exit_code=code, validated_return=code, stdout_flushed=False,
+                         stdout_bytes=stdout, stderr_bytes=stderr)
+            for calls, expected in ((minimum, code), (minimum - 1, 125)):
+                actual = anvl_log.completion(native, with_calls(error, calls), backend=backend, csv=True)
+                assert actual == expected, (backend, code, stdout, stderr, calls, expected, actual)
+        if code == 4:
+            unopened = dict(application="csv", state="input_open_failed", exit_code=4,
+                            diagnostic_written=False, diagnostic_memory_bytes=1_073_741_824,
+                            work_limits=BOUNDED, output_byte_ceiling=8_388_608)
+            assert anvl_log.completion(native, unopened, backend=backend, csv=True) == 4
     for label, worker, dev in (
             ("log as CSV", receipt, False),
             ("wrong tag", dict(csv, application="log"), False),

@@ -78,6 +78,67 @@ fn compare(before: &str, after: &str, args: &[&str], success: bool) -> String {
 }
 
 #[test]
+fn impact_reports_unused_public_generic_parameter_even_when_value_types_match() {
+    let base = "module main; pub fn pick(x:u8)->u8 !{} { x } fn main()->u8 !{} { 7_u8 }";
+    let generic = base.replace("pick(", "pick<T>(");
+    let call = |src: &str| src.replace("7_u8", "pick(7_u8)");
+    let error = compare(&call(base), &call(&generic), &[], false);
+    assert!(
+        error.contains("candidate") && error.contains("T3004"),
+        "{error}"
+    );
+    let report = compare(base, &generic, &["--case"], true);
+    assert!(report.contains("generic arity: 0 -> 1"), "{report}");
+    assert!(report.contains("public API risk: pick"), "{report}");
+    assert!(report.contains("7 -> 7 [unchanged]"), "{report}");
+}
+
+#[test]
+fn impact_separates_public_access_risk_from_possible_callers() {
+    let base = "module main; pub fn pick(x:u8, read y:u8)->u8 !{panic} { x+y }
+                fn main()->u8 !{panic} { pick(3_u8,4_u8) }";
+    let changed = base.replace("read y", "take y");
+    let report = compare(base, &changed, &["--case"], true);
+    let (edits, callers) = report
+        .split_once("Possible callers via checked direct calls:")
+        .unwrap();
+    assert!(edits.contains("parameter 2: read -> take"), "{report}");
+    assert!(!edits.contains("parameter 1:"), "{report}");
+    assert!(edits.contains("public API risk: pick"), "{report}");
+    assert!(
+        callers.contains("main -> pick [both]") && callers.contains("7 -> 7 [unchanged]"),
+        "{report}"
+    );
+
+    let private = base.replace("pub ", "");
+    for other in [base.replace("read ", ""), base.replace("x+y", "y+x")] {
+        assert!(!compare(base, &other, &[], true).contains("public API risk"));
+    }
+    assert!(
+        !compare(&private, &private.replace("read y", "take y"), &[], true)
+            .contains("public API risk")
+    );
+    for other in [
+        private,
+        base.replace("{ x+y }", "requires(x>0_u8); { x+y }"),
+        base.replace("!{panic}", "!{alloc,panic}"),
+        "module main; fn main()->u8 !{} { 7_u8 }".into(),
+    ] {
+        let report = compare(base, &other, &[], true);
+        assert!(report.contains("public API risk: pick"), "{report}");
+    }
+    let write = compare(
+        base,
+        &base
+            .replace("read y", "inout y")
+            .replace("pick(3_u8,4_u8)", "var n=4_u8; pick(3_u8,inout n)"),
+        &[],
+        true,
+    );
+    assert!(write.contains("parameter 2: read -> inout"), "{write}");
+}
+
+#[test]
 fn impact_reports_checked_callers_and_only_the_observed_changes() {
     let source = include_str!("../../../examples/telemetry-validation/validator.anvl");
     let strict = source.replace("reading >= low", "reading > low");

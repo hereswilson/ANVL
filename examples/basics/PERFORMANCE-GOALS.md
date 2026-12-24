@@ -2,39 +2,75 @@
 
 ## Developer Alpha priorities
 
-1. **Keep LOG and CSV correct.** The application and platform owners should
-   resolve intermittent Linux supervisor exit 125 first. Correct bytes with
-   a missing receipt still fail. Preserve isolation, charging, limits, first
-   errors, partial writes and flushes. Keep the [field-order and CSV controls](../../experiments/log-cli-001/plan.md#current-execution).
+**Complete self-hosting first.** Follow the [compiler migration plan](../../PLAN.md#complete-self-hosting-first).
+Across the three streams below, address self-hosting blockers, correctness
+and regressions ahead of speculative optimization. Keep one owner per
+experiment and serialize builds and timings.
 
-   First test the [Linux terminal decision](../../research/feature-comparison-and-prospects-2026.md#finite-state-application-logic)
-   before launching processes. Generate event sequences with stale and
-   malformed evidence. Compare faults caught, launches avoided and added
-   overhead against matched fresh [OS controls](../../experiments/log-cli-001/live-cli/linux_supervisor_tests.py).
-   Keep the 250 ms stop deadline.
+**Check complexity regressions alongside front-end edits.** Start with the
+[scanner and parser trial](../../research/feature-comparison-and-prospects-2026.md#complexity-regressions-in-the-bootstrap-front-end).
+Compare valid, malformed and repaired inputs. Separate proven bounds,
+measured growth and unknown costs. Identify the path and input driving
+extra work or memory, including diagnostic cost. Keep advice optional:
+no estimate changes admission, verification, safety checks or budgets.
 
-2. **Shorten the edit and verification loop first.** Under [0052](../../spec/decisions/0052-build-modes-and-cache-correctness.md),
-   profile resident checks and incremental compilation on the [paired edit](bench/README.md#paired-edit-benchmark):
-   private-body and interface/effect edits, fresh comparison and sound invalidation cost.
-   Pursue dependency-aware reuse of no-I/O test results, retaining full verification,
-   fresh bypass, recompute-and-compare and stale-caller fault controls. Report
-   executions, verified reuse and omissions separately. At 1,000 functions aim
-   for a dev rebuild ≤300 ms and edit through correct result ≤1 s.
-   See the [incremental build and bootstrap trials](../../research/feature-comparison-and-prospects-2026.md#incremental-build-and-bootstrap-trials).
-3. **Reduce startup and streaming cost.** The runtime owner should separate
-   launch through exit from kernel time and stream waits. Compare one row,
-   simple and varied inputs. Count copies, allocations and parent plus worker
-   memory. Never score a bounded stop as completed work.
-4. **Improve shared lowering.** The compiler owner should target measured hot
-   loops, copies and redundant checks. Require proof, snapshot and failure
-   controls, and a scalar fallback before SIMD. Measure build cost too.
-   Profile retained and proved checks at the hot function and map them to source.
-   Static proof-site counts need dynamic attribution before optimizing.
-   [Trace array updates](bench/README.md#tracing-array-updates) before tuning
-   instructions. Use ownership and last-use proofs to avoid whole-array copies
-   during lowering when no live reader needs the old value.
-   Start the proposed [Goose loop comparison](bench/README.md#goose-loop-comparison)
-   with independent particle updates. Keep the seed and checksum in order.
+### Compiler and development performance
+
+The compiler and tooling owners should shorten the edit and verification loop.
+At 1,000 functions aim for a dev rebuild ≤300 ms and edit through correct
+result ≤1 s. Use the [paired edit](bench/README.md#paired-edit-benchmark)
+to compare private-body and interface/effect changes against fresh work.
+Measure resident checks, lowering, code generation, linking and packaging
+separately, then measure the whole edit through the correct answer. Fewer
+recompiled bodies alone do not establish a faster build.
+
+### Language and execution efficiency
+
+The runtime owner should separate launch through exit from kernel time and
+stream waits. Compare one row, simple and varied inputs. Count copies,
+allocations and parent plus worker memory. Never score a bounded stop as
+completed work.
+
+The compiler owner should improve [shared lowering](../../spec/decisions/0054-shared-native-lowering.md)
+where hot loops show redundant copies or checks. Map retained and proved
+checks to source and measure how often they execute. [Trace array updates](bench/README.md#tracing-array-updates)
+before tuning instructions. Use ownership and last-use proofs to avoid
+whole-array copies when no live reader needs the old value. Measure build
+cost too. Require proof, snapshot and failure controls and a scalar fallback
+before SIMD. Start the [Goose loop comparison](bench/README.md#goose-loop-comparison)
+with independent particle updates. Keep the seed and checksum in order.
+
+### Correctness, reliability and qualification
+
+The application and platform owners should keep investigating intermittent Linux exit 125.
+Correct LOG or CSV bytes with a missing receipt still fail. Preserve isolation,
+charging, limits, first errors, partial writes and flushes. Keep the
+[field-order and CSV controls](../../experiments/log-cli-001/plan.md#current-execution)
+and the 250 ms stop deadline.
+
+Test the [Linux terminal decision](../../research/feature-comparison-and-prospects-2026.md#finite-state-application-logic)
+with stale and malformed event sequences before launching processes. Compare
+faults caught, launches avoided and overhead against fresh [OS controls](../../experiments/log-cli-001/live-cli/linux_supervisor_tests.py).
+Check both successful and failing workers, including immediate exits.
+
+### Lessons across all three streams
+
+- **Invalidate by dependency.** Apply the [Blood trials](../../research/feature-comparison-and-prospects-2026.md#incremental-build-and-bootstrap-trials)
+  to compiled bodies, ownership summaries and eligible no-I/O test results.
+  Change a callee without changing its caller. Invalidate all affected work;
+  fall back to full verification when dependencies are uncertain. Keep the
+  fresh bypass and recompute-and-compare under [0052](../../spec/decisions/0052-build-modes-and-cache-correctness.md).
+  Report over-invalidation, executions, verified reuse and omissions separately.
+  Use the [Buk comparison](../../research/languages/buk.md) to separate
+  caller-visible access changes from private edits. Count direct callers,
+  function-value users and independent siblings against fresh checks.
+- **Measure immediate completion separately.** The [MoonBit report](https://x.com/guest0x0/status/2135569176991564223)
+  concerns async functions that never suspend. It establishes no ANVL speedup
+  or async requirement. Compare unchanged checks with edits, ready input with
+  blocked reads, and immediate worker exit with delayed exit. Count setup
+  work avoided and reject differences in answers, errors, accounting or cleanup.
+
+### Shared measurements and targets
 
 Keep the [six full kernels](bench/README.md#anvl-benchmarks), inputs and answers
 fixed. Compare each package separately on the same host and session:
@@ -78,11 +114,11 @@ the six-kernel ratios until parity. Use [Eklund’s findings](../../research/fea
 to design a matched LOG CLI diagnostic covering startup, peak memory,
 exact output and first errors.
 
-After correctness, choose the largest reproducible end-user gap. Name one
-owner and one mechanism to test. Repeat independently with a held-out control;
-reject noise or costs merely shifted elsewhere. Use focused checks during
-development, one combined checkpoint for matched measurements and regressions,
-and full assurance at milestones.
+Within each stream, choose the largest reproducible end-user gap and test
+one mechanism at a time. Run focused checks and measurements throughout.
+Repeat independently with a held-out control; reject noise or costs merely
+shifted elsewhere. Combine matched measurements and regression checks at
+batch boundaries. Run full assurance at milestones.
 
 ### Work to verify next
 
@@ -91,7 +127,7 @@ completion, then measure each proposed change against the unchanged path.
 
 | Owner | Finding or experiment | Keep or reject |
 |---|---|---|
-| Platform | A separate Linux [CSV run](../../experiments/log-cli-001/live-cli/csv_tests.py) passed 80/88. Two replay units timed out in [stop-post](../../experiments/log-cli-001/live-cli/linux_supervisor.py); this does not explain all eight failures. | Reproduce exit 125 on success and error paths. Keep 250 ms, fail on missing or wrong-unit peak receipts, and check cleanup. |
+| Platform | A historical [Linux CSV run](../../experiments/log-cli-001/live-cli/csv_tests.py) passed 80/88. Two stop-post timeouts did not explain all eight failures. The [current supervisor](../../experiments/log-cli-001/live-cli/linux_supervisor.py) checks the same parent cgroup before, during and after execution and reads its final `memory.peak`. | Recheck both exit paths. Reject missing evidence, a wrong parent or generation, and unconfirmed cleanup. A clean replay alone does not resolve intermittent exit 125. |
 | Runtime | Separate launch, kernel and exit on zero and nonempty inputs. Test reuse of the verified launcher only, with a fresh isolated worker every time. | Reject stale identity, retained state or a wall-time loss. In [Windows LLVM compilation](../../crates/anvl-native/src/shared/native/process.rs#L125), test skipping the unused launcher write (line 38), never the execution launcher. |
 | Application | The [worker](../../crates/anvl-host/examples/anvl-log-worker.rs#L159) assembles and [compiles](../../crates/anvl-elaborate/src/log_stream.rs#L212) fixed LOG/CSV source per invocation. Profile preparing it once, including cold cost and invalidation. | Bind source, policy and limits; keep independent validation, dynamic argument and I/O admission, and all work debits. |
 | Streams | Avoid the discarded [LOG fallback copy](../log-analysis/application.anvl#L61) on unchanged unsplit lines. Measure buffer conversion and padding separately. | Retain split, escaped and malformed lines, dirty tails, short writes and [exact admission stops](../../experiments/log-cli-001/plan.md#csv-admission-boundary--2026-12-21-f299). |
@@ -105,10 +141,22 @@ The [six optional local reuse suites](../../scripts/check.ps1#L167) recorded
 bootstrap repeats and further platform expansion until evidence justifies
 them. Preserve Wasm and bounded AnTT/Lean checks.
 
+### Research priorities after current blockers
+
+These trials are not acceptance gates. New language semantics require Wilson’s approval.
+
+| Priority | What ANVL does today | Trial |
+|---|---|---|
+| 1. Interprocedural ownership and borrow summaries | [Access checks](../../spec/decisions/0025-bounded-second-class-access.md) track `read` and `inout` within a function. | Use callee summaries to skip array copies across calls. Compare bytes copied and elapsed time with conservative copying. Require identical results and errors under aliasing, hidden mutation in a nested call and a stale summary after an edit. |
+| 2. Refinement types | [Contracts](../../spec/decisions/0026-bounded-closed-effects-contracts-resources.md) keep runtime checks unless proved. | Validate an untrusted index once against the live length. With length 2, accept 1 and reject 2 even if capacity is larger. Restore checked access after a length change unless the proof still holds. |
+| 3. Selective linear types | [Affine ownership](../../spec/decisions/0024-bounded-root-place-affine-flow.md) permits dropping unused values. | Require one selected resource to be completed or cancelled exactly once on every branch, including early errors. Reject both double use and abandonment while retaining ordinary affine drops. |
+| 4. Compositional formal verification | [AnTT trials](../../research/AnvlProofs.antt) and [seven test-only Lean obligations](../../spec/decisions/0037-bounded-mechanized-assurance-bridge.md) cover models, not whole programs. | Extend the [account example](programs/08_bank_state_machine.anvl) with that resource and a contract. Predict effects, borrowed account state and cleanup independently for success, rejection and contract failure. Require counterexamples for a lost update or skipped cleanup. |
+
 ## How to use the targets now
 
 The [targets](#targets) guide comparisons. The October proposal below records
-the starting point. For current priorities see [product goals](../../PROGRESS.md#product-goals).
+the starting point. See [Developer Alpha priorities](#developer-alpha-priorities)
+and the [product goals](../../PROGRESS.md#product-goals).
 Accepted decisions settle several of the original questions.
 
 - Under the [0050 G5 amendment](../../spec/decisions/0050-generic-compilation.md),

@@ -6,13 +6,15 @@ Lean, and the twelve queued candidates: the original **62-comparator** scope.
 The owner added [Sun](../languages/sun.md), [Vx](../languages/vx.md) and
 [Kaikai](../languages/kaikai.md) on 2026-10-05, bringing the roster to 65.
 [Goose](../languages/goose.md) joined on 2026-12-22 for a partial review of
-parallel loops. The live roster has **66 comparators plus ANVL**.
-All four additions have partial screenings. Frozen campaign hashes,
+parallel loops. [Buk](../languages/buk.md) joined on 2026-12-23 for a partial
+review of public access and incremental checks (F19, F32). The live roster
+has **67 comparators plus ANVL**.
+All five additions have partial screenings. Frozen campaign hashes,
 denominators and checkpoint 021 remain historical.
 The dated dossiers record additions separately.
 The earlier Sun progress-ledger annotation could not be written; that frozen
 62-subject ledger is deliberately unchanged here. Do not treat its roster
-path/hash or counters as today's 66-subject coverage. Generated views derive
+path/hash or counters as today's coverage. Generated views derive
 current totals from the live owners. The [shared watch](../languages/watch.md)
 screens upstream changes without granting implementation or support promotion.
 The historical campaign remains complete within its original scope; it is not

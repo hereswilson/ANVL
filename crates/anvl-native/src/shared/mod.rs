@@ -34,7 +34,7 @@ pub use interpret::{ExecutionLimits, InterpretError, interpret, interpret_with_i
 pub use lower::lower;
 pub use memory::MemoryFault;
 pub use scalar::ScalarType;
-pub use verify::{lower_and_verify, verify};
+pub use verify::{lower_and_verify, lower_and_verify_dev, verify};
 
 type Reg = u32;
 type BlockId = u32;

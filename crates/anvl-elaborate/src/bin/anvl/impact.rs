@@ -9,7 +9,7 @@ use anvl_runtime::{
     MachineLimits, Outcome, SemanticObservation, TargetPointerWidth, language_equal,
 };
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
-use anvl_type::CanonicalType;
+use anvl_type::{CanonicalType, ParameterMode};
 
 type Functions = BTreeMap<String, FunctionImpact>;
 
@@ -69,18 +69,52 @@ fn effects(info: &FunctionImpact) -> String {
     format!("!{{{}}}", names.join(", "))
 }
 
+fn mode_name(mode: ParameterMode) -> &'static str {
+    match mode {
+        ParameterMode::Read => "read",
+        ParameterMode::Write => "inout",
+        ParameterMode::Take => "take",
+    }
+}
+
+fn parameter_changes(old: &CanonicalType, new: &CanonicalType, lines: &mut Vec<String>) {
+    let (
+        CanonicalType::Function {
+            parameters: before, ..
+        },
+        CanonicalType::Function {
+            parameters: after, ..
+        },
+    ) = (old, new)
+    else {
+        return;
+    };
+    for i in 0..before.len().max(after.len()) {
+        let a = before.get(i).map(|p| mode_name(p.mode));
+        let b = after.get(i).map(|p| mode_name(p.mode));
+        if a != b {
+            lines.push(format!(
+                "  parameter {}: {} -> {}",
+                i + 1,
+                a.unwrap_or("absent"),
+                b.unwrap_or("absent")
+            ));
+        }
+    }
+}
+
 fn describe(base: &Functions, candidate: &Functions, lines: &mut Vec<String>) {
     let mut edits = BTreeSet::new();
     let names = base.keys().chain(candidate.keys()).collect::<BTreeSet<_>>();
     for name in names {
         match (base.get(name), candidate.get(name)) {
             (Some(a), Some(b)) => {
+                let api_changed = a.signature != b.signature
+                    || a.generic_arity != b.generic_arity
+                    || a.contracts != b.contracts;
                 if a.tokens != b.tokens || a.public != b.public {
                     lines.push(format!("changed: {name}"));
-                } else if a.signature != b.signature
-                    || a.calls != b.calls
-                    || a.indirect != b.indirect
-                {
+                } else if api_changed || a.calls != b.calls || a.indirect != b.indirect {
                     lines.push(format!("checked facts only: {name}"));
                 } else {
                     continue;
@@ -88,8 +122,15 @@ fn describe(base: &Functions, candidate: &Functions, lines: &mut Vec<String>) {
                 if a.public != b.public {
                     lines.push(format!("  public: {} -> {}", a.public, b.public));
                 }
+                if a.generic_arity != b.generic_arity {
+                    lines.push(format!(
+                        "  generic arity: {} -> {}",
+                        a.generic_arity, b.generic_arity
+                    ));
+                }
                 if a.signature != b.signature {
                     lines.push("  signature changed".into());
+                    parameter_changes(&a.signature, &b.signature, lines);
                     let (before, after) = (effects(a), effects(b));
                     if before != after {
                         lines.push(format!("  checked effects: {before} -> {after}"));
@@ -98,8 +139,16 @@ fn describe(base: &Functions, candidate: &Functions, lines: &mut Vec<String>) {
                 if a.contracts != b.contracts {
                     lines.push("  contracts changed".into());
                 }
+                if a.public && (!b.public || api_changed) {
+                    lines.push(format!("  public API risk: {name}"));
+                }
             }
-            (Some(a), None) => lines.push(format!("removed: {name} {}", effects(a))),
+            (Some(a), None) => {
+                lines.push(format!("removed: {name} {}", effects(a)));
+                if a.public {
+                    lines.push(format!("  public API risk: {name} removed"));
+                }
+            }
             (None, Some(b)) => lines.push(format!("added: {name} {}", effects(b))),
             (None, None) => unreachable!(),
         }

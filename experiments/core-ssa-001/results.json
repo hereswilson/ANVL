@@ -87,7 +87,7 @@
     "Publish serialization only when two external consumers require persistence and migration fixtures pass old-reader/new-writer compatibility policy."
   ],
   "production": {
-    "implementation_hash": "sha256:4b5de1e23bdd14add10056175cc71ae0ae40e1d1c7626096aa23fb7aeb17e5d6",
+    "implementation_hash": "sha256:3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
     "test_hash": "sha256:c118c209437327463242ed0732c4dc817c6a02b2c33d1a6ecbe6f3f42d61cf6a",
     "conformance_binary_hash": "sha256:7cc9cda99c14b20fcaa3b3ab2bcf05d0a8499ebb3d32f65aa3e0406273653ad6",
     "measurement_binary_hash": "sha256:e75bd7c43b89e2175b8869b4210ad18384b4098dbadb9fa7e4ead3f00ea3949b",
@@ -151,6 +151,10 @@
   "program_revalidation_2026_12_12": {
     "previous_implementation_hash": "sha256:665ae5103caf85f65a5030bd5be4feb29c5844d387971c5db467b3a3312c7dce",
     "scope": "After the cleanup fix for early returns through ?, all 39 core_ssa tests passed on Windows and Ubuntu WSL2. Both conformance outputs matched the existing canonical result. The earlier record at 8cfac76 and historical campaign measurements retain their original scope."
+  },
+  "revalidation_2026_12_24": {
+    "previous_implementation_hash": "sha256:4b5de1e23bdd14add10056175cc71ae0ae40e1d1c7626096aa23fb7aeb17e5d6",
+    "scope": "After the CSV meter integration at c697802, all 39 core_ssa tests passed on each of Windows and Ubuntu WSL2. Both anvl-ssa-conformance outputs matched each other and the complete unchanged typed-same-target-diamond canonical result, including independent dominance. This focused check does not renew historical mutation counts, measurements or approvals."
   },
   "not_promoted": [
     "Decision 0030 or production code before repository-owner approval",

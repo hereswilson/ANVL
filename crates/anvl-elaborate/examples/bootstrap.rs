@@ -21,7 +21,7 @@ fn main() -> ExitCode {
             expected
         }
         _ => {
-            eprintln!("usage: bootstrap scan|values|parse [input.anvl]");
+            eprintln!("usage: bootstrap scan|values|parse|recover [input.anvl]");
             return ExitCode::FAILURE;
         }
     };

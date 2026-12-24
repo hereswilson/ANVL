@@ -297,7 +297,7 @@
     {
       "kind": "decision",
       "path": "spec/decisions/0053-cranelift-dev-backend.md",
-      "sha256": "sha256:e6803f36a44fad880e91539dc9a03eeff478df9044852554bb4813c50347c6ca"
+      "sha256": "sha256:7fdbcba5bbe21cacb182905c8b1070af1ba65d2e13bbb689ee79dd2fe11b92e5"
     },
     {
       "kind": "decision",

@@ -28,7 +28,9 @@ covers all 49 catalogued language/families, Lean and the twelve queued candidate
 plus the October 5 additions Sun, Vx and Kaikai: 65 ids in its
 [roster](../language-matrix/roster.json) (count checked 2026-10-12).
 [Goose](goose.md) joined on 2026-12-22 for a partial review of parallel
-loops, bringing the live roster to 66 comparators plus ANVL.
+loops. [Buk](buk.md) joined on 2026-12-23 for a partial review of public
+borrowing facts and incremental checks, bringing the live roster to 67
+comparators plus ANVL.
 Use its live per-language documentary state, source-qualified feature cells and
 ANVL comparison for the expanded work. The original campaign and addition queue
 below retain their dated scope; neither is relabelled as comprehensive deep review.

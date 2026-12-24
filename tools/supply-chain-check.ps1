@@ -1,6 +1,65 @@
-param([switch]$PrintSbom, [switch]$UpdateSbom)
+param([switch]$PrintSbom, [switch]$UpdateSbom, [switch]$AuditOnly)
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
+
+if ($AuditOnly) {
+    if ($PrintSbom -or $UpdateSbom) { throw 'Run the advisory and metadata checks separately.' }
+    $PSNativeCommandUseErrorActionPreference = $false
+    Push-Location $repoRoot
+    try {
+        # 0.22.2 checks the project, then home::cargo_home() (nonempty
+        # CARGO_HOME relative to this cwd or absolute; otherwise ~/.cargo).
+        $cargoDir = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME '.cargo' }
+        if ((Test-Path -LiteralPath '.cargo/audit.toml') -or
+            (Test-Path -LiteralPath (Join-Path $cargoDir 'audit.toml'))) {
+            throw 'cargo-audit needs an unconfigured environment (audit.toml detected).'
+        }
+        $lock = Join-Path $repoRoot 'Cargo.lock'
+        $hash = (Get-FileHash -LiteralPath $lock -Algorithm SHA256).Hash
+        $version = & cargo-audit audit --version
+        if ($LASTEXITCODE -ne 0 -or $version -cne 'cargo-audit-audit 0.22.2') {
+            throw 'Required: cargo install cargo-audit --version 0.22.2 --locked'
+        }
+        $json = & cargo-audit audit --file $lock --json
+        $code = $LASTEXITCODE
+        if (-not $json) { throw "cargo-audit exited $code without a report." }
+        $report = $json | ConvertFrom-Json -AsHashtable
+        $db = $report.database
+        $issues = $report.vulnerabilities
+        $settings = $report.settings
+        if (-not $settings.Contains('severity') -or $null -ne $settings.severity) {
+            throw 'cargo-audit requires an unfiltered severity setting.'
+        }
+        foreach ($field in 'ignore', 'target_arch', 'target_os') {
+            if ($settings[$field] -isnot [array] -or $settings[$field].Length) {
+                throw 'cargo-audit requires a complete, unfiltered report.'
+            }
+        }
+        # Keep RustSec's own 90-day freshness limit, even for a zero exit.
+        $updated = [datetimeoffset]$db.'last-updated'
+        $packages = @(Select-String -LiteralPath $lock -Pattern '^\[\[package\]\]$').Count
+        if ($db.'last-commit' -cnotmatch '^[0-9a-f]{40}$' -or $db.'advisory-count' -le 0 -or
+            $updated -le [datetimeoffset]::UtcNow.AddDays(-90) -or $updated -gt [datetimeoffset]::UtcNow -or
+            $packages -eq 0 -or $report.lockfile.'dependency-count' -ne $packages -or
+            (Get-FileHash -LiteralPath $lock -Algorithm SHA256).Hash -cne $hash) {
+            throw 'cargo-audit report missing, stale or lockfile changed.'
+        }
+        Write-Host "Cargo.lock $hash ($packages packages); RustSec $($db.'last-commit') ($($updated.ToString('o')))"
+        foreach ($issue in $issues.list) {
+            Write-Host "$($issue.advisory.id) $($issue.package.name) $($issue.package.version)"
+        }
+        foreach ($group in $report.warnings.Values) {
+            foreach ($entry in $group) {
+                Write-Warning "$($entry.kind) $($entry.package.name) $($entry.package.version) $($entry.advisory.id)"
+            }
+        }
+        if ($code -ne 0 -or $issues.found -isnot [bool] -or $issues.found -or
+            $issues.count -ne 0 -or $issues.list -isnot [array] -or $issues.list.Length) {
+            throw "cargo-audit exited $code; require a complete report with zero vulnerabilities."
+        }
+    } finally { Pop-Location }
+    return
+}
 
 $metadataText = (& cargo metadata --locked --offline --format-version 1 --features anvl-elaborate/cli) -join "`n"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

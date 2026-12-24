@@ -30,6 +30,10 @@ jobs:
           # Evidence checks read the immutable revisions that produced retained results.
           fetch-depth: 0
 
+      - name: Install the pinned lockfile auditor
+        shell: pwsh
+        run: cargo install cargo-audit --version 0.22.2 --locked
+
       - name: Check foundation
         shell: pwsh
         env:

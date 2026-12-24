@@ -1,0 +1,228 @@
+{
+  "id": "buk",
+  "version_scope": "Buk at RtlZeroMemory/Buk e6e83b7431d1c49beddfce4b589f64f4fb4e74fa. Selected documentation on borrowing, API comparison and incremental compilation only.",
+  "reviewed_on": "2026-12-23",
+  "name": "Buk",
+  "review_status": "partial_review",
+  "executed": false,
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Borrowed views and public access",
+      "url": "https://github.com/RtlZeroMemory/Buk/blob/e6e83b7431d1c49beddfce4b589f64f4fb4e74fa/language/borrowing.md#L397-L414",
+      "inspected": "Lines 7–9 and 38–41 on shared and exclusive views; lines 397–414 on normalized public bounds.",
+      "limits": "No compilation or enforcement tests."
+    },
+    {
+      "id": "S2",
+      "title": "Borrow solver",
+      "url": "https://github.com/RtlZeroMemory/Buk/blob/e6e83b7431d1c49beddfce4b589f64f4fb4e74fa/compiler/borrow-solver.md#L85-L99",
+      "inspected": "Access summaries over public places, distinct from origins.",
+      "limits": "Solver implementation and completeness unverified."
+    },
+    {
+      "id": "S3",
+      "title": "Incremental compilation",
+      "url": "https://github.com/RtlZeroMemory/Buk/blob/e6e83b7431d1c49beddfce4b589f64f4fb4e74fa/compiler/incremental-compilation.md#L25-L52",
+      "inspected": "Public contract identity for dependent binding; distinct body, specialization, constant and code generation inputs.",
+      "limits": "No cache replay or performance measurements."
+    },
+    {
+      "id": "S4",
+      "title": "Projection interface",
+      "url": "https://github.com/RtlZeroMemory/Buk/blob/e6e83b7431d1c49beddfce4b589f64f4fb4e74fa/compiler/projection-interface.md#L603-L613",
+      "inspected": "API comparison of access, origins and cleanup.",
+      "limits": "No independent API diff run."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "unknown",
+      "note": "Basic expressions and bindings unreviewed.",
+      "sources": []
+    },
+    "F02": {
+      "support": "unknown",
+      "note": "Ordinary iteration unreviewed.",
+      "sources": []
+    },
+    "F03": {
+      "support": "unknown",
+      "note": "Records and pattern matching unreviewed.",
+      "sources": []
+    },
+    "F04": {
+      "support": "unknown",
+      "note": "Collection APIs unreviewed.",
+      "sources": []
+    },
+    "F05": {
+      "support": "unknown",
+      "note": "Text and binary data unreviewed.",
+      "sources": []
+    },
+    "F06": {
+      "support": "unknown",
+      "note": "Numeric operations unreviewed.",
+      "sources": []
+    },
+    "F07": {
+      "support": "unknown",
+      "note": "Closures and higher-order calls unreviewed.",
+      "sources": []
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Lazy sequences unreviewed.",
+      "sources": []
+    },
+    "F09": {
+      "support": "unknown",
+      "note": "Argument conventions unreviewed.",
+      "sources": []
+    },
+    "F10": {
+      "support": "unknown",
+      "note": "Encapsulation unreviewed.",
+      "sources": []
+    },
+    "F11": {
+      "support": "unknown",
+      "note": "Methods and extensions unreviewed.",
+      "sources": []
+    },
+    "F12": {
+      "support": "unknown",
+      "note": "Traits and protocols unreviewed.",
+      "sources": []
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "Runtime dispatch unreviewed.",
+      "sources": []
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Inheritance unreviewed.",
+      "sources": []
+    },
+    "F15": {
+      "support": "unknown",
+      "note": "Generic specialization unreviewed.",
+      "sources": []
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "Type narrowing unreviewed.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Advanced type relations unreviewed.",
+      "sources": []
+    },
+    "F18": {
+      "support": "unknown",
+      "note": "Module boundaries unreviewed.",
+      "sources": []
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Shared and exclusive views have distinct access rules. The declared public bound may exceed the implementation's access. Origins are tracked separately.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "unknown",
+      "note": "Resource cleanup unreviewed.",
+      "sources": []
+    },
+    "F21": {
+      "support": "unknown",
+      "note": "Automatic memory management unreviewed.",
+      "sources": []
+    },
+    "F22": {
+      "support": "unknown",
+      "note": "FFI and atomics unreviewed.",
+      "sources": []
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Recoverable errors unreviewed.",
+      "sources": []
+    },
+    "F24": {
+      "support": "unknown",
+      "note": "Effects and authority unreviewed.",
+      "sources": []
+    },
+    "F25": {
+      "support": "unknown",
+      "note": "Task cancellation unreviewed.",
+      "sources": []
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "Concurrency unreviewed.",
+      "sources": []
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Supervision unreviewed.",
+      "sources": []
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "Compile-time computation unreviewed.",
+      "sources": []
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Reflection unreviewed.",
+      "sources": []
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "I/O unreviewed.",
+      "sources": []
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Package resolution unreviewed.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Dependent binding uses public contract identity. Body, constant, specialization and code generation inputs have separate invalidation rules.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F33": {
+      "support": "unknown",
+      "note": "General deployment and interop unreviewed.",
+      "sources": []
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Agent workflows unreviewed.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Public access is a bound: an implementation can use less but may not exceed it. [S1]",
+    "implementation": "The solver design separates origins from Look, Change, Take, Invalidate and Retain over public places. [S2]",
+    "strengths": "A consumer can distinguish a changed interface from edits to a body it does not inspect. [S3]",
+    "tradeoffs": "A stable public contract does not establish equality of specialization, constant or generated code inputs. [S3]",
+    "boundary": "An API comparison must account for origin and cleanup changes as well as access. [S4]",
+    "alternatives": "Compare explicit public bounds with inferred facts and a conservative fresh check. [S1,S3]",
+    "anvl_action": "Keep F19 call-site review separate from F32 proof and code reuse. ANVL read and inout do not escape.",
+    "experiment": "Change which of two inputs supplies a view, then mutate the other while the view is live. Check the consumer against a fresh analysis and test narrowing inside the declared bound. [S1,S2,S4]",
+    "ai_native": "Ask a repair tool to name the changed parameter and the affected caller separately, and to explain why a stale fact was rejected. [S4]",
+    "open_questions": "Does the implementation invalidate every consumer of a changed origin? No Buk program or compiler was executed."
+  }
+}

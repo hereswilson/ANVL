@@ -2285,7 +2285,7 @@ fn build_function(
                 options
                     .debug
                     .by_function
-                    .get(id)
+                    .get(f.source_index as usize)
                     .and_then(|lines| lines.get(origin.provenance as usize))
                     .copied()
                     .unwrap_or(0)
@@ -2306,7 +2306,7 @@ fn build_function(
                     options
                         .debug
                         .by_function
-                        .get(id)
+                        .get(f.source_index as usize)
                         .and_then(|lines| lines.get(p as usize))
                 })
                 .copied()

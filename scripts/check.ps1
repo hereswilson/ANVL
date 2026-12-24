@@ -113,6 +113,9 @@ if ($Test -or $Package -or $Case -or $ChangedPath -or $Plan -or $BothWidths -or 
     throw "Selectors, -BothEngines, -BothWidths and -Plan require -Level Edit."
 }
 
+# A slow-test hit cannot establish advisory freshness.
+& (Join-Path $repoRoot 'tools/supply-chain-check.ps1') -AuditOnly
+
 $milestone = $Level -eq 'Milestone'
 if ($milestone) {
     $manifest = Join-Path $repoRoot "Cargo.toml"
@@ -445,6 +448,11 @@ if ($LASTEXITCODE -ne 0) {
 # Includes the original real runner checks plus cleanup/record regressions;
 # isolate expected failures from the aggregate's environment and exit status.
 & pwsh -NoProfile -File (Join-Path $repoRoot "tools/runner-check.tests.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& pwsh -NoProfile -File (Join-Path $repoRoot "tools/supply-chain-check.tests.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

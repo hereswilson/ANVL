@@ -21,10 +21,116 @@ struct Interface {
     outside_bodies: Vec<Box<str>>,
 }
 
+// Only closed, primitive signatures can use the single-header exception.
+// In particular no inferred effect can propagate through an unchanged caller.
+#[derive(PartialEq)]
+struct Header {
+    start: usize,
+    body: usize,
+    name: Box<str>,
+    names: Box<[Box<str>]>,
+    signature: CanonicalType,
+}
+
+impl Header {
+    fn plain(f: &SourceFunction, start: usize, body: usize) -> Option<Self> {
+        let node = f.node.as_ref()?;
+        let CanonicalType::Function {
+            parameters, result, ..
+        } = &f.canonical
+        else {
+            return None;
+        };
+        if !f.generic.generic_names.is_empty()
+            || child(node, SyntaxKind::ContractClause).is_some()
+            || !matches!(**result, CanonicalType::Primitive(_))
+            || parameters
+                .iter()
+                .any(|p| !matches!(p.ty, CanonicalType::Primitive(_)))
+        {
+            return None;
+        }
+        child(node, SyntaxKind::EffectClause)?;
+        Some(Self {
+            start,
+            body,
+            name: declaration_name(node)?,
+            names: f.parameter_names.clone(),
+            signature: f.canonical.clone(),
+        })
+    }
+}
+
+impl Interface {
+    fn changed_signature(&self, next: &Self, old: &[Header], new: &[Header]) -> Option<usize> {
+        if self.package != next.package
+            || self.module != next.module
+            || self.limits != next.limits
+            || self.constants != next.constants
+            || old.len() != new.len()
+        {
+            return None;
+        }
+        let mut changes = self
+            .outside_bodies
+            .iter()
+            .zip(&next.outside_bodies)
+            .enumerate()
+            .filter(|(_, (a, b))| a != b);
+        let (i, (before, after)) = changes.next()?;
+        let (a, b) = (old.get(i)?, new.get(i)?);
+        if changes.next().is_some()
+            || old[..i] != new[..i]
+            || old[i + 1..] != new[i + 1..]
+            || a.start != b.start
+            || a.body != b.body
+            || a.name != b.name
+            || a.names != b.names
+            || a.signature == b.signature
+        {
+            return None;
+        }
+        // The text preceding the declaration (including visibility) must match too.
+        let width = a.body - a.start;
+        if before[..before.len() - width] != after[..after.len() - width] {
+            return None;
+        }
+        let CanonicalType::Function {
+            parameters: left,
+            result: x,
+            ..
+        } = &a.signature
+        else {
+            return None;
+        };
+        let CanonicalType::Function {
+            parameters: right,
+            result: y,
+            ..
+        } = &b.signature
+        else {
+            return None;
+        };
+        (x == y && left.iter().map(|p| &p.ty).eq(right.iter().map(|p| &p.ty))).then_some(i)
+    }
+}
+
 struct Entry {
     start: usize,
     body: Box<str>,
     facts: Option<TypeChecker>,
+}
+
+impl Entry {
+    fn independent_of(&self, target: &str) -> bool {
+        // Checked uses include function values, not just direct calls.
+        self.facts.as_ref().is_some_and(|facts| {
+            !facts
+                .source_function_uses
+                .values()
+                .any(|u| u.definition() == target)
+        })
+    }
 }
 
 /// Caller-owned, single-revision body results for an ordinary single-module build.
@@ -32,6 +138,7 @@ struct Entry {
 pub struct BodyCache {
     verify: bool,
     interface: Option<Interface>,
+    headers: Option<Vec<Header>>,
     entries: BTreeMap<Box<str>, Entry>,
     stats: BodyStats,
 }
@@ -41,6 +148,7 @@ impl BodyCache {
         Self {
             verify,
             interface: None,
+            headers: None,
             entries: BTreeMap::new(),
             stats: BodyStats::default(),
         }
@@ -62,6 +170,7 @@ impl BodyCache {
         if resolved.trusted_log_stream().is_some() {
             self.entries.clear();
             self.interface = None;
+            self.headers = None;
             return Err(TypeError::RejectedInput);
         }
         let result = check_modules_inner(
@@ -77,6 +186,7 @@ impl BodyCache {
         if !matches!(&result, Ok(graph) if graph.is_build_accepted()) {
             self.entries.clear();
             self.interface = None;
+            self.headers = None;
         }
         result
     }
@@ -84,6 +194,7 @@ impl BodyCache {
     pub(super) fn prepare(
         &mut self,
         input: ModuleInput<'_>,
+        module: &ResolvedModule,
         limits: TypeLimits,
         constants: ConstConfig,
         functions: &BTreeMap<Box<str>, SourceFunction>,
@@ -113,6 +224,42 @@ impl BodyCache {
             outside_bodies,
         };
         let compatible = self.interface.as_ref() == Some(&interface);
+        // A body edit can move later functions. Keep the interface comparison
+        // independent of offsets and refresh them for the next header edit.
+        let headers = if compatible {
+            let mut saved = self.headers.take();
+            if let Some(old) = &mut saved {
+                for (header, (_, start, span)) in old.iter_mut().zip(&blocks) {
+                    header.start = *start;
+                    header.body = span.start;
+                }
+            }
+            saved
+        } else if module.bindings().is_empty()
+            && module.symbols().len() == blocks.len()
+            && module
+                .symbols()
+                .iter()
+                .all(|s| s.kind() == DeclarationKind::Fn)
+        {
+            blocks
+                .iter()
+                .map(|(id, start, span)| Header::plain(&functions[*id], *start, span.start))
+                .collect()
+        } else {
+            None
+        };
+        let changed = self
+            .headers
+            .as_ref()
+            .zip(headers.as_ref())
+            .and_then(|(old, new)| {
+                self.interface
+                    .as_ref()?
+                    .changed_signature(&interface, old, new)
+            })
+            .map(|i| blocks[i].0);
+        self.headers = headers;
         self.interface = Some(interface);
         let mut previous = std::mem::take(&mut self.entries);
         for (id, start, span) in blocks {
@@ -120,7 +267,15 @@ impl BodyCache {
             let reusable = previous.remove(id).filter(|old| old.body.as_ref() == body);
             let entry = match reusable {
                 // Expression and binder IDs depend on absolute source offsets.
-                Some(old) if compatible && old.start == start => old,
+                Some(old)
+                    if old.start == start
+                        && (compatible
+                            || changed.is_some_and(|target| {
+                                id != target && old.independent_of(target)
+                            })) =>
+                {
+                    old
+                }
                 other => {
                     self.stats.invalidated_unchanged += usize::from(other.is_some());
                     Entry {

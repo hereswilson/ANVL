@@ -14,6 +14,7 @@ with byte-preserving redirection such as Bash or PowerShell 7.4 or newer.
 cargo build --release --locked -p anvl-elaborate --features cli --bin anvl --example bootstrap
 target/release/examples/bootstrap values > target/values.anvl
 target/release/examples/bootstrap parse > target/parse.anvl
+target/release/examples/bootstrap recover > target/recover.anvl
 target/release/anvl run examples/bootstrap/lexer.anvl --std --compare-lowered --input examples/quickstart.anvl
 target/release/anvl run target/values.anvl --std --compare-lowered --input examples/quickstart.anvl
 target/release/anvl run target/parse.anvl --std --compare-lowered --input examples/quickstart.anvl
@@ -57,11 +58,31 @@ when printing an ANVL text result. The Rust helper writes the raw result.
   the current token. This projection checks grammar and node order.
   Rust still builds the lossless tree, recovers from errors and supports
   incremental edits. Parsing does not require materializing literal values.
+- **Recover** is opt-in. Run the same command with `target/recover.anvl`.
+  Clean input gives the same nodes as Parse. For one missing pattern between
+  `let` or `var` and `=`, the parser inserts a pattern node and continues.
+  The edit pilot's first line is `P1101 47 47 expected underscore found assign 47 48`:
+  insert at UTF-8 byte 47, before the token spanning [47,48). The complete
+  postorder follows, including the caller. A second supported insertion is
+  a missing final `const` semicolon, only at EOF after a complete initializer.
+  For example, `P1101 69 69 expected semicolon found eof 69 69` places both
+  spans after trailing UTF-8 trivia. Neither a following declaration nor
+  a different semicolon context qualifies. Only one insertion is allowed;
+  another fault discards the tree. Recovery never admits a program for execution.
 
 The host validates UTF-8. The programs accept up to 65,536 input bytes.
 Recursive descent has a depth budget of 24. Allocation and execution limits
 can stop processing earlier. Whole-source tests increase the interpreters'
 cumulative budgets locally.
+
+The [assembled parser test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs)
+passes the complete output of `bootstrap::program("parse")` back to that
+program, without trimming the input or adding the linked libraries to it.
+Both interpreters must agree with Rust's complete postorder node sequence.
+Compact identifier tables reduced the assembled source from 71,988 to 62,254
+bytes. Binding recovery brought it to 63,942 bytes and final-constant
+recovery to 64,368 bytes (56,539 nodes), leaving 1,168 bytes under the limit.
+This is self-parsing, not a self-hosted compiler.
 
 ## Verify correctness and measure performance
 
@@ -81,10 +102,14 @@ The pilot checks exact hand-derived postorder nodes against the ANVL parser and
 fresh Rust results on a disposable same-path edit. Expected unchanged-caller
 answers are `41`, `42` after the edit and `43` after repair. Malformed input
 must produce `error 48` and a P1101 execution rejection. The `io` effect parses
-but execution must reject it with CLI0001. All five fresh comparisons passed
-in the Windows pilot. The parser is an ANVL-written component and Rust remains
-the compiler front end and recovery path. For the next parser slice, edit its
-implementation against the same independent fixtures and failure controls.
+but execution must reject it with CLI0001. Alongside these five cases, the
+pilot checks recovery for `let`, CRLF, a multibyte comment and `var`, rejection
+at EOF and after a malformed suffix, then a clean repair returning `43`.
+It also omits and restores the final semicolon with and without a trailing
+multibyte comment and CRLF. Both omissions fail strict parsing and execution;
+both repairs return `43` through a caller declared before the constant.
+Each comparison parses fresh. Rust remains the compiler front end and
+recovery path throughout the [self-hosting work](../../PLAN.md#complete-self-hosting-first).
 
 On Linux with the native SDK, compile once and time fresh processes.
 Substitute `values` or `scan` and its corresponding source for the other modes.
@@ -103,7 +128,71 @@ node sequence. These are end-to-end measurements, so they cannot isolate
 in-memory parsing cost. Use `--baseline` with a previous executable for
 the same mode and input. Keep the machine idle for performance comparisons.
 
+## Parser cost pilot
+
+```sh
+cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_lexer parser_cost_growth -- --ignored --exact --nocapture
+cargo test --release --locked -p anvl-elaborate --features cli --test bootstrap_lexer const_edit_cost_growth -- --ignored --exact --nocapture
+```
+
+The [test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs) parses each
+complete function prefix once. Hand-derived nodes, fresh Rust and both ANVL
+interpreters must agree. Compare the last run with the sum of all runs up to
+that point, modeling a caller that unnecessarily reparses every prefix.
+Windows and Ubuntu WSL gave identical reference-interpreter transitions:
+
+| Input and work | 8 functions | 16 | 32 |
+|---|---:|---:|---:|
+| Plain, once | 46,312 | 92,518 | 184,940 |
+| Plain, all prefixes | 208,788 | 787,164 | 3,052,950 |
+| With `// π` per function, once | 49,904 | 99,702 | 199,308 |
+| With comments, all prefixes | 224,952 | 848,228 | 3,290,022 |
+
+Only the redundant prefix runs exceeded 3× on both doublings. This is a
+fixture warning, not a proven bound, a production analyzer or a timing claim.
+
+For equal-width clean and missing patterns, recovery formerly joined the
+newline to the entire tree before adding the header. Joining it to the header
+first reduced missing-pattern logical text bytes from 17,723 to 15,749,
+37,028 to 33,270 and 79,158 to 71,832 respectively. A 23-function `var`
+holdout fell from 53,778 to 48,459. Both input families kept the same answers,
+transitions, request counts and boxes. At 32, clean still uses 64,206 bytes;
+the test allows one extra postorder plus 512 bytes for header construction.
+These are cumulative logical charges, not peak space or physical bytes copied.
+
+The declaration pilot scans and parses `const x001: u8 = 1_u8;` through
+`x512`, omitting and restoring the last semicolon. A second family changes
+only the first scalar of each name to `π`. Hand-derived token widths,
+diagnostics and postorder must match Rust and both ANVL engines. With the
+semicolon missing, reference-interpreter transitions were:
+
+| Name and operation | 128 declarations | 256 | 512 |
+|---|---:|---:|---:|
+| ASCII scan | 737,686 | 1,475,734 | 2,951,830 |
+| ASCII recovery | 650,806 | 1,301,612 | 2,603,298 |
+| Greek initial scan | 901,398 | 1,803,158 | 3,606,678 |
+| Greek initial recovery | 813,750 | 1,627,500 | 3,255,074 |
+
+For both edits, each doubling must stay within 3× for transitions, requests,
+boxes and logical text bytes. At 512, recovery with the missing terminator
+used 5,787 requests and 1,509,933 logical text bytes versus 5,760 and
+1,400,032 after repair. These counts do not measure UTF-8 decoding work.
+
+A separate Windows test replayed `const ` 128/256/512 times on one fresh
+[`TextSnapshot`](../../crates/anvl-runtime/src/text.rs) per case. Reading
+each six-scalar group forward decoded 1,535/3,071/6,143 scalars. Also
+rereading the five keyword letters after each space decoded
+51,582/201,470/796,158: a backward index restarts decoding at zero.
+This isolated lookup sequence does not measure the whole scanner or parser.
+
+## Unicode tables
+
 The Unicode 17 lookup tables come from the pinned bootstrap dependencies.
-Run `cargo run --locked -p anvl-syntax --example lexer_xid` for the two
-identifier data lines and `cargo run --locked -p anvl-syntax --example lexer_nfc`
+Each identifier transition uses four six-bit ASCII digits for the first
+scalar and its class. The smaller source costs more decoding work: on one
+432-byte Unicode probe, two Windows runs of both interpreters took 95–147 ms
+before and 182–211 ms after, with 794 allocation requests and 51,469 logical
+text bytes in both versions. These are sample times, not a throughput bound.
+Run `cargo run --locked -p anvl-syntax --example lexer_xid` for the identifier
+data line and `cargo run --locked -p anvl-syntax --example lexer_nfc`
 for the four normalization tables. See [LICENSE-UNICODE](LICENSE-UNICODE).

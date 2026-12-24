@@ -13,7 +13,7 @@ not promote the shared-lowering design or claim backend qualification.
 
 ## Accepted choices
 
-**B1. Dev backend.** Use **Cranelift 0.135.11**, exactly pinned, to compile
+**B1. Dev backend.** Use **Cranelift 0.135.12**, exactly pinned, to compile
 verified Core SSA through the shared lowering once that design is accepted.
 This selection is **provisional** until the safety gate below passes. A
 benchmark, existing Wasmtime dependency or successful object link does not
@@ -22,6 +22,11 @@ satisfy the gate and does not make this the default execution path.
 On 2026-12-12 Wilson approved updating the backend pin from 0.135.5 to
 0.135.11 with the Wasmtime 48.0.11 security update. The safety gate and
 execution defaults are unchanged.
+
+On 2026-12-24 Wilson approved updating the backend pin from 0.135.11 to
+0.135.12 alongside the Wasmtime 48.0.12 security update (RUSTSEC-2026-0691,
+RUSTSEC-2026-0692 and RUSTSEC-2026-0693). This does not change the safety
+gate or execution defaults.
 
 **B2. Dev optimization.** Cranelift `speed` is the default optimization level.
 Expose `none` behind an explicit flag. Neither choice changes checking,

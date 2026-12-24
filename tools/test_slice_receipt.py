@@ -1,10 +1,12 @@
 import copy
 import hashlib
 import json
+import os
 import pathlib
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from slice_receipt import verify, verify_tasks, task_digest
 
@@ -87,6 +89,26 @@ class ReceiptTests(unittest.TestCase):
             verify(self.root, self.receipt, "A")
 
     def test_upgrade_cutover_preserves_the_receipt_and_only_its_original_inputs(self):
+        self._exercise_upgrade_cutover()
+
+    def test_upgrade_ignores_inherited_repository_and_index(self):
+        with tempfile.TemporaryDirectory() as other:
+            sentinel = pathlib.Path(other)
+            inherited = {"GIT_DIR": str(sentinel / ".git"), "GIT_WORK_TREE": other,
+                         "GIT_INDEX_FILE": str(sentinel / "index")}
+            with patch.dict(os.environ, inherited):
+                self._exercise_upgrade_cutover()
+                self.assertEqual({key: os.environ.get(key) for key in inherited}, inherited)
+            self.assertEqual(list(sentinel.iterdir()), [])
+
+    @patch.dict(os.environ)
+    def _exercise_upgrade_cutover(self):
+        # Git -C alone does not isolate init, commits or verify_tasks' archive reads.
+        for key in ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE",
+                    "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                    "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE", "GIT_REPLACE_REF_BASE", "GIT_PREFIX",
+                    "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT"):
+            os.environ.pop(key, None)
         name = "UPGRADE-002"
         task = {"id": name, "status": "complete"}
         source = self.root / "crates/demo/src/main.rs"
@@ -108,6 +130,8 @@ class ReceiptTests(unittest.TestCase):
                                             "-c", "user.email=test@example.invalid", *args]).decode().strip()
 
         git("init", "-q")
+        self.assertEqual(pathlib.Path(git("rev-parse", "--show-toplevel")).resolve(), self.root.resolve())
+        self.assertEqual(pathlib.Path(git("rev-parse", "--absolute-git-dir")).resolve(), self.root.resolve() / ".git")
         git("add", ".")
         git("commit", "-q", "--no-gpg-sign", "-m", "frozen")
         revision = git("rev-parse", "HEAD")

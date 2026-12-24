@@ -87,6 +87,10 @@ def completion(report, receipt, *, backend="linux", development=False, csv=False
         # Each write_chunk targets one channel and accepts at most 4096 bytes.
         stdout, stderr = accepted
         minimum_calls = (stderr + 4095) // 4096
+        if csv and code != 0:
+            # CSV main reads at least once. csv_diagnostic attempts a write
+            # even if stderr accepts nothing; only a successful write is flushed.
+            minimum_calls = 1 + max(1, minimum_calls)
         if code == 0 and not csv:
             # render_batch writes edges separately. Empty JSON has two writes,
             # an empty table just one. Both need EOF and a stdout flush.

@@ -106,12 +106,41 @@ pub(super) struct Profile {
     pub limits: Limits,
     pub stream: bool,
 }
+
+// Unfused lowering and the fixed stream route retain source order.
 pub(super) fn lower_with(
     source: &VerifiedProgram,
     target: Target,
     profile: Profile,
     workers: NonZeroUsize,
     verification_work: usize,
+    check: impl Fn(
+        &VerifiedFunction,
+        &Function,
+        &[CallTarget],
+        &Representations,
+        &mut verify::Scratch,
+    ) -> Result<usize, Error>
+    + Sync,
+    final_check: impl Fn(&[Function], &mut Fuel) -> Result<(), Error>,
+) -> Result<LoweredProgram, Error> {
+    lower_ordered(
+        source,
+        target,
+        profile,
+        workers,
+        (verification_work, false),
+        check,
+        final_check,
+    )
+}
+
+pub(super) fn lower_ordered(
+    source: &VerifiedProgram,
+    target: Target,
+    profile: Profile,
+    workers: NonZeroUsize,
+    (verification_work, visit_order): (usize, bool),
     check: impl Fn(
         &VerifiedFunction,
         &Function,
@@ -140,6 +169,12 @@ pub(super) fn lower_with(
         .get(source.entry())
         .ok_or(Error::Invalid("entry"))?;
     let mut active = vec![false; source.functions().len()];
+    let mut destination = if visit_order {
+        vec![0; active.len()]
+    } else {
+        Vec::new()
+    };
+    let mut next = 0;
     let mut pending = vec![entry];
     let mut fuel = Fuel(limits.work);
     fuel.charge(representations.work)?;
@@ -148,6 +183,10 @@ pub(super) fn lower_with(
             continue;
         }
         active[index] = true;
+        if visit_order {
+            destination[index] = next;
+            next += 1;
+        }
         let function = &source.functions()[index];
         fuel.charge(function.block_count() + function.instruction_count())?;
         for callee in function.referenced_definitions() {
@@ -160,12 +199,10 @@ pub(super) fn lower_with(
         .enumerate()
         .filter(|(i, _)| active[*i])
         .collect::<Vec<_>>();
-    let ids = jobs
-        .iter()
-        .enumerate()
-        .map(|(i, (_, f))| (f.function().subject(), i as u32))
-        .collect::<HashMap<_, _>>();
-    let targets = jobs
+    // The existing reachability stack visits the last instruction reference
+    // first. Assign development slots there, but retain source order for
+    // signatures, lowering, verification, error selection and fuel charges.
+    let mut targets = jobs
         .iter()
         .map(|(_, f)| {
             Ok(CallTarget {
@@ -175,6 +212,22 @@ pub(super) fn lower_with(
             })
         })
         .collect::<Result<Vec<_>, Error>>()?;
+    let mut swaps = Vec::new();
+    if visit_order {
+        for (i, &(index, _)) in jobs.iter().enumerate() {
+            while destination[index] != i {
+                let j = destination[index];
+                destination.swap(index, jobs[j].0);
+                targets.swap(i, j);
+                swaps.push((i, j));
+            }
+        }
+    }
+    let ids = targets
+        .iter()
+        .enumerate()
+        .map(|(i, t)| (&t.subject, i as u32))
+        .collect::<HashMap<_, _>>();
     let mut verification_fuel = Fuel(limits.work);
     verification_fuel.charge(verification_work)?;
     let mut functions = Vec::with_capacity(jobs.len());
@@ -188,12 +241,17 @@ pub(super) fn lower_with(
         workers,
         Worker::default,
         |ordinal, (index, f), scratch| {
+            let slot = if visit_order {
+                ids[f.function().subject()] as usize
+            } else {
+                ordinal
+            };
             let (function, work) = lower_function(
                 f,
                 *index as u32,
                 &ids,
                 &representations,
-                &targets[ordinal],
+                &targets[slot],
                 profile,
                 &mut scratch.lower,
             )?;
@@ -216,6 +274,10 @@ pub(super) fn lower_with(
     )?;
     keys::attach(source, target, &mut functions, &representations, &mut fuel)?;
     final_check(&functions, &mut verification_fuel)?;
+    // Apply exactly the same permutation as the verified call target table.
+    for (i, j) in swaps {
+        functions.swap(i, j);
+    }
     Ok(LoweredProgram {
         stream: profile.stream,
         target,

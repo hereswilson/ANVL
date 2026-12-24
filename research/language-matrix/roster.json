@@ -262,5 +262,9 @@
   {
     "id": "goose",
     "name": "Goose"
+  },
+  {
+    "id": "buk",
+    "name": "Buk"
   }
 ]

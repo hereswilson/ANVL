@@ -1765,6 +1765,8 @@ They are candidate experiments under [0052](../spec/decisions/0052-build-modes-a
 
 | Primary design reference | Bounded ANVL trial | Rejection control |
 | --- | --- | --- |
+| [Blood instance signatures and body stamps](https://github.com/anomalyco/blood/blob/8d4570afc8ee7f4527392a1c7aedda5bb6741da6/compiler/emit/dev/contract.blood#L95-L115) and [delta checks](https://github.com/anomalyco/blood/blob/8d4570afc8ee7f4527392a1c7aedda5bb6741da6/compiler/emit/dev/delta.blood#L119-L146) distinguish identity, calling convention and dependencies. | Test stable development slots independently of the order of content hashes. Keep the complete verified body and its emitted inputs as reuse criteria. | Swap same-signature callees with distinct answers. Reject stale targets, panic sites, debug lines and any mismatch with fresh code. |
+| [Blood explains shard misses](https://github.com/anomalyco/blood/blob/8d4570afc8ee7f4527392a1c7aedda5bb6741da6/compiler/emit/shard/history.blood#L121-L145). | Separate edits from movement, changed debug or panic metadata and unknown misses when profiling ANVL. Measure code generation, linking and packaging independently. | Diagnostic history must never authorize reuse. Removing it must preserve answers, errors and hit decisions. |
 | [Rust red/green queries](https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html) validate dependencies and compare recomputed query results. | Bind resident lowering reuse to complete recorded inputs. Compare private-body edits with interface, effect and layout edits in the paired workload. | Change a callee while retaining caller bytes and timestamps. Require fresh equivalence of diagnostics, SSA and admission with the original lowering path. |
 | [Zig 0.16 incremental updates](https://ziglang.org/download/0.16.0/release-notes.html) narrow reanalysis and distinguish bitcode construction from LLVM object emission. | Count rechecked and lowered functions, then time native lowering, debug metadata, object emission and linking separately. Try avoiding redundant lowering only within a proven unchanged dependency closure. | Changed nominal context or source locations must recheck affected work. Report over-invalidation and compare the final artifact to a fresh build. |
 | [Go build IDs](https://go.dev/src/cmd/go/internal/work/buildid.go) distinguish the identity of inputs from the identity of produced bytes. | Test a process-local exact object or link-result key including compiler, target, profile, verified inputs, debug facts and SDK/link inputs. Verify content separately and include validation cost. | Mutate the target, SDK, debug inputs or one object byte. Require a miss or rejection and a fresh complete build. |
@@ -1774,11 +1776,76 @@ They are candidate experiments under [0052](../spec/decisions/0052-build-modes-a
 | F418 paired launches of byte-identical packages showed different elapsed times on Windows. | Repeat matched launches, attributing source recheck, staging, isolation setup, worker execution and waits. Report same-host ranges and parent plus worker costs. | Retain exact answers, failures, admission and containment. Missing termination evidence fails the sample. Keep build and executable timing separate before pairing. |
 | [Rust bootstrap stages](https://rustc-dev-guide.rust-lang.org/building/bootstrapping/what-bootstrapping-does.html) progress from a previous compiler to successive self-compiled stages and a repeat-stage check. | Extend the existing [ANVL scanner/parser comparison](../examples/bootstrap/README.md) with an edit, retained caller and independent Rust results. Measure equivalent outputs and costs before the next component. | Require exact token spans, parsed nodes, malformed diagnostics and authority refusal. Retain the Rust recovery compiler, stage convergence and diverse-compilation gates under [0046](../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md). |
 
+Blood's [ownership guide](https://github.com/anomalyco/blood/blob/8d4570afc8ee7f4527392a1c7aedda5bb6741da6/docs/guide/ownership.md)
+ends loans at final use and scopes mutation conflicts to callee changes.
+Its [liveness solver](https://github.com/anomalyco/blood/blob/8d4570afc8ee7f4527392a1c7aedda5bb6741da6/compiler/own/bits.blood#L119-L140)
+uses bitsets and compact adjacency, while [summary solving](https://github.com/anomalyco/blood/blob/8d4570afc8ee7f4527392a1c7aedda5bb6741da6/compiler/own/sig/scc.blood#L606-L609)
+distinguishes nonrecursive members from recursive groups requiring convergence.
+If profiling attributes cost to ownership or liveness, trial those representations
+and verified summaries for direct acyclic calls first. Keep recursive groups
+on the full path until group summaries are verified. Invalidate dependents
+when consumed signature or ownership facts change. Extend ANVL's existing
+[body, SSA and native reuse checks](../crates/anvl-elaborate/tests/build_session.rs)
+with private-body and signature edits retaining caller text. Require independent
+answers, `--verify-reuse`, fresh object agreement and an alias violation that a
+stale summary would admit. Preserve diagnostics, limits, safety and isolation.
+
+The [Buk and Blood two-source trial](languages/buk.md) separates a declared
+access bound from the inferred origin of a result. For ANVL, keep borrows
+non-escaping: change a parameter mode, check both direct and function-value
+users, and retain an unrelated body only when its own inputs still match.
+Public facts sufficient for binding do not establish machine-code equality.
+
 Use the current complete compilation path for unknown dependencies or rejected
 cache entries. Keep the whole-program fresh bypass and recompute-and-compare,
 independent expected answers and existing verification gates. Respect the
 CI-only write boundary for proposed shared definition caches in 0052. Measure
 the costs of misses, validation and repeats before proposing adoption.
+
+### Complexity regressions in the bootstrap front end
+
+Use the 17-post review as leads for the [self-hosting plan](../PLAN.md#complete-self-hosting-first),
+not verified ANVL results. [Infer Cost](https://fbinfer.com/docs/checker-cost/)
+uses value ranges and control flow to bound work. [Resource Aware ML](https://www.cs.cmu.edu/~janh/assets/pdf/HoffmannAH12a.pdf)
+shows how to express bounds using several input sizes. Neither establishes a
+bound for ANVL. Start with an advisory comparison of two revisions:
+
+- **Trace the cause.** From [parse](../examples/bootstrap/parser.anvl) through
+  [next_token, identifier and at](../examples/bootstrap/lexer.anvl) to
+  [scalar lookup](../crates/anvl-runtime/src/text.rs), name the changed span,
+  path, callee and assumptions. Track source bytes, scalars, tokens, lookahead
+  distance and errors separately. A backward lookup can restart decoding.
+  Count scalars revisited, not just calls or loop depth.
+- **Label each resource separately.** Give a proven upper bound only with
+  its derivation, cost model and preconditions. For measured growth show
+  raw counts and ratios at N, 2N and 4N, repeats, confidence and confounders.
+  Otherwise say unknown and name the missing fact. Separate operations,
+  allocations, bytes copied and peak live space. Measure diagnostic work
+  separately on rejected inputs. Report the advisory's own edit latency
+  and false alarms. A looser upper bound alone does not establish a slowdown.
+- **Try to fool it.** On N successive scalar positions, replace one forward
+  sweep with a restart at each position: linear work becomes quadratic
+  (N visits become N(N+1)/2). Require
+  the same answers and flag the callee even with unchanged caller text.
+  Nested scans of disjoint runs still total N; searching the fixed Unicode
+  table adds bounded work per lookup. Neither alone warrants a quadratic
+  warning. Leave an opaque callee unknown. Invalidate dependent summaries
+  on body, target, cost-model or assumption changes; compare with fresh
+  analysis under [0052](../spec/decisions/0052-build-modes-and-cache-correctness.md).
+  Estimates never discharge checks, reduce charges or authorize reuse.
+
+#### Controls worth carrying forward
+
+These are author reports and proposed comparisons, not a language ranking.
+
+| Lead | What would invalidate a result |
+| --- | --- |
+| [Ultra](https://github.com/leostera/ultralang): pinned seed, stage fixed point, deterministic simulation and rollback. | Replay a seeded fault and restore the prior state. Matching stages alone cannot replace independent diverse compilation or Rust recovery. |
+| [Truss CRC partitions](https://github.com/finiteloop/truss/blob/main/library/hash/crc32/README.md) and [Metal's weak specification](https://parkerhunt.me/projects/metal-lang/). | Try empty chunks and cuts inside UTF-8 on a streaming reader. Agreement across partitions still needs hand-derived spans and failures: a consistently wrong answer can satisfy a weak property. |
+| [Unison identities](https://www.unison-lang.org/docs/the-big-idea/), [Relax on demand](https://github.com/makepad/relax), [ThinLTO summaries](https://clang.llvm.org/docs/ThinLTO.html) and [Mk queries](https://github.com/zerodayokay/Mk-Lang). | Compare a rename, a changed dependency and a newly reached path against a clean build. Include deferred first use, linking and stale diagnostics in incremental costs. |
+| [NoCompiler](https://github.com/nocompiler-dev/NoCompiler/blob/main/docs/specification/equivalence.md) makes approximate FP comparison opt-in. [Rattle's Wasm emitter](https://github.com/research-ag/rattle-wasm/blob/f31d88ce6df3704e73120a0ddd76fcb80bd4719e/rattle/tools/wasm/README.md) is outside its proof. | Keep ANVL observations exact. Test emitted results, faults and refusal independently of source proofs. |
+| [Convex](https://github.com/waynesutton/new-langs-on-convex) reports 435 cases, including Ship and Alang. The supplied review lists Rattle as untimed in the [Aho–Corasick and B+ tree comparison](https://metacortex.engineer/post/blood-vs-goose-rattle/). | Do not rank actions against mutations on different machines or score missing runs. Hold out queries, match safety checks, flags and AVX2 availability, and call C# versus Blood a tie when noise covers the difference. |
+| [CleverNet](https://github.com/cleverlang/clevernet/blob/main/BENCHMARKS.md) varies responses. [Kujo pong](https://github.com/kujolang/kujo/blob/2c744b8b080007c05d5110090cd67505f7b97e37/benchmarks/http-pong/README.md) counts 783 file bytes, including 610 bytes of instructions. | Verify actual replies and separate code from whole files. For [Rex/Lua](https://x.com/mitchellh/status/2135824068561801706) interactions count allocations per action. Compare Rust editing ergonomics by repair effort; report the [user outcome](https://outcomedrivendevelopment.com/) separately from the cost to build and maintain its tools. |
 
 ## Integration candidate view
 

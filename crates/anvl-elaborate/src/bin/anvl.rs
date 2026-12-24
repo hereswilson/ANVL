@@ -502,7 +502,7 @@ fn run() -> Result<(), String> {
                     started.elapsed().as_secs_f64() * 1000.0
                 );
             }
-            let lowered = compare_lowering(&program, workers, None, false)?;
+            let lowered = compare_lowering(&program, workers, None, false, false)?;
             std::mem::forget((program, lowered));
         } else {
             std::mem::forget(compiled);
@@ -511,7 +511,17 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     let shared = if compare_lowered || native || compare_native {
-        compare_lowering(&compiled.program, workers, object_target, native_release)?
+        // Both Cranelift and LLVM source-carrying packages run this same
+        // embedded recheck. Compact release launchers do not embed source.
+        let dev_package =
+            embedded.is_some() || (output.is_some() && object_target.is_none() && !release);
+        compare_lowering(
+            &compiled.program,
+            workers,
+            object_target,
+            native_release,
+            dev_package,
+        )?
     } else {
         None
     };
@@ -1099,6 +1109,7 @@ fn compare_lowering(
     workers: std::num::NonZeroUsize,
     target: Option<shared::Target>,
     native_release: bool,
+    dev_package: bool,
 ) -> Result<Option<shared::VerifiedLoweredProgram>, String> {
     let target = target.unwrap_or(if cfg!(windows) {
         shared::Target::WindowsX64V2
@@ -1106,22 +1117,26 @@ fn compare_lowering(
         shared::Target::LinuxX64V2
     });
     let started = std::time::Instant::now();
-    let verified =
-        match shared::lower_and_verify(program, target, shared::Limits::default(), workers) {
-            Ok(verified) => verified,
-            Err(shared::Error::Unsupported(reason)) => {
-                if native_release {
-                    return Err(native_release_unsupported(reason));
-                }
-                eprintln!("lowered: unsupported: {reason}");
-                return Ok(None);
+    let lower = if dev_package {
+        shared::lower_and_verify_dev
+    } else {
+        shared::lower_and_verify
+    };
+    let verified = match lower(program, target, shared::Limits::default(), workers) {
+        Ok(verified) => verified,
+        Err(shared::Error::Unsupported(reason)) => {
+            if native_release {
+                return Err(native_release_unsupported(reason));
             }
-            Err(error) => {
-                return Err(format!(
-                    "lowered comparison failed: lowering/verifier: {error:?}"
-                ));
-            }
-        };
+            eprintln!("lowered: unsupported: {reason}");
+            return Ok(None);
+        }
+        Err(error) => {
+            return Err(format!(
+                "lowered comparison failed: lowering/verifier: {error:?}"
+            ));
+        }
+    };
     if env::var_os("ANVL_PROFILE_COMPILE").is_some() {
         eprintln!(
             "compile stage: shared lowering+verify: {:.3} ms",

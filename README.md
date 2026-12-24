@@ -110,6 +110,9 @@ on both versions, up to 16 cases. Use an empty `--case` for a zero-argument
 entry point. Put limits before the cases. The CLI prints the supplied inputs
 and results, so use non-sensitive examples. The [scope and limitations](DESIGN.md#caller-impact)
 matter when interpreting an unchanged result.
+For example, a public parameter edit can report `parameter 2: read -> take`
+and flag public API risk even if the observed answer stays the same. Possible
+direct callers are listed separately. This is not a compatibility verdict.
 
 To check that the edit made exactly the intended change on these three
 inputs, run both versions against the [expected results](examples/telemetry-validation/expected.json).
@@ -137,6 +140,8 @@ cargo run --release --locked -p anvl-elaborate --features cli --example recheck 
 ```
 
 Omit `--verify` to measure reuse, or pass `--fresh` to disable it.
+For a [narrow class of signature edits](DESIGN.md#caller-impact), the checker
+can keep unrelated bodies while rechecking both calls and function values.
 The resident compiler lowers each function again. It can reuse a proof
 from the previous successful link when the complete lowered function,
 target width and verification limits match. Functions whose verification
@@ -283,13 +288,17 @@ Function-valued results and metadata over 4 MiB are unsupported. Omit
 
 ### Choose an executable build mode
 
+If you only need the answer, use the [verified direct development run](#direct-development-run).
+It keeps SDK checks and supervised execution without delivering a package.
+Choose `development` below when you need an executable for later runs.
+
 For a compiler with the experimental `build --mode` interface, select exactly
 one mode. Existing build flags and defaults continue to work. Keep the mode
 separate from backend, packaging and object/IR export flags.
 
 | Mode | Use | Execution boundary |
 | --- | --- | --- |
-| `development` | Fast edit and run | Existing Cranelift `--native --native-opt none` package with source rechecking and an isolated worker |
+| `development` | Build a development executable | Existing Cranelift `--native --native-opt none` package with source rechecking and an isolated worker |
 | `native-release` | Link a trusted freestanding scalar component | Ordinary executable with typed CLI arguments and a result on stdout |
 | `isolated-release` | Deploy a supported program with worker isolation | Existing `--native --llvm --release --native-opt speed` compact package with argument, worker handshake and result validation |
 
@@ -583,6 +592,8 @@ observation/replay protocol. Unsupported representations produce an error.
 `examples/basics/run.py --compare-native` also reports native coverage.
 Plain `anvl run` uses the reference interpreter. Add `--compare-ssa` to
 run checked SSA as well, without invoking a native backend.
+
+### Direct development run
 
 For an edit-to-answer loop without a delivered executable, use the direct
 native development path with Cranelift verification enabled.
@@ -940,7 +951,7 @@ completion is not a claim that source semantics have never changed.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:8dba8966ac4f3058be156621153dbd22844248396213ea58036810a2845d4347` |
+| Specification graph | `sha256:a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6` |
 | Rule set | `sha256:bb5e1fd4c44f7a71b0b536970bdd76d29a7158ed02545c755345cb1d866658d0` |
 | Semantic configuration | `sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e` |
 
@@ -1121,7 +1132,22 @@ Unfiltered `log003_kernel` defers paired `_w32` tests unless you use
 `-BothWidths`. An explicit kernel `-Case` still runs exactly as named.
 Raw Cargo, broader selections, Commit, CI and Milestone retain normal coverage.
 
-**Commit** is the default with no arguments. It verifies progress, formatting
+**Commit** is the default with no arguments. Commit and Milestone first run
+a fresh RustSec audit of this workspace's `Cargo.lock`, including with
+`-ReuseSlowTests`. Install the checker once and reproduce the audit alone with:
+
+```powershell
+cargo install cargo-audit --version 0.22.2 --locked
+pwsh -NoProfile -File tools/supply-chain-check.ps1 -AuditOnly
+```
+
+Use PowerShell 7 and an environment without project or Cargo-home `audit.toml`
+overrides. A missing checker, failed refresh, stale or incomplete result, or
+vulnerability blocks the run. Edit and Plan skip the audit. The separate
+Milestone metadata/SBOM check cannot substitute for it. See [security review
+and release checks](SECURITY.md#security-in-the-existing-checks).
+
+Commit verifies progress, formatting
 and Clippy, runs the workspace tests, builds the release CLI and prints both
 basics scoreboards with `--compare-ssa`. A settled miss, timeout or missing
 agreement for a settled value or panic fails the check. Provisional
@@ -1154,8 +1180,8 @@ Regenerate or directly verify the authority bundle with:
 ./tools/bindgen.ps1 -Verify
 ```
 
-ANVL pins Rust to 1.99.0, the Wasmtime library to 48.0.11 and the native
-[Cranelift backend](spec/decisions/0053-cranelift-dev-backend.md) to 0.135.11.
+ANVL pins Rust to 1.99.0, the Wasmtime library to 48.0.12 and the native
+[Cranelift backend](spec/decisions/0053-cranelift-dev-backend.md) to 0.135.12.
 The [earlier patch update](experiments/dependency-upgrade-002/README.md)
 records the Wasmtime 48.0.5 baseline. The `anvl-spec` crate exposes the
 generated authority tables that later compiler crates consume.

@@ -158,6 +158,7 @@ pub fn compile_source_with_profile_and_workers(
 pub struct FunctionImpact {
     pub tokens: Vec<Box<str>>,
     pub public: bool,
+    pub generic_arity: usize,
     pub signature: CanonicalType,
     pub contracts: Vec<Vec<Box<str>>>,
     pub calls: std::collections::BTreeSet<String>,
@@ -194,6 +195,7 @@ fn impact_functions(
         let mut info = FunctionImpact {
             tokens: tokens(node),
             public: symbol.is_public(),
+            generic_arity: symbol.generic_arity(),
             signature: checked
                 .declaration(symbol.id())
                 .and_then(|d| d.ty())

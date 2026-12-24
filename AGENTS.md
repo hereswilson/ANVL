@@ -57,6 +57,10 @@ Keep the simpler default when a proposed benefit remains unmeasured.
 - Run a program: `target\release\anvl.exe run file.anvl --admission-budget 1000000,100000,256`
 - Focused tests first: `cargo test --locked -p <crate> --test <feature>`
   (add `<name> -- --exact` for one test).
+- Use [the existing check levels](README.md#local-foundation-check) and
+  [security review](SECURITY.md#security-in-the-existing-checks). Edit stays
+  focused; Commit and Milestone require a fresh lockfile advisory audit even
+  when reusing slow tests. Never treat a metadata check as an advisory scan.
 - Before each commit that touches compiler code, run `cargo fmt --all -- --check`,
   `cargo clippy --workspace --all-targets --locked --features anvl-elaborate/cli -- -D warnings` and
   `cargo test --workspace --all-targets --locked --features anvl-elaborate/cli`.

@@ -66,6 +66,75 @@ impl Drop for Work {
 }
 
 #[test]
+#[cfg_attr(not(anvl_native_sdk), ignore = "requires the pinned native SDK")]
+fn edit_reuses_unchanged_checked_helpers_and_matches_fresh_package() {
+    let work = Work::new();
+    let src = work.0.join("main.anvl");
+    let mut text = String::from("module main;\n");
+    for n in 1..=12 {
+        text.push_str(&format!(
+            "fn add{n}(x:u8)->u8 !{{panic}} {{ x + {n}_u8 }}\n"
+        ));
+    }
+    text.push_str("fn main()->u8 !{panic} {\n");
+    for n in 1..=11 {
+        text.push_str(&format!("add{n}(1_u8);\n"));
+    }
+    text.push_str("add12(244_u8) }");
+    let edit = text.replace("+ 6_u8", "+ 7_u8");
+    fs::write(&src, &edit).unwrap();
+    let fresh = work.build("none").output().unwrap();
+    assert!(fresh.status.success(), "{fresh:?}");
+    let expected = work.0.join("fresh");
+    fs::rename(work.output(), &expected).unwrap();
+    for verify in [false, true] {
+        let mut cmd = work.build("none");
+        cmd.arg("--session");
+        if verify {
+            cmd.arg("--verify-reuse");
+        }
+        let mut child = cmd
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut reader = BufReader::new(child.stdout.take().unwrap());
+        for (source, compiled) in [(&text, 13), (&edit, 2)] {
+            fs::write(&src, source).unwrap();
+            writeln!(child.stdin.as_mut().unwrap(), "run").unwrap();
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            let row: Value = serde_json::from_str(&line).unwrap();
+            assert_eq!(row["status"], "pass", "{row}");
+            assert_eq!(row["codegen_compiled"], compiled, "{row}");
+            assert_eq!(row["codegen_reused"], 13 - compiled, "{row}");
+            assert_eq!(
+                row["codegen_compared"],
+                if verify { 13 - compiled } else { 0 },
+                "{row}"
+            );
+            if source == &edit {
+                assert!(fs::read(&expected).unwrap() == fs::read(work.output()).unwrap());
+                let panic = Command::new(work.output()).output().unwrap();
+                assert_eq!(panic.status.code(), Some(1), "{panic:?}");
+                assert!(panic.stdout.is_empty());
+                assert_eq!(
+                    String::from_utf8(panic.stderr).unwrap(),
+                    "anvl: program panicked: Overflow\n"
+                );
+            }
+            fs::rename(
+                work.output(),
+                work.0.join(format!("saved-{verify}-{compiled}")),
+            )
+            .unwrap();
+        }
+        assert!(child.wait().unwrap().success());
+        assert!(reader.fill_buf().unwrap().is_empty());
+    }
+}
+
+#[test]
 fn only_the_exact_development_form_can_start_a_build_session() {
     let work = Work::new();
     for (opt, flags) in [

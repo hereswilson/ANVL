@@ -181,8 +181,29 @@ pub fn lower_and_verify(
     limits: Limits,
     workers: NonZeroUsize,
 ) -> Result<VerifiedLoweredProgram, Error> {
+    verify_ordered(source, target, limits, workers, false)
+}
+
+/// A source-rechecking development package must reconstruct the same slots
+/// on fresh builds, resident builds and embedded admission.
+pub fn lower_and_verify_dev(
+    source: &VerifiedProgram,
+    target: Target,
+    limits: Limits,
+    workers: NonZeroUsize,
+) -> Result<VerifiedLoweredProgram, Error> {
+    verify_ordered(source, target, limits, workers, true)
+}
+
+fn verify_ordered(
+    source: &VerifiedProgram,
+    target: Target,
+    limits: Limits,
+    workers: NonZeroUsize,
+    visit_order: bool,
+) -> Result<VerifiedLoweredProgram, Error> {
     let representations = Representations::collect(source, limits)?;
-    let program = lower::lower_with(
+    let program = lower::lower_ordered(
         source,
         target,
         lower::Profile {
@@ -190,7 +211,7 @@ pub fn lower_and_verify(
             stream: false,
         },
         workers,
-        representations.work,
+        (representations.work, visit_order),
         |source, f, targets, _, scratch| {
             if source.function().subject() != &f.subject
                 || !lower::signature_matches(source, &representations, &f.signature)?

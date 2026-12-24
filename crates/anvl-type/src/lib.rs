@@ -6931,7 +6931,13 @@ fn check_modules_inner(
         .map(|(symbol, function)| (symbol.clone(), function.generic.effects.clone()))
         .collect::<BTreeMap<_, _>>();
     if let Some(cache) = cache.as_deref_mut() {
-        cache.prepare(inputs[0], limits, const_config, &functions_by_id);
+        cache.prepare(
+            inputs[0],
+            &resolved.modules()[0],
+            limits,
+            const_config,
+            &functions_by_id,
+        );
     }
     let mut check_bodies = |functions_by_id: &BTreeMap<Box<str>, SourceFunction>,
                             checker: &mut TypeChecker|

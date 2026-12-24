@@ -1,11 +1,41 @@
-# Resume work on an ordinary ANVL program
+# ANVL development plan
 
-[AGENTS.md](AGENTS.md) sets the current order of work and the checks for a
-compiler change. [VISION.md](VISION.md) explains how these small programs
+## Complete self-hosting first
+
+The [ANVL scanner and parser](examples/bootstrap/README.md) are standalone
+prototypes. Parsing their assembled source tests the grammar and node order;
+it does not make them the compiler front end. The edit pilot now matches fresh
+Rust parses for one missing binding pattern or a final `const` semicolon
+at EOF, including UTF-8 spans and the caller after repair. Strict execution
+still rejects both omissions. Broader recovery, lossless locations and
+incremental edits remain open before adopting the ANVL front end.
+
+The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
+redundant prefix parses and exposed a duplicate copy in recovery. It is not
+an [analyzer](research/feature-comparison-and-prospects-2026.md#complexity-regressions-in-the-bootstrap-front-end).
+The 128/256/512-declaration omit/repair trial now checks interpreter work
+and logical allocation growth with ASCII and Greek initials. Next trace
+actual scanner lookbacks through scalar lookup on the same inputs. Count
+decoded scalars before and after a test-only prefix rescan at each token.
+Require the warning to locate the extra work
+without changing tokens, node order, error locations or existing limits.
+
+Then move name resolution and dependencies, followed by types, ownership
+and effects, lowering and verification, and native backend integration and
+tooling. Check each replacement against independent results and failure
+cases. Self-hosting means the resulting compiler can compile its own sources.
+Keep Rust for bootstrap and recovery until the replacement is qualified,
+including reproducible agreement across successive stages and independent
+diverse compilation under [Decision 0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md).
+
+## Resume work on an ordinary ANVL program
+
+[AGENTS.md](AGENTS.md) sets the checks for a compiler change.
+[VISION.md](VISION.md) explains how these small programs
 relate to larger applications. Follow the [design handbook](DESIGN.md) to
 the relevant accepted decision when a program's intended behavior is unclear.
 
-## Find the first blocker
+### Find the first blocker
 
 On a feature branch, build the CLI from this checkout. Run both corpora
 from the repository root with that exact binary. These examples use Windows
@@ -17,7 +47,7 @@ python examples/basics/run.py target/release/anvl.exe --compare-lowered
 python examples/basics/run.py target/release/anvl.exe --dir examples/basics/programs --compare-lowered
 ```
 
-Start with one failing program in the highest priority area in AGENTS.md.
+Start with a failing program that blocks self-hosting or exposes a regression.
 If the existing cases pass, try a small ordinary program. For example,
 the [offer query](examples/offer-query/main.anvl) selects the cheapest
 eligible offer per requested group, breaking price ties by lower offer ID.
@@ -86,6 +116,9 @@ separate from software claims.
 
 ## Know when to stop
 
+- For dependency or boundary changes, apply [security review at the current
+  check level](SECURITY.md#security-in-the-existing-checks). Keep regression
+  cases with their owning layer and report unresolved findings before handoff.
 - Establish the expected answer independently. Separate provisional cases
   from defects in specified behavior. Reduce a failure to one feature and
   include a boundary case that would detect a plausible incorrect fix.

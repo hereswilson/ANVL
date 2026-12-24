@@ -559,6 +559,10 @@ and an addition. Comparing definition hashes alone would label untouched
 callers as edits when a dependency changed. The report separates changes in
 checked facts, including inferred effects, from local edits. It also flags
 contract edits and changes in generic copy counts.
+Parameter positions start at one. The report flags risk when a public
+function disappears, becomes private or changes its checked signature
+(including access modes or effects), generic arity or contracts. This is a review cue,
+not a versioning rule.
 
 The [report](crates/anvl-elaborate/src/bin/anvl/impact.rs) follows direct
 calls backwards in each version. Each edge identifies the versions where
@@ -566,6 +570,17 @@ it leads to a change. A possible path says nothing about which branch ran.
 Calls through function values remain unresolved. Dependencies through
 constants and types, runtime permissions and external callers are outside this
 analysis.
+
+The [resident body checker](crates/anvl-type/src/parallel_bodies.rs) uses
+checked references, including function values, independently of this report.
+One fixed-width change to parameter modes or explicit effects can preserve
+unrelated first-pass checks in a single module of non-generic functions
+with primitive signatures, explicit effects, no contracts and no imports.
+Names, parameter types, results, locations and checking configuration must
+stay fixed. Recheck the edited function and every body referencing it. Other
+header edits fall back to checking all bodies. Body-only edits still use
+per-function text and location checks. Effect propagation, SSA verification
+and admission retain their own checks.
 
 For each supplied case the CLI checks the reference and SSA observations
 within each version, then compares return values by ANVL equality or panic

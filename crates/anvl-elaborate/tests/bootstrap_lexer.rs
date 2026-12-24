@@ -73,8 +73,9 @@ fn run_with_limits(
     measure(compiled, src, limit, limits).0
 }
 
-#[derive(Debug)]
-struct Allocations {
+#[derive(Debug, Default)]
+struct InterpreterCosts {
+    transitions: u64,
     requests: usize,
     boxes: usize,
     text_bytes: u64,
@@ -85,7 +86,7 @@ fn measure(
     src: &str,
     limit: usize,
     limits: MachineLimits,
-) -> (String, Allocations) {
+) -> (String, InterpreterCosts) {
     let ctx = compiled.program.nominal_context().unwrap();
     let entry = compiled.program.entry();
     let CanonicalType::Function { parameters, .. } = ctx.function_type(entry).unwrap() else {
@@ -109,10 +110,11 @@ fn measure(
     let input = MachineInput::from_typed(args, [], [], limits, ctx, entry, TARGET, &mut budget)
         .unwrap()
         .with_sufficient_resources();
-    let result = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+    let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
         .unwrap()
-        .run()
-        .semantic_observation();
+        .run();
+    let transitions = direct.audit().transitions();
+    let result = direct.into_semantic_observation();
     let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
         .unwrap()
         .run();
@@ -125,7 +127,8 @@ fn measure(
         );
     };
     // Language-level requests, independent of the backing host allocator.
-    let mut costs = Allocations {
+    let mut costs = InterpreterCosts {
+        transitions,
         requests: result.allocation_events().len(),
         boxes: 0,
         text_bytes: 0,
@@ -321,6 +324,184 @@ fn scanner_reads_its_own_source() {
 }
 
 #[test]
+#[ignore = "parser growth diagnostic in both interpreters, run in release mode"]
+fn parser_cost_growth() {
+    let parser = compile(&bootstrap::program("parse"));
+    let recovery = compile(&bootstrap::program("recover"));
+    // Hand-derived postorder for a nullary function returning an integer literal.
+    let literal = concat!(
+        "integer_literal\nliteral\nprimary\npostfix\nunary\nmultiplicative\nadditive\n",
+        "shift\nbit_and\nbit_xor\nbit_or\ncomparison\nequality\nlogical_and\n",
+        "logical_or\nexpression\n",
+    );
+    let end = "block\nfunction_decl\nitem\n";
+    let item = format!("identifier\nidentifier\npath\nprimary_type\ntype\n{literal}{end}");
+    let check = |program: &Compilation, mode, src: &str, expected: &str| {
+        assert_eq!(bootstrap::reference(mode, src).unwrap(), expected);
+        let (out, costs) = measure(program, src, 65_536, whole_source_limits());
+        assert_eq!(out, expected);
+        costs
+    };
+    let mut oversized = Vec::new();
+    for (case, trivia) in [("plain", ""), ("unicode", "// π\n")] {
+        let mut src = String::new();
+        let mut nodes = String::new();
+        let mut single = Vec::new();
+        let mut repeated = Vec::new();
+        let mut total = InterpreterCosts::default();
+        for n in 1..=32 {
+            src.push_str(&format!("{trivia}fn f{n:02}() -> u8 {{ 1_u8 }}\n"));
+            nodes.push_str(&item);
+            let costs = check(&parser, "parse", &src, &format!("{nodes}source_file"));
+            // Fault: parse every complete prefix and keep only the last tree.
+            // Each prefix is measured once, including its own startup and EOF.
+            total.transitions += costs.transitions;
+            total.requests += costs.requests;
+            total.boxes += costs.boxes;
+            total.text_bytes += costs.text_bytes;
+            if matches!(n, 8 | 16 | 32) {
+                single.push(costs.transitions);
+                repeated.push(total.transitions);
+                eprintln!(
+                    "{case} functions={n} bytes={} single={costs:?} all_prefixes={total:?}",
+                    src.len()
+                );
+            } else if n != 23 {
+                continue;
+            }
+
+            // Same source length and token positions after '='. Compare only
+            // within recovery mode, including the diagnostic and its output.
+            let keyword = if n == 23 { "var" } else { "let" };
+            let tree = format!(
+                "{nodes}identifier\npattern\n{literal}{keyword}_statement\nstatement\n{end}source_file"
+            );
+            let [clean, missing] = [("clean", "_"), ("missing", " ")].map(|(label, pattern)| {
+                let input = format!("{src}fn g() {{ {keyword} {pattern} = 1_u8; }}");
+                let at = src.len() + 15;
+                assert_eq!(&input[at..=at], "=");
+                let header = if label == "missing" {
+                    format!(
+                        "P1101 {at} {at} expected underscore found assign {at} {}\n",
+                        at + 1
+                    )
+                } else {
+                    String::new()
+                };
+                let suffix = check(&recovery, "recover", &input, &format!("{header}{tree}"));
+                eprintln!(
+                    "{case} functions={n} {keyword} suffix={label} bytes={} {suffix:?}",
+                    input.len()
+                );
+                suffix
+            });
+            // Allow one extra tree for the combined result, plus 512 bytes
+            // for formatting the short header. A second tree cannot fit.
+            if missing.text_bytes > clean.text_bytes + tree.len() as u64 + 512 {
+                oversized.push((case, n, tree.len(), clean.text_bytes, missing.text_bytes));
+            }
+        }
+        for (path, samples, expected) in
+            [("single", single, false), ("all_prefixes", repeated, true)]
+        {
+            // A finite signal, not a complexity bound or a timing threshold.
+            assert_eq!(samples.len(), 3);
+            let warning = samples.windows(2).all(|w| w[1] > 3 * w[0]);
+            eprintln!(
+                "{case} path={path} transitions={samples:?} both_doublings_over_3x={warning}"
+            );
+            assert_eq!(warning, expected, "{case} path={path}");
+        }
+    }
+    assert!(oversized.is_empty(), "excess recovery text: {oversized:?}");
+}
+
+#[test]
+#[ignore = "large declaration edits in both interpreters, run in release mode"]
+fn const_edit_cost_growth() {
+    let scan = scanner();
+    let recover = compile(&bootstrap::program("recover"));
+    // One scalar plus three digits per distinct name. Vary only that scalar.
+    for (prefix, width) in [('x', 4), ('π', 5)] {
+        let mut previous: Option<Vec<InterpreterCosts>> = None;
+        for n in [128, 256, 512] {
+            let mut src = (1..=n)
+                .map(|i| format!("const {prefix}{i:03}: u8 = 1_u8;"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let token = format!(
+                "token kw_const 5\ntrivia horizontal_whitespace 1\ntoken identifier {width}\n\
+                 token colon 1\ntrivia horizontal_whitespace 1\ntoken identifier 2\n\
+                 trivia horizontal_whitespace 1\ntoken assign 1\ntrivia horizontal_whitespace 1\n\
+                 token integer_literal 4\n"
+            );
+            let tokens = format!("{token}token semicolon 1\ntrivia line_break 1\n").repeat(n - 1);
+            let tree = format!("{}source_file", CONST_ITEM.repeat(n));
+            assert_eq!(src.pop(), Some(';'));
+            let at = (19 + width) * n - 2;
+            assert_eq!(src.len(), at);
+            let mut samples = Vec::new();
+            for (edit, semi, header) in [
+                (
+                    "omit",
+                    "",
+                    format!("P1101 {at} {at} expected semicolon found eof {at} {at}\n"),
+                ),
+                ("repair", "token semicolon 1\n", String::new()),
+            ] {
+                if edit == "repair" {
+                    src.push(';');
+                }
+                for (program, mode, expected) in [
+                    (&scan, "scan", format!("{tokens}{token}{semi}token eof 0")),
+                    (&recover, "recover", format!("{header}{tree}")),
+                ] {
+                    assert_eq!(bootstrap::reference(mode, &src).unwrap(), expected);
+                    let (actual, cost) = measure(program, &src, 65_536, whole_source_limits());
+                    assert_eq!(actual.len(), expected.len());
+                    assert_eq!(actual, expected);
+                    eprintln!(
+                        "const {prefix} {n} {edit} {mode} bytes={} {cost:?}",
+                        src.len()
+                    );
+                    samples.push(cost);
+                }
+            }
+            if let Some(prior) = previous {
+                assert_eq!(samples.len(), 4);
+                for (a, b) in std::iter::zip(prior, &samples) {
+                    assert!(
+                        b.transitions <= 3 * a.transitions
+                            && b.requests <= 3 * a.requests
+                            && b.boxes <= 3 * a.boxes
+                            && b.text_bytes <= 3 * a.text_bytes,
+                        "{prefix} {n}: {a:?} -> {b:?}"
+                    );
+                }
+            }
+            previous = Some(samples);
+        }
+    }
+}
+
+#[test]
+#[ignore = "assembled parser in both interpreters, run in release mode"]
+fn parser_reads_its_complete_program() {
+    let src = bootstrap::program("parse");
+    assert!(src.len() <= 65_536, "assembled parser: {} bytes", src.len());
+    let expected =
+        bootstrap::reference("parse", &src).expect("complete Rust parse without recovery");
+    assert!(!expected.is_empty());
+    let (output, costs) = measure(&compile(&src), &src, 65_536, whole_source_limits());
+    assert_eq!(output, expected);
+    eprintln!(
+        "assembled parser: {} bytes, {} nodes, {costs:?}",
+        src.len(),
+        output.lines().count()
+    );
+}
+
+#[test]
 #[ignore = "whole-source parses in two interpreters, run in release mode with --include-ignored"]
 fn parser_reads_its_own_source_and_the_lexer() {
     let compiled = compile(&bootstrap::program("parse"));
@@ -395,6 +576,29 @@ fn scanner_matches_frozen_spans_names_and_diagnostics() {
         count += 1;
     }
     assert!(count >= 9);
+}
+
+#[test]
+fn unicode_identifier_edges_match_the_rust_scanner() {
+    let compiled = scanner();
+    let src = "a\u{80} \u{a9}\u{aa}\u{ab} \u{b7}x a\u{b7} \u{300} x\u{300} \u{3b1} \u{10940} x\u{e0100} x\u{e01ef}\u{e01f0} \u{10ffff}".repeat(8);
+    let start = std::time::Instant::now();
+    let (output, costs) = measure(&compiled, &src, 65536, whole_source_limits());
+    eprintln!(
+        "Unicode {} bytes: {:?}, {costs:?}",
+        src.len(),
+        start.elapsed()
+    );
+    let stream = compare_output(&src, 65536, &output);
+    assert!(!stream.diagnostics.is_empty());
+    // ASCII x plus either endpoint of the supplementary variation selectors.
+    assert_eq!(
+        output
+            .lines()
+            .filter(|s| *s == "token identifier 5")
+            .count(),
+        16
+    );
 }
 
 #[test]
@@ -525,6 +729,112 @@ fn normalized_values_preserve_byte_offsets_and_skip_invalid_tokens() {
             bootstrap::reference("values", src).unwrap(),
             "{src:?}"
         );
+    }
+}
+
+#[test]
+fn bootstrap_array_type_depth_stops_at_the_first_over_budget_token() {
+    // Depth zero is the outer type. The scalar at depth 23 still fits.
+    let alias = |n| format!("type X={}u8{};", "[".repeat(n), ";1]".repeat(n));
+    let tree = |n| {
+        format!(
+            "identifier\nidentifier\npath\nprimary_type\ntype\n{}type_alias\nitem\nsource_file",
+            "integer_literal\narray_type\nprimary_type\ntype\n".repeat(n)
+        )
+    };
+    let (fits, exceeds) = (alias(23), alias(24));
+    // Both are grammatical under the Rust parser's separate limits.
+    assert_eq!(&exceeds[31..33], "u8");
+    for mode in ["parse", "recover"] {
+        let parser = compile(&bootstrap::program(mode));
+        assert_eq!(bootstrap::reference(mode, &fits).unwrap(), tree(23));
+        assert_eq!(bootstrap::reference(mode, &exceeds).unwrap(), tree(24));
+        assert_eq!(run(&parser, &fits, 65536), tree(23));
+        assert_eq!(run(&parser, &exceeds, 65536), "error 33");
+        assert_eq!(run(&parser, &fits, 65536), tree(23));
+    }
+}
+
+const CONST_ITEM: &str = concat!(
+    "identifier\nidentifier\npath\nprimary_type\ntype\ninteger_literal\nliteral\n",
+    "primary\npostfix\nunary\nmultiplicative\nadditive\nshift\nbit_and\nbit_xor\n",
+    "bit_or\ncomparison\nequality\nlogical_and\nlogical_or\nexpression\nconst_decl\nitem\n",
+);
+
+#[test]
+fn recover_only_one_const_semicolon_at_eof() {
+    let strict = compile(&bootstrap::program("parse"));
+    let recovery = compile(&bootstrap::program("recover"));
+    let tree = format!("{CONST_ITEM}source_file");
+    let declaration = "const x001: u8 = 1_u8";
+    for (suffix, at) in [("", 21), ("\r\n", 23), (" /*é*/\r\n", 30)] {
+        let missing = format!("{declaration}{suffix}");
+        assert_eq!(missing.len(), at);
+        let expected = format!("P1101 {at} {at} expected semicolon found eof {at} {at}\n{tree}");
+        assert!(bootstrap::reference("parse", &missing).is_none());
+        assert_eq!(run(&strict, &missing, 65536), format!("error {at}"));
+        assert_eq!(run(&recovery, &missing, 65536), expected);
+        assert_eq!(bootstrap::reference("recover", &missing).unwrap(), expected);
+        let repaired = format!("{declaration};{suffix}");
+        for (mode, compiled) in [("parse", &strict), ("recover", &recovery)] {
+            assert_eq!(bootstrap::reference(mode, &repaired).unwrap(), tree);
+            assert_eq!(run(compiled, &repaired, 65536), tree);
+        }
+    }
+    for (src, end) in [
+        ("const x001: u8 = 1_u8,", 22),
+        ("const x001: u8 = 1_u8 const y: u8 = 2_u8;", 27),
+        ("type X = u8", 11),
+        ("module a", 8),
+        ("const x: u8 =", 13),
+        ("fn f() { let = 0; } const x: u8 = 1", 35),
+    ] {
+        assert!(bootstrap::reference("recover", src).is_none(), "{src}");
+        assert_eq!(run(&recovery, src, 65536), format!("error {end}"), "{src}");
+    }
+}
+
+#[test]
+fn recover_binding_only_before_assign_and_keep_the_caller() {
+    let compiled = compile(&bootstrap::program("recover"));
+    let strict = compile(&bootstrap::program("parse"));
+    let base = "module main;\n// π\nfn helper() -> u8 {\n    let = 0_u8;\n}\nfn main() -> u8 { helper() }\n";
+    for (src, start) in [
+        (base.to_owned(), 47),
+        (base.replace('\n', "\r\n"), 50),
+        (base.replace("let =", "let /*é*/ ="), 54),
+        (base.replace("let", "var"), 47),
+    ] {
+        let end = start + 1;
+        assert_eq!(&src[start..end], "=");
+        let expected = bootstrap::reference("recover", &src).unwrap();
+        let (line, nodes) = expected.split_once('\n').unwrap();
+        assert_eq!(
+            line,
+            format!("P1101 {start} {start} expected underscore found assign {start} {end}")
+        );
+        assert_eq!(nodes.matches("function_decl\nitem\n").count(), 2);
+        assert!(nodes.contains("call_suffix\n") && nodes.ends_with("source_file"));
+        assert!(bootstrap::reference("parse", &src).is_none());
+        assert_eq!(run(&strict, &src, 65536), format!("error {end}"));
+        assert_eq!(run(&compiled, &src, 65536), expected);
+    }
+    let nested = "fn f(x: Option<Result<u8,u8>>) { let = x; }";
+    assert_eq!(
+        run(&compiled, nested, 65536),
+        bootstrap::reference("recover", nested).unwrap()
+    );
+    for bad in [
+        "fn f() { let",
+        "fn f() { let =",
+        "fn f() { let = ; }",
+        "fn f() { let = 0; var = 1; }",
+        "fn f() { let = 0; } fn caller( { }",
+        "fn f() { let = 0; } /*",
+        "fn f() { let x = ; }",
+    ] {
+        assert!(bootstrap::reference("recover", bad).is_none(), "{bad}");
+        assert!(run(&compiled, bad, 65536).starts_with("error "), "{bad}");
     }
 }
 

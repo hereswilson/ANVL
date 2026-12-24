@@ -315,15 +315,15 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-wasm/tests/component.rs BF2FDA34A92725A5D10261FE8EC5474946E9A0FBCE719018A1E53F19C603B7D9 -->
 <!-- test crates/anvl-wasm/tests/component_source.rs 21834D3A768706130CB65E2D461AE20AD7EACC784445DAF61D98BE4864DBBCC5 -->
 <!-- test crates/anvl-native/tests/shared_scalar.rs 952E64F555D728CA629DFE629FD421240800DE7EEA75596146CC4ED26CB055E2 -->
-<!-- test crates/anvl-native/tests/shared_function.rs CB331F04AC60FA6AB098B2460D4CABBB1E3A2BA8EE53C3AF977F292BADA34523 -->
+<!-- test crates/anvl-native/tests/shared_function.rs 95FBA5F970587B6862F72F21BE3AAAD92496C026984F4F48C7A6B83BB5F3C3A6 -->
 <!-- test crates/anvl-native/tests/shared_aggregate.rs 51A050F50616AEA8B611E6310580F7A789572F15C4B98DA8EED09E9782CDF848 -->
-<!-- test crates/anvl-elaborate/tests/cli.rs CA324E1AA346D54B70FEB18AA709D9A85DA0721ADA0ED0BC6DF4A8D4E77FBE86 -->
+<!-- test crates/anvl-elaborate/tests/cli.rs E72FA2366B47C76EBF11EAA991E11869A21C3EF18DE3F5882AE2B615FE6B9514 -->
 <!-- test crates/anvl-native/tests/native_scalar.rs 9AB60E683CF335A194952F1C374A4510ABC0BACB38C257631C261DFC0F35F55B -->
 <!-- test crates/anvl-elaborate/tests/standalone.rs 06969330E93D393325E2BF594357184B2C8B60B94E1F8A9612CB0A461408AAA8 -->
 <!-- test crates/anvl-elaborate/tests/arm64.rs 8F812923DB619E527FCEFB944D55249E621EE9D1BB9FD69F8B02D499F084585F -->
 <!-- test crates/anvl-elaborate/tests/llvm_host.rs 22F51675DC34671438F0F34336F13EA10180253C6B5609E91250046148880198 -->
 <!-- test crates/anvl-elaborate/tests/llvm.rs 613F88159FAA94639236A0F1BBAB3479E4C61BBE777C67DE953F99CF45CA6FBD -->
-<!-- test crates/anvl-elaborate/tests/programs.rs BD777DD65A96A93CC02D69855B57585CC3BBCD04F486AAAAF5AEED7B82EFD24D -->
+<!-- test crates/anvl-elaborate/tests/programs.rs 9E6CE4B8C5CF49A8B53DAB91BD094451E020A40EF41FA9B1F9182A6430CFB960 -->
 
 <details>
 <summary>Original milestone exit gates and parallel workstreams from guide §§65 and 83</summary>
@@ -458,6 +458,43 @@ Statuses come directly from task cards. Dependency warnings also appear for comp
 ## Current application execution
 
 Owner: [LOG delivery plan](experiments/log-cli-001/plan.md#current-execution). Only its current section is reproduced; dated evidence stays dated.
+
+### Native stream and standalone peers — 2026-12-22 (F417)
+
+F416 Windows LOG 4,096 groups took 43.44 ms median resume-to-exit versus 12.73 ms
+checked Rust and 10.72 ms Go (16 measured launches per cell). Profile parsing,
+accounting and data movement there first, then CSV. Count dynamic proof and meter
+site visits. Grouped debits must preserve first failing limits, prefix counters
+and peaks, panic order and output. Require one-short, exact-fit and intervening
+overflow controls and retain ordered fallback.
+
+Blood v0.0.19 is a separate Linux standalone peer without ANVL resource accounting.
+Compare on the same OS and preserve containment differences. Partial OS write
+failure remains unverified for Blood CSV. Keep exact fixtures, stops and diagnostics.
+
+### CSV admission boundary — 2026-12-21 (F299)
+
+Windows release, W64, supplied handles, `ElementChargeV2`. Replay the
+[323-row controls](crates/anvl-host/tests/log_cli_adapter.rs#L599)
+with the F163 command below. For the two scratch holdouts (not permanent
+tests), use the same `csv_delivery` profile with one-byte reads: `name,value\n`
+then **n** copies of `a,0\n`. Check each write against `{"name":"a","value":0}\n`
+and require empty stderr. Counts below are reads/writes/stdout bytes/flushes
+and host attempts/dispatches/responses.
+
+| Rows and mode | Observed admission nodes | I/O | Calls | Outcome |
+|---|---:|---|---|---|
+| 323 default Shared | 16,000,000 | 1116/276/6348/0 | 1392/1392/1391 | Response stop, ordinal 1391 |
+| 323 opt-in SharedBuffers | 6,698,119 | 1304/323/7429/1 | 1628/1628/1628 | Validated u8 zero |
+| 775 opt-in | 15,980,391 | 3112/775/17825/1 | 3888/3888/3888 | Validated u8 zero |
+| 776 opt-in | 16,000,000 | 3115/775/17825/0 | 3891/3890/3890 | Request stop, ordinal 3890, before the final write |
+
+Opt-in completion costs `19,804 + (11 + 4n) × 4,107 + n × 4,108 + 10`
+nodes (setup, data, writes, EOF and flush): **16,000,927 projected** at
+776, not the [historical F161 success](experiments/log-cli-001/results.json). Both stops verified
+the expected `Admission(Limit(Nodes))` boundary and `HostRequestMismatch`
+marker, not successful delivery. This is not a CLI or general row limit.
+No activation, charge or limit change. See [performance priorities](examples/basics/PERFORMANCE-GOALS.md#work-to-verify-next).
 
 ### CSV byte traversal and row output — 2026-12-19 (F200)
 

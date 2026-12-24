@@ -16,8 +16,13 @@ mistake and predict how the program behaves on its next input. The
 [README](README.md) has programs to try. The [design handbook](DESIGN.md)
 connects the design to its evidence and open questions.
 
-## A path from programs to a toolchain
+## A path to a self-hosted toolchain
 
+- **Complete self-hosting first.** Use ANVL to build its own compiler.
+  The [development plan](PLAN.md#complete-self-hosting-first) starts with
+  the standalone front end and separates adoption from qualification.
+  Rust stays available for comparison and recovery under
+  [Decision 0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md).
 - **Everyday use.** Make small programs practical, including boundary inputs,
   clear failures and useful error locations. A missing operation discovered
   while building a program gives the compiler a concrete test case.
@@ -25,9 +30,6 @@ connects the design to its evidence and open questions.
   builds while preserving specified behavior. The [performance goals](examples/basics/PERFORMANCE-GOALS.md)
   describe targets. Compare equivalent work on the same machine and report
   failed comparisons too.
-- **Self-hosting.** Rust bootstraps the current implementation. The longer
-  goal is an ANVL toolchain written in ANVL, with the transition described in
-  [Decision 0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md).
 
 ## One language, different constraints
 

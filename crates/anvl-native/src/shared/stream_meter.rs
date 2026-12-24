@@ -105,6 +105,30 @@ fn accumulate(sum: [i64; 5], row: [i64; 6]) -> Option<[i64; 5]> {
         .then_some(next)
 }
 
+#[derive(Default)]
+struct Events {
+    ids: BTreeMap<[i64; 6], u32>,
+    rows: Vec<[i64; 6]>,
+    indices: Vec<u32>,
+    shadow: Vec<u32>,
+    self_call: Vec<u8>,
+}
+
+impl Events {
+    fn push(&mut self, row: [i64; 6], overlap: u32, enter: bool) -> Result<(), Error> {
+        let next = u32::try_from(self.rows.len()).map_err(|_| Error::Limit("stream events"))?;
+        let id = self.ids.entry(row).or_insert_with(|| {
+            self.rows.push(row);
+            next
+        });
+        // Frame corrections belong to occurrences, not dictionary entries.
+        self.indices.push(*id);
+        self.shadow.push(overlap);
+        self.self_call.push(u8::from(enter));
+        Ok(())
+    }
+}
+
 pub(super) fn hooks(
     p: &LoweredProgram,
     source: &VerifiedProgram,
@@ -125,10 +149,8 @@ pub(super) fn hooks(
         return Err(Error::Invalid("stream charge entry"));
     }
     let mut hooks = Hooks::new();
-    let mut rows = String::from("static const int64_t csv_events[][6] = {\n");
+    let mut fixed = Events::default();
     let mut offsets = vec![0u32];
-    let mut shadow = Vec::new();
-    let mut self_call = Vec::new();
     let mut slow = Vec::new();
     for f in &p.functions {
         let recursive = charges.is_recursive(&f.subject);
@@ -150,7 +172,7 @@ pub(super) fn hooks(
                 }
                 let mut sum = (!recursive).then_some([0; 5]);
                 while let Some(Event::Fixed(row)) = events.get(i) {
-                    let [t, e, b, c, l, k] = *row;
+                    let [_, _, _, _, l, k] = *row;
                     let (overlap, enter) = charges.recursive_locals(&f.subject, block, pos, i);
                     if i64::from(overlap) > l
                         || (enter && k != 1)
@@ -159,15 +181,15 @@ pub(super) fn hooks(
                         return Err(Error::Invalid("stream recursive frame"));
                     }
                     sum = sum.and_then(|s| accumulate(s, *row));
-                    writeln!(rows, " {{{t},{e},{b},{c},{l},{k}}},").unwrap();
-                    shadow.push(overlap);
-                    self_call.push(u8::from(enter));
+                    fixed.push(*row, overlap, enter)?;
                     i += 1;
                 }
                 group.push(Hook::Tick(slow.len(), sum));
                 slow.push(u8::from(recursive));
-                offsets
-                    .push(u32::try_from(shadow.len()).map_err(|_| Error::Limit("stream events"))?);
+                offsets.push(
+                    u32::try_from(fixed.indices.len())
+                        .map_err(|_| Error::Limit("stream events"))?,
+                );
             }
             if hooks.insert((f.source_index, block, pos), group).is_some() {
                 return Err(Error::Invalid("duplicate stream point"));
@@ -177,10 +199,15 @@ pub(super) fn hooks(
     if slow.is_empty() {
         return Err(Error::Invalid("empty stream meter"));
     }
+    let mut rows = String::from("static const int64_t csv_events[][6] = {\n");
+    for [t, e, b, c, l, k] in fixed.rows {
+        writeln!(rows, " {{{t},{e},{b},{c},{l},{k}}},").unwrap();
+    }
     rows.push_str("};\n");
+    table(&mut rows, "uint32_t csv_indices", &fixed.indices);
     table(&mut rows, "uint32_t csv_offsets", &offsets);
-    table(&mut rows, "uint32_t csv_shadow", &shadow);
-    table(&mut rows, "uint8_t csv_self", &self_call);
+    table(&mut rows, "uint32_t csv_shadow", &fixed.shadow);
+    table(&mut rows, "uint8_t csv_self", &fixed.self_call);
     table(&mut rows, "uint8_t csv_slow", &slow);
     Ok((hooks, rows))
 }
@@ -194,4 +221,21 @@ fn table(out: &mut String, declaration: &str, data: &[impl std::fmt::Display]) {
         out.push('\n');
     }
     out.push_str("};\n");
+}
+
+#[test]
+fn stream_meter_preserves_occurrence_order_and_frame_corrections() {
+    let enter = [0, 0, 0, 3, 4, 1];
+    let exit = [0, 0, 0, 3, 4, 2];
+    let charge = [0, 1, 8, 0, 0, 0];
+    let mut fixed = Events::default();
+    fixed.push(enter, 0, false).unwrap();
+    fixed.push(charge, 0, false).unwrap();
+    fixed.push(exit, 2, false).unwrap();
+    fixed.push(enter, 3, true).unwrap();
+    fixed.push(exit, 0, false).unwrap();
+    assert_eq!(fixed.rows, [enter, charge, exit]);
+    assert_eq!(fixed.indices, [0, 1, 2, 0, 2]);
+    assert_eq!(fixed.shadow, [0, 0, 2, 3, 0]);
+    assert_eq!(fixed.self_call, [0, 0, 0, 1, 0]);
 }

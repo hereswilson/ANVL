@@ -81,6 +81,67 @@ def exercise(cli, rust, folder):
                       "1:1: CLI0001: signature is not yet supported by source execution.")
             invoke(run, 1, f"anvl: source admission failed: {src}:{reason}\n".encode())
         print(stage, hashlib.sha256(src.read_bytes()).hexdigest(), "matched")
+    recovery(cli, rust, src, prefix, caller)
+
+
+def recovery(cli, rust, src, prefix, caller):
+    parser = src.with_name("recover.anvl")
+    parser.write_bytes(invoke([rust, "recover"]))
+    parse = [cli, "run", parser, "--std", "--compare-lowered", "--input", src]
+    reference = [rust, "recover", src]
+    raw = prefix + b"let = 0_u8;" + caller
+    for stage, data, keyword, start in (
+        ("let", raw, "let", 47),
+        ("crlf", raw.replace(b"\n", b"\r\n"), "let", 50),
+        ("comment", raw.replace(b"let =", "let /*é*/ =".encode()), "let", 54),
+        ("var", raw.replace(b"let", b"var"), "var", 47),
+    ):
+        src.write_bytes(data)
+        compare(stage + " token", data[start:start+1], b"=")
+        header = f"P1101 {start} {start} expected underscore found assign {start} {start+1}\n"
+        expected = header.encode() + postorder(f"pattern {NUMBER} {keyword}_statement statement")
+        compare(stage + " Rust recovery", invoke(reference), expected)
+        compare(stage + " ANVL recovery", invoke(parse, lowered=True), expected + b"\n")
+        print(stage, header.strip(), "and full postorder matched")
+
+    for stage, data in (("eof", prefix + b"let ="), ("bad suffix", raw + b"fn")):
+        src.write_bytes(data)
+        invoke(reference, 1, f"no accepted Rust projection for {src}\n".encode())
+        compare(stage, invoke(parse, lowered=True), f"error {len(data)}\n".encode())
+        print(stage, "rejected")
+
+    src.write_bytes(prefix + b"((43_u8))".ljust(11) + caller)
+    expected = postorder(f"{NUMBER} {GROUP} {GROUP}")
+    compare("Rust repair", invoke(reference), expected)
+    compare("ANVL repair", invoke(parse, lowered=True), expected + b"\n")
+    compare("repaired caller", invoke([cli, "run", src, "--compare-lowered"], lowered=True), b"43\n")
+    print("repair: clean tree and caller 43 matched")
+    const_edit(cli, rust, src, parse, reference)
+
+
+def const_edit(cli, rust, src, recover, reference):
+    strict = [cli, "run", src.with_name("parser.anvl"), "--std", "--compare-lowered", "--input", src]
+    run = [cli, "run", src, "--compare-lowered"]
+    # The earlier caller reads the final declaration. Repair only its terminator.
+    body = b"module main;\nfn main() -> u8 { x001 }\nconst x001: u8 = 43_u8"
+    words = (f"identifier path module_decl {SIGNATURE} identifier path path_primary {EXPR} "
+             f"{END} {SIGNATURE} {NUMBER} const_decl item source_file")
+    tree = b"\n".join(words.encode("ascii").split())
+    for suffix, at, location in [(b"", 60, "3:23"), (" /*é*/\r\n".encode(), 69, "4:1")]:
+        src.write_bytes(body + suffix)
+        compare("const EOF", src.stat().st_size, at)
+        diagnostic = f"P1101 {at} {at} expected semicolon found eof {at} {at}\n".encode()
+        invoke([rust, "parse", src], 1, f"no accepted Rust projection for {src}\n".encode())
+        compare("strict omission", invoke(strict, lowered=True), f"error {at}\n".encode())
+        compare("Rust insertion", invoke(reference), diagnostic + tree)
+        compare("ANVL insertion", invoke(recover, lowered=True), diagnostic + tree + b"\n")
+        invoke(run, 1, f"anvl: source admission failed: {src}:{location}: P1101: Expected semicolon.\n".encode())
+        src.write_bytes(body + b";" + suffix)
+        for mode, command in (("parse", strict), ("recover", recover)):
+            compare(mode + " Rust repair", invoke([rust, mode, src]), tree)
+            compare(mode + " ANVL repair", invoke(command, lowered=True), tree + b"\n")
+        compare("repaired const caller", invoke(run, lowered=True), b"43\n")
+        print("const", diagnostic.decode().strip(), "rejected; repaired caller 43 matched")
 
 
 def main():
@@ -93,7 +154,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="parse-edit-") as folder:
         exercise(*tools, Path(folder))
     compare("tool identities", [hashlib.sha256(path.read_bytes()).hexdigest() for path in tools], pins)
-    print("5 fresh comparisons passed", *pins)
+    print("5 strict, 7 binding and 2 const omit/repair pairs passed", *pins)
 
 
 if __name__ == "__main__":

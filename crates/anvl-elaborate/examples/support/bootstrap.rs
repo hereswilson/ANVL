@@ -1,7 +1,8 @@
 //! Share the exact ANVL source and Rust comparison format between tests and native runs.
+use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{
-    LexLimits, LexicalKind, NodeKind, NormalizedValue, ParseLimits, SourceText, SyntaxNode,
-    TreeLimits, lex, parse,
+    LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, ParseLimits, SourceText,
+    SyntaxNode, TreeLimits, lex, parse,
 };
 use std::{fmt::Write, fs, path::Path};
 
@@ -12,8 +13,8 @@ pub fn program(mode: &str) -> String {
     let fragments: &[&str] = match mode {
         "scan" => return scanner,
         "values" => &["nfc.anvl", "literals.anvl", "values.anvl"],
-        "parse" => &["parser.anvl"],
-        _ => panic!("expected scan, values or parse"),
+        "parse" | "recover" => &["parser.anvl"],
+        _ => panic!("expected scan, values, parse or recover"),
     };
     let mut source = scanner.replacen("fn main(", "fn scanner_main(", 1);
     for part in fragments {
@@ -41,14 +42,55 @@ fn postorder(node: &SyntaxNode, out: &mut String) {
     out.push_str(kind.as_str());
 }
 
-// Native comparisons cover accepted source. Recovery and diagnostic order
-// are checked independently in the integration tests.
+// Only project one insertion in the supported context, not an arbitrary
+// recovered tree with a similar first diagnostic.
+fn insertion_diagnostic(
+    parsed: &anvl_syntax::Parsed,
+    lexed: &anvl_syntax::Lexed,
+) -> Option<String> {
+    let [d] = parsed.diagnostics() else {
+        return None;
+    };
+    if d.code != "P1101" || d.span.start != d.span.end {
+        return None;
+    }
+    let (expected, found_kind) = (d.expected?, d.found?);
+    let missing = parsed
+        .root()
+        .tokens()
+        .find(|t| t.leaf_kind() == LeafKind::Missing(expected))?;
+    match (expected, found_kind) {
+        (TokenKind::Underscore, TokenKind::Assign)
+            if matches!(
+                missing.parent().parent()?.kind(),
+                NodeKind::Syntax(SyntaxKind::LetStatement | SyntaxKind::VarStatement)
+            ) => {}
+        (TokenKind::Semicolon, TokenKind::Eof)
+            if missing.parent().kind() == NodeKind::Syntax(SyntaxKind::ConstDecl) => {}
+        _ => return None,
+    }
+    let found = lexed
+        .items()
+        .iter()
+        .find(|t| t.span.start == d.span.start && t.kind == LexicalKind::Token(found_kind))?;
+    Some(format!(
+        "{} {} {} expected {} found {} {} {}",
+        d.code,
+        d.span.start,
+        d.span.end,
+        expected.as_str(),
+        found_kind.as_str(),
+        found.span.start,
+        found.span.end
+    ))
+}
+
 pub fn reference(mode: &str, input: &str) -> Option<String> {
     let source = SourceText::new(input.as_bytes());
     let lexed = lex(&source, LexLimits::new(65536)).ok()?;
     let mut out = String::new();
     match mode {
-        "parse" => {
+        "parse" | "recover" => {
             let limits = ParseLimits::new(
                 2_000_000,
                 500_000,
@@ -58,8 +100,14 @@ pub fn reference(mode: &str, input: &str) -> Option<String> {
             let parsed = parse(&source, &lexed, limits).unwrap();
             // Typed holes have a syntax node even though the compiler
             // refuses to build a program that still contains one.
-            if !parsed.is_complete() || !parsed.is_lexically_accepted() || parsed.recovered() {
+            if !parsed.is_complete() || !parsed.is_lexically_accepted() {
                 return None;
+            }
+            if parsed.recovered() {
+                if mode != "recover" {
+                    return None;
+                }
+                out = insertion_diagnostic(&parsed, &lexed)?;
             }
             postorder(&parsed.root(), &mut out);
         }
@@ -108,7 +156,7 @@ pub fn reference(mode: &str, input: &str) -> Option<String> {
                 write!(out, "{kind} {name} {}", item.span.end - item.span.start).unwrap();
             }
         }
-        _ => panic!("expected scan, values or parse"),
+        _ => panic!("expected scan, values, parse or recover"),
     }
     Some(out)
 }

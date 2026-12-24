@@ -1,15 +1,26 @@
 // Streaming recursive-descent parser. Each line is a completed syntax node
 // in postorder. On first failure, discard the partial tree and return the
 // exclusive byte end of the offending token. EOF is at the input length.
-struct Parser { cur: Cursor, kind: text, }
+// Both insertions follow a keyword, so zero means no repair.
+struct Parser { cur: Cursor, kind: text, start: usize, recoverable: bool, insertion: usize, }
+
+fn recover(src: text) -> text !{alloc, panic} {
+    parse_source(src, true)
+}
 
 fn parse(src: text) -> text !{alloc, panic} {
+    parse_source(src, false)
+}
+
+fn parse_source(src: text, recoverable: bool) -> text !{alloc, panic} {
     if text::byte_len(src) > 65536_usize {
         return text::concat("error ", builder_decimal(u64(text::byte_len(src))));
     };
     var cur = Cursor { pos: 0_usize, offset: 0_usize };
-    let first = next_token(src, inout cur);
-    var p = Parser { cur: cur, kind: take first };
+    var start = 0_usize;
+    let first = next_token_span(src, inout cur, inout start);
+    var p = Parser { cur: cur, kind: take first, start: start,
+                     recoverable: recoverable, insertion: 0_usize };
     var out = builder_new();
     if consume(src, inout p, "token kw_module") {
         out = parse_path_prefix(src, inout p, take out, false);
@@ -30,17 +41,29 @@ fn parse(src: text) -> text !{alloc, panic} {
     if p.kind == "token error" {
         return text::concat("error ", builder_decimal(u64(p.cur.offset)));
     };
-    builder_finish(builder_append_owned(take out, "source_file"))
+    let nodes = builder_finish(builder_append_owned(take out, "source_file"));
+    if p.insertion == 0_usize { return take nodes; };
+    let insertion = diagnostic_text("P1101", p.insertion, p.insertion);
+    // Only a final const can insert at EOF. A binding precedes a real '='.
+    let found = if p.insertion == p.cur.offset {
+        diagnostic_text(" expected semicolon found eof", p.insertion, p.insertion)
+    } else {
+        diagnostic_text(" expected underscore found assign", p.insertion, p.insertion + 1_usize)
+    };
+    text::concat(text::concat(insertion, text::concat(found, "\n")), nodes)
 }
 
 fn reject(inout p: Parser) {
-    p = Parser { cur: p.cur, kind: "token error" };
+    p = Parser { cur: p.cur, kind: "token error", start: p.start,
+                 recoverable: p.recoverable, insertion: p.insertion };
 }
 
 fn bump(src: text, inout p: Parser) !{alloc, panic} {
     var cur = p.cur;
-    let next = next_token(src, inout cur);
-    p = Parser { cur: cur, kind: take next };
+    var start = cur.offset;
+    let next = next_token_span(src, inout cur, inout start);
+    p = Parser { cur: cur, kind: take next, start: start,
+                 recoverable: p.recoverable, insertion: p.insertion };
 }
 
 fn consume(src: text, inout p: Parser, kind: text) -> bool !{alloc, panic} {
@@ -108,7 +131,8 @@ fn parse_angles(src: text, inout p: Parser, take nodes: StringBuilder, depth: us
         if p.kind == "token greater" || p.kind == "token shift_right" { break; };
     };
     if p.kind == "token shift_right" {
-        p = Parser { cur: p.cur, kind: "token greater" };
+        p = Parser { cur: p.cur, kind: "token greater", start: p.start + 1_usize,
+                     recoverable: p.recoverable, insertion: p.insertion };
     } else { expect(src, inout p, "token greater"); };
     builder_append_owned(take out, if names { "generic_params\n" } else { "type_arguments\n" })
 }
@@ -253,7 +277,12 @@ fn parse_item(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBu
         out = parse_type(src, inout p, take out, 0_usize);
         expect(src, inout p, "token assign");
         out = parse_expression(src, inout p, take out, 0_usize, true);
-        expect(src, inout p, "token semicolon");
+        if p.recoverable && p.kind == "token eof" {
+            p = Parser { cur: p.cur, kind: "token eof", start: p.start,
+                         recoverable: false, insertion: p.start };
+        } else {
+            expect(src, inout p, "token semicolon");
+        };
         return builder_append_owned(take out, "const_decl\n");
     };
     out = parse_angles(src, inout p, take out, 0_usize, true);
@@ -395,7 +424,14 @@ fn parse_block(src: text, inout p: Parser, take nodes: StringBuilder, depth: usi
         if p.kind == "token kw_let" || p.kind == "token kw_var" {
             let mutable = p.kind == "token kw_var";
             bump(src, inout p);
-            out = parse_pattern(src, inout p, take out, next);
+            // Insert one missing underscore. Leave '=' for the binding below.
+            if p.recoverable && p.kind == "token assign" && !too_deep(inout p, next) {
+                p = Parser { cur: p.cur, kind: "token assign", start: p.start,
+                             recoverable: false, insertion: p.start };
+                out = builder_append_owned(take out, "pattern\n");
+            } else {
+                out = parse_pattern(src, inout p, take out, next);
+            };
             if consume(src, inout p, "token colon") {
                 out = parse_type(src, inout p, take out, next);
             };

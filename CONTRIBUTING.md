@@ -365,6 +365,12 @@ coverage and receipts; substantive steelmanning remains an explicit review duty.
 
 ### Security composition review
 
+For dependency and boundary changes, use the [security steps for the current
+check level](SECURITY.md#security-in-the-existing-checks). In the existing review,
+connect each relevant advisory to the invariant, owning code, positive and
+negative regression and residual gap. Report missing or stale evidence as
+blocked, not as a successful check.
+
 For a changed parser, serialized representation, compiler transformation, host/FFI,
 service recovery or build boundary, extend the existing pressure-test/test map
 with the [security composition review](experiments/process-018/security-composition.md).

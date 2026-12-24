@@ -106,10 +106,46 @@ class LocalCheckTests(unittest.TestCase):
             shutil.copy(Path(__file__).resolve().parents[2] / "scripts/check.ps1", root / "scripts")
             shutil.copy(Path(__file__).resolve().parents[2] / "tools/affected.py", root / "tools")
             (root / "tools/progress.ps1").write_text("param([switch]$Verify) Write-Host 'direct progress'")
+            (root / "tools/supply-chain-check.ps1").write_text("""
+                param([switch]$AuditOnly)
+                if (-not $AuditOnly -or $args.Count) { throw 'expected only -AuditOnly' }
+                Write-Host 'fixture audit'
+                if ($failAudit) { throw 'fixture advisory' }
+            """)
             (root / "spec").mkdir()
             (root / "spec/spec-graph.json").write_text("{}")
             (root / "tools/bindgen.ps1").write_text("param([switch]$Verify) exit 37")
             yield root
+
+    def test_advisory_failure_blocks_even_reuse_before_cargo_but_not_edits(self):
+        command = """
+            $ErrorActionPreference = 'Stop'
+            function cargo {
+                Write-Host "cargo $args"
+                $global:LASTEXITCODE = 0
+                'test result: ok. 1 passed; 0 failed; 0 ignored;'
+            }
+            $failAudit = $true
+            & ./scripts/check.ps1 -Level Edit -Test cli -Plan
+            & ./scripts/check.ps1 -Level Edit -Test cli
+            foreach ($options in @(@{Level='Commit'}, @{ReuseSlowTests=$true}, @{Level='Milestone'})) {
+                try { & ./scripts/check.ps1 @options }
+                catch {
+                    if ($_.Exception.Message -ne 'fixture advisory') { throw }
+                    Write-Host 'blocked'
+                    continue
+                }
+                throw 'continued after failed audit'
+            }
+        """
+        with self.wrapper() as root:
+            result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command],
+                                    cwd=root, env={**os.environ, "CI": ""}, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result)
+        events = [line for line in result.stdout.splitlines()
+                  if line.startswith(("cargo ", "fixture audit", "blocked", "direct progress"))]
+        self.assertEqual(events, ["cargo test --locked --workspace --features anvl-elaborate/cli --test cli"]
+                         + ["fixture audit", "blocked"] * 3, result)
 
     def affected_graph(self, root):
         spec = importlib.util.spec_from_file_location("affected", Path(__file__).resolve().parents[2] / "tools/affected.py")
@@ -356,6 +392,9 @@ class LocalCheckTests(unittest.TestCase):
         fresh = ["fmt", "clippy", "test", "build", "101"]
         opt_in = ["fmt", "clippy", "preflight", "test", "build", "101"]
         self.assertEqual(steps, fresh + opt_in, result)
+        order = [line.split()[1] for line in result.stdout.splitlines()
+                 if line.startswith(("fixture audit", "cargo fmt "))]
+        self.assertEqual(order, ["audit", "fmt", "audit", "fmt"], result)
         self.assertEqual(result.returncode, 0, result)
 
     def test_invalid_levels_and_selectors_fail_before_cargo(self):

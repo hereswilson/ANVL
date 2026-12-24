@@ -57,6 +57,44 @@ fn pass(row: Value, unchanged: bool, counts: [usize; 6]) {
 }
 
 #[test]
+fn header_edit_rechecks_calls_and_values_but_keeps_the_independent_body() {
+    let path = std::env::temp_dir().join(format!("anvl-header-{}.anvl", std::process::id()));
+    let base = "module main; pub fn f(read x:u8)->u8 !{     } { x }
+        fn independent()->u8 !{} { 7_u8 }
+        fn direct()->u8 !{panic} { f(independent()) }
+        fn main()->u8 !{panic} { let g=f; g(direct()) }";
+    fs::File::create_new(&path).unwrap();
+    for verify in [false, true] {
+        let (mut child, mut out) = session(&path, verify);
+        for (src, hits) in [
+            (base.to_owned(), 0),
+            (base.replace("read", "take"), 1),
+            (base.to_owned(), 1),
+            (base.replace("!{     }", "!{panic}"), 1),
+            (
+                base.replace("!{     }", "!{panic,alloc}")
+                    .replace("!{panic}", "!{panic,alloc}"),
+                0,
+            ),
+        ] {
+            fs::write(&path, src).unwrap();
+            let row = request(&mut child, &mut out, "run");
+            assert_eq!(row["status"], "pass", "{row}");
+            assert_eq!(row["checked"], 4 - hits, "{row}");
+            assert_eq!(row["reused"], hits, "{row}");
+            assert_eq!(row["compared"], if verify { hits } else { 0 });
+        }
+        pass(
+            request(&mut child, &mut out, "fresh"),
+            false,
+            [4, 0, 0, 4, 0, 0],
+        );
+        assert!(child.wait().unwrap().success());
+    }
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn edit_rechecks_call_targets_and_forgets_the_snapshot_after_failure() {
     let path = std::env::temp_dir().join(format!("anvl-session-{}.anvl", std::process::id()));
     let text = "module main; fn leaf()->u8 { 3_u8 } fn sibling()->u8 { 2_u8 } fn main()->u8 !{panic} { leaf()+sibling() }";

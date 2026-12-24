@@ -112,14 +112,26 @@ impl SessionCodegen {
             // The two ABI bridges have no cache entries.
             for (id, code) in old.compiled.into_iter().enumerate() {
                 let slot = &mut old.program.functions[id];
-                let same = *slot == p.functions[id];
+                let current = &p.functions[id];
+                let same_lines = old.debug.by_function.get(slot.source_index as usize)
+                    == debug.by_function.get(current.source_index as usize);
+                // A digest reorder can change the verified SSA index of an
+                // otherwise identical leaf. Its index only selects debug data
+                // here. Compare that data before updating the saved binding.
+                if slot.source_index != current.source_index
+                    && slot.subject == current.subject
+                    && independent_leaf(current, id, old.program.entry, p.entry)
+                {
+                    slot.source_index = current.source_index;
+                }
+                let same = *slot == *current;
                 if !same {
-                    slot.clone_from(&p.functions[id]);
+                    slot.clone_from(current);
                 }
                 let hit = same
                     && old.site_starts[id] == meta.site_starts[id]
                     && old.literal_starts[id] == meta.literal_starts[id]
-                    && old.debug.by_function.get(id) == debug.by_function.get(id)
+                    && same_lines
                     && (same_table || independent_leaf(slot, id, old.program.entry, p.entry));
                 hits.push(hit.then_some(code));
             }
@@ -188,6 +200,193 @@ mod tests {
             optimization: Optimization::None,
             verifier: true,
             ..Options::default()
+        }
+    }
+
+    #[test]
+    #[cfg_attr(not(anvl_native_sdk), ignore = "requires the pinned native SDK")]
+    fn edited_family_preserves_checked_leaf_sites_and_debug_lines() {
+        use anvl_runtime::{MachineInput, MachineLimits, Outcome, TargetPointerWidth};
+        use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+        let mut text = String::from("module main;\n");
+        for n in 1..=12 {
+            text.push_str(&format!(
+                "fn add{n}(x:u8)->u8 !{{panic}} {{ x + {n}_u8 }}\n"
+            ));
+        }
+        text.push_str("fn main()->u8 !{panic} {\n");
+        for n in 1..=11 {
+            text.push_str(&format!("add{n}(1_u8);\n"));
+        }
+        text.push_str("add12(244_u8) }");
+        let mut session = SessionCodegen::new(true);
+        let mut initial: Option<Vec<DigestDescriptor>> = None;
+        for src in [&text, &text.replace("+ 6_u8", "+ 7_u8")] {
+            let mut budget =
+                AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
+            let c = anvl_elaborate::compile_source_for_native_with_workers(
+                src.as_bytes(),
+                TargetPointerWidth::W64,
+                &mut budget,
+                &mut None,
+                NonZeroUsize::MIN,
+            )
+            .unwrap();
+            let mut options = dev();
+            let p = lower_and_verify_dev(
+                &c.program,
+                process::host_target().unwrap(),
+                Limits::default(),
+                options.workers,
+            )
+            .unwrap();
+            // The final call overflows in add12, not in any of its siblings.
+            let input = MachineInput::new([], [], [], MachineLimits::generous())
+                .unwrap()
+                .with_sufficient_resources();
+            let expected = anvl_ssa::SsaInterpreter::new(&c.program, input.clone()).run();
+            let Some(Outcome::Panic(info)) = expected.outcome() else {
+                panic!("expected overflow")
+            };
+            assert_eq!(info.payload(), &PanicPayload::Overflow);
+            let owner = c
+                .program
+                .functions()
+                .iter()
+                .position(|f| f.function().subject() == info.definition())
+                .unwrap();
+            assert_ne!(info.definition(), c.program.entry());
+            assert_eq!(info.node().owner(), info.definition());
+            options.debug.by_function = c
+                .program
+                .functions()
+                .iter()
+                .map(|f| {
+                    let (_, offsets) = c
+                        .source_locations
+                        .iter()
+                        .find(|(s, _)| s == f.function().subject())
+                        .unwrap();
+                    offsets
+                        .iter()
+                        .map(|n| {
+                            n.map_or(0, |i| {
+                                1 + src.as_bytes()[..i].iter().filter(|&&c| c == b'\n').count()
+                                    as u32
+                            })
+                        })
+                        .collect()
+                })
+                .collect();
+            let artifact = session.compile(&p, &options).unwrap();
+            let result = artifact
+                .link(options.workers)
+                .unwrap()
+                .execute(&input)
+                .unwrap();
+            assert_eq!(result.observation, expected);
+            let slot = p
+                .program
+                .functions
+                .iter()
+                .position(|f| &f.subject == info.definition())
+                .unwrap();
+            let saved = session.previous.as_ref().unwrap();
+            assert!(
+                saved.compiled[slot]
+                    .locations
+                    .iter()
+                    .any(|&(_, _, l)| l == 13)
+            );
+            if let Some(indices) = initial.take() {
+                assert!(
+                    c.program
+                        .functions()
+                        .iter()
+                        .zip(indices)
+                        .filter(|(f, previous)| f.function().subject() != previous)
+                        .count()
+                        > 2
+                );
+                assert_eq!(session.counts(), (2, 11, 11));
+                options.debug.by_function[owner].fill(900);
+                session.compile(&p, &options).unwrap();
+                assert_eq!(session.counts(), (1, 12, 12));
+            } else {
+                assert_eq!(session.counts(), (13, 0, 0));
+                initial = Some(
+                    c.program
+                        .functions()
+                        .iter()
+                        .map(|f| f.function().subject().clone())
+                        .collect::<Vec<_>>(),
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[cfg_attr(not(anvl_native_sdk), ignore = "requires the pinned native SDK")]
+    fn reordered_same_signature_calls_keep_operand_order() {
+        use anvl_runtime::{IntegerWidth, MachineInput, MachineLimits, Outcome, RuntimeValue};
+        use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+        let input = MachineInput::new([], [], [], MachineLimits::generous())
+            .unwrap()
+            .with_sufficient_resources();
+        let mut session = SessionCodegen::new(false);
+        let options = dev();
+        for reverse in [false, true, false] {
+            let expr = if reverse {
+                "two() - nine()"
+            } else {
+                "nine() - two()"
+            };
+            let source = format!(
+                "module main;
+                fn nine() -> u8 {{ 9_u8 }}
+                fn two() -> u8 {{ 2_u8 }}
+                fn other() -> u8 {{ 1_u8 }}
+                fn main() -> u8 !{{panic}} {{ other(); {expr} }}"
+            );
+            let mut budget =
+                AdmissionBudget::new(AdmissionLimits::new(10_000_000, 1_000_000, 256).unwrap());
+            let c = anvl_elaborate::compile_source_with_admission(
+                source.as_bytes(),
+                anvl_runtime::TargetPointerWidth::W64,
+                &mut budget,
+            )
+            .unwrap();
+            let p = lower_and_verify_dev(
+                &c.program,
+                process::host_target().unwrap(),
+                Limits::default(),
+                options.workers,
+            )
+            .unwrap();
+            let fresh = compile(&p, &options).unwrap();
+            let reused = session.compile(&p, &options).unwrap();
+            assert!(fresh.object_bytes() == reused.object_bytes());
+            if reverse {
+                assert_eq!(session.counts(), (3, 1, 0));
+            }
+            let result = reused
+                .link(options.workers)
+                .unwrap()
+                .execute(&input)
+                .unwrap();
+            if reverse {
+                assert!(
+                    matches!(result.observation.outcome(),Some(Outcome::Panic(info)) if info.definition()==c.program.entry() && info.payload()==&PanicPayload::Overflow)
+                );
+            } else {
+                assert_eq!(
+                    result.observation.outcome(),
+                    Some(&Outcome::Return(RuntimeValue::Unsigned {
+                        width: IntegerWidth::W8,
+                        value: 7
+                    }))
+                );
+            }
         }
     }
 

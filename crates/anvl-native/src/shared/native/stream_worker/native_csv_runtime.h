@@ -1,7 +1,7 @@
 /* Private, single-shot Windows stream runtime, included after the
    verified aggregate descriptors. Generated csv_meter_compact.h contains
-   csv_events[][6], csv_offsets[], csv_shadow[], csv_self[], csv_slow[].
-   Row-indexed shadow/self data correct recursive locals; group-indexed slow
+   csv_events[][6] and ordered csv_indices[] into that dictionary.
+   Occurrence-indexed shadow/self data correct recursive locals; group-indexed slow
    flags forbid aggregated or inline debits for the recursive function. */
 #if !defined(_WIN64) || !defined(__x86_64__) || defined(ANVL_RT_TESTING) || defined(ANVL_MINIMAL_WORKER)
 #error Private streaming requires the full Windows x64 AppContainer runtime
@@ -10,10 +10,11 @@
 
 #define CSV_LEN(array) (sizeof(array) / sizeof((array)[0]))
 _Static_assert(sizeof(csv_events[0]) == 48, "event width");
-_Static_assert(CSV_LEN(csv_events) > 0 && CSV_LEN(csv_events) <= UINT32_MAX, "event count");
+_Static_assert(CSV_LEN(csv_events) > 0 && CSV_LEN(csv_events) <= CSV_LEN(csv_indices), "dictionary");
+_Static_assert(CSV_LEN(csv_indices) <= UINT32_MAX && sizeof(csv_indices[0]) == 4, "event indices");
 _Static_assert(CSV_LEN(csv_offsets) >= 2 && sizeof(csv_offsets[0]) == 4, "group offsets");
-_Static_assert(CSV_LEN(csv_shadow) == CSV_LEN(csv_events) && sizeof(csv_shadow[0]) == 4, "shadow rows");
-_Static_assert(CSV_LEN(csv_self) == CSV_LEN(csv_events) && sizeof(csv_self[0]) == 1, "self-enter rows");
+_Static_assert(CSV_LEN(csv_shadow) == CSV_LEN(csv_indices) && sizeof(csv_shadow[0]) == 4, "shadow rows");
+_Static_assert(CSV_LEN(csv_self) == CSV_LEN(csv_indices) && sizeof(csv_self[0]) == 1, "self-enter rows");
 _Static_assert(CSV_LEN(csv_slow) == CSV_LEN(csv_offsets) - 1 && sizeof(csv_slow[0]) == 1, "slow groups");
 
 enum { CSV_FRAMES = 16384, CSV_STACK = 65536, CSV_CHUNK = 4096 };
@@ -89,7 +90,7 @@ static void csv_prepare_groups(void) {
         uint32_t end = csv_offsets[group + 1];
         if (csv_slow[group] || csv_offsets[group] == end) sum.kind = CSV_REPLAY;
         for (uint32_t i = csv_offsets[group]; i < end && sum.kind != CSV_REPLAY; ++i) {
-            const int64_t *e = csv_events[i];
+            const int64_t *e = csv_events[csv_indices[i]];
             if (e[5]) {
                 if (sum.kind != CSV_PLAIN ||
                     (e[5] == CSV_ENTER && i != end - 1) ||
@@ -131,7 +132,7 @@ static void csv_prepare_groups(void) {
 static __attribute__((noinline)) void csv_ordered(uint64_t group) {
     uint32_t end = csv_offsets[group + 1];
     for (uint32_t i = csv_offsets[group]; i < end; ++i) {
-        const int64_t *e = csv_events[i];
+        const int64_t *e = csv_events[csv_indices[i]];
         uint32_t cont = csv_base[csv_level].cont + (uint32_t)e[3];
         uint32_t locals = csv_base[csv_level].locals +
             ((uint32_t)e[4] - (csv_recursive[csv_level] ? csv_shadow[i] : 0));
@@ -223,7 +224,7 @@ void anvl_tick(uint64_t group) {
 }
 
 static void csv_check_meter(void) {
-    if (csv_offsets[0] || csv_offsets[CSV_LEN(csv_offsets) - 1] != CSV_LEN(csv_events))
+    if (csv_offsets[0] || csv_offsets[CSV_LEN(csv_offsets) - 1] != CSV_LEN(csv_indices))
         infrastructure(51);
     for (size_t i = 1; i < CSV_LEN(csv_offsets); ++i)
         if (csv_offsets[i] < csv_offsets[i - 1]) infrastructure(51);
@@ -232,8 +233,9 @@ static void csv_check_meter(void) {
         for (uint32_t i = csv_offsets[group]; i < csv_offsets[group + 1]; ++i)
             if (csv_self[i] && !csv_slow[group]) infrastructure(51);
     }
-    for (size_t i = 0; i < CSV_LEN(csv_events); ++i) {
-        const int64_t *e = csv_events[i];
+    for (size_t i = 0; i < CSV_LEN(csv_indices); ++i) {
+        if (csv_indices[i] >= CSV_LEN(csv_events)) infrastructure(51);
+        const int64_t *e = csv_events[csv_indices[i]];
         if (e[0] < 0 || e[0] > 1 || e[1] < 0 || e[2] < 0 ||
             e[3] < 0 || e[3] > CSV_STACK || e[4] < 0 || e[4] > CSV_STACK ||
             e[5] < 0 || e[5] > 2 || (e[0] && (e[1] || e[2])) ||
