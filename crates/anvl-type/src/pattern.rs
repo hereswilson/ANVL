@@ -808,7 +808,16 @@ fn build_pattern(
         }
         SyntaxKind::Identifier => {
             let name = token_text(node, TokenKind::Identifier)?;
-            bind(name, expected, node, module, environment, bindings, checker)?;
+            bind(
+                name,
+                expected,
+                node,
+                module,
+                generics,
+                environment,
+                bindings,
+                checker,
+            )?;
             Some(Pattern::Wild)
         }
         SyntaxKind::Literal => {
@@ -848,28 +857,21 @@ fn build_pattern(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn bind(
     name: &str,
     ty: &CanonicalType,
     node: &SyntaxNode,
     module: &ResolvedModule,
+    generics: &[Box<str>],
     environment: &mut SourceEnvironment,
     bindings: &mut BTreeSet<Box<str>>,
     checker: &mut TypeChecker,
 ) -> Option<()> {
     let normalized = normalize_identifier(name).into_boxed_str();
-    let mut visible = bindings.clone();
-    visible.extend(
-        environment
-            .values
-            .keys()
-            .map(|name| normalize_identifier(name).into_boxed_str()),
-    );
-    if conversion::reserved_name(&normalized) || visible.contains(&normalized) {
-        checker.emit_name_conflict(
-            &expression_id(module, node),
-            distinct_source_name(&normalized, &visible),
-        );
+    if visible_name_conflict(environment, generics, &normalized) {
+        let suggested_name = suggest_name(environment, generics, &normalized);
+        checker.emit_name_conflict(&expression_id(module, node), suggested_name);
         return None;
     }
     bindings.insert(normalized);
@@ -1317,6 +1319,7 @@ fn record_pattern(
                 ty,
                 field_pattern,
                 module,
+                generics,
                 environment,
                 bindings,
                 checker,

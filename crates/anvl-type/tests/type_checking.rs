@@ -1341,6 +1341,46 @@ fn source_parameters_cannot_shadow_visible_names() {
     }
 }
 
+/// A name in a pattern was not compared with generic parameters and built-in
+/// functions, so `box` or `T` could mean two things.
+#[test]
+fn source_pattern_names_cannot_shadow_visible_names() {
+    let check = |name: &str, value: &str, pattern: &str| {
+        let pattern = pattern.replace('?', name);
+        let source = format!(
+            "module test; struct P {{ n: u8, }} const WORD: u8 = 3_u8; fn word() -> u8 {{ 1_u8 }} fn p() -> P {{ P {{ n: 1_u8 }} }} fn f<T>(take t: T, caf\u{e9}: u8) -> u8 {{ let local = 1_u8; match {value} {{ {pattern} => 1_u8, }} }}"
+        );
+        (check_source(&source, CheckMode::Build), source)
+    };
+    for (value, pattern) in [
+        ("1_u8", "?"),
+        ("(1_u8, 2_u8)", "(_, ?)"),
+        ("((1_u8, 2_u8), 3_u8)", "((_, ?), _)"),
+        ("p()", "P { n: ? }"),
+    ] {
+        for (name, suggestion) in [
+            ("word", "word_1"),
+            ("WORD", "WORD_1"),
+            ("local", "local_1"),
+            ("cafe\u{301}", "caf\u{e9}_1"),
+            ("T", "T_1"),
+            ("box", "box_1"),
+            ("unbox", "unbox_1"),
+            ("u32", "u32_1"),
+        ] {
+            let (checked, source) = check(name, value, pattern);
+            let first = &checked.diagnostics()[0];
+            assert_eq!(first.code(), "N2002", "{source}");
+            assert_eq!(first.suggested_name(), Some(suggestion), "{source}");
+        }
+        for name in ["other", "text", "P"] {
+            let (checked, source) = check(name, value, pattern);
+            let issues = checked.diagnostics();
+            assert!(checked.is_build_accepted(), "{source}: {issues:?}");
+        }
+    }
+}
+
 #[test]
 fn source_local_bindings_cannot_shadow_visible_names() {
     for source in [
