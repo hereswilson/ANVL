@@ -624,5 +624,25 @@
     },
     "provisional": true,
     "note": "Owner-approved provisional CLI display format; not a specification change."
+  },
+  {
+    "file": "54_try_owned_success.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "<>ab"
+    },
+    "provisional": false,
+    "note": "ERR-005: `?` moves an owned payload out of the operand."
+  },
+  {
+    "file": "55_try_owned_error.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "no nine"
+    },
+    "provisional": false,
+    "note": "ERR-003 and ERR-005: the owned error is returned once, and live owned values are dropped."
   }
 ]

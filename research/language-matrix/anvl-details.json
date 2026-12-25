@@ -4344,7 +4344,7 @@
       ],
       "current": "bounded",
       "intent": "retain",
-      "note": "ERR003/005 require matching Option or Result families and an unchanged error type. Source tests cover early exit before mutation, chained ?? and T3001 rejection of incompatible uses. The generic pass helper tests both outcomes of Result<u32,bool>.",
+      "note": "ERR003/005 require matching Option or Result families and an unchanged error type. Source tests cover early exit before mutation, chained ?? and T3001 rejection of incompatible uses. The generic pass helper tests both outcomes of Result<u32,bool>. Owned text payloads and errors move exactly once on both paths, including beside live values, in loops, through chained ?? and with a changed success type.",
       "sources": [
         "A66",
         "A2",
@@ -4355,7 +4355,7 @@
         "A143",
         "A144"
       ],
-      "remaining": "Check owned payload propagation, cleanup and additional backends independently."
+      "remaining": "Check cleanup order with user destructors if they are added, and additional backends independently."
     },
     {
       "ids": [

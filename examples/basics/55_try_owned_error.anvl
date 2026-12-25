@@ -1,0 +1,14 @@
+module main;
+
+fn part(n: u32) -> Result<text, text> { if n == 9_u32 { Result::Err("no nine") } else { Result::Ok("ab") } }
+
+// The error keeps its text while the success type changes to usize.
+fn size(n: u32) -> Result<usize, text> !{alloc, panic} {
+    let start = text::concat("<", ">");
+    let rest = text::concat(part(n)?, part(9_u32)?);
+    Result::Ok(text::byte_len(start) + text::byte_len(rest))
+}
+
+fn main() -> text !{alloc, panic} {
+    match size(1_u32) { Result::Ok(_) => "unexpected", Result::Err(e) => take e, }
+}

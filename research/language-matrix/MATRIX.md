@@ -728,7 +728,7 @@ Desired directions are research dispositions, not new approvals. B = bounded exe
 
 **Desired direction:** retain_and_evaluate: Retain typed absence/failure and abort distinctions; compare wider propagation/recovery, not automatic exception adoption.
 
-**Current:** B for [Option/Result propagation](../../crates/anvl-elaborate/tests/source_propagation.rs) with Copy payloads, including a live text parameter and exact error type checks. [Owned Option payloads](../../examples/basics/generics/17_affine_unwrap_or_text.anvl) execute through matching. L for general affine `?` propagation and the distinct panic/ResourceAbort contracts. D for exceptions (G, R, E).
+**Current:** B for [Option/Result propagation](../../crates/anvl-elaborate/tests/source_propagation.rs) with Copy and owned payloads, including live text values and exact error type checks. [Owned Option payloads](../../examples/basics/generics/17_affine_unwrap_or_text.anvl) also execute through matching. L for the distinct panic/ResourceAbort contracts. D for exceptions (G, R, E).
 
 **Remaining implementation or evidence:** M/E: failure/effect machinery; wider source propagation/recovery must preserve abort distinctions. At a7f55af (feat/enums, unmerged) Copy `Option`/`Result` construction, matching and `?` propagation run on reference/SSA; an early return keeps completed `inout` updates and the exact `Result` error value ([propagation](../../crates/anvl-elaborate/tests/source_propagation.rs)). Affine payloads and recovery beyond early return remain open; panic and ResourceAbort stay separate contracts.
 

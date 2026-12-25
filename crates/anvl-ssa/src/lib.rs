@@ -4180,6 +4180,17 @@ impl<'graph> Lowerer<'graph> {
                         ..
                     } => (definition.clone(), *success_ordinal),
                 };
+                // `?` consumes an affine operand (ERR-005). Like a match, keep
+                // it in scope while its variant is tested, then unpack it once
+                // on each path.
+                let owned = self
+                    .value_definition(operand)
+                    .is_some_and(|value| value.ownership == Ownership::Affine);
+                let temporary = LoweringBinding::Temporary(operand);
+                if owned {
+                    environment.insert(temporary.clone(), operand);
+                    self.cleanup_scopes.push(temporary.clone());
+                }
                 let test = self.emit(
                     current,
                     node,
@@ -4209,29 +4220,33 @@ impl<'graph> Lowerer<'graph> {
                     then_edge: Edge::new(EdgeId::new(0), success, success_arguments),
                     else_edge: Edge::new(EdgeId::new(0), failure, failure_arguments),
                 });
+                let failed = if owned {
+                    *failure_environment
+                        .get(&temporary)
+                        .ok_or(LoweringError::Signature)?
+                } else {
+                    operand
+                };
                 let (failure, returned) = self.retype_propagation_failure(
                     node,
                     family,
-                    operand,
+                    failed,
                     failure,
                     &mut failure_environment,
+                    owned.then_some(&temporary),
                 )?;
                 self.emit_return_cleanup(failure, node, returned, &failure_environment)?;
                 let terminator = self.return_terminator(returned, &failure_environment)?;
                 self.block_mut(failure)?.terminator = Some(terminator);
-                let payload = self.emit(
-                    success,
-                    node,
-                    Operation::Pure {
-                        operation: PureOperation::PatternProject {
-                            path: Box::new([PatternStep::VariantPayload]),
-                        },
-                        arguments: Box::new([operand]),
-                        result_type: ty.clone(),
-                    },
-                    ty,
-                    Ownership::Copy,
-                )?;
+                let operand = if owned {
+                    self.cleanup_scopes.pop();
+                    environment
+                        .remove(&temporary)
+                        .ok_or(LoweringError::Signature)?
+                } else {
+                    operand
+                };
+                let payload = self.variant_payload(node, success, operand, ty, owned)?;
                 Ok(CompileFlow::Open(success, payload))
             }
             SemanticOp::Call {
@@ -4464,6 +4479,46 @@ impl<'graph> Lowerer<'graph> {
         Ok(())
     }
 
+    /// Read the payload of a Copy variant, or move it out of an owned one.
+    fn variant_payload(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        variant: ValueId,
+        ty: SsaType,
+        owned: bool,
+    ) -> Result<ValueId, LoweringError> {
+        let path: Box<[PatternStep]> = Box::new([PatternStep::VariantPayload]);
+        if owned {
+            return self
+                .emit_results(
+                    block,
+                    node,
+                    Operation::UnpackPattern {
+                        value: variant,
+                        paths: Box::new([path]),
+                    },
+                    [(ty, Ownership::Copy)],
+                )?
+                .first()
+                .copied()
+                .ok_or(LoweringError::Signature);
+        }
+        self.emit(
+            block,
+            node,
+            Operation::Pure {
+                operation: PureOperation::PatternProject { path },
+                arguments: Box::new([variant]),
+                result_type: ty.clone(),
+            },
+            ty,
+            Ownership::Copy,
+        )
+    }
+
+    /// `temporary` holds an affine operand, which this consumes unless the
+    /// operand is already the function's result.
     fn retype_propagation_failure(
         &mut self,
         node: NodeIndex,
@@ -4471,6 +4526,7 @@ impl<'graph> Lowerer<'graph> {
         operand: ValueId,
         block: BlockId,
         environment: &mut LoweringEnvironment,
+        temporary: Option<&LoweringBinding>,
     ) -> Result<(BlockId, ValueId), LoweringError> {
         let operand_type = self
             .value_definition(operand)
@@ -4551,21 +4607,25 @@ impl<'graph> Lowerer<'graph> {
                 else_edge: Edge::new(EdgeId::new(0), invalid, invalid_arguments),
             });
             self.terminate_match_failure(invalid, node, &invalid_environment)?;
-            let error = self.emit(
-                current,
-                node,
-                Operation::Pure {
-                    operation: PureOperation::PatternProject {
-                        path: Box::new([PatternStep::VariantPayload]),
-                    },
-                    arguments: Box::new([operand]),
-                    result_type: error_type.clone(),
-                },
-                error_type,
-                Ownership::Copy,
-            )?;
+            let operand = match temporary {
+                Some(binding) => environment
+                    .remove(binding)
+                    .ok_or(LoweringError::Signature)?,
+                None => operand,
+            };
+            let error =
+                self.variant_payload(node, current, operand, error_type, temporary.is_some())?;
             Box::new([error]) as Box<[ValueId]>
         } else {
+            // `None` holds nothing, but a value of an affine type is still
+            // consumed once.
+            if let Some(binding) = temporary {
+                let value = environment
+                    .remove(binding)
+                    .ok_or(LoweringError::Signature)?;
+                let paths = Box::new([]);
+                self.emit_results(block, node, Operation::UnpackPattern { value, paths }, [])?;
+            }
             Box::new([])
         };
         let returned = self.emit(

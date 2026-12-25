@@ -1,0 +1,13 @@
+module main;
+
+fn part(n: u32) -> Result<text, text> { if n == 9_u32 { Result::Err("no nine") } else { Result::Ok("ab") } }
+
+fn join(n: u32) -> Result<text, text> !{alloc} {
+    let start = text::concat("<", ">");
+    let rest = part(n)?;
+    Result::Ok(text::concat(start, rest))
+}
+
+fn main() -> text !{alloc} {
+    match join(1_u32) { Result::Ok(v) => take v, Result::Err(e) => take e, }
+}

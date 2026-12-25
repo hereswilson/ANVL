@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1114,
+    "code_files": 1116,
     "exact_change_mentions": 207,
-    "declared_scope_only": 907,
+    "declared_scope_only": 909,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -6915,6 +6915,22 @@
     },
     {
       "path": "examples/basics/53_negative_array_result.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/54_try_owned_success.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/55_try_owned_error.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -15561,6 +15577,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-ssa/src/lib.rs",
+          "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/src/const_eval.rs",
           "expected": "56cbd4c90a3069f4fc17ba2cfac2ef2bf2c1df6a2bd644920740554f985b460b",
           "missing": false
@@ -15598,6 +15619,11 @@
       "required_before": "Live-layout requalification and dependent native claims",
       "inputs": 9,
       "stale": [
+        {
+          "path": "crates/anvl-ssa/src/lib.rs",
+          "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
+          "missing": false
+        },
         {
           "path": "crates/anvl-type/src/lib.rs",
           "expected": "91e96fe857aa1d187c8d45de3d15bf219e810dba8a38f2ceb35dede70c8477f5",
