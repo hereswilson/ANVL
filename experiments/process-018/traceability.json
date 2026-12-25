@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1152,
+    "code_files": 1153,
     "exact_change_mentions": 207,
-    "declared_scope_only": 945,
+    "declared_scope_only": 946,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -7113,6 +7113,14 @@
       ]
     },
     {
+      "path": "examples/basics/72_loop_hands_a_value_on.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -12621,6 +12629,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/source_while.rs",
+          "expected": "ca2bdec7f3cccb9d4b04b404356a497c2f29eacdd60a06699bd1a587f34df973",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/tests/support/framing.rs",
           "expected": "658ec2abf6e1c816636e208e76845925a42fcfeb78cb313c8f276f922b10b025",
           "missing": false
@@ -13302,6 +13315,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/source_while.rs",
+          "expected": "ca2bdec7f3cccb9d4b04b404356a497c2f29eacdd60a06699bd1a587f34df973",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/tests/support/framing.rs",
           "expected": "658ec2abf6e1c816636e208e76845925a42fcfeb78cb313c8f276f922b10b025",
           "missing": false
@@ -13973,6 +13991,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/source_while.rs",
+          "expected": "ca2bdec7f3cccb9d4b04b404356a497c2f29eacdd60a06699bd1a587f34df973",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/tests/variant_payloads.rs",
           "expected": "5cbe99279e0328256e55e289f7b6d83fab1e6e827a2284d23ee3c1b736f0dfae",
           "missing": false
@@ -14613,6 +14636,11 @@
         {
           "path": "crates/anvl-elaborate/tests/source_unsigned.rs",
           "expected": "e3cd79ade948c254bed9e744c48cf679c8b405756d7fe7f2ca98e0605211188c",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/source_while.rs",
+          "expected": "ca2bdec7f3cccb9d4b04b404356a497c2f29eacdd60a06699bd1a587f34df973",
           "missing": false
         },
         {

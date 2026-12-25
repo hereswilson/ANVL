@@ -33,8 +33,6 @@ error names the function and its line:
   each branch.
 - `a == { a = f(); g() }`, where the right side assigns or takes what the left
   side reads.
-- A loop that starts with a full variable, assigns it first on each pass and
-  leaves it empty at the end of the pass.
 
 The exact identity of a function ([Decision 0027](spec/decisions/0027-layered-typed-semantic-graph-identities.md))
 covers its expressions, but not which variable a statement assigns, `break` or
