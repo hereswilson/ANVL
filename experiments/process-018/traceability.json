@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1145,
+    "code_files": 1146,
     "exact_change_mentions": 207,
-    "declared_scope_only": 938,
+    "declared_scope_only": 939,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -7062,6 +7062,14 @@
     },
     {
       "path": "examples/basics/67_usize_to_i64.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/68_field_of_unnamed_value.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
