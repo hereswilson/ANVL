@@ -1,0 +1,18 @@
+module main;
+
+// Adds up a tree without using it up. `total` may only read the tree, and
+// `unbox` takes its value, so this stops with O4005. Every list, map or JSON
+// value kept in a Box has the same problem.
+enum Tree { Leaf, Node(Box<Tree>, i64), }
+
+fn total(tree: Tree) -> i64 !{panic} {
+  match tree {
+    Tree::Leaf => 0_i64,
+    Tree::Node(rest, n) => n + total(unbox(rest)),
+  }
+}
+
+fn main() -> i64 !{alloc, panic} {
+  let tree = Tree::Node(box(Tree::Leaf), 3_i64);
+  total(tree) + total(tree)
+}

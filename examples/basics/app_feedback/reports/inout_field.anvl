@@ -1,0 +1,13 @@
+module main;
+
+// Lends one field of a record with `inout`. It stops with CLI0001 at 1:1. The
+// same call works when `count` is a variable of its own.
+struct State { count: u32, limit: u32, }
+
+fn bump(inout n: u32) -> () !{panic} { n = n + 1_u32; }
+
+fn main() -> u32 !{panic} {
+  var state = State { count: 1_u32, limit: 9_u32 };
+  bump(inout state.count);
+  state.count
+}

@@ -31,12 +31,20 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 14 | Fixed | `anvl check` passed a function the compiler cannot build, as long as `main` did not reach it. It now builds every function that isn't generic. A generic function is still built only for the types it is used with. | [unbuilt_function](reports/unbuilt_function.anvl) |
 | 15 | Fixed | With `--std`, every command printed 17 `generic copies:` lines, one per generic library function. It now leaves out those the program does not use. | |
 | 16 | Fixed | A parameter could have the name of a function or constant in the same file, or of another parameter. The body then used the function without a warning, which could give a wrong result. This is now error N2002, as for a local variable. Found while fixing the items above. | [73](../73_parameter_name_taken.anvl) |
+| 17 | Known | One field of a record cannot be changed if the record also holds text or another owned value, even when the field is a number. The error has no useful position. Found December 25, 2026 while trying `inout` on records. | [set_field_beside_text](reports/set_field_beside_text.anvl) |
+| 18 | Known | `let (a, b) = pair;` is in the grammar, but its names stay unknown (N2001). The same pattern works in `match`. | [let_tuple](reports/let_tuple.anvl) |
+| 19 | New | The interpreter goes over a whole list each time the list is passed or read, even for `vec_len`. So a list twice as long takes about four times as long to build: 2.1 seconds for 1,280 numbers and 8.2 for 2,560. Compiled, 2,560 take 1.2. | [list_growth](reports/list_growth.anvl) |
+| 20 | New | A compiled run stops after 65,536 allocations in total, even if each is freed. The flags do not raise it: the error only changes from `Incomplete(AllocatorRequests)` to `Protocol("runtime infrastructure failure")`. The interpreter follows the flags. | [allocation_count](reports/allocation_count.anvl) |
+| 21 | New | Using `Vec` without `--std` gives only "A name does not resolve in active scope". It could say that `Vec` is in the library and needs `--std`. | |
+| 22 | New | A record field cannot be lent with `inout`: `bump(inout state.count)` stops with "inout place is not yet supported", at line 1:1. Decision 0025 allows it. An ignored test (LR12) already covers the same gap for array elements. | [inout_field](reports/inout_field.anvl) |
+| 23 | New | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. | [allocation_count](reports/allocation_count.anvl) |
 | 8 | Known | An `inout` value can be replaced, but its old value cannot be moved out first, so `b = f(take b)` fails with O4005 when `b` is `inout`. The page passes its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. | [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
-| 17 | Known | One field of a record cannot be changed if the record also holds text or another owned value, even when the field is a number. The error has no useful position. Found December 25, 2026 while trying `inout` on records. | [set_field_beside_text](reports/set_field_beside_text.anvl) |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
 checked on December 25, 2026 with a Linux build of `01f339c`, as was the list below.
+Items 18 to 23 come from writing library code in ANVL, checked the same day with a
+Windows build of `6c524b9`.
 
 ## Everyday work that is out of reach
 
@@ -64,6 +72,7 @@ it. It does not change the [plan](../../../PLAN.md), which puts self-hosting fir
 | I | Several things at once, with time limits and cancelling | Services, fast file tools | Hash 1,000 files with 8 workers and stop them all when one fails | F25, F26 |
 | J | Packages with versions | Frameworks, shared code | An app with two packages and a lock file that builds offline | F31 |
 | K | Browser events, requests and page updates without hand-written JavaScript | Frontends | An editable list, tested in a browser | F33 |
+| L | Print while running, read options by name, choose an exit status and start other programs. Typed arguments work, and `--unwrap` turns an `Err` into a failing status. | Command-line tools, build scripts | A tool with two named options that prints each problem as it finds it and exits with 2 | F30 |
 
 What each kind of benchmark task needs first:
 
@@ -75,6 +84,116 @@ What each kind of benchmark task needs first:
 
 The [proof programs](../../../PROGRESS.md#proof-program-portfolio) already plan a native backend service,
 a database and a web platform for later milestones. Use those as the larger targets.
+
+## Language, runtime or library
+
+Added December 25, 2026 at the owner's request: for everything in A to L, what should be
+part of the language and what should be in the standard library? The test follows
+rules ANVL already has. The plan keeps a fix in [a library](../../../PLAN.md#know-when-to-stop)
+when a library can solve it. The guide lets the compiler know a built-in only where
+[representation, access or basic operations require it](../../../anvl_unified_development_guide_v0_4.md#11-core-prelude-contracts),
+and already sketches [the library's layers](../../../anvl_unified_development_guide_v0_4.md#28-standard-library-layering).
+
+- **Language:** the compiler has to understand it, or no library can do it at a usable
+  cost. Control flow, ownership, captured values and effects belong here.
+- **Runtime:** it needs the machine. Keep these few and small. The signature shows
+  each one and the host has to allow it.
+- **Library:** ordinary ANVL can do it, and most programs need it.
+- **Pack or tool:** only some programs need it, it changes often, or it is about
+  files and builds.
+
+| | Language | Runtime | Standard library | Optional pack or tool |
+|---|---|---|---|---|
+| A. Text | Copy part of a text in one step | | Find, split, trim, numbers to text and back | Regular expressions |
+| B. Larger input | A type for bytes | Read in pieces, without the 64 KiB cap | Read by line, bytes to text and back | |
+| C. Data | Read and change what a list or tree holds, in place | Clock, secure random bytes | JSON, UTC dates, seeded random numbers, SHA-256 | Time zone tables, big numbers |
+| D. Several files | | | | `--module` for `build`, `serve` and `test`. Import the library without listing its files |
+| E. Short code | `for`, tuples in `let` (18). Perhaps closures, later traits and methods | | Sort, set, map, filter | |
+| F. Files | Later, a close that cannot be forgotten | Open, read, write, list | Paths, folder walks | |
+| G. Web | | Connections, encryption | HTTP messages | HTTP client and server, routes, frameworks |
+| H. Saved data | | A write that survives a crash | | Key-value store, database drivers |
+| I. Parallel work | What tasks may share, and what cancelling does | Tasks, timers | Worker pools, time limits | |
+| J. Packages | | | | Fetching, versions, lock file |
+| K. Browser | | Events, page updates, requests | HTML building and escaping | Interface frameworks |
+| L. Command line | | Output while running, exit status, starting a program | Formatting, logging | Option parsers |
+
+### What works as a library today
+
+These were written in ANVL at `6c524b9` and compared with Python's answers or with
+answers worked by hand. None needed a language change to be correct:
+
+- find, slice, split and trim
+- decimals to text and back, including the shortest form that reads back exactly
+- JSON with the position of a mistake
+- SHA-256, seeded random numbers and UTC dates
+- stable sort, a set, and map, filter and fold
+
+Cost is the problem, and much of it is not the language. Splitting 20 KB into 2,550 fields
+took between 5 and 15 seconds with the interpreter on a busy computer. Nearly all of
+that was item 19: adding as many fixed texts to a list took about as long, and copying every
+field without a list took 0.3 seconds. Compiled, copying is a large part of the cost, and
+splitting 40 KB stops at item 20.
+
+### Fix first
+
+Items 17, 19, 20, 22 and 23 need no new rule. Until they are fixed, no language change
+below shows its full gain: `inout` cannot reach a list inside a record (22), and reading
+in place stays slow with the interpreter (19).
+
+### Language changes to consider, in order
+
+Each needs the owner's decision. The plan already names the first two as gaps that
+self-hosting has met. The first is one built-in function, and the second has
+[been tried](../../../research/feature-comparison-and-prospects-2026.md#two-trials-2026-12-25)
+on a branch. The third is larger.
+
+1. **Copy part of a text in one step** (item 9), such as `text::slice`. Find, split and
+   trim stay in the library. Count positions in characters, as `text::scalar_at` does,
+   and return `None` for a range that does not exist. That needs a cheap way to reach
+   a position in any text. The text index from the same trials gives one and changes no
+   rule, so take it first. *Against:* a copy still costs its length. A view into the text
+   would not, but needs rules for how long it lives.
+2. **Take an `inout` value and fill it again** (item 8), by the rule the trial used. It
+   removed all 122 `x = f(take x)` statements from the ANVL parser, with the same output
+   and native speed. A lookup becomes `map_get(inout names, key, ...)`. *Against:* the
+   parser took about 10% longer in the interpreter, and `?` cannot be used while the
+   value is out. A built-in that only swaps in a new value would be smaller, but some
+   values have no spare to swap in.
+3. **Read and change what a list or tree holds, in place** ([case](reports/box_read.anvl)).
+   `unbox` takes its value, so a function that may only read a list, map or JSON value
+   kept in a `Box` cannot search, compare or print it. That is why `vec_get` and
+   `map_get` take the collection and hand it back. With 2 they could use `inout`, but
+   that still asks for the right to change a value just to look at it. The way around it
+   today is a fixed array with index links, which needs a maximum size and holds only
+   copied values. There are two candidates. Try both on the same program before
+   choosing: print a JSON value that was only lent, then add 10,000 numbers to a list
+   and read each one.
+   - *Reach inside a `Box`.* This is a new kind of place, so
+     [Decision 0025](../../../spec/decisions/0025-bounded-second-class-access.md) has to be reopened.
+   - *A growable array built into the compiler.* `items[i]` is already a place, and a
+     tree or JSON value could keep its children in one. It needs a new type in every
+     engine, and arrays cannot hold owned values yet.
+4. **`for`** over a range of numbers. It removes the forgotten `i = i + 1`. Decide on
+   collections together with 3: a function cannot hand back an item for reading only,
+   and without traits there is no agreed name for "next". *Against:* `while` can do all of it,
+   and this is new syntax.
+
+Leave these until a real program needs them:
+
+- **Closures.** A function and a context argument cover most cases. Two values that were
+  only lent [cannot go in one record](reports/lent_pair.anvl), but they can be two arguments.
+- **Traits and methods.** A map can store its own compare and copy functions, so a caller
+  passes them once. If that is not enough, try "can be compared" and "can be copied" as
+  requirements on `T` before a full trait system. Plain functions do the job of methods.
+- **When live files arrive:** a close that cannot be forgotten, and effects that follow a
+  callback, so that `map` does not need a second version for functions that use `io`.
+- **Parallel work, and calling C.** Both need their safety rules before any syntax.
+
+Before the first live file or clock, decide how a signature shows what it may reach.
+The guide prefers [services passed in as values](../../../anvl_unified_development_guide_v0_4.md#32-operating-system-abstraction),
+such as `inout files: Files`. `io` then stays one permission and a test can pass a fake.
+The other way splits `io` into files, network, clock and randomness. Changing it later means
+editing every signature that uses it.
 
 ## Function size
 
@@ -111,7 +230,7 @@ Reading files, using the network and keeping data (F, G and H) widen what an ANV
 program can do on the computer. Each needs the owner's decision on which files or
 addresses a program gets, how that is granted and what the default is. New syntax (E)
 needs one too wherever the specification does not settle it. The larger question is
-timing: whether any of A to K comes before self-hosting is complete.
+timing: whether any of A to L comes before self-hosting is complete.
 
 ## Workarounds to retire
 

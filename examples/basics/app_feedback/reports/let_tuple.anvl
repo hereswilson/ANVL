@@ -1,0 +1,8 @@
+module main;
+
+// The grammar allows a pattern after `let`. The names in it stay unknown, so
+// this stops with N2001. The same pattern works in `match`.
+fn main() -> u32 {
+  let (first, second) = (1_u32, 2_u32);
+  first + second
+}

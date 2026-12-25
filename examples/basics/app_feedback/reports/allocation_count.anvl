@@ -1,0 +1,12 @@
+module main;
+
+// Allocates n times and keeps nothing. With --native, 65536 works and 65537
+// fails, also with --allocator-requests 1000000 --trace-events 10000000.
+fn main(n: u32) -> u32 !{alloc, panic} {
+  var i = 0_u32;
+  while i < n {
+    let piece = text::from_char('x');
+    i = i + 1_u32;
+  };
+  i
+}

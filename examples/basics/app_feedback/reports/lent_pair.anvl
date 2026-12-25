@@ -1,0 +1,13 @@
+module main;
+
+// A callback that needs two values its caller was only lent. They cannot go in
+// one record, so this stops with O4005. One lent value works.
+struct Both { a: text, b: text, }
+
+fn keep<C>(word: text, context: C, test: fn(text, C) -> bool) -> bool { test(word, context) }
+
+fn either(word: text, both: Both) -> bool { word == both.a || word == both.b }
+
+fn search(a: text, b: text) -> bool { keep("q", Both { a: a, b: b }, either) }
+
+fn main() -> bool { search("p", "q") }
