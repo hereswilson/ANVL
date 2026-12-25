@@ -1,0 +1,17 @@
+module main;
+
+struct Person { name: text, city: text, }
+
+fn find() -> Person !{alloc} {
+    Person { name: text::concat("A", "da"), city: text::concat("Lon", "don") }
+}
+
+// Each call makes a person without a name of its own. Its text must stay while
+// it is read, and go afterwards, also when the addition panics.
+fn score(city: text, n: usize) -> usize !{panic} { text::byte_len(city) * 100_usize + n }
+
+fn main() -> usize !{alloc, panic} {
+    let same = if find().name == "Ada" { 1_usize } else { 0_usize };
+    let both = text::byte_len(text::concat(find().name, find().city));
+    score("London", 0_usize) + score(find().city, both * 10_usize + same) - 560_usize
+}

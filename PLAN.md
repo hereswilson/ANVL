@@ -31,8 +31,6 @@ error names the function and its line:
   `text::byte_len(if c { a } else { b })`. The compiler has no way to carry a
   borrowed value out of a branch. Until that is designed, put the read inside
   each branch.
-- Reading an owned field of a value that has no name, as in
-  `text::byte_len(make().name)`. Bind the value with `let` first.
 - `a == { a = f(); g() }`, where the right side assigns or takes what the left
   side reads.
 - A match guard that takes or fills a variable from outside the match.

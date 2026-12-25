@@ -480,6 +480,7 @@ fn named() -> Named !{alloc} { Named { name: made(1_u32), n: 5_u8 } }
 fn add(inout t: text, n: u32) !{alloc} { if n == 1_u32 { t = text::concat(t, "c"); }; }
 fn never() -> never !{panic} { panic("never") }
 fn may(n: u32) -> u32 !{panic} { n + 0_u32 }
+fn both(a: text, n: u32, b: text) -> u32 !{panic} { (u32(text::byte_len(a)) * 10_u32 + n) * 10_u32 + u32(text::byte_len(b)) }
 "#;
 
 #[test]
@@ -723,6 +724,45 @@ fn a_skipped_short_circuit_operand_drops_what_it_would_have_taken() {
         .err()
         .unwrap();
     assert!(error.contains("O4001"), "{error}");
+}
+
+#[test]
+fn an_owned_field_of_an_unnamed_value_can_be_read() {
+    // `may(n)` returns n, but its addition gives every call a panic path, so the
+    // unnamed record must also be dropped there.
+    for (body, expected) in [
+        ("u32(text::byte_len(named().name))", 2),
+        (
+            "u32(text::byte_len(Outer { inner: named() }.inner.name))",
+            2,
+        ),
+        ("if named().name == \"ab\" { 1_u32 } else { 2_u32 }", 1),
+        (
+            "u32(text::byte_len(text::concat(named().name, named().name)))",
+            4,
+        ),
+        (
+            "both(named().name, may(5_u32), Outer { inner: named() }.inner.name)",
+            252,
+        ),
+        ("both(named().name, loop { break may(3_u32); }, \"c\")", 231),
+        ("both(named().name, { return may(8_u32); }, \"c\")", 8),
+        (
+            "both(named().name, if may(1_u32) == 2_u32 { return 9_u32; } else { 4_u32 }, \"c\")",
+            241,
+        ),
+        (
+            "var n = 0_u32; while u32(text::byte_len(named().name)) + n < 6_u32 { n = n + may(1_u32); }; n",
+            4,
+        ),
+        ("named().name; Outer { inner: named() }.inner; 6_u32", 6),
+        (
+            "var a = \"c\"; a = text::concat(named().name, a); u32(text::byte_len(a))",
+            3,
+        ),
+    ] {
+        check_number(body, expected);
+    }
 }
 
 #[test]

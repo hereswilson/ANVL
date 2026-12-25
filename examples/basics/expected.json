@@ -766,5 +766,15 @@
     },
     "provisional": false,
     "note": "Decision 0051 C1. Five UTF-8 bytes. The browser compiler rejected this conversion before December 25, 2026."
+  },
+  {
+    "file": "68_field_of_unnamed_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "731"
+    },
+    "provisional": false,
+    "note": "OWN-003: reading a field leaves it in its record, which stays until the expression is done."
   }
 ]

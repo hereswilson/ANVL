@@ -3372,10 +3372,9 @@ impl<'graph> Lowerer<'graph> {
         for node in nodes {
             let CompileFlow::Open(next, value) = self.compile(*node, current, environment)? else {
                 // The terminating operand emitted cleanup for these temporary values.
-                for binding in temporaries {
+                for binding in self.cleanup_scopes.drain(depth..) {
                     environment.remove(&binding);
                 }
-                self.cleanup_scopes.truncate(depth);
                 return Ok(CompileFlow::Terminated);
             };
             current = next;
@@ -3408,10 +3407,16 @@ impl<'graph> Lowerer<'graph> {
                 *value = *environment.get(&binding).ok_or(LoweringError::Signature)?;
             }
         }
-        for binding in temporaries {
-            environment.remove(&binding);
+        // The caller reads or takes the operands next. An unnamed record that one
+        // of them points into stays until that is done.
+        let records = self.cleanup_scopes.split_off(depth);
+        for binding in records {
+            if temporaries.contains(&binding) {
+                environment.remove(&binding);
+            } else {
+                self.cleanup_scopes.push(binding);
+            }
         }
-        self.cleanup_scopes.truncate(depth);
         Ok(CompileFlow::Open(current, values.into_boxed_slice()))
     }
 
@@ -3562,6 +3567,7 @@ impl<'graph> Lowerer<'graph> {
         environment: &mut LoweringEnvironment,
         used: bool,
     ) -> Result<CompileFlow, LoweringError> {
+        let held = self.cleanup_scopes.len();
         let flow = if self.csv.is_none() {
             self.compile_node(node, block, environment, used)?
         } else {
@@ -3583,6 +3589,20 @@ impl<'graph> Lowerer<'graph> {
             && let CompileFlow::Open(block, value) = flow
         {
             self.drop_read_temporaries(block, node, [value], environment)?;
+        }
+        // Drop the unnamed records that this expression read. A field that was
+        // read still points into its own, so the expression around it does that.
+        let field = matches!(
+            self.graph.nodes()[node.get() as usize].operation(),
+            SemanticOp::ProjectField { .. }
+        );
+        if self.cleanup_scopes.len() > held && !(used && field) {
+            if let CompileFlow::Open(block, _) = flow {
+                self.emit_scope_cleanup(block, node, environment, held)?;
+            }
+            for record in self.cleanup_scopes.drain(held..) {
+                environment.remove(&record);
+            }
         }
         Ok(flow)
     }
@@ -4150,10 +4170,15 @@ impl<'graph> Lowerer<'graph> {
                 let copied = self
                     .value_definition(result)
                     .is_some_and(|value| value.ownership == Ownership::Copy);
-                // An owned field points into its record, so keep a fresh record.
                 // Reading through another field leaves the outer record in place.
                 if nested || copied {
                     self.drop_read_temporaries(current, node, [base], environment)?;
+                } else if !environment.values().any(|bound| *bound == base) {
+                    // An owned field points into its record. Keep a record without
+                    // a name until the expression that reads the field is done.
+                    let record = LoweringBinding::Temporary(base);
+                    environment.insert(record.clone(), base);
+                    self.cleanup_scopes.push(record);
                 }
                 Ok(CompileFlow::Open(current, result))
             }
@@ -6250,12 +6275,11 @@ impl<'graph> Lowerer<'graph> {
         if let Ok(CompileFlow::Open(block, _)) = &result {
             self.emit_scope_cleanup(*block, node, environment, cleanup_depth)?;
         }
-        for (_, binding, _) in read_bindings {
+        for binding in self.cleanup_scopes.drain(cleanup_depth..) {
             if matches!(binding, LoweringBinding::Temporary(_)) {
                 environment.remove(&binding);
             }
         }
-        self.cleanup_scopes.truncate(cleanup_depth);
         if never && let Ok(CompileFlow::Open(block, _)) = result {
             // The call does not come back, so close the block that would follow it.
             self.terminate_match_failure(block, node, environment)?;
