@@ -4461,6 +4461,16 @@ fn check_source_place_type(
         match syntax_kind(&element)? {
             SyntaxKind::Identifier => {
                 let field = token_text(&element, TokenKind::Identifier)?;
+                if pattern::private_field(
+                    &environment.pattern_definitions,
+                    module,
+                    &ty,
+                    Some(field),
+                ) {
+                    let id = expression_id(module, &element);
+                    checker.emit_reason("N2005", &id, "private_field");
+                    return None;
+                }
                 ty = pattern::field_type(&environment.pattern_definitions, &ty, field)?;
             }
             SyntaxKind::Expression => {
@@ -4696,6 +4706,10 @@ fn check_source_record(
             arguments: Box::new([]),
         },
     };
+    if pattern::private_field(&environment.pattern_definitions, module, &ty, None) {
+        checker.emit_reason("N2005", &id, "private_field_build");
+        return None;
+    }
     let (variant, fields) = if segments.len() == 2 {
         pattern::record_variant_fields(&environment.pattern_definitions, &ty, &segments[1])
             .map(|(ordinal, fields)| (Some(ordinal), Some(fields)))
@@ -5704,6 +5718,16 @@ fn check_source_postfix(
                     )?,
                 };
                 let field = token_text(suffix, TokenKind::Identifier)?;
+                if pattern::private_field(
+                    &environment.pattern_definitions,
+                    module,
+                    &base,
+                    Some(field),
+                ) {
+                    let id = expression_id(module, suffix);
+                    checker.emit_reason("N2005", &id, "private_field");
+                    return None;
+                }
                 let Some((ordinal, field_type)) =
                     pattern::field_with_ordinal(&environment.pattern_definitions, &base, field)
                 else {
@@ -6916,6 +6940,7 @@ fn check_modules_inner(
         &aliases,
         &values_by_id,
         &equality_definitions,
+        &pattern_definitions,
         limits,
         const_config,
         &mut checker,

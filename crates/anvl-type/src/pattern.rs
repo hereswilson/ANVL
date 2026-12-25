@@ -3,6 +3,8 @@ use super::*;
 #[derive(Clone, Debug)]
 pub(super) struct Definition {
     pub(super) symbol: Box<str>,
+    /// Source ordinal of the declaring module. The prelude has none.
+    module: Option<usize>,
     name: Box<str>,
     generic_arity: usize,
     kind: DefinitionKind,
@@ -34,6 +36,7 @@ struct Field {
     name: Box<str>,
     normalized_name: Box<str>,
     ty: TypeTemplate,
+    public: bool,
 }
 
 pub(super) fn definitions(
@@ -70,6 +73,7 @@ pub(super) fn definitions(
         };
         output.push(Definition {
             symbol: nominal.symbol.into(),
+            module: None,
             name: nominal.name.into(),
             generic_arity: nominal.generic_arity,
             kind,
@@ -138,6 +142,7 @@ pub(super) fn definitions(
             };
             output.push(Definition {
                 symbol: symbol.id().into(),
+                module: Some(module.source_ordinal()),
                 name: symbol.name().into(),
                 generic_arity: symbol.generic_arity(),
                 kind,
@@ -146,6 +151,35 @@ pub(super) fn definitions(
     }
     output.sort_by(|left, right| left.symbol.cmp(&right.symbol));
     Ok(output.into())
+}
+
+/// Whether a struct field is private to another module (NAM-003). Without a
+/// name, whether any field is. Enum variant fields follow their enum instead.
+pub(super) fn private_field(
+    definitions: &[Definition],
+    module: &ResolvedModule,
+    ty: &CanonicalType,
+    name: Option<&str>,
+) -> bool {
+    let CanonicalType::Nominal { symbol, .. } = ty else {
+        return false;
+    };
+    let Ok(index) = definitions.binary_search_by(|definition| definition.symbol.cmp(symbol)) else {
+        return false;
+    };
+    let DefinitionKind::Struct(fields) = &definitions[index].kind else {
+        return false;
+    };
+    if definitions[index].module == Some(module.source_ordinal()) {
+        return false;
+    }
+    let name = name.map(normalize_identifier);
+    fields.iter().any(|field| {
+        !field.public
+            && name
+                .as_deref()
+                .is_none_or(|name| field.normalized_name.as_ref() == name)
+    })
 }
 
 pub(super) fn field_type(
@@ -506,6 +540,9 @@ fn fields(
                 normalized_name: normalize_identifier(&name).into_boxed_str(),
                 name,
                 ty: expand_alias_template(&raw, aliases, &mut BTreeSet::new(), max_depth)?,
+                public: field
+                    .direct_tokens()
+                    .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwPub)),
             })
         })
         .collect()
@@ -1136,6 +1173,19 @@ fn record_pattern(
     for field_pattern in children(node, SyntaxKind::FieldPattern) {
         let name_node = child(&field_pattern, SyntaxKind::Identifier)?;
         let name = token_text(&name_node, TokenKind::Identifier)?;
+        if private_field(
+            &environment.pattern_definitions,
+            module,
+            expected,
+            Some(name),
+        ) {
+            checker.emit_reason(
+                "N2005",
+                &expression_id(module, &field_pattern),
+                "private_field",
+            );
+            return None;
+        }
         let normalized = normalize_identifier(name).into_boxed_str();
         if !fields
             .iter()
@@ -1146,6 +1196,10 @@ fn record_pattern(
         }
     }
     if !rest && supplied.len() != fields.len() {
+        if private_field(&environment.pattern_definitions, module, expected, None) {
+            checker.emit_reason("N2005", &expression_id(module, node), "private_field_rest");
+            return None;
+        }
         return invalid("T3001", node, expected, module, checker);
     }
     let mut patterns = Vec::new();

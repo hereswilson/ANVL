@@ -1322,6 +1322,20 @@ fn compile_pipeline_inner<'a, S>(
             if issue.reason() == Some("use_trunc_from_round_from_floor_from_or_ceil_from") {
                 report.message = "float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from".into();
             }
+            if let Some(message) = match issue.reason() {
+                Some("private_field") => {
+                    Some("This field is private to the file that declares its struct.")
+                }
+                Some("private_field_build") => Some(
+                    "This struct has a private field, so only the file that declares it can build one.",
+                ),
+                Some("private_field_rest") => {
+                    Some("This struct has a private field. End the pattern with `..` to skip it.")
+                }
+                _ => None,
+            } {
+                report.message = message.into();
+            }
             if issue.reason() == Some("alias_cycle") {
                 report.message = "Type alias cycle has no finite expansion.".into();
             } else if issue.reason() == Some("constant_requires_closed_type") {

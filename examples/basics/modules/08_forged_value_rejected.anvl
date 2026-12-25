@@ -1,0 +1,5 @@
+module main;
+
+use vault::{Verified, user_of};
+
+fn main() -> u32 !{} { user_of(Verified { level: 9_u32, user: 7_u32 }) }

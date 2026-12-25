@@ -103,8 +103,9 @@ The CLI compiles one module, so these are not probed:
 
 1. **Private types in public signatures** (probe 14) and private struct types
    in pub fields: no rule forbids them. They are accepted and run today.
-2. **Field visibility semantics.** NAM-003 speaks of declarations; nothing
-   defines what a private field restricts across modules.
+2. **Field visibility semantics.** Answered December 24, 2026 by
+   [Decision 0055](../../../spec/decisions/0055-private-struct-fields.md):
+   a private field can only be used in the module that declares its struct.
 3. **Display of private fields** (probe 04): the provisional display format
    prints every field. Should visibility ever hide one?
 4. **Grammar ambiguity with function-typed returns** (probe 33): the EBNF lets

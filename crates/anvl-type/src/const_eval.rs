@@ -196,6 +196,7 @@ pub(super) fn check_constants(
     aliases: &BTreeMap<Box<str>, AliasDefinition>,
     values_by_id: &BTreeMap<Box<str>, CanonicalType>,
     equality_definitions: &[EqualityDefinition],
+    definitions: &[pattern::Definition],
     type_limits: TypeLimits,
     config: ConstConfig,
     checker: &mut TypeChecker,
@@ -268,6 +269,7 @@ pub(super) fn check_constants(
                         aliases,
                         nominals: &nominals,
                         equality_definitions,
+                        definitions,
                         state: &mut state,
                         checker,
                         dependencies: &mut dependencies,
@@ -543,6 +545,7 @@ struct ConstBuilder<'a> {
     aliases: &'a BTreeMap<Box<str>, AliasDefinition>,
     nominals: &'a BTreeMap<Box<str>, ConstNominalDefinition>,
     equality_definitions: &'a [EqualityDefinition],
+    definitions: &'a [pattern::Definition],
     state: &'a mut ConstState,
     checker: &'a mut TypeChecker,
     dependencies: &'a mut BTreeSet<Box<str>>,
@@ -1253,6 +1256,16 @@ impl ConstBuilder<'_> {
             } else {
                 self.resolve_expected_nominal(&segments, expected)?
             };
+        let built_type = CanonicalType::Nominal {
+            symbol: symbol.clone(),
+            arguments: arguments.clone(),
+        };
+        if pattern::private_field(self.definitions, self.module, &built_type, None) {
+            let id = expression_id(self.module, path);
+            self.checker
+                .emit_reason("N2005", &id, "private_field_build");
+            return None;
+        }
         let (fields, variant) = match (&definition.shape, variant_name) {
             (ConstNominalShape::Record(fields), None) => (fields.as_ref(), None),
             (ConstNominalShape::Variants(variants), Some(name)) => {

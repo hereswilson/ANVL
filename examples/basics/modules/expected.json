@@ -74,5 +74,44 @@
     },
     "provisional": false,
     "note": "A file with the right name beside the program is never searched for."
+  },
+  {
+    "file": "07_checked_value.anvl",
+    "args": [],
+    "modules": {
+      "vault": "vault.anvl"
+    },
+    "expect": {
+      "kind": "value",
+      "value": "207"
+    },
+    "provisional": false,
+    "note": "A value with a private field, made only by its own file. Patterns elsewhere skip the field with `..`."
+  },
+  {
+    "file": "08_forged_value_rejected.anvl",
+    "args": [],
+    "modules": {
+      "vault": "vault.anvl"
+    },
+    "expect": {
+      "kind": "reject",
+      "value": "5:32: N2005"
+    },
+    "provisional": false,
+    "note": "Decision 0055: building the struct elsewhere would skip `check`."
+  },
+  {
+    "file": "09_private_field_rejected.anvl",
+    "args": [],
+    "modules": {
+      "vault": "vault.anvl"
+    },
+    "expect": {
+      "kind": "reject",
+      "value": "5:32: N2005"
+    },
+    "provisional": false,
+    "note": "Decision 0055: reading the private field elsewhere."
   }
 ]

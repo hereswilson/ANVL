@@ -1,0 +1,15 @@
+module main;
+
+use vault::{Verified, check, user_of};
+
+fn level_of(v: Verified) -> u32 { match v { Verified { level, .. } => level, } }
+
+fn open(user: u32, code: u32) -> u32 !{panic} {
+    match check(user, code) {
+        Option::Some(v) => level_of(v) * 100_u32 + user_of(v),
+        Option::None => 0_u32,
+    }
+}
+
+// The right code gives 2 * 100 + 7. The wrong one adds nothing.
+fn main() -> u32 !{panic} { open(7_u32, 1234_u32) + open(7_u32, 1_u32) }

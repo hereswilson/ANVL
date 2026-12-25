@@ -6,7 +6,7 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:b001444c42565f8c57d30e69962eb6c8cb06839c498266507f1413b1cba261c5",
+    "source_rendering_hash": "sha256:e04f2b03dec0c1c55262e315ff33c8bd184d8bb9e650f5d2ae2d2908192c8ad1",
     "tool": "tools/specgen.ps1",
     "tool_hash": "sha256:d4ec66514b27667d85b1657439d7749daa0b223029dd1d405f50bbec137b5393"
   },
@@ -303,6 +303,11 @@
       "kind": "decision",
       "path": "spec/decisions/0054-shared-native-lowering.md",
       "sha256": "sha256:4bbfd52c7f7888b4b9d844077b3ac201cc4fb78139dbaabe71cac9b7fe120b35"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0055-private-struct-fields.md",
+      "sha256": "sha256:2d9f0f42a753a1a42e28d30ca3a3951affe4cd7300702f59f5f612d463359f20"
     },
     {
       "kind": "registry",

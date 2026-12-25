@@ -7,9 +7,57 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-12-12",
+  "reviewed_on": "2026-12-24",
   "decision_root": "spec/decisions",
   "sources": [
+    {
+      "id": "S120",
+      "kind": "official_documentation",
+      "title": "Blood language guide: pub and priv",
+      "url": "https://github.com/anomalyco/blood/blob/6a4a7e64b1c3b8b6b662204bef9d84f6a72b4d40/docs/guide/language.md",
+      "pin": "git:6a4a7e64b1c3b8b6b662204bef9d84f6a72b4d40",
+      "accessed_on": "2026-12-24",
+      "supports": [
+        "0055"
+      ],
+      "caution": "Pre-alpha reference card. It states the rule without a rationale. No Blood program was run."
+    },
+    {
+      "id": "S119",
+      "kind": "official_documentation",
+      "title": "Gleam language tour: opaque types",
+      "url": "https://tour.gleam.run/everything/",
+      "pin": "accessed 2026-12-24",
+      "accessed_on": "2026-12-24",
+      "supports": [
+        "0055"
+      ],
+      "caution": "Opacity covers a whole type's constructors, not one field."
+    },
+    {
+      "id": "S118",
+      "kind": "specification",
+      "title": "Go specification: exported identifiers",
+      "url": "https://go.dev/ref/spec#Exported_identifiers",
+      "pin": "accessed 2026-12-24",
+      "accessed_on": "2026-12-24",
+      "supports": [
+        "0055"
+      ],
+      "caution": "The boundary is a package, and another package can still make a zero value."
+    },
+    {
+      "id": "S117",
+      "kind": "specification",
+      "title": "Rust Reference: struct expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/struct-expr.html",
+      "pin": "accessed 2026-12-24",
+      "accessed_on": "2026-12-24",
+      "supports": [
+        "0055"
+      ],
+      "caution": "Rust also has crate and path visibility, which this decision does not adopt."
+    },
     {
       "id": "S116",
       "kind": "local_evidence",
@@ -1198,6 +1246,39 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0055",
+      "path": "spec/decisions/0055-private-struct-fields.md",
+      "content_hash": "sha256:2d9f0f42a753a1a42e28d30ca3a3951affe4cd7300702f59f5f612d463359f20",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S117",
+        "S118",
+        "S119",
+        "S120"
+      ],
+      "alternatives_reviewed": [
+        "Leave private fields open to every file",
+        "Let the whole package read private fields, as Blood does",
+        "Block building and writing but allow reading",
+        "Block every use outside the declaring module"
+      ],
+      "executable_evidence": [
+        "crates/anvl-elaborate/tests/cli_modules.rs",
+        "examples/basics/modules/expected.json"
+      ],
+      "migration_and_rollback": "Single-file programs are unaffected. A multi-file program marks shared fields pub or adds functions. Allowing more access later breaks no accepted program.",
+      "revisit_triggers": [
+        "Before packages exist, decide whether files of one package may read each other's private fields.",
+        "A checked route reads, sets, builds or matches a private field from another module.",
+        "Before hiding private fields in displayed values, decide what reports for people should show."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-24. A compile-time rule for ANVL source, not a sandbox or a host grant."
+    },
     {
       "id": "0054",
       "path": "spec/decisions/0054-shared-native-lowering.md",

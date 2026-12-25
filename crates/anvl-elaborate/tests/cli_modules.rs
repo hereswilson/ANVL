@@ -540,6 +540,154 @@ fn errors_name_the_file_that_contains_them() {
     }
 }
 
+const BANK: &str = "module bank;
+pub struct Account { pub id: u32, cents: u32, }
+pub struct Sealed<T> { inner: T, }
+pub enum Event { Idle, Paid { amount: u32, }, }
+pub fn open(id: u32) -> Account !{} { Account { id: id, cents: 500_u32 } }
+pub fn cents(a: Account) -> u32 !{} { a.cents }
+pub fn find(id: u32) -> Option<Account> !{} { Option::Some(open(id)) }
+pub fn seal(n: u32) -> Sealed<u32> !{} { Sealed { inner: n } }
+pub fn unseal(s: Sealed<u32>) -> u32 !{} { match s { Sealed { inner } => inner, } }
+";
+
+#[test]
+fn public_fields_and_functions_work_beside_private_fields() {
+    // 9*1000 (id set from this file) + 500 (cents through a function)
+    // + 20 (a variant field follows its enum) + 3 (sealed and unsealed) + 9.
+    expect(
+        "private representation",
+        &[
+            (
+                "main.anvl",
+                "module main;
+use bank::{Account, Event, cents, open, seal, unseal};
+fn id_of(a: Account) -> u32 { match a { Account { id, .. } => id, } }
+fn main() -> u32 !{panic} {
+    var a = open(7_u32);
+    a.id = 9_u32;
+    let event = Event::Paid { amount: 20_u32 };
+    let paid = match event { Event::Paid { amount } => amount, Event::Idle => 0_u32, };
+    id_of(a) * 1000_u32 + cents(a) + paid + unseal(seal(3_u32)) + a.id
+}
+",
+            ),
+            ("bank.anvl", BANK),
+        ],
+        &["bank"],
+        "9532",
+    );
+}
+
+#[test]
+fn another_file_cannot_reach_a_private_field() {
+    const NAMED: &str = "This field is private to the file that declares its struct.";
+    const BUILD: &str =
+        "This struct has a private field, so only the file that declares it can build one.";
+    const REST: &str = "This struct has a private field. End the pattern with `..` to skip it.";
+    let body = |body: &str| {
+        format!(
+            "module main;\nuse bank::{{Account, find, open, seal}};\nfn main() -> u32 !{{panic}} {{\n{body}\n}}\n"
+        )
+    };
+    for (case, main, position, message) in [
+        ("read", body("    open(1_u32).cents"), ":4:16:", NAMED),
+        (
+            "read a generic struct",
+            body("    seal(1_u32).inner"),
+            ":4:16:",
+            NAMED,
+        ),
+        (
+            "set",
+            body("    var a = open(1_u32);\n    a.cents = 9_u32;\n    a.id"),
+            ":5:7:",
+            NAMED,
+        ),
+        (
+            "pass as inout",
+            "module main;\nuse bank::open;\nfn bump(inout n: u32) !{panic} { n = n + 1_u32; }\nfn main() -> u32 !{panic} {\n    var a = open(1_u32);\n    bump(inout a.cents);\n    a.id\n}\n".into(),
+            ":6:17:",
+            NAMED,
+        ),
+        (
+            "build",
+            body("    let a = Account { id: 1_u32, cents: 9_u32 };\n    a.id"),
+            ":4:13:",
+            BUILD,
+        ),
+        (
+            "build without naming it",
+            body("    let a = Account { id: 1_u32 };\n    a.id"),
+            ":4:13:",
+            BUILD,
+        ),
+        (
+            "match",
+            body("    match open(1_u32) { Account { id, cents } => cents, }"),
+            ":4:39:",
+            NAMED,
+        ),
+        (
+            "match beside a rest pattern",
+            body("    match open(1_u32) { Account { cents, .. } => cents, }"),
+            ":4:35:",
+            NAMED,
+        ),
+        (
+            "nested match",
+            body("    match find(1_u32) { Option::Some(Account { cents, .. }) => cents, Option::None => 0_u32, }"),
+            ":4:48:",
+            NAMED,
+        ),
+        (
+            "match that leaves it out",
+            body("    match open(1_u32) { Account { id } => id, }"),
+            ":4:25:",
+            REST,
+        ),
+        (
+            "constant",
+            "module main;\nuse bank::Account;\nconst A: Account = Account { id: 1_u32, cents: 2_u32 };\nfn main() -> u32 !{} { 1_u32 }\n".into(),
+            ":3:20:",
+            BUILD,
+        ),
+        (
+            "contract",
+            "module main;\nuse bank::{Account, open};\nfn f(a: Account) -> u32 !{panic} requires a.cents > 0_u32; { 1_u32 }\nfn main() -> u32 !{panic} { f(open(1_u32)) }\n".into(),
+            ":3:44:",
+            NAMED,
+        ),
+        (
+            "renamed import",
+            "module main;\nuse bank::Account as Mine;\nfn main() -> u32 !{} { Mine { id: 1_u32, cents: 2_u32 }.id }\n".into(),
+            ":3:24:",
+            BUILD,
+        ),
+        (
+            "re-exported struct",
+            "module main;\nuse facade::Account;\nfn main() -> u32 !{} { Account { id: 1_u32, cents: 2_u32 }.id }\n".into(),
+            ":3:24:",
+            BUILD,
+        ),
+    ] {
+        let project = Project::new(&[
+            ("main.anvl", &main),
+            ("bank.anvl", BANK),
+            ("facade.anvl", "module facade;\npub use bank::Account;\n"),
+        ]);
+        let output = project.call("check", &["bank", "facade"], &[]);
+        let error = text(&output.stderr);
+        assert!(!output.status.success(), "{case} was accepted");
+        assert!(output.stdout.is_empty(), "{case}");
+        let expected = format!(
+            "{}{position} N2005: {message}",
+            project.0.join("main.anvl").display()
+        );
+        assert!(error.contains(&expected), "{case}: {error}");
+    }
+}
+
 #[test]
 fn an_unlisted_module_is_reported_and_never_searched_for() {
     // lib.anvl sits beside main.anvl and has the right name. Finding it

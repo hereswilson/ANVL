@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1110,
+    "code_files": 1114,
     "exact_change_mentions": 207,
-    "declared_scope_only": 903,
+    "declared_scope_only": 907,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 437,
-  "linked_files": 1405,
+  "markdown_pages": 439,
+  "linked_files": 1407,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -10922,6 +10922,30 @@
       ]
     },
     {
+      "path": "examples/basics/modules/07_checked_value.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/08_forged_value_rejected.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/09_private_field_rejected.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/modules/even.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -10947,6 +10971,14 @@
     },
     {
       "path": "examples/basics/modules/shapes.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/modules/vault.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -15524,6 +15556,16 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-spec/src/generated.rs",
+          "expected": "0a4585d06b51dc7e8c67ccd66e6a936e67805775bd6a62a4a7c5291e12d8f892",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-type/src/const_eval.rs",
+          "expected": "56cbd4c90a3069f4fc17ba2cfac2ef2bf2c1df6a2bd644920740554f985b460b",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-type/src/conversion.rs",
           "expected": "ea651133c2f0d13eeeef3203dc16de2bd39d69a9849c9ef89cd1d7003cb3f442",
           "missing": false
@@ -15536,6 +15578,11 @@
         {
           "path": "crates/anvl-type/src/pattern.rs",
           "expected": "33980a9a27a8d294418a39ca7d703bed4bda5d9a20a7679523042878bc27264e",
+          "missing": false
+        },
+        {
+          "path": "spec/spec-graph.json",
+          "expected": "a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
           "missing": false
         }
       ],

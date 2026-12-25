@@ -1,10 +1,11 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "decisions_through_0054_recorded_native_qualification_pending",
+  "status": "decisions_through_0055_recorded_native_qualification_pending",
   "owner_outcome": {
     "reviewer": "hereswilson",
     "accepted": [
+      "Decision 0055 private struct fields: only the declaring module can read, set, build or match on them",
       "Decision 0054 verified shared native lowering, including D1–D3, the scaling amendment and local allocation receipts for ordinary native runs only",
       "Decision 0053 provisional opt-in Cranelift dev backend, updated to 0.135.11 with the safety gate unchanged",
       "Decision 0052 checked overflow, non-finite display, cache correctness and evidence requirements for AI claims",
@@ -61,7 +62,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:ab3adad2b4882752d15da6160eb5a25be2f047d9b529e1d41ce8adb9794493e4"
+    "ledger": "sha256:042c97feb1e798c558922f9e40e404b6f56f7ec6cc21c6337f11aeb87aeb05bc"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -119,14 +120,20 @@
   ],
   "decision_audit": {
     "scope": "Decisions 0001 through 0054. The 2026-12-12 update links the accepted 0050–0054 contracts and amendments to local evidence and outstanding gates. Earlier rows retain their dated scopes, including the 0049 frontend checkpoint and pending execution and startup gates. The original policy comparison and holdout results remain unchanged.",
-    "count": 54,
+    "count": 55,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 42,
+      "sufficient_with_trigger": 43,
       "bounded_repair_required": 7,
       "owner_review_required": 0
     },
     "rows": [
+      {
+        "id": "0055",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner approved the rule after a comparison with Rust, Go, Gleam and Blood. Tests cover each blocked use, the public uses beside them and exact error positions. Package-level visibility waits for packages."
+      },
       {
         "id": "0054",
         "risk": "critical",

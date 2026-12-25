@@ -1,0 +1,14 @@
+module vault;
+
+// Only `check` can make one of these, because `user` is private.
+pub struct Verified { pub level: u32, user: u32, }
+
+pub fn check(user: u32, code: u32) -> Option<Verified> !{} {
+    if code == 1234_u32 {
+        Option::Some(Verified { level: 2_u32, user: user })
+    } else {
+        Option::None
+    }
+}
+
+pub fn user_of(v: Verified) -> u32 !{} { v.user }

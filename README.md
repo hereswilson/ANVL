@@ -101,8 +101,12 @@ to add. Files may import each other.
 
 All files together share the 4 MiB source limit, with at most 64 files.
 `--std` adds its declarations to the main file only. `build`, `serve`, `test`
-and `impact` still take one file. Private fields are not enforced between
-files yet, so another file can read or set them.
+and `impact` still take one file.
+
+A struct field without `pub` is private to its file. Other files can't read,
+set, build or match on it, so a file can guarantee how its values are made.
+Patterns elsewhere skip private fields with `..`. See
+[Decision 0055](spec/decisions/0055-private-struct-fields.md).
 
 ### See which callers might change
 

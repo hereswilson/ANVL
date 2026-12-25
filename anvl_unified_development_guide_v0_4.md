@@ -977,7 +977,7 @@ pub struct User {
     pub active: bool,
 }
 ```
-
+NAM-003 and NAM-008 clarification (owner approval, 2026-12-24): [Decision 0055](spec/decisions/0055-private-struct-fields.md) makes a struct field without `pub` private to the module that declares the struct. Outside that module, reading, assigning, passing as `inout`, or naming the field in a record pattern emits N2005. So does a record initializer for a struct with any private field, whichever fields it names. A record pattern for one requires `..`. The fields of an enum variant have the enum's visibility.
 ## 6. Types
 
 ### 6.1 Primitive and constructed types

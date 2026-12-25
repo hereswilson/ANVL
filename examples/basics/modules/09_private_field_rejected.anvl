@@ -1,0 +1,7 @@
+module main;
+
+use vault::{Verified, check};
+
+fn peek(v: Verified) -> u32 { v.user }
+
+fn main() -> u32 !{} { 0_u32 }
