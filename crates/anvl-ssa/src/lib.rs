@@ -8326,25 +8326,27 @@ fn verify_with_context<'a>(
                 && !index_update_copy_element(element)
                 && let Some(context) = context()
             {
-                // Nominal leaves also require the context's Copy proof.
+                // Records, enums and tuples also require the context's Copy proof.
                 let mut leaf = element.as_ref();
                 while let CanonicalType::Array { element, .. } = leaf {
                     leaf = element;
                 }
-                checked_copy_update = matches!(leaf, CanonicalType::Nominal { .. })
-                    && context
-                        .is_copy_type_at_depth(
-                            element,
-                            context.target_pointer_width(),
-                            &mut nominal_work,
-                            1,
-                        )
-                        .map_err(|error| match error {
-                            anvl_semantic::AdmissionError::Limit(_) => {
-                                VerificationError::Incomplete(SsaLimit::PathWork)
-                            }
-                            _ => invalid(VerificationCode::Operation),
-                        })?;
+                checked_copy_update = matches!(
+                    leaf,
+                    CanonicalType::Nominal { .. } | CanonicalType::Tuple(_)
+                ) && context
+                    .is_copy_type_at_depth(
+                        element,
+                        context.target_pointer_width(),
+                        &mut nominal_work,
+                        1,
+                    )
+                    .map_err(|error| match error {
+                        anvl_semantic::AdmissionError::Limit(_) => {
+                            VerificationError::Incomplete(SsaLimit::PathWork)
+                        }
+                        _ => invalid(VerificationCode::Operation),
+                    })?;
             }
             verify_instruction(instruction, &function, &definitions, checked_copy_update)?;
             for operand in instruction.operation.operands() {
@@ -10323,11 +10325,8 @@ fn index_update_copy_element(mut ty: &CanonicalType) -> bool {
     while let CanonicalType::Array { element, .. } = ty {
         ty = element;
     }
-    let CanonicalType::Primitive(primitive) = ty else {
-        return false;
-    };
-    let scalar = SsaType::Language(CanonicalType::Primitive(*primitive));
-    *primitive == PrimitiveType::Bool || is_integer_type(&scalar) || is_float_type(&scalar)
+    matches!(ty, CanonicalType::Primitive(primitive)
+        if !matches!(primitive, PrimitiveType::Text | PrimitiveType::Never))
 }
 
 fn is_float_type(ty: &SsaType) -> bool {

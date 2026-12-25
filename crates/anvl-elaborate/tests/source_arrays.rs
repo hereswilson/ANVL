@@ -178,6 +178,52 @@ fn main() -> u128 !{panic} {
 }
 
 #[test]
+fn every_kind_of_copied_element_can_be_replaced() {
+    let source = br#"module main;
+struct Mark { letter: char, count: u8, }
+enum Side { Left, Right(char), }
+fn main() -> char !{panic} {
+    var letters = ['a'; 3];
+    let old = letters;
+    letters[1_usize] = 'b';
+    assert(old[1_usize] == 'a');
+    assert(letters[2_usize] == 'a');
+    var rows = [['c'; 2]; 2];
+    rows[1_usize] = ['d', 'e'];
+    assert(rows[0_usize][1_usize] == 'c');
+    assert(rows[1_usize][1_usize] == 'e');
+    var flags = [true; 2];
+    flags[0_usize] = false;
+    assert(!flags[0_usize]);
+    var units = [(); 2];
+    units[1_usize] = ();
+    var pairs = [('f', 1_u8); 2];
+    pairs[1_usize] = ('g', 2_u8);
+    match pairs[0_usize] { (letter, count) => { assert(letter == 'f'); assert(count == 1_u8); }, };
+    match pairs[1_usize] { (letter, count) => { assert(letter == 'g'); assert(count == 2_u8); }, };
+    var nested = [(Mark { letter: 'h', count: 1_u8 }, true); 2];
+    nested[0_usize] = (Mark { letter: 'i', count: 2_u8 }, false);
+    match nested[0_usize] { (mark, on) => { assert(mark.letter == 'i'); assert(!on); }, };
+    var marks = [Mark { letter: 'j', count: 1_u8 }; 2];
+    marks[1_usize] = Mark { letter: 'k', count: 2_u8 };
+    assert(marks[0_usize].letter == 'j');
+    assert(marks[1_usize].letter == 'k');
+    var sides = [Side::Left; 2];
+    sides[1_usize] = Side::Right('l');
+    match sides[0_usize] { Side::Left => {}, Side::Right(_) => { assert(false); }, };
+    match sides[1_usize] { Side::Left => '?', Side::Right(_) => letters[1_usize], }
+}"#;
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let direct = run_checked(compile_source(source, target).unwrap(), []);
+        assert!(direct.complete());
+        assert_eq!(
+            direct.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Character('b')))
+        );
+    }
+}
+
+#[test]
 fn array_write_failure_preserves_prior_mutation_and_nested_copyback() {
     for (index, expected_second, expected_count, panics) in [(1, 11, 9, false), (2, 2, 7, true)] {
         let source = format!(

@@ -1,0 +1,17 @@
+module main;
+
+struct Tile { letter: char, points: u8, }
+
+// Replacing one element leaves the others and earlier copies as they were.
+fn main() -> char !{panic} {
+    var letters = ['a'; 3];
+    let before = letters;
+    letters[1] = 'b';
+    assert(before[1] == 'a' && letters[2] == 'a');
+    var pairs = [(Tile { letter: 'c', points: 1_u8 }, false); 2];
+    pairs[0] = (Tile { letter: 'd', points: 2_u8 }, true);
+    let first = match pairs[0] { (tile, _) => tile.letter, };
+    let second = match pairs[1] { (tile, _) => tile.letter, };
+    assert(first == 'd' && second == 'c');
+    letters[1]
+}

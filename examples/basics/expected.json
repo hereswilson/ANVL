@@ -786,5 +786,15 @@
     },
     "provisional": false,
     "note": "SRC-004 and SRC-005: a comment may stand wherever a blank may."
+  },
+  {
+    "file": "70_replace_copied_elements.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "b"
+    },
+    "provisional": false,
+    "note": "ARR-001: any element that is copied can be replaced, not only a number or a bool."
   }
 ]
