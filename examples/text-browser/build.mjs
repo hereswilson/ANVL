@@ -124,6 +124,19 @@ try {
   assert.equal(payload("xy"), '(Value::Duo("xy", 2), true)');
   assert.equal(payload("🦀"), '(Value::Nested(("🦀", 4)), true)');
 
+  const named = probe("named", `
+    enum Shape { Box { w: usize, h: usize, }, Tag { name: text, }, Dot, }
+    fn area(shape: Shape) -> usize !{panic} {
+        match shape { Shape::Box { h, w } => w * h, Shape::Tag { name } => text::byte_len(name), Shape::Dot => 0_usize, }
+    }
+    fn main(input: text) -> (Shape, usize, Shape, Shape) !{alloc, panic} {
+        let n = text::byte_len(input);
+        let shape = Shape::Box { w: n, h: n + 1_usize };
+        let size = area(shape) + area(Shape::Tag { name: text::clone(input) });
+        (take shape, size, Shape::Tag { name: text::clone(input) }, Shape::Dot)
+    }`);
+  assert.equal(named("abc"), '(Shape::Box { w: 3, h: 4 }, 15, Shape::Tag { name: "abc" }, Shape::Dot)');
+
   // Same block count and byte length, different numbers of scalars compared.
   const compare = probe("compare", `
     fn main(input: text) -> usize !{alloc, panic} {

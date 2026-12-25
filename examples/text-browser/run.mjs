@@ -84,7 +84,8 @@ export function load(bytes, { work = 0 } = {}) {
       const message = [null, "program panicked: Overflow", "program panicked: DivideByZero",
         "Invalid UTF-8 input", "Execution limit exceeded", "Arena storage limit exceeded",
         "program panicked: Explicit", "program panicked: AssertionFailed",
-        "Call depth limit exceeded", "program panicked: Bounds"][code];
+        "Call depth limit exceeded", "program panicked: Bounds",
+        "program panicked: ContractViolation"][code];
       if (!message) throw error;
       const name = [4, 5, 8].includes(code) && functions[where() - 1];
       throw new Error(name ? `${message} in ${name}` : message);
@@ -135,7 +136,8 @@ export function load(bytes, { work = 0 } = {}) {
         if (variant === "Err") throw new Error(payload);
         return payload;
       }
-      return shape.name + "::" + variant + (type === null ? "" : "(" + payload + ")");
+      // Named fields bring their own braces, as in Shape::Box { w: 2, h: 3 }.
+      return shape.name + "::" + variant + (type === null || type.name === "" ? payload : "(" + payload + ")");
     }
     return render(result, false, true);
   };

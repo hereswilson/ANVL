@@ -242,7 +242,8 @@ into a message and formats every other result type.
 
 This [experimental Core Wasm compiler](crates/anvl-wasm/examples/anvl-text/main.rs)
 handles one read-only text input, all numeric types and conversions, text
-construction, tuples, records, variants, boxes, callbacks, loops and recursion.
+construction, tuples, records, variants, boxes, callbacks, contracts, loops
+and recursion.
 One value can have 256 cells, so an array holds up to 256 small elements. Keep
 a larger table in a `Vec`.
 Here `usize` has 32 bits. Shifts and multiplying or dividing 128-bit integers

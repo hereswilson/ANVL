@@ -547,14 +547,15 @@ impl Frame<'_> {
                 ..
             } => self.update(&mut c, path, arguments)?,
             Op::Checked {
-                operation: C::Assert,
+                operation: operation @ (C::Assert | C::Contract { .. }),
                 arguments,
                 ..
             } => {
+                let status = if *operation == C::Assert { 7 } else { 10 };
                 c.local_get(self.slots[&arguments[0]].cells[0])
                     .i64_eqz()
                     .if_(Empty)
-                    .i32_const(7)
+                    .i32_const(status)
                     .global_set(STATUS)
                     .unreachable()
                     .end()

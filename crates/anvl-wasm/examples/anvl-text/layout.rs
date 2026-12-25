@@ -1,7 +1,7 @@
 //! Flat i64 cells in declaration order. A variant starts with its tag and
 //! reserves room for the largest payload. Constructors zero unused cells.
 use super::*;
-use anvl_elaborate::{DisplayShape, NominalDisplay};
+use anvl_elaborate::{DisplayPayload, DisplayShape, NominalDisplay};
 use anvl_semantic::{CheckedNominalContext, DigestDescriptor};
 use anvl_type::{CheckedDeclarationPayload as Payload, CheckedDeclarationShape as Decl};
 use serde_json::{Value, json};
@@ -214,8 +214,16 @@ impl Layouts<'_> {
                                 Payload::Tuple(ts) => Some(Shape::Arguments(
                                     ts.iter().map(&mut resolve).collect::<Result<_>>()?,
                                 )),
-                                Payload::Record(_) => {
-                                    return Err("record variant payloads are unsupported".into());
+                                Payload::Record(fields) => {
+                                    let DisplayPayload::Record(names) = &variant.payload else {
+                                        return Err("missing payload names".into());
+                                    };
+                                    // A record without a name prints after its variant.
+                                    let mut items = Vec::new();
+                                    for ((_, t), field) in fields.iter().zip(names) {
+                                        items.push((field.to_string(), resolve(t)?));
+                                    }
+                                    Some(Shape::Record(String::new(), items))
                                 }
                             };
                             items.push((variant.name.to_string(), shape));
