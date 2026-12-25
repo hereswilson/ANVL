@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1182,
+    "code_files": 1183,
     "exact_change_mentions": 207,
-    "declared_scope_only": 975,
+    "declared_scope_only": 976,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -1292,6 +1292,18 @@
     },
     {
       "path": "crates/anvl-elaborate/src/explain.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/src/explain/plain.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"

@@ -1,4 +1,5 @@
 //! Say in plain words what the type checker found and how to fix it.
+mod plain;
 use anvl_resolve::ResolvedModule;
 use anvl_spec::TokenKind;
 use anvl_syntax::{LeafKind, SyntaxToken};
@@ -313,6 +314,9 @@ impl Explained<'_> {
             return Some(format!(
                 "`{number}` does not fit in `{expected}`, which has no negative numbers."
             ));
+        }
+        if let Some(start) = self.plain_variable() {
+            return Some(format!("Expected `{expected}`, found `{actual}`. {start}"));
         }
         let float = |name: &str| name.starts_with('f');
         let how = if float(&actual) && !float(&expected) {

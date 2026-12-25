@@ -1202,6 +1202,17 @@ impl TypeTemplate {
         }
     }
 
+    fn has_parameter(&self) -> bool {
+        match self {
+            Self::Canonical(ty) => !instantiation::parameters_fit(ty, 0),
+            Self::Parameter(_) => true,
+            Self::Nominal { arguments, .. } | Self::Tuple(arguments) => {
+                arguments.iter().any(Self::has_parameter)
+            }
+            Self::Array { element, .. } => element.has_parameter(),
+        }
+    }
+
     fn canonical_parameterized(&self) -> Result<CanonicalType, TypeError> {
         Ok(match self {
             Self::Canonical(ty) => ty.clone(),
@@ -4452,6 +4463,11 @@ fn check_source_statement(
     terminated
 }
 
+/// Whether a value is made of numbers that say nothing about their type.
+pub fn is_plain_number(value: &SyntaxNode) -> bool {
+    plain_number(value)
+}
+
 /// Whether `pattern` is `_` on its own, which binds nothing.
 pub fn is_wildcard_pattern(pattern: &SyntaxNode) -> bool {
     pattern
@@ -6301,16 +6317,20 @@ fn check_source_call_inner(
         return None;
     }
     let mut substitutions = vec![None; function.generic.generic_names.len()];
-    if !function.generic.generic_names.is_empty()
-        && let Some(expected) = expected
-        && !checker.collect_evidence(
-            &function.generic.result,
-            expected,
-            expression,
-            &mut substitutions,
-        )
+    // Without a type parameter the result says nothing about the arguments. It is
+    // compared at the end, like that of any other function.
+    let result = &function.generic.result;
+    if let Some(expected) = expected
+        && result.has_parameter()
     {
-        return None;
+        let index = checker.diagnostics.len();
+        if !checker.collect_evidence(result, expected, expression, &mut substitutions) {
+            // What is expected stood in for an argument here.
+            if let Some(issue) = checker.diagnostics.get_mut(index) {
+                std::mem::swap(&mut issue.expected, &mut issue.actual);
+            }
+            return None;
+        }
     }
     // shortcut: evidence needs a complete argument type; extend for mutually incomplete constructors.
     for (template, argument) in function.generic.parameters.iter().zip(arguments) {

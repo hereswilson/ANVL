@@ -392,6 +392,15 @@ fn types_that_differ_are_both_named() {
             "fn f(n: i64) -> i64 { ^n(1) }",
             "T3001: `i64` is not a function.",
         ),
+        // What the context expects comes first, also for a generic function.
+        (
+            "fn wrap<T>(take t: T) -> Option<T> { Option::Some(take t) } fn f() -> i64 { ^wrap(1) }",
+            "T3001: Expected `i64` here.",
+        ),
+        (
+            "fn size<T>(t: T) -> usize { 1 } fn f(b: bool) -> text { ^size(b) }",
+            "T3001: Expected `text`, found `usize`.",
+        ),
         (
             "fn f() -> i64 { var t = \"a\"; change(^t); 1 }",
             "T3001: The function may change this argument, so write `inout` in front of it.",
@@ -478,6 +487,88 @@ fn numbers_and_operators_say_what_fits() {
         ),
     ] {
         check(program, message);
+    }
+}
+
+/// `let n = 0;` makes an `i32`. The error stands where `n` meets another type.
+#[test]
+fn a_plain_number_that_decided_a_type_is_named() {
+    let ints = "Expected `i64`, found `i32`.";
+    let has = |name: &str, word: &str| {
+        format!(
+            "`{name}` is `i32`, because it starts as a plain number. Write `{word} {name}: i64 = ...`."
+        )
+    };
+    for (body, message) in [
+        (
+            "let step = if a { 1000 } else { 1 }; (v + ^step / 2) / step",
+            format!("{ints} {}", has("step", "let")),
+        ),
+        ("let n = 0; v + ^n", format!("{ints} {}", has("n", "let"))),
+        ("let n = 0; ^n", format!("{ints} {}", has("n", "let"))),
+        ("let n = 2; add(^n, v)", format!("{ints} {}", has("n", "let"))),
+        ("let n = -(2 + 3); v * (^n - 1)", format!("{ints} {}", has("n", "let"))),
+        ("var n = 0; { v + ^n }", format!("{ints} {}", has("n", "var"))),
+        (
+            "let n = match v { 0 => 1, 1 => { 5 }, _ => if a { 2 } else { 3 }, }; v - ^n",
+            format!("{ints} {}", has("n", "let")),
+        ),
+        // The plain number is on the left, and the other type at fault.
+        (
+            "var n = 0; n = ^v; 1",
+            format!("Expected `i32`, found `i64`. {}", has("n", "var")),
+        ),
+        (
+            "let n = 1; if n + 1 == ^v { 1 } else { 2 }",
+            format!("Expected `i32`, found `i64`. {}", has("n", "let")),
+        ),
+        (
+            "for i in 0..10 { if i == ^v { return i; }; }; 1",
+            "Expected `i32`, found `i64`. `i` is `i32`, because its range has only plain numbers. Write `0_i64` there.".into(),
+        ),
+        (
+            "for i in 2..10 { let k = v + ^i; }; 1",
+            format!("{ints} `i` is `i32`, because its range has only plain numbers. Write `2_i64` there."),
+        ),
+        (
+            "let half = 0.5; f64(v * 1) * f64(w * ^half); 1",
+            "Expected `f32`, found `f64`. `half` is `f64`, because it starts as a plain number. Write `let half: f32 = ...`.".into(),
+        ),
+        (
+            "let l = [1, 2, 3]; v + ^l[0]",
+            format!("{ints} `l` holds `i32`, because it starts with plain numbers. Write `1_i64` there."),
+        ),
+        (
+            "var l = [0; 4]; l[1] = ^v; 1",
+            "Expected `i32`, found `i64`. `l` holds `i32`, because it starts with plain numbers. Write `0_i64` there.".into(),
+        ),
+        // The result of a generic function is compared like any other.
+        (
+            "let n = 1; if n < ^size(v) { 1 } else { 2 }",
+            "Expected `i32`, found `usize`. `n` is `i32`, because it starts as a plain number. Write `let n: usize = ...`.".into(),
+        ),
+        ("let m = s + ^size(v); 1", "Expected `i32`, found `usize`. Convert it with `i32(...)`.".into()),
+        ("let m = s + same(^v); 1", "Expected `i32`, found `i64`. Convert it with `i32(...)`.".into()),
+        // Nothing here comes from a plain number alone.
+        ("let l = [1, s]; v + ^l[0]", format!("{ints} Convert it with `i64(...)`.")),
+        ("let n = 0_i32; v + ^n", format!("{ints} Convert it with `i64(...)`.")),
+        ("let n: i32 = 0; v + ^n", format!("{ints} Convert it with `i64(...)`.")),
+        ("let n = s + 1; v + ^n", format!("{ints} Convert it with `i64(...)`.")),
+        ("let n = if a { 1 } else { s }; v + ^n", format!("{ints} Convert it with `i64(...)`.")),
+        ("v + ^s", format!("{ints} Convert it with `i64(...)`.")),
+        ("{ let k = 0; }; v + ^s", format!("{ints} Convert it with `i64(...)`.")),
+        // `n` stands on the left, but `short` decides what `v` has to be.
+        ("let n = 0; let m = n + short(^v); 1", "Expected `i32`, found `i64`. Convert it with `i32(...)`.".into()),
+        // A fraction cannot start as an `i64`.
+        (
+            "let x = 0.5; v * ^x",
+            "Expected `i64`, found `f64`. Convert it with `i64::trunc_from(...)` or another way of rounding.".into(),
+        ),
+    ] {
+        check(
+            &format!("fn short(n: i32) -> i32 {{ n }} fn size<T>(take t: T) -> usize {{ 1 }} fn same<T>(take t: T) -> T {{ take t }} fn f(v: i64, s: i32, w: f32, a: bool) -> i64 {{ {body} }}"),
+            &format!("T3003: {message}"),
+        );
     }
 }
 

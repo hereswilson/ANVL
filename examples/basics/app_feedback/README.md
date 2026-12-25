@@ -49,6 +49,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 31 | Fixed | On Linux, a compiled run could fail at random with "Resource temporarily unavailable" when several started at once. The check that a finished worker printed nothing took a pipe that another process still held open for a failure. In a 40-second test with twelve programs side by side it happened 193 times, and no longer. | `process.rs` |
 | 32 | Fixed | A name in a pattern could be that of a type parameter or a built-in function, such as `box`. Everywhere else that is N2002, and now here too. | `type_checking.rs` |
 | 33 | New | Changing one field of a record copies the whole record in the interpreter. With an array of 16,384 numbers beside the field, 1,000 changes took 0.7 seconds. Changing an element of that array 1,000 times took 0.03. So a counter should stay outside a record that holds a large array. | [field_beside_array](reports/field_beside_array.anvl) |
+| 34 | Fixed | `let n = 0;` makes an `i32`. When `n` later met an `i64`, the error stood there and suggested a conversion, although the fix belongs to the `let`. The error now names `n` and says what to write: `let n: i64 = ...`. It does the same for branches with only plain numbers, `for` ranges and arrays. For the result of a generic function such as `vec_len`, it also gave the two types the wrong way round. Reported after moving a site of about 1,500 lines to `for` and the new library. | `error_messages.rs` |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. Each copy also uses up allocations (item 20). In two programs that agents wrote for a benchmark on December 25, 2026, 26% of the lines only turn a character into a text without allocating. | See `PLAN.md` |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
@@ -57,7 +58,7 @@ Items 18 to 23 come from writing library code in ANVL, checked the same day with
 Windows build of `6c524b9`. Item 24 turned up while adding `for`.
 Item 25 comes from the agent benchmark and was checked with a build of `66e32e3`.
 Items 26, 27, 29 and 30 come from there too. Item 28 turned up while fixing 26. The
-last column of 21, 26 to 28, 31 and 32 names a test in `crates`. Those last two turned
+last column of 21, 26 to 28, 31, 32 and 34 names a test in `crates`. 31 and 32 turned
 up while testing the others, and 33 while trying to keep a syntax tree in arrays.
 
 ## Everyday work that is out of reach
