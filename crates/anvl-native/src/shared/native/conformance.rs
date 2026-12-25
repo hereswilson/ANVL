@@ -698,6 +698,73 @@ fn native_text_scalar_interleaved_scans_decode_linear_work() {
     );
 }
 #[test]
+fn native_text_reads_far_apart_start_at_a_mark() {
+    use anvl_runtime::{Outcome, RuntimeValue};
+    // Four long texts are read in turn. One is freed halfway and replaced by a
+    // text of the same size, which must not inherit its marks.
+    let pieces = ["a🦀é水", "z", "é", "水b"];
+    let (replaced, copies, reads, width) = ("🦀水éa", 512, 2000, 2100);
+    let p = lowered(&format!(
+        r#"module main;
+        fn grow(piece: text) -> text !{{alloc, panic}} {{
+            var t = text::concat(piece, "");
+            var n = 1_usize;
+            while n < {copies}_usize {{ t = text::concat(t, t); n = n * 2_usize; }};
+            take t
+        }}
+        fn code(t: text, at: usize) -> u64 !{{panic}} {{
+            match text::scalar_at(t, at) {{ Option::Some(c) => u64(u32(c)), Option::None => 7_u64, }}
+        }}
+        fn main() -> u64 !{{alloc, panic}} {{
+            var a = grow("{}"); let b = grow("{}"); let c = grow("{}"); let d = grow("{}");
+            var total = 0_u64; var at = 0_usize; var i = 0_usize;
+            while i < {reads}_usize {{
+                if i == {reads}_usize / 2_usize {{ a = "short"; a = grow("{replaced}"); }};
+                let turn = i % 4_usize;
+                let found = if turn == 0_usize {{ code(a, at) }} else if turn == 1_usize {{ code(b, at) }}
+                    else if turn == 2_usize {{ code(c, at) }} else {{ code(d, at) }};
+                total = (total * 31_u64 + found) % 1000003_u64;
+                at = (at * 1021_usize + 617_usize) % {width}_usize;
+                i = i + 1_usize;
+            }};
+            total
+        }}"#,
+        pieces[0], pieces[1], pieces[2], pieces[3],
+    ));
+    let long = |piece: &str| piece.repeat(copies).chars().collect::<Vec<_>>();
+    let mut texts = pieces.map(long);
+    let (mut total, mut at) = (0_u64, 0);
+    for i in 0..reads {
+        if i == reads / 2 {
+            texts[0] = long(replaced);
+        }
+        let found = texts[i % 4].get(at).map_or(7, |c| u64::from(u32::from(*c)));
+        total = (total * 31 + found) % 1_000_003;
+        at = (at * 1021 + 617) % width;
+    }
+    // Placing the marks and skipping from them passes 12,820 blocks of 16 bytes
+    // in a separate model. Walking from the start each time passes about 170,000.
+    let bytes = runtime_fixture(
+        "native_owned_runtime.h",
+        "n-=starts;i+=16;",
+        "static unsigned blocks; if (++blocks>13000) infrastructure(36);
+         n-=starts;i+=16;",
+    );
+    let result = compile(&p, &Options::default())
+        .unwrap()
+        .link_test_runtime(&bytes)
+        .unwrap()
+        .execute(&input([]))
+        .unwrap();
+    assert_eq!(
+        result.observation.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: anvl_runtime::IntegerWidth::W64,
+            value: u128::from(total)
+        }))
+    );
+}
+#[test]
 fn native_text_scalar_forgets_reused_heap_addresses() {
     use anvl_runtime::{Outcome, RuntimeValue};
     let p = lowered(
