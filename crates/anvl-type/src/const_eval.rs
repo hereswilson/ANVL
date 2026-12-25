@@ -883,17 +883,22 @@ impl ConstBuilder<'_> {
                     .map(|list| children_vec(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
                 let [argument] = arguments.as_slice() else {
-                    self.checker.emit("T3001", &id, None, None, true);
+                    let given = arguments.len();
+                    self.checker.emit_mistake("T3001", &id, (None, None), |_| {
+                        TypeMistake::ArgumentCount { wanted: 1, given }
+                    });
                     return None;
                 };
                 let source = child(argument, SyntaxKind::Expression)?;
                 let operand = self.build(&source, None, depth + 1)?;
                 if !matches!(operand.ty, CanonicalType::Primitive(source) if conversion_is_valid(source, target, policy))
                 {
-                    self.checker.emit_reason(
-                        "T3001",
+                    conversion::reject(
                         &expression_id(self.module, &source),
-                        conversion::rejection_reason(&operand.ty, target, policy),
+                        operand.ty,
+                        target,
+                        policy,
+                        self.checker,
                     );
                     return None;
                 }

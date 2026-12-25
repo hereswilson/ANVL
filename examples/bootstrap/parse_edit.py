@@ -78,7 +78,7 @@ def exercise(cli, rust, folder):
             compare(stage + " caller", invoke(run, lowered=True), answer)
         else:
             reason = ("4:9: P1101: Expected underscore." if stage == "invalid" else
-                      "1:1: CLI0001: signature is not yet supported by source execution.")
+                      "6:4: CLI0001: signature is not yet supported by source execution.")
             invoke(run, 1, f"anvl: source admission failed: {src}:{reason}\n".encode())
         print(stage, hashlib.sha256(src.read_bytes()).hexdigest(), "matched")
     recovery(cli, rust, src, prefix, caller)

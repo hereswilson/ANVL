@@ -485,7 +485,7 @@ mod tests {
             ),
             (
                 "module main;\r\nfn main(src: text) -> i64 {\r\n    let a = \"水🦀\"; i64(a)\r\n}",
-                "page.anvl:3:23: T3001: Expected `i64`, found `text`.",
+                "page.anvl:3:23: T3001: `text` cannot be converted to `i64`.",
             ),
             (
                 "module main;\nfn main(src: text) -> usize { let u8 = 1_usize; u8 }",

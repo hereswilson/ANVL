@@ -98,7 +98,10 @@ pub(super) fn check_call(
         .map(|list| children_vec(&list, SyntaxKind::Argument))
         .unwrap_or_default();
     let [argument] = arguments.as_slice() else {
-        checker.emit("T3001", &id, None, None, true);
+        checker.emit_mistake("T3001", &id, (None, None), |_| TypeMistake::ArgumentCount {
+            wanted: 1,
+            given: arguments.len(),
+        });
         return None;
     };
     if argument
@@ -106,7 +109,10 @@ pub(super) fn check_call(
         .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
         .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout))
     {
-        checker.emit("T3001", &expression_id(module, argument), None, None, true);
+        let place = expression_id(module, argument);
+        checker.emit_mistake("T3001", &place, (None, None), |_| {
+            TypeMistake::UnwantedInout
+        });
         return None;
     }
     let expression = child(argument, SyntaxKind::Expression)?;
@@ -125,10 +131,12 @@ pub(super) fn check_call(
         _ => false,
     };
     if !valid {
-        checker.emit_reason(
-            "T3001",
+        reject(
             &expression_id(module, &expression),
-            rejection_reason(&source, target, policy),
+            source,
+            target,
+            policy,
+            checker,
         );
         return None;
     }
@@ -169,7 +177,27 @@ pub(super) fn check_call(
     check_synthesized(result, expected, &id, checker)
 }
 
-pub(super) fn rejection_reason(
+/// Refuse a conversion, with both of its types.
+pub(super) fn reject(
+    expression: &SourceExpressionId,
+    source: CanonicalType,
+    target: PrimitiveType,
+    policy: ConversionPolicy,
+    checker: &mut TypeChecker,
+) {
+    let reason = rejection_reason(&source, target, policy);
+    if !checker.charge_response_bytes(reason.len()) {
+        return;
+    }
+    let index = checker.diagnostics.len();
+    let target = CanonicalType::Primitive(target);
+    checker.emit("T3001", expression, Some(target), Some(source), true);
+    if let Some(issue) = checker.diagnostics.get_mut(index) {
+        issue.reason = Some(reason);
+    }
+}
+
+fn rejection_reason(
     source: &CanonicalType,
     target: PrimitiveType,
     policy: ConversionPolicy,

@@ -1,0 +1,18 @@
+module main;
+
+// Reads n items from a list of 1,000. Needs --std. 1,000 reads work and 4,000 hit
+// AllocatorRequests, because each read builds the way to its item again.
+fn same(x: usize) -> usize !{alloc, panic} { x }
+
+fn main(n: usize) -> usize !{alloc, panic} {
+    var list: Vec<usize> = vec_new();
+    for i in 0..1000_usize { vec_push(inout list, i); };
+    var sum = 0_usize;
+    for i in 0..n {
+        match vec_get(inout list, i % 1000, same) {
+            Option::Some(x) => { sum = sum + x; },
+            Option::None => { },
+        };
+    };
+    sum
+}

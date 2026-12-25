@@ -441,6 +441,30 @@ fn numbers_and_operators_say_what_fits() {
             "T3003: Expected `i64`, found `f64`. Convert it with `i64::trunc_from(...)` or another way of rounding.",
         ),
         (
+            "fn f(t: text) -> i64 { i64(^t) }",
+            "T3001: `text` cannot be converted to `i64`.",
+        ),
+        (
+            "fn f(b: bool) -> i64 { i64(^b) }",
+            "T3001: `bool` cannot be converted to `i64`.",
+        ),
+        (
+            "fn f(n: u8) -> char { char(^n) }",
+            "T3001: Not every number is a character. `char::checked_from(...)` gives an `Option<char>`.",
+        ),
+        (
+            "fn f(x: f64) -> i64 { i64(^x) }",
+            "T3001: float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from",
+        ),
+        (
+            "const N: i64 = i64(^true);",
+            "T3001: `bool` cannot be converted to `i64`.",
+        ),
+        (
+            "fn f() -> i64 { ^i64(1, 2) }",
+            "T3001: The function takes 1 argument, and this call gives 2 arguments.",
+        ),
+        (
             "fn f() -> text { ^\"a\" + \"b\" }",
             "T3040: `+` does not work on `text`. Join texts with `text::concat`.",
         ),

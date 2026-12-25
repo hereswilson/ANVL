@@ -137,6 +137,15 @@ impl Explained<'_> {
             "use_trunc_from_round_from_floor_from_or_ceil_from" => {
                 "float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from".into()
             }
+            "unsupported_numeric_conversion" => {
+                let (from, to) = (self.actual()?, self.expected()?);
+                if to == "char" && is_number(self.issue.actual()) && !from.starts_with('f') {
+                    "Not every number is a character. `char::checked_from(...)` gives an `Option<char>`."
+                        .into()
+                } else {
+                    format!("`{from}` cannot be converted to `{to}`.")
+                }
+            }
             "private_field" => "This field is private to the file that declares its struct.".into(),
             "private_field_build" => {
                 "This struct has a private field, so only the file that declares it can build one."
