@@ -37,6 +37,13 @@ error names the function and its line:
 - A loop that starts with a full variable, assigns it first on each pass and
   leaves it empty at the end of the pass.
 
+The exact identity of a function ([Decision 0027](spec/decisions/0027-layered-typed-semantic-graph-identities.md))
+covers its expressions, but not which variable a statement assigns, `break` or
+`continue`, or the constants in a pattern. `var a = 10; a = 3; a` and
+`var a = 3; a = 10; a` therefore share one. A comment can also change it. No
+cache relies on it: they compare the functions themselves, and a build session
+follows such edits. Complete the identity before anything trusts it alone.
+
 The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
 redundant prefix parses and exposed a duplicate copy in recovery. It is not
 an [analyzer](research/feature-comparison-and-prospects-2026.md#complexity-regressions-in-the-bootstrap-front-end).

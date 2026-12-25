@@ -1,8 +1,0 @@
-module main;
-
-// Fails with Source("MissingFact(\"text_literal\")") and no line.
-// Without the comment inside `main` it prints `ok`.
-fn main(input: text) -> text !{alloc, panic} {
-  // the answer
-  "ok"
-}
