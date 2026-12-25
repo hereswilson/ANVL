@@ -10,12 +10,15 @@ at EOF, including UTF-8 spans and the caller after repair. Strict execution
 still rejects both omissions. Broader recovery, lossless locations and
 incremental edits remain open before adopting the ANVL front end.
 
-Programs can now [span several files](README.md#split-a-program-across-files).
-Next split the scanner, parser and string builder into modules. The joined
-parser is 64,368 bytes against a 65,536-byte input limit, so it has almost
-no room to grow as one file. Check that each module still parses to Rust's
-exact node order and that the split parser gives the same results as the
-joined one. Then prototype name resolution on those modules.
+The scanner, parser and library are now [modules](README.md#split-a-program-across-files).
+The 65,536-byte input limit applies to each file, so the parser has room to
+grow. Next prototype name resolution on those modules with `Map` and `Vec`,
+and compare its bindings and errors with the Rust resolver.
+
+Two valid programs still fail with internal errors. One is a statement that
+discards an owned result, such as `f();` where `f` returns `text`. The other
+is `take` on the right of `&&`. Until they are fixed, bind the result with
+`let`, or compute it before the condition.
 
 The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
 redundant prefix parses and exposed a duplicate copy in recovery. It is not

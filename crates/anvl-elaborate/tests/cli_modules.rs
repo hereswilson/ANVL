@@ -306,6 +306,61 @@ pub fn swap<T>(take p: Pair<T>) -> Pair<T> !{} {
 }
 
 #[test]
+fn library_collections_are_shared_between_files() {
+    // tally.anvl updates a map that main.anvl owns: tea twice, milk once.
+    // 1 vector item * 1000 + 2 teas * 100 + 1 milk * 10 + 2 keys.
+    expect(
+        "collections",
+        &[
+            (
+                "main.anvl",
+                "module main;
+use map::{Map, map_copy_u32, map_get, map_len, map_new, map_text_order};
+use tally::add;
+use vec::{Vec, vec_len, vec_new, vec_push};
+fn count(take m: Map<text, u32>, word: text) -> (Map<text, u32>, u32) !{alloc, panic} {
+    match map_get(take m, word, map_text_order, map_copy_u32) {
+        (rest, found) => (take rest, match found { Option::Some(n) => n, Option::None => 0_u32, }),
+    }
+}
+fn main() -> u32 !{alloc, panic} {
+    var m: Map<text, u32> = map_new();
+    m = add(take m, \"tea\");
+    m = add(take m, \"milk\");
+    m = add(take m, \"tea\");
+    let keys = u32(map_len(m));
+    var v: Vec<u32> = vec_new();
+    v = vec_push(take v, 5_u32);
+    let total = u32(vec_len(v)) * 1000_u32 + keys;
+    match count(take m, \"tea\") {
+        (rest, teas) => match count(take rest, \"milk\") { (_, milks) => total + teas * 100_u32 + milks * 10_u32, },
+    }
+}
+",
+            ),
+            (
+                "tally.anvl",
+                "module tally;
+use map::{Map, map_copy_u32, map_get, map_put, map_text_order};
+pub fn add(take m: Map<text, u32>, word: text) -> Map<text, u32> !{alloc, panic} {
+    match map_get(take m, word, map_text_order, map_copy_u32) {
+        (rest, found) => {
+            let next = match found { Option::Some(n) => n + 1_u32, Option::None => 1_u32, };
+            map_put(take rest, text::clone(word), next, map_text_order)
+        },
+    }
+}
+",
+            ),
+            ("map.anvl", include_str!("../../../library/map.anvl")),
+            ("vec.anvl", include_str!("../../../library/vec.anvl")),
+        ],
+        &["tally", "map", "vec"],
+        "1212",
+    );
+}
+
+#[test]
 fn nested_paths_reexports_and_cycles_resolve() {
     expect(
         "re-export",

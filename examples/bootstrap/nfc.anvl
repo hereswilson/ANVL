@@ -1,6 +1,9 @@
+use lexer::at;
+use string_builder::{StringBuilder, builder_append_char, builder_append_owned, builder_finish, builder_new};
+
 // Unicode 17 NFC. begin and end are scalar offsets in the original source.
 // Keep the original token and byte span for diagnostics.
-fn nfc(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
+pub fn nfc(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
     var pos = begin;
     var ascii = true;
     var out = builder_new();

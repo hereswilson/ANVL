@@ -6,7 +6,8 @@
 mod bootstrap;
 
 use anvl_elaborate::{
-    Compilation, CompilationLimits, compile_source_with_admission_and_compilation_limits,
+    Compilation, CompilationLimits, ModuleSource, compile_modules_for_process_exit_with_workers,
+    compile_source_with_admission_and_compilation_limits,
 };
 use anvl_runtime::{
     AllocationOperation, IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome,
@@ -52,7 +53,50 @@ fn compile(src: &str) -> Compilation {
     .unwrap()
 }
 
-fn run(compiled: &Compilation, src: &str, limit: usize) -> String {
+const LEXER: ModuleSource = ModuleSource {
+    path: "lexer",
+    bytes: include_bytes!("../../../examples/bootstrap/lexer.anvl"),
+};
+const PARSER: ModuleSource = ModuleSource {
+    path: "parser",
+    bytes: include_bytes!("../../../examples/bootstrap/parser.anvl"),
+};
+const LITERALS: ModuleSource = ModuleSource {
+    path: "literals",
+    bytes: include_bytes!("../../../examples/bootstrap/literals.anvl"),
+};
+const NFC: ModuleSource = ModuleSource {
+    path: "nfc",
+    bytes: include_bytes!("../../../examples/bootstrap/nfc.anvl"),
+};
+const BUILDER: ModuleSource = ModuleSource {
+    path: "string_builder",
+    bytes: include_bytes!("../../../library/string_builder.anvl"),
+};
+const RECOVER: &[u8] = include_bytes!("../../../examples/bootstrap/recover.anvl");
+const VALUES: &[u8] = include_bytes!("../../../examples/bootstrap/values.anvl");
+
+/// Compile from separate files, as `--module` supplies them to the CLI.
+fn compile_files(mode: &str) -> Compilation<()> {
+    let (main, modules): (&[u8], &[ModuleSource]) = match mode {
+        "scan" => (LEXER.bytes, &[BUILDER]),
+        "parse" => (PARSER.bytes, &[LEXER, BUILDER]),
+        "recover" => (RECOVER, &[PARSER, LEXER, BUILDER]),
+        "values" => (VALUES, &[LEXER, LITERALS, NFC, BUILDER]),
+        _ => panic!("unknown mode {mode}"),
+    };
+    compile_modules_for_process_exit_with_workers(
+        main,
+        modules,
+        TARGET,
+        &mut budget(),
+        &mut None,
+        std::num::NonZeroUsize::MIN,
+    )
+    .unwrap()
+}
+
+fn run<S>(compiled: &Compilation<S>, src: &str, limit: usize) -> String {
     run_with_limits(
         compiled,
         src,
@@ -64,8 +108,8 @@ fn run(compiled: &Compilation, src: &str, limit: usize) -> String {
     )
 }
 
-fn run_with_limits(
-    compiled: &Compilation,
+fn run_with_limits<S>(
+    compiled: &Compilation<S>,
     src: &str,
     limit: usize,
     limits: MachineLimits,
@@ -81,8 +125,8 @@ struct InterpreterCosts {
     text_bytes: u64,
 }
 
-fn measure(
-    compiled: &Compilation,
+fn measure<S>(
+    compiled: &Compilation<S>,
     src: &str,
     limit: usize,
     limits: MachineLimits,
@@ -485,33 +529,48 @@ fn const_edit_cost_growth() {
 }
 
 #[test]
-#[ignore = "assembled parser in both interpreters, run in release mode"]
-fn parser_reads_its_complete_program() {
-    let src = bootstrap::program("parse");
-    assert!(src.len() <= 65_536, "assembled parser: {} bytes", src.len());
-    let expected =
-        bootstrap::reference("parse", &src).expect("complete Rust parse without recovery");
-    assert!(!expected.is_empty());
-    let (output, costs) = measure(&compile(&src), &src, 65_536, whole_source_limits());
-    assert_eq!(output, expected);
-    eprintln!(
-        "assembled parser: {} bytes, {} nodes, {costs:?}",
-        src.len(),
-        output.lines().count()
+fn separate_files_match_rust_and_the_joined_program() {
+    let source = include_str!("../../../examples/quickstart.anvl");
+    let missing = "module main;\nfn main() -> u8 { let  = 1_u8; 2_u8 }\n";
+    for (mode, src) in [
+        ("scan", source),
+        ("values", source),
+        ("parse", source),
+        ("recover", source),
+        ("recover", missing),
+    ] {
+        let output = run(&compile_files(mode), src, 65_536);
+        assert_eq!(output, bootstrap::reference(mode, src).unwrap(), "{mode}");
+        let joined = run(&compile(&bootstrap::program(mode)), src, 65_536);
+        assert_eq!(output, joined, "{mode}");
+    }
+    assert_eq!(
+        run(&compile_files("parse"), missing, 65_536),
+        run(&compile(&bootstrap::program("parse")), missing, 65_536)
     );
 }
 
 #[test]
 #[ignore = "whole-source parses in two interpreters, run in release mode with --include-ignored"]
-fn parser_reads_its_own_source_and_the_lexer() {
-    let compiled = compile(&bootstrap::program("parse"));
-    for src in [
-        include_str!("../../../examples/bootstrap/parser.anvl"),
-        include_str!("../../../examples/bootstrap/lexer.anvl"),
-    ] {
-        let expected = bootstrap::reference("parse", src).unwrap();
-        let output = run_with_limits(&compiled, src, 65536, whole_source_limits());
-        assert_eq!(output, expected);
+fn parser_reads_every_file_of_its_own_program() {
+    // Each file has its own 65,536-byte input limit, so the program can grow
+    // past what one joined source allows.
+    let compiled = compile_files("parse");
+    for (name, bytes) in [PARSER, LEXER, BUILDER, LITERALS, NFC]
+        .map(|module| (module.path, module.bytes))
+        .into_iter()
+        .chain([("recover", RECOVER), ("values", VALUES)])
+    {
+        let src = std::str::from_utf8(bytes).unwrap();
+        let expected =
+            bootstrap::reference("parse", src).expect("complete Rust parse without recovery");
+        let (output, costs) = measure(&compiled, src, 65_536, whole_source_limits());
+        assert_eq!(output, expected, "{name}");
+        eprintln!(
+            "{name}: {} bytes, {} nodes, {costs:?}",
+            src.len(),
+            output.lines().count()
+        );
     }
 }
 

@@ -1,4 +1,4 @@
-module main;
+use string_builder::{StringBuilder, builder_append_owned, builder_byte_len, builder_decimal, builder_finish, builder_new};
 
 // Token and trivia widths partition the original UTF-8 bytes, ending with
 // zero-width EOF. Diagnostics carry independent half-open byte ranges.
@@ -7,11 +7,11 @@ fn main(src: text) -> text !{alloc, panic} {
     lex(src, 65536_usize)
 }
 
-struct Cursor { pos: usize, offset: usize, }
+pub struct Cursor { pub pos: usize, pub offset: usize, }
 
 // NUL is also a legal input scalar. Only use the sentinel in lookahead
 // where NUL cannot match. Test the byte offset for actual end of input.
-fn at(src: text, pos: usize) -> char {
+pub fn at(src: text, pos: usize) -> char !{} {
     match text::scalar_at(src, pos) {
         Option::Some(c) => c,
         Option::None => '\0',
@@ -25,11 +25,11 @@ fn width_utf8(c: char) -> usize {
     4_usize
 }
 
-fn advance(c: char, inout cur: Cursor) !{panic} {
+pub fn advance(c: char, inout cur: Cursor) !{panic} {
     cur = Cursor { pos: cur.pos + 1_usize, offset: cur.offset + width_utf8(c) };
 }
 
-fn ascii_step(count: usize, inout cur: Cursor) !{panic} {
+pub fn ascii_step(count: usize, inout cur: Cursor) !{panic} {
     cur = Cursor { pos: cur.pos + count, offset: cur.offset + count };
 }
 
@@ -69,7 +69,7 @@ fn item_record(label: text, width: usize) -> text !{alloc, panic} {
     text::concat(label, fields)
 }
 
-fn diagnostic_text(label: text, begin: usize, end: usize) -> text !{alloc, panic} {
+pub fn diagnostic_text(label: text, begin: usize, end: usize) -> text !{alloc, panic} {
     let left = text::concat(" ", builder_decimal(u64(begin)));
     let right = text::concat(" ", builder_decimal(u64(end)));
     text::concat(label, text::concat(left, right))
@@ -184,7 +184,7 @@ struct Number {
     error: u8,
 }
 
-fn number_radix(src: text, start: usize) -> u32 !{panic} {
+pub fn number_radix(src: text, start: usize) -> u32 !{panic} {
     if at(src, start) != '0' { return 10_u32; };
     match at(src, start + 1_usize) {
         'x' => 16_u32, 'X' => 16_u32,
@@ -292,7 +292,7 @@ fn number(src: text, start: usize) -> Number !{panic} {
 
 // Consume one escape or its malformed candidate, stopping before any
 // closing delimiter or line boundary in a braced Unicode escape.
-fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
+pub fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
     ascii_step(1_usize, inout cur);
     if cur.offset == text::byte_len(src) { return Option::None; };
     let c = at(src, cur.pos);
@@ -398,7 +398,7 @@ fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilde
 
 // Return one kind and carry the diagnostic stream separately. This lets
 // consumers use tokens directly without formatting or reparsing records.
-fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
+pub fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
     let start = cur.offset;
     let c = at(src, cur.pos);
     if c == ' ' || c == '\t' {
@@ -483,12 +483,12 @@ fn scan_records(src: text, inout cur: Cursor, bound: usize) -> (text, bool) !{al
 }
 
 // Parse mode stops on the first lexical error, including errors in trivia.
-fn next_token(src: text, inout cur: Cursor) -> text !{alloc, panic} {
+pub fn next_token(src: text, inout cur: Cursor) -> text !{alloc, panic} {
     var start = cur.offset;
     next_token_span(src, inout cur, inout start)
 }
 
-fn next_token_span(src: text, inout cur: Cursor, inout start: usize) -> text !{alloc, panic} {
+pub fn next_token_span(src: text, inout cur: Cursor, inout start: usize) -> text !{alloc, panic} {
     while cur.offset < text::byte_len(src) {
         start = cur.offset;
         match read_item(src, inout cur, builder_new()) {

@@ -100,8 +100,10 @@ never searches for files, so a missing one is an error that names the option
 to add. Files may import each other.
 
 All files together share the 4 MiB source limit, with at most 64 files.
-`--std` adds its declarations to the main file only. `build`, `serve`, `test`
-and `impact` still take one file.
+`--std` adds its declarations to the main file only. To share a collection
+between files, list it instead, as in `--module map=library/map.anvl`, and
+import what you use. The [ANVL parser](examples/bootstrap/README.md) is split
+this way. `build`, `serve`, `test` and `impact` still take one file.
 
 A struct field without `pub` is private to its file. Other files can't read,
 set, build or match on it, so a file can guarantee how its values are made.

@@ -1,10 +1,15 @@
+use lexer::{Cursor, diagnostic_text, next_token, next_token_span};
+use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
+
+fn main(src: text) -> text !{alloc, panic} { parse(src) }
+
 // Streaming recursive-descent parser. Each line is a completed syntax node
 // in postorder. On first failure, discard the partial tree and return the
 // exclusive byte end of the offending token. EOF is at the input length.
 // Both insertions follow a keyword, so zero means no repair.
 struct Parser { cur: Cursor, kind: text, start: usize, recoverable: bool, insertion: usize, }
 
-fn recover(src: text) -> text !{alloc, panic} {
+pub fn recover(src: text) -> text !{alloc, panic} {
     parse_source(src, true)
 }
 

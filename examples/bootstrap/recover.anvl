@@ -1,0 +1,5 @@
+module main;
+
+use parser::recover;
+
+fn main(src: text) -> text !{alloc, panic} { recover(src) }

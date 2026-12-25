@@ -1,16 +1,16 @@
 // AVL tree. Use the same total order for each operation on a map. Equal
 // keys keep the original key and replace its value. Each edit moves the
 // map in and returns it after rebuilding just the search path.
-struct Map<K, V> { len: usize, height: usize, root: MapNode<K, V>, }
+pub struct Map<K, V> { len: usize, height: usize, root: MapNode<K, V>, }
 enum MapNode<K, V> { Empty, Branch(K, V, Box<Map<K, V>>, Box<Map<K, V>>), }
 
-fn map_new<K, V>() -> Map<K, V> {
+pub fn map_new<K, V>() -> Map<K, V> !{} {
     Map { len: 0_usize, height: 0_usize, root: MapNode::Empty }
 }
 
-fn map_len<K, V>(m: Map<K, V>) -> usize { m.len }
+pub fn map_len<K, V>(m: Map<K, V>) -> usize !{} { m.len }
 
-fn map_text_order(a: text, b: text) -> i64 !{panic} {
+pub fn map_text_order(a: text, b: text) -> i64 !{panic} {
     var i = 0_usize;
     loop {
         match (text::scalar_at(a, i), text::scalar_at(b, i)) {
@@ -26,20 +26,20 @@ fn map_text_order(a: text, b: text) -> i64 !{panic} {
     }
 }
 
-fn map_usize_order(a: usize, b: usize) -> i64 !{panic} {
+pub fn map_usize_order(a: usize, b: usize) -> i64 !{panic} {
     if a < b { -1_i64 } else if a > b { 1_i64 } else { 0_i64 }
 }
-fn map_u32_order(a: u32, b: u32) -> i64 !{panic} {
+pub fn map_u32_order(a: u32, b: u32) -> i64 !{panic} {
     if a < b { -1_i64 } else if a > b { 1_i64 } else { 0_i64 }
 }
-fn map_i64_order(a: i64, b: i64) -> i64 !{panic} {
+pub fn map_i64_order(a: i64, b: i64) -> i64 !{panic} {
     if a < b { -1_i64 } else if a > b { 1_i64 } else { 0_i64 }
 }
 
-fn map_copy_i64(x: i64) -> i64 !{alloc, panic} { x }
-fn map_copy_usize(x: usize) -> usize !{alloc, panic} { x }
-fn map_copy_u32(x: u32) -> u32 !{alloc, panic} { x }
-fn map_copy_text(x: text) -> text !{alloc, panic} { text::clone(x) }
+pub fn map_copy_i64(x: i64) -> i64 !{alloc, panic} { x }
+pub fn map_copy_usize(x: usize) -> usize !{alloc, panic} { x }
+pub fn map_copy_u32(x: u32) -> u32 !{alloc, panic} { x }
+pub fn map_copy_text(x: text) -> text !{alloc, panic} { text::clone(x) }
 
 fn map_branch<K, V>(take k: K, take v: V, take l: Map<K, V>, take r: Map<K, V>) -> Map<K, V> !{alloc, panic} {
     let h = if l.height > r.height { l.height } else { r.height };
@@ -97,7 +97,7 @@ fn map_balance<K, V>(take k: K, take v: V, take l: Map<K, V>, take r: Map<K, V>)
     }
 }
 
-fn map_put<K, V>(
+pub fn map_put<K, V>(
     take m: Map<K, V>, take key: K, take value: V, cmp: fn(K, K) -> i64 !{panic}
 ) -> Map<K, V> !{alloc, panic} {
     // An insertion cannot lower a child's height. If the updated child
@@ -137,7 +137,7 @@ fn map_put<K, V>(
 }
 
 // Drain the smallest key. Repeated calls enumerate each entry exactly once.
-fn map_first<K, V>(take m: Map<K, V>) -> (Map<K, V>, Option<(K, V)>) !{alloc, panic} {
+pub fn map_first<K, V>(take m: Map<K, V>) -> (Map<K, V>, Option<(K, V)>) !{alloc, panic} {
     match map_root(take m) {
         MapNode::Empty => (map_new(), Option::None),
         MapNode::Branch(k, v, l, r) => {
@@ -153,7 +153,7 @@ fn map_first<K, V>(take m: Map<K, V>) -> (Map<K, V>, Option<(K, V)>) !{alloc, pa
     }
 }
 
-fn map_remove<K, V>(
+pub fn map_remove<K, V>(
     take m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic}
 ) -> (Map<K, V>, Option<V>) !{alloc, panic} {
     match map_root(take m) {
@@ -183,7 +183,7 @@ fn map_remove<K, V>(
 
 // Box storage is uniquely owned. A lookup returns ownership of the map
 // and an explicit copy of the value, so affine values never escape a read.
-fn map_get<K, V>(
+pub fn map_get<K, V>(
     take m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
     copy_value: fn(V) -> V !{alloc, panic}
 ) -> (Map<K, V>, Option<V>) !{alloc, panic} {

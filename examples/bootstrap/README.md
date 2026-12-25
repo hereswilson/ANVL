@@ -1,23 +1,23 @@
 # Scanning and parsing ANVL in ANVL
 
 The compiler still uses its Rust front end. These standalone ANVL programs
-share a scanner and can run alongside it. The Rust example assembles the
-source files and provides independent expected outputs. No Rust parser
-or normalizer is called by the ANVL programs.
+share a scanner and can run alongside it. Each file is a
+[module](../../README.md#split-a-program-across-files) that imports what it
+needs. The Rust example provides independent expected outputs. It also joins
+the files into one source for `anvl build`, which takes a single file. No Rust
+parser or normalizer is called by the ANVL programs.
 
 ## Run a program
 
-From the repository root, build the CLI and the comparison tool. Use a shell
-with byte-preserving redirection such as Bash or PowerShell 7.4 or newer.
+From the repository root, build the CLI and the comparison tool. The four
+commands scan, decode values, parse and recover.
 
 ```sh
 cargo build --release --locked -p anvl-elaborate --features cli --bin anvl --example bootstrap
-target/release/examples/bootstrap values > target/values.anvl
-target/release/examples/bootstrap parse > target/parse.anvl
-target/release/examples/bootstrap recover > target/recover.anvl
-target/release/anvl run examples/bootstrap/lexer.anvl --std --compare-lowered --input examples/quickstart.anvl
-target/release/anvl run target/values.anvl --std --compare-lowered --input examples/quickstart.anvl
-target/release/anvl run target/parse.anvl --std --compare-lowered --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/values.anvl --module lexer=examples/bootstrap/lexer.anvl --module literals=examples/bootstrap/literals.anvl --module nfc=examples/bootstrap/nfc.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
+target/release/anvl run examples/bootstrap/recover.anvl --module parser=examples/bootstrap/parser.anvl --module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl --compare-lowered --input examples/quickstart.anvl
 ```
 
 With a second argument, `bootstrap parse examples/quickstart.anvl` prints
@@ -58,7 +58,8 @@ when printing an ANVL text result. The Rust helper writes the raw result.
   the current token. This projection checks grammar and node order.
   Rust still builds the lossless tree, recovers from errors and supports
   incremental edits. Parsing does not require materializing literal values.
-- **Recover** is opt-in. Run the same command with `target/recover.anvl`.
+- **Recover** is opt-in. Run [recover.anvl](recover.anvl), which imports the
+  parser.
   Clean input gives the same nodes as Parse. For one missing pattern between
   `let` or `var` and `=`, the parser inserts a pattern node and continues.
   The edit pilot's first line is `P1101 47 47 expected underscore found assign 47 48`:
@@ -75,14 +76,12 @@ Recursive descent has a depth budget of 24. Allocation and execution limits
 can stop processing earlier. Whole-source tests increase the interpreters'
 cumulative budgets locally.
 
-The [assembled parser test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs)
-passes the complete output of `bootstrap::program("parse")` back to that
-program, without trimming the input or adding the linked libraries to it.
-Both interpreters must agree with Rust's complete postorder node sequence.
-Compact identifier tables reduced the assembled source from 71,988 to 62,254
-bytes. Binding recovery brought it to 63,942 bytes and final-constant
-recovery to 64,368 bytes (56,539 nodes), leaving 1,168 bytes under the limit.
-This is self-parsing, not a self-hosted compiler.
+The [self-parsing test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs)
+compiles the parser from its separate files, then parses each one, the string
+builder included. Both interpreters must agree with Rust's complete postorder
+node sequence. The byte limit applies to each file, so the program can grow
+past it. As one joined source the parser had reached 64,368 bytes, 1,168 under
+the limit. This is self-parsing, not a self-hosted compiler.
 
 ## Verify correctness and measure performance
 
@@ -115,6 +114,7 @@ On Linux with the native SDK, compile once and time fresh processes.
 Substitute `values` or `scan` and its corresponding source for the other modes.
 
 ```sh
+target/release/examples/bootstrap parse > target/parse.anvl
 target/release/anvl build target/parse.anvl --std --native -o target/native-parser
 python3 examples/bootstrap/bench.py parse examples/quickstart.anvl examples/calculator.anvl --rust target/release/examples/bootstrap --native target/native-parser
 ```

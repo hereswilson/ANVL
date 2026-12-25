@@ -850,8 +850,10 @@ def command_compiler(options):
     digest = hashlib.sha256(cli.read_bytes()).hexdigest()
     tool = json.loads((HERE / "bench.json").read_text(encoding="utf-8"))["toolchains"][options.toolchain]
     interpreted = options.toolchain == "anvl-interp"
-    # The scan mode of examples/support/bootstrap.rs uses lexer.anvl verbatim.
-    source = (HERE.parents[1] / "bootstrap/lexer.anvl").read_bytes()
+    # Like the scan mode of examples/support/bootstrap.rs, take the string
+    # builder from --std instead of the import, since build takes one file.
+    source = b"".join(line for line in (HERE.parents[1] / "bootstrap/lexer.anvl").read_bytes().splitlines(True)
+                      if not line.startswith(b"use "))
     quickstart = quickstart_input((HERE.parents[1] / "quickstart.anvl").read_bytes())
     scan = quickstart_scan()
     body = b"    lex(src, 65536_usize)"

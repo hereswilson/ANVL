@@ -6,9 +6,17 @@ use anvl_syntax::{
 };
 use std::{fmt::Write, fs, path::Path};
 
+/// Join the modules into one source, because `anvl build` still takes one file.
+/// Each import is one line, and `--std` supplies the string builder.
 pub fn program(mode: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/bootstrap");
-    let read = |name| fs::read_to_string(root.join(name)).unwrap();
+    let read = |name| {
+        fs::read_to_string(root.join(name))
+            .unwrap()
+            .split_inclusive('\n')
+            .filter(|line| !line.starts_with("use "))
+            .collect::<String>()
+    };
     let scanner = read("lexer.anvl");
     let fragments: &[&str] = match mode {
         "scan" => return scanner,
@@ -19,7 +27,7 @@ pub fn program(mode: &str) -> String {
     let mut source = scanner.replacen("fn main(", "fn scanner_main(", 1);
     for part in fragments {
         source.push('\n');
-        source.push_str(&read(part));
+        source.push_str(&read(part).replacen("fn main(", "fn module_main(", 1));
     }
     writeln!(
         source,

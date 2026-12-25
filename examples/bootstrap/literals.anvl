@@ -1,6 +1,9 @@
+use lexer::{Cursor, advance, ascii_step, at, escape, number_radix};
+use string_builder::{builder_append_char, builder_append_owned, builder_finish, builder_new};
+
 // The scanner validates the complete token before decoding. Both bounds
 // are scalar indices in the original source, including any delimiters.
-fn literal_value(src: text, begin: usize, end: usize, label: text) -> text !{alloc, panic} {
+pub fn literal_value(src: text, begin: usize, end: usize, label: text) -> text !{alloc, panic} {
     if label == "token text_literal" || label == "token character_literal" {
         return literal_quoted(src, begin, end);
     };

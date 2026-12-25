@@ -5,7 +5,7 @@ enum BuilderChunks {
     Chunk(usize, text, Box<BuilderChunks>),
 }
 
-struct StringBuilder {
+pub struct StringBuilder {
     bytes: usize,
     chunks: BuilderChunks,
     // The two smallest levels stay inline. Empty fragments are ignored,
@@ -14,11 +14,11 @@ struct StringBuilder {
     pending_one: text,
 }
 
-fn builder_new() -> StringBuilder {
+pub fn builder_new() -> StringBuilder !{} {
     StringBuilder { bytes: 0_usize, chunks: BuilderChunks::Empty, pending_pair: "", pending_one: "" }
 }
 
-fn builder_byte_len(builder: StringBuilder) -> usize {
+pub fn builder_byte_len(builder: StringBuilder) -> usize !{} {
     builder.bytes
 }
 
@@ -53,7 +53,7 @@ fn builder_pair(take builder: StringBuilder, fragment: text) -> StringBuilder !{
     }
 }
 
-fn builder_append_owned(take builder: StringBuilder, take fragment: text) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_owned(take builder: StringBuilder, take fragment: text) -> StringBuilder !{alloc, panic} {
     let length = text::byte_len(fragment);
     if length == 0_usize { return take builder; };
     if text::byte_len(builder.pending_one) != 0_usize { return builder_pair(take builder, fragment); };
@@ -64,21 +64,21 @@ fn builder_append_owned(take builder: StringBuilder, take fragment: text) -> Str
     }
 }
 
-fn builder_append(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
+pub fn builder_append(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
     if text::byte_len(fragment) == 0_usize { return take builder; };
     if text::byte_len(builder.pending_one) != 0_usize { return builder_pair(take builder, fragment); };
     builder_append_owned(take builder, text::clone(fragment))
 }
 
-fn builder_append_char(take builder: StringBuilder, value: char) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_char(take builder: StringBuilder, value: char) -> StringBuilder !{alloc, panic} {
     builder_append_owned(take builder, text::from_char(value))
 }
 
-fn builder_append_bool(take builder: StringBuilder, value: bool) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_bool(take builder: StringBuilder, value: bool) -> StringBuilder !{alloc, panic} {
     builder_append_owned(take builder, if value { "true" } else { "false" })
 }
 
-fn builder_decimal(value: u64) -> text !{alloc, panic} {
+pub fn builder_decimal(value: u64) -> text !{alloc, panic} {
     let digit = match value % 10_u64 {
         0_u64 => "0", 1_u64 => "1", 2_u64 => "2", 3_u64 => "3", 4_u64 => "4",
         5_u64 => "5", 6_u64 => "6", 7_u64 => "7", 8_u64 => "8", _ => "9",
@@ -87,11 +87,11 @@ fn builder_decimal(value: u64) -> text !{alloc, panic} {
     else { text::concat(builder_decimal(value / 10_u64), digit) }
 }
 
-fn builder_append_usize(take builder: StringBuilder, value: usize) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_usize(take builder: StringBuilder, value: usize) -> StringBuilder !{alloc, panic} {
     builder_append_owned(take builder, builder_decimal(u64(value)))
 }
 
-fn builder_append_i64(take builder: StringBuilder, value: i64) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_i64(take builder: StringBuilder, value: i64) -> StringBuilder !{alloc, panic} {
     let digits = if value < 0_i64 {
         // Shift before negating so i64::MIN has a representable magnitude.
         let magnitude = u64(-(value + 1_i64)) + 1_u64;
@@ -116,7 +116,7 @@ fn builder_join(take chunks: BuilderChunks, take suffix: text) -> text !{alloc} 
     }
 }
 
-fn builder_finish(take builder: StringBuilder) -> text !{alloc} {
+pub fn builder_finish(take builder: StringBuilder) -> text !{alloc} {
     match take builder {
         StringBuilder { bytes: _, chunks, pending_pair, pending_one } => {
             let suffix = if text::byte_len(pending_pair) == 0_usize { take pending_one }
