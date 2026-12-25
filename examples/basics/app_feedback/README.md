@@ -21,11 +21,34 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 2 | Diagnostic | With `--std`, a name that clashes with a library local is reported at a line the file does not have (`57:30` in a five-line file). The clash itself also surprises: naming a function `value` or `index` breaks code inside the library. | [std_name_clash](reports/std_name_clash.anvl) |
 | 3 | Limit | The browser compiler allows 2 million basic blocks per call. The host cannot raise it, and the error does not name the function that ran out. | None yet. Any long loop shows it |
 | 4 | Diagnostic | `anvl-text` prints source errors as a Rust debug dump. `anvl check` prints line, column and advice for the same file. | [browser_diagnostic](reports/browser_diagnostic.anvl) |
-| 5 | Diagnostic | Backend errors say `function 55`, with no name or line. This one was a function over the 4,096-cell local budget, found by compiling each part separately. It came up twice. | None yet |
+| 5 | Limit | A function may use 4,096 storage cells in the browser build, and every intermediate value keeps its own cell for the whole function. The page hit this twice. The error says `function 55`, with no name, line or size. See [Function size](#function-size). | None yet |
 | 6 | Gap | `anvl-text` rejects `i64(n)` for a `usize`. The CLI accepts it. | [browser_usize_to_i64](reports/browser_usize_to_i64.anvl) |
 | 7 | Gap | `anvl-text` rejects fixed arrays, so a small lookup table becomes a `Vec` or repeated parsing. | [browser_array](reports/browser_array.anvl) |
 | 8 | Known | An owned value cannot be replaced through `inout`. The page threads its `StringBuilder` through about 250 `x = f(take x, ...)` calls. A text template or an owned `inout` would remove most of them. | See `PLAN.md` |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
+
+## Function size
+
+Raising the 4,096 cap is not a fix. The build also allows 64 active calls, and the
+two limits together already ask for more stack than V8 gives. Found December 24, 2026
+with Node 26.15.1 and [browser_deep_wide.py](reports/browser_deep_wide.py):
+
+| Copies | Locals in `deep` | 31 calls | 62 calls | 62 calls, `--liftoff-only` |
+|---|---|---|---|---|
+| 30 | 1,906 | Returns | Returns | Returns |
+| 50 | 3,186 | Returns | Returns, but 51 calls overflowed once | Stack overflow |
+| 58 | 3,698 | Returns | Stack overflow | Stack overflow |
+
+The overflow reaches the host as the engine's `Maximum call stack size exceeded`, not
+as ANVL's `Execution limit exceeded`. The result also depends on which V8 compiler ran.
+
+In `emit.rs`, `function` gives every SSA value new locals and never reuses them. The
+page's largest function used 3,956 locals. A suggested order:
+
+1. Name the function, its size and its line in the error.
+2. Reuse cells once a value is dead. This should lift most programs well clear of the cap.
+3. Replace the two separate limits with one budget for cells times active calls, and
+   report it as an ANVL limit. Repeat the table above in both V8 modes to check it.
 
 ## For the owner to decide
 
