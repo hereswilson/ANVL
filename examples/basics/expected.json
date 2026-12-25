@@ -816,5 +816,15 @@
     },
     "provisional": false,
     "note": "Decision 0024: a variable that is full when a loop starts may be empty when it repeats, if each pass assigns it first."
+  },
+  {
+    "file": "73_parameter_name_taken.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "N2002"
+    },
+    "provisional": false,
+    "note": "NAM-005: a parameter may not reuse a visible name. Before December 25, 2026 this printed 1."
   }
 ]

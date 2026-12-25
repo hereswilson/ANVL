@@ -4234,6 +4234,16 @@ fn check_source_function_body(
         .zip(function.generic.parameters.iter())
         .zip(parameter_nodes)
     {
+        // NAM-005. Conversion names are reported with the declarations.
+        let normalized = normalize_identifier(name);
+        let generics = &function.generic.generic_names;
+        if !conversion::reserved_name(&normalized)
+            && visible_name_conflict(&environment, generics, &normalized)
+        {
+            let place = child(&parameter, SyntaxKind::Identifier).unwrap_or(parameter.clone());
+            let suggested_name = suggest_name(&environment, generics, &normalized);
+            checker.emit_name_conflict(&expression_id(module, &place), suggested_name);
+        }
         if let Ok(ty) = template.canonical_parameterized() {
             environment.values.insert(name.clone(), ty);
         }
@@ -4423,18 +4433,7 @@ fn check_source_binding(
     };
     let normalized = normalize_identifier(&name);
     if visible_name_conflict(environment, generics, &normalized) {
-        // Only a conflict needs the full normalized set, for the suggestion.
-        let visible = normalized_source_names(
-            environment
-                .values
-                .keys()
-                .map(|name| name.as_ref())
-                .chain(environment.functions.keys().map(|name| name.as_ref()))
-                .chain(environment.aliases.keys().map(|name| name.as_ref()))
-                .chain(environment.pattern_names.keys().map(|name| name.as_ref()))
-                .chain(generics.iter().map(|name| name.as_ref())),
-        );
-        let suggested_name = distinct_source_name(&normalized, &visible);
+        let suggested_name = suggest_name(environment, generics, &normalized);
         checker.emit_name_conflict(&expression_id(module, binding), suggested_name);
         return;
     }
@@ -4505,6 +4504,25 @@ fn visible_name_conflict(
             .keys()
             .filter(|name| !name.is_ascii())
             .any(|name| normalize_identifier(name) == normalized)
+}
+
+/// Only a conflict needs every visible name in normal form.
+fn suggest_name(
+    environment: &SourceEnvironment,
+    generics: &[Box<str>],
+    normalized: &str,
+) -> Box<str> {
+    let visible = normalized_source_names(
+        environment
+            .values
+            .keys()
+            .map(|name| name.as_ref())
+            .chain(environment.functions.keys().map(|name| name.as_ref()))
+            .chain(environment.aliases.keys().map(|name| name.as_ref()))
+            .chain(environment.pattern_names.keys().map(|name| name.as_ref()))
+            .chain(generics.iter().map(|name| name.as_ref())),
+    );
+    distinct_source_name(normalized, &visible)
 }
 
 fn normalized_source_names<'a>(names: impl IntoIterator<Item = &'a str>) -> BTreeSet<Box<str>> {

@@ -1280,6 +1280,67 @@ fn source_defaults_and_monomorphic_locals_are_checked_once() {
     assert_eq!(conflict.diagnostic_codes(), vec!["T3003"]);
 }
 
+/// The body used the function, constant or later parameter instead.
+#[test]
+fn source_parameters_cannot_shadow_visible_names() {
+    for (source, suggestion) in [
+        (
+            "fn word() -> u8 { 1_u8 } fn f(word: u8) -> u8 { word }",
+            "word_1",
+        ),
+        (
+            "fn f(word: u8) -> u8 { 2_u8 } fn word() -> u8 { 1_u8 }",
+            "word_1",
+        ),
+        (
+            "fn word() -> u8 { 1_u8 } fn f(word: fn() -> u8) -> u8 { word() }",
+            "word_1",
+        ),
+        (
+            "fn word() -> u8 { 1_u8 } fn f(take word: text) -> text { take word }",
+            "word_1",
+        ),
+        (
+            "fn word() -> u8 { 1_u8 } fn f(inout word: u8) { word = 2_u8; }",
+            "word_1",
+        ),
+        ("fn word(word: u8) -> u8 { word }", "word_1"),
+        (
+            "const WORD: u8 = 3_u8; fn f(WORD: u8) -> u8 { WORD }",
+            "WORD_1",
+        ),
+        ("fn f(a: u8, b: u8, a: u8) -> u8 { a }", "a_1"),
+        (
+            "fn f(caf\u{e9}: u8, cafe\u{301}: u8) -> u8 { 1_u8 }",
+            "caf\u{e9}_1",
+        ),
+        ("fn f<T>(T: u8) -> u8 { T }", "T_1"),
+        ("fn f(box: u8) -> u8 { 1_u8 }", "box_1"),
+        ("fn f(u32: u8) -> u8 { 1_u8 }", "u32_1"),
+    ] {
+        let checked = check_source(&format!("module test; {source}"), CheckMode::Build);
+        let first = &checked.diagnostics()[0];
+        assert_eq!(first.code(), "N2002", "{source}");
+        assert_eq!(first.suggested_name(), Some(suggestion), "{source}");
+        let conflicts = checked.diagnostic_codes();
+        let conflicts = conflicts.iter().filter(|code| **code == "N2002");
+        assert_eq!(conflicts.count(), 1, "{source}");
+    }
+    for source in [
+        "fn f(a: u8) -> u8 { a } fn g(a: u8) -> u8 { a }",
+        "struct Word { n: u8, } fn f(word: Word) -> u8 { word.n }",
+        "struct P { word: u8, } fn word() -> u8 { 6_u8 } fn f() -> P { P { word: word() } }",
+        "fn f(text: text) -> usize { text::byte_len(text) }",
+    ] {
+        let checked = check_source(&format!("module test; {source}"), CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
 #[test]
 fn source_local_bindings_cannot_shadow_visible_names() {
     for source in [

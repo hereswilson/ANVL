@@ -615,7 +615,7 @@ fn a_name_the_library_also_uses_is_reported_where_the_program_declares_it() {
             "index",
             "index_1",
             "library/vec.anvl",
-            "if index >= v.size",
+            "fn vec_edit<T>(take v: Vec<T>, index: usize",
         ),
         (
             "local variable",
@@ -669,7 +669,7 @@ fn a_name_the_library_also_uses_is_reported_where_the_program_declares_it() {
             "part",
             "part_2",
             "library/string_builder.anvl",
-            "BuilderChunks::Empty => BuilderChunks::Chunk(width, take part,",
+            "fn builder_merge(take chunks: BuilderChunks, width: usize, take part: text)",
         ),
     ] {
         // Count the line and column in the library file itself.

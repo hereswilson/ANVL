@@ -1,0 +1,13 @@
+module main;
+
+fn word() -> u8 { 1_u8 }
+
+fn call(f: fn() -> u8) -> u8 { f() }
+
+// NAM-005: `word` is already the function above. Without this error, the body
+// called that function and not the one it was given.
+fn use_it(word: fn() -> u8) -> u8 { call(word) }
+
+fn nine() -> u8 { 9_u8 }
+
+fn main() -> u8 { use_it(nine) }
