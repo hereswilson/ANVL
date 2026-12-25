@@ -857,14 +857,13 @@ fn programs_that_cannot_be_built_yet_say_where() {
         let (open, close) = ("(1_u8 + ".repeat(depth), ")".repeat(depth));
         format!("module main; fn main()->u8 !{{panic}} {{ {open}1_u8{close} }}")
     };
-    let guard = "module main; fn full(take t:text)->bool { text::byte_len(t)==2_usize } \
-                 fn other()->u8 { 1_u8 } \
-                 fn pick()->u8 { let a=\"ab\"; match other() { n if n==1_u8 && full(take a) => 5_u8, _ => 6_u8, } } \
-                 fn main()->u8 { pick() }";
+    let branch = "module main; fn first()->bool { true } \
+                  fn pick()->usize { let a=\"ab\"; let b=\"c\"; text::byte_len(if first() { a } else { b }) } \
+                  fn main()->usize { pick() }";
     let array = "module main; fn main()->u8 { let a=[\"a\", \"b\"]; 7_u8 }";
     for (source, found, message) in [
-        // A guard that takes an outside variable is valid and not built yet.
-        (guard, "pick()", "cannot build `pick` yet"),
+        // Reading an owned value through a branch is valid and not built yet.
+        (branch, "pick()", "cannot build `pick` yet"),
         (array, "[\"a\", \"b\"]", "Keep text and boxes in a Vec"),
         (&nested(60), "(1_u8 + 1_u8)", "nests too deeply"),
     ] {
