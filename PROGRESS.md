@@ -304,7 +304,7 @@ programs still need evidence for their full workloads.
 <!-- test crates/anvl-type/tests/effect_contract_resource.rs 93AFF3757662274058A8B5722FB75CA5A5B24B8F63D057CAC90DAF6565D41117 -->
 <!-- test crates/anvl-elaborate/tests/source_guards.rs 2370F2D65F4D1F231F060A838F3B16C164C06974D6A17F3A8F415B5A6FF4A75D -->
 <!-- test crates/anvl-elaborate/tests/source_conversions.rs 25C73EFEF92A7D0D8C69DDAF88B9A610AD8F57D1FEBBC1F1CD928BCA4B371D4C -->
-<!-- test crates/anvl-elaborate/tests/source_functions.rs 797113A90F5F280850D6C2147E88DFAAB3857151657FDA5D991C131343BF524E -->
+<!-- test crates/anvl-elaborate/tests/source_functions.rs 5C548C00B2440C991A0675AFF8C27C5F49481D4DF34ECA98D1292D948938A5F9 -->
 <!-- test crates/anvl-semantic/tests/semantic_graph.rs ADFE7C8B173F59E53E676F1B91033BC4F51152EFDC80635F93BE20CCB2CA5A3F -->
 <!-- test crates/anvl-runtime/tests/reference_interpreter.rs 9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03 -->
 <!-- test crates/anvl-ssa/tests/core_ssa.rs 9784931FB3BD44E406964D7F6F96B40695B63AE090C5D584572F5618F6196C2E -->
