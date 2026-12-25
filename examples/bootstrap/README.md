@@ -188,7 +188,8 @@ The [test](../../crates/anvl-elaborate/tests/bootstrap_lexer.rs) parses each
 complete function prefix once. Hand-derived nodes, fresh Rust and both ANVL
 interpreters must agree. Compare the last run with the sum of all runs up to
 that point, modeling a caller that unnecessarily reparses every prefix.
-Windows and Ubuntu WSL gave identical reference-interpreter transitions:
+At commit `1ec5481`, Windows and Ubuntu WSL gave identical reference-interpreter
+transitions:
 
 | Input and work | 8 functions | 16 | 32 |
 |---|---:|---:|---:|
@@ -213,7 +214,7 @@ The declaration pilot scans and parses `const x001: u8 = 1_u8;` through
 `x512`, omitting and restoring the last semicolon. A second family changes
 only the first scalar of each name to `π`. Hand-derived token widths,
 diagnostics and postorder must match Rust and both ANVL engines. With the
-semicolon missing, reference-interpreter transitions were:
+semicolon missing, reference-interpreter transitions at commit `1ec5481` were:
 
 | Name and operation | 128 declarations | 256 | 512 |
 |---|---:|---:|---:|

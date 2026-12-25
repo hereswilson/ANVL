@@ -730,8 +730,9 @@ fn generated(pick: &mut Pick) -> Vec<Generated> {
     files
 }
 
-/// Count imports that pass through re-exports, and those in or before a cycle
-/// between modules. Only targets in the importer's own package are followed.
+/// Count imports that resolve through other imports, and those whose path spans
+/// modules and ends in a cycle. The cycle itself can lie within one module.
+/// Only targets in the importer's own package are followed.
 fn count_trails(files: &[Generated], names: &BTreeSet<String>, seen: &mut BTreeMap<String, usize>) {
     let mut targets = BTreeMap::new();
     for file in files {
