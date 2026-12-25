@@ -3399,13 +3399,67 @@ impl<'graph> Lowerer<'graph> {
         block: BlockId,
         environment: &mut LoweringEnvironment,
     ) -> Result<CompileFlow, LoweringError> {
-        if self.csv.is_none() {
-            return self.compile_node(node, block, environment);
+        self.compile_use(node, block, environment, true)
+    }
+
+    /// Compile an expression. When nothing receives its value (`used` is
+    /// false), drop an owned result where it is made. A result that only reads
+    /// a binding stays with that binding, whose scope may end inside this
+    /// expression, so the returned value must not be used.
+    fn compile_use(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        environment: &mut LoweringEnvironment,
+        used: bool,
+    ) -> Result<CompileFlow, LoweringError> {
+        let flow = if self.csv.is_none() {
+            self.compile_node(node, block, environment, used)?
+        } else {
+            self.csv_enter(node, block, environment)?;
+            let flow = self.compile_node(node, block, environment, used)?;
+            self.csv_leave(&flow)?;
+            flow
+        };
+        // These pass `used` on to the expressions that make their value.
+        let passed_on = matches!(
+            self.graph.nodes()[node.get() as usize].operation(),
+            SemanticOp::Block { .. }
+                | SemanticOp::Let { .. }
+                | SemanticOp::If { .. }
+                | SemanticOp::Match { .. }
+        );
+        if !used
+            && !passed_on
+            && let CompileFlow::Open(block, value) = flow
+        {
+            self.drop_read_temporaries(block, node, [value], environment)?;
         }
-        self.csv_enter(node, block, environment)?;
-        let flow = self.compile_node(node, block, environment)?;
-        self.csv_leave(&flow)?;
         Ok(flow)
+    }
+
+    /// Replace branch results that nothing receives with unit, so that the
+    /// join does not carry an owned value that its branch dropped or only read.
+    fn unused_results(
+        &mut self,
+        node: NodeIndex,
+        ty: SsaType,
+        results: &mut [(BlockId, &mut ValueId)],
+    ) -> Result<SsaType, LoweringError> {
+        let unit = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit));
+        if ty == unit || self.checked_ownership(&ty, Ownership::Copy)? == Ownership::Copy {
+            return Ok(ty);
+        }
+        for (block, value) in results {
+            **value = self.emit(
+                *block,
+                node,
+                Operation::Constant(Constant::Unit),
+                unit.clone(),
+                Ownership::Copy,
+            )?;
+        }
+        Ok(unit)
     }
 
     fn compile_node(
@@ -3413,6 +3467,7 @@ impl<'graph> Lowerer<'graph> {
         node: NodeIndex,
         block: BlockId,
         environment: &mut LoweringEnvironment,
+        used: bool,
     ) -> Result<CompileFlow, LoweringError> {
         self.charge()?;
         let executable = usize::try_from(node.get())
@@ -3596,7 +3651,7 @@ impl<'graph> Lowerer<'graph> {
                 let mut container = node;
                 loop {
                     for statement in statements {
-                        match self.compile(*statement, current, environment)? {
+                        match self.compile_use(*statement, current, environment, false)? {
                             CompileFlow::Open(next, _) => current = next,
                             CompileFlow::Terminated => return Ok(CompileFlow::Terminated),
                         }
@@ -3616,7 +3671,7 @@ impl<'graph> Lowerer<'graph> {
                                 statements = next_statements;
                                 tail = *next_tail;
                             } else {
-                                return self.compile(next, current, environment);
+                                return self.compile_use(next, current, environment, used);
                             }
                         }
                         None => {
@@ -3675,7 +3730,7 @@ impl<'graph> Lowerer<'graph> {
                 }
                 let previous =
                     environment.insert(LoweringBinding::Source(binder.clone()), initializer);
-                let result = self.compile(*body, current, environment)?;
+                let result = self.compile_use(*body, current, environment, used)?;
                 let result = match result {
                     CompileFlow::Open(current, value) => {
                         self.emit_scope_cleanup(current, node, environment, cleanup_depth)?;
@@ -3829,6 +3884,7 @@ impl<'graph> Lowerer<'graph> {
                 block,
                 environment,
                 ty,
+                used,
             ),
             SemanticOp::Binary {
                 operator,
@@ -3935,7 +3991,7 @@ impl<'graph> Lowerer<'graph> {
                 operator,
                 left,
                 right,
-            } => self.compile_short_circuit(*operator, *left, *right, block, environment, ty),
+            } => self.compile_short_circuit(node, *operator, *left, *right, block, environment, ty),
             SemanticOp::ArrayRepeat { seed, length } => {
                 let CompileFlow::Open(current, seed) = self.compile(*seed, block, environment)?
                 else {
@@ -4064,7 +4120,7 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Open(current, result))
             }
             SemanticOp::Match { scrutinee, arms } => {
-                self.compile_match(node, *scrutinee, arms, block, environment, ty)
+                self.compile_match(node, *scrutinee, arms, block, environment, ty, used)
             }
             SemanticOp::Unbox { operand } => {
                 let (current, value) = self.compile(*operand, block, environment)?.open()?;
@@ -4763,10 +4819,16 @@ impl<'graph> Lowerer<'graph> {
         block: BlockId,
         environment: &mut LoweringEnvironment,
         result_type: SsaType,
+        used: bool,
     ) -> Result<CompileFlow, LoweringError> {
         if arms.is_empty() {
             return Err(LoweringError::Signature);
         }
+        // Reading a field gives a view of a value that its record still owns.
+        let field = matches!(
+            self.graph.nodes()[scrutinee.get() as usize].operation(),
+            SemanticOp::ProjectField { .. }
+        );
         let (mut cursor, scrutinee) = self.compile(scrutinee, block, environment)?.open()?;
         let cleanup_depth = self.cleanup_scopes.len();
         let affine = self
@@ -4776,10 +4838,11 @@ impl<'graph> Lowerer<'graph> {
             .iter()
             .find(|(_, value)| **value == scrutinee)
             .map(|(binding, _)| binding.clone());
-        let owned = affine && existing.is_none();
+        let temporary = affine && existing.is_none();
+        let owned = temporary && !field;
         let scrutinee_binding = existing.unwrap_or(LoweringBinding::Temporary(scrutinee));
-        if owned {
-            // Keep the owned scrutinee alive through failed pattern tests.
+        if temporary {
+            // Keep the scrutinee alive through failed pattern tests.
             environment.insert(scrutinee_binding.clone(), scrutinee);
             self.cleanup_scopes.push(scrutinee_binding.clone());
         }
@@ -4957,7 +5020,7 @@ impl<'graph> Lowerer<'graph> {
                     &bindings,
                     owned,
                 )?;
-                let flow = self.compile(arm.body(), body_start, &mut arm_environment)?;
+                let flow = self.compile_use(arm.body(), body_start, &mut arm_environment, used)?;
                 self.csv_arm(arm.body(), &flow)?;
                 let end = match flow {
                     CompileFlow::Open(end, _) => Some(end),
@@ -4970,6 +5033,15 @@ impl<'graph> Lowerer<'graph> {
                     arm_cleanup_depth,
                     previous_bindings,
                 )?;
+                if temporary
+                    && !owned
+                    && let Some(end) = end
+                {
+                    let value = arm_environment
+                        .remove(&scrutinee_binding)
+                        .ok_or(LoweringError::Signature)?;
+                    self.emit_no_result(end, node, Operation::Drop { value })?;
+                }
                 if let CompileFlow::Open(end, value) = flow {
                     outcomes.push((end, value, arm_environment));
                 }
@@ -4994,6 +5066,15 @@ impl<'graph> Lowerer<'graph> {
             *environment = result_environment;
             return Ok(CompileFlow::Open(block, value));
         }
+        let result_type = if used {
+            result_type
+        } else {
+            let mut results = outcomes
+                .iter_mut()
+                .map(|(block, value, _)| (*block, value))
+                .collect::<Vec<_>>();
+            self.unused_results(node, result_type, &mut results)?
+        };
         let ownership =
             self.join_ownership(&result_type, outcomes.iter().map(|(_, value, _)| *value))?;
         self.drop_partial_moves(
@@ -5134,7 +5215,7 @@ impl<'graph> Lowerer<'graph> {
             cleanup_depth: self.cleanup_scopes.len(),
         });
         *environment = header_environment;
-        let body_flow = self.compile(body, header, environment)?;
+        let body_flow = self.compile_use(body, header, environment, false)?;
         self.loops.pop();
         if let CompileFlow::Open(end, _) = body_flow {
             let arguments = binders
@@ -5424,6 +5505,7 @@ impl<'graph> Lowerer<'graph> {
         block: BlockId,
         environment: &mut LoweringEnvironment,
         ty: SsaType,
+        used: bool,
     ) -> Result<CompileFlow, LoweringError> {
         let (condition_block, condition) = self.compile(condition, block, environment)?.open()?;
         let then_block = self.new_block(None)?;
@@ -5438,10 +5520,10 @@ impl<'graph> Lowerer<'graph> {
             else_edge: Edge::new(EdgeId::new(0), else_block, else_arguments),
         });
 
-        let then_flow = self.compile(then_node, then_block, &mut then_environment)?;
-        let else_flow = self.compile(else_node, else_block, &mut else_environment)?;
+        let then_flow = self.compile_use(then_node, then_block, &mut then_environment, used)?;
+        let else_flow = self.compile_use(else_node, else_block, &mut else_environment, used)?;
 
-        let (then_end, then_value, else_end, else_value) = match (then_flow, else_flow) {
+        let (then_end, mut then_value, else_end, mut else_value) = match (then_flow, else_flow) {
             (CompileFlow::Terminated, CompileFlow::Terminated) => {
                 return Ok(CompileFlow::Terminated);
             }
@@ -5456,6 +5538,15 @@ impl<'graph> Lowerer<'graph> {
             (CompileFlow::Open(then_end, then_value), CompileFlow::Open(else_end, else_value)) => {
                 (then_end, then_value, else_end, else_value)
             }
+        };
+        let ty = if used {
+            ty
+        } else {
+            self.unused_results(
+                node,
+                ty,
+                &mut [(then_end, &mut then_value), (else_end, &mut else_value)],
+            )?
         };
         let ownership = self.join_ownership(&ty, [then_value, else_value])?;
         let join = self.new_block(Some((ty, ownership)))?;
@@ -5490,8 +5581,10 @@ impl<'graph> Lowerer<'graph> {
         Ok(CompileFlow::Open(join, join_value))
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn compile_short_circuit(
         &mut self,
+        node: NodeIndex,
         operator: ShortCircuitOperator,
         left: NodeIndex,
         right: NodeIndex,
@@ -5536,6 +5629,14 @@ impl<'graph> Lowerer<'graph> {
         let join_value = self.block_mut(join)?.parameters[0].id;
         let mut right_arguments = vec![EdgeArgument::Value(right_value)];
         let mut short_arguments = vec![EdgeArgument::Value(left_value)];
+        // The skipped path still owns whatever the right operand takes.
+        self.drop_partial_moves(
+            node,
+            &mut [
+                (right_end, &mut right_environment),
+                (short_block, &mut short_environment),
+            ],
+        )?;
         *environment = self.merge_environments(
             join,
             &right_environment,

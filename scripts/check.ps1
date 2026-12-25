@@ -227,7 +227,8 @@ try {
     $python = if ($IsWindows) { "python" } else { "python3" }
     $settledExit = 0
     foreach ($corpus in @("examples/basics", "examples/basics/programs")) {
-        $scoreboard = & $python $runner $binary --compare-ssa --dir (Join-Path $repoRoot $corpus)
+        # The lowered interpreter also reports double frees, dangling reads and leaks.
+        $scoreboard = & $python $runner $binary --compare-ssa --compare-lowered --dir (Join-Path $repoRoot $corpus)
         $scoreboardExit = $LASTEXITCODE
         $scoreboard | Write-Output
         # Report both corpora on a settled miss or timeout. Setup errors stop immediately.

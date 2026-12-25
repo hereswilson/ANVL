@@ -1,0 +1,20 @@
+module main;
+
+struct Row { note: Option<text>, n: usize, }
+
+fn word() -> text !{alloc} { text::concat("a", "b") }
+
+// Matching a field reads it. The record still owns the text afterwards.
+fn size(row: Row) -> usize {
+    match row.note { Option::Some(t) if text::byte_len(t) > 1_usize => text::byte_len(t), _ => 0_usize, }
+}
+
+// size gives 2 before and after the statement, and the loop adds 3.
+fn main() -> usize !{alloc, panic} {
+    let row = Row { note: Option::Some(word()), n: 100_usize };
+    let before = size(row);
+    match row.note { Option::Some(t) => t, Option::None => "none", };
+    var i = 0_usize;
+    loop { i = i + 1_usize; if i > 2_usize { break; }; word() };
+    row.n + before * 10_usize + size(row) + i
+}

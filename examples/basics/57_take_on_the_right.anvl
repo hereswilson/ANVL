@@ -1,0 +1,17 @@
+module main;
+
+fn short(take word: text) -> bool !{} { text::byte_len(word) == 2_usize }
+
+// When the left side decides the answer, the right side never takes the word.
+fn both(left: bool, take word: text) -> bool !{} { left && short(take word) }
+fn either(left: bool, take word: text) -> bool !{} { left || short(take word) }
+
+fn bit(on: bool, value: u32) -> u32 !{} { if on { value } else { 0_u32 } }
+
+// 1 + 0 + 0 + 8
+fn main() -> u32 !{alloc, panic} {
+    bit(both(true, text::concat("a", "b")), 1_u32)
+        + bit(both(false, text::concat("a", "b")), 2_u32)
+        + bit(either(false, text::concat("ab", "c")), 4_u32)
+        + bit(either(true, text::concat("ab", "c")), 8_u32)
+}

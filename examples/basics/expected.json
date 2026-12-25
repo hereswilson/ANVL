@@ -644,5 +644,35 @@
     },
     "provisional": false,
     "note": "ERR-003 and ERR-005: the owned error is returned once, and live owned values are dropped."
+  },
+  {
+    "file": "56_unused_owned_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "35"
+    },
+    "provisional": false,
+    "note": "OWN-003: an unused owned result is dropped once, and reading a local does not transfer it."
+  },
+  {
+    "file": "57_take_on_the_right.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "9"
+    },
+    "provisional": false,
+    "note": "DYN-005: a skipped operand moves nothing, so its value is dropped on that path."
+  },
+  {
+    "file": "59_borrowed_field.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "125"
+    },
+    "provisional": false,
+    "note": "OWN-003: matching a field by reference leaves it owned by its record. Unused owned values are dropped once."
   }
 ]

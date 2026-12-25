@@ -466,6 +466,152 @@ fn conditional_and_loop_moves_cannot_reuse_affine_text() {
     }
 }
 
+const OWNED: &str = r#"module main;
+fn made(n: u32) -> text !{alloc} { if n == 0_u32 { text::concat("a", "") } else { text::concat("a", "b") } }
+fn pick(c: bool) -> Option<text> !{alloc} { if c { Option::Some(made(1_u32)) } else { Option::None } }
+fn two(take t: text) -> bool !{} { text::byte_len(t) == 2_usize }
+struct Named { name: text, n: u8, }
+struct Row { note: Option<text>, }
+"#;
+
+#[test]
+fn unused_owned_values_are_dropped_and_read_ones_are_kept() {
+    for (body, expected) in [
+        (
+            "made(1_u32); box(3_u8); (made(1_u32), 3_u8); \"literal\"; 7_u32",
+            7,
+        ),
+        ("let a = made(1_u32); take a; 4_u32", 4),
+        // A statement that only reads a local or a field leaves it usable.
+        (
+            "let a = made(1_u32); a; if two(take a) { 1_u32 } else { 0_u32 }",
+            1,
+        ),
+        (
+            "let p = Named { name: made(1_u32), n: 5_u8 }; p.name; if p.name == \"ab\" { u32(p.n) } else { 0_u32 }",
+            5,
+        ),
+        // Neither does reading it at the end of a branch or an arm.
+        (
+            "let a = made(1_u32); let b = made(0_u32); if true { a } else { b }; if two(take a) && !two(take b) { 1_u32 } else { 0_u32 }",
+            1,
+        ),
+        (
+            "let p = Named { name: made(1_u32), n: 5_u8 }; match p { Named { name, n: _ } => name, }; if p.name == \"ab\" { 1_u32 } else { 0_u32 }",
+            1,
+        ),
+        (
+            "let o = pick(true); match o { Option::Some(t) => t, Option::None => \"none\", }; match take o { Option::Some(t) => { if two(take t) { 1_u32 } else { 0_u32 } }, Option::None => 2_u32, }",
+            1,
+        ),
+        // Matching a field only borrows it from the record.
+        (
+            "let r = Row { note: pick(true) }; match r.note { Option::Some(t) => t, Option::None => \"none\", }; match r.note { Option::Some(t) => u32(text::byte_len(t)), Option::None => 0_u32, }",
+            2,
+        ),
+        (
+            "var i = 0_u32; loop { i = i + 1_u32; if i > 2_u32 { break; }; made(1_u32) }; i",
+            3,
+        ),
+        // Earlier operands are untouched by a statement inside a later one.
+        (
+            "let joined = text::concat(made(1_u32), { made(1_u32); made(0_u32) }); if joined == \"aba\" { 1_u32 } else { 0_u32 }",
+            1,
+        ),
+        // Only one of the two paths still owns `a` before the statement ends.
+        (
+            "let a = made(1_u32); if false { take a } else { made(0_u32) }; 3_u32",
+            3,
+        ),
+        (
+            "match pick(true) { Option::Some(t) => take t, Option::None => made(0_u32), }; 6_u32",
+            6,
+        ),
+        (
+            "var i = 0_u32; loop { made(0_u32); i = i + 1_u32; if i == 4_u32 { made(1_u32); break; }; made(1_u32); }; i",
+            4,
+        ),
+        ("loop { break made(1_u32); }; 2_u32", 2),
+    ] {
+        check(
+            &format!("{OWNED} fn main() -> u32 !{{alloc, panic}} {{ {body} }}"),
+            RuntimeValue::Unsigned {
+                width: anvl_runtime::IntegerWidth::W32,
+                value: expected,
+            },
+        );
+    }
+    let reused =
+        format!("{OWNED} fn main() -> text !{{alloc}} {{ let a = made(1_u32); take a; take a }}");
+    let error = compile_source(reused.as_bytes(), TargetPointerWidth::W64)
+        .err()
+        .unwrap();
+    assert!(error.contains("O4001"), "{error}");
+}
+
+#[test]
+fn a_skipped_short_circuit_operand_drops_what_it_would_have_taken() {
+    // `a` has two bytes and `b` has one.
+    for (expression, expected) in [
+        ("true && two(take a)", true),
+        ("false && two(take a)", false),
+        ("true || two(take b)", true),
+        ("false || two(take b)", false),
+        ("two(take a) && two(take b)", false),
+        ("two(take b) && two(take a)", false),
+        ("(false && two(take a)) || !two(take b)", true),
+        ("true && (two(take b) || two(take a) && false)", false),
+    ] {
+        check(
+            &format!(
+                "{OWNED} fn main() -> bool !{{alloc}} {{
+                    let a = made(1_u32); let b = made(0_u32); let live = made(1_u32);
+                    let result = {expression};
+                    if two(take live) {{ result }} else {{ !{expected} }}
+                }}"
+            ),
+            RuntimeValue::Bool(expected),
+        );
+    }
+    // The right operand can leave the function or the loop with its value.
+    for (body, expected) in [
+        (
+            "let a = made(1_u32); let ok = left && { return two(take a); }; !ok",
+            [true, true],
+        ),
+        (
+            "var i = 0_u32; loop { let a = made(i); i = i + 1_u32; if (left || i > 2_u32) && two(take a) { break; }; }; i == 2_u32",
+            [true, false],
+        ),
+        (
+            "var i = 0_u32; while { let a = made(1_u32); i < 3_u32 && two(take a) } { i = i + 1_u32; }; (i == 3_u32) == left",
+            [true, false],
+        ),
+        (
+            "var a = made(1_u32); let ok = left && { let used = two(take a); a = made(0_u32); used }; ok && !two(take a)",
+            [true, false],
+        ),
+    ] {
+        for (left, expected) in [true, false].into_iter().zip(expected) {
+            check(
+                &format!(
+                    "{OWNED} fn run(left: bool) -> bool !{{alloc, panic}} {{ {body} }}
+                     fn main() -> bool !{{alloc, panic}} {{ run({left}) }}"
+                ),
+                RuntimeValue::Bool(expected),
+            );
+        }
+    }
+    // Skipped or not, the value cannot be used afterwards.
+    let reused = format!(
+        "{OWNED} fn main() -> bool !{{alloc}} {{ let a = made(1_u32); let ok = false && two(take a); two(take a) }}"
+    );
+    let error = compile_source(reused.as_bytes(), TargetPointerWidth::W64)
+        .err()
+        .unwrap();
+    assert!(error.contains("O4001"), "{error}");
+}
+
 #[test]
 fn record_and_text_loop_locals_are_reinitialized_each_iteration() {
     check(

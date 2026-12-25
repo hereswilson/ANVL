@@ -1,0 +1,16 @@
+module main;
+
+fn note() -> text !{alloc} { text::concat("note", "!") }
+
+// Four notes are never used. Reading `kept` in a statement does not use it up.
+fn main() -> u32 !{alloc, panic} {
+    var n = 0_u32;
+    while n < 3_u32 {
+        note();
+        n = n + 1_u32;
+    };
+    let kept = note();
+    kept;
+    note();
+    n * 10_u32 + u32(text::byte_len(kept))
+}
