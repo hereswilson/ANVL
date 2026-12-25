@@ -3,6 +3,7 @@
 #[cfg(test)]
 mod body_parallel_bench;
 mod instantiation;
+pub mod library;
 mod log_stream;
 mod pipeline;
 pub use log_stream::{

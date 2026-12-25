@@ -595,6 +595,130 @@ fn errors_name_the_file_that_contains_them() {
     }
 }
 
+#[test]
+fn a_name_the_library_also_uses_is_reported_where_the_program_declares_it() {
+    const LIB: &str = "module lib;\npub fn five() -> u8 !{} { 5_u8 }\npub fn other() -> u8 !{} { 1_u8 }\npub fn vec_new() -> u8 !{} { 1_u8 }\n";
+    for (case, main, position, name, distinct, file, line) in [
+        (
+            "pattern binding",
+            "module main;\n\nfn value(n: usize) -> usize { n }\nfn main() -> usize { value(3_usize) }\n",
+            "3:4",
+            "value",
+            "value_1",
+            "library/vec.anvl",
+            "VecEdit::Set(value) =>",
+        ),
+        (
+            "parameter, declared after its use",
+            "module main;\nfn main() -> usize { index(3_usize) }\nfn index(n: usize) -> usize { n }\n",
+            "3:4",
+            "index",
+            "index_1",
+            "library/vec.anvl",
+            "if index >= v.size",
+        ),
+        (
+            "local variable",
+            "module main;\n/* é */ const height: u8 = 3_u8;\nfn main() -> u8 { height }\n",
+            "2:15",
+            "height",
+            "height_1",
+            "library/map.anvl",
+            "let height = m.height;",
+        ),
+        (
+            "declaration",
+            "module main;\nstruct Map { a: u8, }\nfn main() -> u8 { 1_u8 }\n",
+            "2:8",
+            "Map",
+            "Map_1",
+            "library/map.anvl",
+            "pub struct Map<K, V>",
+        ),
+        (
+            "built-in name that the library calls",
+            "module main;\nfn box(a: u8) -> u8 { a }\nfn main() -> u8 { box(1_u8) }\n",
+            "2:4",
+            "box",
+            "box_1",
+            "library/vec.anvl",
+            "root: VecNode::Branch(box(take v), box(take leaf))",
+        ),
+        (
+            "import under another name",
+            "module main;\nuse lib::{other, five as size};\nfn main() -> u8 !{panic} { size() - other() }\n",
+            "2:26",
+            "size",
+            "size_1",
+            "library/vec.anvl",
+            "Vec { size, root } => match take root {",
+        ),
+        (
+            "import of a library function's name",
+            "module main;\nuse lib::vec_new;\nfn main() -> u8 !{} { vec_new() }\n",
+            "2:10",
+            "vec_new",
+            "vec_new_1",
+            "library/vec.anvl",
+            "pub fn vec_new<T>()",
+        ),
+        (
+            "suggestion already taken",
+            "module main;\nfn main() -> u8 { let part_1 = 1_u8; part_1 }\nfn part(n: u8) -> u8 { n }\n",
+            "3:4",
+            "part",
+            "part_2",
+            "library/string_builder.anvl",
+            "BuilderChunks::Empty => BuilderChunks::Chunk(width, take part,",
+        ),
+    ] {
+        // Count the line and column in the library file itself.
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let library = fs::read_to_string(root.join(file)).unwrap();
+        let row = library
+            .lines()
+            .position(|found| found.contains(line))
+            .unwrap();
+        let column = library.lines().nth(row).unwrap().find(name).unwrap();
+        let place = format!("{file}:{}:{}", row + 1, column + 1);
+        let project = Project::new(&[("main.anvl", main), ("lib.anvl", LIB)]);
+        for command in ["check", "run"] {
+            let output = project.call(command, &["lib"], &["--std"]);
+            assert!(!output.status.success(), "{case}");
+            assert!(output.stdout.is_empty(), "{case}");
+            assert_eq!(
+                text(&output.stderr),
+                format!(
+                    "anvl: source admission failed: {}:{position}: N2002: `{name}` is also a name in {place}, which --std adds to this file. Choose a distinct name, for example `{distinct}`.\n",
+                    project.0.join("main.anvl").display()
+                ),
+                "{case}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_unfinished_program_gets_the_same_error_with_the_library() {
+    // The library text follows the program, but the error is at the program's end.
+    for (main, position) in [
+        ("module main;\nfn main() -> u8 { 1_u8\n", ":3:1: P1101: "),
+        (
+            "module main;\nfn main() -> u8 { 1_u8 }\nstruct A { x: u8,",
+            ":3:18: P1101: ",
+        ),
+    ] {
+        let project = Project::new(&[("main.anvl", main)]);
+        let [alone, joined] = [&[][..], &["--std"]].map(|extra| {
+            let output = project.call("check", &[], extra);
+            assert!(!output.status.success());
+            text(&output.stderr)
+        });
+        assert!(alone.contains(position), "{alone}");
+        assert_eq!(joined, alone);
+    }
+}
+
 const BANK: &str = "module bank;
 pub struct Account { pub id: u32, cents: u32, }
 pub struct Sealed<T> { inner: T, }

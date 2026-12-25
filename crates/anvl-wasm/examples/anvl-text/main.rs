@@ -8,6 +8,7 @@ mod layout;
 mod numeric;
 mod utf8;
 
+use anvl_elaborate::library;
 use anvl_runtime::{ParameterMode, TargetPointerWidth};
 use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::{SsaType, VerifiedProgram};
@@ -296,17 +297,27 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     Ok(bytes)
 }
 
-fn compile(path: &Path, source: &[u8]) -> Result<Vec<u8>> {
+fn compile(path: &Path, program: &[u8], with_library: bool) -> Result<Vec<u8>> {
+    let mut source = program.to_vec();
+    if with_library {
+        library::append(&mut source);
+    }
     let mut budget =
         AdmissionBudget::new(AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap());
     let mut diagnostic = None;
     let compiled = anvl_elaborate::compile_source_with_admission_and_diagnostics(
-        source,
+        &source,
         TargetPointerWidth::W32,
         &mut budget,
         &mut diagnostic,
     )
-    .map_err(|e| e.report(diagnostic.as_ref(), path, source))?;
+    .map_err(|e| {
+        let (text, path) = match &mut diagnostic {
+            Some(issue) => library::relocate(program, path, issue),
+            None => (program, path),
+        };
+        e.report(diagnostic.as_ref(), path, text)
+    })?;
     let context = compiled
         .program
         .nominal_context()
@@ -321,20 +332,9 @@ fn compile(path: &Path, source: &[u8]) -> Result<Vec<u8>> {
     )
 }
 
-fn append_library(source: &mut Vec<u8>) {
-    for library in [
-        include_bytes!("../../../../library/vec.anvl").as_slice(),
-        include_bytes!("../../../../library/map.anvl"),
-        include_bytes!("../../../../library/string_builder.anvl"),
-    ] {
-        source.push(b'\n');
-        source.extend_from_slice(library);
-    }
-}
-
 fn run() -> Result<()> {
     let args = env::args_os().skip(1).take(4).collect::<Vec<_>>();
-    let (path, out, library) = match args.as_slice() {
+    let (path, out, with_library) = match args.as_slice() {
         [path, out] => (path, out, false),
         [path, out, flag] if flag == "--std" => (path, out, true),
         _ => return Err("usage: anvl-text FILE.anvl NEW_FILE.wasm [--std]".into()),
@@ -346,10 +346,7 @@ fn run() -> Result<()> {
     if source.len() > 65536 {
         return Err("source exceeds 65536 bytes".into());
     }
-    if library {
-        append_library(&mut source);
-    }
-    let wasm = compile(Path::new(path), &source)?;
+    let wasm = compile(Path::new(path), &source, with_library)?;
     fs::File::create_new(out)
         .and_then(|mut f| f.write_all(&wasm))
         .map_err(|e| format!("cannot create output: {e}"))?;
@@ -368,10 +365,14 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{Path, Result, append_library};
+    use super::{Path, Result};
 
     fn compile(source: impl AsRef<[u8]>) -> Result<Vec<u8>> {
-        super::compile(Path::new("page.anvl"), source.as_ref())
+        super::compile(Path::new("page.anvl"), source.as_ref(), false)
+    }
+
+    fn compile_with_library(source: impl AsRef<[u8]>) -> Result<Vec<u8>> {
+        super::compile(Path::new("page.anvl"), source.as_ref(), true)
     }
 
     #[test]
@@ -383,9 +384,7 @@ mod tests {
         ] {
             compile(source).unwrap();
         }
-        let mut source = include_bytes!("../../../../examples/word_frequency.anvl").to_vec();
-        append_library(&mut source);
-        compile(source).unwrap();
+        compile_with_library(include_bytes!("../../../../examples/word_frequency.anvl")).unwrap();
     }
 
     #[test]
@@ -435,5 +434,20 @@ mod tests {
                 format!("source admission failed: {report}")
             );
         }
+    }
+
+    #[test]
+    fn a_name_the_library_also_uses_is_reported_where_the_page_declares_it() {
+        let page =
+            include_str!("../../../../examples/basics/app_feedback/reports/std_name_clash.anvl");
+        let report = compile_with_library(page).unwrap_err();
+        for part in [
+            "page.anvl:3:4: N2002: `value` is also a name in library/vec.anvl:",
+            "which --std adds to this file. Choose a distinct name, for example `value_1`.",
+        ] {
+            assert!(report.contains(part), "{report}");
+        }
+        // Without the library the name is free.
+        compile(page).unwrap();
     }
 }

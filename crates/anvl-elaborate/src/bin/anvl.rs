@@ -23,7 +23,7 @@ use std::{env, fs, path::Path, process::ExitCode};
 
 use anvl_elaborate::{
     CompilationLimits, MAX_PROGRAM_FILES, ModuleSource,
-    compile_modules_for_process_exit_with_workers,
+    compile_modules_for_process_exit_with_workers, library,
 };
 use anvl_native::shared;
 use anvl_runtime::{
@@ -494,24 +494,16 @@ fn run() -> Result<(), String> {
     if matches!(object_target, Some(shared::Target::Freestanding(_))) && explicit_optimization {
         return Err("--native-opt selects Cranelift optimization. Optimize the emitted IR with LLVM instead.".into());
     }
-    let bytes = if let Some(bundle) = &mut embedded {
+    let mut bytes = if let Some(bundle) = &mut embedded {
+        // Standalone builds already carry the complete source in their bundle.
         bundle.take_source()
     } else {
-        let mut bytes = read_source(Path::new(&path))?;
-        if with_std {
-            // Append declarations so application spans and the module header stay intact.
-            // Standalone builds already carry the complete source in their bundle.
-            for library in [
-                include_bytes!("../../../../library/vec.anvl").as_slice(),
-                include_bytes!("../../../../library/map.anvl"),
-                include_bytes!("../../../../library/string_builder.anvl"),
-            ] {
-                bytes.push(b'\n');
-                bytes.extend_from_slice(library);
-            }
-        }
-        bytes
+        read_source(Path::new(&path))?
     };
+    let program_bytes = bytes.len();
+    if with_std {
+        library::append(&mut bytes);
+    }
     // The files share one allowance, so listing more never reads much more.
     let max_source_bytes = CompilationLimits::ordinary_programs().max_source_bytes;
     let mut remaining = max_source_bytes.saturating_sub(bytes.len());
@@ -561,11 +553,13 @@ fn run() -> Result<(), String> {
         )
     };
     let compiled = compile.map_err(|error| {
-        let (bytes, path) = match diagnostic.as_ref().map_or(0, |issue| issue.file) {
-            0 => (&bytes, Path::new(&path)),
-            file => (
-                &module_bytes[file - 1],
-                module_files[file - 1].path.as_path(),
+        let (program, path) = (&bytes[..program_bytes], Path::new(&path));
+        let (bytes, path) = match &mut diagnostic {
+            None => (program, path),
+            Some(issue) if issue.file == 0 => library::relocate(program, path, issue),
+            Some(issue) => (
+                module_bytes[issue.file - 1].as_slice(),
+                module_files[issue.file - 1].path.as_path(),
             ),
         };
         source_error(error, diagnostic, bytes, path)
