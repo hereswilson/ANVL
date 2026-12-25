@@ -776,5 +776,15 @@
     },
     "provisional": false,
     "note": "OWN-003: reading a field leaves it in its record, which stays until the expression is done."
+  },
+  {
+    "file": "69_comments_anywhere.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "today!"
+    },
+    "provisional": false,
+    "note": "SRC-004 and SRC-005: a comment may stand wherever a blank may."
   }
 ]

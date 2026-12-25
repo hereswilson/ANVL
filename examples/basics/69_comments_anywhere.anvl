@@ -1,0 +1,17 @@
+module main;
+
+// A comment may stand wherever a blank may.
+fn join(first: text, /* the last one */ second: text) -> text !{alloc} {
+    // Right before a call.
+    text::concat(/* one */ first, // two
+        second)
+}
+
+fn main() -> text !{alloc, panic} {
+    let mark =
+        // Right before a character.
+        '!';
+    let word = join(/* a text /* and a nested comment */ */ "to", "day");
+    // Right before the result.
+    join(word, text::from_char(/* and here */ mark))
+}

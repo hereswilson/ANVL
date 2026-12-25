@@ -877,7 +877,7 @@ impl Walker<'_> {
         let Some(path) = child(node, SyntaxKind::Path) else {
             return true;
         };
-        let name = path.text().replace(char::is_whitespace, "");
+        let name = path.code();
         let name = name.rsplit("::").next().unwrap_or(&name);
         self.use_root(name, context, node, flow)
     }
@@ -1056,7 +1056,7 @@ impl Walker<'_> {
                 let Some(path) = child(node, SyntaxKind::Path) else {
                     return PlaceDesignation::NotPlace;
                 };
-                let name = path.text().replace(char::is_whitespace, "");
+                let name = path.code();
                 let name: Box<str> = name.rsplit("::").next().unwrap_or(&name).into();
                 let Some(root) = flow.roots.get(name.as_ref()) else {
                     return PlaceDesignation::NotPlace;
@@ -1328,7 +1328,7 @@ impl Walker<'_> {
             {
                 return None;
             }
-            let name = path.text().replace(char::is_whitespace, "");
+            let name = path.code();
             self.environment.functions.get(name.as_str()).or_else(|| {
                 name.rsplit("::")
                     .next()
@@ -1885,7 +1885,7 @@ fn takes_operand(unary: &SyntaxNode) -> bool {
 fn root_name(node: &SyntaxNode) -> Option<Box<str>> {
     let primary = child(node, SyntaxKind::Primary);
     let path = direct_source_path(primary.as_ref().unwrap_or(node))?;
-    let name = path.text().replace(char::is_whitespace, "");
+    let name = path.code();
     name.rsplit("::").next().map(Into::into)
 }
 

@@ -37,6 +37,14 @@ impl SyntaxNodeView {
     pub fn text(&self) -> String {
         self.green.text()
     }
+    /// The tokens of this node, without the blanks and comments around them.
+    /// Those belong to the node that follows them, so its text can start with one.
+    pub fn code(&self) -> String {
+        self.tokens()
+            .filter(|token| !matches!(token.leaf_kind(), LeafKind::Trivia(_)))
+            .map(|token| token.text().to_owned())
+            .collect()
+    }
     pub fn children_with_tokens(&self) -> SyntaxElementViewChildren<'_> {
         SyntaxElementViewChildren {
             elements: self.green.children_refs(),

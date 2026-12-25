@@ -327,7 +327,7 @@ pub(super) fn validate_clauses(
     for clause in clauses {
         let mut seen = BTreeSet::new();
         for name in children(clause, SyntaxKind::EffectName) {
-            let text = name.text().trim().to_owned();
+            let text = name.code();
             let id = expression_id(module, &name);
             if !matches!(text.as_str(), "alloc" | "io" | "panic") {
                 checker.emit_reason("E5003", &id, "unknown_effect");
@@ -532,7 +532,7 @@ fn forbidden_contract_reason(node: &SyntaxNode) -> Option<&'static str> {
         return Some("panic");
     }
     if seen.calls {
-        let text = node.text().replace(char::is_whitespace, "");
+        let text = node.code();
         return Some(
             if text.contains("box(")
                 || text.contains("try_box(")

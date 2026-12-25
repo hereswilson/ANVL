@@ -3905,7 +3905,7 @@ fn parse_source_type(
                 return parse_source_type(&array, module, generics);
             }
             let path = child(node, SyntaxKind::Path).ok_or(TypeError::InvalidCanonicalType)?;
-            let name = path.text().replace(char::is_whitespace, "");
+            let name = path.code();
             if let Some(ordinal) = generics.iter().position(|generic| generic.as_ref() == name) {
                 return Ok(TypeTemplate::Parameter(ordinal as u32));
             }
@@ -4019,7 +4019,7 @@ fn source_effects(node: &SyntaxNode) -> Box<[Effect]> {
         return Box::new([]);
     };
     let mut effects = children(&clause, SyntaxKind::EffectName)
-        .filter_map(|effect| match effect.text().trim() {
+        .filter_map(|effect| match effect.code().as_str() {
             "alloc" => Some(Effect::Alloc),
             "io" => Some(Effect::Io),
             "panic" => Some(Effect::Panic),
@@ -5109,9 +5109,8 @@ fn check_source_expression_inner(
             Some(result)
         }
         SyntaxKind::CharLiteral => {
-            let NormalizedValue::Character(value) =
-                pattern::normalized_literal(node.text().trim())?
-            else {
+            let literal = token_text(node, TokenKind::CharacterLiteral)?;
+            let NormalizedValue::Character(value) = pattern::normalized_literal(literal)? else {
                 return None;
             };
             let result = check_synthesized(
@@ -5128,8 +5127,8 @@ fn check_source_expression_inner(
             result
         }
         SyntaxKind::TextLiteral => {
-            let NormalizedValue::Text(value) = pattern::normalized_literal(node.text().trim())?
-            else {
+            let literal = token_text(node, TokenKind::TextLiteral)?;
+            let NormalizedValue::Text(value) = pattern::normalized_literal(literal)? else {
                 return None;
             };
             let ty = check_synthesized(
@@ -5417,7 +5416,7 @@ fn shift_count_context(
             }
             SyntaxKind::PathPrimary => {
                 let path = child(&current, SyntaxKind::Path)?;
-                let name = path.text().replace(char::is_whitespace, "");
+                let name = path.code();
                 return environment?.values.get(name.as_str()).cloned();
             }
             SyntaxKind::Postfix => {
@@ -5435,7 +5434,7 @@ fn shift_count_context(
                 }
                 let mut paths = Vec::new();
                 descendants(&primary, SyntaxKind::Path, &mut paths);
-                let name = paths.first()?.text().replace(char::is_whitespace, "");
+                let name = paths.first()?.code();
                 let scope = environment?;
                 let local = name.rsplit("::").next().unwrap_or(&name);
                 let Some(function) = scope
@@ -5709,10 +5708,7 @@ fn check_source_postfix(
         current = match syntax_kind(suffix)? {
             SyntaxKind::CallSuffix => {
                 let path = (index == 0).then(|| direct_source_path(&primary)).flatten();
-                let name = path
-                    .as_ref()
-                    .map(|path| path.text().replace(char::is_whitespace, ""))
-                    .unwrap_or_default();
+                let name = path.as_ref().map(|path| path.code()).unwrap_or_default();
                 let local_name = name.rsplit("::").next().unwrap_or(&name);
                 let arguments = child(suffix, SyntaxKind::ArgumentList)
                     .map(|list| children_vec(&list, SyntaxKind::Argument))
@@ -6098,7 +6094,7 @@ fn check_source_call_inner(
         let contextual = checker.instantiate(template, &substitutions);
         if contextual.is_none()
             && direct_source_path(&argument_expression).is_some_and(|path| {
-                let name = path.text().replace(char::is_whitespace, "");
+                let name = path.code();
                 environment
                     .functions
                     .get(name.as_str())

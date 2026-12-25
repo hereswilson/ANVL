@@ -295,7 +295,7 @@ pub(super) fn validate_source_types(
                 let Some(path) = child(ty, SyntaxKind::Path) else {
                     continue;
                 };
-                let name = path.text().replace(char::is_whitespace, "");
+                let name = path.code();
                 let local = name.rsplit("::").next().unwrap_or(&name);
                 let target = module.symbol(local).or_else(|| {
                     module.binding(local).and_then(|binding| {

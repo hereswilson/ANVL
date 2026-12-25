@@ -496,8 +496,7 @@ pub enum CheckedCompilationError {
 pub fn source_position(path: &std::path::Path, bytes: &[u8], offset: usize) -> String {
     let offset = bytes
         .get(offset..)
-        .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
-        .map_or(offset, |next| offset + next);
+        .map_or(offset, |tail| offset + blanks_and_comments(tail));
     let position = SourceText::new(bytes.to_vec())
         .position(offset)
         .map(|position| position.human())
@@ -539,6 +538,42 @@ pub struct SourceReferenceOutput {
 }
 
 impl SourceReferenceOutput {
+/// How many bytes of blanks and complete comments come first. A syntax node
+/// starts with those before it, but a reader looks for the code.
+fn blanks_and_comments(text: &[u8]) -> usize {
+    let mut at = 0;
+    loop {
+        let rest = &text[at..];
+        let Some(blank) = rest.iter().position(|byte| !byte.is_ascii_whitespace()) else {
+            return at;
+        };
+        let rest = &rest[blank..];
+        at += blank;
+        if rest.starts_with(b"//") {
+            let line = rest.iter().position(|byte| matches!(byte, b'\n' | b'\r'));
+            at += line.unwrap_or(rest.len());
+            continue;
+        }
+        if !rest.starts_with(b"/*") {
+            return at;
+        }
+        // Block comments nest.
+        let (mut depth, mut next) = (0_usize, 0);
+        loop {
+            match rest.get(next..next + 2) {
+                None => return at,
+                Some(b"/*") => (depth, next) = (depth + 1, next + 2),
+                Some(b"*/") => (depth, next) = (depth - 1, next + 2),
+                Some(_) => next += 1,
+            }
+            if depth == 0 {
+                break;
+            }
+        }
+        at += next;
+    }
+}
+
     pub fn output(&self) -> &anvl_runtime::StructurallyValidatedOutput {
         &self.output
     }
