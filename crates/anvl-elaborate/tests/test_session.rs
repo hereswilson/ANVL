@@ -6,6 +6,7 @@ use std::{
     io::{BufRead, BufReader, Write},
     path::PathBuf,
     process::{Child, ChildStdout, Command, Stdio},
+    sync::atomic::{AtomicUsize, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -17,11 +18,17 @@ struct Session {
 
 impl Session {
     fn start(path: &str, verify: bool) -> Self {
+        // Two threads can read the same time, so number the directories too.
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
         let tag = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("anvl session {} {tag}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "anvl session {} {tag} {}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         fs::create_dir(&dir).unwrap();
         let mut command = Command::new(env!("CARGO_BIN_EXE_anvl"));
         command.current_dir(&dir).args(["test", path, "--session"]);

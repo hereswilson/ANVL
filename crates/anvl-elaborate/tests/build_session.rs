@@ -14,6 +14,7 @@ use std::{
     io::{BufRead, BufReader, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
+    sync::atomic::{AtomicUsize, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -28,11 +29,17 @@ struct Work(PathBuf);
 
 impl Work {
     fn new() -> Self {
+        // Two threads can read the same time, so number the directories too.
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
         let stamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("anvl build {} {stamp}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "anvl build {} {stamp} {}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         #[cfg(unix)]
         {
             use std::os::unix::fs::DirBuilderExt;

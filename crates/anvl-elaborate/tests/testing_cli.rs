@@ -5,6 +5,7 @@ use std::{
     fs,
     path::PathBuf,
     process::{Command, Output},
+    sync::atomic::{AtomicUsize, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -12,11 +13,17 @@ struct Suite(PathBuf);
 
 impl Suite {
     fn new() -> Self {
+        // Two threads can read the same time, so number the directories too.
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
         let tag = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("anvl test {} {tag}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "anvl test {} {tag} {}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         fs::create_dir(&dir).unwrap();
         Self(dir)
     }

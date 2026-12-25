@@ -5,7 +5,10 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     net::TcpStream,
     process::{Child, Command, Stdio},
-    sync::mpsc,
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        mpsc,
+    },
     thread,
     time::Duration,
 };
@@ -43,11 +46,17 @@ fn expect(args: &[&str], expected: Result<&str, &str>) {
 }
 
 fn compare(before: &str, after: &str, args: &[&str], success: bool) -> String {
+    // Two threads can read the same time, so number the directories too.
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let dir = std::env::temp_dir().join(format!("anvl-impact-{}-{stamp}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "anvl-impact-{}-{stamp}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     fs::create_dir(&dir).unwrap();
     let base = dir.join("before.anvl");
     let candidate = dir.join("after.anvl");
