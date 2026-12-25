@@ -849,3 +849,38 @@ fn break_and_continue_without_a_loop_are_reported_where_they_stand() {
                   while { if n==3_u8 { break; }; false } {}; if n>5_u8 { break; }; }; n }";
     compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
 }
+
+#[test]
+fn programs_that_cannot_be_built_yet_say_where() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    let nested = |depth: usize| {
+        let (open, close) = ("(1_u8 + ".repeat(depth), ")".repeat(depth));
+        format!("module main; fn main()->u8 !{{panic}} {{ {open}1_u8{close} }}")
+    };
+    let guard = "module main; fn full(take t:text)->bool { text::byte_len(t)==2_usize } \
+                 fn other()->u8 { 1_u8 } \
+                 fn pick()->u8 { let a=\"ab\"; match other() { n if n==1_u8 && full(take a) => 5_u8, _ => 6_u8, } } \
+                 fn main()->u8 { pick() }";
+    let array = "module main; fn main()->u8 { let a=[\"a\", \"b\"]; 7_u8 }";
+    for (source, found, message) in [
+        // A guard that takes an outside variable is valid and not built yet.
+        (guard, "pick()", "cannot build `pick` yet"),
+        (array, "[\"a\", \"b\"]", "Keep text and boxes in a Vec"),
+        (&nested(60), "(1_u8 + 1_u8)", "nests too deeply"),
+    ] {
+        let mut diagnostic = None;
+        let compiled = ResidentCompiler::new(false).compile(
+            source.as_bytes(),
+            TargetPointerWidth::W64,
+            CompilationLimits::ordinary_programs(),
+            &mut diagnostic,
+        );
+        assert!(compiled.is_err(), "{source}");
+        let issue = diagnostic.unwrap();
+        assert_eq!(issue.code, "CLI0001");
+        assert!(issue.message.contains(message), "{}", issue.message);
+        // An offset can lie in the blank before the text it marks.
+        let marked = source[issue.offset..].trim_start();
+        assert!(marked.starts_with(found), "{marked}");
+    }
+}

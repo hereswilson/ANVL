@@ -1014,7 +1014,16 @@ fn parse_source(
             TreeLimits::new(max_source_bytes, syntax_elements, 256),
         ),
     )
-    .map_err(debug)?;
+    .map_err(|error| {
+        use anvl_syntax::{ParseError, TreeError, TreeLimit::OpenNodeDepth};
+        if error == ParseError::Tree(TreeError::LimitExceeded(OpenNodeDepth)) {
+            *diagnostic = Some(CompilationDiagnostic {
+                message: "The code nests too deeply for the compiler here. Give an inner part its own `let` or function.".into(),
+                ..source_diagnostic("CLI0001", deepest_bracket(&lexed))
+            });
+        }
+        debug(error)
+    })?;
     if !parsed.is_build_accepted() {
         if let Some(issue) = source
             .diagnostics()
@@ -1051,6 +1060,27 @@ fn parse_source(
         return Err(format!("source rejected: {:?}", parsed.diagnostics()));
     }
     Ok(parsed)
+}
+
+/// Where the most brackets are open at once.
+fn deepest_bracket(lexed: &anvl_syntax::Lexed) -> usize {
+    use anvl_spec::TokenKind as T;
+    let (mut depth, mut deepest, mut offset) = (0_usize, 0, 0);
+    for item in lexed.items() {
+        match item.kind {
+            anvl_syntax::LexicalKind::Token(T::LeftParen | T::LeftBracket | T::LeftBrace) => {
+                depth += 1;
+                if depth > deepest {
+                    (deepest, offset) = (depth, item.span.start);
+                }
+            }
+            anvl_syntax::LexicalKind::Token(T::RightParen | T::RightBracket | T::RightBrace) => {
+                depth = depth.saturating_sub(1);
+            }
+            _ => {}
+        }
+    }
+    offset
 }
 
 // Reuse is confined to ordinary single-module inputs. A trusted multi-module
@@ -1818,14 +1848,10 @@ fn compile_pipeline_inner<'a, S>(
         let definitions = graph.definitions().iter().enumerate();
         definitions.map(signature).collect::<Result<Vec<_>, _>>()
     };
-    let mut too_large = |error: anvl_ssa::LoweringError| {
-        if let anvl_ssa::LoweringError::Verification(anvl_ssa::VerificationError::Incomplete(_)) =
-            &error
-        {
-            *diagnostic = signatures().ok().and_then(|signatures| {
-                oversized_function(&graph, signatures, limits.ssa, &function_places)
-            });
-        }
+    let mut unbuilt = |error: anvl_ssa::LoweringError| {
+        *diagnostic = signatures().ok().and_then(|signatures| {
+            unbuilt_function(&graph, signatures, limits.ssa, &function_places)
+        });
         debug(error)
     };
     let program = match mode {
@@ -1833,17 +1859,17 @@ fn compile_pipeline_inner<'a, S>(
             let (program, stats) = compiler
                 .ssa
                 .lower_program(&graph, signatures()?, limits.ssa, workers)
-                .map_err(&mut too_large)?;
+                .map_err(&mut unbuilt)?;
             compiler.ssa_stats = stats;
             program
         }
         #[cfg(feature = "cli")]
         SourceMode::NativeStream => {
             anvl_ssa::lower_stream_program(&graph, signatures()?, limits.ssa)
-                .map_err(&mut too_large)?
+                .map_err(&mut unbuilt)?
         }
         _ => lower_program_with_workers(&graph, signatures()?, limits.ssa, workers)
-            .map_err(&mut too_large)?,
+            .map_err(&mut unbuilt)?,
     };
     timer.finish("SSA");
     Ok(Compilation {
@@ -1859,8 +1885,8 @@ fn compile_pipeline_inner<'a, S>(
     })
 }
 
-/// Find the function that a lowering limit stopped, by lowering each on its own.
-fn oversized_function(
+/// Find the function that lowering stopped at, by lowering each on its own.
+fn unbuilt_function(
     graph: &anvl_runtime::ExecutableGraph,
     signatures: Vec<(anvl_runtime::DefinitionIndex, LoweringSignature)>,
     limits: SsaLimits,
@@ -1868,11 +1894,7 @@ fn oversized_function(
 ) -> Option<CompilationDiagnostic> {
     use anvl_ssa::{LoweringError, SsaLimit, VerificationError, lower_definition};
     signatures.into_iter().find_map(|(index, signature)| {
-        let Err(LoweringError::Verification(VerificationError::Incomplete(limit))) =
-            lower_definition(graph, index, signature, limits)
-        else {
-            return None;
-        };
+        let error = lower_definition(graph, index, signature, limits).err()?;
         let subject = graph.definitions()[index.get() as usize].subject();
         let context = graph.nominal_context()?;
         let origin = context
@@ -1885,10 +1907,15 @@ fn oversized_function(
             code: "CLI0001",
             file: *file,
             offset: *offset,
-            message: if limit == SsaLimit::Depth {
-                format!("`{name}` nests too deeply for the compiler. Move an inner part into its own function.")
-            } else {
-                format!("`{name}` is too large for the compiler ({limit:?} limit). Split it into smaller functions.")
+            message: match error {
+                LoweringError::Verification(VerificationError::Incomplete(SsaLimit::Depth)) => {
+                    format!("`{name}` nests too deeply for the compiler. Move an inner part into its own function.")
+                }
+                LoweringError::Verification(VerificationError::Incomplete(limit)) => {
+                    format!("`{name}` is too large for the compiler ({limit:?} limit). Split it into smaller functions.")
+                }
+                // The checks accepted this function, so its author is not at fault.
+                error => format!("The compiler cannot build `{name}` yet ({error:?}). This is a gap in the compiler."),
             },
         })
     })

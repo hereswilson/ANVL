@@ -376,7 +376,10 @@ fn text_moves_are_explicit_and_affine_arrays_stay_closed() {
     )
     .err()
     .unwrap();
-    assert!(error.contains("Unsupported"), "{error}");
+    assert!(
+        error.contains("only hold values that are copied"),
+        "{error}"
+    );
     let compiled = compile_source(
         br#"module main; fn main() -> text !{} { let value = "x"; take value }"#,
         TargetPointerWidth::W64,

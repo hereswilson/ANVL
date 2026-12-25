@@ -831,6 +831,15 @@ struct Lowerer<'a> {
 }
 
 impl Lowerer<'_> {
+    fn rejected(&self, node: &SyntaxNode, message: &'static str) -> ElaborationError {
+        let (path, range) = (self.module.module_path(), node.text_range());
+        ElaborationError::Rejected {
+            expression: format!("{path}:{}:{}", range.start, range.end).into(),
+            code: "CLI0001",
+            message,
+        }
+    }
+
     fn lower_loop_body(
         &mut self,
         node: &SyntaxNode,
@@ -1389,12 +1398,7 @@ impl Lowerer<'_> {
     ) -> Result<Lowered, ElaborationError> {
         let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
         if self.loops == 0 && kind != SyntaxKind::ReturnStatement {
-            let (path, range) = (self.module.module_path(), node.text_range());
-            return Err(ElaborationError::Rejected {
-                expression: format!("{path}:{}:{}", range.start, range.end).into(),
-                code: "CLI0001",
-                message: "`break` and `continue` need a loop around them.",
-            });
+            return Err(self.rejected(node, "`break` and `continue` need a loop around them."));
         }
         let value = child(node, SyntaxKind::Expression)
             .map(|value| self.lower_expression(&value, depth + 1))
@@ -1837,7 +1841,10 @@ impl Lowerer<'_> {
                     .ok_or(ElaborationError::MissingFact("array_type"))?
                     .ty();
                 if !self.supports_copy(ty)? {
-                    return Err(ElaborationError::Unsupported("array_element_type"));
+                    return Err(self.rejected(
+                        node,
+                        "An array can only hold values that are copied, such as numbers. Keep text and boxes in a Vec.",
+                    ));
                 }
                 let CanonicalType::Array { length, .. } = ty else {
                     return Err(ElaborationError::InvalidInput);
@@ -1865,7 +1872,10 @@ impl Lowerer<'_> {
                 let function_elements = matches!(ty, CanonicalType::Array { element, .. }
                     if matches!(element.as_ref(), CanonicalType::Function { .. }));
                 if !self.supports_value(ty)? || (!self.supports_copy(ty)? && !function_elements) {
-                    return Err(ElaborationError::Unsupported("array_element_type"));
+                    return Err(self.rejected(
+                        node,
+                        "An array can only hold values that are copied, such as numbers. Keep text and boxes in a Vec.",
+                    ));
                 }
                 let elements = children_vec(node, SyntaxKind::Expression)
                     .iter()
