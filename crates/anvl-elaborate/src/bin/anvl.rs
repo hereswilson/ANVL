@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 
 #[global_allocator]
-static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+static ALLOCATOR: anvl_alloc_config::Capped<mimalloc::MiMalloc> =
+    anvl_alloc_config::Capped(mimalloc::MiMalloc);
 
 #[path = "anvl/build.rs"]
 mod build;
@@ -344,6 +345,13 @@ fn run() -> Result<(), String> {
             let count = usize::try_from(positive_limit(count.to_str().ok_or_else(usage)?, text)?)
                 .map_err(|_| usage())?;
             workers = std::num::NonZeroUsize::new(count).ok_or_else(usage)?;
+        } else if text == "--memory" {
+            let count = arguments.next().ok_or_else(usage)?;
+            let count = positive_limit(count.to_str().ok_or_else(usage)?, text)?;
+            let count = usize::try_from(count).ok();
+            count
+                .and_then(anvl_alloc_config::allow_gib)
+                .ok_or("--memory is too large for this machine")?;
         } else if text == "--admission-budget" {
             let limit_text = arguments.next().ok_or_else(usage)?;
             let parts = limit_text
@@ -994,7 +1002,7 @@ fn run_interpreters(
                 admission_hint(&error)
             )
         })?
-        .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
+        .with_cost_policy(ReferenceCostPolicy::LentOnceV3)
         .run()
         .into_semantic_observation();
     // Preserve validation order and shared admission fuel when comparing.
@@ -1039,7 +1047,7 @@ fn interpret_ssa(
                 admission_hint(&error)
             )
         })?
-        .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
+        .with_cost_policy(ReferenceCostPolicy::LentOnceV3)
         .run_with_typed_output(budget)
         .map_err(|error| match error {
             anvl_ssa::TypedExecutionError::BeforeExecution(reason) => {
@@ -1301,6 +1309,7 @@ COMPARISON: run uses the reference interpreter by default. --compare-ssa also ru
   --compare-lowered and --compare-native [--llvm] (native speed and none) also compare both interpreters.
 LIMITS (positive finite integers):
   Compilation: --workers N, --admission-budget NODES,INSTANTIATIONS,DEPTH
+  Memory: --memory GIB (4 by default) stops check, run or serve before it takes more
   Execution: --heap-objects N, --value-bytes N, --value-elements N, --value-depth N, --trace-events N, --allocator-requests N, --host-requests N
   Interpreter: --transitions N, --frames N, --continuations N, --locals N, --report-frames N
   check accepts compilation limits only. For build, the only limit option is --workers.

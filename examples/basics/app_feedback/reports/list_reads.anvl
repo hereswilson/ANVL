@@ -1,7 +1,8 @@
 module main;
 
-// Reads n items from a list of 1,000. Needs --std. 1,000 reads work and 4,000 hit
-// AllocatorRequests, because each read builds the way to its item again.
+// Reads n items from a list of 1,000. Needs --std. 4,000 reads used to hit a default
+// limit. 40,000 work now and take about 3 seconds, because each read builds the way
+// to its item again.
 fn same(x: usize) -> usize !{alloc, panic} { x }
 
 fn main(n: usize) -> usize !{alloc, panic} {

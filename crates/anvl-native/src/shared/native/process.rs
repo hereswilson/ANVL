@@ -29,6 +29,8 @@ use std::{
 
 const FRAME_MAX: usize = 4 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(120);
+/// How many objects a worker can make in one run, as in `native_owned_runtime.h`.
+const HEAP_MAX: usize = 65_536;
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 // Record only staged files. An installed worker needs an empty working
 // directory and should not pay for unlinking compiler intermediates.
@@ -769,7 +771,7 @@ trait WorkerContract: super::value::Outputs + Sized {
             put64(&mut start, bits as u64);
             put64(&mut start, (bits >> 64) as u64);
         }
-        let mut allocator = super::super::replay::Allocator::new(input);
+        let mut allocator = super::super::replay::Allocator::new(input).at_most(HEAP_MAX);
         let Worker {
             // Locals drop in reverse binding order. On protocol failure
             // reap the launcher before removing its Windows profile.

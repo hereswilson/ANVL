@@ -1,7 +1,8 @@
 module main;
 
-// Counts the line breaks. Needs --std. An input of 31 KB works. At 62 KB one pass
-// hits ValueBytes, because each call of text::scalar_at costs the length of the text.
+// Counts the line breaks. Needs --std. An input of 31 KB worked, and one of 62 KB
+// hit ValueBytes, because each call of text::scalar_at cost the length of the text.
+// It costs one element now, so any input of up to 64 KiB works.
 fn main(input: text) -> text !{alloc, panic} {
   var i = 0_usize;
   var lines = 0_i64;

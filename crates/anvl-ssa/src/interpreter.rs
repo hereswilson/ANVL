@@ -153,7 +153,7 @@ impl StoredValue {
         };
         Self {
             value: Rc::new(StoredData::View { root, path }),
-            shape: if policy == ReferenceCostPolicy::ElementChargeV2 {
+            shape: if policy.charges_elements() {
                 self.shape.map(|shape| (0, 1, shape.2))
             } else {
                 Some((0, 0, 0))
@@ -172,7 +172,7 @@ impl StoredValue {
     }
 
     fn project(&self, step: ValueProjection, policy: ReferenceCostPolicy) -> Option<Self> {
-        if policy == ReferenceCostPolicy::ElementChargeV2
+        if policy.charges_elements()
             && self.value.borrowed(&[step]).is_some_and(|value| {
                 matches!(
                     value,
@@ -326,9 +326,7 @@ impl LiveTotals {
         }
         count(
             &mut self.locals,
-            usize::from(
-                policy == ReferenceCostPolicy::ElementChargeV2 || !value.uncharged_snapshot(),
-            ),
+            usize::from(policy.charges_elements() || !value.uncharged_snapshot()),
             adding,
         );
         visit_language_values(value, &mut |shape, valid32, valid64| {
@@ -622,7 +620,7 @@ impl<'program> Frame<'program> {
 
     fn move_value(&mut self, value: ValueId) -> MachineValue {
         let value_data = self.values.remove(&value).expect("verified last use");
-        if self.policy != ReferenceCostPolicy::ElementChargeV2 {
+        if !self.policy.charges_elements() {
             self.values.insert(value, accounting(&value_data));
         }
         value_data
@@ -944,7 +942,7 @@ impl<'program> SsaInterpreter<'program> {
         loop {
             commit_pending_entry_inout(&mut frame);
             // Historical policies retain the pre-snapshot SSA counters.
-            if self.policy != ReferenceCostPolicy::ElementChargeV2
+            if !self.policy.charges_elements()
                 && let Some(instruction) = frame.block().instructions().get(frame.next_instruction)
                 && let Operation::Pure {
                     operation: PureOperation::ArraySnapshot,
@@ -1799,7 +1797,7 @@ impl<'program> SsaInterpreter<'program> {
                             .map(|result| result.id())
                             .collect();
                         let totals = frame.values.totals.clone();
-                        if frame.policy == ReferenceCostPolicy::ElementChargeV2 {
+                        if frame.policy.charges_elements() {
                             // Caller retirement resumes after its next instruction, as before.
                             frame.deferred_drops.extend(
                                 frame.uses.drops[frame.block][frame.next_instruction - 1]
@@ -1822,9 +1820,7 @@ impl<'program> SsaInterpreter<'program> {
                         );
                     }
                 }
-                if frame.policy == ReferenceCostPolicy::ElementChargeV2
-                    && frame.next_instruction != 0
-                {
+                if frame.policy.charges_elements() && frame.next_instruction != 0 {
                     let drops = &frame.uses.drops[frame.block][frame.next_instruction - 1];
                     for id in drops
                         .iter()
@@ -2082,7 +2078,7 @@ fn enter_edge(frame: &mut Frame<'_>, edge: &Edge) {
             edge_value(frame, argument, !live.contains(&key.0) && *count == 0)
         })
         .collect::<Box<[_]>>();
-    if frame.policy == ReferenceCostPolicy::ElementChargeV2 {
+    if frame.policy.charges_elements() {
         frame.values.retain(|id, _| {
             live.contains(id)
                 || frame
@@ -2121,7 +2117,7 @@ fn edge_value(frame: &mut Frame<'_>, argument: &EdgeArgument, last: bool) -> Mac
     match argument {
         EdgeArgument::Value(value) if last => {
             let data = frame.values.remove(value).expect("edge last use");
-            if frame.policy != ReferenceCostPolicy::ElementChargeV2 {
+            if !frame.policy.charges_elements() {
                 frame.values.insert(*value, accounting(&data));
             }
             data

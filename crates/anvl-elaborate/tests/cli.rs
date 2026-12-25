@@ -865,6 +865,80 @@ fn cli_limit_stops_identify_engines_limits_and_raise_flags() {
     assert!(error.contains("raise --admission-budget"), "{error}");
 }
 
+/// Run a program with the library and return its result or its error.
+fn run_with_library(name: &str, source: &str, arguments: &[&str]) -> Result<String, String> {
+    let path = std::env::temp_dir().join(format!("anvl-cli-{name}-{}.anvl", std::process::id()));
+    std::fs::write(&path, format!("module main;\n{source}\n")).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(&path)
+        .arg("--std")
+        .args(arguments)
+        .output()
+        .unwrap();
+    std::fs::remove_file(&path).unwrap();
+    let text = |bytes| String::from_utf8(bytes).unwrap().trim_end().to_owned();
+    if output.status.success() {
+        return Ok(text(output.stdout));
+    }
+    assert_eq!(
+        (output.status.code(), text(output.stdout)),
+        (Some(1), "".into())
+    );
+    let error = text(output.stderr);
+    let copies = |line: &&str| !line.starts_with("generic copies: ");
+    Err(error.lines().filter(copies).collect::<Vec<_>>().join("\n"))
+}
+
+/// These stopped at the default limits, because a read counted the whole value.
+#[test]
+fn ordinary_lists_and_texts_need_no_flags() {
+    let source = "fn same(x: usize) -> usize !{alloc, panic} { x }
+        fn main(n: usize) -> usize !{alloc, panic} {
+            var list: Vec<usize> = vec_new();
+            for i in 0..n { vec_push(inout list, i); };
+            var sum = 0_usize;
+            for i in 0..n { match vec_get(inout list, i, same) {
+                Option::Some(x) => { sum = sum + x; }, Option::None => { }, }; };
+            sum }";
+    assert_eq!(
+        run_with_library("list", source, &["--", "10000"]),
+        Ok("49995000".into())
+    );
+    let source = "fn main(input: text) -> usize !{panic} {
+        var i = 0_usize; var lines = 0_usize;
+        loop { match text::scalar_at(input, i) {
+            Option::Some(c) => { if c == '\\n' { lines = lines + 1; }; i = i + 1; },
+            Option::None => { return lines; }, }; } }";
+    let input = std::env::temp_dir().join(format!("anvl-cli-lines-{}.txt", std::process::id()));
+    std::fs::write(&input, "é line of text\n".repeat(4096)).unwrap();
+    let lines = run_with_library("lines", source, &["--input", input.to_str().unwrap()]);
+    std::fs::remove_file(&input).unwrap();
+    assert_eq!(lines, Ok("4096".into()));
+}
+
+#[test]
+fn a_run_ends_before_it_takes_up_the_computers_memory() {
+    let source =
+        "fn deeper(n: u64) -> u64 !{panic} { let a = [1_u8; 20000]; deeper(n + 1) + u64(a[5]) }
+        fn main() -> u64 !{panic} { deeper(0) }";
+    assert_eq!(
+        run_with_library("memory", source, &["--memory", "1"]),
+        Err("anvl: stopped, because this needs more than 1 GiB of memory. --memory GIB allows more.".into())
+    );
+    // This makes six times as much, one array after the other.
+    let source = "fn main() -> u64 !{panic} { var sum = 0_u64;
+        for i in 0..10000_u64 { let a = [i; 20000]; sum = sum + a[19999] % 2; }; sum }";
+    assert_eq!(
+        run_with_library("reuse", source, &["--memory", "1"]),
+        Ok("5000".into())
+    );
+    for wrong in ["0", "x", "99999999999999"] {
+        let error = run_with_library("wrong", source, &["--memory", wrong]).unwrap_err();
+        assert!(error.contains("--memory"), "{error}");
+    }
+}
+
 #[test]
 fn checking_a_panicking_program_does_not_execute_it() {
     use std::io::Write;

@@ -27,6 +27,12 @@ impl Allocator {
             events: Vec::new(),
         }
     }
+    /// Refuse a request that the engine has no room for, whatever the caller allows.
+    pub fn at_most(mut self, requests: usize) -> Self {
+        self.max_requests = self.max_requests.min(requests);
+        self
+    }
+
     pub fn request(
         &mut self,
         operation: AllocationOperation,

@@ -229,6 +229,15 @@ impl RuntimeValue {
         &self,
         target: Option<TargetPointerWidth>,
     ) -> Result<ValueShape, InvalidInput> {
+        self.shape_for(target, true)
+    }
+
+    /// `boxed` also counts what is inside boxes. The depth always does.
+    fn shape_for(
+        &self,
+        target: Option<TargetPointerWidth>,
+        boxed: bool,
+    ) -> Result<ValueShape, InvalidInput> {
         let mut shape = Some(ValueShape::default());
         for (value, depth, byte_children) in value_nodes(self) {
             let inside = match value {
@@ -250,9 +259,11 @@ impl RuntimeValue {
                 shape.maximum_depth = shape.maximum_depth.max(deepest);
                 if let Some(size) = inside {
                     let (bytes, elements, inner) = size.shape?;
-                    shape.elements = shape.elements.checked_add(elements)?;
                     shape.maximum_depth = shape.maximum_depth.max(deepest.checked_add(inner)?);
-                    shape.bytes = shape.bytes.checked_add(bytes)?;
+                    if boxed {
+                        shape.elements = shape.elements.checked_add(elements)?;
+                        shape.bytes = shape.bytes.checked_add(bytes)?;
+                    }
                     return Some(shape);
                 }
                 let bytes = match value {
@@ -2075,6 +2086,9 @@ impl MachineLimits {
             .with_transitions(1_000_000_000)
             .with_value_elements(1_000_000_000)
             .with_value_bytes(2_000_000_000)
+            .with_heap_objects(1_000_000)
+            .with_trace_events(1_000_000)
+            .with_allocator_requests(1_000_000)
     }
 
     pub const fn generous() -> Self {
@@ -2859,6 +2873,16 @@ pub enum ReferenceCostPolicy {
     /// Element access charges one element; scope forwarding moves without charge.
     /// Whole-value reads retain their proportional copy charge.
     ElementChargeV2,
+    /// As `ElementChargeV2`, but what is not copied charges one element: an
+    /// argument that is only read, a text that is asked for its length or for one
+    /// character, and a box, whose content was charged when it was made.
+    LentOnceV3,
+}
+
+impl ReferenceCostPolicy {
+    pub const fn charges_elements(self) -> bool {
+        matches!(self, Self::ElementChargeV2 | Self::LentOnceV3)
+    }
 }
 
 pub struct Interpreter<'graph> {
@@ -4384,7 +4408,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         if self.continuations.len() >= self.limits.continuations {
             return Step::Signal(Signal::Limit(EvaluationLimit::Continuations));
         }
-        if self.cost_policy == ReferenceCostPolicy::ElementChargeV2 {
+        if self.cost_policy.charges_elements() {
             // Clear every caller slot before recursive parameter IDs can shadow it.
             for argument in arguments
                 .iter()
@@ -4683,7 +4707,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
     }
 
     fn forward(&mut self, value: RuntimeValue) -> Step {
-        if self.cost_policy == ReferenceCostPolicy::ElementChargeV2 {
+        if self.cost_policy.charges_elements() {
             Step::Signal(Signal::Value(value))
         } else {
             self.value(value)
@@ -4691,14 +4715,13 @@ impl<'graph, 'host> Machine<'graph, 'host> {
     }
 
     fn container_value(&mut self, value: RuntimeValue) -> Step {
-        self.validated_value(
-            value,
-            self.cost_policy == ReferenceCostPolicy::ElementChargeV2,
-        )
+        self.validated_value(value, self.cost_policy.charges_elements())
     }
 
     fn validated_value(&mut self, value: RuntimeValue, container_only: bool) -> Step {
-        let mut shape = match value.checked_shape_for(Some(self.graph.target_pointer_width)) {
+        let target = Some(self.graph.target_pointer_width);
+        let boxed = self.cost_policy != ReferenceCostPolicy::LentOnceV3;
+        let mut shape = match value.shape_for(target, boxed) {
             Ok(shape) => shape,
             Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
         };
@@ -4824,7 +4847,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         let Some(value) = self.environment.get_at(binder, slot) else {
             return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
         };
-        if self.cost_policy == ReferenceCostPolicy::ElementChargeV2
+        if self.cost_policy.charges_elements()
             && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Record { .. })
             && matches!(
                 self.continuations.last(),
@@ -4883,12 +4906,14 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                         shape
                     }
                 }
-                ReferenceCostPolicy::ElementChargeV2 => ValueShape {
-                    // The selected value below is the one-element charge.
-                    elements: 0,
-                    bytes: 0,
-                    maximum_depth: shape.maximum_depth,
-                },
+                ReferenceCostPolicy::ElementChargeV2 | ReferenceCostPolicy::LentOnceV3 => {
+                    ValueShape {
+                        // The selected value below is the one-element charge.
+                        elements: 0,
+                        bytes: 0,
+                        maximum_depth: shape.maximum_depth,
+                    }
+                }
             };
             if let Err(limit) = self.charge_shape(charge) {
                 return Step::Signal(Signal::Limit(limit));
@@ -4963,9 +4988,20 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 Ok(shape) => shape,
                 Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
             };
-            let inout_access = self.cost_policy == ReferenceCostPolicy::ElementChargeV2
-                && mode == ParameterMode::Inout;
-            let charge = if inout_access {
+            // Counting the characters goes over the whole text.
+            let counted = matches!(
+                self.continuations.last(),
+                Some(Continuation::TextQueryText {
+                    operation: TextQuery::ScalarCount,
+                    ..
+                })
+            );
+            let lent = match self.cost_policy {
+                ReferenceCostPolicy::ElementChargeV2 => mode == ParameterMode::Inout,
+                ReferenceCostPolicy::LentOnceV3 => !counted,
+                ReferenceCostPolicy::Legacy | ReferenceCostPolicy::BorrowedIndexV1 => false,
+            };
+            let charge = if lent {
                 ValueShape {
                     elements: 1,
                     bytes: 0,
@@ -5440,7 +5476,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             Signal::Invalid(invalid) => (false, None, None, Some(invalid)),
             Signal::Return(_) | Signal::Break(_) | Signal::Continue => unreachable!(),
         };
-        let inout_outputs = if self.cost_policy == ReferenceCostPolicy::ElementChargeV2 {
+        let inout_outputs = if self.cost_policy.charges_elements() {
             // Stopped calls still own the current value in their innermost frame.
             self.entry_inout
                 .iter()

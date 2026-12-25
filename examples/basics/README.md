@@ -42,8 +42,11 @@ that `run.py` passes explicitly, `--admission-budget 1000000,100000,256`.
 
 Plain `anvl run` and `impact` cases use development limits of 1 billion
 transitions, 1 billion value elements and 2 billion value bytes per
-interpreter. Other dimensions retain the [runtime defaults](../../crates/anvl-runtime/src/lib.rs)
-from `MachineLimits::generous()`. The interpreter accepts positive integer
+interpreter, and 1 million heap objects, allocator requests and trace events.
+Other dimensions retain the [runtime defaults](../../crates/anvl-runtime/src/lib.rs)
+from `MachineLimits::generous()`. These limits count work, not memory. `check`,
+`run` and `serve` stop on their own before they take more than 4 GiB, and
+`--memory GIB` changes that. The interpreter accepts positive integer
 overrides for `--transitions`, `--frames`,
 `--continuations`, `--locals`, `--heap-objects`, `--value-bytes`,
 `--value-elements`, `--value-depth`, `--trace-events`, `--allocator-requests`,
@@ -63,13 +66,16 @@ and 1,048,576 executable nodes, with finite stage budgets. Long statement sequen
 are lowered iteratively. The library's small default compilation profile remains
 available for explicit resource-boundary tests.
 
-The CLI uses `ReferenceCostPolicy::ElementChargeV2`: an element read or write
-charges one element regardless of the index expression or array size. Whole
-value copies charge the full value; forwarding out of a scope is a move and
-charges nothing. Arrays stay flat, with copy-on-write storage and cached shape
-facts. A write with a live source copy or an index-evaluation snapshot can copy
-the storage once. `Legacy` and `BorrowedIndexV1` remain available with their
-recorded accounting unchanged. Reference value counters accumulate over a run;
+The CLI uses `ReferenceCostPolicy::LentOnceV3`: an element read or write
+charges one element regardless of the index expression or array size. So does an
+argument that is only read, a text in a variable that is asked for its length or
+for one character, and a box, whose content was charged when it was made. Whole
+value copies charge the full value, and so do comparing texts and counting their
+characters; forwarding out of a scope is a move and charges nothing. Arrays stay
+flat, with copy-on-write storage and cached shape facts. A write with a live source
+copy or an index-evaluation snapshot can copy the storage once. `Legacy`,
+`BorrowedIndexV1` and `ElementChargeV2` remain available with their recorded
+accounting unchanged. Reference value counters accumulate over a run;
 SSA value counters measure values live at each step. These remain different.
 
 Result display is an **owner-approved provisional CLI format**, not a change to
