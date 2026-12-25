@@ -37,7 +37,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 20 | New | A compiled run stops after 65,536 allocations in total, even if each is freed. The flags do not raise it: the error only changes from `Incomplete(AllocatorRequests)` to `Protocol("runtime infrastructure failure")`. The interpreter follows the flags. | [allocation_count](reports/allocation_count.anvl) |
 | 21 | New | Using `Vec` without `--std` gives only "A name does not resolve in active scope". It could say that `Vec` is in the library and needs `--std`. | |
 | 22 | New | A record field cannot be lent with `inout`: `bump(inout state.count)` stops with "inout place is not yet supported", at line 1:1. Decision 0025 allows it. An ignored test (LR12) already covers the same gap for array elements. | [inout_field](reports/inout_field.anvl) |
-| 23 | New | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. | [allocation_count](reports/allocation_count.anvl) |
+| 23 | Known | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. The owner approved [a faster way for `anvl run --native`](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25) on October 25, 2026. It is not built yet. | [allocation_count](reports/allocation_count.anvl) |
 | 8 | Known | An `inout` value can be replaced, but its old value cannot be moved out first, so `b = f(take b)` fails with O4005 when `b` is `inout`. The page passes its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. | [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
 
@@ -138,7 +138,8 @@ splitting 40 KB stops at item 20.
 
 Items 17, 19, 20, 22 and 23 need no new rule. Until they are fixed, no language change
 below shows its full gain: `inout` cannot reach a list inside a record (22), and reading
-in place stays slow with the interpreter (19).
+in place stays slow with the interpreter (19). For programs that are built and shared,
+item 23 still needs the owner's decision.
 
 ### Language changes to consider, in order
 
