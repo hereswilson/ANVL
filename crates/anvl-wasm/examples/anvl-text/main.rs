@@ -17,6 +17,7 @@ use std::{
     collections::BTreeMap,
     env, fs,
     io::{Read, Write},
+    path::Path,
     process::ExitCode,
 };
 use wasm_encoder::{
@@ -293,16 +294,17 @@ fn module(program: &VerifiedProgram, layouts: &mut Layouts<'_>) -> Result<Vec<u8
     Ok(bytes)
 }
 
-fn compile(source: &[u8]) -> Result<Vec<u8>> {
+fn compile(path: &Path, source: &[u8]) -> Result<Vec<u8>> {
     let mut budget =
         AdmissionBudget::new(AdmissionLimits::new(100_000_000, 10_000_000, 256).unwrap());
-    let compiled = anvl_elaborate::compile_source_with_admission_and_compilation_limits(
+    let mut diagnostic = None;
+    let compiled = anvl_elaborate::compile_source_with_admission_and_diagnostics(
         source,
         TargetPointerWidth::W32,
         &mut budget,
-        anvl_elaborate::CompilationLimits::ordinary_programs(),
+        &mut diagnostic,
     )
-    .map_err(|e| format!("source admission failed: {e:?}"))?;
+    .map_err(|e| e.report(diagnostic.as_ref(), path, source))?;
     let context = compiled
         .program
         .nominal_context()
@@ -345,7 +347,7 @@ fn run() -> Result<()> {
     if library {
         append_library(&mut source);
     }
-    let wasm = compile(&source)?;
+    let wasm = compile(Path::new(path), &source)?;
     fs::File::create_new(out)
         .and_then(|mut f| f.write_all(&wasm))
         .map_err(|e| format!("cannot create output: {e}"))?;
@@ -364,7 +366,11 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::compile;
+    use super::{Path, Result, append_library};
+
+    fn compile(source: impl AsRef<[u8]>) -> Result<Vec<u8>> {
+        super::compile(Path::new("page.anvl"), source.as_ref())
+    }
 
     #[test]
     fn text_values_and_collection_programs_compile() {
@@ -373,11 +379,11 @@ mod tests {
             "module main; fn main(src:text)->usize { text::byte_len(\"abc\") }",
             "module main; fn main(src:text)->u8 { match text::byte_len(src) { 0_usize=>1_u8, _=>2_u8, } }",
         ] {
-            compile(source.as_bytes()).unwrap();
+            compile(source).unwrap();
         }
         let mut source = include_bytes!("../../../../examples/word_frequency.anvl").to_vec();
-        super::append_library(&mut source);
-        compile(&source).unwrap();
+        append_library(&mut source);
+        compile(source).unwrap();
     }
 
     #[test]
@@ -392,8 +398,40 @@ mod tests {
                 "invalid entry return",
             ),
         ] {
-            let source = format!("module main; {source}");
-            assert_eq!(compile(source.as_bytes()).unwrap_err(), reason);
+            assert_eq!(
+                compile(format!("module main; {source}")).unwrap_err(),
+                reason
+            );
+        }
+    }
+
+    // Positions are counted by hand. Decision 0004 counts a CRLF as one line
+    // break and columns in Unicode scalars. The advice is what anvl check adds.
+    #[test]
+    fn source_errors_name_a_line_a_column_and_advice() {
+        for (source, report) in [
+            (
+                "module main;\n\nfn main(src: text) -> i64 { missing }\n",
+                "page.anvl:3:29: N2001: A name does not resolve in active scope.",
+            ),
+            (
+                "module main;\r\nfn main(src: text) -> i64 {\r\n    let a = \"水🦀\"; i64(a)\r\n}",
+                "page.anvl:3:23: T3001: Actual type does not equal expected type.",
+            ),
+            (
+                "module main;\nfn main(src: text) -> usize { let u8 = 1_usize; u8 }",
+                "page.anvl:2:35: N2002: Declaration duplicates or shadows a visible name. \
+                 Choose a distinct name, for example `u8_1`.",
+            ),
+            (
+                "module main;\nfn main(src: text) -> usize { let a = 1_usize a }",
+                "page.anvl:2:47: P1101: Expected semicolon.",
+            ),
+        ] {
+            assert_eq!(
+                compile(source).unwrap_err(),
+                format!("source admission failed: {report}")
+            );
         }
     }
 }

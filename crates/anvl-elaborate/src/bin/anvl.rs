@@ -867,27 +867,7 @@ fn source_error(
         )) => admission_hint(reason),
         _ => String::new(),
     };
-    if let Some(issue) = diagnostic {
-        let offset = bytes
-            .get(issue.offset..)
-            .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
-            .map_or(issue.offset, |next| issue.offset + next);
-        let source = anvl_syntax::SourceText::new(bytes.to_vec());
-        let position = source
-            .position(offset)
-            .map(|position| position.human())
-            .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
-        format!(
-            "source admission failed: {}:{}:{}: {}: {}",
-            path.display(),
-            position.line,
-            position.column,
-            issue.code,
-            issue.message
-        )
-    } else {
-        format!("source admission failed: {error:?}{hint}")
-    }
+    error.report(diagnostic.as_ref(), path, bytes) + &hint
 }
 
 fn entry_signature(

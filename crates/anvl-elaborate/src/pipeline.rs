@@ -482,6 +482,42 @@ pub enum CheckedCompilationError {
     Link(anvl_ssa::LoweringError),
 }
 
+/// `FILE:LINE:COLUMN` of the first source text at or after an offset.
+fn source_position(path: &std::path::Path, bytes: &[u8], offset: usize) -> String {
+    let offset = bytes
+        .get(offset..)
+        .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
+        .map_or(offset, |next| offset + next);
+    let position = SourceText::new(bytes.to_vec())
+        .position(offset)
+        .map(|position| position.human())
+        .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
+    format!("{}:{}:{}", path.display(), position.line, position.column)
+}
+
+impl CheckedCompilationError {
+    /// What `anvl check` and the browser compiler print. An error without a
+    /// diagnostic has no location, so its debug text is all there is.
+    pub fn report(
+        &self,
+        diagnostic: Option<&CompilationDiagnostic>,
+        path: &std::path::Path,
+        bytes: &[u8],
+    ) -> String {
+        diagnostic.map_or_else(
+            || format!("source admission failed: {self:?}"),
+            |issue| {
+                format!(
+                    "source admission failed: {}: {}: {}",
+                    source_position(path, bytes, issue.offset),
+                    issue.code,
+                    issue.message
+                )
+            },
+        )
+    }
+}
+
 /// Produced only by the source-owned reference adapter, not caller observations.
 /// Attests this adapter's execution path, not external IO or general graph admission.
 #[derive(Debug)]
