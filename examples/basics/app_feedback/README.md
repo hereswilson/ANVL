@@ -46,6 +46,8 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 28 | Fixed | Whatever stood in front of a name was ignored: `zebra::count` meant `count`, and `lib::f()` called the `f` of the file itself without a warning. Now only the path of the file, or the one in its `use`, leads to the name. None of 884 programs used another one. | `error_messages.rs` |
 | 29 | New | A list soon hits the interpreter's default limits. One that grows by `vec_push` stops with `ValueBytes` between 4,000 and 5,000 items, because each call counts the whole list, as in item 25. Reading stops with `AllocatorRequests`: a list of 1,000 items allows 1,000 reads and not 4,000. `vec_get` takes the tree apart and builds it again, because a program cannot read what a box holds [in place](reports/box_read.anvl). Counting less would not change that. | [list_growth](reports/list_growth.anvl), [list_reads](reports/list_reads.anvl) |
 | 30 | New | A pattern cannot compare texts: `match s { "a" => 1, _ => 2, }` passes the checks and cannot be built. A guard works: `x if x == "a" => 1`. | [text_pattern](reports/text_pattern.anvl) |
+| 31 | Fixed | On Linux, a compiled run could fail at random with "Resource temporarily unavailable" when several started at once. The check that a finished worker printed nothing took a pipe that another process still held open for a failure. In a 40-second test with twelve programs side by side it happened 193 times, and no longer. | `process.rs` |
+| 32 | Fixed | A name in a pattern could be that of a type parameter or a built-in function, such as `box`. Everywhere else that is N2002, and now here too. | `type_checking.rs` |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. Each copy also uses up allocations (item 20). In two programs that agents wrote for a benchmark on December 25, 2026, 26% of the lines only turn a character into a text without allocating. | See `PLAN.md` |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
@@ -54,7 +56,8 @@ Items 18 to 23 come from writing library code in ANVL, checked the same day with
 Windows build of `6c524b9`. Item 24 turned up while adding `for`.
 Item 25 comes from the agent benchmark and was checked with a build of `66e32e3`.
 Items 26, 27, 29 and 30 come from there too. Item 28 turned up while fixing 26. The
-last column of 21 and 26 to 28 names a test in `crates`.
+last column of 21, 26 to 28, 31 and 32 names a test in `crates`. Those last two turned
+up while testing the others.
 
 ## Everyday work that is out of reach
 
