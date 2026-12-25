@@ -1,0 +1,13 @@
+module main;
+
+// Changes `count` n times and returns n. The array beside it is copied each time,
+// so the time grows with its length. `list.items[0] = i;` in its place is fast.
+struct List { items: [u32; 16384], count: u32, }
+
+fn next(inout list: List) !{panic} { list.count = list.count + 1; }
+
+fn main(n: u32) -> u32 !{panic} {
+    var list = List { items: [0_u32; 16384], count: 0 };
+    for _ in 0..n { next(inout list); };
+    list.count
+}
