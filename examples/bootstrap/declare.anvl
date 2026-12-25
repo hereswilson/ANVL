@@ -1,7 +1,7 @@
 use lexer::{Cursor, advance, at, next_token_span};
 use nfc::nfc;
 use parser::{consume, expect, parse_item, parse_path_prefix, parse_use, parser};
-use string_builder::{StringBuilder, builder_append_owned, builder_decimal, builder_finish, builder_new};
+use string_builder::{StringBuilder, builder_append, builder_append_owned, builder_decimal, builder_finish, builder_new};
 
 // List what one file declares and imports, one fact per line in source order.
 // Names are normalized. Each line ends with the byte range that a diagnostic
@@ -20,26 +20,28 @@ fn main(src: text) -> text !{alloc, panic} {
     var out = builder_new();
     let start = p.before;
     if consume(src, inout p, "token kw_module") {
-        parse_path_prefix(src, inout p, builder_new(), false);
+        var tree = builder_new();
+        parse_path_prefix(src, inout p, inout tree, false);
         expect(src, inout p, "token semicolon");
         if p.kind != "token error" {
             var w = walk(src, start);
             step(src, inout w);
             let path = read_path(src, inout w);
-            out = fact(take out, "module ", path, "", start.offset, p.before.offset);
+            fact(inout out, "module ", path, "", start.offset, p.before.offset);
         };
     };
     var imports = true;
     while p.kind != "token eof" && p.kind != "token error" {
         let from = p.before;
+        var tree = builder_new();
         let public = consume(src, inout p, "token kw_pub");
         if imports && consume(src, inout p, "token kw_use") {
-            parse_use(src, inout p, builder_new());
-            if p.kind != "token error" { out = use_facts(src, from, p.before.offset, take out); };
+            parse_use(src, inout p, inout tree);
+            if p.kind != "token error" { use_facts(src, from, p.before.offset, inout out); };
         } else {
             imports = false;
-            parse_item(src, inout p, builder_new());
-            if p.kind != "token error" { out = item_facts(src, from, public, take out); };
+            parse_item(src, inout p, inout tree);
+            if p.kind != "token error" { item_facts(src, from, public, inout out); };
         };
     };
     if p.kind == "token error" {
@@ -77,22 +79,21 @@ fn read_path(src: text, inout w: Walk) -> text !{alloc, panic} {
     take path
 }
 
-fn fact(take out: StringBuilder, label: text, name: text, detail: text, start: usize, end: usize) -> StringBuilder !{alloc, panic} {
+fn fact(inout out: StringBuilder, label: text, name: text, detail: text, start: usize, end: usize) !{alloc, panic} {
     let range = text::concat(text::concat(" ", builder_decimal(u64(start))), text::concat(" ", builder_decimal(u64(end))));
-    var line = builder_append_owned(take out, text::concat(label, name));
-    line = builder_append_owned(take line, text::clone(detail));
-    line = builder_append_owned(take line, take range);
-    builder_append_owned(take line, "\n")
+    builder_append_owned(inout out, text::concat(label, name));
+    builder_append(inout out, detail);
+    builder_append_owned(inout out, take range);
+    builder_append_owned(inout out, "\n");
 }
 
-fn use_fact(take out: StringBuilder, origin: text, name: text, local: text, access: text, start: usize, end: usize) -> StringBuilder !{alloc, panic} {
+fn use_fact(inout out: StringBuilder, origin: text, name: text, local: text, access: text, start: usize, end: usize) !{alloc, panic} {
     let source = if origin == "" { "-" } else { text::clone(origin) };
     let names = text::concat(text::concat(" ", name), text::concat(" ", local));
-    fact(take out, "use ", source, text::concat(names, access), start, end)
+    fact(inout out, "use ", source, text::concat(names, access), start, end);
 }
 
-fn use_facts(src: text, from: Cursor, end: usize, take facts: StringBuilder) -> StringBuilder !{alloc, panic} {
-    var out = take facts;
+fn use_facts(src: text, from: Cursor, end: usize, inout out: StringBuilder) !{alloc, panic} {
     var w = walk(src, from);
     let access = if w.kind == "token kw_pub" { " pub" } else { " priv" };
     if w.kind == "token kw_pub" { step(src, inout w); };
@@ -110,16 +111,16 @@ fn use_facts(src: text, from: Cursor, end: usize, take facts: StringBuilder) -> 
                 let target = spelled(src, w);
                 step(src, inout w);
                 let local = local_name(src, inout w, target);
-                out = use_fact(take out, origin, target, local, access, start, w.before.offset);
+                use_fact(inout out, origin, target, local, access, start, w.before.offset);
                 if w.kind == "token comma" { step(src, inout w); };
             };
-            return take out;
+            return;
         };
         name = spelled(src, w);
         step(src, inout w);
     };
     let local = local_name(src, inout w, name);
-    use_fact(take out, origin, name, local, access, from.offset, end)
+    use_fact(inout out, origin, name, local, access, from.offset, end);
 }
 
 fn local_name(src: text, inout w: Walk, name: text) -> text !{alloc, panic} {
@@ -130,7 +131,7 @@ fn local_name(src: text, inout w: Walk, name: text) -> text !{alloc, panic} {
     take local
 }
 
-fn item_facts(src: text, from: Cursor, public: bool, take facts: StringBuilder) -> StringBuilder !{alloc, panic} {
+fn item_facts(src: text, from: Cursor, public: bool, inout out: StringBuilder) !{alloc, panic} {
     var w = walk(src, from);
     if public { step(src, inout w); };
     let label = if w.kind == "token kw_fn" { "fn " }
@@ -152,17 +153,15 @@ fn item_facts(src: text, from: Cursor, public: bool, take facts: StringBuilder) 
         step(src, inout w);
     };
     let access = if public { " pub " } else { " priv " };
-    let out = fact(take facts, label, name, text::concat(access, builder_decimal(u64(generics))), start, end);
-    if label != "enum " { return take out; };
-    variant_facts(src, inout w, take out)
+    fact(inout out, label, name, text::concat(access, builder_decimal(u64(generics))), start, end);
+    if label == "enum " { variant_facts(src, inout w, inout out); };
 }
 
 // Starts at the brace that opens an enum. Payloads are balanced.
-fn variant_facts(src: text, inout w: Walk, take facts: StringBuilder) -> StringBuilder !{alloc, panic} {
-    var out = take facts;
+fn variant_facts(src: text, inout w: Walk, inout out: StringBuilder) !{alloc, panic} {
     step(src, inout w);
     while w.kind != "token right_brace" {
-        out = fact(take out, "variant ", spelled(src, w), "", w.before.offset, w.cur.offset);
+        fact(inout out, "variant ", spelled(src, w), "", w.before.offset, w.cur.offset);
         step(src, inout w);
         var depth = 0_usize;
         while depth > 0_usize || w.kind != "token comma" && w.kind != "token right_brace" {
@@ -172,5 +171,4 @@ fn variant_facts(src: text, inout w: Walk, take facts: StringBuilder) -> StringB
         };
         if w.kind == "token comma" { step(src, inout w); };
     };
-    take out
 }

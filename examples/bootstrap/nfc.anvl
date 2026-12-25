@@ -11,9 +11,9 @@ pub fn nfc(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
         let c = at(src, pos);
         if c >= '\u{80}' { ascii = false; };
         if c < '\u{c0}' {
-            out = builder_append_char(take out, c);
+            builder_append_char(inout out, c);
         } else {
-            out = nfc_decompose(take out, c);
+            nfc_decompose(inout out, c);
         };
         pos = pos + 1_usize;
     };
@@ -63,32 +63,32 @@ fn nfc_class(c: char) -> u32 !{panic} {
     nfc_two(classes, end - 2_usize)
 }
 
-fn nfc_decompose(take out: StringBuilder, c: char) -> StringBuilder !{alloc, panic} {
+fn nfc_decompose(inout out: StringBuilder, c: char) !{alloc, panic} {
     // Hangul has 21 vowels and 28 trailing consonant slots including zero.
     if c >= '\u{ac00}' && c <= '\u{d7a3}' {
         let syllable = u32(c) - 0xac00_u32;
         let lead = nfc_char(0x1100_u32 + syllable / 588_u32);
         let vowel = nfc_char(0x1161_u32 + (syllable / 28_u32) % 21_u32);
         let tail = syllable % 28_u32;
-        let lv = builder_append_char(builder_append_char(take out, lead), vowel);
-        if tail == 0_u32 { return take lv; };
-        return builder_append_char(take lv, nfc_char(0x11a7_u32 + tail));
+        builder_append_char(inout out, lead);
+        builder_append_char(inout out, vowel);
+        if tail != 0_u32 { builder_append_char(inout out, nfc_char(0x11a7_u32 + tail)); };
+        return;
     };
     let keys = nfc_keys();
     let end = nfc_upper(keys, c);
     if end == 0_usize || nfc_three(keys, end - 5_usize) != u32(c) {
-        return builder_append_char(take out, c);
+        builder_append_char(inout out, c);
+        return;
     };
     let parts = nfc_parts();
     var index = usize(nfc_two(keys, end - 2_usize)) * 3_usize;
     let stop = if end == text::byte_len(keys) { text::byte_len(parts) }
         else { usize(nfc_two(keys, end + 3_usize)) * 3_usize };
-    var result = take out;
     while index < stop {
-        result = builder_append_char(take result, nfc_char(nfc_three(parts, index)));
+        builder_append_char(inout out, nfc_char(nfc_three(parts, index)));
         index = index + 3_usize;
     };
-    take result
 }
 
 // Stable ordering is local to each consecutive run of nonstarters.
@@ -118,7 +118,7 @@ fn nfc_order(take src: text) -> text !{alloc, panic} {
         };
         if ordered { continue; };
         while copied < start {
-            out = builder_append_char(take out, at(src, copied));
+            builder_append_char(inout out, at(src, copied));
             copied = copied + 1_usize;
         };
         while minimum < 256_u32 {
@@ -127,7 +127,7 @@ fn nfc_order(take src: text) -> text !{alloc, panic} {
             while i < pos {
                 let c = at(src, i);
                 let class = nfc_class(c);
-                if class == minimum { out = builder_append_char(take out, c); };
+                if class == minimum { builder_append_char(inout out, c); };
                 if class > minimum && class < next { next = class; };
                 i = i + 1_usize;
             };
@@ -137,7 +137,7 @@ fn nfc_order(take src: text) -> text !{alloc, panic} {
     };
     if copied == 0_usize { return take src; };
     while copied < end {
-        out = builder_append_char(take out, at(src, copied));
+        builder_append_char(inout out, at(src, copied));
         copied = copied + 1_usize;
     };
     builder_finish(take out)
@@ -183,7 +183,7 @@ fn nfc_recompose(src: text) -> text !{alloc, panic} {
         var starter = at(src, pos);
         pos = pos + 1_usize;
         if nfc_class(starter) != 0_u32 {
-            out = builder_append_char(take out, starter);
+            builder_append_char(inout out, starter);
             continue;
         };
         var marks = builder_new();
@@ -202,12 +202,12 @@ fn nfc_recompose(src: text) -> text !{alloc, panic} {
                 };
             };
             if class == 0_u32 { break; };
-            marks = builder_append_char(take marks, c);
+            builder_append_char(inout marks, c);
             blocked = class;
             pos = pos + 1_usize;
         };
-        out = builder_append_char(take out, starter);
-        out = builder_append_owned(take out, builder_finish(take marks));
+        builder_append_char(inout out, starter);
+        builder_append_owned(inout out, builder_finish(take marks));
     };
     builder_finish(take out)
 }

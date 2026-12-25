@@ -11,7 +11,7 @@ fn next_word(body: text, inout pos: usize) -> Option<text> !{alloc, panic} {
                 if c == ' ' || (c >= '\t' && c <= '\r') {
                     if builder_byte_len(word) > 0_usize { break; };
                 } else {
-                    word = builder_append_char(take word, c);
+                    builder_append_char(inout word, c);
                 };
             },
         };
@@ -28,17 +28,14 @@ fn main(body: text) -> text !{alloc, panic} {
         match next_word(body, inout pos) {
             Option::None => { break; },
             Option::Some(word) => {
-                let found = match map_get(take counts, word, map_text_order, map_copy_usize) {
-                    (rest, previous) => { counts = take rest; previous },
-                };
-                let count = match found {
+                let count = match map_get(inout counts, word, map_text_order, map_copy_usize) {
                     Option::None => {
-                        order = vec_push(take order, text::clone(word));
+                        vec_push(inout order, text::clone(word));
                         1_usize
                     },
                     Option::Some(n) => n + 1_usize,
                 };
-                counts = map_put(take counts, take word, count, map_text_order);
+                map_put(inout counts, take word, count, map_text_order);
             },
         };
     };
@@ -47,18 +44,18 @@ fn main(body: text) -> text !{alloc, panic} {
     let distinct = vec_len(order);
     var i = 0_usize;
     while i < distinct {
-        let word = match vec_get(take order, i, map_copy_text) {
-            (words, Option::Some(key)) => { order = take words; take key },
-            _ => panic("missing word"),
+        let word = match vec_get(inout order, i, map_copy_text) {
+            Option::Some(key) => take key,
+            Option::None => panic("missing word"),
         };
-        let count = match map_remove(take counts, word, map_text_order) {
-            (rest, Option::Some(n)) => { counts = take rest; n },
-            _ => panic("missing count"),
+        let count = match map_remove(inout counts, word, map_text_order) {
+            Option::Some(n) => n,
+            Option::None => panic("missing count"),
         };
-        if i > 0_usize { output = builder_append_owned(take output, "\n"); };
-        output = builder_append_owned(take output, take word);
-        output = builder_append_owned(take output, " ");
-        output = builder_append_usize(take output, count);
+        if i > 0_usize { builder_append_owned(inout output, "\n"); };
+        builder_append_owned(inout output, take word);
+        builder_append_owned(inout output, " ");
+        builder_append_usize(inout output, count);
         i = i + 1_usize;
     };
     builder_finish(take output)

@@ -215,7 +215,11 @@ fn pick(second: bool) -> u8 {
     if second { 2_u8 } else { 1_u8 }
 }
 fn spare<T>(take value: T) -> T { take value }
-fn main() -> usize !{alloc, panic} { identity(vec_len(vec_push(vec_new(), 3_u8))) }
+fn main() -> usize !{alloc, panic} {
+    var v: Vec<u8> = vec_new();
+    vec_push(inout v, 3_u8);
+    identity(vec_len(v))
+}
 fn identity<T>(take value: T) -> T { take value }
 ";
 

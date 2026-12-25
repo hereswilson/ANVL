@@ -197,17 +197,17 @@ fn builder_allocation_budget() {
             var out = builder_new();
             var i = 0_usize;
             while i < text::byte_len(src) {
-                out = builder_append_owned(take out, "λ");
-                out = builder_append(take out, "");
-                out = builder_append(take out, "ab");
-                out = builder_append_owned(take out, "cd");
-                out = builder_append(take out, "🦀");
+                builder_append_owned(inout out, "λ");
+                builder_append(inout out, "");
+                builder_append(inout out, "ab");
+                builder_append_owned(inout out, "cd");
+                builder_append(inout out, "🦀");
                 i = i + 1_usize;
             };
             assert(builder_byte_len(out) == i * 10_usize);
-            if tail > 0_usize { out = builder_append(take out, "x"); };
-            if tail > 1_usize { out = builder_append_owned(take out, "y"); };
-            if tail > 2_usize { out = builder_append(take out, "z"); };
+            if tail > 0_usize { builder_append(inout out, "x"); };
+            if tail > 1_usize { builder_append_owned(inout out, "y"); };
+            if tail > 2_usize { builder_append(inout out, "z"); };
             assert(builder_byte_len(out) == i * 10_usize + tail);
             builder_finish(take out)
         }"#,

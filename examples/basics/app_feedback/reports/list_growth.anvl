@@ -5,6 +5,6 @@ module main;
 // passed or read.
 fn main(n: usize) -> usize !{alloc, panic} {
   var list: Vec<u32> = vec_new();
-  while vec_len(list) < n { list = vec_push(take list, 7_u32); };
+  while vec_len(list) < n { vec_push(inout list, 7_u32); };
   vec_len(list)
 }

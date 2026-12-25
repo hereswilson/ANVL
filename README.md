@@ -124,6 +124,26 @@ now an error at its own line. See
 - Changing the left side of `==` while the right side is worked out.
 - A float literal too large for its type. It used to become infinity.
 
+### Change a value in place
+
+`inout` lends a variable to a function that may change it. The function can also
+take the value apart, as long as it puts one back before it returns:
+
+```text
+fn note(inout log: Log, line: text) !{alloc, panic} {
+    match take log {
+        Log { lines, body } => {
+            log = Log { lines: lines + 1_usize, body: text::concat(body, line) };
+        },
+    };
+}
+```
+
+If any way out leaves the variable empty, the error says so at that place. See
+[a program that works](examples/basics/80_inout_value_given_back.anvl),
+[one that is refused](examples/basics/81_inout_value_not_given_back.anvl) and
+[Decision 0057](spec/decisions/0057-give-an-inout-value-back.md).
+
 ### See which callers might change
 
 Try a stricter lower bound on a temporary copy of the telemetry validator.
@@ -504,22 +524,23 @@ module's scope. Compiled executables already include the library.
 
 - [Vec<T>](library/vec.anvl) uses an indexed tree. Start with
   `var v: Vec<usize> = vec_new();` and append with
-  `v = vec_push(take v, 42_usize);`. `vec_get`, `vec_set` and `vec_pop`
-  return the vector and an `Option<T>`. Setting a valid index returns the old
-  element. A miss leaves the vector intact.
+  `vec_push(inout v, 42_usize);`. `vec_get`, `vec_set` and `vec_pop`
+  return an `Option<T>`. Setting a valid index returns the old element. A miss
+  leaves the vector as it was.
 - [Map<K, V>](library/map.anvl) uses an AVL tree. Use the same total order
   for `map_put`, `map_get` and `map_remove`. Equal keys replace the value.
   `map_first` removes the smallest entry. Both collections take an explicit
   copy function for lookups so the original value stays in the collection.
 - [StringBuilder](library/string_builder.anvl) merges chunks of text.
   Use `builder_new`, append borrowed or owned text, characters, booleans,
-  `i64` or `usize`, then call `builder_finish(take out)`. The provisional
+  `i64` or `usize` with calls such as `builder_append(inout out, "a")`, then call
+  `builder_finish(take out)`. The provisional
   `text::from_char` operation allocates one to four UTF-8 bytes.
 
 These implementations prioritize correct ownership. Lookups rebuild a tree
 path and can allocate. The [vector](library/tests/vec.anvl),
 [map](library/tests/map.anvl) and [builder](library/tests/builder.anvl)
-tests show the return patterns and edge cases.
+tests show the calls and edge cases.
 
 After building the browser demo, compare these operations and the word
 frequency program with JavaScript arrays, maps and string joins in Node.

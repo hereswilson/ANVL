@@ -1,0 +1,15 @@
+module main;
+
+fn eat(take word: text) -> usize { text::byte_len(word) }
+
+// `word` is taken, and only one of the two ways to the end fills it again.
+fn measure(inout word: text, again: bool) -> usize !{alloc} {
+    let size = eat(take word);
+    if again { word = text::clone("new"); };
+    size
+}
+
+fn main() -> usize !{alloc} {
+    var word = text::clone("old");
+    measure(inout word, true)
+}

@@ -683,8 +683,8 @@ fn assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia() {
 
 #[test]
 fn an_inout_text_can_be_taken_and_filled_again() {
-    // Trial. `observe` requires both interpreters to agree on the result and on
-    // what goes back to the caller.
+    // `observe` requires both interpreters to agree on the result and on what
+    // goes back to the caller.
     let text = |value: &str| RuntimeValue::Text(value.into());
     let turn = "module main; fn next(take t:text)->text !{} { if t==\"one\" { \"two\" } else if t==\"two\" { \"three\" } else { take t } }
         fn turn(inout t:text)->u8 !{} { let old=take t; let size=if old==\"one\" { 1_u8 } else { 2_u8 }; t=next(take old); size }

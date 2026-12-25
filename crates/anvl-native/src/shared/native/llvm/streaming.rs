@@ -54,16 +54,16 @@ replay:
 }
 ";
 
-const CSV: &str = "bb5b41b5a9d6303a43029f6d3e5a18190a079e2ceb48e85b15db6d1b08ad6241";
-const LOG: &str = "a667ed1cf1cf8a62a20ca6bd2dc28d33bb9fe3511e84e68416a92c8f5dd1c2f1";
-const SCAN: &str = "f1810e013dba615794e05c0adf126f8db71cda2c41df779060f6cce2631636f7";
+const CSV: &str = "3111ba67739d30a7dbcc197562c6b8494116d9a584e21b2f5614c03ee8ed984e";
+const LOG: &str = "d32760c1932d1759f8884fca700a90270fc4cccf10acb54e4aef59224262d900";
+const SCAN: &str = "f741c5e8dc5b42abfe79613b167ba0f75f4a92b61d14b549a043ec26c9bb4cb3";
 
 fn inventory(p: &LoweredProgram) -> Result<Vec<(u64, u32)>, NativeError> {
     let entry = &p.functions[p.entry as usize];
     let log = entry.subject.digest() == LOG;
     let expected: &[(u32, u32, u32)] = match entry.subject.digest() {
-        CSV => &[(0, 4, 2), (6, 9, 2), (11, 15, 1), (11, 234, 3), (15, 31, 3)],
-        LOG => &[(20, 45, 3), (21, 9, 2), (46, 4, 1), (46, 175, 3)],
+        CSV => &[(2, 4, 2), (3, 15, 1), (3, 234, 3), (6, 31, 3), (11, 9, 2)],
+        LOG => &[(11, 4, 1), (11, 175, 3), (31, 45, 3), (35, 9, 2)],
         _ => return Err(NativeError::Invalid("unknown stream entry")),
     };
     if entry.signature.parameters.len() != (if log { 9 } else { 0 })
@@ -94,7 +94,7 @@ fn inventory(p: &LoweredProgram) -> Result<Vec<(u64, u32)>, NativeError> {
                 } if to as usize == id => {
                     if !log
                         || recursion
-                        || f.source_index != 44
+                        || f.source_index != 45
                         || f.subject.digest() != SCAN
                         || point != Some((106, 0))
                     {

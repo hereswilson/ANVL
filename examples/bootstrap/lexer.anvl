@@ -75,9 +75,9 @@ pub fn diagnostic_text(label: text, begin: usize, end: usize) -> text !{alloc, p
     text::concat(label, text::concat(left, right))
 }
 
-fn diagnostic(take out: StringBuilder, label: text, begin: usize, end: usize) -> StringBuilder !{alloc, panic} {
+fn diagnostic(inout out: StringBuilder, label: text, begin: usize, end: usize) !{alloc, panic} {
     let line = diagnostic_text(label, begin, end);
-    builder_append_owned(take out, text::concat(line, "\n"))
+    builder_append_owned(inout out, text::concat(line, "\n"));
 }
 
 fn ascii_digit(c: char) -> bool { c >= '0' && c <= '9' }
@@ -328,10 +328,9 @@ pub fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
     Option::None
 }
 
-fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
+fn quoted(src: text, delim: char, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
     let start = cur.offset;
     ascii_step(1_usize, inout cur);
-    var out = take events;
     var chars = 0_usize;
     var valid = true;
     var closed = false;
@@ -351,7 +350,7 @@ fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder)
             };
             if !escaped {
                 valid = false;
-                out = diagnostic(take out, "error L1010", begin, cur.offset);
+                diagnostic(inout out, "error L1010", begin, cur.offset);
             };
         } else {
             advance(c, inout cur);
@@ -360,15 +359,15 @@ fn quoted(src: text, delim: char, inout cur: Cursor, take events: StringBuilder)
     };
     if !closed {
         let reason = if delim == '"' { "error L1008" } else { "error L1009" };
-        out = diagnostic(take out, reason, start, cur.offset);
+        diagnostic(inout out, reason, start, cur.offset);
     } else if valid && delim == '\'' && chars != 1_usize {
-        out = diagnostic(take out, "error L1011", start, cur.offset);
+        diagnostic(inout out, "error L1011", start, cur.offset);
     };
     let label = if delim == '"' { "token text_literal" } else { "token character_literal" };
-    (take label, take out)
+    take label
 }
 
-fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
+fn comment(src: text, marker: char, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
     let start = cur.offset;
     ascii_step(2_usize, inout cur);
     let doc = at(src, cur.pos) == marker && at(src, cur.pos + 1_usize) != marker;
@@ -379,7 +378,7 @@ fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilde
             advance(c, inout cur);
         };
         let label = if doc { "trivia documentation_line_comment" } else { "trivia line_comment" };
-        return (take label, take events);
+        return take label;
     };
 
     var depth = 1_usize;
@@ -395,15 +394,14 @@ fn comment(src: text, marker: char, inout cur: Cursor, take events: StringBuilde
             advance(c, inout cur);
         };
     };
-    var out = take events;
-    if depth > 0_usize { out = diagnostic(take out, "error L1006", start, cur.offset); };
+    if depth > 0_usize { diagnostic(inout out, "error L1006", start, cur.offset); };
     let label = if doc { "trivia documentation_block_comment" } else { "trivia block_comment" };
-    (take label, take out)
+    take label
 }
 
 // Return one kind and carry the diagnostic stream separately. This lets
 // consumers use tokens directly without formatting or reparsing records.
-pub fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (text, StringBuilder) !{alloc, panic} {
+pub fn read_item(src: text, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
     let start = cur.offset;
     let c = at(src, cur.pos);
     if c == ' ' || c == '\t' {
@@ -412,61 +410,58 @@ pub fn read_item(src: text, inout cur: Cursor, take events: StringBuilder) -> (t
             let ch = at(src, cur.pos);
             if ch != ' ' && ch != '\t' { break; };
         };
-        return ("trivia horizontal_whitespace", take events);
+        return "trivia horizontal_whitespace";
     };
     if c == '\r' || c == '\n' {
         let crlf = c == '\r' && at(src, cur.pos + 1_usize) == '\n';
         ascii_step(if crlf { 2_usize } else { 1_usize }, inout cur);
-        return ("trivia line_break", take events);
+        return "trivia line_break";
     };
     if c == '"' || c == '\'' {
-        return quoted(src, c, inout cur, take events);
+        return quoted(src, c, inout cur, inout out);
     };
     if ascii_digit(c) {
         let num = number(src, cur.pos);
         let count = num.end - cur.pos;
         ascii_step(count, inout cur);
-        var out = take events;
         if num.error != 0_u8 {
             let code = if num.error == 12_u8 { "error L1012" } else { "error L1007" };
-            out = diagnostic(take out, code, start, cur.offset);
+            diagnostic(inout out, code, start, cur.offset);
         };
         let label = if num.floating { "token float_literal" } else { "token integer_literal" };
-        return (take label, take out);
+        return take label;
     };
     if identifier_char(c, true) || (c == '_' && identifier_char(at(src, cur.pos + 1_usize), false)) {
         let label = identifier(src, c, inout cur);
-        return (take label, take events);
+        return take label;
     };
     let next = at(src, cur.pos + 1_usize);
     if c == '/' && (next == '/' || next == '*') {
-        return comment(src, next, inout cur, take events);
+        return comment(src, next, inout cur, inout out);
     };
     let two = pair(c, next);
     if text::byte_len(two) > 0_usize {
         ascii_step(2_usize, inout cur);
-        return (take two, take events);
+        return take two;
     };
     advance(c, inout cur);
     let label = punctuation(c);
-    var out = take events;
     if label == "token error" {
         let code = if bidi(c) { "error L1002" } else { "error L1005" };
-        out = diagnostic(take out, code, start, cur.offset);
+        diagnostic(inout out, code, start, cur.offset);
     };
-    (take label, take out)
+    take label
 }
 
 fn scan_item(src: text, inout cur: Cursor) -> text !{alloc, panic} {
     let start = cur.offset;
-    match read_item(src, inout cur, builder_new()) {
-        (label, errors) => {
-            if cur.offset <= start { panic("lexer made no progress"); };
-            let record = item_record(label, cur.offset - start);
-            if builder_byte_len(errors) == 0_usize { take record }
-            else { builder_finish(builder_append_owned(take errors, take record)) }
-        },
-    }
+    var errors = builder_new();
+    let label = read_item(src, inout cur, inout errors);
+    if cur.offset <= start { panic("lexer made no progress"); };
+    let record = item_record(label, cur.offset - start);
+    if builder_byte_len(errors) == 0_usize { return take record; };
+    builder_append_owned(inout errors, take record);
+    builder_finish(take errors)
 }
 
 // Every non-EOF item consumes at least one byte. Halving the byte bound
@@ -496,15 +491,13 @@ pub fn next_token(src: text, inout cur: Cursor) -> text !{alloc, panic} {
 pub fn next_token_span(src: text, inout cur: Cursor, inout start: usize) -> text !{alloc, panic} {
     while cur.offset < text::byte_len(src) {
         start = cur.offset;
-        match read_item(src, inout cur, builder_new()) {
-            (label, errors) => {
-                if cur.offset <= start { panic("lexer made no progress"); };
-                if builder_byte_len(errors) != 0_usize { return "token error"; };
-                // All labels start with "token " or "trivia ". One scalar
-                // distinguishes them without comparing six for every item.
-                if at(label, 1_usize) == 'o' { return take label; };
-            },
-        };
+        var errors = builder_new();
+        let label = read_item(src, inout cur, inout errors);
+        if cur.offset <= start { panic("lexer made no progress"); };
+        if builder_byte_len(errors) != 0_usize { return "token error"; };
+        // All labels start with "token " or "trivia ". One scalar
+        // distinguishes them without comparing six for every item.
+        if at(label, 1_usize) == 'o' { return take label; };
     };
     start = cur.offset;
     "token eof"
@@ -515,7 +508,7 @@ pub fn next_token_span(src: text, inout cur: Cursor, inout start: usize) -> text
 fn source_diagnostics(src: text, bom: bool) -> StringBuilder !{alloc, panic} {
     var cur = Cursor { pos: 0_usize, offset: 0_usize };
     var out = builder_new();
-    if bom { out = builder_append_owned(take out, "error L1003 0 3"); };
+    if bom { builder_append_owned(inout out, "error L1003 0 3"); };
     while cur.offset < text::byte_len(src) {
         let c = at(src, cur.pos);
         advance(c, inout cur);
@@ -523,7 +516,7 @@ fn source_diagnostics(src: text, bom: bool) -> StringBuilder !{alloc, panic} {
             // A rejected source ends with its last diagnostic instead of EOF.
             let line = diagnostic_text("warning L1004", cur.offset - 1_usize, cur.offset);
             let part = if bom { text::concat("\n", line) } else { text::concat(line, "\n") };
-            out = builder_append_owned(take out, take part);
+            builder_append_owned(inout out, take part);
         };
     };
     take out
@@ -535,13 +528,14 @@ fn lex(src: text, max_bytes: usize) -> text !{alloc, panic} {
     var out = source_diagnostics(src, bom);
     if bom { return builder_finish(take out); };
     if size > max_bytes {
-        out = diagnostic(take out, "error L1013", 0_usize, size);
-        out = builder_append_owned(take out, item_record("token error", size));
-        return builder_finish(builder_append_owned(take out, "token eof 0"));
+        diagnostic(inout out, "error L1013", 0_usize, size);
+        builder_append_owned(inout out, item_record("token error", size));
+        builder_append_owned(inout out, "token eof 0");
+        return builder_finish(take out);
     };
     var cur = Cursor { pos: 0_usize, offset: 0_usize };
     match scan_records(src, inout cur, size) {
-        (records, _) => builder_finish(builder_append_owned(take out, take records)),
+        (records, _) => { builder_append_owned(inout out, take records); builder_finish(take out) },
     }
 }
 

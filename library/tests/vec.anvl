@@ -7,54 +7,29 @@ fn main() -> text !{alloc, panic} {
     var v: Vec<usize> = vec_new();
     var i = 0_usize;
     while i < 65_usize {
-        v = vec_push(take v, i);
+        vec_push(inout v, i);
         i = i + 1_usize;
     };
     assert(vec_len(v) == 65_usize);
-    v = match vec_set(take v, 14_usize, 99_usize) {
-        (a, Option::Some(old)) => { assert(old == 14_usize); take a },
-        _ => panic("wrong old value"),
-    };
-    v = match vec_set(take v, 65_usize, 7_usize) {
-        (b, Option::None) => take b,
-        _ => panic("past end"),
-    };
-    v = match vec_get(take v, 14_usize, copy_number) {
-        (c, Option::Some(updated)) => { assert(updated == 99_usize); take c },
-        _ => panic("wrong replacement"),
-    };
-    v = match vec_get(take v, 65_usize, copy_number) {
-        (rest, Option::None) => take rest,
-        _ => panic("unexpected out-of-bounds value"),
-    };
+    assert(vec_set(inout v, 14_usize, 99_usize) == Option::Some(14_usize));
+    assert(vec_set(inout v, 65_usize, 7_usize) == Option::None);
+    assert(vec_get(inout v, 14_usize, copy_number) == Option::Some(99_usize));
+    assert(vec_get(inout v, 65_usize, copy_number) == Option::None);
     while i > 0_usize {
         i = i - 1_usize;
-        v = match vec_pop(take v) {
-            (d, Option::Some(value)) => {
-                assert(vec_len(d) == i);
-                assert(value == (if i == 14_usize { 99_usize } else { i }));
-                take d
-            },
-            _ => panic("missing value"),
-        };
+        assert(vec_pop(inout v) == Option::Some(if i == 14_usize { 99_usize } else { i }));
+        assert(vec_len(v) == i);
     };
+    assert(vec_pop(inout v) == Option::None);
     assert(vec_len(v) == 0_usize);
-    match vec_pop(take v) {
-        (_, Option::None) => {},
-        _ => panic("empty pop"),
-    };
     var words: Vec<text> = vec_new();
-    words = vec_push(take words, text::clone("🐈"));
-    words = vec_push(take words, text::clone("é"));
-    words = vec_push(take words, text::clone("水"));
-    match vec_get(take words, 1_usize, copy_word) {
-        (a, Option::Some(n)) => match vec_set(take a, 2_usize, "cat") {
-            (b, Option::Some(m)) => match vec_pop(take b) {
-                (c, Option::Some(p)) => text::concat(text::concat(n, m), p),
-                _ => panic("bad pop"),
-            },
-            _ => panic("bad set"),
-        },
-        _ => panic("bad get"),
+    vec_push(inout words, text::clone("🐈"));
+    vec_push(inout words, text::clone("é"));
+    vec_push(inout words, text::clone("水"));
+    let copied = vec_get(inout words, 1_usize, copy_word);
+    let replaced = vec_set(inout words, 2_usize, "cat");
+    match (take copied, take replaced, vec_pop(inout words)) {
+        (Option::Some(n), Option::Some(m), Option::Some(p)) => text::concat(text::concat(n, m), p),
+        _ => panic("missing word"),
     }
 }

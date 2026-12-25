@@ -71,7 +71,7 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
     var requests: Vec<i64> = vec_new();
     loop {
         let group = integer(src, inout pos)?;
-        requests = vec_push(take requests, group);
+        vec_push(inout requests, group);
         if text::scalar_at(src, pos) != Option::Some(',') { break; };
         pos = pos + 1_usize;
     };
@@ -89,15 +89,13 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
 
         // Validate all IDs, even on rows that cannot win.
         let count = map_len(owners);
-        owners = map_put(take owners, id, group, map_i64_order);
+        map_put(inout owners, id, group, map_i64_order);
         if map_len(owners) == count { return Result::Err(InputError::DuplicateId(id)); };
         if eligible == 1_i64 {
-            let current = match map_get(take winners, group, map_i64_order, copy_offer) {
-                (rest, found) => { winners = take rest; found },
-            };
+            let current = map_get(inout winners, group, map_i64_order, copy_offer);
             let candidate = Offer { id, cents };
             if better(candidate, current) {
-                winners = map_put(take winners, group, candidate, map_i64_order);
+                map_put(inout winners, group, candidate, map_i64_order);
             };
         };
     };
@@ -106,22 +104,19 @@ fn main(src: text) -> Result<text, InputError> !{alloc, panic} {
     let count = vec_len(requests);
     var i = 0_usize;
     while i < count {
-        let group = match vec_get(take requests, i, map_copy_i64) {
-            (rest, Option::Some(key)) => { requests = take rest; key },
-            _ => panic("missing request"),
+        let group = match vec_get(inout requests, i, map_copy_i64) {
+            Option::Some(key) => key,
+            Option::None => panic("missing request"),
         };
-        if i > 0_usize { output = builder_append_owned(take output, "\n"); };
-        output = builder_append_i64(take output, group);
-        let winner = match map_get(take winners, group, map_i64_order, copy_offer) {
-            (rest, found) => { winners = take rest; found },
-        };
-        match winner {
-            Option::None => { output = builder_append_owned(take output, ",none"); },
+        if i > 0_usize { builder_append_owned(inout output, "\n"); };
+        builder_append_i64(inout output, group);
+        match map_get(inout winners, group, map_i64_order, copy_offer) {
+            Option::None => { builder_append_owned(inout output, ",none"); },
             Option::Some(offer) => {
-                output = builder_append_owned(take output, ",");
-                output = builder_append_i64(take output, offer.id);
-                output = builder_append_owned(take output, ",");
-                output = builder_append_i64(take output, offer.cents);
+                builder_append_owned(inout output, ",");
+                builder_append_i64(inout output, offer.id);
+                builder_append_owned(inout output, ",");
+                builder_append_i64(inout output, offer.cents);
             },
         };
         i = i + 1_usize;

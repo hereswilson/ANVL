@@ -7,37 +7,20 @@ fn unexpected_copy(value: text) -> text !{panic} { panic("copied a missing value
 // both that copy and the successor's value intact.
 fn check_owned_values() -> unit !{alloc, panic} {
     var words: Map<usize, text> = map_new();
-    words = map_put(take words, 2_usize, text::clone("two"), map_usize_order);
-    words = map_put(take words, 1_usize, text::clone("one"), map_usize_order);
-    words = map_put(take words, 3_usize, text::clone("three"), map_usize_order);
+    map_put(inout words, 2_usize, text::clone("two"), map_usize_order);
+    map_put(inout words, 1_usize, text::clone("one"), map_usize_order);
+    map_put(inout words, 3_usize, text::clone("three"), map_usize_order);
     // A transformed copy must not replace the value in the map. A miss on
     // the other side must skip the callback and preserve both subtrees.
-    match map_get(take words, 1_usize, map_usize_order, annotate) {
-        (rest, found) => { assert(found == Option::Some("one!")); words = take rest; },
-    };
-    match map_get(take words, 4_usize, map_usize_order, unexpected_copy) {
-        (rest, found) => { assert(found == Option::None); words = take rest; },
-    };
+    assert(map_get(inout words, 1_usize, map_usize_order, annotate) == Option::Some("one!"));
+    assert(map_get(inout words, 4_usize, map_usize_order, unexpected_copy) == Option::None);
     assert(words.len == 3_usize && words.height == 2_usize);
-    let copy = match map_get(take words, 2_usize, map_usize_order, map_copy_text) {
-        (rest, Option::Some(v)) => { words = take rest; take v },
-        _ => panic("missing value"),
-    };
-    match map_remove(take words, 2_usize, map_usize_order) {
-        (rest, old) => { words = take rest; assert(old == Option::Some("two")); },
-    };
-    assert(copy == "two");
-    match map_first(take words) {
-        (rest, pair) => {
-            assert(pair == Option::Some((1_usize, "one")));
-            match map_first(take rest) {
-                (empty, last) => {
-                    assert(last == Option::Some((3_usize, "three")));
-                    assert(map_len(empty) == 0_usize);
-                },
-            };
-        },
-    };
+    let copy = map_get(inout words, 2_usize, map_usize_order, map_copy_text);
+    assert(map_remove(inout words, 2_usize, map_usize_order) == Option::Some("two"));
+    assert(copy == Option::Some("two"));
+    assert(map_first(inout words) == Option::Some((1_usize, "one")));
+    assert(map_first(inout words) == Option::Some((3_usize, "three")));
+    assert(map_len(words) == 0_usize);
 }
 
 // The sorted input requires rotations. Removing every even key exercises both
@@ -47,55 +30,37 @@ fn main() -> usize !{alloc, panic} {
     var m: Map<usize, usize> = map_new();
     var i = 0_usize;
     while i < 32_usize {
-        m = map_put(take m, i, i + 100_usize, map_usize_order);
+        map_put(inout m, i, i + 100_usize, map_usize_order);
         i = i + 1_usize;
     };
     assert(map_len(m) == 32_usize && m.height <= 7_usize);
     i = 0_usize;
     while i < 16_usize {
         let key = (i * 14_usize) % 32_usize;
-        match map_remove(take m, key, map_usize_order) {
-            (rest, old) => { m = take rest; assert(old == Option::Some(key + 100_usize)); },
-        };
+        assert(map_remove(inout m, key, map_usize_order) == Option::Some(key + 100_usize));
         i = i + 1_usize;
     };
     assert(map_len(m) == 16_usize && m.height <= 6_usize);
     var sum = 0_usize;
     i = 1_usize;
     while i < 32_usize {
-        match map_first(take m) {
-            (rest, item) => {
-                m = take rest;
-                assert(item == Option::Some((i, i + 100_usize)));
-                sum = sum + i;
-            },
-        };
+        assert(map_first(inout m) == Option::Some((i, i + 100_usize)));
+        sum = sum + i;
         i = i + 2_usize;
     };
-    match map_first(take m) {
-        (empty, item) => { assert(empty.len == 0_usize && item == Option::None); },
-    };
+    assert(map_first(inout m) == Option::None);
+    assert(m.len == 0_usize);
 
     var names: Map<text, u32> = map_new();
-    names = map_put(take names, "ñ", 10_u32, map_text_order);
-    names = map_put(take names, "a", 11_u32, map_text_order);
-    names = map_put(take names, "aa", 12_u32, map_text_order);
-    names = map_put(take names, "a", 45_u32, map_text_order);
+    map_put(inout names, "ñ", 10_u32, map_text_order);
+    map_put(inout names, "a", 11_u32, map_text_order);
+    map_put(inout names, "aa", 12_u32, map_text_order);
+    map_put(inout names, "a", 45_u32, map_text_order);
     assert(names.len == 3_usize);
-    match map_get(take names, "a", map_text_order, map_copy_u32) {
-        (rest, value) => { names = take rest; assert(value == Option::Some(45_u32)); },
-    };
-    match map_get(take names, "?", map_text_order, map_copy_u32) {
-        (rest, value) => { names = take rest; assert(value == Option::None); },
-    };
-    match map_remove(take names, "?", map_text_order) {
-        (rest, value) => { names = take rest; assert(value == Option::None); },
-    };
-    match map_first(take names) {
-        (rest, item) => {
-            assert(rest.len == 2_usize);
-            assert(item == Option::Some(("a", 45_u32)));
-        },
-    };
+    assert(map_get(inout names, "a", map_text_order, map_copy_u32) == Option::Some(45_u32));
+    assert(map_get(inout names, "?", map_text_order, map_copy_u32) == Option::None);
+    assert(map_remove(inout names, "?", map_text_order) == Option::None);
+    assert(map_first(inout names) == Option::Some(("a", 45_u32)));
+    assert(names.len == 2_usize);
     sum
 }

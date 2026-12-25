@@ -7,18 +7,15 @@ fn main(input: text) -> usize !{alloc, panic} {
     var i = 0_usize;
     while i < n {
         i = i + 1_usize;
-        values = vec_push(take values, i);
+        vec_push(inout values, i);
     };
     var sum = 0_usize;
     i = 0_usize;
     while i < n {
         i = i + 1_usize;
-        match vec_pop(take values) {
-            (rest, Option::Some(value)) => {
-                values = take rest;
-                sum = sum + i * value;
-            },
-            _ => panic("empty vector"),
+        match vec_pop(inout values) {
+            Option::Some(value) => { sum = sum + i * value; },
+            Option::None => panic("empty vector"),
         };
     };
     sum

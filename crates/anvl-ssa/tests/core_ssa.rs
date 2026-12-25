@@ -2080,44 +2080,52 @@ fn inout_call_requires_an_access_token_and_terminal_value() {
 }
 
 #[test]
-fn panic_terminal_rejects_the_wrong_inout_type() {
+fn panic_terminal_rejects_the_wrong_inout_values() {
     let owner = subject();
     let integer = ty(PrimitiveType::I32);
-    let function = Function::new(
-        owner.clone(),
-        FunctionSignature::new([integer.clone()], integer)
-            .with_parameter_metadata([ParameterMode::Inout], [Ownership::Copy]),
-        [Effect::Panic],
-    )
-    .source_subjects_unverified([anvl_runtime::NodeSubject::new(owner.clone(), 0)])
-    .blocks([Block::new(
-        BlockId::new(0),
-        [value(0, ty(PrimitiveType::I32))],
-        [
-            Instruction::new(
-                [value(1, ty(PrimitiveType::Unit))],
-                Operation::Constant(Constant::Unit),
-                None,
-                None,
-            ),
-            Instruction::new(
-                [value(2, SsaType::PanicInfo)],
-                Operation::MakePanic {
-                    payload: Some(anvl_runtime::PanicPayload::AssertionFailed),
-                    message: None,
-                },
-                Some(anvl_runtime::NodeSubject::new(owner, 0)),
-                None,
-            ),
-        ],
-        Terminator::PanicWithInout {
-            info: ValueId::new(2),
-            inout: Box::new([ValueId::new(1)]),
-            empty: Box::new([]),
-        },
-    )]);
-
-    assert_eq!(verify_error(function).code(), "SSA-SIGNATURE");
+    // The wrong type, a copied value that cannot have been taken, and a
+    // parameter that does not exist.
+    for (inout, empty) in [
+        (vec![ValueId::new(1)], vec![]),
+        (vec![], vec![0]),
+        (vec![], vec![1]),
+    ] {
+        let function = Function::new(
+            owner.clone(),
+            FunctionSignature::new([integer.clone()], integer.clone())
+                .with_parameter_metadata([ParameterMode::Inout], [Ownership::Copy]),
+            [Effect::Panic],
+        )
+        .source_subjects_unverified([anvl_runtime::NodeSubject::new(owner.clone(), 0)])
+        .blocks([Block::new(
+            BlockId::new(0),
+            [value(0, integer.clone())],
+            [
+                Instruction::new(
+                    [value(1, ty(PrimitiveType::Unit))],
+                    Operation::Constant(Constant::Unit),
+                    None,
+                    None,
+                ),
+                Instruction::new(
+                    [value(2, SsaType::PanicInfo)],
+                    Operation::MakePanic {
+                        payload: Some(anvl_runtime::PanicPayload::AssertionFailed),
+                        message: None,
+                    },
+                    Some(anvl_runtime::NodeSubject::new(owner.clone(), 0)),
+                    None,
+                ),
+            ],
+            Terminator::PanicWithInout {
+                info: ValueId::new(2),
+                inout: inout.clone().into(),
+                empty: empty.clone().into(),
+            },
+        )]);
+        let code = verify_error(function).code();
+        assert_eq!(code, "SSA-SIGNATURE", "{inout:?} {empty:?}");
+    }
 }
 
 #[test]

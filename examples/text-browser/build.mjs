@@ -254,25 +254,30 @@ try {
   // Both arms restore the moved vector. The synthetic failure edge
   // must not erase the reassignment at the control-flow join.
   const drain = probe("drain", `
+    fn last(take v: Vec<text>) -> (Vec<text>, Option<text>) !{alloc, panic} {
+        var rest = take v;
+        let item = vec_pop(inout rest);
+        (take rest, take item)
+    }
     fn main(input: text) -> text !{alloc, panic} {
         var v: Vec<text> = vec_new();
-        v = vec_push(take v, text::clone(input));
-        let copy = match vec_get(take v, 0_usize, map_copy_text) {
-            (rest, Option::Some(x)) => { v = take rest; take x },
-            _ => panic("get"),
+        vec_push(inout v, text::clone(input));
+        let copy = match vec_get(inout v, 0_usize, map_copy_text) {
+            Option::Some(x) => take x,
+            Option::None => panic("get"),
         };
         var out = builder_new();
         var i = 0_usize;
         while i < 2_usize {
-            match vec_pop(take v) {
+            match last(take v) {
                 (rest, Option::Some(x)) => {
                     v = take rest;
                     assert(x == copy);
-                    out = builder_append_owned(take out, take x);
+                    builder_append_owned(inout out, take x);
                 },
                 (rest, Option::None) => {
                     v = take rest;
-                    out = builder_append_i64(take out, -9223372036854775807_i64 - 1_i64);
+                    builder_append_i64(inout out, -9223372036854775807_i64 - 1_i64);
                 },
             };
             i = i + 1_usize;

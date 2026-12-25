@@ -1,0 +1,35 @@
+module main;
+
+struct Log { lines: usize, body: text, }
+
+// Takes the log apart and puts a new one back, so the caller keeps one variable.
+fn note(inout log: Log, line: text) !{alloc, panic} {
+    match take log {
+        Log { lines, body } => {
+            log = Log { lines: lines + 1_usize, body: text::concat(body, line) };
+        },
+    };
+}
+
+// An early return is fine once the value is back.
+fn shorten(inout body: text, keep: bool) -> bool !{alloc} {
+    let old = take body;
+    if keep {
+        body = take old;
+        return false;
+    };
+    body = text::clone("-");
+    true
+}
+
+fn main() -> text !{alloc, panic} {
+    var log = Log { lines: 0_usize, body: "" };
+    note(inout log, "a");
+    note(inout log, "bc");
+    assert(log.lines == 2_usize);
+    var body = match take log { Log { lines: _, body } => take body, };
+    assert(!shorten(inout body, true));
+    let before = text::clone(body);
+    assert(shorten(inout body, false));
+    text::concat(before, body)
+}

@@ -607,6 +607,9 @@ fn emit_function(
             Ok(())
         };
         match block.terminator() {
+            Terminator::PanicWithInout { empty, .. } if !empty.is_empty() => {
+                return Err("unsupported empty inout value".into());
+            }
             Terminator::ReturnWithInout { result, inout }
             | Terminator::PanicWithInout {
                 info: result,

@@ -1,6 +1,6 @@
 // AVL tree. Use the same total order for each operation on a map. Equal
-// keys keep the original key and replace its value. Each edit moves the
-// map in and returns it after rebuilding just the search path.
+// keys keep the original key and replace its value. Each operation takes the
+// map apart along the search path and puts it back together.
 pub struct Map<K, V> { len: usize, height: usize, root: MapNode<K, V>, }
 enum MapNode<K, V> { Empty, Branch(K, V, Box<Map<K, V>>, Box<Map<K, V>>), }
 
@@ -98,21 +98,21 @@ fn map_balance<K, V>(take k: K, take v: V, take l: Map<K, V>, take r: Map<K, V>)
 }
 
 pub fn map_put<K, V>(
-    take m: Map<K, V>, take key: K, take value: V, cmp: fn(K, K) -> i64 !{panic}
-) -> Map<K, V> !{alloc, panic} {
+    inout m: Map<K, V>, take key: K, take value: V, cmp: fn(K, K) -> i64 !{panic}
+) !{alloc, panic} {
     // An insertion cannot lower a child's height. If the updated child
     // remains shorter than this node, the node is still balanced and its
     // height is unchanged. Keep the opposite subtree boxed in that case.
     let len = m.len;
     let height = m.height;
-    match map_root(take m) {
+    m = match map_root(take m) {
         MapNode::Empty => map_branch(take key, take value, map_new(), map_new()),
         MapNode::Branch(k, v, l, r) => {
             let order = cmp(key, k);
             if order < 0_i64 {
-                let child = unbox(take l);
-                let other = len - child.len;
-                let left = map_put(take child, take key, take value, cmp);
+                var left = unbox(take l);
+                let other = len - left.len;
+                map_put(inout left, take key, take value, cmp);
                 if left.height < height {
                     Map {
                         len: other + left.len, height: height,
@@ -120,9 +120,9 @@ pub fn map_put<K, V>(
                     }
                 } else { map_balance(take k, take v, take left, unbox(take r)) }
             } else if order > 0_i64 {
-                let child = unbox(take r);
-                let other = len - child.len;
-                let right = map_put(take child, take key, take value, cmp);
+                var right = unbox(take r);
+                let other = len - right.len;
+                map_put(inout right, take key, take value, cmp);
                 if right.height < height {
                     Map {
                         len: other + right.len, height: height,
@@ -133,87 +133,83 @@ pub fn map_put<K, V>(
                 Map { len: len, height: height, root: MapNode::Branch(take k, take value, take l, take r) }
             }
         },
-    }
+    };
 }
 
 // Drain the smallest key. Repeated calls enumerate each entry exactly once.
-pub fn map_first<K, V>(take m: Map<K, V>) -> (Map<K, V>, Option<(K, V)>) !{alloc, panic} {
+pub fn map_first<K, V>(inout m: Map<K, V>) -> Option<(K, V)> !{alloc, panic} {
     match map_root(take m) {
-        MapNode::Empty => (map_new(), Option::None),
+        MapNode::Empty => { m = map_new(); Option::None },
         MapNode::Branch(k, v, l, r) => {
-            let left = unbox(take l);
+            var left = unbox(take l);
             if left.len == 0_usize {
-                (unbox(take r), Option::Some((take k, take v)))
+                m = unbox(take r);
+                Option::Some((take k, take v))
             } else {
-                match map_first(take left) {
-                    (rest, item) => (map_balance(take k, take v, take rest, unbox(take r)), take item),
-                }
+                let item = map_first(inout left);
+                m = map_balance(take k, take v, take left, unbox(take r));
+                take item
             }
         },
     }
 }
 
 pub fn map_remove<K, V>(
-    take m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic}
-) -> (Map<K, V>, Option<V>) !{alloc, panic} {
+    inout m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic}
+) -> Option<V> !{alloc, panic} {
     match map_root(take m) {
-        MapNode::Empty => (map_new(), Option::None),
+        MapNode::Empty => { m = map_new(); Option::None },
         MapNode::Branch(k, v, l, r) => {
             let order = cmp(key, k);
             if order < 0_i64 {
-                match map_remove(unbox(take l), key, cmp) {
-                    (left, item) => (map_balance(take k, take v, take left, unbox(take r)), take item),
-                }
+                var left = unbox(take l);
+                let item = map_remove(inout left, key, cmp);
+                m = map_balance(take k, take v, take left, unbox(take r));
+                take item
             } else if order > 0_i64 {
-                match map_remove(unbox(take r), key, cmp) {
-                    (right, item) => (map_balance(take k, take v, unbox(take l), take right), take item),
-                }
+                var right = unbox(take r);
+                let item = map_remove(inout right, key, cmp);
+                m = map_balance(take k, take v, unbox(take l), take right);
+                take item
             } else {
-                match map_first(unbox(take r)) {
-                    (_, Option::None) => (unbox(take l), Option::Some(take v)),
-                    (right, Option::Some((a, b))) => (
-                        map_balance(take a, take b, unbox(take l), take right),
-                        Option::Some(take v)
-                    ),
-                }
+                var right = unbox(take r);
+                m = match map_first(inout right) {
+                    Option::None => unbox(take l),
+                    Option::Some((a, b)) => map_balance(take a, take b, unbox(take l), take right),
+                };
+                Option::Some(take v)
             }
         },
     }
 }
 
-// Box storage is uniquely owned. A lookup returns ownership of the map
-// and an explicit copy of the value, so affine values never escape a read.
+// Box storage is uniquely owned. A lookup returns an explicit copy of the
+// value, so affine values never escape a read.
 pub fn map_get<K, V>(
-    take m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
+    inout m: Map<K, V>, key: K, cmp: fn(K, K) -> i64 !{panic},
     copy_value: fn(V) -> V !{alloc, panic}
-) -> (Map<K, V>, Option<V>) !{alloc, panic} {
+) -> Option<V> !{alloc, panic} {
     // Lookup preserves shape. Keep the cached metadata and only rebox a
     // child if we actually descended into it. A hit keeps both boxes.
     match take m {
         Map { len, height, root } => match take root {
-            MapNode::Empty => (map_new(), Option::None),
+            MapNode::Empty => { m = map_new(); Option::None },
             MapNode::Branch(k, v, l, r) => {
                 let order = cmp(key, k);
                 if order < 0_i64 {
-                    match map_get(unbox(take l), key, cmp, copy_value) {
-                        (left, item) => (
-                            Map { len: len, height: height, root: MapNode::Branch(take k, take v, box(take left), take r) },
-                            take item
-                        ),
-                    }
+                    var left = unbox(take l);
+                    let item = map_get(inout left, key, cmp, copy_value);
+                    m = Map { len: len, height: height, root: MapNode::Branch(take k, take v, box(take left), take r) };
+                    take item
                 } else if order > 0_i64 {
-                    match map_get(unbox(take r), key, cmp, copy_value) {
-                        (right, item) => (
-                            Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, box(take right)) },
-                            take item
-                        ),
-                    }
+                    var right = unbox(take r);
+                    let item = map_get(inout right, key, cmp, copy_value);
+                    m = Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, box(take right)) };
+                    take item
                 } else {
                     let copy = copy_value(v);
-                    (
-                        Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, take r) },
-                        Option::Some(take copy)
-                    )
+                    m = Map { len: len, height: height, root: MapNode::Branch(take k, take v, take l, take r) };
+                    Option::Some(take copy)
                 }
             },
         },

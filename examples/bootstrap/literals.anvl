@@ -23,10 +23,10 @@ fn literal_quoted(src: text, begin: usize, end: usize) -> text !{alloc, panic} {
                 Option::Some(ch) => ch,
                 Option::None => panic("invalid escape in validated literal"),
             };
-            out = builder_append_char(take out, decoded);
+            builder_append_char(inout out, decoded);
         } else {
             advance(c, inout cur);
-            out = builder_append_char(take out, c);
+            builder_append_char(inout out, c);
         };
     };
     builder_finish(take out)
@@ -54,7 +54,7 @@ fn literal_number(src: text, begin: usize, end: usize, floating: bool) -> text !
         let prefix = match radix {
             2_u32 => "2 ", 8_u32 => "8 ", 16_u32 => "16 ", _ => "10 ",
         };
-        out = builder_append_owned(take out, take prefix);
+        builder_append_owned(inout out, take prefix);
         if radix != 10_u32 { pos = pos + 2_usize; };
     };
     var suffix = false;
@@ -70,8 +70,8 @@ fn literal_number(src: text, begin: usize, end: usize, floating: bool) -> text !
         } else {
             literal_digit(c)
         };
-        out = builder_append_owned(take out, take digit);
+        builder_append_owned(inout out, take digit);
     };
-    if !suffix { out = builder_append_owned(take out, " -"); };
+    if !suffix { builder_append_owned(inout out, " -"); };
     builder_finish(take out)
 }

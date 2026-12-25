@@ -19,13 +19,12 @@ except for the look-alike name warning. Next resolve the names used inside types
 and function bodies. Compare unresolved names and shadowing with the Rust
 checker on the same files.
 
-Writing the resolver showed two gaps to weigh before more of the compiler
-moves. `text` has no slice operation, so each word is copied one character at a
-time. An owned value cannot be moved out of an `inout` parameter, even to put an
-updated one back, so every function takes its maps and hands them back.
-[Two trials](research/feature-comparison-and-prospects-2026.md#two-trials-2026-12-25)
-measured a fix for the second and an index that makes any position in a text cheap
-to reach. The owner decides whether they join ANVL.
+Writing the resolver showed two gaps. `text` has no slice operation, so each word
+is copied one character at a time. The owner still decides on that one. The other
+is closed: a function may take an `inout` value if it gives one back
+([Decision 0057](spec/decisions/0057-give-an-inout-value-back.md)), so the parser
+and resolver no longer pass their maps and text builders in and out. Reaching any
+position in a text is cheap now too.
 
 [Decision 0056](spec/decisions/0056-refuse-four-silent-mistakes.md) settled the
 last two kinds of program with owned values that passed the checks and then could

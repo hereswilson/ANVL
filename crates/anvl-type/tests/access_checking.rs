@@ -479,7 +479,7 @@ fn access_work_exhausts_the_existing_operation_budget_without_partial_acceptance
 
 #[test]
 fn an_inout_value_may_be_taken_if_it_is_given_back() {
-    // Trial. `a` starts full in every case.
+    // `a` starts full in every case.
     let items = "module test;
         struct W { t: text, n: u8, }
         fn add(take t: text) -> text !{} { take t }

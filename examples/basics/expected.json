@@ -886,5 +886,25 @@
     },
     "provisional": false,
     "note": "Decision 0056: `Empty()` is a variant with no payload, built and matched with parentheses."
+  },
+  {
+    "file": "80_inout_value_given_back.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "abc-"
+    },
+    "provisional": false,
+    "note": "ACC-005: a function may take an `inout` value if it puts one back before every return."
+  },
+  {
+    "file": "81_inout_value_not_given_back.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "9:5: O4001"
+    },
+    "provisional": false,
+    "note": "ACC-005: the caller would get an empty variable back, so the function is refused."
   }
 ]

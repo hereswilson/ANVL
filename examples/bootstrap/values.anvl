@@ -27,18 +27,18 @@ fn source_width(width: usize) -> text !{alloc, panic} {
 
 // Expose only values that exist. The original byte offset links each value
 // to its token. Length framing preserves NUL, line breaks and empty strings.
-fn value_record(take out: StringBuilder, start: usize, value: text) -> StringBuilder !{alloc, panic} {
+fn value_record(inout out: StringBuilder, start: usize, value: text) !{alloc, panic} {
     let left = builder_decimal(u64(start));
     let right = value_width(text::byte_len(value));
-    builder_append_owned(take out, text::concat(text::concat(left, right), value))
+    builder_append_owned(inout out, text::concat(text::concat(left, right), value));
 }
 
 // Reuse source bytes for unchanged values. A semicolon references the
 // original spelling. Text references exclude the two quote bytes.
-fn source_record(take out: StringBuilder, start: usize, width: usize) -> StringBuilder !{alloc, panic} {
+fn source_record(inout out: StringBuilder, start: usize, width: usize) !{alloc, panic} {
     let left = builder_decimal(u64(start));
     let right = source_width(width);
-    builder_append_owned(take out, text::concat(left, right))
+    builder_append_owned(inout out, text::concat(left, right));
 }
 
 fn plain_text(src: text, begin: usize, end: usize) -> bool !{panic} {
@@ -57,28 +57,26 @@ fn values(src: text) -> text !{alloc, panic} {
     while cur.offset < text::byte_len(src) {
         let begin = cur.pos;
         let start = cur.offset;
-        match read_item(src, inout cur, builder_new()) {
-            (label, errors) => {
-                if cur.offset <= start { panic("lexer made no progress"); };
-                if builder_byte_len(errors) == 0_usize {
-                    let width = cur.offset - start;
-                    if label == "token identifier" {
-                        if width == cur.pos - begin {
-                            out = source_record(take out, start, width);
-                        } else {
-                            let name = nfc(src, begin, cur.pos);
-                            out = value_record(take out, start, name);
-                        };
-                    } else if label == "token text_literal" && width > 2_usize && plain_text(src, begin, cur.pos) {
-                        let content = width - 2_usize;
-                        out = source_record(take out, start, content);
-                    } else if label == "token integer_literal" || label == "token float_literal" ||
-                              label == "token character_literal" || label == "token text_literal" {
-                        let value = literal_value(src, begin, cur.pos, label);
-                        out = value_record(take out, start, value);
-                    };
+        var errors = builder_new();
+        let label = read_item(src, inout cur, inout errors);
+        if cur.offset <= start { panic("lexer made no progress"); };
+        if builder_byte_len(errors) == 0_usize {
+            let width = cur.offset - start;
+            if label == "token identifier" {
+                if width == cur.pos - begin {
+                    source_record(inout out, start, width);
+                } else {
+                    let name = nfc(src, begin, cur.pos);
+                    value_record(inout out, start, name);
                 };
-            },
+            } else if label == "token text_literal" && width > 2_usize && plain_text(src, begin, cur.pos) {
+                let content = width - 2_usize;
+                source_record(inout out, start, content);
+            } else if label == "token integer_literal" || label == "token float_literal" ||
+                      label == "token character_literal" || label == "token text_literal" {
+                let value = literal_value(src, begin, cur.pos, label);
+                value_record(inout out, start, value);
+            };
         };
     };
     builder_finish(take out)

@@ -1145,6 +1145,9 @@ fn lower_function<'a>(
             writeln!(ir, "  %v{} = add i64 0, {operand}", result.id().get()).unwrap();
         }
         match block.terminator() {
+            Terminator::PanicWithInout { empty, .. } if !empty.is_empty() => {
+                return Err(EmitError::UnsupportedType);
+            }
             Terminator::Return(value)
             | Terminator::ReturnWithInout { result: value, .. }
             | Terminator::Panic(value)

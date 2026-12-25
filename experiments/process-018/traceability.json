@@ -5,17 +5,17 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1167,
+    "code_files": 1169,
     "exact_change_mentions": 207,
-    "declared_scope_only": 960,
+    "declared_scope_only": 962,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
     "unverified_host_artifacts": 12
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
-  "markdown_pages": 442,
-  "linked_files": 1442,
+  "markdown_pages": 443,
+  "linked_files": 1445,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -7177,6 +7177,22 @@
       ]
     },
     {
+      "path": "examples/basics/80_inout_value_given_back.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/81_inout_value_not_given_back.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -12686,6 +12702,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/inout.rs",
+          "expected": "acf7d4fbc3b103ae0500aefb181d067a1b0a25b8c37037fe964537c1d8c63a54",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-elaborate/tests/json_costs.rs",
           "expected": "71fb148997e470ee42bf16281c640d6aed6860b8f49fa1d28e2ee014986c64de",
           "missing": false
@@ -13374,6 +13395,11 @@
         {
           "path": "crates/anvl-elaborate/tests/index_read_optimization.rs",
           "expected": "738c5ce3294ee393e181d02cb3203b55080ec4253ba5eacd02eeb0ee6047d7a9",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/inout.rs",
+          "expected": "acf7d4fbc3b103ae0500aefb181d067a1b0a25b8c37037fe964537c1d8c63a54",
           "missing": false
         },
         {
@@ -16160,6 +16186,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-runtime/src/lib.rs",
+          "expected": "d8d54c89a96e68df4263b48fbda5cbb27974a2b9be93e9aa370dd3b3f05caf4c",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-runtime/src/text.rs",
           "expected": "3d9f91d50ef6fe96d584118be9ec299f0bf9f633835a6cd719cd08cffd0196b5",
           "missing": false
@@ -16240,6 +16271,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-wasm/src/lib.rs",
+          "expected": "ee7f2eb516210ff76d2bc00224d111bc58b09b820ec42d2cb25f3b0455df9d94",
+          "missing": false
+        },
+        {
           "path": "spec/spec-graph.json",
           "expected": "a6c2ac27288ee15011ebb0f508b0f81fb2d30a81f3a5500bb7dd203eb34b91b6",
           "missing": false
@@ -16257,6 +16293,11 @@
       "required_before": "Live-layout requalification and dependent native claims",
       "inputs": 9,
       "stale": [
+        {
+          "path": "crates/anvl-runtime/src/lib.rs",
+          "expected": "d8d54c89a96e68df4263b48fbda5cbb27974a2b9be93e9aa370dd3b3f05caf4c",
+          "missing": false
+        },
         {
           "path": "crates/anvl-semantic/src/lib.rs",
           "expected": "9706589452fb9e7da3c17d4e6d5d5ca463950e7fb0c9e869b8187c6b3290aa9d",

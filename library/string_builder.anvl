@@ -38,44 +38,46 @@ fn builder_merge(take chunks: BuilderChunks, width: usize, take part: text) -> B
 
 // Joining a pending single reads the incoming fragment directly, even
 // when borrowed. Only complete groups of four enter the boxed tree.
-fn builder_pair(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
+fn builder_pair(inout builder: StringBuilder, fragment: text) !{alloc, panic} {
     match take builder {
         StringBuilder { bytes, chunks, pending_pair, pending_one } => {
             let total = bytes + text::byte_len(fragment);
             let joined = text::concat(pending_one, fragment);
             if text::byte_len(pending_pair) == 0_usize {
-                StringBuilder { bytes: total, chunks: take chunks, pending_pair: take joined, pending_one: "" }
+                builder = StringBuilder { bytes: total, chunks: take chunks, pending_pair: take joined, pending_one: "" };
             } else {
                 let merged = builder_merge(take chunks, 4_usize, text::concat(pending_pair, joined));
-                StringBuilder { bytes: total, chunks: take merged, pending_pair: "", pending_one: "" }
-            }
+                builder = StringBuilder { bytes: total, chunks: take merged, pending_pair: "", pending_one: "" };
+            };
         },
-    }
+    };
 }
 
-pub fn builder_append_owned(take builder: StringBuilder, take fragment: text) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_owned(inout builder: StringBuilder, take fragment: text) !{alloc, panic} {
     let length = text::byte_len(fragment);
-    if length == 0_usize { return take builder; };
-    if text::byte_len(builder.pending_one) != 0_usize { return builder_pair(take builder, fragment); };
+    if length == 0_usize { return; };
+    if text::byte_len(builder.pending_one) != 0_usize { builder_pair(inout builder, fragment); return; };
     match take builder {
-        StringBuilder { bytes, chunks, pending_pair, pending_one: _ } => StringBuilder {
-            bytes: bytes + length, chunks: take chunks, pending_pair: take pending_pair, pending_one: take fragment,
+        StringBuilder { bytes, chunks, pending_pair, pending_one: _ } => {
+            builder = StringBuilder {
+                bytes: bytes + length, chunks: take chunks, pending_pair: take pending_pair, pending_one: take fragment,
+            };
         },
-    }
+    };
 }
 
-pub fn builder_append(take builder: StringBuilder, fragment: text) -> StringBuilder !{alloc, panic} {
-    if text::byte_len(fragment) == 0_usize { return take builder; };
-    if text::byte_len(builder.pending_one) != 0_usize { return builder_pair(take builder, fragment); };
-    builder_append_owned(take builder, text::clone(fragment))
+pub fn builder_append(inout builder: StringBuilder, fragment: text) !{alloc, panic} {
+    if text::byte_len(fragment) == 0_usize { return; };
+    if text::byte_len(builder.pending_one) != 0_usize { builder_pair(inout builder, fragment); return; };
+    builder_append_owned(inout builder, text::clone(fragment));
 }
 
-pub fn builder_append_char(take builder: StringBuilder, value: char) -> StringBuilder !{alloc, panic} {
-    builder_append_owned(take builder, text::from_char(value))
+pub fn builder_append_char(inout builder: StringBuilder, value: char) !{alloc, panic} {
+    builder_append_owned(inout builder, text::from_char(value));
 }
 
-pub fn builder_append_bool(take builder: StringBuilder, value: bool) -> StringBuilder !{alloc, panic} {
-    builder_append_owned(take builder, if value { "true" } else { "false" })
+pub fn builder_append_bool(inout builder: StringBuilder, value: bool) !{alloc, panic} {
+    builder_append_owned(inout builder, if value { "true" } else { "false" });
 }
 
 pub fn builder_decimal(value: u64) -> text !{alloc, panic} {
@@ -87,11 +89,11 @@ pub fn builder_decimal(value: u64) -> text !{alloc, panic} {
     else { text::concat(builder_decimal(value / 10_u64), digit) }
 }
 
-pub fn builder_append_usize(take builder: StringBuilder, value: usize) -> StringBuilder !{alloc, panic} {
-    builder_append_owned(take builder, builder_decimal(u64(value)))
+pub fn builder_append_usize(inout builder: StringBuilder, value: usize) !{alloc, panic} {
+    builder_append_owned(inout builder, builder_decimal(u64(value)));
 }
 
-pub fn builder_append_i64(take builder: StringBuilder, value: i64) -> StringBuilder !{alloc, panic} {
+pub fn builder_append_i64(inout builder: StringBuilder, value: i64) !{alloc, panic} {
     let digits = if value < 0_i64 {
         // Shift before negating so i64::MIN has a representable magnitude.
         let magnitude = u64(-(value + 1_i64)) + 1_u64;
@@ -99,7 +101,7 @@ pub fn builder_append_i64(take builder: StringBuilder, value: i64) -> StringBuil
     } else {
         builder_decimal(u64(value))
     };
-    builder_append_owned(take builder, take digits)
+    builder_append_owned(inout builder, take digits);
 }
 
 fn builder_join(take chunks: BuilderChunks, take suffix: text) -> text !{alloc} {

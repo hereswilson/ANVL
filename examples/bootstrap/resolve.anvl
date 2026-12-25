@@ -33,22 +33,23 @@ fn main(facts: text) -> text !{alloc, panic} {
             package = word(facts, inout pos, ' ');
             path = word(facts, inout pos, '\n');
             let home = join(package, path);
-            match map_get(take homes, home, map_text_order, map_copy_text) {
-                (rest, Option::None) => { homes = take rest; },
-                (_, Option::Some(_)) => { return text::concat("duplicate ", home); },
+            match map_get(inout homes, home, map_text_order, map_copy_text) {
+                Option::None => {},
+                Option::Some(_) => { return text::concat("duplicate ", home); },
             };
-            homes = map_put(take homes, text::clone(home), text::clone(home), map_text_order);
+            map_put(inout homes, text::clone(home), text::clone(home), map_text_order);
             // A path alone selects its module only if one package has it.
-            homes = match map_get(take homes, path, map_text_order, map_copy_text) {
-                (rest, Option::None) => map_put(take rest, text::clone(path), take home, map_text_order),
-                (rest, Option::Some(_)) => map_put(take rest, text::clone(path), "", map_text_order),
+            let chosen = match map_get(inout homes, path, map_text_order, map_copy_text) {
+                Option::None => take home,
+                Option::Some(_) => "",
             };
+            map_put(inout homes, text::clone(path), take chosen, map_text_order);
         } else if kind == "error" {
             return text::concat("rejected ", join(package, path));
         } else if kind == "module" {
             let declared = word(facts, inout pos, ' ');
             let place = span(facts, inout pos);
-            if declared != path { reports = report(take reports, "N2004", package, path, place); };
+            if declared != path { report(inout reports, "N2004", package, path, place); };
         } else if kind == "use" {
             let source = word(facts, inout pos, ' ');
             let name = word(facts, inout pos, ' ');
@@ -58,17 +59,14 @@ fn main(facts: text) -> text !{alloc, panic} {
                 package: text::clone(package), path: text::clone(path), local: take local,
                 source: take source, name: take name, public: public, place: span(facts, inout pos),
             };
-            imports = map_put(take imports, take found, (), import_order);
+            map_put(inout imports, take found, (), import_order);
         } else if kind == "variant" {
             let name = word(facts, inout pos, ' ');
             let place = span(facts, inout pos);
             if kept {
-                match map_get(take variants, name, map_text_order, copy_unit) {
-                    (rest, Option::None) => { variants = map_put(take rest, take name, (), map_text_order); },
-                    (rest, Option::Some(_)) => {
-                        variants = take rest;
-                        reports = report(take reports, "N2002", package, path, place);
-                    },
+                match map_get(inout variants, name, map_text_order, copy_unit) {
+                    Option::None => { map_put(inout variants, take name, (), map_text_order); },
+                    Option::Some(_) => { report(inout reports, "N2002", package, path, place); },
                 };
             };
         } else {
@@ -78,25 +76,22 @@ fn main(facts: text) -> text !{alloc, panic} {
             let place = span(facts, inout pos);
             variants = map_new();
             // The first declaration keeps the name. Variants of a dropped enum are not checked.
-            match map_get(take names, key, map_text_order, copy_name) {
-                (rest, Option::None) => {
+            match map_get(inout names, key, map_text_order, copy_name) {
+                Option::None => {
                     let name = Name { target: text::clone(key), own: true, public: public, open: public, place: place };
-                    names = map_put(take rest, take key, take name, map_text_order);
+                    map_put(inout names, take key, take name, map_text_order);
                     kept = true;
                 },
-                (rest, Option::Some(_)) => {
-                    names = take rest;
-                    reports = report(take reports, "N2002", package, path, place);
+                Option::Some(_) => {
+                    report(inout reports, "N2002", package, path, place);
                     kept = false;
                 },
             };
         };
     };
-    match unique(take imports, take homes, take names, take reports) {
-        (waiting, declared, conflicts) => match settle(take waiting, take declared, take conflicts) {
-            (settled, found) => print(take settled, take found),
-        },
-    }
+    let waiting = unique(take imports, take homes, inout names, inout reports);
+    settle(take waiting, inout names, inout reports);
+    print(take names, take reports)
 }
 
 struct Span { start: usize, end: usize, }
@@ -128,7 +123,7 @@ fn word(src: text, inout pos: usize, stop: char) -> text !{alloc, panic} {
         pos = pos + 1_usize;
         if c == stop { return builder_finish(take out); };
         if c == ' ' || c == '\n' || c == '\u{0}' { panic("malformed fact"); };
-        out = builder_append_char(take out, c);
+        builder_append_char(inout out, c);
     }
 }
 
@@ -174,59 +169,50 @@ fn report_order(a: Report, b: Report) -> i64 !{panic} {
     map_text_order(a.package, b.package)
 }
 
-fn report(take all: Map<Report, ()>, code: text, package: text, path: text, place: Span) -> Map<Report, ()> !{alloc, panic} {
+fn report(inout all: Map<Report, ()>, code: text, package: text, path: text, place: Span) !{alloc, panic} {
     let one = Report { path: text::clone(path), place: place, code: text::clone(code), package: text::clone(package) };
-    map_put(take all, take one, (), report_order)
+    map_put(inout all, take one, (), report_order);
 }
 
 // Drop imports whose local name another import or a declaration also uses.
 // Sorted order puts imports of one local name next to each other.
 fn unique(
     take sorted: Map<Import, ()>, take homes: Map<text, text>,
-    take declared: Map<text, Name>, take found: Map<Report, ()>
-) -> (Vec<Waiting>, Map<text, Name>, Map<Report, ()>) !{alloc, panic} {
+    inout names: Map<text, Name>, inout reports: Map<Report, ()>
+) -> Vec<Waiting> !{alloc, panic} {
     var imports = take sorted;
     var modules = take homes;
-    var names = take declared;
-    var reports = take found;
     var waiting: Vec<Waiting> = vec_new();
     var last = "";
     var count = 0_usize;
     var queued = false;
     loop {
-        match map_first(take imports) {
-            (_, Option::None) => { return (take waiting, take names, take reports); },
-            (rest, Option::Some((one, _))) => {
-                imports = take rest;
+        match map_first(inout imports) {
+            Option::None => { return take waiting; },
+            Option::Some((one, _)) => {
                 let home = join(one.package, one.path);
                 let key = join(home, one.local);
                 if key == last {
                     count = count + 1_usize;
                     if count == 2_usize {
-                        reports = report(take reports, "N2003", one.package, one.path, one.place);
-                        if queued { waiting = match vec_pop(take waiting) { (others, _) => take others, }; };
+                        report(inout reports, "N2003", one.package, one.path, one.place);
+                        if queued { vec_pop(inout waiting); };
                     };
                 } else {
                     count = 1_usize;
-                    match map_get(take names, key, map_text_order, copy_name) {
-                        (others, Option::Some(name)) => {
-                            names = take others;
+                    match map_get(inout names, key, map_text_order, copy_name) {
+                        Option::Some(name) => {
                             queued = false;
-                            reports = report(take reports, "N2002", one.package, one.path, name.place);
+                            report(inout reports, "N2002", one.package, one.path, name.place);
                         },
-                        (others, Option::None) => {
-                            names = take others;
+                        Option::None => {
                             queued = true;
-                            match module_of(take modules, one.package, one.source) {
-                                (all, target) => {
-                                    modules = take all;
-                                    waiting = vec_push(take waiting, Waiting {
-                                        package: text::clone(one.package), path: text::clone(one.path),
-                                        key: text::clone(key), target: join(target, one.name),
-                                        inside: target == home, public: one.public, place: one.place,
-                                    });
-                                },
-                            };
+                            let target = module_of(inout modules, one.package, one.source);
+                            vec_push(inout waiting, Waiting {
+                                package: text::clone(one.package), path: text::clone(one.path),
+                                key: text::clone(key), target: join(target, one.name),
+                                inside: target == home, public: one.public, place: one.place,
+                            });
                         },
                     };
                     last = take key;
@@ -238,12 +224,12 @@ fn unique(
 
 // The importing package's own module comes first. Another package's module
 // is used only when no other package has one with that path.
-fn module_of(take homes: Map<text, text>, package: text, path: text) -> (Map<text, text>, text) !{alloc, panic} {
-    match map_get(take homes, join(package, path), map_text_order, map_copy_text) {
-        (rest, Option::Some(home)) => (take rest, take home),
-        (rest, Option::None) => match map_get(take rest, path, map_text_order, map_copy_text) {
-            (all, Option::Some(home)) => (take all, take home),
-            (all, Option::None) => (take all, ""),
+fn module_of(inout homes: Map<text, text>, package: text, path: text) -> text !{alloc, panic} {
+    match map_get(inout homes, join(package, path), map_text_order, map_copy_text) {
+        Option::Some(home) => take home,
+        Option::None => match map_get(inout homes, path, map_text_order, map_copy_text) {
+            Option::Some(home) => take home,
+            Option::None => "",
         },
     }
 }
@@ -253,83 +239,66 @@ fn module_of(take homes: Map<text, text>, package: text, path: text) -> (Map<tex
 // import is visited more than twice. Whatever still waits at the end leads to
 // a missing name or a cycle.
 fn settle(
-    take first: Vec<Waiting>, take declared: Map<text, Name>, take found: Map<Report, ()>
-) -> (Map<text, Name>, Map<Report, ()>) !{alloc, panic} {
+    take first: Vec<Waiting>, inout names: Map<text, Name>, inout reports: Map<Report, ()>
+) !{alloc, panic} {
     var ready = take first;
-    var names = take declared;
-    var reports = take found;
     var blocked: Map<text, Vec<Waiting>> = map_new();
     loop {
-        match vec_pop(take ready) {
-            (rest, Option::Some(one)) => {
-                ready = take rest;
-                match map_get(take names, one.target, map_text_order, copy_name) {
-                    (others, Option::None) => {
-                        names = take others;
+        match vec_pop(inout ready) {
+            Option::Some(one) => {
+                match map_get(inout names, one.target, map_text_order, copy_name) {
+                    Option::None => {
                         let target = text::clone(one.target);
-                        blocked = match map_remove(take blocked, target, map_text_order) {
-                            (all, Option::Some(queue)) => map_put(take all, take target, vec_push(take queue, take one), map_text_order),
-                            (all, Option::None) => map_put(take all, take target, vec_push(vec_new(), take one), map_text_order),
+                        var queue = match map_remove(inout blocked, target, map_text_order) {
+                            Option::Some(others) => take others,
+                            Option::None => vec_new(),
                         };
+                        vec_push(inout queue, take one);
+                        map_put(inout blocked, take target, take queue, map_text_order);
                     },
-                    (others, Option::Some(name)) => {
-                        names = take others;
+                    Option::Some(name) => {
                         if (one.inside || name.public) && (!one.public || name.open) {
                             let bound = Name {
                                 target: text::clone(name.target), own: false,
                                 public: one.public, open: name.open, place: one.place,
                             };
-                            names = map_put(take names, text::clone(one.key), take bound, map_text_order);
-                            match map_remove(take blocked, one.key, map_text_order) {
-                                (all, queue) => {
-                                    blocked = take all;
-                                    ready = match take queue {
-                                        Option::Some(freed) => vec_append(take ready, take freed),
-                                        Option::None => take ready,
-                                    };
-                                },
+                            map_put(inout names, text::clone(one.key), take bound, map_text_order);
+                            match map_remove(inout blocked, one.key, map_text_order) {
+                                Option::Some(freed) => { vec_append(inout ready, take freed); },
+                                Option::None => {},
                             };
                         } else {
                             let private = name.own || one.public && !name.open;
                             let code = if private { "N2005" } else { "N2001" };
-                            reports = report(take reports, code, one.package, one.path, one.place);
+                            report(inout reports, code, one.package, one.path, one.place);
                         };
                     },
                 };
             },
-            (rest, Option::None) => match map_first(take blocked) {
-                (_, Option::None) => { return (take names, take reports); },
-                (all, Option::Some((_, queue))) => {
-                    blocked = take all;
-                    ready = take rest;
-                    reports = missing(take queue, take reports);
-                },
+            Option::None => match map_first(inout blocked) {
+                Option::None => { return; },
+                Option::Some((_, queue)) => { missing(take queue, inout reports); },
             },
         };
     }
 }
 
-fn vec_append(take v: Vec<Waiting>, take more: Vec<Waiting>) -> Vec<Waiting> !{alloc, panic} {
-    var out = take v;
+fn vec_append(inout v: Vec<Waiting>, take more: Vec<Waiting>) !{alloc, panic} {
     var left = take more;
     loop {
-        match vec_pop(take left) {
-            (_, Option::None) => { return take out; },
-            (rest, Option::Some(one)) => { left = take rest; out = vec_push(take out, take one); },
+        match vec_pop(inout left) {
+            Option::None => { return; },
+            Option::Some(one) => { vec_push(inout v, take one); },
         };
     }
 }
 
-fn missing(take queue: Vec<Waiting>, take found: Map<Report, ()>) -> Map<Report, ()> !{alloc, panic} {
-    var reports = take found;
+fn missing(take queue: Vec<Waiting>, inout reports: Map<Report, ()>) !{alloc, panic} {
     var left = take queue;
     loop {
-        match vec_pop(take left) {
-            (_, Option::None) => { return take reports; },
-            (rest, Option::Some(one)) => {
-                left = take rest;
-                reports = report(take reports, "N2001", one.package, one.path, one.place);
-            },
+        match vec_pop(inout left) {
+            Option::None => { return; },
+            Option::Some(one) => { report(inout reports, "N2001", one.package, one.path, one.place); },
         };
     }
 }
@@ -339,27 +308,26 @@ fn print(take settled: Map<text, Name>, take found: Map<Report, ()>) -> text !{a
     var reports = take found;
     var out = builder_new();
     loop {
-        match map_first(take reports) {
-            (rest, Option::None) => { reports = take rest; break; },
-            (rest, Option::Some((one, _))) => {
-                reports = take rest;
+        match map_first(inout reports) {
+            Option::None => { break; },
+            Option::Some((one, _)) => {
                 let place = join(builder_decimal(u64(one.place.start)), builder_decimal(u64(one.place.end)));
-                out = line(take out, join(one.code, one.package), join(one.path, place));
+                line(inout out, join(one.code, one.package), join(one.path, place));
             },
         };
     };
     loop {
-        match map_first(take names) {
-            (_, Option::None) => { return builder_finish(take out); },
-            (rest, Option::Some((key, name))) => {
-                names = take rest;
+        match map_first(inout names) {
+            Option::None => { return builder_finish(take out); },
+            Option::Some((key, name)) => {
                 let access = if name.public { "pub" } else { "priv" };
-                out = line(take out, join("name", key), join(access, name.target));
+                line(inout out, join("name", key), join(access, name.target));
             },
         };
     }
 }
 
-fn line(take out: StringBuilder, left: text, right: text) -> StringBuilder !{alloc, panic} {
-    builder_append_owned(builder_append_owned(take out, join(left, right)), "\n")
+fn line(inout out: StringBuilder, left: text, right: text) !{alloc, panic} {
+    builder_append_owned(inout out, join(left, right));
+    builder_append_owned(inout out, "\n");
 }

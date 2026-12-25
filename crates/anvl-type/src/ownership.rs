@@ -528,8 +528,8 @@ impl Walker<'_> {
             if root.copy {
                 return true;
             }
-            // Trial: an `inout` value may be taken, if it gets a new one before
-            // the function returns. `check_given_back` looks at each way out.
+            // An `inout` value may be taken if it gets a new one before the
+            // function returns. `check_given_back` looks at each way out.
             if !root.is_lent() {
                 self.emit_owned("O4005", node, context);
                 return false;

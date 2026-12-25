@@ -3,25 +3,24 @@ module main;
 // Replace a root and both leaves, then read the values in key order.
 fn main() -> text !{alloc, panic} {
     var items: Map<usize, text> = map_new();
-    items = map_put(take items, 2_usize, "old", map_usize_order);
-    items = map_put(take items, 3_usize, "old", map_usize_order);
-    items = map_put(take items, 1_usize, "old", map_usize_order);
-    items = map_put(take items, 1_usize, "a", map_usize_order);
-    items = map_put(take items, 2_usize, "水", map_usize_order);
-    items = map_put(take items, 3_usize, "🦀", map_usize_order);
+    map_put(inout items, 2_usize, "old", map_usize_order);
+    map_put(inout items, 3_usize, "old", map_usize_order);
+    map_put(inout items, 1_usize, "old", map_usize_order);
+    map_put(inout items, 1_usize, "a", map_usize_order);
+    map_put(inout items, 2_usize, "水", map_usize_order);
+    map_put(inout items, 3_usize, "🦀", map_usize_order);
     assert(items.len == 3_usize && items.height == 2_usize);
 
     var out = builder_new();
     var i = 1_usize;
     while i <= 3_usize {
-        match map_get(take items, i, map_usize_order, map_copy_text) {
-            (rest, Option::Some(word)) => {
-                items = take rest;
-                out = builder_append(take out, word);
-                out = builder_append(take out, "");
-                out = builder_append(take out, "|");
+        match map_get(inout items, i, map_usize_order, map_copy_text) {
+            Option::Some(word) => {
+                builder_append(inout out, word);
+                builder_append(inout out, "");
+                builder_append(inout out, "|");
             },
-            _ => panic("lost key"),
+            Option::None => panic("lost key"),
         };
         i = i + 1_usize;
     };

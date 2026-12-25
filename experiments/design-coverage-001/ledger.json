@@ -11,6 +11,30 @@
   "decision_root": "spec/decisions",
   "sources": [
     {
+      "id": "S126",
+      "kind": "official_documentation",
+      "title": "Swift Evolution SE-0390: noncopyable structs and enums",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0390-noncopyable-structs-and-enums.md",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0057"
+      ],
+      "caution": "Swift applies the rule to noncopyable types. The page does not say what holds when a function throws."
+    },
+    {
+      "id": "S125",
+      "kind": "official_documentation",
+      "title": "Rust compiler error E0507: a borrowed value was moved out",
+      "url": "https://doc.rust-lang.org/stable/error_codes/E0507.html",
+      "pin": "accessed 2026-12-25",
+      "accessed_on": "2026-12-25",
+      "supports": [
+        "0057"
+      ],
+      "caution": "Rust refuses to move a value out of a mutable reference and suggests `std::mem::replace`."
+    },
+    {
       "id": "S124",
       "kind": "official_documentation",
       "title": "Swift Evolution SE-0155: normalize enum case representation",
@@ -1294,6 +1318,40 @@
     }
   ],
   "decisions": [
+    {
+      "id": "0057",
+      "path": "spec/decisions/0057-give-an-inout-value-back.md",
+      "content_hash": "sha256:88f96e3770821b7098c309d29bfcf004b5f468817bc058f23f5d9601240f3d8e",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S125",
+        "S126"
+      ],
+      "alternatives_reviewed": [
+        "Keep passing values in and out of every function",
+        "Offer only a built-in that swaps in a new value, like Rust `mem::replace`",
+        "Require a value in the variable when a call panics",
+        "Fill the variable from a saved copy when `?` returns early"
+      ],
+      "executable_evidence": [
+        "crates/anvl-type/tests/access_checking.rs",
+        "crates/anvl-elaborate/tests/inout.rs",
+        "crates/anvl-ssa/tests/core_ssa.rs",
+        "crates/anvl-elaborate/tests/bootstrap_lexer.rs",
+        "examples/basics/expected.json"
+      ],
+      "migration_and_rollback": "Every program accepted before is accepted now and means the same. The provisional collections library changed its calls from `v = vec_push(take v, x)` to `vec_push(inout v, x)`. Taking the rule back would break the library and the ANVL-written parser and resolver.",
+      "revisit_triggers": [
+        "Before a panic can be caught, decide what the caller finds in a variable whose value was taken.",
+        "Before a program that keeps running after a panic lends a variable to a call.",
+        "Before a value inside a record, list or Box can be lent in place."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Approved by the owner on 2026-12-25. The rule text and the rule-set hash changed, so every function identity did too."
+    },
     {
       "id": "0056",
       "path": "spec/decisions/0056-refuse-four-silent-mistakes.md",

@@ -187,7 +187,9 @@ fn aggregate_layout_wire_and_origin_mutations_are_rejected() {
         .class = WireClass::ScalarPair;
     reject(&source, mutant);
     let mut mutant = original;
-    mutant.functions[0].origins[0] = u32::MAX;
+    // Functions are ordered by identity, so every rule change moves them.
+    let main = mutant.entry as usize;
+    mutant.functions[main].origins[0] = u32::MAX;
     reject(&source, mutant);
     assert_eq!(std::mem::size_of::<Option<Ty>>(), 4);
     assert!(std::mem::size_of::<Op>() <= 32);

@@ -29,26 +29,27 @@ fn parse_source(src: text, recoverable: bool) -> text !{alloc, panic} {
     var p = parser(src, recoverable, true);
     var out = builder_new();
     if consume(src, inout p, "token kw_module") {
-        out = parse_path_prefix(src, inout p, take out, false);
+        parse_path_prefix(src, inout p, inout out, false);
         expect(src, inout p, "token semicolon");
-        out = builder_append_owned(take out, "identifier\npath\nmodule_decl\n");
+        builder_append_owned(inout out, "identifier\npath\nmodule_decl\n");
     };
     var imports = true;
     while p.kind != "token eof" && p.kind != "token error" {
         consume(src, inout p, "token kw_pub");
         if imports && consume(src, inout p, "token kw_use") {
-            out = parse_use(src, inout p, take out);
+            parse_use(src, inout p, inout out);
         } else {
             imports = false;
-            out = parse_item(src, inout p, take out);
-            out = builder_append_owned(take out, "item\n");
+            parse_item(src, inout p, inout out);
+            builder_append_owned(inout out, "item\n");
         };
     };
     if p.kind == "token error" {
         return text::concat("error ", builder_decimal(u64(p.cur.offset)));
     };
-    let nodes = builder_finish(builder_append_owned(take out, "source_file"));
-    if p.insertion == 0_usize { return take nodes; };
+    builder_append_owned(inout out, "source_file");
+    let tree = builder_finish(take out);
+    if p.insertion == 0_usize { return take tree; };
     let insertion = diagnostic_text("P1101", p.insertion, p.insertion);
     // Only a final const can insert at EOF. A binding precedes a real '='.
     let found = if p.insertion == p.cur.offset {
@@ -56,7 +57,7 @@ fn parse_source(src: text, recoverable: bool) -> text !{alloc, panic} {
     } else {
         diagnostic_text(" expected underscore found assign", p.insertion, p.insertion + 1_usize)
     };
-    text::concat(text::concat(insertion, text::concat(found, "\n")), nodes)
+    text::concat(text::concat(insertion, text::concat(found, "\n")), tree)
 }
 
 // Start at the first token.
@@ -92,58 +93,55 @@ pub fn expect(src: text, inout p: Parser, kind: text) !{alloc, panic} {
     if !consume(src, inout p, kind) { reject(inout p); };
 }
 
-fn parse_name(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
+fn parse_name(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
     expect(src, inout p, "token identifier");
-    builder_append_owned(take nodes, "identifier\n")
+    builder_append_owned(inout out, "identifier\n");
 }
 
 // Consume a whole path. The caller emits its final identifier and path
 // together with the enclosing node when there are no more children.
-pub fn parse_path_prefix(src: text, inout p: Parser, take nodes: StringBuilder, group: bool) -> StringBuilder !{alloc, panic} {
+pub fn parse_path_prefix(src: text, inout p: Parser, inout out: StringBuilder, group: bool) !{alloc, panic} {
     expect(src, inout p, "token identifier");
-    var out = take nodes;
     while p.kind == "token path_separator" {
         if group {
             var cur = p.cur;
             if next_token(src, inout cur) == "token left_brace" { break; };
         };
         bump(src, inout p);
-        out = builder_append_owned(take out, "identifier\n");
+        builder_append_owned(inout out, "identifier\n");
         expect(src, inout p, "token identifier");
     };
-    take out
 }
 
-pub fn parse_use(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
-    var out = parse_path_prefix(src, inout p, take nodes, true);
-    out = builder_append_owned(take out, "identifier\npath\n");
+pub fn parse_use(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
+    parse_path_prefix(src, inout p, inout out, true);
+    builder_append_owned(inout out, "identifier\npath\n");
     if consume(src, inout p, "token kw_as") {
-        out = parse_name(src, inout p, take out);
+        parse_name(src, inout p, inout out);
     } else if consume(src, inout p, "token path_separator") {
         expect(src, inout p, "token left_brace");
         loop {
-            out = parse_name(src, inout p, take out);
+            parse_name(src, inout p, inout out);
             if consume(src, inout p, "token kw_as") {
-                out = parse_name(src, inout p, take out);
+                parse_name(src, inout p, inout out);
             };
-            out = builder_append_owned(take out, "use_item\n");
+            builder_append_owned(inout out, "use_item\n");
             if !consume(src, inout p, "token comma") { break; };
             if p.kind == "token right_brace" { break; };
         };
         expect(src, inout p, "token right_brace");
     };
     expect(src, inout p, "token semicolon");
-    builder_append_owned(take out, "use_decl\n")
+    builder_append_owned(inout out, "use_decl\n");
 }
 
 // A lexical >> closes two nested type applications. Keep a virtual > in
 // lookahead after the first close. Elsewhere >> remains one shift token.
-fn parse_angles(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, names: bool) -> StringBuilder !{alloc, panic} {
-    var out = take nodes;
-    if !consume(src, inout p, "token less") { return take out; };
+fn parse_angles(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, names: bool) !{alloc, panic} {
+    if !consume(src, inout p, "token less") { return; };
     loop {
-        if names { out = parse_name(src, inout p, take out); }
-        else { out = parse_type(src, inout p, take out, depth); };
+        if names { parse_name(src, inout p, inout out); }
+        else { parse_type(src, inout p, inout out, depth); };
         if !consume(src, inout p, "token comma") { break; };
         if p.kind == "token greater" || p.kind == "token shift_right" { break; };
     };
@@ -151,48 +149,46 @@ fn parse_angles(src: text, inout p: Parser, take nodes: StringBuilder, depth: us
         p = Parser { before: p.before, cur: p.cur, kind: "token greater", start: p.start + 1_usize,
                      recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
     } else { expect(src, inout p, "token greater"); };
-    builder_append_owned(take out, if names { "generic_params\n" } else { "type_arguments\n" })
+    builder_append_owned(inout out, if names { "generic_params\n" } else { "type_arguments\n" });
 }
 
-fn parse_parameters(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, named: bool) -> StringBuilder !{alloc, panic} {
-    var out = take nodes;
+fn parse_parameters(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, named: bool) !{alloc, panic} {
     expect(src, inout p, "token left_paren");
     if p.kind != "token right_paren" {
         loop {
             if p.kind == "token kw_inout" || p.kind == "token kw_take" || p.kind == "token kw_read" {
                 bump(src, inout p);
-                out = builder_append_owned(take out, "access_mode\n");
+                builder_append_owned(inout out, "access_mode\n");
             };
             if named {
-                out = parse_name(src, inout p, take out);
+                parse_name(src, inout p, inout out);
                 expect(src, inout p, "token colon");
             };
-            out = parse_type(src, inout p, take out, depth);
-            out = builder_append_owned(take out, if named { "parameter\n" } else { "parameter_type\n" });
+            parse_type(src, inout p, inout out, depth);
+            builder_append_owned(inout out, if named { "parameter\n" } else { "parameter_type\n" });
             if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
         };
-        out = builder_append_owned(take out, if named { "parameter_list\n" } else { "parameter_type_list\n" });
+        builder_append_owned(inout out, if named { "parameter_list\n" } else { "parameter_type_list\n" });
     };
     expect(src, inout p, "token right_paren");
     if named {
         if consume(src, inout p, "token thin_arrow") {
-            out = parse_type(src, inout p, take out, depth);
+            parse_type(src, inout p, inout out, depth);
         };
     } else {
         expect(src, inout p, "token thin_arrow");
-        out = parse_type(src, inout p, take out, depth);
+        parse_type(src, inout p, inout out, depth);
     };
     if consume(src, inout p, "token bang") {
         expect(src, inout p, "token left_brace");
         while p.kind != "token right_brace" {
             if !consume(src, inout p, "token kw_panic") { expect(src, inout p, "token identifier"); };
-            out = builder_append_owned(take out, "effect_name\n");
+            builder_append_owned(inout out, "effect_name\n");
             if !consume(src, inout p, "token comma") { break; };
         };
         expect(src, inout p, "token right_brace");
-        out = builder_append_owned(take out, "effect_clause\n");
+        builder_append_owned(inout out, "effect_clause\n");
     };
-    take out
 }
 
 // The parser stops before an unbounded recursive descent. Sequential
@@ -203,126 +199,122 @@ fn too_deep(inout p: Parser, depth: usize) -> bool {
     p.kind == "token error"
 }
 
-fn parse_type(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize) -> StringBuilder !{alloc, panic} {
-    if too_deep(inout p, depth) { return take nodes; };
-    var out = take nodes;
+fn parse_type(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+    if too_deep(inout p, depth) { return; };
     let next = depth + 1_usize;
     if consume(src, inout p, "token kw_fn") {
-        out = parse_parameters(src, inout p, take out, next, false);
-        return builder_append_owned(take out, "function_type\ntype\n");
+        parse_parameters(src, inout p, inout out, next, false);
+        builder_append_owned(inout out, "function_type\ntype\n"); return;
     };
     if p.kind == "token identifier" {
-        out = parse_path_prefix(src, inout p, take out, false);
+        parse_path_prefix(src, inout p, inout out, false);
         if p.kind != "token less" {
-            return builder_append_owned(take out, "identifier\npath\nprimary_type\ntype\n");
+            builder_append_owned(inout out, "identifier\npath\nprimary_type\ntype\n"); return;
         };
-        out = builder_append_owned(take out, "identifier\npath\n");
-        out = parse_angles(src, inout p, take out, next, false);
+        builder_append_owned(inout out, "identifier\npath\n");
+        parse_angles(src, inout p, inout out, next, false);
     } else if consume(src, inout p, "token left_paren") {
         if p.kind != "token right_paren" {
-            out = parse_type(src, inout p, take out, next);
+            parse_type(src, inout p, inout out, next);
             expect(src, inout p, "token comma");
             while p.kind != "token right_paren" {
-                out = parse_type(src, inout p, take out, next);
+                parse_type(src, inout p, inout out, next);
                 if !consume(src, inout p, "token comma") { break; };
             };
         };
         expect(src, inout p, "token right_paren");
-        out = builder_append_owned(take out, "tuple_type\n");
+        builder_append_owned(inout out, "tuple_type\n");
     } else if consume(src, inout p, "token left_bracket") {
-        out = parse_type(src, inout p, take out, next);
+        parse_type(src, inout p, inout out, next);
         expect(src, inout p, "token semicolon");
         expect(src, inout p, "token integer_literal");
         expect(src, inout p, "token right_bracket");
-        out = builder_append_owned(take out, "integer_literal\narray_type\n");
+        builder_append_owned(inout out, "integer_literal\narray_type\n");
     } else { expect(src, inout p, "token underscore"); };
-    builder_append_owned(take out, "primary_type\ntype\n")
+    builder_append_owned(inout out, "primary_type\ntype\n");
 }
 
-fn parse_fields(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
-    var out = take nodes;
+fn parse_fields(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
     expect(src, inout p, "token left_brace");
     while p.kind != "token right_brace" && p.kind != "token error" {
         consume(src, inout p, "token kw_pub");
-        out = parse_name(src, inout p, take out);
+        parse_name(src, inout p, inout out);
         expect(src, inout p, "token colon");
-        out = parse_type(src, inout p, take out, 0_usize);
+        parse_type(src, inout p, inout out, 0_usize);
         expect(src, inout p, "token comma");
-        out = builder_append_owned(take out, "field_decl\n");
+        builder_append_owned(inout out, "field_decl\n");
     };
     expect(src, inout p, "token right_brace");
-    take out
 }
 
-fn parse_variants(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
-    var out = take nodes;
+fn parse_variants(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
     expect(src, inout p, "token left_brace");
     while p.kind != "token right_brace" && p.kind != "token error" {
-        out = parse_name(src, inout p, take out);
+        parse_name(src, inout p, inout out);
         if consume(src, inout p, "token left_paren") {
             if p.kind != "token right_paren" {
                 loop {
-                    out = parse_type(src, inout p, take out, 0_usize);
+                    parse_type(src, inout p, inout out, 0_usize);
                     if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
                 };
-                out = builder_append_owned(take out, "type_list\n");
+                builder_append_owned(inout out, "type_list\n");
             };
             expect(src, inout p, "token right_paren");
         } else if p.kind == "token left_brace" {
-            out = parse_fields(src, inout p, take out);
+            parse_fields(src, inout p, inout out);
         };
         expect(src, inout p, "token comma");
-        out = builder_append_owned(take out, "variant_decl\n");
+        builder_append_owned(inout out, "variant_decl\n");
     };
     expect(src, inout p, "token right_brace");
-    builder_append_owned(take out, "enum_decl\n")
+    builder_append_owned(inout out, "enum_decl\n");
 }
 
-pub fn parse_item(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
+pub fn parse_item(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
     let constant = p.kind == "token kw_const";
     let structure = p.kind == "token kw_struct";
     let variants = p.kind == "token kw_enum";
     let alias = p.kind == "token kw_type";
     if !constant && !structure && !variants && !alias && p.kind != "token kw_fn" {
         reject(inout p);
-        return take nodes;
+        return;
     };
     bump(src, inout p);
-    var out = parse_name(src, inout p, take nodes);
+    parse_name(src, inout p, inout out);
     if constant {
         expect(src, inout p, "token colon");
-        out = parse_type(src, inout p, take out, 0_usize);
+        parse_type(src, inout p, inout out, 0_usize);
         expect(src, inout p, "token assign");
-        out = parse_expression(src, inout p, take out, 0_usize, true);
+        parse_expression(src, inout p, inout out, 0_usize, true);
         if p.recoverable && p.kind == "token eof" {
             p = Parser { before: p.before, cur: p.cur, kind: "token eof", start: p.start,
                          recoverable: false, holes: p.holes, insertion: p.start };
         } else {
             expect(src, inout p, "token semicolon");
         };
-        return builder_append_owned(take out, "const_decl\n");
+        builder_append_owned(inout out, "const_decl\n"); return;
     };
-    out = parse_angles(src, inout p, take out, 0_usize, true);
+    parse_angles(src, inout p, inout out, 0_usize, true);
     if structure {
-        out = parse_fields(src, inout p, take out);
-        return builder_append_owned(take out, "struct_decl\n");
+        parse_fields(src, inout p, inout out);
+        builder_append_owned(inout out, "struct_decl\n"); return;
     };
-    if variants { return parse_variants(src, inout p, take out); };
+    if variants { parse_variants(src, inout p, inout out); return; };
     if alias {
         expect(src, inout p, "token assign");
-        out = parse_type(src, inout p, take out, 0_usize);
+        parse_type(src, inout p, inout out, 0_usize);
         expect(src, inout p, "token semicolon");
-        return builder_append_owned(take out, "type_alias\n");
+        builder_append_owned(inout out, "type_alias\n"); return;
     };
-    out = parse_parameters(src, inout p, take out, 0_usize, true);
+    parse_parameters(src, inout p, inout out, 0_usize, true);
     while p.kind == "token kw_requires" || p.kind == "token kw_ensures" {
         bump(src, inout p);
-        out = parse_binary(src, inout p, take out, 0_usize, true, 1_u8);
-        out = builder_append_owned(take out, "contract_expression\ncontract_clause\n");
+        parse_binary(src, inout p, inout out, 0_usize, true, 1_u8);
+        builder_append_owned(inout out, "contract_expression\ncontract_clause\n");
         expect(src, inout p, "token semicolon");
     };
-    out = parse_block(src, inout p, take out, 0_usize);
-    builder_append_owned(take out, "function_decl\n")
+    parse_block(src, inout p, inout out, 0_usize);
+    builder_append_owned(inout out, "function_decl\n");
 }
 
 fn literal_kind(kind: text) -> bool {
@@ -331,70 +323,67 @@ fn literal_kind(kind: text) -> bool {
         kind == "token character_literal" || kind == "token text_literal"
 }
 
-fn parse_literal(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
+fn parse_literal(src: text, inout p: Parser, inout out: StringBuilder) !{alloc, panic} {
     let kinds = if p.kind == "token integer_literal" { "integer_literal\nliteral\n" }
         else if p.kind == "token float_literal" { "float_literal\nliteral\n" }
         else if p.kind == "token character_literal" { "char_literal\nliteral\n" }
         else if p.kind == "token text_literal" { "text_literal\nliteral\n" }
         else { "literal\n" };
     bump(src, inout p);
-    builder_append_owned(take nodes, take kinds)
+    builder_append_owned(inout out, take kinds);
 }
 
-fn parse_patterns(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, tuple: bool) -> StringBuilder !{alloc, panic} {
-    var out = take nodes;
+fn parse_patterns(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, tuple: bool) !{alloc, panic} {
     if p.kind != "token right_paren" {
-        out = parse_pattern(src, inout p, take out, depth);
+        parse_pattern(src, inout p, inout out, depth);
         if tuple && p.kind != "token comma" { reject(inout p); };
         while consume(src, inout p, "token comma") && p.kind != "token right_paren" {
-            out = parse_pattern(src, inout p, take out, depth);
+            parse_pattern(src, inout p, inout out, depth);
         };
     };
     expect(src, inout p, "token right_paren");
-    take out
 }
 
-fn parse_pattern(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize) -> StringBuilder !{alloc, panic} {
-    if too_deep(inout p, depth) { return take nodes; };
+fn parse_pattern(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+    if too_deep(inout p, depth) { return; };
     let next = depth + 1_usize;
-    var out = take nodes;
     if literal_kind(p.kind) {
-        out = parse_literal(src, inout p, take out);
+        parse_literal(src, inout p, inout out);
     } else if consume(src, inout p, "token left_paren") {
-        out = parse_patterns(src, inout p, take out, next, true);
-        out = builder_append_owned(take out, "tuple_pattern\n");
+        parse_patterns(src, inout p, inout out, next, true);
+        builder_append_owned(inout out, "tuple_pattern\n");
     } else if p.kind == "token identifier" {
-        out = parse_name(src, inout p, take out);
+        parse_name(src, inout p, inout out);
         let qualified = p.kind == "token path_separator";
         while consume(src, inout p, "token path_separator") {
-            out = parse_name(src, inout p, take out);
+            parse_name(src, inout p, inout out);
         };
         if consume(src, inout p, "token left_brace") {
-            out = builder_append_owned(take out, "path\n");
+            builder_append_owned(inout out, "path\n");
             while p.kind != "token right_brace" {
                 if consume(src, inout p, "token dot_dot") {
                     consume(src, inout p, "token comma");
-                    out = builder_append_owned(take out, "record_rest_pattern\n");
+                    builder_append_owned(inout out, "record_rest_pattern\n");
                     break;
                 };
-                out = parse_name(src, inout p, take out);
+                parse_name(src, inout p, inout out);
                 if consume(src, inout p, "token colon") {
-                    out = parse_pattern(src, inout p, take out, next);
+                    parse_pattern(src, inout p, inout out, next);
                 };
-                out = builder_append_owned(take out, "field_pattern\n");
+                builder_append_owned(inout out, "field_pattern\n");
                 if !consume(src, inout p, "token comma") { break; };
             };
             expect(src, inout p, "token right_brace");
-            out = builder_append_owned(take out, "record_pattern\n");
+            builder_append_owned(inout out, "record_pattern\n");
         } else if qualified {
-            out = builder_append_owned(take out, "qualified_path\n");
+            builder_append_owned(inout out, "qualified_path\n");
             if consume(src, inout p, "token left_paren") {
-                out = parse_patterns(src, inout p, take out, next, false);
+                parse_patterns(src, inout p, inout out, next, false);
             };
-            out = builder_append_owned(take out, "variant_pattern\n");
+            builder_append_owned(inout out, "variant_pattern\n");
         };
     } else { expect(src, inout p, "token underscore"); };
-    builder_append_owned(take out, "pattern\n")
+    builder_append_owned(inout out, "pattern\n");
 }
 
 // Only a place can begin an assignment. Inspect brackets using the lexer
@@ -419,24 +408,23 @@ fn starts_assignment(src: text, p: Parser) -> bool !{alloc, panic} {
     }
 }
 
-fn parse_place(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize) -> StringBuilder !{alloc, panic} {
-    var out = parse_name(src, inout p, take nodes);
+fn parse_place(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+    parse_name(src, inout p, inout out);
     loop {
         if consume(src, inout p, "token dot") {
-            out = parse_name(src, inout p, take out);
+            parse_name(src, inout p, inout out);
         } else if consume(src, inout p, "token left_bracket") {
-            out = parse_expression(src, inout p, take out, depth, true);
+            parse_expression(src, inout p, inout out, depth, true);
             expect(src, inout p, "token right_bracket");
         } else { break; };
     };
-    builder_append_owned(take out, "place\n")
+    builder_append_owned(inout out, "place\n");
 }
 
-fn parse_block(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize) -> StringBuilder !{alloc, panic} {
-    if too_deep(inout p, depth) { return take nodes; };
+fn parse_block(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+    if too_deep(inout p, depth) { return; };
     expect(src, inout p, "token left_brace");
     let next = depth + 1_usize;
-    var out = take nodes;
     while p.kind != "token right_brace" && p.kind != "token error" {
         if p.kind == "token kw_let" || p.kind == "token kw_var" {
             let mutable = p.kind == "token kw_var";
@@ -445,127 +433,126 @@ fn parse_block(src: text, inout p: Parser, take nodes: StringBuilder, depth: usi
             if p.recoverable && p.kind == "token assign" && !too_deep(inout p, next) {
                 p = Parser { before: p.before, cur: p.cur, kind: "token assign", start: p.start,
                              recoverable: false, holes: p.holes, insertion: p.start };
-                out = builder_append_owned(take out, "pattern\n");
+                builder_append_owned(inout out, "pattern\n");
             } else {
-                out = parse_pattern(src, inout p, take out, next);
+                parse_pattern(src, inout p, inout out, next);
             };
             if consume(src, inout p, "token colon") {
-                out = parse_type(src, inout p, take out, next);
+                parse_type(src, inout p, inout out, next);
             };
             expect(src, inout p, "token assign");
-            out = parse_expression(src, inout p, take out, next, true);
-            out = builder_append_owned(take out, if mutable { "var_statement\nstatement\n" } else { "let_statement\nstatement\n" });
+            parse_expression(src, inout p, inout out, next, true);
+            builder_append_owned(inout out, if mutable { "var_statement\nstatement\n" } else { "let_statement\nstatement\n" });
         } else if p.kind == "token kw_return" || p.kind == "token kw_break" {
             let returns = p.kind == "token kw_return";
             bump(src, inout p);
             if p.kind != "token semicolon" {
-                out = parse_expression(src, inout p, take out, next, true);
+                parse_expression(src, inout p, inout out, next, true);
             };
-            out = builder_append_owned(take out, if returns { "return_statement\nstatement\n" } else { "break_statement\nstatement\n" });
+            builder_append_owned(inout out, if returns { "return_statement\nstatement\n" } else { "break_statement\nstatement\n" });
         } else if consume(src, inout p, "token kw_continue") {
-            out = builder_append_owned(take out, "continue_statement\nstatement\n");
+            builder_append_owned(inout out, "continue_statement\nstatement\n");
         } else if starts_assignment(src, p) {
-            out = parse_place(src, inout p, take out, next);
+            parse_place(src, inout p, inout out, next);
             expect(src, inout p, "token assign");
-            out = parse_expression(src, inout p, take out, next, true);
-            out = builder_append_owned(take out, "assignment_statement\nstatement\n");
+            parse_expression(src, inout p, inout out, next, true);
+            builder_append_owned(inout out, "assignment_statement\nstatement\n");
         } else {
-            out = parse_expression(src, inout p, take out, next, true);
+            parse_expression(src, inout p, inout out, next, true);
             if p.kind == "token right_brace" { break; };
-            out = builder_append_owned(take out, "expression_statement\nstatement\n");
+            builder_append_owned(inout out, "expression_statement\nstatement\n");
         };
         expect(src, inout p, "token semicolon");
     };
     expect(src, inout p, "token right_brace");
-    builder_append_owned(take out, "block\n")
+    builder_append_owned(inout out, "block\n");
 }
 
-fn parse_primary(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, record: bool) -> StringBuilder !{alloc, panic} {
-    var out = take nodes;
+fn parse_primary(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool) !{alloc, panic} {
     if literal_kind(p.kind) {
-        out = parse_literal(src, inout p, take out);
+        parse_literal(src, inout p, inout out);
     } else if p.kind == "token identifier" {
-        out = parse_path_prefix(src, inout p, take out, false);
+        parse_path_prefix(src, inout p, inout out, false);
         if record && consume(src, inout p, "token left_brace") {
-            out = builder_append_owned(take out, "identifier\npath\n");
+            builder_append_owned(inout out, "identifier\npath\n");
             while p.kind != "token right_brace" {
-                out = parse_name(src, inout p, take out);
+                parse_name(src, inout p, inout out);
                 if consume(src, inout p, "token colon") {
-                    out = parse_expression(src, inout p, take out, depth, true);
+                    parse_expression(src, inout p, inout out, depth, true);
                 };
-                out = builder_append_owned(take out, "field_init\n");
+                builder_append_owned(inout out, "field_init\n");
                 if !consume(src, inout p, "token comma") { break; };
             };
             expect(src, inout p, "token right_brace");
-            return builder_append_owned(take out, "record_initializer\npath_primary\nprimary\n");
+            builder_append_owned(inout out, "record_initializer\npath_primary\nprimary\n"); return;
         };
-        return builder_append_owned(take out, "identifier\npath\npath_primary\nprimary\n");
+        builder_append_owned(inout out, "identifier\npath\npath_primary\nprimary\n"); return;
     } else if consume(src, inout p, "token left_paren") {
         while p.kind != "token right_paren" {
-            out = parse_expression(src, inout p, take out, depth, true);
+            parse_expression(src, inout p, inout out, depth, true);
             if !consume(src, inout p, "token comma") { break; };
         };
         expect(src, inout p, "token right_paren");
-        out = builder_append_owned(take out, "tuple_or_group\n");
+        builder_append_owned(inout out, "tuple_or_group\n");
     } else if consume(src, inout p, "token left_bracket") {
         var repeated = false;
         if p.kind != "token right_bracket" {
-            out = parse_expression(src, inout p, take out, depth, true);
+            parse_expression(src, inout p, inout out, depth, true);
             if consume(src, inout p, "token semicolon") {
                 repeated = true;
                 expect(src, inout p, "token integer_literal");
             } else {
                 while consume(src, inout p, "token comma") && p.kind != "token right_bracket" {
-                    out = parse_expression(src, inout p, take out, depth, true);
+                    parse_expression(src, inout p, inout out, depth, true);
                 };
             };
         };
         expect(src, inout p, "token right_bracket");
-        out = builder_append_owned(take out, if repeated { "integer_literal\narray_repeat_expression\n" } else { "array_expression\n" });
+        builder_append_owned(inout out, if repeated { "integer_literal\narray_repeat_expression\n" } else { "array_expression\n" });
     } else if p.kind == "token left_brace" {
-        out = parse_block(src, inout p, take out, depth);
+        parse_block(src, inout p, inout out, depth);
     } else if p.holes && consume(src, inout p, "token question") {
-        if p.kind == "token identifier" { out = parse_name(src, inout p, take out); };
-        out = builder_append_owned(take out, "typed_hole\n");
+        if p.kind == "token identifier" { parse_name(src, inout p, inout out); };
+        builder_append_owned(inout out, "typed_hole\n");
     } else if p.kind == "token kw_assert" || p.kind == "token kw_panic" {
         bump(src, inout p);
         expect(src, inout p, "token left_paren");
-        out = parse_expression(src, inout p, take out, depth, true);
+        parse_expression(src, inout p, inout out, depth, true);
         expect(src, inout p, "token right_paren");
     } else { reject(inout p); };
-    builder_append_owned(take out, "primary\n")
+    builder_append_owned(inout out, "primary\n");
 }
 
-fn parse_operand(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, record: bool) -> StringBuilder !{alloc, panic} {
+fn parse_operand(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool) !{alloc, panic} {
     while p.kind == "token kw_take" || p.kind == "token bang" || p.kind == "token minus" || p.kind == "token tilde" {
         bump(src, inout p);
     };
-    var out = parse_primary(src, inout p, take nodes, depth, record);
+    parse_primary(src, inout p, inout out, depth, record);
     loop {
         if consume(src, inout p, "token left_paren") {
             let arguments = p.kind != "token right_paren";
             if arguments {
                 loop {
                     consume(src, inout p, "token kw_inout");
-                    out = parse_expression(src, inout p, take out, depth, true);
-                    out = builder_append_owned(take out, "argument\n");
+                    parse_expression(src, inout p, inout out, depth, true);
+                    builder_append_owned(inout out, "argument\n");
                     if !consume(src, inout p, "token comma") || p.kind == "token right_paren" { break; };
                 };
             };
             expect(src, inout p, "token right_paren");
-            out = builder_append_owned(take out, if arguments { "argument_list\ncall_suffix\n" } else { "call_suffix\n" });
+            builder_append_owned(inout out, if arguments { "argument_list\ncall_suffix\n" } else { "call_suffix\n" });
         } else if consume(src, inout p, "token dot") {
             expect(src, inout p, "token identifier");
-            out = builder_append_owned(take out, "identifier\nfield_suffix\n");
+            builder_append_owned(inout out, "identifier\nfield_suffix\n");
         } else if consume(src, inout p, "token left_bracket") {
-            out = parse_expression(src, inout p, take out, depth, true);
+            parse_expression(src, inout p, inout out, depth, true);
             expect(src, inout p, "token right_bracket");
-            out = builder_append_owned(take out, "index_suffix\n");
+            builder_append_owned(inout out, "index_suffix\n");
         } else if consume(src, inout p, "token question") {
-            out = builder_append_owned(take out, "try_suffix\n");
+            builder_append_owned(inout out, "try_suffix\n");
         } else { break; };
     };
-    builder_append_owned(take out, "postfix\nunary\n")
+    builder_append_owned(inout out, "postfix\nunary\n");
 }
 
 fn precedence(kind: text) -> u8 {
@@ -585,24 +572,23 @@ fn precedence(kind: text) -> u8 {
 
 // The concrete grammar wraps even a single operand at each precedence
 // level. Close the common full chain in one fragment to avoid ten appends.
-fn close_levels(take nodes: StringBuilder, high: u8, low: u8) -> StringBuilder !{alloc, panic} {
+fn close_levels(inout out: StringBuilder, high: u8, low: u8) !{alloc, panic} {
     if high == 10_u8 && low == 0_u8 {
-        return builder_append_owned(take nodes, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\ncomparison\nequality\nlogical_and\nlogical_or\n");
+        builder_append_owned(inout out, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\ncomparison\nequality\nlogical_and\nlogical_or\n"); return;
     };
-    var out = take nodes;
     var i = high;
     // A comparison or logical operator closes the arithmetic and bitwise
     // levels together. A complete arithmetic expression ends in the same run.
     if i == 10_u8 && low <= 4_u8 {
-        out = builder_append_owned(take out, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\n");
+        builder_append_owned(inout out, "multiplicative\nadditive\nshift\nbit_and\nbit_xor\nbit_or\n");
         i = 4_u8;
     } else if i == 9_u8 && low <= 4_u8 {
-        out = builder_append_owned(take out, "additive\nshift\nbit_and\nbit_xor\nbit_or\n");
+        builder_append_owned(inout out, "additive\nshift\nbit_and\nbit_xor\nbit_or\n");
         i = 4_u8;
     };
     while i > low {
         if i == 4_u8 && low == 0_u8 {
-            return builder_append_owned(take out, "comparison\nequality\nlogical_and\nlogical_or\n");
+            builder_append_owned(inout out, "comparison\nequality\nlogical_and\nlogical_or\n"); return;
         };
         let label = match i {
             10_u8 => "multiplicative\n", 9_u8 => "additive\n", 8_u8 => "shift\n",
@@ -610,78 +596,76 @@ fn close_levels(take nodes: StringBuilder, high: u8, low: u8) -> StringBuilder !
             4_u8 => "comparison\n", 3_u8 => "equality\n", 2_u8 => "logical_and\n",
             _ => "logical_or\n",
         };
-        out = builder_append_owned(take out, take label);
+        builder_append_owned(inout out, take label);
         i = i - 1_u8;
     };
-    take out
 }
 
 // Only operators binding tighter than the current one enter the right
 // operand. Equal precedence stays in this loop as a single flat node.
-fn parse_binary(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, record: bool, minimum: u8) -> StringBuilder !{alloc, panic} {
-    if too_deep(inout p, depth) { return take nodes; };
+fn parse_binary(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool, minimum: u8) !{alloc, panic} {
+    if too_deep(inout p, depth) { return; };
     let next = depth + 1_usize;
-    var out = parse_operand(src, inout p, take nodes, next, record);
+    parse_operand(src, inout p, inout out, next, record);
     var level = 10_u8;
     loop {
         let op = precedence(p.kind);
         if op < minimum {
             let stop = minimum - 1_u8;
-            return close_levels(take out, level, stop);
+            close_levels(inout out, level, stop); return;
         };
-        out = close_levels(take out, level, op);
+        close_levels(inout out, level, op);
         level = op;
         bump(src, inout p);
         let tighter = op + 1_u8;
-        out = parse_binary(src, inout p, take out, next, record, tighter);
+        parse_binary(src, inout p, inout out, next, record, tighter);
     }
 }
 
-fn parse_if(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize) -> StringBuilder !{alloc, panic} {
-    if too_deep(inout p, depth) { return take nodes; };
+fn parse_if(src: text, inout p: Parser, inout out: StringBuilder, depth: usize) !{alloc, panic} {
+    if too_deep(inout p, depth) { return; };
     let next = depth + 1_usize;
-    var out = parse_expression(src, inout p, take nodes, next, false);
-    out = parse_block(src, inout p, take out, next);
+    parse_expression(src, inout p, inout out, next, false);
+    parse_block(src, inout p, inout out, next);
     if consume(src, inout p, "token kw_else") {
         if consume(src, inout p, "token kw_if") {
-            out = parse_if(src, inout p, take out, next);
+            parse_if(src, inout p, inout out, next);
         } else {
-            out = parse_block(src, inout p, take out, next);
+            parse_block(src, inout p, inout out, next);
         };
     };
-    builder_append_owned(take out, "if_expression\n")
+    builder_append_owned(inout out, "if_expression\n");
 }
 
-fn parse_expression(src: text, inout p: Parser, take nodes: StringBuilder, depth: usize, record: bool) -> StringBuilder !{alloc, panic} {
-    if too_deep(inout p, depth) { return take nodes; };
+fn parse_expression(src: text, inout p: Parser, inout out: StringBuilder, depth: usize, record: bool) !{alloc, panic} {
+    if too_deep(inout p, depth) { return; };
     let next = depth + 1_usize;
-    var out = take nodes;
     if consume(src, inout p, "token kw_if") {
-        out = parse_if(src, inout p, take out, depth);
+        parse_if(src, inout p, inout out, depth);
     } else if consume(src, inout p, "token kw_match") {
-        out = parse_expression(src, inout p, take out, next, false);
+        parse_expression(src, inout p, inout out, next, false);
         expect(src, inout p, "token left_brace");
         while p.kind != "token right_brace" && p.kind != "token error" {
-            out = parse_pattern(src, inout p, take out, next);
+            parse_pattern(src, inout p, inout out, next);
             if consume(src, inout p, "token kw_if") {
-                out = parse_expression(src, inout p, take out, next, true);
+                parse_expression(src, inout p, inout out, next, true);
             };
             expect(src, inout p, "token fat_arrow");
-            out = parse_expression(src, inout p, take out, next, true);
+            parse_expression(src, inout p, inout out, next, true);
             expect(src, inout p, "token comma");
-            out = builder_append_owned(take out, "match_arm\n");
+            builder_append_owned(inout out, "match_arm\n");
         };
         expect(src, inout p, "token right_brace");
-        out = builder_append_owned(take out, "match_expression\n");
+        builder_append_owned(inout out, "match_expression\n");
     } else if consume(src, inout p, "token kw_loop") {
-        out = parse_block(src, inout p, take out, next);
-        out = builder_append_owned(take out, "loop_expression\n");
+        parse_block(src, inout p, inout out, next);
+        builder_append_owned(inout out, "loop_expression\n");
     } else if consume(src, inout p, "token kw_while") {
-        out = parse_expression(src, inout p, take out, next, false);
-        out = parse_block(src, inout p, take out, next);
-        out = builder_append_owned(take out, "while_expression\n");
+        parse_expression(src, inout p, inout out, next, false);
+        parse_block(src, inout p, inout out, next);
+        builder_append_owned(inout out, "while_expression\n");
     } else {
-        out = parse_binary(src, inout p, take out, depth, record, 1_u8);
+        parse_binary(src, inout p, inout out, depth, record, 1_u8);
     };
-    builder_append_owned(take out, "expression\n")
+    builder_append_owned(inout out, "expression\n");
 }

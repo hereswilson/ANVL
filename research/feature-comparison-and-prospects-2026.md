@@ -1617,8 +1617,10 @@ and all speedups below are the authors' own. To judge them we timed ANVL
 ### Evidence for seven open language choices, 2026-12-25
 
 [Decision 0056](../spec/decisions/0056-refuse-four-silent-mistakes.md) settled the
-first five. The last two were [tried on a branch](#two-trials-2026-12-25) and wait
-for the owner. The Rust results come from compiling each pattern with `rustc`
+first five. The last two were [tried on a branch](#two-trials-2026-12-25).
+[Decision 0057](../spec/decisions/0057-give-an-inout-value-back.md) then adopted the
+sixth. Text positions still count characters, and an index makes them cheap to
+reach. The Rust results come from compiling each pattern with `rustc`
 1.100.1. The last column counts the 693 `.anvl` files in this repository.
 
 | Choice | Evidence | What it touches here |
@@ -1633,7 +1635,8 @@ for the owner. The Rust results come from compiling each pattern with `rustc`
 
 ### Two trials, 2026-12-25
 
-Both are on the branch `codex/trial-inout-text-index`. Neither is part of ANVL yet.
+Both were built on the branch `codex/trial-inout-text-index`. The owner adopted them
+the same day ([Decision 0057](../spec/decisions/0057-give-an-inout-value-back.md)).
 Timings are medians on one Windows computer.
 
 **An index for texts that are read out of order.** The goal was that jumping costs
@@ -1658,7 +1661,9 @@ resolver and the three collections they use:
 
 - All 122 `x = f(take x)` statements left the parser. The parser and the resolver
   together went from 340 uses of `take` to 49 and lost 48 of 944 lines of code. The
-  collections and the scanner grew by 14.
+  collections and the scanner grew by 14, because the trial kept the old functions
+  behind new ones. The adopted library calls itself with `inout` directly. It is
+  shorter than before, and the interpreter runs it about 8% faster.
 - A lookup no longer returns the map beside its answer, so
   `match map_get(take names, key, ...) { (rest, found) => { names = take rest; ... } }`
   becomes `map_get(inout names, key, ...)`.

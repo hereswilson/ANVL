@@ -9738,21 +9738,24 @@ fn verify_terminator_types(
         .parameters
         .iter()
         .zip(signature.parameter_modes.iter())
-        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
-        .map(|(ty, _)| ty)
+        .zip(signature.parameter_ownerships.iter())
+        .filter(|((_, mode), _)| **mode == RuntimeParameterMode::Inout)
+        .map(|((ty, _), ownership)| (ty, *ownership))
         .collect::<Vec<_>>();
     let matches_inout = |values: &[ValueId], empty: &[u32]| -> Result<bool, VerificationError> {
+        // Taking a copied value leaves it in place, so only an owned one is ever empty.
         if values.len() + empty.len() != inout_types.len()
             || !empty.windows(2).all(|pair| pair[0] < pair[1])
-            || empty
-                .last()
-                .is_some_and(|last| *last as usize >= inout_types.len())
+            || !empty.iter().all(|ordinal| {
+                let lent = inout_types.get(*ordinal as usize);
+                lent.is_some_and(|(_, ownership)| *ownership == Ownership::Affine)
+            })
         {
             return Ok(false);
         }
         let expected = inout_types.iter().enumerate();
         let expected = expected.filter(|(ordinal, _)| !empty.contains(&(*ordinal as u32)));
-        for (value, (_, expected)) in values.iter().zip(expected) {
+        for (value, (_, (expected, _))) in values.iter().zip(expected) {
             if type_of(value)? != *expected {
                 return Ok(false);
             }

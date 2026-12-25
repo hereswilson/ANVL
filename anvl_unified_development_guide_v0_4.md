@@ -743,7 +743,8 @@ parent can derive only shared children, while an exclusive parent can derive
 shared or exclusive children inside its footprint. O4003 reports mutation or
 exclusive reborrow through `read`, O4004 reports the earliest conflicting
 later access with causal modes and normalized places, O4005 reports affine
-transfer through an access, and O4007 remains the general invalid-target code.
+transfer through a `read` access, and O4007 remains the general invalid-target
+code. Decision 0057 later let a function take an `inout` value and give it back.
 
 Normalized places distinguish roots, fields, and successful bounded static
 fixed-array indices. Different fields and unequal known indices are disjoint;
@@ -1090,11 +1091,11 @@ Core-0 adopts a value model with affine ownership and second-class access. This 
 | --- | --- |
 
 
-| OWN-003 | Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, the value of an `if` branch or `match` arm that anything uses, even if only to read it, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002. |
+| OWN-003 | Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, the value of an `if` branch or `match` arm that anything uses, even if only to read it, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until a `var` or an `inout` parameter is reassigned. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002. |
 | --- | --- |
 
 
-| OWN-004 | No partial moves. `take` may name an entire local, parameter owned by `take`, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0; that is O4006 and leaves the root unchanged. A consuming match transfers the aggregate as a whole into a private match temporary before pattern tests. Failed patterns and guards consume no components; only the selected arm receives by-value bindings, and the temporary retains any unbound remainder for cleanup. |
+| OWN-004 | No partial moves. `take` may name an entire local, an entire `take` or `inout` parameter, or a complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0; that is O4006 and leaves the root unchanged. A consuming match transfers the aggregate as a whole into a private match temporary before pattern tests. Failed patterns and guards consume no components; only the selected arm receives by-value bindings, and the temporary retains any unbound remainder for cleanup. |
 | --- | --- |
 
 
@@ -1125,7 +1126,7 @@ fn example() -> text !{} {
 | Mode | Caller syntax | Callee rights | Escape rule |
 | --- | --- | --- | --- |
 | read (default) | f(value) | Read the value and its projections; Copy values may be copied. No mutation or affine take. Shared access lasts for the full call for both Copy and affine places. | Cannot be returned, stored, captured, or embedded as access. |
-| inout | f(inout place) | Read and assign the place and disjoint projections. Cannot take from it in Core-0. | Ends when the call returns or panics. Exclusive for its duration. |
+| inout | f(inout place) | Read and assign the place and disjoint projections. May take the whole value if it assigns a new one before returning. | Ends when the call returns or panics. Exclusive for its duration. |
 | take | f(take value) | Own the value; may return, store, destructure, or take it again. | Ownership belongs to the callee. Caller place becomes uninitialized. |
 
 
@@ -1145,13 +1146,17 @@ fn example() -> text !{} {
 | --- | --- |
 
 
-### 7.3 Initialization and destruction
-
-| LIFE-001 | Definite initialization. Every readable place must be definitely initialized on all reachable control-flow paths. A join treats a root as initialized only when every reachable predecessor does; terminated paths do not join, short-circuit right operands and possibly zero-trip loop bodies are optional paths, and loops iterate to a finite fixed point or fail closed with T3007. `var` declarations require an initializer in Core-0. A moved `var` may be reassigned before later use. |
+| ACC-005 | Giving an `inout` value back. A function may take the whole value of an `inout` parameter, which is then uninitialized until the function assigns it. Every way of returning, including the end of the body and an early return by `?`, MUST find every `inout` parameter initialized; otherwise it is O4001. A panic may leave one uninitialized. Nothing can read it afterwards, and unwinding drops only the values that still exist. Decision 0057. |
 | --- | --- |
 
 
-| LIFE-002 | Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations; transferred roots are omitted. On assignment to a live affine `var`, the right-hand side is evaluated successfully first, then the old value is dropped before the new value becomes stored. Reinitializing a moved `var` performs no old-value drop. These cleanup facts remain crate-private until runtime execution is specified. |
+### 7.3 Initialization and destruction
+
+| LIFE-001 | Definite initialization. Every readable place must be definitely initialized on all reachable control-flow paths. A join treats a root as initialized only when every reachable predecessor does; terminated paths do not join, short-circuit right operands and possibly zero-trip loop bodies are optional paths, and loops iterate to a finite fixed point or fail closed with T3007. `var` declarations require an initializer in Core-0. A moved `var` or `inout` parameter may be reassigned before later use. |
+| --- | --- |
+
+
+| LIFE-002 | Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations; transferred roots are omitted. On assignment to a live affine `var`, the right-hand side is evaluated successfully first, then the old value is dropped before the new value becomes stored. Reinitializing a moved `var` or `inout` parameter performs no old-value drop. These cleanup facts remain crate-private until runtime execution is specified. |
 | --- | --- |
 
 
@@ -1165,7 +1170,7 @@ LIFE-003 clarification (owner approval, 2026-10-21): [Decision 0054 D1](spec/dec
 | Rule | Requirement |
 | --- | --- |
 | EXP-001 | Expression-oriented blocks. A block’s value is its final expression when that expression has no semicolon. A block ending in a statement has type `unit`. |
-| EXP-002 | Assignment. A whole mutable local is a valid assignment target whether initialized or moved; an `inout` parameter or mutable projection requires an initialized root. Assignment to `let`, a `read` or `take` parameter, or another non-mutable target is O4007. Assignment evaluates the right side first; it then drops an initialized old affine value, if any, before storing the new value. |
+| EXP-002 | Assignment. A whole mutable local or `inout` parameter is a valid assignment target whether initialized or moved; a mutable projection requires an initialized root. Assignment to `let`, a `read` or `take` parameter, or another non-mutable target is O4007. Assignment evaluates the right side first; it then drops an initialized old affine value, if any, before storing the new value. |
 | EXP-003 | If. `if` requires `bool`. An `else` branch is required when a non-unit value is expected. Branches follow bidirectional checking rules. |
 | EXP-004 | Match. Arms are tested top-to-bottom and every match expression MUST be exhaustive. Closed enums, bool, unit, tuples, records, and nested finite products enumerate constructors; other domains retain an open remainder covered only by `_` or a binding. Guards are checked as bool but ignored for coverage, so a guarded arm never covers a case by itself. Unreachable arms are rejected with T3021. |
 | EXP-005 | Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred. |
