@@ -659,15 +659,13 @@ impl<'a> Parser<'a> {
         {
             self.bump(&mut children)?;
             self.bump(&mut children)?;
-            if !self.at(TokenKind::RightBrace) {
-                children.push(self.use_item()?.into());
-                while self.at(TokenKind::Comma) {
-                    self.bump(&mut children)?;
-                    if self.at(TokenKind::RightBrace) {
-                        break;
-                    }
-                    children.push(self.use_item()?.into());
+            children.push(self.use_item()?.into());
+            while self.at(TokenKind::Comma) {
+                self.bump(&mut children)?;
+                if self.at(TokenKind::RightBrace) {
+                    break;
                 }
+                children.push(self.use_item()?.into());
             }
             self.expect(
                 TokenKind::RightBrace,

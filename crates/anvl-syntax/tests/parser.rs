@@ -174,6 +174,25 @@ fn recovery_is_lossless_deterministic_and_build_rejected() {
 }
 
 #[test]
+fn an_import_group_names_at_least_one_symbol() {
+    for accepted in ["use a::{b};", "use a::{b,};", "use a::b::{c as d, e,};"] {
+        assert!(parse_text(accepted).is_build_accepted(), "{accepted}");
+    }
+    // An accepted empty group used to import `b` from `a`.
+    let empty = parse_text("use a::b::{};");
+    assert!(!empty.is_build_accepted());
+    let [found] = empty.diagnostics() else {
+        panic!("{:?}", empty.diagnostics());
+    };
+    assert_eq!(
+        (found.code, found.expected),
+        ("P1101", Some(TokenKind::Identifier))
+    );
+    assert_eq!((found.span.start, found.span.end), (11, 11));
+    assert!(!parse_text("use a::{,};").is_build_accepted());
+}
+
+#[test]
 fn budgets_fall_back_and_typed_holes_are_analysis_only() {
     let text = "fn f() { return 1; }";
     let limited = parse_with(text, ParseLimits::new(1, 2_000, 128, tree_limits(text)));

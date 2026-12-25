@@ -110,13 +110,14 @@ fn parse_use(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBui
         out = parse_name(src, inout p, take out);
     } else if consume(src, inout p, "token path_separator") {
         expect(src, inout p, "token left_brace");
-        while p.kind != "token right_brace" {
+        loop {
             out = parse_name(src, inout p, take out);
             if consume(src, inout p, "token kw_as") {
                 out = parse_name(src, inout p, take out);
             };
             out = builder_append_owned(take out, "use_item\n");
             if !consume(src, inout p, "token comma") { break; };
+            if p.kind == "token right_brace" { break; };
         };
         expect(src, inout p, "token right_brace");
     };
