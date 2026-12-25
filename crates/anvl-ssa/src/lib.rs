@@ -4770,18 +4770,19 @@ impl<'graph> Lowerer<'graph> {
         )?;
         // Nothing runs from here, but a return names every `inout` value.
         let mut environment = environment.clone();
-        for (ordinal, binder) in self.entry_inout.clone().iter().enumerate() {
-            let binding = LoweringBinding::Source(binder.clone());
-            if !environment.contains_key(&binding) {
-                let (ty, ownership) = self.entry_inout_types[ordinal].clone();
-                let operation = Operation::Pure {
-                    operation: PureOperation::MatchFailure,
-                    arguments: Box::new([]),
-                    result_type: ty.clone(),
-                };
-                let value = self.emit(block, node, operation, ty, ownership)?;
-                environment.insert(binding, value);
+        let lent = self.entry_inout.clone().into_iter();
+        for (binder, (ty, ownership)) in lent.zip(self.entry_inout_types.clone()) {
+            let binding = LoweringBinding::Source(binder);
+            if environment.contains_key(&binding) {
+                continue;
             }
+            let operation = Operation::Pure {
+                operation: PureOperation::MatchFailure,
+                arguments: Box::new([]),
+                result_type: ty.clone(),
+            };
+            let value = self.emit(block, node, operation, ty, ownership)?;
+            environment.insert(binding, value);
         }
         self.emit_return_cleanup(block, node, invalid, &environment)?;
         let terminator = self.return_terminator(invalid, &environment)?;

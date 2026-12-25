@@ -1,0 +1,569 @@
+use string_builder::{StringBuilder, builder_append_owned, builder_byte_len, builder_decimal, builder_finish, builder_new};
+
+// Token and trivia widths partition the original UTF-8 bytes, ending with
+// zero-width EOF. Diagnostics carry independent half-open byte ranges.
+// Keep the input for spelling and later normalization.
+fn main(src: text) -> text !{alloc, panic} {
+    lex(src, 65536_usize)
+}
+
+pub struct Cursor { pub pos: usize, pub offset: usize, }
+
+// NUL is also a legal input scalar. Only use the sentinel in lookahead
+// where NUL cannot match. Test the byte offset for actual end of input.
+pub fn at(src: text, pos: usize) -> char !{} {
+    match text::scalar_at(src, pos) {
+        Option::Some(c) => c,
+        Option::None => '\0',
+    }
+}
+
+fn width_utf8(c: char) -> usize {
+    if c < '\u{80}' { return 1_usize; };
+    if c < '\u{800}' { return 2_usize; };
+    if c < '\u{10000}' { return 3_usize; };
+    4_usize
+}
+
+pub fn advance(c: char, inout cur: Cursor) !{panic} {
+    cur = Cursor { pos: cur.pos + 1_usize, offset: cur.offset + width_utf8(c) };
+}
+
+pub fn ascii_step(count: usize, inout cur: Cursor) !{panic} {
+    cur = Cursor { pos: cur.pos + count, offset: cur.offset + count };
+}
+
+// Use complete, immutable records for frequent widths. A dynamic record
+// otherwise costs at least one allocation before it reaches the builder.
+fn item_record(label: text, width: usize) -> text !{alloc, panic} {
+    if width == 1_usize {
+        if label == "trivia horizontal_whitespace" { return "trivia horizontal_whitespace 1\n"; };
+        if label == "trivia line_break" { return "trivia line_break 1\n"; };
+        if label == "token comma" { return "token comma 1\n"; };
+        if label == "token semicolon" { return "token semicolon 1\n"; };
+        if label == "token left_paren" { return "token left_paren 1\n"; };
+        if label == "token right_paren" { return "token right_paren 1\n"; };
+        if label == "token left_brace" { return "token left_brace 1\n"; };
+        if label == "token right_brace" { return "token right_brace 1\n"; };
+        if label == "token assign" { return "token assign 1\n"; };
+    };
+    if width == 2_usize {
+        if label == "trivia line_break" { return "trivia line_break 2\n"; };
+        if label == "token path_separator" { return "token path_separator 2\n"; };
+        if label == "token fat_arrow" { return "token fat_arrow 2\n"; };
+    };
+    if label == "token identifier" && width <= 8_usize {
+        return match u64(width) {
+            1_u64 => "token identifier 1\n", 2_u64 => "token identifier 2\n",
+            3_u64 => "token identifier 3\n", 4_u64 => "token identifier 4\n",
+            5_u64 => "token identifier 5\n", 6_u64 => "token identifier 6\n",
+            7_u64 => "token identifier 7\n", _ => "token identifier 8\n",
+        };
+    };
+    let fields = match u64(width) {
+        1_u64 => " 1\n", 2_u64 => " 2\n", 3_u64 => " 3\n",
+        4_u64 => " 4\n", 5_u64 => " 5\n", 6_u64 => " 6\n",
+        7_u64 => " 7\n", 8_u64 => " 8\n", 9_u64 => " 9\n",
+        _ => text::concat(" ", text::concat(builder_decimal(u64(width)), "\n")),
+    };
+    text::concat(label, fields)
+}
+
+pub fn diagnostic_text(label: text, begin: usize, end: usize) -> text !{alloc, panic} {
+    let left = text::concat(" ", builder_decimal(u64(begin)));
+    let right = text::concat(" ", builder_decimal(u64(end)));
+    text::concat(label, text::concat(left, right))
+}
+
+fn diagnostic(inout out: StringBuilder, label: text, begin: usize, end: usize) !{alloc, panic} {
+    let line = diagnostic_text(label, begin, end);
+    builder_append_owned(inout out, text::concat(line, "\n"));
+}
+
+fn ascii_digit(c: char) -> bool { c >= '0' && c <= '9' }
+
+fn hex_value(c: char) -> u32 !{panic} {
+    if ascii_digit(c) { return u32(c) - u32('0'); };
+    if c >= 'a' && c <= 'f' { return u32(c) - u32('a') + 10_u32; };
+    if c >= 'A' && c <= 'F' { return u32(c) - u32('A') + 10_u32; };
+    16_u32
+}
+
+fn identifier_char(c: char, first: bool) -> bool !{panic} {
+    if c >= '\u{80}' { return unicode_xid(c, first); };
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+        (!first && (c == '_' || ascii_digit(c)))
+}
+
+// Keywords have ASCII spellings. Compare in place without building a copy
+// of each identifier or treating non-ASCII byte widths as scalar counts.
+fn ascii_word(src: text, begin: usize, end: usize, word: text) -> bool !{panic} {
+    if end - begin != text::byte_len(word) { return false; };
+    var i = begin;
+    while i < end {
+        if at(src, i) != at(word, i - begin) { return false; };
+        i = i + 1_usize;
+    };
+    true
+}
+
+fn identifier(src: text, first: char, inout cur: Cursor) -> text !{panic} {
+    let begin = cur.pos;
+    advance(first, inout cur);
+    loop {
+        let c = at(src, cur.pos);
+        if !identifier_char(c, false) { break; };
+        advance(c, inout cur);
+    };
+    if first == 'a' && ascii_word(src, begin, cur.pos, "as") { return "token kw_as"; };
+    if first == 'a' && ascii_word(src, begin, cur.pos, "assert") { return "token kw_assert"; };
+    if first == 'b' && ascii_word(src, begin, cur.pos, "break") { return "token kw_break"; };
+    if first == 'c' && ascii_word(src, begin, cur.pos, "const") { return "token kw_const"; };
+    if first == 'c' && ascii_word(src, begin, cur.pos, "continue") { return "token kw_continue"; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "else") { return "token kw_else"; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "ensures") { return "token kw_ensures"; };
+    if first == 'e' && ascii_word(src, begin, cur.pos, "enum") { return "token kw_enum"; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "false") { return "token kw_false"; };
+    if first == 'f' && ascii_word(src, begin, cur.pos, "fn") { return "token kw_fn"; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "if") { return "token kw_if"; };
+    if first == 'i' && ascii_word(src, begin, cur.pos, "inout") { return "token kw_inout"; };
+    if first == 'l' && ascii_word(src, begin, cur.pos, "let") { return "token kw_let"; };
+    if first == 'l' && ascii_word(src, begin, cur.pos, "loop") { return "token kw_loop"; };
+    if first == 'm' && ascii_word(src, begin, cur.pos, "match") { return "token kw_match"; };
+    if first == 'm' && ascii_word(src, begin, cur.pos, "module") { return "token kw_module"; };
+    if first == 'p' && ascii_word(src, begin, cur.pos, "panic") { return "token kw_panic"; };
+    if first == 'p' && ascii_word(src, begin, cur.pos, "pub") { return "token kw_pub"; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "read") { return "token kw_read"; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "requires") { return "token kw_requires"; };
+    if first == 'r' && ascii_word(src, begin, cur.pos, "return") { return "token kw_return"; };
+    if first == 's' && ascii_word(src, begin, cur.pos, "struct") { return "token kw_struct"; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "take") { return "token kw_take"; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "true") { return "token kw_true"; };
+    if first == 't' && ascii_word(src, begin, cur.pos, "type") { return "token kw_type"; };
+    if first == 'u' && ascii_word(src, begin, cur.pos, "use") { return "token kw_use"; };
+    if first == 'v' && ascii_word(src, begin, cur.pos, "var") { return "token kw_var"; };
+    if first == 'w' && ascii_word(src, begin, cur.pos, "while") { return "token kw_while"; };
+    "token identifier"
+}
+
+fn pair(c: char, next: char) -> text {
+    match (c, next) {
+        (':', ':') => "token path_separator", ('.', '.') => "token dot_dot",
+        ('-', '>') => "token thin_arrow", ('=', '>') => "token fat_arrow",
+        ('|', '|') => "token logical_or", ('&', '&') => "token logical_and",
+        ('=', '=') => "token equal_equal", ('!', '=') => "token bang_equal",
+        ('<', '=') => "token less_equal", ('>', '=') => "token greater_equal",
+        ('<', '<') => "token shift_left", ('>', '>') => "token shift_right",
+        _ => "",
+    }
+}
+
+fn punctuation(c: char) -> text {
+    match c {
+        '_' => "token underscore",
+        '(' => "token left_paren", ')' => "token right_paren",
+        '{' => "token left_brace", '}' => "token right_brace",
+        '[' => "token left_bracket", ']' => "token right_bracket",
+        ',' => "token comma", ';' => "token semicolon", ':' => "token colon",
+        '.' => "token dot", '=' => "token assign", '<' => "token less", '>' => "token greater",
+        '|' => "token pipe", '^' => "token caret", '&' => "token ampersand",
+        '+' => "token plus", '-' => "token minus", '*' => "token star", '/' => "token slash",
+        '%' => "token percent", '!' => "token bang", '~' => "token tilde", '?' => "token question",
+        _ => "token error",
+    }
+}
+
+fn bidi(c: char) -> bool {
+    c == '\u{61c}' || c == '\u{200e}' || c == '\u{200f}' ||
+        (c >= '\u{202a}' && c <= '\u{202e}') || (c >= '\u{2066}' && c <= '\u{2069}')
+}
+
+struct Number {
+    end: usize,
+    floating: bool,
+    error: u8,
+}
+
+pub fn number_radix(src: text, start: usize) -> u32 !{panic} {
+    if at(src, start) != '0' { return 10_u32; };
+    match at(src, start + 1_usize) {
+        'x' => 16_u32, 'X' => 16_u32,
+        'b' => 2_u32, 'B' => 2_u32,
+        'o' => 8_u32, 'O' => 8_u32,
+        _ => 10_u32,
+    }
+}
+
+// Zero means the spelling is not an integer suffix. The lexical limit for
+// usize is independent of the target. Width checks follow during typing.
+fn integer_limit(src: text, begin: usize, end: usize) -> u128 !{panic} {
+    let first = at(src, begin);
+    if first != 'i' && first != 'u' { return 0_u128; };
+    if ascii_word(src, begin, end, "i8") { return 127_u128; };
+    if ascii_word(src, begin, end, "i16") { return 32767_u128; };
+    if ascii_word(src, begin, end, "i32") { return 2147483647_u128; };
+    if ascii_word(src, begin, end, "i64") { return 9223372036854775807_u128; };
+    if ascii_word(src, begin, end, "i128") { return 170141183460469231731687303715884105727_u128; };
+    if ascii_word(src, begin, end, "u8") { return 255_u128; };
+    if ascii_word(src, begin, end, "u16") { return 65535_u128; };
+    if ascii_word(src, begin, end, "u32") { return 4294967295_u128; };
+    if ascii_word(src, begin, end, "u64") { return 18446744073709551615_u128; };
+    if ascii_word(src, begin, end, "u128") || ascii_word(src, begin, end, "usize") { return u128::MAX; };
+    0_u128
+}
+
+fn number_error(src: text, begin: usize, stop: usize, radix: u32, limit: u128, floating: bool) -> u8 !{panic} {
+    var pos = begin;
+    var value = 0_u128;
+    var overflow = false;
+    var after_digit = false;
+    var fraction = false;
+    var exponent = false;
+    while pos < stop {
+        let c = at(src, pos);
+        let d = hex_value(c);
+        pos = pos + 1_usize;
+        if d < radix {
+            if !floating && !overflow {
+                // Check before multiplying. Keep scanning so malformed digits
+                // take precedence over an earlier range overflow.
+                overflow = value > (limit - u128(d)) / u128(radix);
+                if !overflow { value = value * u128(radix) + u128(d); };
+            };
+            after_digit = true;
+        } else {
+            if !after_digit { return 7_u8; };
+            after_digit = false;
+            if c == '_' { continue; };
+            if !floating { return 7_u8; };
+            if c == '.' && !fraction && !exponent {
+                fraction = true;
+            } else if (c == 'e' || c == 'E') && !exponent {
+                exponent = true;
+                let sign = at(src, pos);
+                if sign == '+' || sign == '-' { pos = pos + 1_usize; };
+            } else { return 7_u8; };
+        };
+    };
+    if !after_digit || (floating && !fraction && !exponent) { return 7_u8; };
+    if overflow { 12_u8 } else { 0_u8 }
+}
+
+fn number(src: text, start: usize) -> Number !{panic} {
+    let radix = number_radix(src, start);
+    let decimal = radix == 10_u32;
+    var end = start;
+    var separator = start;
+    // Remember the first decimal marker. The 'e' in _usize is outside the body.
+    var marker = start;
+    loop {
+        let c = at(src, end);
+        let letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        if c == '_' {
+            separator = end;
+        } else if !letter && !ascii_digit(c) {
+            if !decimal { break; };
+            if c == '.' {
+                if !ascii_digit(at(src, end + 1_usize)) { break; };
+            } else if c == '+' || c == '-' {
+                let prev = at(src, end - 1_usize);
+                if prev != 'e' && prev != 'E' { break; };
+                // The 'e' that ends a _usize suffix starts no exponent.
+                if separator != start && ascii_word(src, separator + 1_usize, end, "usize") { break; };
+            } else { break; };
+        };
+        if marker == start && (c == '.' || c == 'e' || c == 'E') { marker = end; };
+        end = end + 1_usize;
+    };
+
+    let suffix = if separator == start { end } else { separator + 1_usize };
+    let limit = if suffix == end { 0_u128 } else { integer_limit(src, suffix, end) };
+    // f32 and f64 are also hexadecimal digits, as in 0x1_f32. Only a decimal
+    // form can have a float suffix.
+    let float_suffix = decimal && end - suffix == 3_usize &&
+        (ascii_word(src, suffix, end, "f32") || ascii_word(src, suffix, end, "f64"));
+    let stop = if limit > 0_u128 || float_suffix { separator } else { end };
+    let floating = decimal && (float_suffix || (marker != start && marker < stop));
+    let error = if floating && limit > 0_u128 {
+        7_u8
+    } else {
+        let begin = if decimal { start } else { start + 2_usize };
+        let max = if limit == 0_u128 { u128::MAX } else { limit };
+        number_error(src, begin, stop, radix, max, floating)
+    };
+    Number { end: end, floating: floating, error: error }
+}
+
+// Consume one escape or its malformed candidate. Stop before a line break,
+// and inside a braced Unicode escape also before a closing delimiter.
+pub fn escape(src: text, inout cur: Cursor) -> Option<char> !{panic} {
+    ascii_step(1_usize, inout cur);
+    if cur.offset == text::byte_len(src) { return Option::None; };
+    let c = at(src, cur.pos);
+    if c == '\r' || c == '\n' { return Option::None; };
+    advance(c, inout cur);
+    if c != 'u' || at(src, cur.pos) != '{' {
+        return match c {
+            '\\' => Option::Some('\\'), '"' => Option::Some('"'), '\'' => Option::Some('\''),
+            'n' => Option::Some('\n'), 'r' => Option::Some('\r'), 't' => Option::Some('\t'),
+            '0' => Option::Some('\0'), _ => Option::None,
+        };
+    };
+    ascii_step(1_usize, inout cur);
+    let begin = cur.offset;
+    var value = 0_u32;
+    var valid = true;
+    while cur.offset < text::byte_len(src) {
+        let ch = at(src, cur.pos);
+        if ch == '"' || ch == '\'' || ch == '\r' || ch == '\n' { break; };
+        advance(ch, inout cur);
+        if ch == '}' {
+            if !valid || cur.offset - begin <= 1_usize { return Option::None; };
+            return char::checked_from(value);
+        };
+        let d = hex_value(ch);
+        if d == 16_u32 || cur.offset - begin > 6_usize { valid = false; };
+        if valid { value = value * 16_u32 + d; };
+    };
+    Option::None
+}
+
+fn quoted(src: text, delim: char, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
+    let start = cur.offset;
+    ascii_step(1_usize, inout cur);
+    var chars = 0_usize;
+    var valid = true;
+    var closed = false;
+    while cur.offset < text::byte_len(src) {
+        let c = at(src, cur.pos);
+        if c == '\n' || c == '\r' { break; };
+        if c == delim {
+            ascii_step(1_usize, inout cur);
+            closed = true;
+            break;
+        };
+        if c == '\\' {
+            let begin = cur.offset;
+            let escaped = match escape(src, inout cur) {
+                Option::Some(_) => true,
+                Option::None => false,
+            };
+            if !escaped {
+                valid = false;
+                diagnostic(inout out, "error L1010", begin, cur.offset);
+            };
+        } else {
+            advance(c, inout cur);
+        };
+        chars = chars + 1_usize;
+    };
+    if !closed {
+        let reason = if delim == '"' { "error L1008" } else { "error L1009" };
+        diagnostic(inout out, reason, start, cur.offset);
+    } else if valid && delim == '\'' && chars != 1_usize {
+        diagnostic(inout out, "error L1011", start, cur.offset);
+    };
+    let label = if delim == '"' { "token text_literal" } else { "token character_literal" };
+    take label
+}
+
+fn comment(src: text, marker: char, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
+    let start = cur.offset;
+    ascii_step(2_usize, inout cur);
+    let doc = at(src, cur.pos) == marker && at(src, cur.pos + 1_usize) != marker;
+    if marker == '/' {
+        while cur.offset < text::byte_len(src) {
+            let c = at(src, cur.pos);
+            if c == '\r' || c == '\n' { break; };
+            advance(c, inout cur);
+        };
+        let label = if doc { "trivia documentation_line_comment" } else { "trivia line_comment" };
+        return take label;
+    };
+
+    var depth = 1_usize;
+    while depth > 0_usize && cur.offset < text::byte_len(src) {
+        let c = at(src, cur.pos);
+        if c == '/' && at(src, cur.pos + 1_usize) == '*' {
+            depth = depth + 1_usize;
+            ascii_step(2_usize, inout cur);
+        } else if c == '*' && at(src, cur.pos + 1_usize) == '/' {
+            depth = depth - 1_usize;
+            ascii_step(2_usize, inout cur);
+        } else {
+            advance(c, inout cur);
+        };
+    };
+    if depth > 0_usize { diagnostic(inout out, "error L1006", start, cur.offset); };
+    let label = if doc { "trivia documentation_block_comment" } else { "trivia block_comment" };
+    take label
+}
+
+// Return one kind and carry the diagnostic stream separately. This lets
+// consumers use tokens directly without formatting or reparsing records.
+pub fn read_item(src: text, inout cur: Cursor, inout out: StringBuilder) -> text !{alloc, panic} {
+    let start = cur.offset;
+    let c = at(src, cur.pos);
+    if c == ' ' || c == '\t' {
+        loop {
+            ascii_step(1_usize, inout cur);
+            let ch = at(src, cur.pos);
+            if ch != ' ' && ch != '\t' { break; };
+        };
+        return "trivia horizontal_whitespace";
+    };
+    if c == '\r' || c == '\n' {
+        let crlf = c == '\r' && at(src, cur.pos + 1_usize) == '\n';
+        ascii_step(if crlf { 2_usize } else { 1_usize }, inout cur);
+        return "trivia line_break";
+    };
+    if c == '"' || c == '\'' {
+        return quoted(src, c, inout cur, inout out);
+    };
+    if ascii_digit(c) {
+        let num = number(src, cur.pos);
+        let count = num.end - cur.pos;
+        ascii_step(count, inout cur);
+        if num.error != 0_u8 {
+            let code = if num.error == 12_u8 { "error L1012" } else { "error L1007" };
+            diagnostic(inout out, code, start, cur.offset);
+        };
+        let label = if num.floating { "token float_literal" } else { "token integer_literal" };
+        return take label;
+    };
+    if identifier_char(c, true) || (c == '_' && identifier_char(at(src, cur.pos + 1_usize), false)) {
+        let label = identifier(src, c, inout cur);
+        return take label;
+    };
+    let next = at(src, cur.pos + 1_usize);
+    if c == '/' && (next == '/' || next == '*') {
+        return comment(src, next, inout cur, inout out);
+    };
+    let two = pair(c, next);
+    if text::byte_len(two) > 0_usize {
+        ascii_step(2_usize, inout cur);
+        return take two;
+    };
+    advance(c, inout cur);
+    let label = punctuation(c);
+    if label == "token error" {
+        let code = if bidi(c) { "error L1002" } else { "error L1005" };
+        diagnostic(inout out, code, start, cur.offset);
+    };
+    take label
+}
+
+fn scan_item(src: text, inout cur: Cursor) -> text !{alloc, panic} {
+    let start = cur.offset;
+    var errors = builder_new();
+    let label = read_item(src, inout cur, inout errors);
+    if cur.offset <= start { panic("lexer made no progress"); };
+    let record = item_record(label, cur.offset - start);
+    if builder_byte_len(errors) == 0_usize { return take record; };
+    builder_append_owned(inout errors, take record);
+    builder_finish(take errors)
+}
+
+// Every non-EOF item consumes at least one byte. Halving the byte bound
+// down to zero gives enough leaves for all items plus EOF, with at most
+// 17 splits for 65536 bytes. Only the left prefix of that tree is visited.
+// Join siblings directly and signal EOF so no empty suffixes are copied.
+fn scan_records(src: text, inout cur: Cursor, bound: usize) -> (text, bool) !{alloc, panic} {
+    if cur.offset == text::byte_len(src) { return ("token eof 0", true); };
+    if bound == 0_usize { return (scan_item(src, inout cur), false); };
+    let half = bound / 2_usize;
+    match scan_records(src, inout cur, half) {
+        (left, done) => {
+            if done { return (take left, true); };
+            match scan_records(src, inout cur, half) {
+                (right, finished) => (text::concat(left, right), finished),
+            }
+        },
+    }
+}
+
+// Parse mode stops on the first lexical error, including errors in trivia.
+pub fn next_token(src: text, inout cur: Cursor) -> text !{alloc, panic} {
+    var start = cur.offset;
+    next_token_span(src, inout cur, inout start)
+}
+
+pub fn next_token_span(src: text, inout cur: Cursor, inout start: usize) -> text !{alloc, panic} {
+    while cur.offset < text::byte_len(src) {
+        start = cur.offset;
+        var errors = builder_new();
+        let label = read_item(src, inout cur, inout errors);
+        if cur.offset <= start { panic("lexer made no progress"); };
+        if builder_byte_len(errors) != 0_usize { return "token error"; };
+        // All labels start with "token " or "trivia ". One scalar
+        // distinguishes them without comparing six for every item.
+        if at(label, 1_usize) == 'o' { return take label; };
+    };
+    start = cur.offset;
+    "token eof"
+}
+
+// Source diagnostics apply even inside comments and over the lexical limit.
+// Input has already passed the host's UTF-8 check.
+fn source_diagnostics(src: text, bom: bool) -> StringBuilder !{alloc, panic} {
+    var cur = Cursor { pos: 0_usize, offset: 0_usize };
+    var out = builder_new();
+    if bom { builder_append_owned(inout out, "error L1003 0 3"); };
+    while cur.offset < text::byte_len(src) {
+        let c = at(src, cur.pos);
+        advance(c, inout cur);
+        if c == '\r' && at(src, cur.pos) != '\n' {
+            // A rejected source ends with its last diagnostic instead of EOF.
+            let line = diagnostic_text("warning L1004", cur.offset - 1_usize, cur.offset);
+            let part = if bom { text::concat("\n", line) } else { text::concat(line, "\n") };
+            builder_append_owned(inout out, take part);
+        };
+    };
+    take out
+}
+
+fn lex(src: text, max_bytes: usize) -> text !{alloc, panic} {
+    let size = text::byte_len(src);
+    let bom = at(src, 0_usize) == '\u{feff}';
+    var out = source_diagnostics(src, bom);
+    if bom { return builder_finish(take out); };
+    if size > max_bytes {
+        diagnostic(inout out, "error L1013", 0_usize, size);
+        builder_append_owned(inout out, item_record("token error", size));
+        builder_append_owned(inout out, "token eof 0");
+        return builder_finish(take out);
+    };
+    var cur = Cursor { pos: 0_usize, offset: 0_usize };
+    match scan_records(src, inout cur, size) {
+        (records, _) => { builder_append_owned(inout out, take records); builder_finish(take out) },
+    }
+}
+
+// Six-bit ASCII digits as in nfc.anvl, skipping backslash.
+fn xid_digit(c: char) -> u32 !{panic} {
+    if c > '\\' { u32(c) - 49_u32 } else { u32(c) - 48_u32 }
+}
+
+// Regenerate the data with cargo run --locked -p anvl-syntax --example lexer_xid.
+// See LICENSE-UNICODE for the Unicode data license.
+// Each Unicode 17 transition stores 4 * first scalar + class. Class 0
+// excludes both positions, 1 permits continuation, 2 permits either.
+fn unicode_xid(c: char, first: bool) -> bool !{panic} {
+    let edges = "00:Z00:]00;F00;H00;M00;P00;Z00;]00<200=L00=R00?L00?R00]800]J00^800_200_D00_c00_e00_k00_m00a100h200hD00hJ00hP00h_00hi00ho00i000iJ00iM00iR00i]00ic00ie00ik00k800k>00pH00pN0188018=018P018Z01C001C601EL01EV01EX01F201HT01I501Ki01Kn01L001L501L<01LA01LH01LM01LP01M201N]01No01O<01Q101Q]01R201T^01VX01Vk01W101W601^@01^F01^I01^e01^n01_F01_M01_T01_Y01_k01`101`Z01`e01`o01a001b201b501b:01d101e]01eg01kI01l601l801m101mZ01o^01pB01pH01pZ01p]01pf01pi0202021I021Z021^022B022E022R022U022i0242025U025a0262026]0272028P028V0290029M02:202<Y02>802>=02@B02CY02Cg02Cj02E202E502ER02F902F@02FI02G002G602H502H@02HF02He02Ho02I402I>02JT02JZ02K402K:02K<02KJ02KX02Kb02Kg02Kj02LD02LM02LT02L^02Lk02Lm02MM02MP02Mc02Mi02Mo02N902N@02NI02O202O802Oc02Oe02Oj02Om02P502P@02PF02P]02Po02Q402Q>02RT02RZ02S402S:02S@02SF02SL02SR02SX02Sb02Se02Sj02T<02TM02TT02T^02Ti02U502U802UV02Ue02Uk02Um02VI02W:02WE02WH02X502X@02XF02Xi02Xo02Y802Y>02ZT02ZZ02[402[:02[@02[F02[X02[b02[g02[j02]H02]M02]X02]^02]i02^202^402_202_902_@02_I02`002`V02`Y02a002a502a@02aF02ae02ao02b402b>02cT02cZ02d402d:02d@02dF02dX02db02dg02dj02eD02eM02eT02e^02ei02fE02fP02fc02fi02fo02g902g@02gI02h002h602h802i902i>02i@02iF02i]02ik02j402j:02jH02jV02j]02jc02je02jk02k002k>02kD02kR02k]02kk02lX02lj02m<02mI02mT02mY02mi02n202n402nM02nP02oI02p00301030F030e030k0314031:032T032Z033X033b033g033j034D034I034T034Y034i035E035L035R035]035c035i03620369036@036I037003820385038@038F038e038k0394039:03:T03:Z03;@03;F03;X03;b03;g03;j03<D03<I03<T03<Y03<i03=E03=L03=c03=m03>203>903>@03>I03?003?603?=03?@03@103@B03@e03@k03A403A:03C^03Cg03Cj03DD03DI03DT03DY03Dk03Dm03EB03EM03EP03Eo03F903F@03FI03G003GZ03H003H503H@03HF03IL03IZ03K803K>03Ka03Kg03Ki03L203LL03LY03L]03Ln03MD03MI03ML03MQ03N003NI03O003O903O@03P603S503S:03S=03S]03T203TM03Tm03U103UX03X603X<03XB03XD03XJ03X]03Xc03Z@03ZF03ZH03ZN03[503[:03[=03[g03[i03]203]D03]J03]L03]Q03]m03^103^X03^c03_003a203a403bQ03bX03c103cX03dE03dH03dM03dP03dU03dX03dj03e203eP03eV03ge03h503iD03iI03iR03if03jP03jU03le03mI03mL0402042^043o0441044X0452045I045Z045j04660469046F046M046k0475047F0489048k048n049i04:204<H04<N04<P04<g04<i04=204?]04?c04TT04TZ04Ti04U204UL04UR04UT04UZ04Ui04V204XT04XZ04Xi04Y204[404[:04[H04[R04[m04]204]404]:04]H04]R04^L04^R04b404b:04bH04bR04f]04ff04g004gU04h804i204j004k204pH04pR04pi050605Ve05Vo05X005X605Y]05Z205_]05_k05`T05a205b905bH05bo05d905dD05e205f905f@05g205ge05gk05h405h905h@05i205lA05n@05nN05nP05nc05nf05ni05o105oX060^060i060n061X0622067T068206:U06:Z06:]06;206?H06@206Am06B106Ba06C106Ca06DI06E206Fi06G206GD06H206Ja06K206LX06M106M]06P206QM06Qa06R206UE06Um06V106We06Wn06XX06Y106YX06ZN06ZP06[106[i06[n06^i06_106_a06a106aF06dA06eF06ee06f106fX06g^06h@06i106i>06k506kk06l106lZ06oI06p@0702072A073P0741074X074g0751075Z077i0782078]079207;]07;g07<007=107=<07=A07>V07>f07>k07?A07?F07?M07?Z07?]07@207L107P207bH07bR07bi07c207eH07eR07ei07f207fP07fV07fX07f_07fa07fg07fi07fo07hi07i207lD07lJ07le07lk07lm07m:07mD07mJ07me07n207n@07nJ07na07o207oe07p:07pD07pJ07pe080b080i083n0844085A085D08760878087o08800892089e08=108=e08>508>808>E08?408@:08@<08@N08@P08@Z08A@08AF08AH08AR08Ai08BB08BD08BJ08BL08BR08BT08BZ08CX08Cc08D008DF08DX08Dk08Dm08F208HT0;020;>D0;>_0;>n0;?:0;?@0;@20;BH0;BN0;BP0;Bg0;Bi0;C20;FP0;Fo0;G00;Gn0;H20;IL0;J20;JL0;JR0;Jm0;K20;KL0;KR0;Km0;L20;LL0;LR0;Lm0;M20;ML0;MR0;Mm0;N10;P00<0F0<0P0<260<2Y0<300<360<3H0<3R0<3e0<460<9L0<9U0<9]0<9g0<:00<:60<?^0<?c0<@00<@F0<C00<C60<Hm0<J20<L00<O20<P00=020CL00CP20Y8e0Y=20Y?i0Y@20YPe0YQ20YR10YRZ0YRa0YT20YVn0YW00YWA0YWi0YWo0YYj0YZ20Y`10Y`80YbN0Yc00Yc:0YiT0Yi_0Yne0Yp60Z090Z0>0Z0I0Z0N0Z0^0Z0c0Z2=0Z2P0Z2b0Z2e0Z420Z7@0Z810Z8:0Z;A0Z<H0Z=10Z=X0Z>10Z?:0Z?P0Z?_0Z?a0Z?g0Z?n0Z@Z0ZBI0ZBi0ZC20ZDM0ZE@0ZF20ZGe0ZH10ZHB0ZK=0ZL40ZLo0ZM10ZMX0ZN20ZNE0ZNJ0ZO10ZOZ0ZOm0ZP20ZRU0ZSL0ZT20ZT=0ZTB0ZTb0ZTi0ZU10ZUX0ZV20ZWL0ZWZ0ZW^0ZWk0Z[10Z[60Z[90Z[F0Z[M0Z[V0Z[j0Z]20Z]50Z]:0Z]<0Z^_0Z^i0Z_20Z_^0Z`00Z`:0Z`E0Z`L0Za60ZaL0ZaV0Zam0Zb60ZbL0Zc20ZcL0ZcR0Zcm0Zd20Zf]0Zfc0ZgX0Zh20Zo=0Zo]0Zob0Zoi0Zp10ZpX0[020fk@0fl20fmL0fm_0fpa0o@20oVi0oW20o^X0oa20oaL0ob>0obP0obg0obj0obo0ocT0ocZ0odL0odR0ode0odk0odm0oe20oe80oe>0oeD0oeJ0ol80on>0p5i0p6B0pCi0pE20pI00pI:0pLP0pO20pOX0pP10pQ00pR10pS00pS=0pSD0pTf0pU00pW60pW80pW>0pW@0pWN0pWP0pWV0pWX0pW_0pWa0pWg0pWi0pWo0p`e0pb10pbX0pc60pd]0pdn0pe00pe60pf]0pgE0pgJ0pjj0pk20plm0pm:0pmP0pmZ0pn00pn:0pnP0pnZ0pne1002100a100g102L102R103]103c103i103o104i1052105i108210?]10D210GD10Of10Oi10X210Ye10Z210^410_110_410a210c010cg10e]10f210hI10h]10i210ji10k210m@10mR10n010n610nH1102119i11:111:X11;211=@11=R11?a11@211BP11C211F@11G211G]11Gc11H]11Hc11I<11IB11IH11IN11J811J>11K811K>11KX11K_11Ke11L211O@11P211dL11e211fH11g211gP11i211iH11iN11l411l:11l]1202120H120R120T120Z123H123N123T123c123e123o125H1262127L1282129m12>212?<12?B12?H12@212AH12B212CX12D212EX12H212KP12Kk12L012P212P512P@12PE12PL12Pb12Q212Q@12QF12QP12QV12SH12SQ12S]12Sn12T012V212We12X212Ye12]212]P12]V12_E12_L12a212dH12e212fH12g212h<12i212j81302134T138213;<13<213?<13@213BA13BP13C113CX13D113DZ13FH13FU13Fi13Fo13HH13X213ZX13Z^13Ze13[213[813]:13]P13`Y13a213be13cN13cP13d213eI13f413h213i913iH13l213mD13o213pL1401140>143Q144L146I1476147=147F147H147n148>14;114;]14<914<<14=214>T14?114?X14@114@>14BM14CD14CI14D014DB14DE14DN14DP14E214G=14G@14GJ14GL14H114H>14K=14L614LD14LU14Le14Lj14MZ14M]14Mc14Me14P214Q814Q>14Rb14SP14Sj14So14T514T814X214XL14XR14XT14XZ14Xi14Xo14Yi14Yo14ZT14[214^n14_]14`114`X14a114a@14aF14ae14ao14b414b>14cT14cZ14d414d:14d@14dF14dX14d^14dg14dj14eD14eM14eT14e^14ei14f214f414fM14fP14fg14g914g@14gI14ge14h114hD14i214iX14i_14ia14ik14im14j214lH14lN14lQ14m414m914m<14mE14mH14mM14m]14mb14n614n914n>14n@14o514o<1502153E154N154]1551155X155j155o1568158215;115<B15<H15<N15<P15=115=X15H215Jn15KH15KQ15L415MR15Mb15Mi15P215S115T415TB15TD15U115UX15X215Z^15[R15[T15]115]X15^115_@15a215b]15bf15ca15d115dX15e215eL1602162b163]16:216>116>X16?o16@L16@V16@X16@c16A@16AF16AL16AR16C116CH16CM16CT16C^16Co16D116D616D916D@16E116EX16J216JP16JZ16M516MP16MY16N616N816N>16NA16ND16P216P516P_16S=16SZ16S^16Sm16TM16TP16U216U516Uc16XY16YX16Yg16Yi16[216`T16g116gP16m216o416p116pX1702170T170Z172n173L173Q174217441751175X177:1790179917:P17:U17;L17@217@L17@R17@X17@_17C517CL17CY17C]17Cb17Ci17Cn17DJ17DM17DP17E117EX17F217FH17FN17FT17FZ17HY17Hm17I117I817I=17IR17IT17J117JX17K217Ma17N117NX17_217`=17`L17a117a:17a=17aB17b417b:17dA17d]17dj17e<17f117f]17l217l4180218jX1902196m198219D@1;j21;p41<021=301=411=461=4M1=5H1=621@p]1A021ATL1H@21HAj1HCX1J021JST1JT21JUm1JV11JVX1JW21J[m1J]11J]X1J^21J_i1J`11J`D1Ja21Jd11JdL1Je21Je@1Jf11JfX1Jg>1JhP1Jhg1Jj01KD21KFe1KG11KGX1KT21KX01KZ21K[T1K[_1K^@1Ka21Ke]1Ken1Kf21Kf51KiP1Kin1Kj>1Kk01Ko21Ko81Ko>1KoA1KoD1Kp11Kp:1KpL1L021S=H1S?o1SAm1SH21SO<1[p21[p@1[pF1[pa1[pg1[pm1]021]B<1]C:1]C<1]E21]E<1]EF1]EH1]FB1]FP1]G21]`a1`021`6]1`721`7e1`821`8T1`921`9X1`9f1`9m1d?11d?X1da11dci1dd11deL1eFE1eFX1eFf1eG<1eG^1eH<1eHE1eHa1eJY1eJi1eT91eTD1f021f5D1f5J1f9e1f9k1f:01f::1f:<1f:F1f:L1f:V1f:e1f:k1f;X1f;_1f;a1f;g1f<@1f<F1f@H1f@N1f@]1f@g1fAD1fAJ1fAe1fAk1fCX1fC_1fCm1fD21fDD1fDJ1fDL1fDZ1fE41fE:1fZH1fZR1f]41f]:1f^]1f^c1f`]1f`c1fbD1fbJ1fdD1fdJ1fem1ff21fgm1fh21fiT1fiZ1fkT1fkZ1fm<1fmB1fma1fmj1g001gP11gSL1gS^1gVe1gWE1gWH1gXA1gXD1gY^1gZ01gZ51g[01ha21hbm1hcF1hc]1i011i0L1i0Q1i1T1i1^1i281i2=1i2D1i2I1i2]1i321i6i1i8n1i901i@21iBe1iC11iCN1iCi1iD11iDX1iDk1iDm1iY21iZj1iZm1i]21i_b1i`X1j=21j>b1j?X1jM21jNj1jO21jO51jO]1j]21j^m1j_21j_=1j_B1j_I1j_N1j_j1j`21j`E1j`H1j`k1ja01jo21joL1joR1joa1jog1jom1jp21jpm1k021k<D1k=11k=L1k@21kDA1kD_1kDa1kE11kEX1lP21lP@1lPF1lR01lR61lR<1lRB1lRD1lRN1lRP1lRV1lS<1lSB1lSP1lSV1lSX1lS_1lSa1lT:1lT<1lTN1lTP1lTV1lTX1lT_1lTa1lTg1lU01lU61lU<1lUB1lUD1lUN1lUP1lUV1lUX1lU_1lUa1lUg1lUi1lUo1lV01lV61lV<1lVB1lVD1lVN1lV]1lVc1lW<1lWB1lWP1lWV1lWe1lWk1lWm1lX21lXX1lX_1lYa1lZ61lZ@1lZF1lZX1lZ_1l[a1op11opX20022Y_02Ya22_1i2_222dZi2d[22ko42kp22lUi2o022oQi300234e]34f23=7X>0@1>0O0";
+    var lo = 0_usize;
+    var hi = text::byte_len(edges) / 4_usize;
+    var class = 0_u32;
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2_usize;
+        let i = mid * 4_usize;
+        let edge = xid_digit(at(edges, i)) * 262144_u32
+            + xid_digit(at(edges, i + 1_usize)) * 4096_u32
+            + xid_digit(at(edges, i + 2_usize)) * 64_u32
+            + xid_digit(at(edges, i + 3_usize));
+        if edge / 4_u32 <= u32(c) {
+            class = edge % 4_u32;
+            lo = mid + 1_usize;
+        } else { hi = mid; };
+    };
+    class == 2_u32 || (!first && class == 1_u32)
+}
