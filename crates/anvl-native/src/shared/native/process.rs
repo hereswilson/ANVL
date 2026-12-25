@@ -101,6 +101,19 @@ impl Drop for Directory {
 fn io_error(e: std::io::Error) -> NativeError {
     NativeError::Process(e.to_string())
 }
+
+/// Whether a worker that has exited wrote nothing to its nonblocking pipe. What
+/// it wrote is there by now. The pipe can still be open, because a process that
+/// another thread is just starting holds a copy of the writing end until it runs
+/// its own program.
+#[cfg(target_os = "linux")]
+fn is_silent(output: &mut fs::File) -> Result<bool, NativeError> {
+    match output.read(&mut [0]) {
+        Ok(length) => Ok(length == 0),
+        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => Ok(true),
+        Err(error) => Err(io_error(error)),
+    }
+}
 pub(super) fn host_target() -> Result<Target, NativeError> {
     if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
         Ok(Target::WindowsX64V2)
@@ -964,7 +977,7 @@ trait WorkerContract: super::value::Outputs + Sized {
             child.wait_for_exit(deadline)?;
         };
         #[cfg(target_os = "linux")]
-        let silent = output.read(&mut [0]).map_err(io_error)? == 0;
+        let silent = is_silent(&mut output)?;
         #[cfg(not(target_os = "linux"))]
         let silent = {
             let out = stdout
@@ -1034,6 +1047,27 @@ mod tests {
             read_frame(&mut receiver, 0, Instant::now() + TIMEOUT),
             Err(NativeError::Protocol("frame length"))
         ));
+    }
+
+    #[test]
+    fn a_worker_is_silent_while_another_process_still_holds_its_pipe() {
+        use rustix::pipe::{PipeFlags, pipe_with};
+        let pipe = || {
+            let (reader, writer) = pipe_with(PipeFlags::CLOEXEC | PipeFlags::NONBLOCK).unwrap();
+            (fs::File::from(reader), fs::File::from(writer))
+        };
+        let (mut reader, writer) = pipe();
+        assert_eq!(is_silent(&mut reader), Ok(true));
+        drop(writer);
+        assert_eq!(is_silent(&mut reader), Ok(true));
+        for held in [false, true] {
+            let (mut reader, mut writer) = pipe();
+            writer.write_all(b"x").unwrap();
+            let copy = held.then(|| writer.try_clone().unwrap());
+            drop(writer);
+            assert_eq!(is_silent(&mut reader), Ok(false));
+            drop(copy);
+        }
     }
 
     #[test]
