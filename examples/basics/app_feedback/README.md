@@ -29,7 +29,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 12 | Fixed | A comment right before some values broke the build, with no line: a text or character literal, `text::concat`, `text::clone`, `text::from_char`, `box`, and any call of a generic function such as `vec_new`. An error could also point at the comment. A test now puts a comment before every token of more than 280 samples. | [69](../69_comments_anywhere.anvl) |
 | 13 | Fixed | One element of an array of characters could not be replaced. The compiler allowed it for numbers, `bool` and records only. It now takes every element that is copied. | [70](../70_replace_copied_elements.anvl) |
 | 14 | Fixed | `anvl check` passed a function the compiler cannot build, as long as `main` did not reach it. It now builds every function that isn't generic. A generic function is still built only for the types it is used with. | [unbuilt_function](reports/unbuilt_function.anvl) |
-| 15 | Fixed | With `--std`, every command printed 17 `generic copies:` lines, one per library function. It now leaves out those the program does not use. | |
+| 15 | Fixed | With `--std`, every command printed 17 `generic copies:` lines, one per generic library function. It now leaves out those the program does not use. | |
 | 8 | Known | An `inout` value can be replaced, but its old value cannot be moved out first, so `b = f(take b)` fails with O4005 when `b` is `inout`. The page passes its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. | [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
 
