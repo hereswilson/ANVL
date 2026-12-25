@@ -12,5 +12,7 @@ fn main(input: text) -> text !{alloc, panic} {
     };
     i = i + 1;
   };
-  builder_finish(builder_append_i64(builder_new(), lines))
+  var out = builder_new();
+  builder_append_i64(inout out, lines);
+  builder_finish(take out)
 }

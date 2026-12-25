@@ -40,12 +40,14 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 23 | Known | A compiled program asks its parent process for each allocation and waits for the answer. 65,536 allocations took about 4 seconds compiled and 0.2 with the interpreter. The owner approved [a faster way for `anvl run --native`](../../../spec/decisions/0054-shared-native-lowering.md#allocation-recording-amendment---accepted-2026-10-25) on October 25, 2026. It is not built yet. | [allocation_count](reports/allocation_count.anvl) |
 | 24 | New | A plain number does not take the type of the value beside it in a branch or an array: `if c { 0 } else { n }` and `[0, n]` are refused when `n` is a `usize`. Operators do this since [Decision 0059](../../../spec/decisions/0059-plain-numbers-take-the-other-type.md). | [plain_number_in_a_branch](reports/plain_number_in_a_branch.anvl) |
 | 8 | Fixed | An `inout` value could be replaced, but its old value could not be moved out first, so `b = f(take b)` failed with O4005 when `b` is `inout`. The page passed its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. A function may now take the value if it puts one back before it returns, and the library changes its collections in place: `builder_append(inout out, "a")`. | [80](../80_inout_value_given_back.anvl), [inout_move_out](reports/inout_move_out.anvl) |
-| 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
+| 25 | New | `text::scalar_at` reads one character, but the interpreter counts the whole text against its limit on value bytes. So one pass over about 44 KB stops with `ValueBytes`, although it would finish quickly. `--value-bytes` raises the limit, and compiled programs do not have it. Raising the default is not the answer, because the same limit stops a program that builds an enormous text. A read should count what it reads. That changes a versioned cost policy with recorded measurements. | [count_lines](reports/count_lines.anvl) |
+| 9 | Known | `text` has no slice, so every field is copied one character at a time. Each copy also uses up allocations (item 20). In two programs that agents wrote for a benchmark on December 25, 2026, 26% of the lines only turn a character into a text without allocating. | See `PLAN.md` |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
 checked on December 25, 2026 with a Linux build of `01f339c`, as was the list below.
 Items 18 to 23 come from writing library code in ANVL, checked the same day with a
 Windows build of `6c524b9`. Item 24 turned up while adding `for`.
+Item 25 comes from the agent benchmark and was checked with a build of `66e32e3`.
 
 ## Everyday work that is out of reach
 
@@ -63,7 +65,7 @@ it. It does not change the [plan](../../../PLAN.md), which puts self-hosting fir
 | | Missing today | Work it blocks | First program to aim for | Feature row |
 |---|---|---|---|---|
 | A | Split, slice and search text. Turn a decimal number into text. | Nearly every script | Read a log and print the average time per page to one decimal | F05 |
-| B | Larger input. `run` takes at most 64 KiB, and one pass over 62 KB [hits a default limit](reports/count_lines.anvl). | Logs, exports, data work | Count the lines of a 100 MB file in constant memory | F08, F30 |
+| B | Larger input. `run` takes at most 64 KiB, and one pass over 62 KB hits a default limit (item 25). | Logs, exports, data work | Count the lines of a 100 MB file in constant memory | F08, F30 |
 | C | JSON, dates, random numbers and hashing | Services, settings, web pages | Read a JSON list, change one field, print it, and give the position of a mistake | F05, F30 |
 | D | Programs of several files in `build`, `serve` and `test`. Only `check` and `run` take `--module`. | Any project beyond one file | Build and test [the shapes example](../modules/01_shapes.anvl) | F18, F32 |
 | E | `for` over a list, closures, methods, traits and tuples in `let` | Short, familiar code | Rewrite the [word counter](../../word_frequency.anvl) with them and compare | F02, F03, F07, F11, F12 |
