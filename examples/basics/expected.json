@@ -806,5 +806,15 @@
     },
     "provisional": false,
     "note": "Decision 0024: a guard may take or fill a variable from outside the match, and the next arm joins both ways in."
+  },
+  {
+    "file": "72_loop_hands_a_value_on.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "83"
+    },
+    "provisional": false,
+    "note": "Decision 0024: a variable that is full when a loop starts may be empty when it repeats, if each pass assigns it first."
   }
 ]

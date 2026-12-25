@@ -9,7 +9,9 @@ mod pattern_admission;
 
 pub use interpreter::{AdmittedSsaOutput, SsaAuditCounters, SsaInterpreter, TypedExecutionError};
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use anvl_diagnostic::{
@@ -2865,8 +2867,14 @@ impl LoweringCallee {
     }
 }
 
+/// Variables that hold a value when a loop starts and none when it repeats.
+/// Nothing may read them before the loop assigns them, so that first value
+/// goes before the loop. Only lowering the body shows which ones they are.
+type SpentByLoop = BTreeSet<(NodeIndex, LoweringBinding)>;
+
 #[derive(Clone)]
 struct LoopContext {
+    node: NodeIndex,
     header: BlockId,
     binders: Box<[LoweringBinding]>,
     cleanup_depth: usize,
@@ -2905,6 +2913,7 @@ struct Lowerer<'graph> {
     checked_success_origins: Vec<Option<ValueId>>,
     work: anvl_semantic::AdmissionBudget,
     loops: Vec<LoopContext>,
+    spent: Rc<RefCell<SpentByLoop>>,
     source_subjects: BTreeMap<u32, NodeSubject>,
     cleanup_scopes: Vec<LoweringBinding>,
     // Variables in the order they were assigned.
@@ -2962,6 +2971,7 @@ impl<'graph> Lowerer<'graph> {
                 .expect("validated positive lowering limits"),
             ),
             loops: Vec::new(),
+            spent: Rc::default(),
             source_subjects: BTreeMap::new(),
             cleanup_scopes: Vec::new(),
             writes: Vec::new(),
@@ -3925,17 +3935,7 @@ impl<'graph> Lowerer<'graph> {
                     .last()
                     .cloned()
                     .ok_or(LoweringError::InvalidNode)?;
-                let arguments = context
-                    .binders
-                    .iter()
-                    .map(|binder| {
-                        environment
-                            .get(binder)
-                            .copied()
-                            .map(EdgeArgument::Value)
-                            .ok_or(LoweringError::Signature)
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
+                let arguments = self.repeat_arguments(environment, &context);
                 self.emit_scope_cleanup(block, node, environment, context.cleanup_depth)?;
                 self.drop_refilled(block, node, environment, &context)?;
                 self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
@@ -5430,6 +5430,7 @@ impl<'graph> Lowerer<'graph> {
         environment: &mut LoweringEnvironment,
         result_type: SsaType,
     ) -> Result<CompileFlow, LoweringError> {
+        self.drop_spent(block, body, environment)?;
         let binders = environment.keys().cloned().collect::<Vec<_>>();
         let carried = binders
             .iter()
@@ -5468,6 +5469,7 @@ impl<'graph> Lowerer<'graph> {
             None
         };
         self.loops.push(LoopContext {
+            node: body,
             header,
             binders: binders.clone().into_boxed_slice(),
             cleanup_depth: self.cleanup_scopes.len(),
@@ -5530,6 +5532,40 @@ impl<'graph> Lowerer<'graph> {
         Ok(())
     }
 
+    /// What the next pass starts with. A spent variable has no value to pass,
+    /// so note it and let `lower_function` start again.
+    fn repeat_arguments(
+        &self,
+        environment: &LoweringEnvironment,
+        context: &LoopContext,
+    ) -> Vec<EdgeArgument> {
+        let header = &self.blocks[context.header.get() as usize];
+        let binders = context.binders.iter().zip(&header.parameters);
+        binders
+            .map(|(binder, parameter)| {
+                let value = environment.get(binder).copied().unwrap_or_else(|| {
+                    let spent = (context.node, binder.clone());
+                    self.spent.borrow_mut().insert(spent);
+                    parameter.id
+                });
+                EdgeArgument::Value(value)
+            })
+            .collect()
+    }
+
+    fn drop_spent(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        environment: &mut LoweringEnvironment,
+    ) -> Result<(), LoweringError> {
+        let spent = self.spent.borrow().iter().cloned().collect::<Vec<_>>();
+        for (_, binding) in spent.iter().filter(|(repeated, _)| *repeated == node) {
+            self.drop_binding(block, node, environment, binding)?;
+        }
+        Ok(())
+    }
+
     fn repeat_loop(
         &mut self,
         end: BlockId,
@@ -5538,17 +5574,7 @@ impl<'graph> Lowerer<'graph> {
         context: &LoopContext,
     ) -> Result<(), LoweringError> {
         self.drop_refilled(end, node, environment, context)?;
-        let arguments = context
-            .binders
-            .iter()
-            .map(|binder| {
-                environment
-                    .get(binder)
-                    .copied()
-                    .map(EdgeArgument::Value)
-                    .ok_or(LoweringError::Signature)
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let arguments = self.repeat_arguments(environment, context);
         self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
             EdgeId::new(0),
             context.header,
@@ -5742,6 +5768,7 @@ impl<'graph> Lowerer<'graph> {
         if result_type != unit_type {
             return Err(LoweringError::Signature);
         }
+        self.drop_spent(block, node, environment)?;
         let binders = environment.keys().cloned().collect::<Vec<_>>();
         let carried = binders
             .iter()
@@ -5783,6 +5810,7 @@ impl<'graph> Lowerer<'graph> {
         let mut finished = environment.clone();
         let body_arguments = self.transfer_affine(body_block, environment)?;
         self.loops.push(LoopContext {
+            node,
             header,
             binders: binders.clone().into_boxed_slice(),
             cleanup_depth: self.cleanup_scopes.len(),
@@ -6811,6 +6839,30 @@ fn lower_function(
     limits: SsaLimits,
     csv: Option<Box<csv_meter::Trace>>,
 ) -> Result<(Function, Option<Box<csv_meter::Trace>>), LoweringError> {
+    let spent = Rc::<RefCell<SpentByLoop>>::default();
+    let metered = csv.is_some();
+    let mut result = lower_attempt(graph, definition, signature.clone(), limits, csv, &spent);
+    let mut known = 0;
+    while spent.borrow().len() > known {
+        if metered {
+            return Err(LoweringError::Signature);
+        }
+        known = spent.borrow().len();
+        result = lower_attempt(graph, definition, signature.clone(), limits, None, &spent);
+    }
+    result
+}
+
+/// Lower a function with what earlier attempts found out about its loops. The
+/// result counts only if this attempt finds nothing new.
+fn lower_attempt(
+    graph: &ExecutableGraph,
+    definition: DefinitionIndex,
+    signature: LoweringSignature,
+    limits: SsaLimits,
+    csv: Option<Box<csv_meter::Trace>>,
+    spent: &Rc<RefCell<SpentByLoop>>,
+) -> Result<(Function, Option<Box<csv_meter::Trace>>), LoweringError> {
     let definition = usize::try_from(definition.get())
         .ok()
         .and_then(|index| graph.definitions().get(index))
@@ -6851,6 +6903,7 @@ fn lower_function(
         signature.result.clone(),
     );
     lowerer.csv = csv;
+    lowerer.spent = spent.clone();
     lowerer.inout_places = inout_places(graph, definition.body());
     lowerer
         .inout_places

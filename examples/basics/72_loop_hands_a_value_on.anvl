@@ -1,0 +1,22 @@
+module main;
+
+fn next_word(n: usize) -> text !{alloc} {
+    match n { 0 => text::clone("one"), 1 => text::clone("three"), _ => text::clone("end"), }
+}
+
+fn letters(take word: text) -> usize { text::byte_len(word) }
+
+// `current` starts with a value. Each pass replaces it and hands it on, so it
+// is empty when the loop repeats. After `break` it still holds the last word.
+fn main() -> usize !{alloc, panic} {
+    var current = text::clone("none");
+    var next = 0_usize;
+    var total = 0_usize;
+    loop {
+        current = next_word(next);
+        next = next + 1;
+        if current == "end" { break; };
+        total = total + letters(take current);
+    };
+    total * 10 + letters(take current)
+}
