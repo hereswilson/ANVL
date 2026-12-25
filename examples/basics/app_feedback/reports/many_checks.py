@@ -1,7 +1,8 @@
 """Write a function with COUNT checked additions in a row.
 
-    python many_checks.py 254 > ok.anvl       # anvl run prints 255
-    python many_checks.py 255 > fails.anvl    # Verification(Incomplete(PathWork))
+    python many_checks.py 5000 > many.anvl    # anvl run prints 5001
+
+255 additions used to fail with Verification(Incomplete(PathWork)).
 """
 import sys
 

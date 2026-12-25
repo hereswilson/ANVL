@@ -1419,6 +1419,24 @@ fn compile_pipeline_inner<'a, S>(
         .symbol("main")
         .ok_or("program must define fn main".to_owned())?
         .id();
+    // Where to point when one function outgrows a limit after the source is gone.
+    let function_places = resolved
+        .modules()
+        .iter()
+        .flat_map(|module| {
+            let file = file_of(module.module_path());
+            let symbols = module.symbols().iter();
+            symbols
+                .filter(|symbol| symbol.kind() == anvl_resolve::DeclarationKind::Fn)
+                .filter_map({
+                    let semantic = &semantic;
+                    move |symbol| {
+                        let place = (Box::<str>::from(symbol.name()), file, symbol.span().start);
+                        Some((semantic.subject(symbol.id())?.clone(), place))
+                    }
+                })
+        })
+        .collect::<BTreeMap<_, _>>();
     // Compute presentation/interface data while the arena is live, but defer
     // errors until after elaboration to preserve the pipeline's error priority.
     let source_metadata = (|| {
@@ -1727,11 +1745,8 @@ fn compile_pipeline_inner<'a, S>(
     drop(parsed_modules);
     drop(checked);
     drop(resolved);
-    let signatures = graph
-        .definitions()
-        .iter()
-        .enumerate()
-        .map(|(index, definition)| {
+    let signature =
+        |(index, definition): (usize, &anvl_runtime::ExecutableDefinition)| -> Result<_, &str> {
             let declaration = context
                 .function_type(definition.subject())
                 .ok_or("missing checked function signature")?;
@@ -1784,22 +1799,37 @@ fn compile_pipeline_inner<'a, S>(
                     effects.iter().copied(),
                 ),
             ))
-        })
-        .collect::<Result<Vec<_>, &str>>()?;
+        };
+    let signatures = || {
+        let definitions = graph.definitions().iter().enumerate();
+        definitions.map(signature).collect::<Result<Vec<_>, _>>()
+    };
+    let mut too_large = |error: anvl_ssa::LoweringError| {
+        if let anvl_ssa::LoweringError::Verification(anvl_ssa::VerificationError::Incomplete(_)) =
+            &error
+        {
+            *diagnostic = signatures().ok().and_then(|signatures| {
+                oversized_function(&graph, signatures, limits.ssa, &function_places)
+            });
+        }
+        debug(error)
+    };
     let program = match mode {
         SourceMode::Resident(compiler) => {
             let (program, stats) = compiler
                 .ssa
-                .lower_program(&graph, signatures, limits.ssa, workers)
-                .map_err(debug)?;
+                .lower_program(&graph, signatures()?, limits.ssa, workers)
+                .map_err(&mut too_large)?;
             compiler.ssa_stats = stats;
             program
         }
         #[cfg(feature = "cli")]
         SourceMode::NativeStream => {
-            anvl_ssa::lower_stream_program(&graph, signatures, limits.ssa).map_err(debug)?
+            anvl_ssa::lower_stream_program(&graph, signatures()?, limits.ssa)
+                .map_err(&mut too_large)?
         }
-        _ => lower_program_with_workers(&graph, signatures, limits.ssa, workers).map_err(debug)?,
+        _ => lower_program_with_workers(&graph, signatures()?, limits.ssa, workers)
+            .map_err(&mut too_large)?,
     };
     timer.finish("SSA");
     Ok(Compilation {
@@ -1811,6 +1841,41 @@ fn compile_pipeline_inner<'a, S>(
         display_names,
         generic_copies,
         instance_names,
+    })
+}
+
+/// Find the function that a lowering limit stopped, by lowering each on its own.
+fn oversized_function(
+    graph: &anvl_runtime::ExecutableGraph,
+    signatures: Vec<(anvl_runtime::DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+    places: &BTreeMap<DigestDescriptor, (Box<str>, usize, usize)>,
+) -> Option<CompilationDiagnostic> {
+    use anvl_ssa::{LoweringError, SsaLimit, VerificationError, lower_definition};
+    signatures.into_iter().find_map(|(index, signature)| {
+        let Err(LoweringError::Verification(VerificationError::Incomplete(limit))) =
+            lower_definition(graph, index, signature, limits)
+        else {
+            return None;
+        };
+        let subject = graph.definitions()[index.get() as usize].subject();
+        let context = graph.nominal_context()?;
+        let origin = context
+            .function_instantiations()
+            .find_map(|(instance, origin, _)| (instance == subject).then_some(origin))
+            .unwrap_or(subject);
+        let (name, file, offset) = places.get(origin)?;
+        Some(CompilationDiagnostic {
+            // CLI presentation code, not a new Core language diagnostic.
+            code: "CLI0001",
+            file: *file,
+            offset: *offset,
+            message: if limit == SsaLimit::Depth {
+                format!("`{name}` nests too deeply for the compiler. Move an inner part into its own function.")
+            } else {
+                format!("`{name}` is too large for the compiler ({limit:?} limit). Split it into smaller functions.")
+            },
+        })
     })
 }
 

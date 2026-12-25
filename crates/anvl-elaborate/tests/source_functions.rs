@@ -715,3 +715,107 @@ fn types_that_double_on_every_step_are_rejected_before_they_are_built() {
         );
     }
 }
+
+#[test]
+fn a_thousand_checked_statements_in_a_row_do_not_nest() {
+    use anvl_elaborate::{CompilationLimits, compile_source_with_compilation_limits};
+    let lets = (0..1000).map(|n| format!("let x{}=x{n}+2_u64; ", n + 1));
+    let writes = "total=total+1_u64; ".repeat(1000);
+    let source = format!(
+        "module main; fn main()->u64 !{{panic}} {{ \
+         let x0=5_u64; {} var total=x1000; {writes} total }}",
+        lets.collect::<String>()
+    );
+    let target = TargetPointerWidth::W64;
+    let limits = CompilationLimits::ordinary_programs();
+    let compiled =
+        compile_source_with_compilation_limits(source.as_bytes(), target, limits).unwrap();
+    let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+    let observed = SsaInterpreter::new(&compiled.program, input).run();
+    // 5 + 1000 * 2 + 1000 * 1
+    assert_eq!(
+        observed.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W64,
+            value: 3005,
+        }))
+    );
+}
+
+#[test]
+fn a_function_that_outgrows_a_limit_is_named_where_it_is_declared() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    use anvl_ssa::SsaLimits;
+    // Every text stays owned to the end, so each checked sum passes them all on.
+    let texts = |count| {
+        let lines =
+            (0..count).map(|n| format!("let t{n}=text::concat(\"a\",\"b\"); total=total+1_u8; "));
+        format!("var total=0_u8; {} total", lines.collect::<String>())
+    };
+    let deep = format!(
+        "{}1_u8{}",
+        "if n==0_u8 { ".repeat(20),
+        " } else { n }".repeat(20)
+    );
+    let compile = |source: &str, block_parameters| {
+        let limits = CompilationLimits {
+            ssa: SsaLimits::new(
+                4096,
+                block_parameters,
+                65_536,
+                65_536,
+                65_536,
+                65_536,
+                65_536,
+                1 << 20,
+                65_536,
+                128,
+            )
+            .unwrap(),
+            ..CompilationLimits::ordinary_programs()
+        };
+        let mut diagnostic = None;
+        let compiled = ResidentCompiler::new(false).compile(
+            source.as_bytes(),
+            TargetPointerWidth::W64,
+            limits,
+            &mut diagnostic,
+        );
+        assert_eq!(compiled.is_ok(), diagnostic.is_none());
+        diagnostic
+    };
+    for (source, name) in [
+        (
+            format!(
+                "module main; fn main()->u8 {{ big() }} fn big()->u8 {{ {} }}",
+                texts(40)
+            ),
+            "big",
+        ),
+        // The error points at the generic function, not at one of its copies.
+        (
+            format!(
+                "module main; fn main()->u8 {{ copy(1_u8) }} fn copy<T>(take x:T)->u8 {{ {} }}",
+                texts(40)
+            ),
+            "copy",
+        ),
+    ] {
+        assert!(compile(&source, 65_536).is_none());
+        // Far past the limit, so lowering stops before the verifier counts.
+        for limit in [20, 700] {
+            let issue = compile(&source, limit).unwrap();
+            assert_eq!(issue.code, "CLI0001");
+            // An offset can lie in the blank before the name. The command skips it.
+            assert!(source[issue.offset..].trim_start().starts_with(name));
+            assert!(
+                issue.message.contains(&format!("`{name}` is too large")),
+                "{}",
+                issue.message
+            );
+        }
+    }
+    let nested =
+        format!("module main; fn main()->u8 {{ deep(1_u8) }} fn deep(n:u8)->u8 {{ {deep} }}");
+    assert!(compile(&nested, 65_536).is_none());
+}

@@ -1933,7 +1933,7 @@ fn rejects_excessive_recursive_lowering_depth_as_incomplete() {
             limits(),
         ),
         Err(LoweringError::Verification(VerificationError::Incomplete(
-            SsaLimit::PathWork
+            SsaLimit::Depth
         )))
     ));
 }

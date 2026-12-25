@@ -1367,6 +1367,8 @@ pub enum SsaLimit {
     EdgeArguments,
     Operands,
     PathWork,
+    /// Nested expressions and blocks. Statements in a row do not nest.
+    Depth,
     Provenance,
     Diagnostics,
 }
@@ -2864,6 +2866,8 @@ struct Lowerer<'graph> {
     result_type: SsaType,
     blocks: Vec<DraftBlock>,
     next_value: u32,
+    block_parameters: usize,
+    limits: SsaLimits,
     value_sites: Vec<Option<(DefinitionSite, usize)>>,
     checked_success_origins: Vec<Option<ValueId>>,
     work: anvl_semantic::AdmissionBudget,
@@ -2898,7 +2902,7 @@ macro_rules! open_flow {
 impl<'graph> Lowerer<'graph> {
     fn new(
         graph: &'graph ExecutableGraph,
-        path_work: usize,
+        limits: SsaLimits,
         entry_inout: impl IntoIterator<Item = BinderId>,
         result_type: SsaType,
     ) -> Self {
@@ -2912,11 +2916,17 @@ impl<'graph> Lowerer<'graph> {
                 terminator: None,
             }],
             next_value: 0,
+            block_parameters: 0,
+            limits,
             value_sites: Vec::new(),
             checked_success_origins: Vec::new(),
             work: anvl_semantic::AdmissionBudget::new(
-                anvl_semantic::AdmissionLimits::new(path_work, path_work, MAX_SAFE_LOWERING_DEPTH)
-                    .expect("validated positive lowering limits"),
+                anvl_semantic::AdmissionLimits::new(
+                    limits.path_work,
+                    limits.path_work,
+                    MAX_SAFE_LOWERING_DEPTH,
+                )
+                .expect("validated positive lowering limits"),
             ),
             loops: Vec::new(),
             source_subjects: BTreeMap::new(),
@@ -3049,6 +3059,10 @@ impl<'graph> Lowerer<'graph> {
 
     fn value(&mut self, ty: SsaType, ownership: Ownership) -> Result<ResultDef, LoweringError> {
         let ownership = self.checked_ownership(&ty, ownership)?;
+        // The verifier applies the exact limit. Stop long before the memory runs out.
+        if self.value_sites.len() / 2 > self.limits.values {
+            return Err(VerificationError::Incomplete(SsaLimit::Values).into());
+        }
         let id = ValueId::new(self.next_value);
         self.next_value = self
             .next_value
@@ -3094,6 +3108,12 @@ impl<'graph> Lowerer<'graph> {
         ty: SsaType,
         ownership: Ownership,
     ) -> Result<ValueId, LoweringError> {
+        // Each call passes every owned variable on, so these can grow with the
+        // square of a function's length.
+        self.block_parameters += 1;
+        if self.block_parameters / 2 > self.limits.block_parameters {
+            return Err(VerificationError::Incomplete(SsaLimit::BlockParameters).into());
+        }
         let parameter = self.value(ty, ownership)?;
         let id = parameter.id;
         let ordinal = self.block_mut(block)?.parameters.len();
@@ -3745,110 +3765,8 @@ impl<'graph> Lowerer<'graph> {
                 )?;
                 Ok(CompileFlow::Open(current, unit))
             }
-            SemanticOp::Block { statements, tail } => {
-                let mut current = block;
-                let mut statements = statements.as_ref();
-                let mut tail = *tail;
-                let mut container = node;
-                loop {
-                    for statement in statements {
-                        match self.compile_use(*statement, current, environment, false)? {
-                            CompileFlow::Open(next, _) => current = next,
-                            CompileFlow::Terminated => return Ok(CompileFlow::Terminated),
-                        }
-                    }
-                    match tail {
-                        Some(next) => {
-                            if let SemanticOp::Block {
-                                statements: next_statements,
-                                tail: next_tail,
-                            } = self.graph.nodes()[next.get() as usize].operation()
-                            {
-                                // Source statement sequences form a block-tail chain.
-                                // Walk it without adding a Rust stack frame per line.
-                                self.charge()?;
-                                self.csv_fold(current, next);
-                                container = next;
-                                statements = next_statements;
-                                tail = *next_tail;
-                            } else {
-                                return self.compile_use(next, current, environment, used);
-                            }
-                        }
-                        None => {
-                            let result = self.emit(
-                                current,
-                                container,
-                                Operation::Constant(Constant::Unit),
-                                SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
-                                Ownership::Copy,
-                            )?;
-                            return Ok(CompileFlow::Open(current, result));
-                        }
-                    }
-                }
-            }
-            SemanticOp::Let {
-                binder,
-                initializer,
-                body,
-                affine,
-            } => {
-                let source_copy = matches!(
-                    self.graph.nodes()[initializer.get() as usize].operation(),
-                    SemanticOp::LocalRead { .. }
-                        | SemanticOp::Index { .. }
-                        | SemanticOp::ProjectField { .. }
-                );
-                let source = *initializer;
-                let CompileFlow::Open(current, mut initializer) =
-                    self.compile(source, block, environment)?
-                else {
-                    return Ok(CompileFlow::Terminated);
-                };
-                if source_copy
-                    && !*affine
-                    && let Some(definition) = self.value_definition(initializer)
-                    && matches!(
-                        definition.ty(),
-                        SsaType::Language(
-                            CanonicalType::Array { .. } | CanonicalType::Nominal { .. }
-                        )
-                    )
-                {
-                    initializer = self.emit(
-                        current,
-                        node,
-                        Operation::Copy { value: initializer },
-                        definition.ty().clone(),
-                        Ownership::Copy,
-                    )?;
-                }
-                initializer =
-                    self.unshared(current, node, source, initializer, binder, environment)?;
-                let cleanup_depth = self.cleanup_scopes.len();
-                if *affine {
-                    self.set_value_ownership(initializer, Ownership::Affine)?;
-                    self.cleanup_scopes
-                        .push(LoweringBinding::Source(binder.clone()));
-                }
-                let previous =
-                    environment.insert(LoweringBinding::Source(binder.clone()), initializer);
-                let result = self.compile_use(*body, current, environment, used)?;
-                let result = match result {
-                    CompileFlow::Open(current, value) => {
-                        self.emit_scope_cleanup(current, node, environment, cleanup_depth)?;
-                        CompileFlow::Open(current, value)
-                    }
-                    CompileFlow::Terminated => CompileFlow::Terminated,
-                };
-                self.cleanup_scopes.truncate(cleanup_depth);
-                if let Some(previous) = previous {
-                    environment.insert(LoweringBinding::Source(binder.clone()), previous);
-                } else {
-                    environment.remove(&LoweringBinding::Source(binder.clone()));
-                }
-                Ok(result)
+            SemanticOp::Block { .. } | SemanticOp::Let { .. } => {
+                self.compile_sequence(node, block, environment, used)
             }
             SemanticOp::Copy { operand } => {
                 let (current, source) = open_flow!(self.compile(*operand, block, environment)?);
@@ -4629,6 +4547,131 @@ impl<'graph> Lowerer<'graph> {
                 Ok(CompileFlow::Terminated)
             }
         }
+    }
+
+    /// Compile statements in order. The graph nests the rest of a scope in each
+    /// `let` as its body and in every other statement's block as its tail. Walk
+    /// that chain here, so a long function needs no Rust stack frame per line.
+    fn compile_sequence(
+        &mut self,
+        first: NodeIndex,
+        block: BlockId,
+        environment: &mut LoweringEnvironment,
+        used: bool,
+    ) -> Result<CompileFlow, LoweringError> {
+        let nodes = self.graph.nodes();
+        let mut node = first;
+        let mut current = block;
+        // Scopes to close, innermost last. `None` leaves a stream-meter frame.
+        let mut open = Vec::new();
+        let flow = 'sequence: loop {
+            let operation = nodes[node.get() as usize].operation();
+            let next = match operation {
+                SemanticOp::Block { statements, tail } => {
+                    for statement in statements {
+                        match self.compile_use(*statement, current, environment, false)? {
+                            CompileFlow::Open(next, _) => current = next,
+                            CompileFlow::Terminated => break 'sequence CompileFlow::Terminated,
+                        }
+                    }
+                    let Some(tail) = tail else {
+                        let result = self.emit(
+                            current,
+                            node,
+                            Operation::Constant(Constant::Unit),
+                            SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                            Ownership::Copy,
+                        )?;
+                        break CompileFlow::Open(current, result);
+                    };
+                    *tail
+                }
+                SemanticOp::Let {
+                    binder,
+                    initializer,
+                    body,
+                    affine,
+                } => {
+                    let source_copy = matches!(
+                        nodes[initializer.get() as usize].operation(),
+                        SemanticOp::LocalRead { .. }
+                            | SemanticOp::Index { .. }
+                            | SemanticOp::ProjectField { .. }
+                    );
+                    let source = *initializer;
+                    let CompileFlow::Open(next, mut initializer) =
+                        self.compile(source, current, environment)?
+                    else {
+                        break CompileFlow::Terminated;
+                    };
+                    current = next;
+                    if source_copy
+                        && !*affine
+                        && let Some(definition) = self.value_definition(initializer)
+                        && matches!(
+                            definition.ty(),
+                            SsaType::Language(
+                                CanonicalType::Array { .. } | CanonicalType::Nominal { .. }
+                            )
+                        )
+                    {
+                        initializer = self.emit(
+                            current,
+                            node,
+                            Operation::Copy { value: initializer },
+                            definition.ty().clone(),
+                            Ownership::Copy,
+                        )?;
+                    }
+                    initializer =
+                        self.unshared(current, node, source, initializer, binder, environment)?;
+                    let cleanup_depth = self.cleanup_scopes.len();
+                    let binding = LoweringBinding::Source(binder.clone());
+                    if *affine {
+                        self.set_value_ownership(initializer, Ownership::Affine)?;
+                        self.cleanup_scopes.push(binding.clone());
+                    }
+                    let previous = environment.insert(binding.clone(), initializer);
+                    open.push(Some((node, binding, previous, cleanup_depth)));
+                    *body
+                }
+                _ => return Err(LoweringError::InvalidNode),
+            };
+            match nodes[next.get() as usize].operation() {
+                SemanticOp::Block { .. } if matches!(operation, SemanticOp::Block { .. }) => {
+                    self.charge()?;
+                    self.csv_fold(current, next);
+                }
+                SemanticOp::Block { .. } | SemanticOp::Let { .. } => {
+                    if self.csv.is_some() {
+                        self.csv_enter(next, current, environment)?;
+                        open.push(None);
+                    }
+                    self.charge()?;
+                    let subject = nodes[next.get() as usize].subject();
+                    self.source_subjects
+                        .insert(subject.structural_ordinal(), subject.clone());
+                }
+                _ => break self.compile_use(next, current, environment, used)?,
+            }
+            node = next;
+        };
+        for scope in open.into_iter().rev() {
+            let Some((node, binding, previous, cleanup_depth)) = scope else {
+                self.csv_leave(&flow)?;
+                continue;
+            };
+            if let CompileFlow::Open(current, _) = flow {
+                self.emit_scope_cleanup(current, node, environment, cleanup_depth)?;
+            }
+            self.cleanup_scopes.truncate(cleanup_depth);
+            if let Some(previous) = previous {
+                environment.insert(binding, previous);
+            } else {
+                environment.remove(&binding);
+            }
+        }
+        Ok(flow)
     }
 
     // MatchFailure halts before producing a value. Give the block a typed
@@ -6698,7 +6741,7 @@ fn lower_function(
     }
     let mut lowerer = Lowerer::new(
         graph,
-        limits.path_work,
+        limits,
         signature
             .parameters
             .iter()
@@ -7616,7 +7659,7 @@ fn validate_lowering_depth(
     while let Some((node, depth)) = pending.pop() {
         budget.charge()?;
         if depth > MAX_SAFE_LOWERING_DEPTH {
-            return Err(VerificationError::Incomplete(SsaLimit::PathWork).into());
+            return Err(VerificationError::Incomplete(SsaLimit::Depth).into());
         }
         if deepest.get(&node).is_some_and(|known| *known >= depth) {
             continue;
@@ -7629,13 +7672,20 @@ fn validate_lowering_depth(
         let next_depth = depth
             .checked_add(1)
             .ok_or(VerificationError::Incomplete(SsaLimit::PathWork))?;
-        for child in executable.operation().child_indexes().rev() {
-            let block_tail = matches!(executable.operation(), SemanticOp::Block { tail: Some(tail), .. } if *tail == child)
+        // `compile_sequence` walks the rest of a scope, always the last child,
+        // without recursion. Go by position: a graph may share that node.
+        let sequence = matches!(
+            executable.operation(),
+            SemanticOp::Let { .. } | SemanticOp::Block { tail: Some(_), .. }
+        );
+        for (position, child) in executable.operation().child_indexes().rev().enumerate() {
+            let rest = sequence
+                && position == 0
                 && matches!(
                     graph.nodes()[child.get() as usize].operation(),
-                    SemanticOp::Block { .. }
+                    SemanticOp::Let { .. } | SemanticOp::Block { .. }
                 );
-            pending.push((child, if block_tail { depth } else { next_depth }));
+            pending.push((child, if rest { depth } else { next_depth }));
         }
     }
     Ok(())
