@@ -33,6 +33,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 16 | Fixed | A parameter could have the name of a function or constant in the same file, or of another parameter. The body then used the function without a warning, which could give a wrong result. This is now error N2002, as for a local variable. Found while fixing the items above. | [73](../73_parameter_name_taken.anvl) |
 | 8 | Known | An `inout` value can be replaced, but its old value cannot be moved out first, so `b = f(take b)` fails with O4005 when `b` is `inout`. The page passes its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. | [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
+| 17 | Known | One field of a record cannot be changed if the record also holds text or another owned value, even when the field is a number. The error has no useful position. Found December 25, 2026 while trying `inout` on records. | [set_field_beside_text](reports/set_field_beside_text.anvl) |
 
 Items 12 to 15 come from writing a language guide for an agent benchmark. They were
 checked on December 25, 2026 with a Linux build of `01f339c`, as was the list below.

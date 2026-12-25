@@ -1,0 +1,12 @@
+module main;
+
+struct Person { name: text, visits: u32, }
+
+// Should print 2. Today this fails with `1:1: CLI0001: assignment type is not yet
+// supported by source execution.` It works when every field is copied, such as
+// a record of numbers. Until then, build the record again.
+fn main() -> u32 {
+    var person = Person { name: "Ada", visits: 1_u32 };
+    person.visits = 2_u32;
+    person.visits
+}
