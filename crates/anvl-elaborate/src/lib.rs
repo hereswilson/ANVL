@@ -25,9 +25,9 @@ pub use pipeline::{
     CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits, DisplayPayload,
     DisplayShape, FunctionPlace, MAX_PROGRAM_FILES, ModuleSource, NominalDisplay,
     PreparedSourceReference, ResidentCompiler, SourceExecutionError, SourceReferenceOutput,
-    VariantDisplay, compile_log_stream_source, compile_modules_for_native_with_workers,
-    compile_modules_for_process_exit_with_workers, compile_source,
-    compile_source_for_native_with_workers, compile_source_for_process_exit,
+    VariantDisplay, compile_log_stream_source, compile_modules_for_check_with_workers,
+    compile_modules_for_native_with_workers, compile_modules_for_process_exit_with_workers,
+    compile_source, compile_source_for_native_with_workers, compile_source_for_process_exit,
     compile_source_for_process_exit_with_workers, compile_source_with_admission,
     compile_source_with_admission_and_compilation_limits,
     compile_source_with_admission_and_diagnostics, compile_source_with_admission_and_limits,
@@ -65,6 +65,7 @@ pub struct ElaborationLimits {
     max_nodes: usize,
     max_depth: usize,
     max_instantiations: usize,
+    every_function: bool,
 }
 
 impl ElaborationLimits {
@@ -74,12 +75,20 @@ impl ElaborationLimits {
             max_nodes,
             max_depth,
             max_instantiations: 250_000,
+            every_function: false,
         }
     }
 
     /// Package configuration may raise the total backstop, never the per-definition cap.
     pub const fn with_max_instantiations(mut self, total: usize) -> Self {
         self.max_instantiations = total;
+        self
+    }
+
+    /// Also build the functions that the entry never reaches. Without a generic
+    /// function in the program, they are always built.
+    pub const fn with_every_function(mut self) -> Self {
+        self.every_function = true;
         self
     }
 }

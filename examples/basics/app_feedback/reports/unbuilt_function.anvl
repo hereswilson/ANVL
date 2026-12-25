@@ -1,11 +1,15 @@
 module main;
 
-// `anvl check` prints `checked: main`, although `first_letter` cannot be built.
-// The error appears once `main` calls it.
-fn first_letter() -> char {
-  var letters = ['x'; 4];
-  letters[0] = 'y';
-  letters[0]
+// The compiler cannot build `pick` yet. `anvl check` says so, although `main`
+// does not call it. Before December 25, 2026 it printed `checked: main`.
+fn identity<T>(take value: T) -> T { take value }
+
+fn word() -> text !{alloc} { text::clone("a") }
+
+fn pick(first: bool) -> bool !{alloc} {
+  let a = word();
+  let b = word();
+  (if first { a } else { b }) == "a"
 }
 
-fn main(input: text) -> text !{alloc, panic} { "ok" }
+fn main() -> u8 { identity(3_u8) }

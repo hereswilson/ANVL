@@ -31,9 +31,10 @@ pub(super) fn plan<'a>(
     }
     let mut functions = Vec::new();
     let mut indexes = HashMap::<InstanceKey, DefinitionIndex>::new();
-    let has_generics = source.iter().any(|(symbol, _)| symbol.generic_arity() != 0);
+    let every_function =
+        limits.every_function || source.iter().all(|(symbol, _)| symbol.generic_arity() == 0);
     for (symbol, node) in source.iter().filter(|(symbol, _)| {
-        symbol.generic_arity() == 0 && (!has_generics || symbol.id() == entry)
+        symbol.generic_arity() == 0 && (every_function || symbol.id() == entry)
     }) {
         indexes.insert(
             (symbol.id().into(), Box::new([])),

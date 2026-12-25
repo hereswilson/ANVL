@@ -543,7 +543,12 @@ fn run() -> Result<(), String> {
             workers,
         )
     } else {
-        compile_modules_for_process_exit_with_workers(
+        let compile = if command == "check" {
+            anvl_elaborate::compile_modules_for_check_with_workers
+        } else {
+            compile_modules_for_process_exit_with_workers
+        };
+        compile(
             &bytes,
             &modules,
             TargetPointerWidth::W64,
@@ -552,7 +557,7 @@ fn run() -> Result<(), String> {
             workers,
         )
     };
-    let compiled = compile.map_err(|error| {
+    let mut compiled = compile.map_err(|error| {
         let (program, path) = (&bytes[..program_bytes], Path::new(&path));
         let (bytes, path) = match &mut diagnostic {
             None => (program, path),
@@ -564,6 +569,15 @@ fn run() -> Result<(), String> {
         };
         source_error(error, diagnostic, bytes, path)
     })?;
+    // A library function that the program doesn't use has nothing to report.
+    for place in compiled.function_places.values() {
+        if place.file == 0
+            && library::locate(program_bytes, place.offset).is_some()
+            && compiled.generic_copies.get(&place.name) == Some(&0)
+        {
+            compiled.generic_copies.remove(&place.name);
+        }
+    }
     report_generic_copies(&compiled.generic_copies);
     if command == "check" {
         if compare_lowered {

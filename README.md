@@ -739,7 +739,8 @@ for separate compilation and execution limits.
 The first command prints `checked: main`; the second prints `42`. `check`
 accepts source bytes, lexes and parses them, resolves the module, checks types,
 ownership and effects, materializes the typed semantic graph, performs checked
-source elaboration, lowers to Core SSA, and verifies the result. Plain `run`
+source elaboration, lowers to Core SSA, and verifies the result. It covers every
+function that isn't generic, including those `main` does not reach. Plain `run`
 executes the reference interpreter and validates its output. To cross-check
 the result, use `anvl run examples/quickstart.anvl --compare-ssa`. It writes
 `ssa: matched` to stderr after complete agreement, including an agreed panic.

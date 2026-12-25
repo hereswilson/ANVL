@@ -314,11 +314,38 @@ pub fn compile_modules_for_process_exit_with_workers(
     diagnostic: &mut Option<CompilationDiagnostic>,
     workers: std::num::NonZeroUsize,
 ) -> Result<Compilation<()>, CheckedCompilationError> {
+    let limits = CompilationLimits::ordinary_programs();
+    compile_modules(bytes, modules, target, limits, budget, diagnostic, workers)
+}
+
+/// The compilation behind `anvl check`. It covers every function, so a problem
+/// in one that `main` does not reach yet shows before anything calls it.
+pub fn compile_modules_for_check_with_workers(
+    bytes: &[u8],
+    modules: &[ModuleSource<'_>],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation<()>, CheckedCompilationError> {
+    let limits = CompilationLimits::whole_programs();
+    compile_modules(bytes, modules, target, limits, budget, diagnostic, workers)
+}
+
+fn compile_modules(
+    bytes: &[u8],
+    modules: &[ModuleSource<'_>],
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+    workers: std::num::NonZeroUsize,
+) -> Result<Compilation<()>, CheckedCompilationError> {
     *diagnostic = None;
     let mut compiled = compile_pipeline_inner(
         bytes,
         target,
-        CompilationLimits::ordinary_programs(),
+        limits,
         modules,
         diagnostic,
         |_, _, _, _| Ok(()),
@@ -418,6 +445,13 @@ impl CompilationLimits {
         Self::program_profile(4)
     }
 
+    /// The same capacity for `anvl check`, which builds every function.
+    pub fn whole_programs() -> Self {
+        let mut limits = Self::ordinary_programs();
+        limits.elaboration = limits.elaboration.with_every_function();
+        limits
+    }
+
     fn program_profile(scale: usize) -> Self {
         Self {
             max_source_bytes: 4_194_304,
@@ -504,40 +538,6 @@ pub fn source_position(path: &std::path::Path, bytes: &[u8], offset: usize) -> S
     format!("{}:{}:{}", path.display(), position.line, position.column)
 }
 
-impl CheckedCompilationError {
-    /// What `anvl check` and the browser compiler print. An error without a
-    /// diagnostic has no location, so its debug text is all there is.
-    pub fn report(
-        &self,
-        diagnostic: Option<&CompilationDiagnostic>,
-        path: &std::path::Path,
-        bytes: &[u8],
-    ) -> String {
-        diagnostic.map_or_else(
-            || format!("source admission failed: {self:?}"),
-            |issue| {
-                format!(
-                    "source admission failed: {}: {}: {}",
-                    source_position(path, bytes, issue.offset),
-                    issue.code,
-                    issue.message
-                )
-            },
-        )
-    }
-}
-
-/// Produced only by the source-owned reference adapter, not caller observations.
-/// Attests this adapter's execution path, not external IO or general graph admission.
-#[derive(Debug)]
-pub struct SourceReferenceOutput {
-    output: anvl_runtime::StructurallyValidatedOutput,
-    context: std::sync::Arc<anvl_semantic::CheckedNominalContext>,
-    entry: DigestDescriptor,
-    target: TargetPointerWidth,
-}
-
-impl SourceReferenceOutput {
 /// How many bytes of blanks and complete comments come first. A syntax node
 /// starts with those before it, but a reader looks for the code.
 fn blanks_and_comments(text: &[u8]) -> usize {
@@ -574,6 +574,40 @@ fn blanks_and_comments(text: &[u8]) -> usize {
     }
 }
 
+impl CheckedCompilationError {
+    /// What `anvl check` and the browser compiler print. An error without a
+    /// diagnostic has no location, so its debug text is all there is.
+    pub fn report(
+        &self,
+        diagnostic: Option<&CompilationDiagnostic>,
+        path: &std::path::Path,
+        bytes: &[u8],
+    ) -> String {
+        diagnostic.map_or_else(
+            || format!("source admission failed: {self:?}"),
+            |issue| {
+                format!(
+                    "source admission failed: {}: {}: {}",
+                    source_position(path, bytes, issue.offset),
+                    issue.code,
+                    issue.message
+                )
+            },
+        )
+    }
+}
+
+/// Produced only by the source-owned reference adapter, not caller observations.
+/// Attests this adapter's execution path, not external IO or general graph admission.
+#[derive(Debug)]
+pub struct SourceReferenceOutput {
+    output: anvl_runtime::StructurallyValidatedOutput,
+    context: std::sync::Arc<anvl_semantic::CheckedNominalContext>,
+    entry: DigestDescriptor,
+    target: TargetPointerWidth,
+}
+
+impl SourceReferenceOutput {
     pub fn output(&self) -> &anvl_runtime::StructurallyValidatedOutput {
         &self.output
     }

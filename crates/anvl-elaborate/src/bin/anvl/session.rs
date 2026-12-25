@@ -274,10 +274,15 @@ impl Checker {
             old
         } else {
             let mut diagnostic = None;
+            let limits = if matches!(mode, Mode::Check) {
+                CompilationLimits::whole_programs()
+            } else {
+                CompilationLimits::ordinary_programs()
+            };
             match self.compiler.compile_for_session_with_workers(
                 &source,
                 TargetPointerWidth::W64,
-                CompilationLimits::ordinary_programs(),
+                limits,
                 &mut diagnostic,
                 workers,
                 matches!(mode, Mode::Build(_)),

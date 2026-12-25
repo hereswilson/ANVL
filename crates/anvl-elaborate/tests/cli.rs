@@ -208,6 +208,66 @@ fn cli_reports_readable_source_errors_with_locations() {
     }
 }
 
+/// The compiler cannot build `pick` yet. When it can, use another such function.
+const UNREACHED: &str = "module main;
+fn full() -> text !{alloc} { text::clone(\"a\") }
+fn pick(first: bool) -> bool !{alloc} {
+    let a = full();
+    let b = full();
+    (if first { a } else { b }) == \"a\"
+}
+fn spare<T>(take value: T) -> T { take value }
+fn main() -> usize !{alloc, panic} { identity(vec_len(vec_push(vec_new(), 3_u8))) }
+fn identity<T>(take value: T) -> T { take value }
+";
+
+#[test]
+fn check_covers_functions_that_main_does_not_reach() {
+    let path = std::env::temp_dir().join(format!("anvl-cli-unreached-{}.anvl", std::process::id()));
+    std::fs::write(&path, UNREACHED).unwrap();
+    let anvl = |command: &str| {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg(command)
+            .arg(&path)
+            .arg("--std")
+            .output()
+            .unwrap();
+        (
+            String::from_utf8(output.stdout).unwrap(),
+            String::from_utf8(output.stderr).unwrap(),
+        )
+    };
+    let (output, error) = anvl("check");
+    assert_eq!(output, "");
+    let place = format!("{}:3:4: CLI0001: ", path.display());
+    assert!(error.contains(&place), "{error}");
+    assert!(
+        error.contains("The compiler cannot build `pick` yet"),
+        "{error}"
+    );
+
+    // `run` builds what `main` needs. It reports the program's own generic
+    // functions, and those of the library that the program uses.
+    let (output, error) = anvl("run");
+    assert_eq!(output, "1\n", "{error}");
+    let copies = error
+        .lines()
+        .map(|line| line.strip_prefix("generic copies: ").expect(line))
+        .collect::<Vec<_>>();
+    assert!(copies.contains(&"spare: 0"), "{error}");
+    assert!(copies.contains(&"identity: 1"), "{error}");
+    assert!(copies.contains(&"vec_push: 1"), "{error}");
+    assert!(
+        copies.iter().all(|line| !line.starts_with("map_")),
+        "{error}"
+    );
+
+    std::fs::write(&path, UNREACHED.replace("(if first { a } else { b })", "a")).unwrap();
+    let (output, error) = anvl("check");
+    assert_eq!(output, "checked: main\n", "{error}");
+    std::fs::remove_file(&path).unwrap();
+}
+
 #[test]
 fn cli_compilation_input_and_output_share_one_budget() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

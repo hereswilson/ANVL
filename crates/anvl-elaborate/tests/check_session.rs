@@ -144,6 +144,34 @@ fn edit_rechecks_call_targets_and_forgets_the_snapshot_after_failure() {
 }
 
 #[test]
+fn a_session_covers_functions_that_main_does_not_reach() {
+    let path = std::env::temp_dir().join(format!("anvl-unreached-{}.anvl", std::process::id()));
+    // The compiler cannot build `pick` yet.
+    let broken = "module main;
+fn identity<T>(take value: T) -> T { take value }
+fn full() -> text !{alloc} { text::clone(\"a\") }
+fn pick(first: bool) -> bool !{alloc} {
+    let a = full();
+    let b = full();
+    (if first { a } else { b }) == \"a\"
+}
+fn main() -> u8 { identity(3_u8) }
+";
+    fs::write(&path, broken).unwrap();
+    let (mut child, mut out) = session(&path, false);
+    let row = request(&mut child, &mut out, "run");
+    assert_eq!(row["status"], "incomplete", "{row}");
+    let error = row["error"].as_str().unwrap();
+    assert!(error.contains(":4:4: CLI0001: "), "{error}");
+    assert!(error.contains("`pick`"), "{error}");
+    fs::write(&path, broken.replace("(if first { a } else { b })", "a")).unwrap();
+    assert_eq!(request(&mut child, &mut out, "run")["status"], "pass");
+    drop(child.stdin.take());
+    child.wait().unwrap();
+    fs::remove_file(&path).unwrap();
+}
+
+#[test]
 fn repeats_preserve_generic_diagnostics_and_only_exact_forms_opt_in() {
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../examples/basics/generics/01_identity_u32.anvl");
