@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1143,
+    "code_files": 1145,
     "exact_change_mentions": 207,
-    "declared_scope_only": 936,
+    "declared_scope_only": 938,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 441,
-  "linked_files": 1426,
+  "linked_files": 1427,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -5294,6 +5294,16 @@
       ]
     },
     {
+      "path": "crates/anvl-wasm/examples/anvl-text/cells.rs",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M2-002",
+        "M2-004"
+      ]
+    },
+    {
       "path": "crates/anvl-wasm/examples/anvl-text/emit.rs",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7420,6 +7430,14 @@
     },
     {
       "path": "examples/basics/app_feedback/reports/inout_move_out.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/long_loop.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12568,6 +12586,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/variant_payloads.rs",
+          "expected": "5cbe99279e0328256e55e289f7b6d83fab1e6e827a2284d23ee3c1b736f0dfae",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-host/Cargo.toml",
           "expected": "ea5475c206d552357c67e147f0ae9e7864a7841f05cf19ce1e357b70167353a8",
           "missing": false
@@ -13244,6 +13267,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/variant_payloads.rs",
+          "expected": "5cbe99279e0328256e55e289f7b6d83fab1e6e827a2284d23ee3c1b736f0dfae",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-host/Cargo.toml",
           "expected": "ea5475c206d552357c67e147f0ae9e7864a7841f05cf19ce1e357b70167353a8",
           "missing": false
@@ -13885,6 +13913,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-elaborate/tests/variant_payloads.rs",
+          "expected": "5cbe99279e0328256e55e289f7b6d83fab1e6e827a2284d23ee3c1b736f0dfae",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-host/Cargo.toml",
           "expected": "ea5475c206d552357c67e147f0ae9e7864a7841f05cf19ce1e357b70167353a8",
           "missing": false
@@ -14520,6 +14553,11 @@
         {
           "path": "crates/anvl-elaborate/tests/source_unsigned.rs",
           "expected": "e3cd79ade948c254bed9e744c48cf679c8b405756d7fe7f2ca98e0605211188c",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/variant_payloads.rs",
+          "expected": "5cbe99279e0328256e55e289f7b6d83fab1e6e827a2284d23ee3c1b736f0dfae",
           "missing": false
         },
         {
@@ -15864,6 +15902,11 @@
         {
           "path": "crates/anvl-elaborate/Cargo.toml",
           "expected": "1cd471a6bbdd003b2c6cbfb936e6096686d1f6725923feaee7e5f25704179487",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-elaborate/src/body_parallel_bench.rs",
+          "expected": "166c6849dd77c4936f57e94b97fb78bf8fcfe38c6549e23467dfddc7787950e1",
           "missing": false
         },
         {
