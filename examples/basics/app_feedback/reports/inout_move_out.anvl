@@ -1,0 +1,6 @@
+module main;
+
+fn add(take b: text) -> text !{alloc} { text::concat(b, "x") }
+fn grow(inout b: text) -> unit !{alloc} { b = add(take b); }
+
+fn main() -> text !{alloc} { var b = text::clone("a"); grow(inout b); take b }

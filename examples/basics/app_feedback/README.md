@@ -26,7 +26,7 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 7 | Gap | `anvl-text` rejects fixed arrays, so a small lookup table becomes a `Vec` or repeated parsing. | [browser_array](reports/browser_array.anvl) |
 | 10 | Limit | A function with 255 checked additions in a row fails with `Verification(Incomplete(PathWork))`, with no location and no hint that it is a size limit. 254 work. `anvl run` and `anvl-text` both stop. | [many_checks.py](reports/many_checks.py) |
 | 11 | Gap | A page needs a 104-line JavaScript adapter to read a result, because text comes back as private cells. Returning UTF-8 bytes would cut that to a few lines for programs that return `text`. | `examples/text-browser/run.mjs` |
-| 8 | Known | An owned value cannot be replaced through `inout`. The page threads its `StringBuilder` through about 250 `x = f(take x, ...)` calls. A text template or an owned `inout` would remove most of them. | See `PLAN.md` |
+| 8 | Known | An `inout` value can be replaced, but its old value cannot be moved out first, so `b = f(take b)` fails with O4005 when `b` is `inout`. The page passes its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. | [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
 
 ## Function size
