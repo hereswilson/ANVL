@@ -1616,9 +1616,10 @@ and all speedups below are the authors' own. To judge them we timed ANVL
 
 ### Evidence for seven open language choices, 2026-12-25
 
-These choices wait for the owner's decision. The Rust results come from compiling
-each pattern with `rustc` 1.100.1. The last column counts the 693 `.anvl` files in
-this repository.
+[Decision 0056](../spec/decisions/0056-refuse-four-silent-mistakes.md) settled the
+first five. The last two were [tried on a branch](#two-trials-2026-12-25) and wait
+for the owner. The Rust results come from compiling each pattern with `rustc`
+1.100.1. The last column counts the 693 `.anvl` files in this repository.
 
 | Choice | Evidence | What it touches here |
 |---|---|---|
@@ -1630,11 +1631,46 @@ this repository.
 | Let a function empty an `inout` value and refill it | [Swift has this rule](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0390-noncopyable-structs-and-enums.md). Rust refuses it (E0507), and people use `mem::take`. | 155 statements like `x = f(take x)` in 18 files could change |
 | Count text positions in bytes | [Rust](https://doc.rust-lang.org/std/primitive.str.html) and [Go](https://go.dev/blog/strings) do. PyPy counts characters and keeps [an index](https://sources.debian.org/src/pypy/7.3.3%2Bdfsg-2/rpython/rlib/rutf8.py) with one entry per 64 characters. | 17 files read text by position |
 
-The last row suggests a trial before any rule changes. Keep character positions,
-add an index for texts that are read out of order and measure it. Today 150,000
-reads of a 32,768-character text take about 1 s in order and 5 to 6.5 s when
-jumping. Keep the index if jumping costs about as much as reading in order.
-Otherwise compare byte positions, including what a position inside a character does.
+### Two trials, 2026-12-25
+
+Both are on the branch `codex/trial-inout-text-index`. Neither is part of ANVL yet.
+Timings are medians on one Windows computer.
+
+**An index for texts that are read out of order.** The goal was that jumping costs
+about as much as reading in order. The first far read notes the byte offset of
+every 64th character up to there, and later reads start from the nearest one.
+
+| 32,768 characters, one to four bytes each | Before | With the index |
+|---|---:|---:|
+| Interpreter, 150,000 reads in order | 0.27–0.30 s | 0.26–0.29 s |
+| Interpreter, 150,000 jumps | 0.80–2.31 s | 0.27–0.32 s |
+| Native, one jump | 13–65 µs | 11–22 ns |
+
+It changes no rule and no answer. Parsing the ANVL parser's own source takes the
+same time and memory. The browser build does not need it, because it already
+stores one word per character. The native runtime keeps marks for the four texts
+used last, so jumping between five long texts in turn still walks each time.
+
+**Taking an `inout` value and filling it again.** The goal was simpler programs that
+run as fast and stay safe. `take p` may empty an `inout` parameter if every way out
+of the function finds it full again. We converted the ANVL parser, scanner and
+resolver and the three collections they use:
+
+- All 122 `x = f(take x)` statements left the parser. The parser and the resolver
+  together went from 340 uses of `take` to 49 and lost 48 of 944 lines of code. The
+  collections and the scanner grew by 14.
+- A lookup no longer returns the map beside its answer, so
+  `match map_get(take names, key, ...) { (rest, found) => { names = take rest; ... } }`
+  becomes `map_get(inout names, key, ...)`.
+- Both versions print the same tree for 219 files and the same result for 200 random
+  import graphs. Native speed is the same. In the reference interpreter the parser
+  takes about 10% longer.
+- Over 7,000 random programs with loops, early returns and panics match a model in
+  the interpreters, most of them in native code too, with no memory error.
+
+Its limits: `?` cannot be used while a value is out, and a function that takes a
+value and then fails must still put something back. If a call panics in between,
+the caller's variable stays empty, which is safe because a panic cannot be caught.
 
 ### Which faults could the checks see? 2026-12-21
 
