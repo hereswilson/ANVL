@@ -11,6 +11,8 @@ pub enum Shape {
     Record(String, Vec<(String, Shape)>),
     Enum(String, Vec<(String, Option<Shape>)>),
     Tuple(Vec<Shape>),
+    // Every element has cells of its own, so a copy shares nothing.
+    Array(Box<Shape>, u32),
     // A multi-argument variant is distinct from a single tuple argument.
     Arguments(Vec<Shape>),
     Boxed,
@@ -35,6 +37,7 @@ impl Shape {
             Self::Tuple(parts) | Self::Arguments(parts) | Self::Call(parts) => {
                 parts.iter().map(Self::words).sum()
             }
+            Self::Array(element, length) => element.words() * length,
             Self::Marker => 0,
             _ => 1,
         }
@@ -86,6 +89,9 @@ impl Shape {
             Self::Tuple(items) => {
                 json!({"tuple":items.iter().map(Self::describe).collect::<Result<Vec<_>>>()?})
             }
+            Self::Array(element, length) => {
+                json!({"array":element.describe()?,"length":length})
+            }
             Self::Arguments(items) => {
                 json!({"args":items.iter().map(Self::describe).collect::<Result<Vec<_>>>()?})
             }
@@ -106,6 +112,15 @@ impl Shape {
             _ => return Err("invalid entry return".into()),
         })
     }
+}
+
+const MAX_VALUE_WORDS: u64 = 256;
+
+fn too_wide(words: u64) -> String {
+    format!(
+        "a value needs {words} storage cells and one value can have {MAX_VALUE_WORDS}. \
+         Keep a large table in a Vec"
+    )
 }
 
 pub struct Layouts<'a> {
@@ -145,6 +160,16 @@ impl Layouts<'_> {
                     .map(|t| self.language(t, depth + 1))
                     .collect::<Result<_>>()?,
             ),
+            CanonicalType::Array { element, length } => {
+                let element = self.language(element, depth + 1)?;
+                let words = length.saturating_mul(element.words().into());
+                if words > MAX_VALUE_WORDS {
+                    return Err(too_wide(words));
+                }
+                // An element without cells can still have any count.
+                let length = u32::try_from(*length).map_err(|_| too_wide(*length))?;
+                Shape::Array(Box::new(element), length)
+            }
             // A box is a single arena address, even for recursive definitions.
             CanonicalType::Nominal { symbol, .. }
                 if self.context.is_builtin_nominal(symbol, "Box") =>
@@ -202,8 +227,8 @@ impl Layouts<'_> {
             }
             _ => return Err("unsupported type in text program".into()),
         };
-        if layout.words() > 64 {
-            return Err("value layout exceeds 64 words".into());
+        if u64::from(layout.words()) > MAX_VALUE_WORDS {
+            return Err(too_wide(layout.words().into()));
         }
         Ok(layout)
     }

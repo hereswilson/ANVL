@@ -84,7 +84,7 @@ export function load(bytes, { work = 0 } = {}) {
       const message = [null, "program panicked: Overflow", "program panicked: DivideByZero",
         "Invalid UTF-8 input", "Execution limit exceeded", "Arena storage limit exceeded",
         "program panicked: Explicit", "program panicked: AssertionFailed",
-        "Call depth limit exceeded"][code];
+        "Call depth limit exceeded", "program panicked: Bounds"][code];
       if (!message) throw error;
       const name = [4, 5, 8].includes(code) && functions[where() - 1];
       throw new Error(name ? `${message} in ${name}` : message);
@@ -113,6 +113,9 @@ export function load(bytes, { work = 0 } = {}) {
           return nested ? quoted(text, shape === "Char" ? "'" : '"') : text;
         }
         return n.toString();
+      }
+      if (shape.array) {
+        return "[" + Array.from({ length: shape.length }, () => render(shape.array, true)).join(", ") + "]";
       }
       if (shape.tuple || shape.args) {
         const items = (shape.tuple ?? shape.args).map(type => render(type, true)).join(", ");

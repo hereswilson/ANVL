@@ -8,8 +8,8 @@ use anvl_runtime::{BinaryOperator as B, TextQuery};
 use anvl_semantic::DigestDescriptor;
 use anvl_ssa::{
     CheckedOperation as C, Constant, Edge, EdgeArgument as Arg, Operation as Op,
-    PatternShape as Pattern, PatternStep, PatternValue, PureOperation as P, Terminator as Term,
-    ValueId,
+    PatternShape as Pattern, PatternStep, PatternValue, ProjectionKind as Step, PureOperation as P,
+    Terminator as Term, ValueId,
 };
 use cells::Plan;
 use layout::Shape;
@@ -134,6 +134,9 @@ fn equal(c: &mut InstructionSink<'_>, a: &[u32], b: &[u32], shape: &Shape) -> Re
             }
         }
         Shape::Tuple(parts) | Shape::Arguments(parts) => equal_fields(c, a, b, parts.iter())?,
+        Shape::Array(element, length) => {
+            equal_fields(c, a, b, std::iter::repeat_n(&**element, *length as usize))?;
+        }
         Shape::Record(_, fields) => equal_fields(c, a, b, fields.iter().map(|(_, field)| field))?,
         Shape::Enum(_, cases) => {
             c.local_get(a[0])
@@ -513,6 +516,37 @@ impl Frame<'_> {
                 ..
             } => self.allocate(&mut c, *operation, arguments)?,
             Op::Checked {
+                operation: C::Bounds,
+                arguments,
+                ..
+            } => {
+                let base = &self.slots[&arguments[0]];
+                let (at, element) = self.locate(&mut c, base, &[Step::Index], &arguments[1..])?;
+                spill(&mut c, base);
+                for i in 0..element.words() {
+                    self.address(&mut c).i64_load(word((at + i) * 8));
+                }
+            }
+            Op::Checked {
+                operation: C::PlaceBounds { path },
+                arguments,
+                ..
+            } => {
+                let base = &self.slots[&arguments[0]];
+                self.locate(&mut c, base, path, &arguments[1..])?;
+                c.i64_const(0);
+            }
+            Op::Checked {
+                operation: C::ArrayUpdate,
+                arguments,
+                ..
+            } => self.update(&mut c, &[Step::Index], arguments)?,
+            Op::Checked {
+                operation: C::PlaceUpdate { path },
+                arguments,
+                ..
+            } => self.update(&mut c, path, arguments)?,
+            Op::Checked {
                 operation: C::Assert,
                 arguments,
                 ..
@@ -581,6 +615,80 @@ impl Frame<'_> {
         Ok(())
     }
 
+    /// Leave in the scratch cell how many cells the indexes in a path skip.
+    /// Return the cells that its fields skip and the shape it leads to.
+    fn locate<'s>(
+        &self,
+        c: &mut InstructionSink<'_>,
+        base: &'s Slot,
+        path: &[Step],
+        indexes: &[ValueId],
+    ) -> Result<(u32, &'s Shape)> {
+        let (mut fixed, mut shape) = (0, &base.shape);
+        let mut indexes = indexes.iter();
+        c.i64_const(0).local_set(self.scratch);
+        for step in path {
+            match step {
+                Step::Field(field) => {
+                    fixed += shape.offset(*field)?;
+                    shape = shape.field(*field)?;
+                }
+                Step::Index => {
+                    let Shape::Array(element, length) = shape else {
+                        return Err("expected an array".into());
+                    };
+                    let index = self.slots[indexes.next().ok_or("missing index")?].cells[0];
+                    c.local_get(index)
+                        .i64_const((*length).into())
+                        .i64_ge_u()
+                        .if_(Empty)
+                        .i32_const(9)
+                        .global_set(STATUS)
+                        .unreachable()
+                        .end()
+                        .local_get(index)
+                        .i64_const(element.words().into())
+                        .i64_mul()
+                        .local_get(self.scratch)
+                        .i64_add()
+                        .local_set(self.scratch);
+                    shape = element;
+                }
+            }
+        }
+        Ok((fixed, shape))
+    }
+
+    /// Push the scratch address of the cell that `locate` found.
+    fn address<'c, 'b>(&self, c: &'c mut InstructionSink<'b>) -> &'c mut InstructionSink<'b> {
+        c.local_get(self.scratch)
+            .i32_wrap_i64()
+            .i32_const(3)
+            .i32_shl()
+    }
+
+    /// Replace one part of a value and leave the whole value on the stack.
+    fn update(&self, c: &mut InstructionSink<'_>, path: &[Step], args: &[ValueId]) -> Result<()> {
+        let [base, indexes @ .., value] = args else {
+            return Err("update arity".into());
+        };
+        let (base, value) = (&self.slots[base], &self.slots[value]);
+        let (at, part) = self.locate(c, base, path, indexes)?;
+        if part.words() != value.shape.words() {
+            return Err("invalid update width".into());
+        }
+        spill(c, base);
+        for (i, cell) in (0..).zip(&value.cells) {
+            self.address(c)
+                .local_get(*cell)
+                .i64_store(word((at + i) * 8));
+        }
+        for i in 0..base.shape.words() {
+            c.i32_const(0).i64_load(word(i * 8));
+        }
+        Ok(())
+    }
+
     fn pure(
         &self,
         c: &mut InstructionSink<'_>,
@@ -590,12 +698,18 @@ impl Frame<'_> {
     ) -> Result<()> {
         let arg = |i: usize| &self.slots[&args[i]];
         match op {
-            P::Tuple => {
+            P::Tuple | P::Array => {
                 for arg in args {
                     self.slots[arg].get(c);
                 }
             }
-            P::FunctionView { .. } => arg(0).get(c),
+            P::FunctionView { .. } | P::ArraySnapshot => arg(0).get(c),
+            P::ArrayRepeat { length } => {
+                // Elements without cells need no code, whatever their count.
+                for _ in 0..(*length).min(out.shape.words().into()) {
+                    arg(0).get(c);
+                }
+            }
             P::Unbox => {
                 let address = arg(0).cells[0];
                 for i in 0..out.shape.words() {
@@ -688,6 +802,14 @@ impl Frame<'_> {
             _ => return Err("unsupported pure operation in text program".into()),
         }
         Ok(())
+    }
+}
+
+/// Write a value's cells to page 0, where an index can choose between them.
+/// The page is free once the input has been decoded.
+fn spill(c: &mut InstructionSink<'_>, value: &Slot) {
+    for (i, cell) in (0..).zip(&value.cells) {
+        c.i32_const(0).local_get(*cell).i64_store(word(i * 8));
     }
 }
 

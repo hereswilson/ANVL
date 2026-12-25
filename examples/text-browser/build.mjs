@@ -295,11 +295,36 @@ try {
   assert.equal(sizes("ab"), "(-3, 1, 4294967295, false, 0)");
   assert.throws(() => sizes("abc"), /program panicked: Overflow$/);
 
+  // Each element has cells of its own, so an update never reaches a copy. An
+  // index past the end panics before anything is written.
+  const arrays = probe("arrays", `
+    struct Row { tag: u32, cells: [i64; 3], }
+    fn bump(inout rows: [Row; 2], row: usize, cell: usize) -> i64 !{panic} {
+        rows[row].cells[cell] = rows[row].cells[cell] + 100_i64;
+        rows[row].cells[cell]
+    }
+    fn first(rows: [Row; 2]) -> [i64; 3] !{panic} { rows[0_usize].cells }
+    fn main(src: text) -> ([Row; 2], [i64; 3], bool, [char; 2], [u8; 0], i64) !{panic} {
+        let n = text::byte_len(src);
+        let row = Row { tag: 7_u32, cells: [1_i64, 2_i64, 3_i64] };
+        var rows = [row; 2];
+        let before = rows;
+        let seen = bump(inout rows, 1_usize, n);
+        rows[0_usize] = Row { tag: 8_u32, cells: [i64(n); 3] };
+        let letters = ['a', 'é'];
+        (rows, first(before), before == [row, row] && rows != before, letters, [], seen)
+    }`);
+  assert.equal(arrays("ab"), "([Row { tag: 8, cells: [2, 2, 2] }, Row { tag: 7, cells: [1, 2, 103] }], "
+    + "[1, 2, 3], true, ['a', 'é'], [], 103)");
+  assert.throws(() => arrays("abc"), /program panicked: Bounds$/);
+  assert.equal(arrays(""), "([Row { tag: 8, cells: [0, 0, 0] }, Row { tag: 7, cells: [101, 2, 3] }], "
+    + "[1, 2, 3], true, ['a', 'é'], [], 101)");
+
   // The command line's conversion probes and their answers. Every numeric type
-  // and policy must compile. Six probes need a 64-bit usize and one an array.
+  // and policy must compile. Six probes need a 64-bit usize.
   const conversions = corpus(compiler, [join(root, "examples/basics/conversions")]);
   assert.deepEqual(conversions.filter(({ status }) => status === "failed"), []);
-  assert.equal(conversions.filter(({ status }) => status !== "passed").length, 7);
+  assert.equal(conversions.filter(({ status }) => status !== "passed").length, 6);
 
   writeFileSync(join(scratch, "text-programs.html"), page);
   for (const file of ["calculator.wasm", "stats.wasm", "word_frequency.wasm", "text-programs.html"]) {
