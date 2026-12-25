@@ -364,13 +364,19 @@ impl<'a> Lexer<'a> {
         }
         let candidate = &self.text[start..self.offset];
         let (integer_suffix, integer_body) = split_integer_suffix(candidate);
-        let (float_suffix, float_body) = split_float_suffix(candidate);
         let nondecimal = candidate.starts_with("0b")
             || candidate.starts_with("0B")
             || candidate.starts_with("0o")
             || candidate.starts_with("0O")
             || candidate.starts_with("0x")
             || candidate.starts_with("0X");
+        // `f32` and `f64` are also hexadecimal digits, as in `0x1_f32`. Only a
+        // decimal form can have a float suffix.
+        let (float_suffix, float_body) = if nondecimal {
+            (None, candidate)
+        } else {
+            split_float_suffix(candidate)
+        };
         let float_shape = !nondecimal
             && (float_suffix.is_some()
                 || integer_body.contains('.')
@@ -390,24 +396,17 @@ impl<'a> Lexer<'a> {
             return;
         }
 
-        let value = if float_suffix.is_some() {
-            None
-        } else {
-            match normalize_integer(integer_body, integer_suffix) {
-                Ok(value) => Some(value),
-                Err(NumberError::Malformed) => {
-                    self.diagnostic(LEX_MALFORMED_NUMBER_DIAGNOSTIC, start, self.offset);
-                    None
-                }
-                Err(NumberError::OutOfRange) => {
-                    self.diagnostic(LEX_NUMBER_OUT_OF_RANGE_DIAGNOSTIC, start, self.offset);
-                    None
-                }
+        let value = match normalize_integer(integer_body, integer_suffix) {
+            Ok(value) => Some(value),
+            Err(NumberError::Malformed) => {
+                self.diagnostic(LEX_MALFORMED_NUMBER_DIAGNOSTIC, start, self.offset);
+                None
+            }
+            Err(NumberError::OutOfRange) => {
+                self.diagnostic(LEX_NUMBER_OUT_OF_RANGE_DIAGNOSTIC, start, self.offset);
+                None
             }
         };
-        if float_suffix.is_some() {
-            self.diagnostic(LEX_MALFORMED_NUMBER_DIAGNOSTIC, start, self.offset);
-        }
         self.token(TokenKind::IntegerLiteral, start, self.offset, value);
     }
 

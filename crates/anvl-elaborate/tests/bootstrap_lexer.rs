@@ -673,6 +673,7 @@ fn recovery_limits_and_unicode_boundaries_match_the_rust_lexer() {
         "\u{61c}\u{200e}\u{202e}\u{2069} \"\u{200f}\" // \u{2067}",
         "0XAb_Cd 1..3 1.2e-3_f64 1e+ 1__2 0b2 255_u8 256_u8 1_usize 1_f32",
         "0b1e1 0o1E7 0x1e+2 0xFF_f32 0xFF_F32 127_i8 128_i8",
+        "0x1_f32 0xE_f64_u32 0b1_f32 0o7_f64 0x_f32 0xf32 2_f64",
         "requires_ continued continue0 ifé _\0 /* /* */",
         "340282366920938463463374607431768211455_u128 340282366920938463463374607431768211456",
         include_str!("../../../examples/quickstart.anvl"),
@@ -764,6 +765,7 @@ fn normalized_values_preserve_byte_offsets_and_skip_invalid_tokens() {
     assert_eq!(values(r#""é" "\u{e9}""#), "0 2;5 2:é");
     assert_eq!(values("0xFF_u8"), "0 8:16 ff u8");
     assert_eq!(values("0x1_f 0_usize"), "0 7:16 1f -6 10:10 0 usize");
+    assert_eq!(values("0x1_f32"), "0 9:16 1f32 -");
     assert_eq!(values("1_0.0E-2_f64"), "0 11:10.0e-2 f64");
     assert_eq!(values(r#""\0\n:" "" '#'"#), "0 3:\0\n:8 0:11 1:#");
     assert_eq!(values(r#""\q" 128_i8 ok"#), "12 2;");

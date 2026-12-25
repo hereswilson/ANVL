@@ -143,7 +143,7 @@ fn preserves_nested_comments_documentation_and_line_break_trivia() {
 
 #[test]
 fn decodes_and_normalizes_valid_literals() {
-    let lexed = lex_text(r#"0xff_u8 1_000 1.25e+2_f64 '\u{1F600}' "a\n\u{E9}""#);
+    let lexed = lex_text(r#"0xff_u8 0x1_F32 1_000 1.25e+2_f64 '\u{1F600}' "a\n\u{E9}""#);
     let values: Vec<&NormalizedValue> = lexed
         .items()
         .iter()
@@ -156,6 +156,12 @@ fn decodes_and_normalizes_valid_literals() {
                 radix: 16,
                 digits: "ff".into(),
                 suffix: Some(IntegerSuffix::U8),
+            },
+            // Hexadecimal digits, not a float suffix.
+            &NormalizedValue::Integer {
+                radix: 16,
+                digits: "1f32".into(),
+                suffix: None,
             },
             &NormalizedValue::Integer {
                 radix: 10,
@@ -241,6 +247,8 @@ fn covers_literal_grammar_and_numeric_boundaries() {
         "0B1_0_i8",
         "0O7_u16",
         "0Xff_u128",
+        "0x1_f32",
+        "0xE_f64_u32",
         "127_i8",
         "255_u8",
         "170141183460469231731687303715884105727_i128",
@@ -276,6 +284,8 @@ fn covers_literal_grammar_and_numeric_boundaries() {
         ("1e", "L1007"),
         ("1e+", "L1007"),
         ("1_f32", "L1007"),
+        ("0b1_f32", "L1007"),
+        ("0o7_f64", "L1007"),
         ("1.0_i32", "L1007"),
         ("128_i8", "L1012"),
         ("256_u8", "L1012"),

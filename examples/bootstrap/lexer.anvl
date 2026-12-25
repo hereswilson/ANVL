@@ -276,11 +276,13 @@ fn number(src: text, start: usize) -> Number !{panic} {
 
     let suffix = if separator == start { end } else { separator + 1_usize };
     let limit = if suffix == end { 0_u128 } else { integer_limit(src, suffix, end) };
-    let float_suffix = end - suffix == 3_usize &&
+    // f32 and f64 are also hexadecimal digits, as in 0x1_f32. Only a decimal
+    // form can have a float suffix.
+    let float_suffix = decimal && end - suffix == 3_usize &&
         (ascii_word(src, suffix, end, "f32") || ascii_word(src, suffix, end, "f64"));
     let stop = if limit > 0_u128 || float_suffix { separator } else { end };
     let floating = decimal && (float_suffix || (marker != start && marker < stop));
-    let error = if (floating && limit > 0_u128) || (!decimal && float_suffix) {
+    let error = if floating && limit > 0_u128 {
         7_u8
     } else {
         let begin = if decimal { start } else { start + 2_usize };

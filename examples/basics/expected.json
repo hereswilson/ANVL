@@ -666,6 +666,16 @@
     "note": "DYN-005: a skipped operand moves nothing, so its value is dropped on that path."
   },
   {
+    "file": "58_hex_digits_like_a_suffix.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7986"
+    },
+    "provisional": false,
+    "note": "Section 3.1: `_f32` and `_f64` are float suffixes only on decimal forms."
+  },
+  {
     "file": "59_borrowed_field.anvl",
     "args": [],
     "expect": {

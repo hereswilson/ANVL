@@ -1,0 +1,4 @@
+module main;
+
+// Hexadecimal 1f32: 4096 + 15 * 256 + 3 * 16 + 2
+fn main() -> u32 !{} { 0x1_f32 }
