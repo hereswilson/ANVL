@@ -723,6 +723,58 @@ fn a_skipped_short_circuit_operand_drops_what_it_would_have_taken() {
 }
 
 #[test]
+fn a_value_can_be_matched_again_after_an_earlier_match_ruled_a_case_out() {
+    // In the later `Err` arm both tests hold on paper, so nothing reaches it.
+    // Its payload must still have the type of the arm it is in.
+    for (first, call, expected) in [
+        (
+            "match r { Result::Ok(_) => (), Result::Err(e) => { return e; }, }",
+            "Result::Ok(3_u8)",
+            3,
+        ),
+        (
+            "match r { Result::Ok(_) => (), Result::Err(e) => { return e; }, }",
+            "Result::Err(7_u16)",
+            7,
+        ),
+        (
+            "match r { Result::Ok(n) => { return u16(n) + 1_u16; }, Result::Err(_) => (), }",
+            "Result::Ok(3_u8)",
+            4,
+        ),
+        (
+            "match r { Result::Ok(n) => { return u16(n) + 1_u16; }, Result::Err(_) => (), }",
+            "Result::Err(7_u16)",
+            7,
+        ),
+        (
+            "match r { Result::Ok(_) => (), Result::Err(_) => panic(\"none\"), }",
+            "Result::Ok(3_u8)",
+            3,
+        ),
+    ] {
+        check(
+            &format!(
+                "module main; fn f(r: Result<u8, u16>) -> u16 !{{panic}} {{ {first}; \
+                 match r {{ Result::Ok(n) => u16(n), Result::Err(e) => e, }} }} \
+                 fn main() -> u16 !{{panic}} {{ f({call}) }}"
+            ),
+            RuntimeValue::Unsigned {
+                width: anvl_runtime::IntegerWidth::W16,
+                value: expected,
+            },
+        );
+    }
+    check_number(
+        "let r: Result<text, Option<u32>> = Result::Ok(made(4_u32)); \
+         match r { Result::Ok(_) => match r { Result::Err(Option::Some(n)) => n, \
+         Result::Err(Option::None) => 90_u32, Result::Ok(t) => u32(text::byte_len(t)), }, \
+         Result::Err(_) => 91_u32, }",
+        2,
+    );
+}
+
+#[test]
 fn record_and_text_loop_locals_are_reinitialized_each_iteration() {
     check(
         r#"module main; struct Pair { first: u32, second: u32, } fn main() -> u32 !{panic} { var count = 0_u32; var sum = 0_u32; while count < 3_u32 { let word = "loop"; let pair = Pair { first: count, second: 2_u32 }; if word == "loop" { sum = sum + pair.first + pair.second; }; count = count + 1_u32; }; sum }"#,

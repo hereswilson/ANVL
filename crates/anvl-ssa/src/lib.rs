@@ -1848,7 +1848,9 @@ impl VerifiedFunction {
         Ok(reached)
     }
 
-    /// Read-only pattern evidence for consumers of verified SSA.
+    /// Read-only pattern evidence for consumers of verified SSA. When tests that
+    /// disagree both lead to a block, nothing can reach it. The block then reads
+    /// the payload of the nearest test, so look back from the block first.
     pub fn guarded_variant<'a>(
         &'a self,
         base: ValueId,
@@ -1856,7 +1858,9 @@ impl VerifiedFunction {
         prefix: &[PatternStep],
         budget: &mut anvl_semantic::AdmissionBudget,
     ) -> Result<Option<(&'a DigestDescriptor, u32)>, anvl_semantic::AdmissionError> {
-        for guard in self.function().blocks_ref() {
+        let blocks = self.function().blocks_ref();
+        let (before, after) = blocks.split_at((block.get() as usize + 1).min(blocks.len()));
+        for guard in before.iter().rev().chain(after) {
             budget.charge(1, false)?;
             let Terminator::Branch {
                 condition,

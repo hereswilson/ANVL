@@ -466,7 +466,9 @@ fn packed_variant_projection_requires_the_matching_guard_and_exact_result() {
                         "{target:?} ordinal {ordinal} fault {fault}"
                     );
                     if fault == 0 {
-                        let nodes = [0, 30, 33, 37, 30, 34, 37][ordinal]
+                        // The search for the guard visits the projecting block,
+                        // then the block before it and its test.
+                        let nodes = [0, 31, 34, 38, 31, 35, 38][ordinal]
                             + if nested {
                                 if matches!(ordinal, 1 | 4) {
                                     2

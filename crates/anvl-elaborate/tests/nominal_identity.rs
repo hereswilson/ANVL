@@ -1707,7 +1707,7 @@ fn variant_payload_projection_requires_the_matching_true_edge() {
                 "{target:?} fault {fault}"
             );
             if fault == 1 {
-                // Sixteen indexing/traversal visits, two base-type visits, two
+                // Sixteen indexing/traversal visits, two base-type visits, three
                 // guard-search visits, four reachability visits, two substitution
                 // visits and two comparison visits, plus three variant-test
                 // head visits (two closed-type nodes and the nominal pattern),
@@ -1720,8 +1720,8 @@ fn variant_payload_projection_requires_the_matching_true_edge() {
                     )
                 };
                 // General paths also charge the path step and selected guard node.
-                assert_eq!(admit(36), Ok(()));
-                assert_eq!(admit(35), Err(AdmissionError::Limit(AdmissionLimit::Nodes)));
+                assert_eq!(admit(37), Ok(()));
+                assert_eq!(admit(36), Err(AdmissionError::Limit(AdmissionLimit::Nodes)));
             }
         }
     }
