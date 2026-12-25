@@ -233,6 +233,7 @@ pub enum CanonicalType {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TypeLimit {
     TypeDepth,
+    TypeParts,
     Operations,
     InferenceVariables,
     Evidence,
@@ -245,6 +246,7 @@ impl TypeLimit {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::TypeDepth => "type_depth",
+            Self::TypeParts => "type_parts",
             Self::Operations => "operations",
             Self::InferenceVariables => "inference_variables",
             Self::Evidence => "evidence",
@@ -440,6 +442,29 @@ impl CanonicalType {
         Ok(sha256_text(digest.finalize().as_ref()))
     }
 
+    /// Whether this type has at most `left` parts, counting every occurrence.
+    /// `parameter` counts what replaces a type parameter.
+    fn fits(&self, left: &mut usize, parameter: &dyn Fn(u32, &mut usize) -> bool) -> bool {
+        let Some(rest) = left.checked_sub(1) else {
+            return false;
+        };
+        *left = rest;
+        match self {
+            Self::Primitive(_) => true,
+            Self::Parameter { ordinal } => parameter(*ordinal, left),
+            Self::Nominal { arguments, .. } | Self::Tuple(arguments) => {
+                arguments.iter().all(|ty| ty.fits(left, parameter))
+            }
+            Self::Array { element, .. } => element.fits(left, parameter),
+            Self::Function {
+                parameters, result, ..
+            } => {
+                parameters.iter().all(|own| own.ty.fits(left, parameter))
+                    && result.fits(left, parameter)
+            }
+        }
+    }
+
     fn write_canonical(
         &self,
         output: &mut String,
@@ -562,6 +587,10 @@ fn write_json_string(output: &mut String, value: &str) {
     }
     output.push('"');
 }
+
+/// The most parts one type may have. Each line of `let b = (a, a);` doubles a
+/// type, so without a limit a short program can ask for more than any memory.
+pub const MAX_TYPE_PARTS: usize = 65_536;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct TypeLimits {
@@ -1191,6 +1220,42 @@ impl TypeTemplate {
     }
 
     fn instantiate(&self, substitutions: &[Option<CanonicalType>]) -> Option<CanonicalType> {
+        if !self.instance_fits(substitutions) {
+            return None;
+        }
+        self.substitute(substitutions)
+    }
+
+    /// Whether a type stays within `MAX_TYPE_PARTS` once its parameters are
+    /// replaced. Ask before building it, because one step can multiply its size.
+    fn instance_fits(&self, substitutions: &[Option<CanonicalType>]) -> bool {
+        self.fits(&mut { MAX_TYPE_PARTS }, &|ordinal, left| {
+            substitutions
+                .get(ordinal as usize)
+                .and_then(Option::as_ref)
+                .is_none_or(|ty| ty.fits(left, &|_, _| true))
+        })
+    }
+
+    fn fits(&self, left: &mut usize, parameter: &dyn Fn(u32, &mut usize) -> bool) -> bool {
+        if let Self::Canonical(ty) = self {
+            return ty.fits(left, parameter);
+        }
+        let Some(rest) = left.checked_sub(1) else {
+            return false;
+        };
+        *left = rest;
+        match self {
+            Self::Canonical(_) => true,
+            Self::Parameter(ordinal) => parameter(*ordinal, left),
+            Self::Nominal { arguments, .. } | Self::Tuple(arguments) => {
+                arguments.iter().all(|ty| ty.fits(left, parameter))
+            }
+            Self::Array { element, .. } => element.fits(left, parameter),
+        }
+    }
+
+    fn substitute(&self, substitutions: &[Option<CanonicalType>]) -> Option<CanonicalType> {
         Some(match self {
             Self::Canonical(ty) => instantiation::instantiate_canonical(ty, substitutions)?,
             Self::Parameter(ordinal) => substitutions.get(*ordinal as usize)?.clone()?,
@@ -1198,17 +1263,17 @@ impl TypeTemplate {
                 symbol: symbol.clone(),
                 arguments: arguments
                     .iter()
-                    .map(|argument| argument.instantiate(substitutions))
+                    .map(|argument| argument.substitute(substitutions))
                     .collect::<Option<Box<[_]>>>()?,
             },
             Self::Tuple(elements) => CanonicalType::Tuple(
                 elements
                     .iter()
-                    .map(|element| element.instantiate(substitutions))
+                    .map(|element| element.substitute(substitutions))
                     .collect::<Option<Box<[_]>>>()?,
             ),
             Self::Array { element, length } => CanonicalType::Array {
-                element: Box::new(element.instantiate(substitutions)?),
+                element: Box::new(element.substitute(substitutions)?),
                 length: *length,
             },
         })
@@ -1652,15 +1717,16 @@ impl TypeChecker {
                 }
                 let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
                 let comparable = definition.fields.iter().all(|field| {
-                    field.instantiate(&substitutions).is_some_and(|field| {
-                        self.type_in_family(
-                            &field,
-                            TypeFamily::EqualityComparable,
-                            definitions,
-                            visiting,
-                            depth + 1,
-                        )
-                    })
+                    self.instantiate(field, &substitutions)
+                        .is_some_and(|field| {
+                            self.type_in_family(
+                                &field,
+                                TypeFamily::EqualityComparable,
+                                definitions,
+                                visiting,
+                                depth + 1,
+                            )
+                        })
                 });
                 visiting.remove(&key);
                 comparable
@@ -1774,7 +1840,7 @@ impl TypeChecker {
             let term = inference_term(substitution.as_ref()?);
             inference_roots[ordinal] = bind_inference_variable(ordinal, &term, self, expression)?;
         }
-        let result = function.result.instantiate(&substitutions)?;
+        let result = self.instantiate(&function.result, &substitutions)?;
         if expected_result.is_some_and(|expected| expected != &result) {
             self.emit(
                 "T3001",
@@ -1908,8 +1974,26 @@ impl TypeChecker {
         }
     }
 
+    /// Replace a template's parameters. A type with too many parts ends the
+    /// check, because `None` alone would read as a type that is not known yet.
+    fn instantiate(
+        &mut self,
+        template: &TypeTemplate,
+        substitutions: &[Option<CanonicalType>],
+    ) -> Option<CanonicalType> {
+        if !template.instance_fits(substitutions) {
+            self.exhaust(TypeLimit::TypeParts);
+            return None;
+        }
+        template.substitute(substitutions)
+    }
+
     fn accept(&mut self, ty: CanonicalType) -> Option<CanonicalType> {
         if self.exhausted {
+            return None;
+        }
+        if !ty.fits(&mut { MAX_TYPE_PARTS }, &|_, _| true) {
+            self.exhaust(TypeLimit::TypeParts);
             return None;
         }
         self.canonical_scratch.clear();
@@ -2245,7 +2329,7 @@ impl TypeChecker {
         }
     }
 
-    fn exhaust(&mut self, _limit: TypeLimit) {
+    fn exhaust(&mut self, limit: TypeLimit) {
         if self.exhausted {
             return;
         }
@@ -2270,7 +2354,7 @@ impl TypeChecker {
             constant_detail: None,
             pattern_detail: None,
             access_conflict: None,
-            reason: None,
+            reason: (limit == TypeLimit::TypeParts).then_some(limit.as_str()),
             effect_detail: None,
         });
     }
@@ -4358,14 +4442,17 @@ fn check_source_binding(
         .and_then(|ty| parse_source_type(&ty, module, generics).ok())
         .and_then(|ty| ty.canonical_parameterized().ok())
         .and_then(|ty| {
-            expand_alias_type(
+            let expanded = expand_alias_type(
                 &ty,
                 &environment.aliases,
-                &mut BTreeSet::new(),
+                &mut AliasExpansion::new(),
                 1,
                 checker.limits.max_type_depth,
-            )
-            .ok()
+            );
+            if let Err(TypeError::LimitExceeded(limit)) = expanded {
+                checker.exhaust(limit);
+            }
+            expanded.ok()
         });
     let value = child(binding, SyntaxKind::Expression).and_then(|expression| {
         check_source_expression(
@@ -5116,8 +5203,9 @@ fn check_source_expression_inner(
             {
                 let type_arguments =
                     instantiation::function_value_arguments(&function, expected, &id, checker)?;
-                function.canonical =
-                    substitute_alias_type(&function.canonical, &type_arguments).ok()?;
+                let template = TypeTemplate::Canonical(function.canonical);
+                let substitutions = type_arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+                function.canonical = checker.instantiate(&template, &substitutions)?;
                 let actual = function.canonical.clone();
                 let result = if let Some(expected) = expected {
                     effects::check_function_value(&function, expected, &id, checker)
@@ -5962,7 +6050,7 @@ fn check_source_call_inner(
         let argument_expression = child(argument, SyntaxKind::Expression)?;
         let mut probe = checker.clone();
         let mut probe_environment = environment.clone();
-        let contextual = template.instantiate(&substitutions);
+        let contextual = checker.instantiate(template, &substitutions);
         let actual = check_source_expression(
             &argument_expression,
             contextual.as_ref(),
@@ -6007,7 +6095,7 @@ fn check_source_call_inner(
             return None;
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
-        let contextual = template.instantiate(&substitutions);
+        let contextual = checker.instantiate(template, &substitutions);
         if contextual.is_none()
             && direct_source_path(&argument_expression).is_some_and(|path| {
                 let name = path.text().replace(char::is_whitespace, "");
@@ -6103,7 +6191,7 @@ fn check_source_call_inner(
             },
         );
     }
-    let result = function.generic.result.instantiate(&substitutions)?;
+    let result = checker.instantiate(&function.generic.result, &substitutions)?;
     check_synthesized(result, expected, expression, checker)
 }
 
@@ -6377,26 +6465,77 @@ struct AliasDefinition {
     target: CanonicalType,
 }
 
+/// One expansion of a type's aliases: those being expanded, and how many more
+/// parts it may visit.
+struct AliasExpansion {
+    visiting: BTreeSet<Box<str>>,
+    left: usize,
+}
+
+impl AliasExpansion {
+    fn new() -> Self {
+        Self {
+            visiting: BTreeSet::new(),
+            left: MAX_TYPE_PARTS,
+        }
+    }
+
+    /// Expand the target of this alias, so that meeting it again is a cycle.
+    fn of(symbol: impl Into<Box<str>>) -> Self {
+        let mut expansion = Self::new();
+        expansion.visiting.insert(symbol.into());
+        expansion
+    }
+
+    fn visit(&mut self) -> Result<(), TypeError> {
+        self.left = self
+            .left
+            .checked_sub(1)
+            .ok_or(TypeError::LimitExceeded(TypeLimit::TypeParts))?;
+        Ok(())
+    }
+
+    /// Start expanding one use. `parameter` counts the argument of a parameter.
+    fn enter(
+        &mut self,
+        symbol: &str,
+        alias: &AliasDefinition,
+        arguments: usize,
+        parameter: &dyn Fn(u32, &mut usize) -> bool,
+    ) -> Result<(), TypeError> {
+        if arguments != alias.arity || !self.visiting.insert(symbol.into()) {
+            return Err(TypeError::InvalidCanonicalType);
+        }
+        if !alias.target.fits(&mut { MAX_TYPE_PARTS }, parameter) {
+            return Err(TypeError::LimitExceeded(TypeLimit::TypeParts));
+        }
+        Ok(())
+    }
+}
+
 fn expand_alias_type(
     ty: &CanonicalType,
     aliases: &BTreeMap<Box<str>, AliasDefinition>,
-    visiting: &mut BTreeSet<Box<str>>,
+    visiting: &mut AliasExpansion,
     depth: usize,
     max_depth: usize,
 ) -> Result<CanonicalType, TypeError> {
     if depth > max_depth {
         return Err(TypeError::LimitExceeded(TypeLimit::TypeDepth));
     }
+    visiting.visit()?;
     Ok(match ty {
         CanonicalType::Nominal { symbol, arguments } if aliases.contains_key(symbol) => {
             let alias = &aliases[symbol];
-            if arguments.len() != alias.arity || !visiting.insert(symbol.clone()) {
-                return Err(TypeError::InvalidCanonicalType);
-            }
+            visiting.enter(symbol, alias, arguments.len(), &|ordinal, left| {
+                arguments
+                    .get(ordinal as usize)
+                    .is_none_or(|ty| ty.fits(left, &|_, _| true))
+            })?;
             let substituted = substitute_alias_type(&alias.target, arguments)?;
             let expanded =
                 expand_alias_type(&substituted, aliases, visiting, depth + 1, max_depth)?;
-            visiting.remove(symbol);
+            visiting.visiting.remove(symbol);
             expanded
         }
         CanonicalType::Nominal { symbol, arguments } => CanonicalType::Nominal {
@@ -6510,9 +6649,10 @@ fn substitute_alias_type(
 fn expand_alias_template(
     template: &TypeTemplate,
     aliases: &BTreeMap<Box<str>, AliasDefinition>,
-    visiting: &mut BTreeSet<Box<str>>,
+    visiting: &mut AliasExpansion,
     max_depth: usize,
 ) -> Result<TypeTemplate, TypeError> {
+    visiting.visit()?;
     Ok(match template {
         TypeTemplate::Canonical(ty) => {
             TypeTemplate::Canonical(expand_alias_type(ty, aliases, visiting, 1, max_depth)?)
@@ -6520,12 +6660,14 @@ fn expand_alias_template(
         TypeTemplate::Parameter(_) => template.clone(),
         TypeTemplate::Nominal { symbol, arguments } if aliases.contains_key(symbol) => {
             let alias = &aliases[symbol];
-            if arguments.len() != alias.arity || !visiting.insert(symbol.clone()) {
-                return Err(TypeError::InvalidCanonicalType);
-            }
+            visiting.enter(symbol, alias, arguments.len(), &|ordinal, left| {
+                arguments
+                    .get(ordinal as usize)
+                    .is_none_or(|ty| ty.fits(left, &|_, _| true))
+            })?;
             let substituted = alias_type_to_template(&alias.target, arguments)?;
             let expanded = expand_alias_template(&substituted, aliases, visiting, max_depth)?;
-            visiting.remove(symbol);
+            visiting.visiting.remove(symbol);
             expanded
         }
         TypeTemplate::Nominal { symbol, arguments } => TypeTemplate::Nominal {
@@ -6594,12 +6736,14 @@ fn expand_source_function_aliases(
         .generic
         .parameters
         .iter()
-        .map(|parameter| expand_alias_template(parameter, aliases, &mut BTreeSet::new(), max_depth))
+        .map(|parameter| {
+            expand_alias_template(parameter, aliases, &mut AliasExpansion::new(), max_depth)
+        })
         .collect::<Result<Box<[_]>, _>>()?;
     function.generic.result = expand_alias_template(
         &function.generic.result,
         aliases,
-        &mut BTreeSet::new(),
+        &mut AliasExpansion::new(),
         max_depth,
     )?;
     function.canonical = function.generic.canonical_type()?;
@@ -6765,7 +6909,7 @@ fn check_modules_inner(
         match expand_alias_type(
             &alias.target,
             &aliases,
-            &mut BTreeSet::from([symbol.clone()]),
+            &mut AliasExpansion::of(symbol.clone()),
             1,
             limits.max_type_depth,
         ) {
@@ -6773,8 +6917,9 @@ fn check_modules_inner(
             Err(TypeError::InvalidCanonicalType) => {
                 checker.emit_reason("T3001", symbol, "alias_cycle")
             }
-            Err(TypeError::LimitExceeded(TypeLimit::TypeDepth)) => {
-                checker.exhaust(TypeLimit::TypeDepth)
+            Err(TypeError::LimitExceeded(limit)) => {
+                checker.current_declaration = Some(symbol.clone());
+                checker.exhaust(limit);
             }
             Err(error) => return Err(error),
         }
@@ -6820,7 +6965,7 @@ fn check_modules_inner(
                     expand_alias_template(
                         field,
                         &aliases,
-                        &mut BTreeSet::new(),
+                        &mut AliasExpansion::new(),
                         limits.max_type_depth,
                     )
                 })
@@ -6839,6 +6984,17 @@ fn check_modules_inner(
         limits.max_type_depth,
     )?;
     validate_storage_into(&storage_definitions(&equality_definitions)?, &mut checker);
+    instantiation::check_type_cycles(&equality_definitions, &mut checker);
+    let endless = |diagnostic: &TypeDiagnostic| matches!(diagnostic.code, "T3006" | "T3008");
+    if checker.exhausted || checker.diagnostics.iter().any(endless) {
+        // The rest of the check expands these types, so it needs them to end.
+        return Ok(instantiation::rejected_graph(
+            inputs,
+            resolved,
+            checker,
+            const_config.pointer_width(),
+        ));
+    }
     let copy_definitions = ownership::copy_definitions(&equality_definitions)?;
     for module in resolved.modules() {
         let declarations_for_module = declaration_nodes
@@ -6883,7 +7039,7 @@ fn check_modules_inner(
                     expand_alias_type(
                         &alias.target,
                         &aliases,
-                        &mut BTreeSet::from([symbol.id().into()]),
+                        &mut AliasExpansion::of(symbol.id()),
                         1,
                         limits.max_type_depth,
                     )?
@@ -6896,7 +7052,7 @@ fn check_modules_inner(
                     expand_alias_type(
                         &raw,
                         &aliases,
-                        &mut BTreeSet::new(),
+                        &mut AliasExpansion::new(),
                         1,
                         limits.max_type_depth,
                     )?

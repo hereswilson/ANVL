@@ -46,7 +46,7 @@ pub(super) fn target(
                 arguments: Box::new([]),
             },
             aliases,
-            &mut BTreeSet::new(),
+            &mut AliasExpansion::new(),
             1,
             max_depth,
         )

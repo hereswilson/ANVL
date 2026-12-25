@@ -747,6 +747,53 @@ fn growing_instantiation_cycles_are_rejected_even_when_uncalled() {
 }
 
 #[test]
+fn type_declarations_that_never_stop_growing_are_rejected() {
+    let codes = |declarations: &str, main: &str| {
+        let source = format!("module test; {declarations} fn main()->u8 !{{}} {{ {main} 7_u8 }}");
+        let checked = check_source(&source, CheckMode::Build);
+        let codes = checked
+            .diagnostics()
+            .iter()
+            .map(|found| found.code().to_string());
+        codes.collect::<Vec<_>>()
+    };
+    for (declarations, code) in [
+        // `Box` ends the storage of these, but not the list of types they need.
+        ("enum E<X> { More(Box<E<(X,X)>>), End, }", "T3008"),
+        ("enum E<X> { More(Box<E<Option<X>>>), End, }", "T3008"),
+        ("enum E<X> { More([Box<E<[X;2]>>;3]), End, }", "T3008"),
+        (
+            "struct A<X> { b:Option<Box<B<u8,X>>>, } struct B<Y,Z> { a:Option<Box<A<(Y,Z)>>>, }",
+            "T3008",
+        ),
+        ("struct S<X> { f:Option<fn(S<(X,X)>)->u8>, }", "T3008"),
+        // Storage that contains itself keeps its own error.
+        (
+            "enum V<T> { None, One(T), } enum E<X> { More(V<E<(X,X)>>), End, }",
+            "T3006",
+        ),
+        (
+            "enum V<T> { None, One(T), } enum E<X> { More(V<E<X>>), End, }",
+            "T3006",
+        ),
+    ] {
+        assert_eq!(codes(declarations, ""), [code], "{declarations}");
+    }
+    // The last error must also stop a check that goes on to use the type.
+    let inline = "enum V<T> { None, One(T), } enum E<X> { More(V<E<(X,X)>>), End, }";
+    assert_eq!(codes(inline, "let e:E<u8> = E::End;"), ["T3006"]);
+    for declarations in [
+        "struct Tree<T> { value:T, left:Option<Box<Tree<T>>>, right:Option<Box<Tree<T>>>, }",
+        "struct Swap<A,B> { next:Option<Box<Swap<B,A>>>, a:A, b:B, }",
+        // Each of these grows once and then stops.
+        "struct Once<T> { pair:Option<Box<Pair<(T,T)>>>, } struct Pair<T> { value:T, }",
+        "struct A<X> { b:Option<Box<B<(X,X)>>>, } struct B<Y> { a:Option<Box<A<u8>>>, y:Y, }",
+    ] {
+        assert!(codes(declarations, "").is_empty(), "{declarations}");
+    }
+}
+
+#[test]
 fn annotations_and_signatures_reject_unknown_types_and_wrong_arity() {
     for (declarations, code) in [
         ("fn value()->u8 !{} { let x:Missing=7_u8; x }", "N2001"),

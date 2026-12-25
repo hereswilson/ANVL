@@ -650,3 +650,68 @@ fn exactly_8192_copies_are_accepted_without_consuming_declarations() {
     assert_eq!(compiled.generic_copies.values().sum::<usize>(), 16383);
     assert_eq!(compiled.graph.definitions().len(), 16384);
 }
+
+#[test]
+fn types_that_double_on_every_step_are_rejected_before_they_are_built() {
+    use anvl_elaborate::{CompilationLimits, compile_source_with_compilation_limits};
+    let check = |(declarations, main): (String, &str)| {
+        let source = format!("module main; {declarations} fn main()->u8 {{ {main} 7_u8 }}");
+        let limits = CompilationLimits::ordinary_programs();
+        compile_source_with_compilation_limits(source.as_bytes(), TargetPointerWidth::W64, limits)
+            .map(|_| ())
+            .map_err(|error| error.to_string())
+    };
+    let steps = |count: usize, line: &dyn Fn(usize, usize) -> String| -> String {
+        (0..count).map(|step| line(step, step + 1)).collect()
+    };
+    let pairs = |count| {
+        let lines = steps(count, &|x, next| format!("let x{next}=(x{x},x{x}); "));
+        format!("fn pairs()->u8 {{ let x0=1_u8; {lines} 7_u8 }}")
+    };
+    let aliases = |count| {
+        let lines = steps(count, &|a, next| format!("type A{next}=(A{a},A{a}); "));
+        format!("type A0=u8; {lines} struct Holds {{ a:Option<A{count}>, }}")
+    };
+    // Each alias hands its doubled argument on, and names it only once.
+    let passed = |count| {
+        let lines = steps(count, &|p, next| format!("type P{p}<T> = P{next}<(T,T)>; "));
+        format!("{lines} type P{count}<T> = T;")
+    };
+    // Finding out whether a record can be copied expands its fields.
+    let records = |count| {
+        let lines = steps(count, &|r, next| {
+            format!("struct R{r}<T> {{ next:Option<R{next}<(T,T)>>, }} ")
+        });
+        format!("{lines} struct R{count}<T> {{ value:T, }}")
+    };
+    // Every copy of a generic function calls the next with a doubled type.
+    let calls = |count| {
+        let lines = steps(count, &|call, next| {
+            format!("fn c{call}<T>(take x:Option<T>)->u8 {{ c{next}(pair(take x)) }} ")
+        });
+        format!(
+            "fn pair<T>(take x:Option<T>)->Option<(T,T)> {{ Option::None }} {lines} \
+             fn c{count}<T>(take x:Option<T>)->u8 {{ 7_u8 }}"
+        )
+    };
+    let empty = "let x:Option<P0<u8>> = Option::None;";
+    let copied = "let r:R0<u8> = R0 { next:Option::None }; let s=r;";
+    for (small, large) in [
+        ((pairs(8), ""), (pairs(60), "")),
+        ((aliases(8), ""), (aliases(60), "")),
+        ((passed(8), empty), (passed(60), empty)),
+        ((records(6), copied), (records(60), copied)),
+        (
+            (calls(8), "c0(Option::Some(1_u8));"),
+            (calls(60), "c0(Option::Some(1_u8));"),
+        ),
+    ] {
+        assert_eq!(check(small), Ok(()));
+        // 60 steps ask for more parts than any memory holds.
+        let error = check(large).unwrap_err();
+        assert!(
+            error.contains("T3007") || error.contains("TypeTooLarge"),
+            "{error}"
+        );
+    }
+}

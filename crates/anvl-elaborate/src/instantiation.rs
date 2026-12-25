@@ -1,5 +1,7 @@
 use super::*;
-use anvl_semantic::{AdmissionBudget, AdmissionLimits, CheckedNominalContext};
+use anvl_semantic::{
+    AdmissionBudget, AdmissionError, AdmissionLimit, AdmissionLimits, CheckedNominalContext,
+};
 use std::collections::HashMap;
 
 pub(super) type InstanceKey = (Box<str>, Box<[CanonicalType]>);
@@ -74,7 +76,14 @@ pub(super) fn plan<'a>(
                             checked.target_pointer_width(),
                             &mut budget,
                         )
-                        .map_err(|_| ElaborationError::LimitExceeded("instantiation_types"))
+                        .map_err(|error| match error {
+                            AdmissionError::Limit(AdmissionLimit::TypeParts) => {
+                                ElaborationError::TypeTooLarge {
+                                    expression: usage.expression().into(),
+                                }
+                            }
+                            _ => ElaborationError::LimitExceeded("instantiation_types"),
+                        })
                 })
                 .collect::<Result<Box<[_]>, _>>()?;
             let key = (Box::<str>::from(target.id()), arguments.clone());

@@ -1246,6 +1246,9 @@ fn admission_hint(reason: &AdmissionError) -> String {
         AdmissionError::Limit(AdmissionLimit::CounterOverflow) => {
             "; admission engine hit CounterOverflow; finite counters cannot be raised".into()
         }
+        AdmissionError::Limit(AdmissionLimit::TypeParts) => {
+            "; one type has more than 65,536 parts, which no budget changes".into()
+        }
         AdmissionError::Limit(limit) => format!(
             "; admission engine hit {limit:?}; raise --admission-budget NODES,INSTANTIATIONS,DEPTH"
         ),

@@ -77,8 +77,8 @@ pub(super) fn is_copy(
             // proof. Depth/operation limits fail closed if this cannot finish.
             let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
             definition.fields.iter().all(|field| {
-                field
-                    .instantiate(&substitutions)
+                checker
+                    .instantiate(field, &substitutions)
                     .is_some_and(|field| is_copy(&field, definitions, checker, depth + 1))
             })
         }

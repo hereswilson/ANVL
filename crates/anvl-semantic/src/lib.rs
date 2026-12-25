@@ -23,7 +23,7 @@ use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{
     LeafKind, LexLimits, NodeKind, NormalizedValue, SourceText, SyntaxNodeView as SyntaxNode, lex,
 };
-use anvl_type::{CanonicalType, Effect, ParameterMode, PrimitiveType};
+use anvl_type::{CanonicalType, Effect, MAX_TYPE_PARTS, ParameterMode, PrimitiveType};
 use anvl_type::{
     CheckedDeclarationPayload, CheckedDeclarationShape, CheckedGraph, CheckedOperationKind,
 };
@@ -1484,6 +1484,8 @@ pub enum AdmissionLimit {
     Nodes,
     Instantiations,
     Depth,
+    /// One type has more than `MAX_TYPE_PARTS` parts. No budget changes this.
+    TypeParts,
     CounterOverflow,
 }
 
@@ -1920,6 +1922,7 @@ impl CheckedNominalContext {
         }
         let mut parents: Vec<(&CanonicalType, bool, usize, Vec<CanonicalType>)> = Vec::new();
         let mut current = (template, true, root_depth);
+        let mut parts = 0;
         loop {
             let (ty, substitute, depth) = current;
             budget.charge(depth, matches!(ty, CanonicalType::Nominal { .. }))?;
@@ -1935,6 +1938,12 @@ impl CheckedNominalContext {
                     depth,
                 );
                 continue;
+            }
+            // Each step of a chain of declarations can double its argument, so
+            // stop at the checker's limit for one type, not at the whole budget.
+            parts += 1;
+            if parts > MAX_TYPE_PARTS {
+                return Err(AdmissionError::Limit(AdmissionLimit::TypeParts));
             }
             if let CanonicalType::Nominal { symbol, arguments } = ty {
                 let declaration = self

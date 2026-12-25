@@ -89,6 +89,9 @@ pub enum ElaborationError {
     MissingFact(&'static str),
     LimitExceeded(&'static str),
     InvalidGraph(GraphError),
+    TypeTooLarge {
+        expression: Box<str>,
+    },
     GenericLimit {
         definition: Box<str>,
         expression: Box<str>,

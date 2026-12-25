@@ -2342,6 +2342,7 @@ mod source_vertical_assurance {
             AdmissionError::Limit(AdmissionLimit::Nodes),
             AdmissionError::Limit(AdmissionLimit::Instantiations),
             AdmissionError::Limit(AdmissionLimit::Depth),
+            AdmissionError::Limit(AdmissionLimit::TypeParts),
             AdmissionError::Limit(AdmissionLimit::CounterOverflow),
         ] {
             let expected = ChangeError::Admission(error);

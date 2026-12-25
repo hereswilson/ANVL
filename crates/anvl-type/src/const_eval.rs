@@ -425,7 +425,7 @@ fn collect_nominals(
                                             ty: expand_alias_template(
                                                 &parse_source_type(&ty, module, &generics)?,
                                                 aliases,
-                                                &mut BTreeSet::new(),
+                                                &mut AliasExpansion::new(),
                                                 max_depth,
                                             )?,
                                         })
@@ -471,7 +471,7 @@ fn parse_named_fields(
                 ty: expand_alias_template(
                     &parse_source_type(&ty, module, generics)?,
                     aliases,
-                    &mut BTreeSet::new(),
+                    &mut AliasExpansion::new(),
                     max_depth,
                 )?,
             })

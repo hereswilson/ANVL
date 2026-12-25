@@ -1332,6 +1332,7 @@ fn compile_pipeline_inner<'a, S>(
                 Some("private_field_rest") => {
                     Some("This struct has a private field. End the pattern with `..` to skip it.")
                 }
+                Some("type_parts") => Some(TYPE_TOO_LARGE),
                 _ => None,
             } {
                 report.message = message.into();
@@ -1576,6 +1577,13 @@ fn compile_pipeline_inner<'a, S>(
         )
     }
     .map_err(|error| {
+        if let crate::ElaborationError::TypeTooLarge { expression } = &error {
+            let (path, offset) = source_label(expression).unwrap_or(("main", 0));
+            let mut issue = source_diagnostic("T3007", offset);
+            issue.file = file_of(path);
+            issue.message = TYPE_TOO_LARGE.into();
+            *diagnostic = Some(issue);
+        }
         if let crate::ElaborationError::GenericLimit { definition, expression, count, total } = &error {
             let (path, offset) = source_label(expression).unwrap_or(("main", 0));
             let mut issue = source_diagnostic("T3009", offset);
@@ -2001,6 +2009,9 @@ fn source_label(label: &str) -> Option<(&str, usize)> {
     let start = parts.next()?.parse().ok()?;
     Some((parts.next()?, start))
 }
+
+const TYPE_TOO_LARGE: &str = "A type here has more than 65,536 parts. A type that holds another one twice, as in `(T, T)`, doubles in size at every step.";
+const _: () = assert!(anvl_type::MAX_TYPE_PARTS == 65_536);
 
 fn source_diagnostic(code: &'static str, offset: usize) -> CompilationDiagnostic {
     CompilationDiagnostic {

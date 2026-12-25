@@ -389,49 +389,116 @@ pub(super) fn check_cycles(checker: &mut TypeChecker) {
         .collect::<Vec<_>>();
     uses.sort_by_key(|(id, site)| (id.start(), site.expression.clone()));
     for (_, site) in uses {
-        for (destination, argument) in site.arguments.iter().enumerate() {
-            let mut pending = vec![(argument, false)];
-            while let Some((ty, grows)) = pending.pop() {
+        if closes_cycle(
+            &mut graph,
+            &site.owner,
+            &site.definition,
+            &site.arguments,
+            checker,
+        ) {
+            let previous = checker.current_declaration.replace(site.owner.clone());
+            checker.emit_reason("T3008", &site.expression, "growing_instantiation_cycle");
+            checker.current_declaration = previous;
+        }
+        if checker.exhausted || !checker.diagnostics.is_empty() {
+            return;
+        }
+    }
+}
+
+/// Reject a type whose declaration needs ever larger copies of itself, as in
+/// `enum E<X> { More(Box<E<(X, X)>>), End, }`. `Box` keeps its storage finite,
+/// but not the number of types that have to be built.
+pub(super) fn check_type_cycles(definitions: &[EqualityDefinition], checker: &mut TypeChecker) {
+    let mut graph: FlowGraph = BTreeMap::new();
+    for definition in definitions {
+        if definition.generic_arity == 0 {
+            continue;
+        }
+        for field in &definition.fields {
+            let Ok(field) = field.canonical_parameterized() else {
+                continue;
+            };
+            let mut pending = vec![&field];
+            while let Some(ty) = pending.pop() {
                 if !checker.charge_operations(1) {
                     return;
                 }
                 match ty {
-                    CanonicalType::Parameter { ordinal } => {
-                        let from = (site.owner.clone(), *ordinal);
-                        let to = (site.definition.clone(), destination as u32);
-                        if closes_growing_cycle(&graph, &from, &to, grows, checker) {
-                            let previous = checker.current_declaration.replace(site.owner.clone());
+                    CanonicalType::Nominal { symbol, arguments } => {
+                        if closes_cycle(&mut graph, &definition.symbol, symbol, arguments, checker)
+                        {
                             checker.emit_reason(
                                 "T3008",
-                                &site.expression,
+                                &definition.symbol,
                                 "growing_instantiation_cycle",
                             );
-                            checker.current_declaration = previous;
+                        }
+                        if checker.exhausted || !checker.diagnostics.is_empty() {
                             return;
                         }
-                        if checker.exhausted {
-                            return;
-                        }
-                        let edges = graph.entry(from).or_default();
-                        if !edges.contains(&(to.clone(), grows)) {
-                            edges.push((to, grows));
-                        }
+                        pending.extend(arguments.iter());
                     }
-                    CanonicalType::Nominal { arguments, .. } | CanonicalType::Tuple(arguments) => {
-                        pending.extend(arguments.iter().map(|ty| (ty, true)))
-                    }
-                    CanonicalType::Array { element, .. } => pending.push((element, true)),
+                    CanonicalType::Tuple(elements) => pending.extend(elements.iter()),
+                    CanonicalType::Array { element, .. } => pending.push(element),
                     CanonicalType::Function {
                         parameters, result, ..
                     } => {
-                        pending.extend(parameters.iter().map(|p| (&p.ty, true)));
-                        pending.push((result, true));
+                        pending.extend(parameters.iter().map(|parameter| &parameter.ty));
+                        pending.push(result);
                     }
-                    CanonicalType::Primitive(_) => {}
+                    CanonicalType::Primitive(_) | CanonicalType::Parameter { .. } => {}
                 }
             }
         }
     }
+}
+
+/// Record how the owner's parameters flow into one use of a generic definition.
+/// True when that closes a cycle in which a type argument grows.
+fn closes_cycle(
+    graph: &mut FlowGraph,
+    owner: &str,
+    definition: &str,
+    arguments: &[CanonicalType],
+    checker: &mut TypeChecker,
+) -> bool {
+    for (destination, argument) in arguments.iter().enumerate() {
+        let mut pending = vec![(argument, false)];
+        while let Some((ty, grows)) = pending.pop() {
+            if !checker.charge_operations(1) {
+                return false;
+            }
+            match ty {
+                CanonicalType::Parameter { ordinal } => {
+                    let from = (owner.into(), *ordinal);
+                    let to = (definition.into(), destination as u32);
+                    if closes_growing_cycle(graph, &from, &to, grows, checker) {
+                        return true;
+                    }
+                    if checker.exhausted {
+                        return false;
+                    }
+                    let edges = graph.entry(from).or_default();
+                    if !edges.contains(&(to.clone(), grows)) {
+                        edges.push((to, grows));
+                    }
+                }
+                CanonicalType::Nominal { arguments, .. } | CanonicalType::Tuple(arguments) => {
+                    pending.extend(arguments.iter().map(|ty| (ty, true)))
+                }
+                CanonicalType::Array { element, .. } => pending.push((element, true)),
+                CanonicalType::Function {
+                    parameters, result, ..
+                } => {
+                    pending.extend(parameters.iter().map(|p| (&p.ty, true)));
+                    pending.push((result, true));
+                }
+                CanonicalType::Primitive(_) => {}
+            }
+        }
+    }
+    false
 }
 
 fn closes_growing_cycle(

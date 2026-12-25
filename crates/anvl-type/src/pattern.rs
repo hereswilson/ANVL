@@ -119,7 +119,7 @@ pub(super) fn definitions(
                                         expand_alias_template(
                                             &raw,
                                             aliases,
-                                            &mut BTreeSet::new(),
+                                            &mut AliasExpansion::new(),
                                             max_depth,
                                         )
                                     })
@@ -479,7 +479,7 @@ pub(super) fn check_variant_constructor(
                 return None;
             }
             let value = child(argument, SyntaxKind::Expression)?;
-            let contextual = parameter.instantiate(&substitutions);
+            let contextual = checker.instantiate(parameter, &substitutions);
             let actual = check_source_expression(
                 &value,
                 contextual.as_ref(),
@@ -503,7 +503,7 @@ pub(super) fn check_variant_constructor(
             return None;
         }
         check_synthesized(
-            template.instantiate(&substitutions)?,
+            checker.instantiate(&template, &substitutions)?,
             expected,
             expression,
             checker,
@@ -539,7 +539,7 @@ fn fields(
             Ok(Field {
                 normalized_name: normalize_identifier(&name).into_boxed_str(),
                 name,
-                ty: expand_alias_template(&raw, aliases, &mut BTreeSet::new(), max_depth)?,
+                ty: expand_alias_template(&raw, aliases, &mut AliasExpansion::new(), max_depth)?,
                 public: field
                     .direct_tokens()
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwPub)),
