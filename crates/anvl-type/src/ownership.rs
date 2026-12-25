@@ -89,6 +89,8 @@ pub(super) fn is_copy(
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum UseContext {
     Read,
+    /// Read by a statement, so nothing receives the value.
+    Unused,
     Own,
     Take,
 }
@@ -468,7 +470,7 @@ impl Walker<'_> {
             self.emit("O4001", node);
             return false;
         }
-        if !root.owned && context != UseContext::Read {
+        if !root.owned && !matches!(context, UseContext::Read | UseContext::Unused) {
             if root.copy {
                 return true;
             }
@@ -497,7 +499,7 @@ impl Walker<'_> {
             }
         }
         let operation = match context {
-            UseContext::Read => None,
+            UseContext::Read | UseContext::Unused => None,
             UseContext::Own if !root.copy => {
                 self.emit("O4002", node);
                 return false;
@@ -548,8 +550,47 @@ impl Walker<'_> {
                 _ => {}
             }
         }
+        if valid && tail == UseContext::Read {
+            valid = expression_children
+                .last()
+                .is_none_or(|value| self.outlives_scope(value, flow));
+        }
         self.close_scope(flow, block);
         valid
+    }
+
+    /// A value that is only read stays in its variable. Refuse a block or a
+    /// match arm that would hand it on after that variable is gone.
+    fn outlives_scope(&mut self, value: &SyntaxNode, flow: &Flow) -> bool {
+        let copied = matches!(self.expression_type(value),
+            Some(CanonicalType::Primitive(primitive)) if primitive != PrimitiveType::Text);
+        if copied || !flow.reachable {
+            return true;
+        }
+        let mut values = vec![value.clone()];
+        while let Some(value) = values.pop() {
+            if !self.charge() {
+                return false;
+            }
+            let PlaceDesignation::Place { local_root, .. } = self.designate_place(&value, flow)
+            else {
+                values.extend(branch_results(&value));
+                continue;
+            };
+            let declared_here = flow
+                .scopes
+                .last()
+                .is_some_and(|scope| scope.iter().any(|root| root.name == local_root));
+            if declared_here
+                && self.expression_type(&value).is_some_and(|ty| {
+                    !is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
+                })
+            {
+                self.emit("O4005", &value);
+                return false;
+            }
+        }
+        !self.checker.exhausted
     }
 
     fn walk_statement(&mut self, statement: &SyntaxNode, flow: &mut Flow) -> bool {
@@ -600,7 +641,9 @@ impl Walker<'_> {
                 true
             }
             Some(SyntaxKind::ExpressionStatement) => child(&node, SyntaxKind::Expression)
-                .is_none_or(|expression| self.walk_expression(&expression, UseContext::Read, flow)),
+                .is_none_or(|expression| {
+                    self.walk_expression(&expression, UseContext::Unused, flow)
+                }),
             _ => true,
         }
     }
@@ -679,6 +722,14 @@ impl Walker<'_> {
                 self.walk_expression(&index, UseContext::Read, flow);
             }
         }
+        // An earlier argument or a match binding may still be reading it.
+        if !self.active.is_empty() {
+            let assigned = self.assigned_place(&place, &name, flow);
+            if !self.reserve(AccessMode::Exclusive, assigned, &place, true) {
+                return false;
+            }
+            self.active.pop();
+        }
         let root = flow.roots.get_mut(&name).unwrap();
         if needs_replacement_drop(root) && self.record_cleanup {
             self.cleanup.push(CleanupFact {
@@ -690,6 +741,27 @@ impl Walker<'_> {
         root.initialized = true;
         root.poisoned = false;
         true
+    }
+
+    fn assigned_place(&mut self, place: &SyntaxNode, name: &str, flow: &Flow) -> NormalizedPlace {
+        let mut assigned = flow
+            .roots
+            .get(name)
+            .and_then(|root| root.capability.as_ref())
+            .map_or_else(
+                || NormalizedPlace::root(name),
+                |capability| capability.place.clone(),
+            );
+        for segment in place.children().skip(1) {
+            assigned.segments.push(match syntax_kind(&segment) {
+                Some(SyntaxKind::Identifier) => {
+                    let field = token_text(&segment, TokenKind::Identifier).unwrap_or_default();
+                    PlaceSegment::Field(field.into())
+                }
+                _ => PlaceSegment::Index(self.known_usize(&segment, flow)),
+            });
+        }
+        assigned
     }
 
     fn walk_expression(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
@@ -745,10 +817,9 @@ impl Walker<'_> {
             }
             Some(SyntaxKind::Unary) => {
                 let operand = node.children().last();
-                let take = token_text(node, TokenKind::KwTake).is_some();
-                let operator = [TokenKind::Bang, TokenKind::Minus, TokenKind::Tilde]
-                    .into_iter()
-                    .any(|kind| token_text(node, kind).is_some());
+                // An operand can be a block with operators of its own.
+                let take = takes_operand(node);
+                let operator = !direct_operator_symbols(node, 1).is_empty();
                 operand.is_none_or(|operand| {
                     self.walk_expression(
                         &operand,
@@ -832,6 +903,23 @@ impl Walker<'_> {
                     _ => {}
                 }
             }
+            let projected = node
+                .children()
+                .collect::<Vec<_>>()
+                .iter()
+                .rev()
+                .take_while(|suffix| syntax_kind(suffix) != Some(SyntaxKind::CallSuffix))
+                .any(|suffix| syntax_kind(suffix) == Some(SyntaxKind::FieldSuffix));
+            if valid
+                && projected
+                && matches!(propagation_context, UseContext::Own | UseContext::Take)
+                && self.expression_type(node).is_some_and(|ty| {
+                    !is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
+                })
+            {
+                self.emit("O4006", node);
+                return false;
+            }
             return valid;
         }
         let projected = node.children().any(|child| {
@@ -866,20 +954,12 @@ impl Walker<'_> {
                 if self.checker.exhausted {
                     return false;
                 }
-                if !projection_copy
-                    && root
-                        .as_ref()
-                        .is_some_and(|name| flow.roots.contains_key(name.as_ref()))
-                {
-                    let borrowed = root.as_ref().is_some_and(|name| {
-                        flow.roots
-                            .get(name.as_ref())
-                            .is_some_and(|root| root.capability.is_some())
-                    });
+                if !projection_copy {
+                    let named = root.as_ref().and_then(|name| flow.roots.get(name.as_ref()));
                     self.emit(
-                        if borrowed {
+                        if named.is_some_and(|root| root.capability.is_some()) {
                             "O4005"
-                        } else if propagation_context == UseContext::Take {
+                        } else if named.is_none() || propagation_context == UseContext::Take {
                             "O4006"
                         } else {
                             "O4002"
@@ -930,6 +1010,10 @@ impl Walker<'_> {
             return PlaceDesignation::NotPlace;
         };
         match kind {
+            SyntaxKind::TupleOrGroup => match grouped(node) {
+                Some(nested) => self.designate_place(&nested, flow),
+                None => PlaceDesignation::NotPlace,
+            },
             SyntaxKind::Expression | SyntaxKind::Primary => node
                 .children()
                 .next()
@@ -958,7 +1042,7 @@ impl Walker<'_> {
             }
             SyntaxKind::Unary => {
                 let symbols = direct_operator_symbols(node, 1);
-                if token_text(node, TokenKind::KwTake).is_some() || !symbols.is_empty() {
+                if takes_operand(node) || !symbols.is_empty() {
                     PlaceDesignation::NotPlace
                 } else {
                     node.children()
@@ -1207,6 +1291,29 @@ impl Walker<'_> {
         true
     }
 
+    /// A block or branch can end by reading an owned variable. The call then
+    /// reads that variable, as if it were the argument itself.
+    fn reserve_results(&mut self, value: &SyntaxNode, argument: &SyntaxNode, flow: &Flow) -> bool {
+        let mut results = branch_results(value);
+        while let Some(result) = results.pop() {
+            if !self.charge() {
+                return false;
+            }
+            let PlaceDesignation::Place { normalized, .. } = self.designate_place(&result, flow)
+            else {
+                results.extend(branch_results(&result));
+                continue;
+            };
+            let copied = self
+                .expression_type(&result)
+                .is_none_or(|ty| is_copy(&ty, &self.environment.copy_definitions, self.checker, 1));
+            if !copied && !self.reserve(AccessMode::Shared, normalized, argument, true) {
+                return false;
+            }
+        }
+        true
+    }
+
     fn walk_call(&mut self, node: &SyntaxNode, call: &SyntaxNode, flow: &mut Flow) -> bool {
         let path =
             child(node, SyntaxKind::Primary).and_then(|primary| direct_source_path(&primary));
@@ -1296,7 +1403,9 @@ impl Walker<'_> {
                                 self.emit("O4007", argument);
                                 valid = false;
                             }
-                            PlaceDesignation::NotPlace => {}
+                            PlaceDesignation::NotPlace => {
+                                valid &= self.reserve_results(&expression, argument, flow);
+                            }
                         }
                     }
                     Some(ParameterMode::Take) | None => {
@@ -1341,15 +1450,10 @@ impl Walker<'_> {
     }
 
     fn walk_tuple(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
-        let expressions = children_vec(node, SyntaxKind::Expression);
-        let has_comma = node
-            .children_with_tokens()
-            .filter_map(SyntaxElement::into_token)
-            .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
-        if expressions.len() == 1 && !has_comma {
-            self.walk_expression(&expressions[0], context, flow)
+        if let Some(nested) = grouped(node) {
+            self.walk_expression(&nested, context, flow)
         } else {
-            expressions
+            children_vec(node, SyntaxKind::Expression)
                 .iter()
                 .all(|element| self.walk_expression(element, UseContext::Own, flow))
         }
@@ -1465,6 +1569,9 @@ impl Walker<'_> {
             };
             if let Some(body) = body {
                 valid &= self.walk_expression(body, context, &mut arm_flow);
+                if valid && context == UseContext::Read {
+                    valid = self.outlives_scope(body, &arm_flow);
+                }
             }
             self.close_scope(&mut arm_flow, &arm);
             self.active.truncate(access_start);
@@ -1512,7 +1619,7 @@ impl Walker<'_> {
             valid &= self.walk_expression(&condition, UseContext::Read, &mut condition_flow);
             let mut body_flow = condition_flow.clone();
             self.loops.push(LoopFrame::new(body_flow.scopes.len()));
-            valid &= self.walk_block(&block, UseContext::Read, &mut body_flow);
+            valid &= self.walk_block(&block, UseContext::Unused, &mut body_flow);
             let frame = self.loops.pop().unwrap();
             break_exits.extend(frame.breaks);
             let mut backedges = frame.continues;
@@ -1560,7 +1667,7 @@ impl Walker<'_> {
             self.record_cleanup = original_recording && iteration == 0;
             let mut body_flow = header.clone();
             self.loops.push(LoopFrame::new(body_flow.scopes.len()));
-            valid &= self.walk_block(&block, UseContext::Read, &mut body_flow);
+            valid &= self.walk_block(&block, UseContext::Unused, &mut body_flow);
             let frame = self.loops.pop().unwrap();
             break_exits.extend(frame.breaks);
             let mut backedges = frame.continues;
@@ -1725,10 +1832,59 @@ fn exit_cleanup_roots(flow: &Flow, retained_scopes: usize) -> Vec<Box<str>> {
         .collect()
 }
 
+/// The expressions that give a block, `if` or `match` its value.
+fn branch_results(value: &SyntaxNode) -> Vec<SyntaxNode> {
+    let last = |block: &SyntaxNode| children_vec(block, SyntaxKind::Expression).pop();
+    let mut current = value.clone();
+    loop {
+        match syntax_kind(&current) {
+            Some(SyntaxKind::Block) => return last(&current).into_iter().collect(),
+            Some(SyntaxKind::IfExpression) => {
+                return children_vec(&current, SyntaxKind::Block)
+                    .iter()
+                    .filter_map(last)
+                    .chain(child(&current, SyntaxKind::IfExpression))
+                    .collect();
+            }
+            Some(SyntaxKind::MatchExpression) => {
+                return children_vec(&current, SyntaxKind::MatchArm)
+                    .iter()
+                    .filter_map(last)
+                    .collect();
+            }
+            _ => {}
+        }
+        let operator = current.direct_tokens().any(|token| {
+            matches!(token.leaf_kind(), LeafKind::Token(kind)
+                if !matches!(kind, TokenKind::LeftParen | TokenKind::RightParen))
+        });
+        let mut nested = current.children();
+        let (Some(only), None, false) = (nested.next(), nested.next(), operator) else {
+            return Vec::new();
+        };
+        current = only;
+    }
+}
+
+/// The expression inside plain parentheses, as opposed to a tuple.
+fn grouped(node: &SyntaxNode) -> Option<SyntaxNode> {
+    let mut elements = children(node, SyntaxKind::Expression);
+    let only = elements.next().filter(|_| elements.next().is_none())?;
+    let tuple = node
+        .direct_tokens()
+        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
+    (!tuple).then_some(only)
+}
+
+fn takes_operand(unary: &SyntaxNode) -> bool {
+    unary
+        .direct_tokens()
+        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwTake))
+}
+
 fn root_name(node: &SyntaxNode) -> Option<Box<str>> {
-    let mut paths = Vec::new();
-    descendants(node, SyntaxKind::Path, &mut paths);
-    let path = paths.first()?;
+    let primary = child(node, SyntaxKind::Primary);
+    let path = direct_source_path(primary.as_ref().unwrap_or(node))?;
     let name = path.text().replace(char::is_whitespace, "");
     name.rsplit("::").next().map(Into::into)
 }

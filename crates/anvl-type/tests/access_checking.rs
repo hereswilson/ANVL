@@ -173,6 +173,133 @@ fn nonconsuming_match_bindings_hold_exact_source_projections_for_the_arm() {
     assert!(released.is_build_accepted(), "{:?}", released.diagnostics());
 }
 
+/// Expect these codes for a function body, or none if it is accepted.
+fn expect(cases: &[(&str, &[&str])]) {
+    let items = r#"module test;
+        struct P { name: text, n: u8, m: u8, }
+        fn make() -> P !{} { P { name: "ab", n: 1_u8, m: 2_u8 } }
+        fn eat(take t: text) -> u8 !{} { 1_u8 }
+        fn two(a: u8, b: u8) -> u8 !{} { b }
+        fn look(t: text, b: u8) -> u8 !{} { b }
+        fn change(inout a: u8, b: u8) -> u8 !{} { b }
+        fn both(a: text, inout b: text) -> u8 !{} { 1_u8 }"#;
+    for (body, wanted) in cases {
+        let source = format!(
+            "{items} fn run(p: P, take o: Option<text>, c: bool, n: u8) -> u8 !{{panic}} {{ {body} }}"
+        );
+        assert_eq!(codes(&source), *wanted, "{body}");
+    }
+}
+
+#[test]
+fn a_place_cannot_be_assigned_while_it_is_still_read() {
+    // Decision 0025, items 8, 9 and 13, and cases C37 and C38. The rule does
+    // not depend on whether the value is copied.
+    expect(&[
+        ("var a = \"x\"; look(a, { a = \"y\"; 1_u8 })", &["O4004"]),
+        ("var a = 1_u8; two(a, { a = 2_u8; 1_u8 })", &["O4004"]),
+        (
+            "var a = 1_u8; change(inout a, { a = 2_u8; 1_u8 })",
+            &["O4004"],
+        ),
+        (
+            "var q = make(); look(q.name, { q = make(); 1_u8 })",
+            &["O4004"],
+        ),
+        (
+            "var x = 1_u8; match x { item => { x = 3_u8; item }, }",
+            &["O4004"],
+        ),
+        (
+            "var x = Option::Some(1_u8); match x { Option::Some(v) => { x = Option::None; v }, _ => 0_u8, }",
+            &["O4004"],
+        ),
+        // Parentheses and a block that ends in the variable still read it.
+        ("var a = \"x\"; both((a), inout a)", &["O4004"]),
+        ("var a = \"x\"; both(((a)), inout a)", &["O4004"]),
+        (
+            "var a = \"x\"; both({ let k = 1_u8; a }, inout a)",
+            &["O4004"],
+        ),
+        ("var a = 1_u8; two((a), { a = 2_u8; 1_u8 })", &["O4004"]),
+        // A block that ends in a number hands on a copy.
+        ("var a = 1_u8; two({ a }, { a = 2_u8; 1_u8 })", &[]),
+        // Another field, a finished call and an arm that binds nothing are free.
+        ("var q = make(); two(q.n, { q.m = 5_u8; q.m })", &[]),
+        ("var a = \"x\"; let r = look(a, 1_u8); a = \"y\"; r", &[]),
+        (
+            "var x = Option::Some(1_u8); match x { Option::Some(_) => { x = Option::None; 1_u8 }, _ => 0_u8, }",
+            &[],
+        ),
+    ]);
+}
+
+#[test]
+fn operators_inside_a_block_do_not_change_how_its_value_is_used() {
+    for hidden in ["!c", "n - 1_u8", "~n", "eat(take spare)"] {
+        let escape = format!(
+            "module test; fn eat(take t: text) -> u8 !{{}} {{ 1_u8 }}
+             fn keep(t: text, c: bool, n: u8, take spare: text) -> text !{{panic}} {{ {{ let m = {hidden}; t }} }}"
+        );
+        assert_eq!(codes(&escape), ["O4005"], "{hidden}");
+    }
+    expect(&[
+        (
+            "let a = \"x\"; let b = { let m = !c; a }; eat(take b)",
+            &["O4002"],
+        ),
+        (
+            "let a = \"x\"; let b = { let d = take a; d }; eat(take b)",
+            &["O4002"],
+        ),
+        // Only `z` is used up. The block's value is `a`, which is only read.
+        (
+            "let a = \"x\"; let z = \"y\"; { eat(take z); a }; eat(take a)",
+            &[],
+        ),
+        (
+            "let z = \"y\"; let k = { eat(take z); p }.n; eat(take z)",
+            &["O4001"],
+        ),
+    ]);
+}
+
+#[test]
+fn a_value_that_is_only_read_cannot_outlive_its_variable() {
+    expect(&[
+        ("look({ let q = make(); q.name }, 1_u8)", &["O4005"]),
+        ("look({ let t = \"x\"; t }, 1_u8)", &["O4005"]),
+        (
+            "look({ let t = \"x\"; if c { t } else { \"y\" } }, 1_u8)",
+            &["O4005"],
+        ),
+        (
+            "look(match o { Option::Some(t) => t, _ => \"y\", }, 1_u8)",
+            &["O4005"],
+        ),
+        (
+            "if { let t = \"x\"; t } == \"x\" { 1_u8 } else { 0_u8 }",
+            &["O4005"],
+        ),
+        // A number is copied, and a statement hands nothing on.
+        ("two({ let q = make(); q.n }, 1_u8)", &[]),
+        (
+            "{ let t = \"x\"; t }; match o { Option::Some(t) => t, _ => \"y\", }; 1_u8",
+            &[],
+        ),
+        ("look({ let k = 1_u8; p.name }, 1_u8)", &[]),
+    ]);
+}
+
+#[test]
+fn an_owned_field_cannot_be_moved_out_of_an_unnamed_value() {
+    expect(&[
+        ("let t = make().name; eat(take t)", &["O4006"]),
+        ("let t = { let k = n; p }.name; eat(take t)", &["O4006"]),
+        ("let k = make().n; k", &[]),
+    ]);
+}
+
 #[test]
 fn an_unknown_outer_index_does_not_erase_later_field_disjointness() {
     let checked = check(

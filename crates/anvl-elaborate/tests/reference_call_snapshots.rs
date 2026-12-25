@@ -107,9 +107,17 @@ fn materialized_read_and_later_writes_keep_independent_source_values() {
 #[test]
 fn earlier_argument_captures_a_value_not_a_live_binding() {
     for mutation in ["bytes[0_usize] = 7_u8;", "bytes = [7_u8,8_u8];"] {
-        let source = format!(
-            "module main; fn keep(input:[u8;2],ignored:u8)->u8 !{{panic}} {{input[0_usize]}} fn main()->u8 !{{panic}} {{var bytes=[1_u8,2_u8];let seen=keep(bytes,{{{mutation}0_u8}});seen*10_u8+bytes[0_usize]}}"
-        );
+        let program = |argument: &str| {
+            format!(
+                "module main; fn keep(input:[u8;2],ignored:u8)->u8 !{{panic}} {{input[0_usize]}} fn main()->u8 !{{panic}} {{var bytes=[1_u8,2_u8];let before=bytes;let seen=keep({argument},{{{mutation}0_u8}});seen*10_u8+bytes[0_usize]}}"
+            )
+        };
+        // ACC-002 keeps every read argument active through the call, so the
+        // caller cannot change it meanwhile. Decision 0025, item 8, asks for
+        // an explicit copy instead, which must not follow the later change.
+        let changed = compile_source(program("bytes").as_bytes(), TargetPointerWidth::W64);
+        assert!(changed.err().unwrap().contains("O4004"), "{mutation}");
+        let source = program("before");
         for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
             let compiled = compile_source(source.as_bytes(), target).unwrap();
             let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
