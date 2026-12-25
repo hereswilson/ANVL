@@ -5085,7 +5085,7 @@ impl<'graph> Lowerer<'graph> {
             let mut arm_environment = cursor_environment.clone();
             let arm_arguments = self.transfer_affine(arm_block, &mut arm_environment)?;
             let mut next_environment = cursor_environment.clone();
-            let next = if last && pattern_irrefutable(arm.pattern()) && arm.guard().is_none() {
+            let mut next = if last && pattern_irrefutable(arm.pattern()) && arm.guard().is_none() {
                 self.block_mut(cursor)?.terminator = Some(Terminator::Jump(Edge::new(
                     EdgeId::new(0),
                     arm_block,
@@ -5143,7 +5143,7 @@ impl<'graph> Lowerer<'graph> {
                     &bindings,
                     false,
                 )?;
-                let next = next.ok_or(LoweringError::Signature)?;
+                let failed = next.ok_or(LoweringError::Signature)?;
                 match self.compile(guard, arm_block, &mut arm_environment)? {
                     CompileFlow::Terminated => {
                         self.close_match_bindings(
@@ -5163,61 +5163,105 @@ impl<'graph> Lowerer<'graph> {
                             arm_cleanup_depth,
                             previous,
                         )?;
-                        let keys = next_environment.keys().cloned().collect::<Vec<_>>();
-                        for binding in keys {
-                            let before = *cursor_environment
-                                .get(&binding)
-                                .ok_or(LoweringError::Signature)?;
-                            let after = *arm_environment
-                                .get(&binding)
-                                .ok_or(LoweringError::Signature)?;
-                            let definition = self
-                                .value_definition(before)
-                                .cloned()
-                                .ok_or(LoweringError::Signature)?;
-                            if definition.ownership == Ownership::Copy && before != after {
-                                let parameter = self.add_parameter(
-                                    next,
-                                    definition.ty().clone(),
-                                    Ownership::Copy,
-                                )?;
-                                next_environment.insert(binding, parameter);
-                                let Some(Terminator::Branch { else_edge, .. }) =
-                                    &mut self.block_mut(cursor)?.terminator
-                                else {
-                                    return Err(LoweringError::Signature);
-                                };
-                                let mut arguments =
-                                    std::mem::take(&mut else_edge.arguments).into_vec();
-                                arguments.push(EdgeArgument::Value(before));
-                                else_edge.arguments = arguments.into_boxed_slice();
-                            }
-                        }
-                        let body = self.new_block(None)?;
-                        let fallback_arguments = self
-                            .block_mut(next)?
-                            .parameters
-                            .iter()
-                            .map(|parameter| {
-                                let binding = next_environment
-                                    .iter()
-                                    .find(|(_, value)| **value == parameter.id)
-                                    .map(|(binding, _)| binding)
+                        if next_environment.keys().eq(arm_environment.keys()) {
+                            let keys = next_environment.keys().cloned().collect::<Vec<_>>();
+                            for binding in keys {
+                                let before = *cursor_environment
+                                    .get(&binding)
                                     .ok_or(LoweringError::Signature)?;
-                                Ok(EdgeArgument::Value(
-                                    *arm_environment
-                                        .get(binding)
-                                        .ok_or(LoweringError::Signature)?,
-                                ))
-                            })
-                            .collect::<Result<Vec<_>, LoweringError>>()?;
-                        let body_arguments = self.transfer_affine(body, &mut arm_environment)?;
-                        self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
-                            condition: guard_value,
-                            then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
-                            else_edge: Edge::new(EdgeId::new(0), next, fallback_arguments),
-                        });
-                        Some(body)
+                                let after = *arm_environment
+                                    .get(&binding)
+                                    .ok_or(LoweringError::Signature)?;
+                                let definition = self
+                                    .value_definition(before)
+                                    .cloned()
+                                    .ok_or(LoweringError::Signature)?;
+                                if definition.ownership == Ownership::Copy && before != after {
+                                    let parameter = self.add_parameter(
+                                        failed,
+                                        definition.ty().clone(),
+                                        Ownership::Copy,
+                                    )?;
+                                    next_environment.insert(binding, parameter);
+                                    let Some(Terminator::Branch { else_edge, .. }) =
+                                        &mut self.block_mut(cursor)?.terminator
+                                    else {
+                                        return Err(LoweringError::Signature);
+                                    };
+                                    let mut arguments =
+                                        std::mem::take(&mut else_edge.arguments).into_vec();
+                                    arguments.push(EdgeArgument::Value(before));
+                                    else_edge.arguments = arguments.into_boxed_slice();
+                                }
+                            }
+                            let body = self.new_block(None)?;
+                            let fallback_arguments = self
+                                .block_mut(failed)?
+                                .parameters
+                                .iter()
+                                .map(|parameter| {
+                                    let binding = next_environment
+                                        .iter()
+                                        .find(|(_, value)| **value == parameter.id)
+                                        .map(|(binding, _)| binding)
+                                        .ok_or(LoweringError::Signature)?;
+                                    Ok(EdgeArgument::Value(
+                                        *arm_environment
+                                            .get(binding)
+                                            .ok_or(LoweringError::Signature)?,
+                                    ))
+                                })
+                                .collect::<Result<Vec<_>, LoweringError>>()?;
+                            let body_arguments =
+                                self.transfer_affine(body, &mut arm_environment)?;
+                            self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                                condition: guard_value,
+                                then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                                else_edge: Edge::new(EdgeId::new(0), failed, fallback_arguments),
+                            });
+                            Some(body)
+                        } else {
+                            // The guard took or filled an outside variable. The next arm
+                            // can follow a failed pattern or a false guard, and only one
+                            // of them still holds the value, so each cleans up first.
+                            let refused = self.new_block(None)?;
+                            let mut refused_environment = arm_environment.clone();
+                            let refused_arguments =
+                                self.transfer_affine(refused, &mut refused_environment)?;
+                            let body = self.new_block(None)?;
+                            let body_arguments =
+                                self.transfer_affine(body, &mut arm_environment)?;
+                            self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                                condition: guard_value,
+                                then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                                else_edge: Edge::new(EdgeId::new(0), refused, refused_arguments),
+                            });
+                            self.drop_partial_moves(
+                                node,
+                                &mut [
+                                    (failed, &mut next_environment),
+                                    (refused, &mut refused_environment),
+                                ],
+                            )?;
+                            let join = self.new_block(None)?;
+                            let (mut failed_arguments, mut refused_arguments) = (vec![], vec![]);
+                            next_environment = self.merge_environments(
+                                join,
+                                &next_environment,
+                                &refused_environment,
+                                &mut failed_arguments,
+                                &mut refused_arguments,
+                            )?;
+                            for (block, arguments) in
+                                [(failed, failed_arguments), (refused, refused_arguments)]
+                            {
+                                self.block_mut(block)?.terminator = Some(Terminator::Jump(
+                                    Edge::new(EdgeId::new(0), join, arguments),
+                                ));
+                            }
+                            next = Some(join);
+                            Some(body)
+                        }
                     }
                 }
             } else {

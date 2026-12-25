@@ -796,5 +796,15 @@
     },
     "provisional": false,
     "note": "ARR-001: any element that is copied can be replaced, not only a number or a bool."
+  },
+  {
+    "file": "71_guard_takes_a_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "hi!long"
+    },
+    "provisional": false,
+    "note": "Decision 0024: a guard may take or fill a variable from outside the match, and the next arm joins both ways in."
   }
 ]

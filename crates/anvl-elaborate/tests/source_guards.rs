@@ -21,7 +21,8 @@ fn check(source: &str, expected: Result<u8, PanicPayload>) {
             target,
             &mut budget,
         )
-        .unwrap();
+        .unwrap()
+        .with_sufficient_resources();
         let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
             .unwrap()
             .run()
@@ -153,5 +154,111 @@ fn guarded_payloads_cannot_move_and_fallthrough_tracks_outer_moves() {
             .err()
             .unwrap();
         assert!(error.contains(code), "{source}: {error}");
+    }
+}
+
+/// The next arm runs after a failed pattern or a false guard. Only one of them
+/// still holds a value that the guard takes or fills.
+#[test]
+fn guards_can_take_and_fill_outside_variables() {
+    const HELPERS: &str = r#"module main;
+fn f() -> text !{alloc} { text::clone("a") }
+fn eat(take t: text) -> bool { t == "a" }
+fn two(n: u8) -> Option<text> !{alloc} { if n == 0_u8 { Option::None } else { Option::Some(text::clone("t")) } }
+"#;
+    for (body, expected) in [
+        (
+            r#"let a = f(); match 1_u8 { 1_u8 if eat(take a) => 1_u8, _ => 2_u8, }"#,
+            Ok(1),
+        ),
+        (
+            r#"let a = f(); match 1_u8 { 1_u8 if !eat(take a) => 1_u8, _ => 2_u8, }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); match 3_u8 { 1_u8 if eat(take a) => 1_u8, _ => 2_u8, }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); let b = text::clone("z"); match 1_u8 { 1_u8 if !eat(take a) => 1_u8, 1_u8 if eat(take b) => 2_u8, _ => 3_u8, }"#,
+            Ok(3),
+        ),
+        (
+            r#"let a = f(); let b = f(); match 1_u8 { 1_u8 if !eat(take a) => 1_u8, 1_u8 if eat(take b) => 2_u8, _ => 3_u8, }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); let c = 1_u8; match 1_u8 { 1_u8 if c == 2_u8 && eat(take a) => 1_u8, _ => 2_u8, }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); let c = 2_u8; match 1_u8 { 1_u8 if c == 2_u8 && eat(take a) => 1_u8, _ => 2_u8, }"#,
+            Ok(1),
+        ),
+        (
+            r#"var i = 0_u8; var n = 0_u8; while i < 4_u8 { let a = f(); let d = match i { 1_u8 if eat(take a) => 3_u8, 2_u8 if false => 9_u8, _ => 1_u8, }; n = n + d; i = i + 1_u8; }; n"#,
+            Ok(6),
+        ),
+        (
+            r#"var a = f(); match 1_u8 { 1_u8 if eat(take a) => { a = text::clone("c"); if a == "c" { 2_u8 } else { 3_u8 } }, _ => 4_u8, }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); var n = 5_u8; match 1_u8 { 1_u8 if { n = n + 1_u8; !eat(take a) } => 1_u8, _ => { n = n * 10_u8 - 3_u8; n }, }"#,
+            Ok(57),
+        ),
+        (
+            r#"let a = f(); var n = 5_u8; match 2_u8 { 1_u8 if { n = n + 1_u8; !eat(take a) } => 1_u8, _ => { n = n * 10_u8 - 3_u8; n }, }"#,
+            Ok(47),
+        ),
+        (
+            r#"let a = f(); match 1_u8 { 1_u8 if eat(take a) => {}, _ => {}, }; 8_u8"#,
+            Ok(8),
+        ),
+        (
+            r#"let a = f(); let b = f(); match 1_u8 { 1_u8 if { assert(!eat(take a)); true } => 1_u8, _ => 2_u8, }"#,
+            Err(PanicPayload::AssertionFailed),
+        ),
+        (
+            r#"let a = f(); let b = f(); match 1_u8 { 1_u8 if { if eat(take a) { return 9_u8; }; true } => 1_u8, _ => 2_u8, }"#,
+            Ok(9),
+        ),
+        (
+            r#"let a = f(); let c = false; match 1_u8 { 1_u8 if { if c { eat(take a); }; false } => 1_u8, _ => 2_u8, }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); let c = true; match 1_u8 { 1_u8 if { if c { eat(take a) } else { false } } => 1_u8, _ => 2_u8, }"#,
+            Ok(1),
+        ),
+        (
+            r#"let a = f(); let b = f(); match 1_u8 { 1_u8 if match 2_u8 { 2_u8 if eat(take a) => eat(take b), _ => false, } => 4_u8, _ => 5_u8, }"#,
+            Ok(4),
+        ),
+        (
+            r#"var a = f(); let e = eat(take a); let r = match 1_u8 { 1_u8 if { a = text::clone("b"); e } => take a, _ => f(), }; if r == "b" { 1_u8 } else { 2_u8 }"#,
+            Ok(1),
+        ),
+        (
+            r#"var a = f(); let e = eat(take a); let r = match 1_u8 { 1_u8 if { a = text::clone("b"); !e } => take a, _ => f(), }; if r == "b" { 1_u8 } else { 2_u8 }"#,
+            Ok(2),
+        ),
+        (
+            r#"var a = f(); let e = eat(take a); let r = match 2_u8 { 1_u8 if { a = text::clone("b"); e } => take a, _ => f(), }; if r == "b" { 1_u8 } else { 2_u8 }"#,
+            Ok(2),
+        ),
+        (
+            r#"let a = f(); let r = match two(1_u8) { Option::Some(t) if !eat(take a) => f(), Option::Some(t) => take t, Option::None => f(), }; if r == "t" { 1_u8 } else { 2_u8 }"#,
+            Ok(1),
+        ),
+        (
+            r#"let a = f(); let r = match two(0_u8) { Option::Some(t) if !eat(take a) => f(), Option::Some(t) => take t, Option::None => text::clone("n"), }; if r == "n" { 1_u8 } else { 2_u8 }"#,
+            Ok(1),
+        ),
+    ] {
+        check(
+            &format!("{HELPERS}fn main() -> u8 !{{alloc, panic}} {{ {body} }}"),
+            expected,
+        );
     }
 }

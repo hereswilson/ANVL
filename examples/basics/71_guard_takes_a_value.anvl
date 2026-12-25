@@ -1,0 +1,33 @@
+module main;
+
+fn is_ready(take word: text) -> bool { word == "ready" }
+
+// A guard may take a variable from outside the match. The later arms run when
+// the pattern fails, and then `word` is still there, or when the guard is
+// false, and then it is gone. Either way it is released once.
+fn step(n: u8, take word: text) -> u8 {
+    match n {
+        0_u8 => 1_u8,
+        1_u8 if is_ready(take word) => 2_u8,
+        _ => 3_u8,
+    }
+}
+
+// A guard may also fill an empty variable, which its own arm can then use.
+fn name(take first: text) -> text !{alloc} {
+    var word = take first;
+    let short = text::byte_len(word) < 3_usize;
+    let old = take word;
+    match short {
+        true if { word = text::concat(old, "!"); true } => take word,
+        _ => text::clone("long"),
+    }
+}
+
+fn main() -> text !{alloc, panic} {
+    let ready = step(1_u8, text::clone("ready")) == 2_u8;
+    let waiting = step(1_u8, text::clone("wait")) == 3_u8;
+    let skipped = step(7_u8, text::clone("ready")) == 3_u8;
+    assert(ready && waiting && skipped);
+    text::concat(name(text::clone("hi")), name(text::clone("hello")))
+}
