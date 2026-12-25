@@ -53,6 +53,21 @@ fn nested_record_patterns_guards_and_question_propagation_keep_arm_order() {
 }
 
 #[test]
+fn usize_literal_patterns_compare_all_64_bits_at_every_depth() {
+    compare(
+        "module main; struct S { at:usize, tag:u32, } fn pick(n:usize)->u32 {match n {0_usize=>1_u32,3_usize=>2_u32,4294967299_usize=>3_u32,18446744073709551615_usize=>4_u32,_=>5_u32,}} fn deep(x:Option<(usize,S)>)->u32 {match x {Option::Some((3_usize,S {at:4_usize,..}))=>6_u32,Option::Some((3_usize,_))=>7_u32,Option::Some(_)=>8_u32,Option::None=>9_u32,}} fn at(n:usize,m:usize)->Option<(usize,S)> {Option::Some((n,S {at:m,tag:4_u32}))} fn main()->(u32,u32,u32,u32,u32,u32,u32,u32,u32) {(pick(0_usize),pick(3_usize),pick(4294967299_usize),pick(usize::MAX),pick(4294967296_usize),deep(at(3_usize,4_usize)),deep(at(3_usize,5_usize)),deep(at(4_usize,4_usize)),deep(Option::None))}",
+        RuntimeValue::Tuple(
+            (1..=9)
+                .map(|value| RuntimeValue::Unsigned {
+                    width: anvl_runtime::IntegerWidth::W32,
+                    value,
+                })
+                .collect(),
+        ),
+    );
+}
+
+#[test]
 fn enum_equality_uses_active_fields_and_ieee_float_comparison() {
     compare(
         "module main; enum E { Empty, A(f64), B(f64), } fn main()->bool {let nan=0.0_f64/0.0_f64;E::Empty==E::Empty && E::A(0.0_f64)==E::A(-0.0_f64) && E::A(nan)!=E::A(nan) && E::A(nan)!=E::B(nan)}",

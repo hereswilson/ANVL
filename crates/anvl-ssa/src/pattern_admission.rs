@@ -43,6 +43,8 @@ impl<'a> Children<'a> {
 enum View<'a> {
     Wildcard,
     Scalar(PrimitiveType, bool),
+    /// The literal's width, which must be the target's.
+    Usize(u16, bool),
     Tuple(Children<'a>),
     Array(Children<'a>),
     Record(&'a DigestDescriptor, Children<'a>),
@@ -93,6 +95,9 @@ impl<'a> PatternRef<'a> {
                         unreachable!()
                     };
                     View::Scalar(ty, unsigned_fits(*width, *value))
+                }
+                PatternValue::Usize { width, value } => {
+                    View::Usize(*width, unsigned_fits(*width, *value))
                 }
                 PatternValue::Tuple(values) => View::Tuple(Children::Values(values)),
                 PatternValue::Array(values) => View::Array(Children::Values(values)),
@@ -376,6 +381,7 @@ pub(super) fn admit(
             let valid = match (&view, &frame.ty) {
                 (View::Wildcard, _) => true,
                 (View::Scalar(expected, valid), CanonicalType::Primitive(actual)) => *valid && expected == actual,
+                (View::Usize(literal, valid), CanonicalType::Primitive(PrimitiveType::Usize)) => *valid && *literal == width,
                 (View::Tuple(children), CanonicalType::Tuple(types)) => children.len() == types.len(),
                 (View::Array(children), CanonicalType::Array { length, .. }) => usize::try_from(*length) == Ok(children.len()),
                 (View::Record(definition, children), _) => declaration.is_some_and(|decl| {

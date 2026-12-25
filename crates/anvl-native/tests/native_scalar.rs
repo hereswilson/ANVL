@@ -224,6 +224,38 @@ fn enum_payloads_keep_partial_words_nested_tags_and_loop_values() {
     not(anvl_native_sdk),
     ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
 )]
+fn usize_literal_patterns_select_arms_in_machine_code() {
+    for (value, expected) in [
+        (0_u128, 1),
+        (3, 2),
+        (18_446_744_073_709_551_615, 4),
+        // A 32-bit compare would take these for 3 and 0.
+        (4_294_967_299, 3),
+        (4_294_967_296, 5),
+    ] {
+        let result = execute(
+            "module main; fn pick(n:Option<usize>)->u32 {match n {Option::Some(0_usize)=>1_u32,Option::Some(3_usize)=>2_u32,Option::Some(4294967299_usize)=>3_u32,Option::Some(18446744073709551615_usize)=>4_u32,_=>5_u32,}} fn main(n:usize)->u32 {pick(Option::Some(n))}",
+            &[RuntimeValue::Unsigned {
+                width: IntegerWidth::Pointer64,
+                value,
+            }],
+        );
+        assert_eq!(
+            result.outcome(),
+            Some(&Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W32,
+                value: expected
+            })),
+            "{value}"
+        );
+    }
+}
+
+#[test]
+#[cfg_attr(
+    not(anvl_native_sdk),
+    ignore = "the pinned native SDK is not usable on this host, so this test cannot link and run real native objects"
+)]
 fn framed_aggregate_results_preserve_nominal_identity_and_scalar_bits() {
     let result = execute(
         "module main;struct R {a:u8,b:(u16,f64),} enum E {A(R),B,} fn main()->E {E::A(R {a:255_u8,b:(513_u16,-0.0_f64)})}",

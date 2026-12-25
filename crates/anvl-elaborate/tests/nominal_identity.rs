@@ -1155,6 +1155,12 @@ fn pattern_trees_validate_aggregates_generics_literals_and_shared_limits() {
             fields: fields.into_boxed_slice(),
         };
         let literal = PatternShape::Literal(PatternValue::Bool(true));
+        let usize_literal =
+            |width, value| PatternShape::Literal(PatternValue::Usize { width, value });
+        let (target_width, target_max) = match target {
+            TargetPointerWidth::W32 => (32, 4_294_967_295),
+            TargetPointerWidth::W64 => (64, 18_446_744_073_709_551_615),
+        };
         let tuple = CanonicalType::Tuple(Box::new([boolean.clone(), pair.clone()]));
         let admit = |ty: CanonicalType, pattern: PatternShape, limits: AdmissionLimits| {
             let parameter = SsaType::Language(ty);
@@ -1343,6 +1349,32 @@ fn pattern_trees_validate_aggregates_generics_literals_and_shared_limits() {
                     width: u16::from(target.bits()),
                     value: 1,
                 }),
+                false,
+            ),
+            (
+                CanonicalType::Primitive(PrimitiveType::Usize),
+                usize_literal(target_width, target_max),
+                true,
+            ),
+            (
+                CanonicalType::Primitive(PrimitiveType::Usize),
+                usize_literal(target_width, target_max + 1),
+                false,
+            ),
+            // The other target's width.
+            (
+                CanonicalType::Primitive(PrimitiveType::Usize),
+                usize_literal(96 - target_width, 1),
+                false,
+            ),
+            (
+                CanonicalType::Primitive(PrimitiveType::U32),
+                usize_literal(32, 1),
+                false,
+            ),
+            (
+                CanonicalType::Primitive(PrimitiveType::U64),
+                usize_literal(64, 1),
                 false,
             ),
         ];

@@ -3109,6 +3109,13 @@ fn pattern_value_matches(pattern: &PatternValue, value: &RuntimeValue) -> bool {
                 value: right,
             },
         ) => *width == right_width.bits() && left == right,
+        (
+            PatternValue::Usize { width, value: left },
+            RuntimeValue::Unsigned {
+                width: right_width @ (IntegerWidth::Pointer32 | IntegerWidth::Pointer64),
+                value: right,
+            },
+        ) => *width == right_width.bits() && left == right,
         (PatternValue::Float32(left), RuntimeValue::Float32(right)) => {
             f32::from_bits(*left) == f32::from_bits(*right)
         }

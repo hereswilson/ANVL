@@ -1,6 +1,6 @@
 module main;
 
-// A usize literal pattern. Every other integer type runs.
+// A usize literal pattern.
 fn pick(n: usize) -> i64 {
     match n { 3_usize => 7_i64, _ => 9_i64, }
 }

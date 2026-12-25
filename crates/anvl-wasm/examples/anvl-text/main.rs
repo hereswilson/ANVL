@@ -371,6 +371,7 @@ mod tests {
         for source in [
             "module main; fn main(src:text)->text { \"abc\" }",
             "module main; fn main(src:text)->usize { text::byte_len(\"abc\") }",
+            "module main; fn main(src:text)->u8 { match text::byte_len(src) { 0_usize=>1_u8, _=>2_u8, } }",
         ] {
             compile(source.as_bytes()).unwrap();
         }

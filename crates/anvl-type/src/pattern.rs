@@ -885,6 +885,11 @@ fn literal_pattern(
     } else if let Some(text) = token_text(node, TokenKind::IntegerLiteral) {
         checker.check_integer_literal(text, Some(expected), &id)?;
         literal = CheckedScalarLiteral::integer(expected, parse_integer(text)?, pointer_width);
+        if literal.is_none() {
+            // Only the target decides the range of a usize.
+            checker.emit("T3002", &id, Some(expected.clone()), None, true);
+            return None;
+        }
         (
             format!("integer:{}", parse_integer(text)?).into(),
             text.into(),

@@ -59,7 +59,9 @@ fn test(c: &mut InstructionSink<'_>, local: u32, shape: &Shape, pattern: &Patter
                 PatternValue::Character(v) => *v as i64,
                 PatternValue::Bool(v) => i64::from(*v),
                 PatternValue::Signed { value, .. } => *value as i64,
-                PatternValue::Unsigned { value, .. } => *value as i64,
+                PatternValue::Unsigned { value, .. } | PatternValue::Usize { value, .. } => {
+                    *value as i64
+                }
                 _ => return Err("unsupported literal pattern".into()),
             };
             c.local_get(local).i64_const(n).i64_eq();

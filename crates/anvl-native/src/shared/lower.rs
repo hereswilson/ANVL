@@ -1758,7 +1758,7 @@ impl Builder<'_> {
             V::Bool(b) => u128::from(*b),
             V::Character(c) => u128::from(u32::from(*c)),
             V::Signed { value, .. } => *value as u128 & self.kind(result)?.mask(),
-            V::Unsigned { value, .. } => *value,
+            V::Unsigned { value, .. } | V::Usize { value, .. } => *value,
             V::Float32(b) => u128::from(*b),
             V::Float64(b) => u128::from(*b),
             V::Tuple(values) | V::Array(values) | V::Record { fields: values, .. } => {

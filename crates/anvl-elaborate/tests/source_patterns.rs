@@ -8,40 +8,48 @@ use anvl_ssa::SsaInterpreter;
 
 fn check(source: &str, expected: Result<RuntimeValue, PanicPayload>) {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
-        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
-        let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget)
-            .unwrap_or_else(|error| panic!("{source}: {error:?}"));
-        let input = MachineInput::from_typed(
-            vec![],
-            [],
-            [],
-            MachineLimits::generous(),
-            compiled.program.nominal_context().unwrap(),
-            compiled.program.entry(),
-            target,
-            &mut budget,
-        )
-        .unwrap();
-        let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
-            .unwrap()
-            .run()
-            .semantic_observation();
-        let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
-            .unwrap()
-            .run();
-        assert_eq!(reference, ssa, "{source}");
-        assert!(reference.complete(), "{source}: {reference:?}");
-        match &expected {
-            Ok(value) => assert_eq!(
-                reference.outcome(),
-                Some(&Outcome::Return(value.clone())),
-                "{source}"
-            ),
-            Err(payload) => assert!(
-                matches!(reference.outcome(),Some(Outcome::Panic(info)) if info.payload()==payload),
-                "{source}: {reference:?}"
-            ),
-        }
+        check_on(target, source, &expected);
+    }
+}
+
+fn check_on(
+    target: TargetPointerWidth,
+    source: &str,
+    expected: &Result<RuntimeValue, PanicPayload>,
+) {
+    let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+    let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget)
+        .unwrap_or_else(|error| panic!("{target:?} {source}: {error:?}"));
+    let input = MachineInput::from_typed(
+        vec![],
+        [],
+        [],
+        MachineLimits::generous(),
+        compiled.program.nominal_context().unwrap(),
+        compiled.program.entry(),
+        target,
+        &mut budget,
+    )
+    .unwrap();
+    let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+        .unwrap()
+        .run()
+        .semantic_observation();
+    let ssa = SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+        .unwrap()
+        .run();
+    assert_eq!(reference, ssa, "{source}");
+    assert!(reference.complete(), "{source}: {reference:?}");
+    match expected {
+        Ok(value) => assert_eq!(
+            reference.outcome(),
+            Some(&Outcome::Return(value.clone())),
+            "{target:?} {source}"
+        ),
+        Err(payload) => assert!(
+            matches!(reference.outcome(),Some(Outcome::Panic(info)) if info.payload()==payload),
+            "{source}: {reference:?}"
+        ),
     }
 }
 
@@ -422,4 +430,129 @@ fn ordinary_profile_boundary_reports_the_configured_active_limit() {
             assert!(diagnostic.message.contains("4 declarations"));
         }
     }
+}
+
+fn digits(value: u128) -> Result<RuntimeValue, PanicPayload> {
+    Ok(RuntimeValue::Unsigned {
+        width: anvl_runtime::IntegerWidth::W32,
+        value,
+    })
+}
+
+// Each call adds one decimal digit, so a wrong arm changes the answer.
+#[test]
+fn usize_literal_patterns_choose_arms_by_value_on_both_targets() {
+    check(
+        r#"module main;
+const THREE: usize = 3_usize;
+fn pick(n: usize) -> u32 !{} {
+    match n { 0_usize => 1_u32, 3_usize => 2_u32, 4294967295_usize => 3_u32, _ => 4_u32, }
+}
+fn guarded(n: usize) -> u32 !{} {
+    match n { 3_usize if false => 1_u32, m if m == 2_usize => 2_u32, 3_usize => 3_u32, _ => 4_u32, }
+}
+fn plain(n: usize) -> u32 !{} { match n { 7 => 5_u32, _ => 6_u32, } }
+fn main() -> u32 !{panic} {
+    var d = pick(0_usize);
+    d = d * 10_u32 + pick(THREE);
+    d = d * 10_u32 + pick(4294967295_usize);
+    d = d * 10_u32 + pick(4_usize);
+    d = d * 10_u32 + guarded(3_usize);
+    d = d * 10_u32 + guarded(2_usize);
+    d = d * 10_u32 + plain(7_usize);
+    d * 10_u32 + (match text::byte_len("ab") { 0_usize => 7_u32, 1_usize => 8_u32, 2_usize => 9_u32, _ => 0_u32, })
+}"#,
+        digits(12343259),
+    );
+}
+
+#[test]
+fn nested_usize_literals_keep_their_own_type_beside_fixed_widths() {
+    check(
+        r#"module main;
+enum Step { Skip(usize), Range { from: usize, to: usize, }, Stop, }
+struct Span { start: usize, tag: u32, }
+struct Wrap<T> { value: T, }
+fn option(o: Option<usize>) -> u32 !{} {
+    match o { Option::Some(3_usize) => 1_u32, Option::Some(_) => 2_u32, Option::None => 3_u32, }
+}
+fn pair(p: (usize, u32)) -> u32 !{} {
+    match p { (3_usize, 3_u32) => 4_u32, (3_usize, _) => 5_u32, (_, 3_u32) => 6_u32, _ => 7_u32, }
+}
+fn step(s: Step) -> u32 !{} {
+    match s {
+        Step::Skip(1_usize) => 1_u32,
+        Step::Range { from: 1_usize, to: 2_usize } => 2_u32,
+        Step::Range { to: 2_usize, .. } => 3_u32,
+        Step::Stop => 4_u32,
+        _ => 5_u32,
+    }
+}
+fn span(s: Span) -> u32 !{} {
+    match s { Span { start: 9_usize, tag: 9_u32 } => 6_u32, Span { start: 9_usize, .. } => 7_u32, _ => 8_u32, }
+}
+fn generic(w: Wrap<(usize, bool)>) -> u32 !{} {
+    match w { Wrap { value: (5_usize, true) } => 1_u32, _ => 2_u32, }
+}
+fn main() -> u32 !{panic} {
+    var d = option(Option::Some(3_usize));
+    d = d * 10_u32 + option(Option::Some(4_usize));
+    d = d * 10_u32 + pair((3_usize, 3_u32));
+    d = d * 10_u32 + pair((3_usize, 4_u32));
+    d = d * 10_u32 + pair((4_usize, 3_u32));
+    d = d * 10_u32 + step(Step::Range { from: 1_usize, to: 2_usize });
+    d = d * 10_u32 + step(Step::Range { from: 3_usize, to: 2_usize });
+    d = d * 10_u32 + step(Step::Skip(2_usize));
+    d * 10_u32 + (span(Span { start: 9_usize, tag: 8_u32 }) + generic(Wrap { value: (5_usize, true) }))
+}"#,
+        digits(124562358),
+    );
+}
+
+#[test]
+fn usize_literal_patterns_reach_each_target_maximum() {
+    for (target, highest, over) in [
+        (TargetPointerWidth::W32, "4294967295", "4294967296"),
+        (
+            TargetPointerWidth::W64,
+            "18446744073709551615",
+            "18446744073709551616",
+        ),
+    ] {
+        let source = |literal: &str| {
+            format!(
+                "module main; fn main() -> u32 !{{}} {{ match usize::MAX {{ 0_usize => 1_u32, {literal}_usize => 2_u32, _ => 3_u32, }} }}"
+            )
+        };
+        check_on(target, &source(highest), &digits(2));
+        // One less than the maximum must not match it.
+        let below = highest.parse::<u128>().unwrap() - 1;
+        check_on(target, &source(&below.to_string()), &digits(3));
+        let source = source(over);
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+        let mut diagnostic = None;
+        assert!(
+            anvl_elaborate::compile_source_with_admission_and_diagnostics(
+                source.as_bytes(),
+                target,
+                &mut budget,
+                &mut diagnostic
+            )
+            .is_err(),
+            "{target:?} accepts {over}"
+        );
+        // The code and place that the same literal gets in an expression.
+        let diagnostic = diagnostic.unwrap();
+        assert_eq!(
+            (diagnostic.code, source[diagnostic.offset..].trim_start()),
+            ("T3002", &source[source.find(over).unwrap()..]),
+            "{target:?}"
+        );
+    }
+    // A value past 32 bits must not lose its high half.
+    check_on(
+        TargetPointerWidth::W64,
+        "module main; fn main() -> u32 !{} { match 4294967299_usize { 3_usize => 1_u32, 4294967299_usize => 2_u32, _ => 3_u32, } }",
+        &digits(2),
+    );
 }

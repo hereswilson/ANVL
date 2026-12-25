@@ -681,6 +681,11 @@ pub enum PatternValue {
         width: u16,
         value: u128,
     },
+    /// Its own type, as in `Constant`: a `u64` of the same width is not a `usize`.
+    Usize {
+        width: u16,
+        value: u128,
+    },
     Float32(u32),
     Float64(u64),
     Text(Box<str>),
@@ -7770,6 +7775,13 @@ fn pattern_value(value: &RuntimeValue) -> Option<PatternValue> {
         RuntimeValue::Bool(value) => PatternValue::Bool(*value),
         RuntimeValue::Character(value) => PatternValue::Character(*value),
         RuntimeValue::Signed { width, value } => PatternValue::Signed {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Unsigned {
+            width: width @ (IntegerWidth::Pointer32 | IntegerWidth::Pointer64),
+            value,
+        } => PatternValue::Usize {
             width: width.bits(),
             value: *value,
         },
