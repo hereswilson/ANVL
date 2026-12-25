@@ -130,7 +130,7 @@ fn edit_rechecks_call_targets_and_forgets_the_snapshot_after_failure() {
             error["error"]
                 .as_str()
                 .unwrap()
-                .contains(":3:5: T3001: Actual type does not equal expected type."),
+                .contains(":3:5: T3001: Expected `u32`, found `bool`."),
             "{error}"
         );
         fs::write(&path, &edited).unwrap();
@@ -265,7 +265,7 @@ fn resident_worker_merge_keeps_unedited_siblings_and_the_serial_diagnostic() {
     assert_eq!(row["status"], "incomplete");
     let error = row["error"].as_str().unwrap();
     assert!(
-        error.contains(":3:5: T3001: Actual type does not equal expected type."),
+        error.contains(":3:5: T3001: Expected `u8`, found `bool`."),
         "{error}"
     );
     assert!(!child.wait().unwrap().success());

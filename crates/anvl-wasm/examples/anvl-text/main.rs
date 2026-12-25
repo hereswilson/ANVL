@@ -481,11 +481,11 @@ mod tests {
         for (source, report) in [
             (
                 "module main;\n\nfn main(src: text) -> i64 { missing }\n",
-                "page.anvl:3:29: N2001: A name does not resolve in active scope.",
+                "page.anvl:3:29: N2001: Nothing here is named `missing`.",
             ),
             (
                 "module main;\r\nfn main(src: text) -> i64 {\r\n    let a = \"水🦀\"; i64(a)\r\n}",
-                "page.anvl:3:23: T3001: Actual type does not equal expected type.",
+                "page.anvl:3:23: T3001: Expected `i64`, found `text`.",
             ),
             (
                 "module main;\nfn main(src: text) -> usize { let u8 = 1_usize; u8 }",

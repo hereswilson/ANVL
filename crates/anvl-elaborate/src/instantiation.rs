@@ -82,7 +82,7 @@ pub(super) fn plan<'a>(
                                 ElaborationError::Rejected {
                                     expression: usage.expression().into(),
                                     code: "T3007",
-                                    message: pipeline::TYPE_TOO_LARGE,
+                                    message: pipeline::TYPE_TOO_LARGE.into(),
                                 }
                             }
                             _ => ElaborationError::LimitExceeded("instantiation_types"),

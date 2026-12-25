@@ -2,6 +2,7 @@
 
 #[cfg(test)]
 mod body_parallel_bench;
+mod explain;
 mod instantiation;
 pub mod library;
 mod log_stream;
@@ -105,7 +106,7 @@ pub enum ElaborationError {
     Rejected {
         expression: Box<str>,
         code: &'static str,
-        message: &'static str,
+        message: Box<str>,
     },
     GenericLimit {
         definition: Box<str>,
@@ -754,6 +755,11 @@ fn preflight_function(
     mut lowerer: Lowerer<'_>,
     node: &SyntaxNode,
 ) -> Result<usize, ElaborationError> {
+    let name = child(node, SyntaxKind::Identifier).unwrap_or_else(|| node.clone());
+    count_nodes(&mut lowerer, node).map_err(|error| lowerer.placed(&name, error))
+}
+
+fn count_nodes(lowerer: &mut Lowerer<'_>, node: &SyntaxNode) -> Result<usize, ElaborationError> {
     let CanonicalType::Function {
         parameters: types,
         result,
@@ -839,13 +845,29 @@ struct Lowerer<'a> {
     loops: usize,
 }
 
+const PART_LENT: &str =
+    "Only a whole variable can be passed as `inout` for now, not a field or an element.";
+const PART_OF_OWNED: &str = "A field or an element cannot be changed yet if the whole also holds a text, a box or another owned value. Build a new one instead.";
+
 impl Lowerer<'_> {
-    fn rejected(&self, node: &SyntaxNode, message: &'static str) -> ElaborationError {
+    /// Say where the source has what cannot be built yet, unless the error does.
+    fn placed(&self, node: &SyntaxNode, error: ElaborationError) -> ElaborationError {
+        let ElaborationError::Unsupported(feature) = error else {
+            return error;
+        };
+        let feature = feature.replace('_', " ");
+        self.rejected(
+            node,
+            format!("{feature} is not yet supported by source execution."),
+        )
+    }
+
+    fn rejected(&self, node: &SyntaxNode, message: impl Into<Box<str>>) -> ElaborationError {
         let (path, range) = (self.module.module_path(), node.text_range());
         ElaborationError::Rejected {
             expression: format!("{path}:{}:{}", range.start, range.end).into(),
             code: "CLI0001",
-            message,
+            message: message.into(),
         }
     }
 
@@ -994,7 +1016,7 @@ impl Lowerer<'_> {
                     {
                         let target = self.binder(&place.root)?;
                         if target.owner() != &self.owner || !self.supports_copy(&place.root_type)? {
-                            return Err(ElaborationError::Unsupported("assignment_type"));
+                            return Err(self.rejected(&binding_node, PART_OF_OWNED));
                         }
                         let value = self.lower_expression(
                             &child(&binding_node, SyntaxKind::Expression)
@@ -1150,7 +1172,10 @@ impl Lowerer<'_> {
                 let pattern = child(&binding_node, SyntaxKind::Pattern)
                     .ok_or(ElaborationError::Unsupported("pattern"))?;
                 if child(&pattern, SyntaxKind::Identifier).is_none() {
-                    return Err(ElaborationError::Unsupported("pattern"));
+                    return Err(self.rejected(
+                        &pattern,
+                        "This can only take one name for now. Use `match` to take a value apart.",
+                    ));
                 }
                 let descriptor = self
                     .checked
@@ -1223,7 +1248,7 @@ impl Lowerer<'_> {
         }
         let root = self.binder(&place.root)?;
         if root.owner() != &self.owner || !self.supports_copy(&place.root_type)? {
-            return Err(ElaborationError::Unsupported("assignment_type"));
+            return Err(self.rejected(node, PART_OF_OWNED));
         }
         let value = self.lower_expression(
             &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
@@ -1489,13 +1514,12 @@ impl Lowerer<'_> {
             current = next;
             depth += 1;
         }
-        if self.source_offsets.is_none() {
-            return self.lower_expression_inner(&current, depth);
-        }
-        let previous = self.source_offset.replace(current.text_range().start);
+        let capture = self.source_offsets.is_some();
+        let offset = capture.then(|| current.text_range().start);
+        let previous = std::mem::replace(&mut self.source_offset, offset);
         let result = self.lower_expression_inner(&current, depth);
         self.source_offset = previous;
-        result
+        result.map_err(|error| self.placed(&current, error))
     }
 
     fn lower_expression_inner(
@@ -1813,9 +1837,12 @@ impl Lowerer<'_> {
                 if tokens.len() != 1 {
                     return Err(ElaborationError::Unsupported("take_shape"));
                 }
-                let descriptor = self
-                    .root_read(node)
-                    .ok_or(ElaborationError::Unsupported("take_place"))?;
+                let descriptor = self.root_read(node).ok_or_else(|| {
+                    self.rejected(
+                        node,
+                        "`take` moves a variable. This is already a value of its own, so leave out `take`.",
+                    )
+                })?;
                 let target = self.binder(descriptor)?;
                 let ty = self
                     .checked
@@ -2422,7 +2449,7 @@ impl Lowerer<'_> {
                     Some(
                         self.binder(
                             self.root_read(&argument)
-                                .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                                .ok_or_else(|| self.rejected(&argument, PART_LENT))?,
                         )?,
                     )
                 } else {
@@ -2472,7 +2499,7 @@ impl Lowerer<'_> {
                     Some(
                         self.binder(
                             self.root_read(&argument)
-                                .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                                .ok_or_else(|| self.rejected(&argument, PART_LENT))?,
                         )?,
                     )
                 } else {
@@ -2994,7 +3021,13 @@ impl Lowerer<'_> {
         {
             return self.lower_pattern(&nested, depth + 1);
         }
-        match fact.ok_or(ElaborationError::Unsupported("match_pattern"))? {
+        let fact = fact.ok_or_else(|| {
+            self.rejected(
+                node,
+                "A pattern cannot compare texts or fractions yet. Use a guard, as in `x if x == \"a\" => ...`.",
+            )
+        })?;
+        match fact {
             CheckedMatchPattern::Wildcard => Ok(CheckedPattern::Wildcard),
             CheckedMatchPattern::Literal(value) => {
                 Ok(CheckedPattern::Literal(scalar_literal(*value)))

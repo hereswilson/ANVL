@@ -8,6 +8,16 @@ pub struct CheckedConversion {
     pub constant: Option<ConversionResult>,
 }
 
+pub(super) const POLICIES: [(&str, ConversionPolicy); 7] = [
+    ("checked_from", ConversionPolicy::Checked),
+    ("wrapping_from", ConversionPolicy::Wrapping),
+    ("saturating_from", ConversionPolicy::Saturating),
+    ("trunc_from", ConversionPolicy::Trunc),
+    ("round_from", ConversionPolicy::Round),
+    ("floor_from", ConversionPolicy::Floor),
+    ("ceil_from", ConversionPolicy::Ceil),
+];
+
 pub(super) fn target(
     path: &SyntaxNode,
     module: &ResolvedModule,
@@ -17,19 +27,10 @@ pub(super) fn target(
     let segments = pattern::path_segments(path);
     let (name, policy) = match segments.as_slice() {
         [name] => (name, ConversionPolicy::Exact),
-        [name, method] => (
-            name,
-            match method.as_ref() {
-                "checked_from" => ConversionPolicy::Checked,
-                "wrapping_from" => ConversionPolicy::Wrapping,
-                "saturating_from" => ConversionPolicy::Saturating,
-                "trunc_from" => ConversionPolicy::Trunc,
-                "round_from" => ConversionPolicy::Round,
-                "floor_from" => ConversionPolicy::Floor,
-                "ceil_from" => ConversionPolicy::Ceil,
-                _ => return None,
-            },
-        ),
+        [name, method] => {
+            let policy = POLICIES.iter().find(|(name, _)| *name == &**method)?;
+            (name, policy.1)
+        }
         _ => return None,
     };
     let primitive = PrimitiveType::parse(name).or_else(|| {

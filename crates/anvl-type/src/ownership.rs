@@ -1618,7 +1618,7 @@ impl Walker<'_> {
                     self.active.push(ActiveAccess {
                         mode: AccessMode::Shared,
                         place: capability.place.clone(),
-                        source: expression_id(self.module, &arm),
+                        source: expression_id(self.module, &scrutinee),
                     });
                 }
                 arm_flow.declare(name, false, copy, consuming, capability);
@@ -1672,6 +1672,9 @@ impl Walker<'_> {
             .collect()
     }
 
+    // Each loop goes over its body until nothing changes. An error ends that at
+    // once: what the body left behind is not reliable, so another pass would
+    // blame correct lines or never settle.
     fn walk_while(&mut self, node: &SyntaxNode, flow: &mut Flow) -> bool {
         let Some(condition) = child(node, SyntaxKind::Expression) else {
             return true;
@@ -1705,12 +1708,12 @@ impl Walker<'_> {
                 alternatives.extend(backedges);
                 next.join_from(&alternatives);
             }
-            if next.same_root_states(&header) {
-                header = next;
+            let settled = next.same_root_states(&header);
+            header = next;
+            if settled || !valid {
                 converged = true;
                 break;
             }
-            header = next;
         }
         self.record_cleanup = original_recording;
         if !converged && !self.checker.exhausted {
@@ -1764,7 +1767,7 @@ impl Walker<'_> {
             }
             let mut next = preheader.clone();
             next.join_from(&entries);
-            converged = next.same_root_states(&header);
+            converged = next.same_root_states(&header) || !valid;
             header = next;
             if converged {
                 break;
@@ -1811,7 +1814,7 @@ impl Walker<'_> {
             } else {
                 next.reachable = false;
             }
-            if next.same_root_states(&header) {
+            if next.same_root_states(&header) || !valid {
                 converged = true;
                 break;
             }

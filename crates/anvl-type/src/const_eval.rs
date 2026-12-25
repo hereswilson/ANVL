@@ -1077,8 +1077,14 @@ impl ConstBuilder<'_> {
         let name = segments.last()?;
         let id = expression_id(self.module, node);
         let Some((symbol, actual)) = self.environment.constants.get(name.as_ref()) else {
-            self.checker
-                .emit("N2001", &id, expected.cloned(), None, true);
+            let place = (expected.cloned(), None);
+            let names = self.environment.constants.keys().map(|name| name.as_ref());
+            self.checker.emit_mistake("N2001", &id, place, |checker| {
+                TypeMistake::NoName(UnknownName {
+                    known: Box::default(),
+                    ..checker.unknown_name(name, names)
+                })
+            });
             return None;
         };
         self.dependencies.insert(symbol.clone());

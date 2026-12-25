@@ -230,6 +230,48 @@ fn short_circuit_and_zero_trip_loop_are_optional_paths() {
     );
 }
 
+/// A second look at the body would start from what the error left behind. That
+/// once went back and forth until the budget ran out, and hid the error.
+#[test]
+fn a_mistake_in_a_loop_is_reported_once_and_where_it_is() {
+    for around in [
+        "while n < 3 { BODY }",
+        "for i in 0..3 { BODY }",
+        "loop { BODY }",
+        "while n < 3 { while n < 2 { BODY }; }",
+        "loop { for i in 0..3 { BODY }; }",
+    ] {
+        for (body, code, place) in [
+            // `u` lacks its `take`.
+            ("let u = join(take v); v = u;", "O4002", "u;"),
+            ("let u = take v; eat(take u); v = u;", "O4001", "u;"),
+            ("eat(take v); v = u;", "O4002", "u;"),
+            ("eat(take v); lent = \"x\";", "O4003", "lent ="),
+            // Right in the first pass and wrong in the second one.
+            ("eat(take v);", "O4001", "v);"),
+        ] {
+            let around = around.replace("BODY", body);
+            let source = format!(
+                "module test; fn eat(take value: text) -> unit !{{}} {{ () }} fn join(take value: text) -> text !{{}} {{ take value }} fn run(lent: text) !{{}} {{ let u = \"u\"; var v = \"v\"; let n = 0; {around}; }}"
+            )
+            // Each body declares its own `u`, or uses the one outside.
+            .replace(
+                if body.contains("let u") { "let u = \"u\"; " } else { "\0" },
+                "",
+            );
+            let checked = check(&source, 100_000);
+            assert_eq!(checked.diagnostic_codes(), [code], "{source}");
+            let label = checked.diagnostics()[0].expression();
+            let start = label.rsplit(':').nth(1).unwrap().parse::<usize>().unwrap();
+            assert!(
+                source[start..].trim_start().starts_with(place),
+                "{source}: {}",
+                &source[start..]
+            );
+        }
+    }
+}
+
 #[test]
 fn a_for_loop_may_run_its_body_never_or_many_times() {
     for (body, wanted) in [

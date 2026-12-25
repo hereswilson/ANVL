@@ -49,6 +49,8 @@ mod body_parallel_bench;
 mod effects;
 mod instantiation;
 pub use instantiation::CheckedFunctionUse;
+mod mistake;
+pub use mistake::{TypeMistake, UnknownName};
 mod ownership;
 mod pattern;
 
@@ -766,10 +768,15 @@ pub struct TypeDiagnostic {
     pattern_detail: Option<PatternDiagnosticDetail>,
     access_conflict: Option<AccessConflictFact>,
     reason: Option<&'static str>,
+    mistake: Option<TypeMistake>,
     effect_detail: Option<EffectDiagnosticDetail>,
 }
 
 impl TypeDiagnostic {
+    pub const fn mistake(&self) -> Option<&TypeMistake> {
+        self.mistake.as_ref()
+    }
+
     pub const fn code(&self) -> &'static str {
         self.code
     }
@@ -1568,14 +1575,18 @@ impl TypeChecker {
         {
             return None;
         }
+        let no_operator = |_: &mut Self| TypeMistake::NoOperator(symbol.into());
         let Some(binding) = operator_binding(symbol, operands.len()) else {
-            self.emit("T3040", expression, None, operands.first().cloned(), true);
+            let types = (None, operands.first().cloned());
+            self.emit_mistake("T3040", expression, types, no_operator);
             return None;
         };
         if let Some((code, expected, actual)) =
             self.operator_mismatch(binding, operands, definitions)
         {
-            if !self.exhausted {
+            if code == "T3040" && !self.exhausted {
+                self.emit_mistake(code, expression, (expected, actual), no_operator);
+            } else if !self.exhausted {
                 self.emit(code, expression, expected, actual, true);
             }
             return None;
@@ -1769,7 +1780,8 @@ impl TypeChecker {
             self.accept(result)
         } else {
             let (expected, actual) = stable_pair(left, right, self.limits.max_type_depth);
-            self.emit("T3001", expression, Some(expected), Some(actual), true);
+            let types = (Some(expected), Some(actual));
+            self.emit_mistake("T3001", expression, types, |_| TypeMistake::Disagree);
             None
         }
     }
@@ -2148,6 +2160,7 @@ impl TypeChecker {
             pattern_detail: None,
             access_conflict: None,
             reason: None,
+            mistake: None,
             effect_detail: None,
         });
     }
@@ -2367,6 +2380,7 @@ impl TypeChecker {
             pattern_detail: None,
             access_conflict: None,
             reason: (limit == TypeLimit::TypeParts).then_some(limit.as_str()),
+            mistake: None,
             effect_detail: None,
         });
     }
@@ -4842,7 +4856,7 @@ fn check_source_record(
     let Some(symbol) =
         pattern::record_constructor(&environment.pattern_definitions, module, &segments)
     else {
-        checker.emit("N2001", &id, expected.cloned(), None, true);
+        checker.emit_no_type(&id, &path.code(), expected, module, &[]);
         return None;
     };
     let ty = match expected {
@@ -4893,14 +4907,28 @@ fn check_source_record(
             None => fields.iter().position(|(field, _)| field.as_ref() == name),
         };
         let Some(ordinal) = ordinal.filter(|ordinal| !seen[*ordinal]) else {
-            checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
+            let place = expression_id(module, field);
+            checker.emit_mistake("T3001", &place, (None, Some(ty)), |checker| {
+                if ordinal.is_some() {
+                    return TypeMistake::FieldTwice(name.as_str().into());
+                }
+                let fields = fields.iter().map(|(field, _)| field.as_ref());
+                TypeMistake::NoField(checker.unknown_name(&name, fields))
+            });
             return None;
         };
         seen[ordinal] = true;
         ordinals.push(ordinal as u32);
     }
     if ordinals.len() != fields.len() {
-        checker.emit("T3001", &id, expected.cloned(), Some(ty), true);
+        let missing = fields.iter().zip(&seen).filter(|(_, seen)| !**seen);
+        let missing = missing.map(|((name, _), _)| name.clone()).collect();
+        checker.emit_mistake("T3001", &id, (None, Some(ty)), |_| {
+            TypeMistake::MissingFields {
+                fields: missing,
+                pattern: false,
+            }
+        });
         return None;
     }
     for (field, ordinal) in initializers.iter().zip(&ordinals) {
@@ -4918,7 +4946,7 @@ fn check_source_record(
             let name = declaration_name(field)?;
             let field_id = expression_id(module, field);
             let Some(actual) = environment.values.get(&name).cloned() else {
-                checker.emit("N2001", &field_id, Some(expected.clone()), None, true);
+                checker.emit_no_value(&field_id, &name, Some(expected), environment);
                 return None;
             };
             let actual = check_synthesized(actual, Some(expected), &field_id, checker)?;
@@ -5323,7 +5351,7 @@ fn check_source_expression_inner(
                 return result;
             }
             let Some(ty) = environment.values.get(local_name).cloned() else {
-                checker.emit("N2001", &id, expected.cloned(), None, true);
+                checker.emit_no_value(&id, &name, expected, environment);
                 return None;
             };
             let result = if let Some(expected) = expected {
@@ -6043,9 +6071,13 @@ fn check_source_postfix(
                 let Some((ordinal, field_type)) =
                     pattern::field_with_ordinal(&environment.pattern_definitions, &base, field)
                 else {
-                    let actual = (!pattern::is_record(&environment.pattern_definitions, &base))
-                        .then_some(base);
-                    checker.emit("T3001", &expression_id(module, suffix), None, actual, true);
+                    let fields = pattern::record_fields(&environment.pattern_definitions, &base);
+                    let fields = fields.unwrap_or_default();
+                    let fields = fields.iter().map(|(name, _)| name.as_ref());
+                    let place = expression_id(module, suffix);
+                    checker.emit_mistake("T3001", &place, (None, Some(base)), |checker| {
+                        TypeMistake::NoField(checker.unknown_name(field, fields))
+                    });
                     return None;
                 };
                 checker
@@ -6113,13 +6145,10 @@ fn check_source_postfix(
                 };
                 let propagated = propagation_payload(&base, environment.return_type.as_ref());
                 if propagated.is_none() {
-                    checker.emit(
-                        "T3001",
-                        &expression_id(module, suffix),
-                        environment.return_type.clone(),
-                        Some(base),
-                        true,
-                    );
+                    let types = (environment.return_type.clone(), Some(base));
+                    checker.emit_mistake("T3001", &expression_id(module, suffix), types, |_| {
+                        TypeMistake::CannotReturnEarly
+                    });
                 }
                 propagated
             }
@@ -6251,7 +6280,10 @@ fn check_source_call_inner(
     expression: &SourceExpressionId,
 ) -> Option<CanonicalType> {
     if arguments.len() != function.generic.parameters.len() {
-        checker.emit("T3001", expression, None, None, true);
+        let (wanted, given) = (function.generic.parameters.len(), arguments.len());
+        checker.emit_mistake("T3001", expression, (None, None), |_| {
+            TypeMistake::ArgumentCount { wanted, given }
+        });
         return None;
     }
     let mut substitutions = vec![None; function.generic.generic_names.len()];
@@ -6315,7 +6347,14 @@ fn check_source_call_inner(
             .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout));
         if marked_inout != (*mode == ParameterMode::Write) {
-            checker.emit("T3001", &expression_id(module, argument), None, None, true);
+            let place = expression_id(module, argument);
+            checker.emit_mistake("T3001", &place, (None, None), |_| {
+                if marked_inout {
+                    TypeMistake::UnwantedInout
+                } else {
+                    TypeMistake::NeedsInout
+                }
+            });
             return None;
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
@@ -6436,11 +6475,15 @@ fn check_source_function_type_call(
         effects,
     } = callable
     else {
-        checker.emit("T3001", expression, None, Some(callable.clone()), true);
+        let found = (None, Some(callable.clone()));
+        checker.emit_mistake("T3001", expression, found, |_| TypeMistake::NotAFunction);
         return None;
     };
     if arguments.len() != parameters.len() {
-        checker.emit("T3001", expression, None, None, true);
+        let (wanted, given) = (parameters.len(), arguments.len());
+        checker.emit_mistake("T3001", expression, (None, None), |_| {
+            TypeMistake::ArgumentCount { wanted, given }
+        });
         return None;
     }
     for (parameter, argument) in parameters.iter().zip(arguments) {
@@ -6449,7 +6492,14 @@ fn check_source_function_type_call(
             .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
             .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout));
         if marked_inout != (parameter.mode == ParameterMode::Write) {
-            checker.emit("T3001", &expression_id(module, argument), None, None, true);
+            let place = expression_id(module, argument);
+            checker.emit_mistake("T3001", &place, (None, None), |_| {
+                if marked_inout {
+                    TypeMistake::UnwantedInout
+                } else {
+                    TypeMistake::NeedsInout
+                }
+            });
             return None;
         }
         let argument_expression = child(argument, SyntaxKind::Expression)?;

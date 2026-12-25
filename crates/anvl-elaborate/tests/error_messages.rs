@@ -1,0 +1,466 @@
+//! What a reader is told about one mistake. `^` marks the place to report.
+use anvl_elaborate::{ModuleSource, compile_modules_for_check_with_workers};
+use anvl_runtime::TargetPointerWidth;
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use std::num::NonZeroUsize;
+
+const LIB: &[u8] = b"module lib; pub fn f() -> i64 !{} { 1 } fn hidden() -> i64 { 1 }";
+
+/// Everything that every program here can use.
+const DECLARED: &str = "
+struct P { x: i64, n: text, }
+enum E { Ready, Busy(i64), Box { w: i64, h: i64, }, }
+fn add(a: i64, b: i64) -> i64 !{panic} { a + b }
+fn move_on(take t: text) -> i64 !{} { 1 }
+fn change(inout t: text) !{} { t = \"x\"; }
+fn maybe() -> Option<i64> !{} { Option::Some(1) }
+fn p() -> P !{} { P { x: 1, n: \"a\" } }
+fn main() -> i64 !{} { 1 }
+";
+
+fn check(program: &str, message: &str) {
+    let place = program.find('^').expect("a marked place");
+    let source = format!("module main; {}{DECLARED}", program.replacen('^', "", 1));
+    let place = place + "module main; ".len();
+    let mut issue = None;
+    let result = compile_modules_for_check_with_workers(
+        source.as_bytes(),
+        &[ModuleSource {
+            path: "lib",
+            bytes: LIB,
+        }],
+        TargetPointerWidth::W64,
+        &mut AdmissionBudget::new(AdmissionLimits::new(1_000_000, 100_000, 256).unwrap()),
+        &mut issue,
+        NonZeroUsize::MIN,
+    );
+    assert!(result.is_err(), "accepted: {program}");
+    let issue = issue.unwrap_or_else(|| panic!("no place: {program}"));
+    assert_eq!(
+        format!("{}: {}", issue.code, issue.message),
+        message,
+        "{program}"
+    );
+    // An offset can lie in the blank before the text it marks.
+    let blank = source[issue.offset..].len() - source[issue.offset..].trim_start().len();
+    assert_eq!(
+        (issue.file, issue.offset + blank),
+        (0, place),
+        "{program}: {}",
+        &source[issue.offset..]
+    );
+}
+
+#[test]
+fn unknown_names_come_with_the_nearest_one_or_where_to_find_it() {
+    for (program, message) in [
+        (
+            "fn f() -> i64 { let count = 1_i64; ^cuont }",
+            "N2001: Nothing here is named `cuont`. Did you mean `count`?",
+        ),
+        (
+            "fn f() -> i64 { ^ad(1, 2) }",
+            "N2001: Nothing here is named `ad`. Did you mean `add`?",
+        ),
+        (
+            "fn f() -> i64 { ^zebra }",
+            "N2001: Nothing here is named `zebra`.",
+        ),
+        // One letter out of one is another name, not a slip.
+        (
+            "fn f(a: i64) -> i64 { ^b }",
+            "N2001: Nothing here is named `b`.",
+        ),
+        (
+            "const LIMIT: i64 = 4; const NEXT: i64 = ^LIMTI + 1;",
+            "N2001: Nothing here is named `LIMTI`. Did you mean `LIMIT`?",
+        ),
+        (
+            "fn f(a: ^Strng) -> i64 { 1 }",
+            "N2001: Nothing here is named `Strng`.",
+        ),
+        (
+            "fn f(a: ^String) -> i64 { 1 }",
+            "N2001: Nothing here is named `String`. Did you mean `text`?",
+        ),
+        (
+            "fn f(a: ^Optoin<i64>) -> i64 { 1 }",
+            "N2001: Nothing here is named `Optoin`. Did you mean `Option`?",
+        ),
+        (
+            "fn f() -> i64 { let q = ^Point { x: 1 }; 1 }",
+            "N2001: Nothing here is named `Point`.",
+        ),
+        (
+            "fn f(e: E) -> i64 { match e { ^D::Ready => 1, _ => 2, } }",
+            "N2001: Nothing here is named `D`.",
+        ),
+        (
+            "fn f() -> usize { ^text::length(\"a\") }",
+            "N2001: `text` has no `length`. It has `byte_len`, `clone`, `concat`, `from_char`, `scalar_at`, `scalar_count`, `try_clone` and `try_concat`.",
+        ),
+        (
+            "fn f() -> usize { ^text::byte_length(\"a\") }",
+            "N2001: `text` has no `byte_length`. Did you mean `byte_len`?",
+        ),
+        (
+            "fn f() -> i64 { ^i64::max }",
+            "N2001: `i64` has no `max`. Did you mean `MAX`?",
+        ),
+        (
+            "fn f(n: i64) -> u8 { ^u8::from(n) }",
+            "N2001: `u8` has no `from`. It has `MIN`, `MAX`, `checked_from`, `wrapping_from`, `saturating_from`, `trunc_from`, `round_from`, `floor_from` and `ceil_from`.",
+        ),
+        (
+            "fn f() -> i64 { let q = ^P::new(1); 1 }",
+            "N2001: `P` has no `new`. In ANVL a function does not belong to a type, so call it by its own name.",
+        ),
+        (
+            "fn g(a: ^Vec<i64>) -> i64 { 1 }",
+            "N2001: `Vec` is in ANVL's library. Add `--std` to use it.",
+        ),
+        (
+            "fn g() -> i64 { let v = ^vec_new(); 1 }",
+            "N2001: `vec_new` is in ANVL's library. Add `--std` to use it.",
+        ),
+        (
+            "fn g() -> i64 { ^f() }",
+            "N2001: `f` is in the module `lib`. Import it with `use lib::f;`.",
+        ),
+        // A private name of another file does not explain a slip here.
+        (
+            "fn g() -> i64 { ^hidden() }",
+            "N2001: Nothing here is named `hidden`.",
+        ),
+        (
+            "fn g() -> i64 { ^lib::f() }",
+            "N2001: `f` is in the module `lib`. Import it with `use lib::f;`.",
+        ),
+        (
+            "fn g() -> i64 { ^lib::hidden() }",
+            "N2001: `hidden` is private to the module `lib`.",
+        ),
+    ] {
+        check(program, message);
+    }
+    // The search for a near name ends early for a name that nobody types.
+    let long = "a".repeat(5000);
+    check(
+        &format!("fn f() -> i64 {{ let b{long} = 1; ^{long} }}"),
+        &format!("N2001: Nothing here is named `{long}`."),
+    );
+}
+
+#[test]
+fn records_and_cases_say_which_part_is_wrong() {
+    for (program, message) in [
+        (
+            "fn f(q: P) -> i64 { q^.y }",
+            "T3001: `P` has no field `y`. It has `x` and `n`.",
+        ),
+        (
+            "struct User { name: i64, } fn f(u: User) -> i64 { u^.nmae }",
+            "T3001: `User` has no field `nmae`. Did you mean `name`?",
+        ),
+        (
+            "fn f(q: i64) -> i64 { q^.y }",
+            "T3001: `i64` has no field `y`.",
+        ),
+        (
+            "fn f(q: text) -> usize { q^.len() }",
+            "T3001: `text` has no field `len`, and ANVL has no methods. Call a function with the value instead.",
+        ),
+        ("fn f() -> P { ^P { x: 1 } }", "T3001: `P` also has `n`."),
+        (
+            "fn f() -> P { P { x: 1, ^nn: \"a\" } }",
+            "T3001: `P` has no field `nn`. Did you mean `n`?",
+        ),
+        (
+            "fn f() -> P { P { x: 1, ^x: 2, n: \"a\" } }",
+            "T3001: `x` is given twice.",
+        ),
+        (
+            "fn f(q: P) -> i64 { match q { ^P { x } => x, } }",
+            "T3001: `P` also has `n`. End the pattern with `..` to skip the rest.",
+        ),
+        (
+            "fn f(q: P) -> i64 { match q { P { ^y, .. } => 1, } }",
+            "T3001: `P` has no field `y`. It has `x` and `n`.",
+        ),
+        (
+            "fn f(q: P) -> i64 { match q { P { x, ^x, .. } => 1, } }",
+            "T3001: `x` is given twice.",
+        ),
+        (
+            "fn f() -> i64 { let e = ^E::Raedy; 1 }",
+            "N2001: `E` has no case `Raedy`. Did you mean `Ready`?",
+        ),
+        (
+            "fn f(e: E) -> i64 { match e { ^E::Asleep => 1, _ => 2, } }",
+            "N2001: `E` has no case `Asleep`. It has `Ready`, `Busy` and `Box`.",
+        ),
+        (
+            "fn f() -> i64 { let e = ^E::Busy; 1 }",
+            "T3001: This case holds 1 value, and none is given here.",
+        ),
+        (
+            "fn f() -> i64 { let e = ^E::Busy(1, 2); 1 }",
+            "T3001: This case holds 1 value, and 2 are given here.",
+        ),
+        (
+            "fn f() -> i64 { let e = ^E::Ready(1); 1 }",
+            "T3001: This case holds no values, and 1 is given here.",
+        ),
+        (
+            "fn f(e: E) -> i64 { match e { ^E::Busy => 1, _ => 2, } }",
+            "T3001: This case holds 1 value, and none is given here.",
+        ),
+        (
+            "fn f() -> i64 { let e = ^E::Box(1, 2); 1 }",
+            "T3001: This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`.",
+        ),
+        (
+            "fn f(e: E) -> i64 { match e { ^E::Box(w) => 1, _ => 2, } }",
+            "T3001: This case has named fields. Write them in braces, as in `Shape::Box { width: 1 }`.",
+        ),
+        (
+            "fn f(e: E) -> i64 { match e { ^Option::None => 1, _ => 2, } }",
+            "T3001: Expected `E`, found `Option`.",
+        ),
+        (
+            "fn f(n: i64) -> i64 { match n { ^E::Ready => 1, _ => 2, } }",
+            "T3001: Expected `i64` here.",
+        ),
+        (
+            "fn f(e: E) -> i64 { ^match e { E::Ready => 1, E::Busy(n) => n, } }",
+            "T3020: This match does not handle every possible value. Missing case: E::Box { .. }",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+#[test]
+fn types_that_differ_are_both_named() {
+    for (program, message) in [
+        (
+            "fn f() -> i64 { ^\"a\" }",
+            "T3001: Expected `i64`, found `text`.",
+        ),
+        (
+            "fn f() -> i64 { ^maybe() }",
+            "T3001: Expected `i64`, found `Option<i64>`.",
+        ),
+        (
+            "fn f() -> i64 { let a: i64 = ^Option::Some(1); a }",
+            "T3001: Expected `i64`, found `Option`.",
+        ),
+        (
+            "fn f(a: (P, [u8; 2])) -> i64 { ^a }",
+            "T3001: Expected `i64`, found `(P, [u8; 2])`.",
+        ),
+        (
+            "fn g(a: fn(i64) -> i64 !{}) -> i64 { 1 } fn h(a: u8) -> i64 { 1 } fn f() -> i64 { g(^h) }",
+            "T3001: Expected `fn(i64) -> i64 !{}`, found `fn(u8) -> i64 !{}`.",
+        ),
+        (
+            "fn f(n: i64) -> i64 ^{ if n > 1 { return 2; }; }",
+            "T3001: Expected `i64`, but this block ends without a value.",
+        ),
+        (
+            "fn f(c: bool) -> i64 { let a = ^if c { 1 } else { \"x\" }; 1 }",
+            "T3001: One part here gives `i32` and another gives `text`. They must agree.",
+        ),
+        (
+            "fn f(c: bool) -> i64 { let a = ^if c { 1 }; 1 }",
+            "T3001: One part here gives `i32` and another gives no value. They must agree.",
+        ),
+        (
+            "fn f() -> i64 { ^add(1) }",
+            "T3001: The function takes 2 arguments, and this call gives 1 argument.",
+        ),
+        (
+            "fn f() -> P { ^p(1, 2) }",
+            "T3001: The function takes no arguments, and this call gives 2 arguments.",
+        ),
+        (
+            "fn f(n: i64) -> i64 { ^n(1) }",
+            "T3001: `i64` is not a function.",
+        ),
+        (
+            "fn f() -> i64 { var t = \"a\"; change(^t); 1 }",
+            "T3001: The function may change this argument, so write `inout` in front of it.",
+        ),
+        (
+            "fn f() -> i64 { var n = 1_i64; add(^inout n, 2) }",
+            "T3001: The function does not change this argument, so leave out `inout`.",
+        ),
+        (
+            "fn f(n: i64) -> i64 { n^? }",
+            "T3001: `?` needs an `Option` or a `Result`, and this is `i64`.",
+        ),
+        (
+            "fn f() -> i64 { maybe()^? }",
+            "T3001: `?` can return early, so this function must give `Option<...>`, not `i64`.",
+        ),
+        (
+            "fn g() -> Result<i64, u8> { Result::Ok(1) } fn f() -> Result<i64, text> { let a = g()^?; Result::Ok(a) }",
+            "T3001: `?` can return the error early, so this function must have the same error type. It gives `Result<i64, text>`, and this is `Result<i64, u8>`.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+#[test]
+fn numbers_and_operators_say_what_fits() {
+    for (program, message) in [
+        (
+            "fn f() -> u8 { ^300 }",
+            "T3002: `300` does not fit in `u8`.",
+        ),
+        (
+            "fn f() -> bool { ^1 }",
+            "T3002: Expected `bool`, found the number `1`.",
+        ),
+        (
+            "fn f() -> usize { let a: usize = ^-5; a }",
+            "T3003: `-5` does not fit in `usize`, which has no negative numbers.",
+        ),
+        (
+            "fn f(a: i64, b: u8) -> i64 { a + ^b }",
+            "T3003: Expected `i64`, found `u8`. Convert it with `i64(...)`.",
+        ),
+        (
+            "fn f(x: f64) -> i64 { let a: i64 = ^x; a }",
+            "T3003: Expected `i64`, found `f64`. Convert it with `i64::trunc_from(...)` or another way of rounding.",
+        ),
+        (
+            "fn f() -> text { ^\"a\" + \"b\" }",
+            "T3040: `+` does not work on `text`. Join texts with `text::concat`.",
+        ),
+        (
+            "fn f() -> bool { ^\"a\" < \"b\" }",
+            "T3040: `<` does not work on `text`.",
+        ),
+        (
+            "fn f() -> i64 { let a = ^Option::None; 1 }",
+            "T3004: Nothing here says which type this is. Write it down, as in `let x: Option<i64> = ...;`.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+#[test]
+fn moves_changes_and_effects_say_how_to_fix_them() {
+    for (program, message) in [
+        (
+            "fn f() -> text { let a = \"x\"; ^a }",
+            "O4002: `a` owns its value. Write `take a` to move it, or copy it (`text::clone(a)` for a text).",
+        ),
+        (
+            "fn f() -> text { let a = p(); ^a.n }",
+            "O4002: `a.n` cannot be moved out on its own. You can copy it (`text::clone(a.n)` for a text), or take the whole record apart with `match take`.",
+        ),
+        (
+            "fn f() -> text { let a = p(); take ^a.n }",
+            "O4006: `a.n` cannot be moved out on its own. You can copy it (`text::clone(a.n)` for a text), or take the whole record apart with `match take`.",
+        ),
+        (
+            "fn f() -> text { let a = [\"x\", \"y\"]; ^a[0] }",
+            "O4002: `a[0]` cannot be moved out of its array. You can copy it (`text::clone(a[0])` for a text).",
+        ),
+        (
+            "fn f() -> text { let a = \"x\"; let b = take a; take ^a }",
+            "O4001: `a` may have been moved already, so it has no value to use here.",
+        ),
+        (
+            "fn f(t: text) -> text { ^t }",
+            "O4005: `t` is only lent here, so it cannot be moved, kept or returned. Copy it, or ask for it with `take`.",
+        ),
+        (
+            "fn f(q: P) -> text { ^q.n }",
+            "O4005: `q` is only lent here, so it cannot be moved, kept or returned. Copy it, or ask for it with `take`.",
+        ),
+        (
+            "fn f(n: i64) -> i64 { ^n = 2; n }",
+            "O4003: `n` is only lent for reading here, so it cannot be changed. Lend it as `inout`, or copy it into a `var`.",
+        ),
+        (
+            "fn f() -> i64 { let q = p(); ^q.x = 2; 1 }",
+            "O4007: `q` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one.",
+        ),
+        (
+            "fn f() -> i64 { let t = \"a\"; change(^inout t); 1 }",
+            "O4007: `t` cannot be changed, because it is not a `var`. Declare it as one, or put its value into one.",
+        ),
+        (
+            "fn f() -> i64 { change(^inout \"a\"); 1 }",
+            "O4007: Only a `var` can be changed, and this is just a value.",
+        ),
+        (
+            "fn f() -> i64 { change(inout ^E::Ready); 1 }",
+            "T3001: Expected `text`, found `E`.",
+        ),
+        (
+            "enum S { A(text), B, } fn f() -> i64 { var x = S::A(\"a\"); match x { S::A(t) => { ^x = S::B; 1 }, S::B => 2, } }",
+            "O4004: `x` is still being read here, so it cannot be changed, taken or passed as `inout` yet. Write `match take x`, and give `x` a new value in each branch.",
+        ),
+        (
+            "fn two(inout a: text, b: text) !{} { () } fn f() -> i64 { var x = \"a\"; two(inout x, ^x); 1 }",
+            "O4004: `x` is already passed as `inout` here, so nothing else can use it yet.",
+        ),
+        (
+            "fn two(a: text, inout b: text) !{} { () } fn f() -> i64 { var x = \"a\"; two(x, ^inout x); 1 }",
+            "O4004: `x` is still being read here, so it cannot be changed, taken or passed as `inout` yet.",
+        ),
+        (
+            "fn f(n: i64) -> i64 !{} { ^n + 1 }",
+            "E5001: This needs `panic`, which is missing from the function's `!{...}`.",
+        ),
+        (
+            "fn g(t: text) -> text !{alloc, panic} { text::clone(t) } fn f() -> text !{} { ^g(\"a\") }",
+            "E5001: This needs `alloc` and `panic`, which are missing from the function's `!{...}`.",
+        ),
+        (
+            "fn g(h: fn(i64, i64) -> i64 !{}) -> i64 { 1 } fn f() -> i64 { g(^add) }",
+            "E5001: This function needs `panic`, which the function type expected here does not allow.",
+        ),
+    ] {
+        check(program, message);
+    }
+}
+
+/// These pass the checks. What cannot be built has a place all the same.
+#[test]
+fn what_cannot_be_built_yet_has_a_place_and_advice() {
+    for (program, message) in [
+        (
+            "fn f(s: text) -> i64 { match s { ^\"a\" => 1, _ => 2, } }",
+            "CLI0001: A pattern cannot compare texts or fractions yet. Use a guard, as in `x if x == \"a\" => ...`.",
+        ),
+        (
+            "fn f() -> i64 { move_on(^take \"a\") }",
+            "CLI0001: `take` moves a variable. This is already a value of its own, so leave out `take`.",
+        ),
+        (
+            "fn f() -> i64 { var q = p(); change(inout ^q.n); 1 }",
+            "CLI0001: Only a whole variable can be passed as `inout` for now, not a field or an element.",
+        ),
+        (
+            "fn f() -> i64 { var q = p(); ^q.x = 2; 1 }",
+            "CLI0001: A field or an element cannot be changed yet if the whole also holds a text, a box or another owned value. Build a new one instead.",
+        ),
+        (
+            "fn f() -> i64 { let ^(a, b) = (1_i64, 2_i64); 1 }",
+            "CLI0001: This can only take one name for now. Use `match` to take a value apart.",
+        ),
+        (
+            "fn ^f(n: i64) -> i64 !{io} { n }",
+            "CLI0001: signature is not yet supported by source execution.",
+        ),
+    ] {
+        check(program, message);
+    }
+}

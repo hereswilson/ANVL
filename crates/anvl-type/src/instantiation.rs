@@ -333,7 +333,12 @@ pub(super) fn validate_source_types(
                 };
                 if let Some(code) = code {
                     let previous = checker.current_declaration.replace(symbol.id().into());
-                    checker.emit(code, &expression_id(module, &path), None, None, true);
+                    let place = expression_id(module, &path);
+                    if code == "N2001" {
+                        checker.emit_no_type(&place, &name, None, module, &generics);
+                    } else {
+                        checker.emit(code, &place, None, None, true);
+                    }
                     checker.current_declaration = previous;
                 }
             }

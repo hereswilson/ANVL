@@ -477,7 +477,7 @@ fn errors_name_the_file_that_contains_them() {
             "lib.anvl",
             ":4:",
             "T3001",
-            "Actual type does not equal expected type.",
+            "Expected `u32`, found `bool`.",
         ),
         (
             "type error in main",
@@ -486,7 +486,7 @@ fn errors_name_the_file_that_contains_them() {
             "main.anvl",
             ":4:5:",
             "T3001",
-            "Actual type does not equal expected type.",
+            "Expected `bool`, found `u32`.",
         ),
         (
             "syntax error in the module",
@@ -531,7 +531,7 @@ fn errors_name_the_file_that_contains_them() {
             "main.anvl",
             ":4:13:",
             "N2001",
-            "A name does not resolve in active scope.",
+            "`Rect` has no case `Wide`.",
         ),
         (
             "unhandled case in the module",

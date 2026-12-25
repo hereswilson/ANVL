@@ -862,7 +862,7 @@ fn programs_that_cannot_be_built_yet_say_where() {
     let pattern = "module main; fn main()->u8 { let (_, b)=(1_u8, 2_u8); 7_u8 }";
     for (source, found, message) in [
         (array, "[\"a\", \"b\"]", "Keep text and boxes in a Vec"),
-        (pattern, "(_, b)", "pattern is not yet supported"),
+        (pattern, "(_, b)", "This can only take one name for now."),
         (&nested(60), "(1_u8 + 1_u8)", "nests too deeply"),
     ] {
         let mut diagnostic = None;

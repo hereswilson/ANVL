@@ -31,6 +31,17 @@ pub fn append(program: &mut Vec<u8>) {
     }
 }
 
+/// Whether the library has a public declaration with this name.
+pub(crate) fn declares(name: &str) -> bool {
+    let mut lines = FILES.iter().flat_map(|(_, text)| text.lines());
+    lines.any(|line| {
+        let declared = ["pub fn ", "pub struct "];
+        let mut declared = declared.iter().filter_map(|start| line.strip_prefix(start));
+        let rest = declared.next().and_then(|rest| rest.strip_prefix(name));
+        rest.is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
+    })
+}
+
 /// Move an error that lies past the program's own text to where its reader can
 /// act on it. Returns the text and path of the file it now belongs to.
 ///

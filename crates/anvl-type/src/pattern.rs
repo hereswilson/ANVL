@@ -210,10 +210,6 @@ fn record_declaration<'a>(
     Some((fields, arguments))
 }
 
-pub(super) fn is_record(definitions: &[Definition], ty: &CanonicalType) -> bool {
-    record_declaration(definitions, ty).is_some()
-}
-
 pub(super) fn field_with_ordinal(
     definitions: &[Definition],
     ty: &CanonicalType,
@@ -390,11 +386,21 @@ pub(super) struct VariantConstructor {
     parameters: Box<[TypeTemplate]>,
 }
 
+/// Why a path that starts with an enum builds none of its values.
+pub(super) enum NotAVariant {
+    NoCase {
+        symbol: Box<str>,
+        name: String,
+        cases: Box<[Box<str>]>,
+    },
+    HasFields,
+}
+
 pub(super) fn variant_constructor(
     module: &ResolvedModule,
     environment: &SourceEnvironment,
     segments: &[Box<str>],
-) -> Option<Result<VariantConstructor, &'static str>> {
+) -> Option<Result<VariantConstructor, NotAVariant>> {
     if segments.len() != 2 {
         return None;
     }
@@ -409,12 +415,19 @@ pub(super) fn variant_constructor(
         .enumerate()
         .find(|(_, variant)| variant.normalized_name.as_ref() == name)
     else {
-        return Some(Err("N2001"));
+        return Some(Err(NotAVariant::NoCase {
+            symbol: definition.symbol.clone(),
+            name,
+            cases: variants
+                .iter()
+                .map(|variant| variant.name.clone())
+                .collect(),
+        }));
     };
     let (tuple_payload, parameters) = match &variant.shape {
         Shape::Unit => (false, Box::default()),
         Shape::Tuple(parameters) => (true, parameters.clone()),
-        Shape::Record(_) => return Some(Err("T3001")),
+        Shape::Record(_) => return Some(Err(NotAVariant::HasFields)),
     };
     Some(Ok(VariantConstructor {
         symbol: definition.symbol.clone(),
@@ -427,7 +440,7 @@ pub(super) fn variant_constructor(
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn check_variant_constructor(
-    constructor: Result<VariantConstructor, &'static str>,
+    constructor: Result<VariantConstructor, NotAVariant>,
     arguments: Option<&[SyntaxNode]>,
     expected: Option<&CanonicalType>,
     module: &ResolvedModule,
@@ -438,15 +451,37 @@ pub(super) fn check_variant_constructor(
 ) -> Option<CanonicalType> {
     let constructor = match constructor {
         Ok(constructor) => constructor,
-        Err(code) => {
-            checker.emit(code, expression, expected.cloned(), None, true);
+        Err(NotAVariant::NoCase {
+            symbol,
+            name,
+            cases,
+        }) => {
+            emit_no_case(expression, &symbol, &name, &cases, expected, checker);
+            return None;
+        }
+        Err(NotAVariant::HasFields) => {
+            let types = (expected.cloned(), None);
+            checker.emit_mistake("T3001", expression, types, |_| TypeMistake::CaseHasFields);
             return None;
         }
     };
-    if constructor.tuple_payload != arguments.is_some()
-        || arguments.unwrap_or_default().len() != constructor.parameters.len()
+    let (wanted, given) = (
+        constructor.parameters.len(),
+        arguments.unwrap_or_default().len(),
+    );
+    if constructor.tuple_payload != arguments.is_some() || given != wanted {
+        let types = (expected.cloned(), None);
+        checker.emit_mistake("T3001", expression, types, |_| TypeMistake::CaseValues {
+            wanted,
+            given,
+        });
+        return None;
+    }
+    if let Some(expected) = expected
+        && !matches!(expected, CanonicalType::Nominal { symbol, .. } if *symbol == constructor.symbol)
     {
-        checker.emit("T3001", expression, expected.cloned(), None, true);
+        let types = (Some(expected.clone()), Some(bare_type(&constructor.symbol)));
+        checker.emit("T3001", expression, types.0, types.1, true);
         return None;
     }
     if !checker.begin_inference(constructor.generic_arity) {
@@ -1041,11 +1076,12 @@ fn variant_pattern(
     if segments.len() < 2 {
         return invalid("N2001", node, expected, module, checker);
     }
-    let Some(parent) = resolve_nominal(module, &segments[segments.len() - 2]) else {
-        return invalid("N2001", node, expected, module, checker);
+    let parent = &segments[segments.len() - 2];
+    let Some(parent) = resolve_nominal(module, parent) else {
+        return no_type(parent, node, expected, module, generics, checker);
     };
     if parent != symbol.as_ref() {
-        return invalid("T3001", node, expected, module, checker);
+        return other_type(parent, node, expected, module, checker);
     }
     let definition = definition(environment, symbol)?.clone();
     let DefinitionKind::Enum(variants) = &definition.kind else {
@@ -1057,7 +1093,15 @@ fn variant_pattern(
         .enumerate()
         .find(|(_, variant)| variant.normalized_name.as_ref() == variant_name)
     else {
-        return invalid("N2001", node, expected, module, checker);
+        return no_case(
+            symbol,
+            &variant_name,
+            variants,
+            node,
+            expected,
+            module,
+            checker,
+        );
     };
     let has_tuple = node
         .tokens()
@@ -1068,7 +1112,24 @@ fn variant_pattern(
         Shape::Tuple(fields) if has_tuple && fields.len() == nodes.len() => {
             (fields.clone(), ConstructorStyle::Tuple)
         }
-        _ => return invalid("T3001", node, expected, module, checker),
+        shape => {
+            let wanted = match shape {
+                Shape::Unit => 0,
+                Shape::Tuple(fields) => fields.len(),
+                Shape::Record(_) => {
+                    let types = (None, Some(expected.clone()));
+                    let place = expression_id(module, node);
+                    checker.emit_mistake("T3001", &place, types, |_| TypeMistake::CaseHasFields);
+                    return None;
+                }
+            };
+            let given = nodes.len();
+            let types = (None, Some(expected.clone()));
+            checker.emit_mistake("T3001", &expression_id(module, node), types, |_| {
+                TypeMistake::CaseValues { wanted, given }
+            });
+            return None;
+        }
     };
     let fields = instantiate(&templates, arguments, definition.generic_arity)?;
     let patterns = nodes
@@ -1126,14 +1187,12 @@ fn record_pattern(
     let definition = definition(environment, symbol)?.clone();
     let (fields, display, key, variant_ordinal) = match &definition.kind {
         DefinitionKind::Struct(fields) => {
-            let Some(parent) = segments
-                .last()
-                .and_then(|name| resolve_nominal(module, name))
-            else {
-                return invalid("N2001", node, expected, module, checker);
+            let parent = segments.last()?;
+            let Some(parent) = resolve_nominal(module, parent) else {
+                return no_type(parent, node, expected, module, generics, checker);
             };
             if parent != symbol.as_ref() {
-                return invalid("T3001", node, expected, module, checker);
+                return other_type(parent, node, expected, module, checker);
             }
             (
                 fields.as_ref(),
@@ -1143,18 +1202,27 @@ fn record_pattern(
             )
         }
         DefinitionKind::Enum(variants) if segments.len() >= 2 => {
-            let Some(parent) = resolve_nominal(module, &segments[segments.len() - 2]) else {
-                return invalid("N2001", node, expected, module, checker);
+            let parent = &segments[segments.len() - 2];
+            let Some(parent) = resolve_nominal(module, parent) else {
+                return no_type(parent, node, expected, module, generics, checker);
             };
             if parent != symbol.as_ref() {
-                return invalid("T3001", node, expected, module, checker);
+                return other_type(parent, node, expected, module, checker);
             }
             let variant_name = normalize_identifier(segments.last()?);
             let Some((ordinal, variant)) = variants.iter().enumerate().find(|(_, variant)| {
                 variant.normalized_name.as_ref() == variant_name
                     && matches!(variant.shape, Shape::Record(_))
             }) else {
-                return invalid("N2001", node, expected, module, checker);
+                return no_case(
+                    symbol,
+                    &variant_name,
+                    variants,
+                    node,
+                    expected,
+                    module,
+                    checker,
+                );
             };
             let Shape::Record(fields) = &variant.shape else {
                 unreachable!()
@@ -1192,12 +1260,20 @@ fn record_pattern(
             return None;
         }
         let normalized = normalize_identifier(name).into_boxed_str();
-        if !fields
+        let known = fields
             .iter()
-            .any(|field| field.normalized_name == normalized)
-            || supplied.insert(normalized, field_pattern.clone()).is_some()
-        {
-            return invalid("T3001", &field_pattern, expected, module, checker);
+            .any(|field| field.normalized_name == normalized);
+        if !known || supplied.insert(normalized, field_pattern.clone()).is_some() {
+            let types = (None, Some(expected.clone()));
+            let place = expression_id(module, &field_pattern);
+            checker.emit_mistake("T3001", &place, types, |checker| {
+                if known {
+                    return TypeMistake::FieldTwice(name.into());
+                }
+                let fields = fields.iter().map(|field| field.name.as_ref());
+                TypeMistake::NoField(checker.unknown_name(name, fields))
+            });
+            return None;
         }
     }
     if !rest && supplied.len() != fields.len() {
@@ -1205,7 +1281,18 @@ fn record_pattern(
             checker.emit_reason("N2005", &expression_id(module, node), "private_field_rest");
             return None;
         }
-        return invalid("T3001", node, expected, module, checker);
+        let missing = fields
+            .iter()
+            .filter(|field| !supplied.contains_key(&field.normalized_name));
+        let missing = missing.map(|field| field.name.clone()).collect();
+        let types = (None, Some(expected.clone()));
+        checker.emit_mistake("T3001", &expression_id(module, node), types, |_| {
+            TypeMistake::MissingFields {
+                fields: missing,
+                pattern: true,
+            }
+        });
+        return None;
     }
     let mut patterns = Vec::new();
     for (field, ty) in fields.iter().zip(&types) {
@@ -1284,6 +1371,71 @@ fn invalid(
         true,
     );
     None
+}
+
+fn emit_no_case(
+    expression: &SourceExpressionId,
+    symbol: &str,
+    name: &str,
+    cases: &[Box<str>],
+    expected: Option<&CanonicalType>,
+    checker: &mut TypeChecker,
+) {
+    let types = (expected.cloned(), Some(bare_type(symbol)));
+    checker.emit_mistake("N2001", expression, types, |checker| {
+        TypeMistake::NoCase(checker.unknown_name(name, cases.iter().map(|case| case.as_ref())))
+    });
+}
+
+fn no_case(
+    symbol: &str,
+    name: &str,
+    variants: &[Variant],
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    checker: &mut TypeChecker,
+) -> Option<Pattern> {
+    let cases = variants.iter().map(|variant| variant.name.clone());
+    let cases = cases.collect::<Vec<_>>();
+    let place = expression_id(module, node);
+    emit_no_case(&place, symbol, name, &cases, Some(expected), checker);
+    None
+}
+
+fn no_type(
+    name: &str,
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    checker: &mut TypeChecker,
+) -> Option<Pattern> {
+    let place = expression_id(module, node);
+    checker.emit_no_type(&place, name, Some(expected), module, generics);
+    None
+}
+
+/// The pattern names another type than the one that is matched.
+fn other_type(
+    symbol: &str,
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    checker: &mut TypeChecker,
+) -> Option<Pattern> {
+    let place = expression_id(module, node);
+    let types = (Some(expected.clone()), Some(bare_type(symbol)));
+    checker.emit("T3001", &place, types.0, types.1, true);
+    None
+}
+
+/// A type for a message, before its arguments are known.
+fn bare_type(symbol: &str) -> CanonicalType {
+    CanonicalType::Nominal {
+        symbol: symbol.into(),
+        arguments: Box::new([]),
+    }
 }
 
 pub(super) fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {

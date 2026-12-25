@@ -1464,64 +1464,31 @@ fn compile_pipeline_inner<'a, S>(
             let mut report =
                 source_diagnostic(issue.code(), diagnostic_offset(issue.code(), file, offset));
             report.file = file;
+            let named = |symbol: &str| {
+                let modules = resolved.modules().iter();
+                let mut symbols = modules.flat_map(|module| module.symbols());
+                let declared = symbols.find(|declared| declared.id() == symbol);
+                let prelude = anvl_spec::PRELUDE_NOMINAL_TYPES.iter();
+                let mut prelude = prelude.filter(|nominal| nominal.symbol == symbol);
+                declared
+                    .map(|declared| declared.name().to_owned())
+                    .or_else(|| Some(prelude.next()?.name.to_owned()))
+            };
+            let source = syntax_of(file).root().text();
+            let explained = crate::explain::Explained {
+                issue,
+                named: &named,
+                source: &source,
+                main_file: file == 0,
+                modules: resolved.modules(),
+            };
+            if let Some(message) = explained.message() {
+                report.message = message;
+            }
             if let Some(name) = issue.suggested_name() {
                 report
                     .message
                     .push_str(&format!(" Choose a distinct name, for example `{name}`."));
-            }
-            if issue.reason() == Some("use_trunc_from_round_from_floor_from_or_ceil_from") {
-                report.message = "float-to-integer conversion requires trunc_from, round_from, floor_from, or ceil_from".into();
-            }
-            if let Some(message) = match issue.reason() {
-                Some("private_field") => {
-                    Some("This field is private to the file that declares its struct.")
-                }
-                Some("private_field_build") => Some(
-                    "This struct has a private field, so only the file that declares it can build one.",
-                ),
-                Some("private_field_rest") => {
-                    Some("This struct has a private field. End the pattern with `..` to skip it.")
-                }
-                Some("type_parts") => Some(TYPE_TOO_LARGE),
-                Some("range_of_integers") => {
-                    Some("A `for` loop counts, so both ends of its range must be integers.")
-                }
-                Some("branch_value") => Some(
-                    "A branch hands its value on, so it cannot end by only reading an owned value. Read it inside each branch, or move a whole variable with `take`.",
-                ),
-                Some("inout_not_given_back") => Some(
-                    "An `inout` value was taken and has no new value here. Assign it one before this function returns.",
-                ),
-                _ => None,
-            } {
-                report.message = message.into();
-            }
-            if let Some(conflict) = issue.access_conflict() {
-                // Both places start at one variable. Show only that, because a field
-                // inside a pattern may have no name.
-                let place = conflict.prior_place();
-                let root = place.split(['.', '[']).next().unwrap_or(place);
-                report.message = if conflict.prior_mode() == "read" {
-                    format!(
-                        "`{root}` is still being read here, so it cannot be changed, taken or passed as `inout` yet."
-                    )
-                } else {
-                    format!(
-                        "`{root}` is already passed as `inout` here, so nothing else can use it yet."
-                    )
-                };
-            }
-            if issue.reason() == Some("alias_cycle") {
-                report.message = "Type alias cycle has no finite expansion.".into();
-            } else if issue.reason() == Some("constant_requires_closed_type") {
-                report.message = "A constant requires an explicit, closed type.".into();
-            }
-            if issue.code() == "T3020"
-                && let Some(witness) = issue.pattern_witness()
-            {
-                report.message = format!(
-                    "This match does not handle every possible value. Missing case: {witness}"
-                );
             }
             *diagnostic = Some(report);
         }
@@ -1777,7 +1744,7 @@ fn compile_pipeline_inner<'a, S>(
             let (path, offset) = source_label(expression).unwrap_or(("main", 0));
             let mut issue = source_diagnostic(code, offset);
             issue.file = file_of(path);
-            issue.message = (*message).into();
+            issue.message = message.to_string();
             *diagnostic = Some(issue);
         }
         if let crate::ElaborationError::GenericLimit { definition, expression, count, total } = &error {
@@ -1786,66 +1753,6 @@ fn compile_pipeline_inner<'a, S>(
             issue.file = file_of(path);
             issue.message = format!("generic instantiation limit reached for {definition}: {count} copies (8,192 per definition; {total} total, limit {}).", limits.elaboration.max_instantiations);
             *diagnostic = Some(issue);
-        }
-        if let crate::ElaborationError::Unsupported(feature) = &error {
-            let locate = |parsed: &anvl_syntax::Parsed, module: &anvl_resolve::ResolvedModule| {
-                let mut pending = vec![parsed.root().view()];
-                let mut offset: Option<usize> = None;
-                while let Some(node) = pending.pop() {
-                    let guarded_match = *feature == "guarded_match"
-                        && node.kind()
-                            == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchExpression)
-                        && node.children().any(|arm| {
-                            arm.kind()
-                                == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::MatchArm)
-                                && arm
-                                    .children()
-                                    .filter(|part| {
-                                        part.kind()
-                                            == anvl_syntax::NodeKind::Syntax(
-                                                anvl_spec::SyntaxKind::Expression,
-                                            )
-                                    })
-                                    .count()
-                                    > 1
-                        });
-                    let unsupported_call = *feature == "call_result_type"
-                        && node.kind() == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::Postfix)
-                        && checked
-                            .source_expression(&anvl_type::source_expression_id(module, &node))
-                            .is_some_and(|expression| {
-                                matches!(expression.ty(), CanonicalType::Nominal { .. })
-                                    && crate::supported_copy_type(
-                                        expression.ty(),
-                                        &elaboration,
-                                        limits.elaboration.max_nodes,
-                                        limits.elaboration.max_depth,
-                                    ).is_ok_and(|supported| !supported)
-                            });
-                    if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
-                        if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
-                            && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) || unsupported_call || guarded_match {
-                        let start = node.text_range().start;
-                        offset = Some(offset.map_or(start, |previous| previous.min(start)));
-                    }
-                    pending.extend(node.children());
-                }
-                offset
-            };
-            let (file, offset) = (0..=modules.len())
-                .find_map(|file| {
-                    let path = if file == 0 { "main" } else { modules[file - 1].path };
-                    let module = resolved.module("pkg:cli", path)?;
-                    Some((file, locate(syntax_of(file), module)?))
-                })
-                .unwrap_or((0, 0));
-            *diagnostic = Some(CompilationDiagnostic {
-                // CLI presentation code, not a new Core language diagnostic.
-                code: "CLI0001",
-                file,
-                offset,
-                message: format!("{} is not yet supported by source execution.", feature.replace('_', " ")),
-            });
         }
         debug(error)
     })?;

@@ -140,7 +140,7 @@ fn cli_reports_readable_source_errors_with_locations() {
             "module main;\nfn main() -> u32 !{panic} {\n    true + 1_u32\n}\n",
             "T3001",
             ":3:5:",
-            "Actual type does not equal expected type.",
+            "Expected `u32`, found `bool`.",
         ),
         (
             "parse",

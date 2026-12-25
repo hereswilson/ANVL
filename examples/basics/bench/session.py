@@ -375,9 +375,9 @@ def direct(exe):
                     row["direct_ns" if arm == "run" else "build_ns"] = ns
                     if answer is None:
                         assert rc == 1 and not out and not os.path.lexists(output)
-                        assert err.splitlines() == [
-                            b"anvl: source admission failed: main.anvl:5007:22: T3001: Actual type does not equal expected type."
-                        ], err[:500]
+                        assert len(err.splitlines()) == 1 and err.startswith(
+                            b"anvl: source admission failed: main.anvl:5007:22: T3001: "
+                        ), err[:500]
                         row["diagnostic"] = err.decode().strip()
                     else:
                         assert rc == 0 and not err, (rc, err[:500])
