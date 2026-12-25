@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> i64 {
+    let n = text::byte_len("ab");
+    if n == 0_usize { 1_i64 } else if n == 1_usize { 2_i64 } else if n == 2_usize { 3_i64 } else { 4_i64 }
+}

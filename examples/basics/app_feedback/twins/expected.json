@@ -1,0 +1,32 @@
+[
+  {
+    "file": "01_match_usize_literal.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "Control that runs today."
+  },
+  {
+    "file": "02_match_usize_literal_nested.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "Control that runs today."
+  },
+  {
+    "file": "03_match_text_length.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "Control that runs today."
+  }
+]

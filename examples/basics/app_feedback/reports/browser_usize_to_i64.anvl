@@ -1,0 +1,3 @@
+module main;
+
+fn main(src: text) -> i64 !{panic} { i64(text::byte_len(src)) }

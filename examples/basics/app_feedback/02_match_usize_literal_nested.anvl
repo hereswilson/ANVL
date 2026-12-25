@@ -1,0 +1,7 @@
+module main;
+
+fn pick(n: Option<usize>) -> i64 {
+    match n { Option::Some(3_usize) => 7_i64, _ => 9_i64, }
+}
+
+fn main() -> i64 { pick(Option::Some(3_usize)) }

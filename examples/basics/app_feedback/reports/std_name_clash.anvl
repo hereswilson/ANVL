@@ -1,0 +1,5 @@
+module main;
+
+fn value(n: usize) -> usize { n }
+
+fn main(src: text) -> usize { value(text::byte_len(src)) }
