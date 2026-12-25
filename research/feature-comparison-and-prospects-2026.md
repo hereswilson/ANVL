@@ -1614,6 +1614,28 @@ and all speedups below are the authors' own. To judge them we timed ANVL
   to say that every path drops each value exactly once. Then check the rules for
   branches, matches and loops against it.
 
+### Evidence for seven open language choices, 2026-12-25
+
+These choices wait for the owner's decision. The Rust results come from compiling
+each pattern with `rustc` 1.100.1. The last column counts the 693 `.anvl` files in
+this repository.
+
+| Choice | Evidence | What it touches here |
+|---|---|---|
+| Refuse an ignored `Result` | In [a study of distributed systems](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan), 92% of the catastrophic failures came from mishandling errors the software had already reported. Rust warns. | One file, by a text search |
+| Refuse changing a value while `==` compares it | Rust refuses it for owned values (E0505, E0506). For plain numbers in C the result is [undefined](https://wiki.sei.cmu.edu/confluence/display/c/EXP30-C.+Do+not+depend+on+the+order+of+evaluation+for+side+effects). | Nothing, because it cannot be built today |
+| Refuse reading an owned value through a branch | Rust allows it and moves the value, so a later use is an error (E0382). | Nothing, and it can be allowed later |
+| Refuse a float literal that becomes infinity | Rust and [Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html) refuse it. | No file |
+| Allow an enum case `A()` | [Swift removed it](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0155-normalize-enum-case-representation.md) because its type confused people. Rust allows it. | The grammar only. The compiler and [Decision 0047](../spec/decisions/0047-complete-nominal-identity-and-admission.md) already allow it |
+| Let a function empty an `inout` value and refill it | [Swift has this rule](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0390-noncopyable-structs-and-enums.md). Rust refuses it (E0507), and people use `mem::take`. | 155 statements like `x = f(take x)` in 18 files could change |
+| Count text positions in bytes | [Rust](https://doc.rust-lang.org/std/primitive.str.html) and [Go](https://go.dev/blog/strings) do. PyPy counts characters and keeps [an index](https://sources.debian.org/src/pypy/7.3.3%2Bdfsg-2/rpython/rlib/rutf8.py) with one entry per 64 characters. | 17 files read text by position |
+
+The last row suggests a trial before any rule changes. Keep character positions,
+add an index for texts that are read out of order and measure it. Today 150,000
+reads of a 32,768-character text take about 1 s in order and 5 to 6.5 s when
+jumping. Keep the index if jumping costs about as much as reading in order.
+Otherwise compare byte positions, including what a position inside a character does.
+
 ### Which faults could the checks see? 2026-12-21
 
 This audit changed temporary copies of the [AnTT model](AnvlProofs.antt)
