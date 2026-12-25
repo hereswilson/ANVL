@@ -1,0 +1,8 @@
+module main;
+
+// Refused as "a gap in the compiler". The same program with numbers works.
+fn main(input: text) -> text !{alloc, panic} {
+  var letters = ['x'; 4];
+  letters[0] = 'y';
+  text::from_char(letters[0])
+}

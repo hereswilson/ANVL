@@ -1,0 +1,11 @@
+module main;
+
+// `anvl check` prints `checked: main`, although `first_letter` cannot be built.
+// The error appears once `main` calls it.
+fn first_letter() -> char {
+  var letters = ['x'; 4];
+  letters[0] = 'y';
+  letters[0]
+}
+
+fn main(input: text) -> text !{alloc, panic} { "ok" }

@@ -28,6 +28,50 @@ Ordered by how much time each one cost. "Known" means the plan already lists it.
 | 11 | Fixed | A page needed a 104-line JavaScript adapter to read a result, because text came back as private cells. A program that returns `text` now returns UTF-8 bytes, which takes [six lines](../../../README.md#run-the-same-programs-on-all-three-targets) to read. Other result types still need the adapter. | `examples/text-browser/run.mjs` |
 | 8 | Known | An `inout` value can be replaced, but its old value cannot be moved out first, so `b = f(take b)` fails with O4005 when `b` is `inout`. The page passes its `StringBuilder` through about 250 `x = f(take x, ...)` calls instead. | [inout_move_out](reports/inout_move_out.anvl) |
 | 9 | Known | `text` has no slice, so every field is copied one character at a time. | See `PLAN.md` |
+| 12 | Open | A comment right before some values breaks the build, with no line: a text or character literal, `text::concat`, `text::clone`, `text::from_char`, `box`, and any call of a generic function such as `vec_new`. Before a number, a name, an `if` or a record it works. | [comment_before_value](reports/comment_before_value.anvl) |
+| 13 | Open | One element of an array of characters cannot be replaced. An array of numbers works. | [char_array_write](reports/char_array_write.anvl) |
+| 14 | Open | `anvl check` passes a function the compiler cannot build, as long as `main` does not reach it. | [unbuilt_function](reports/unbuilt_function.anvl) |
+
+Items 12 to 14 come from writing a language guide for an agent benchmark. They were
+checked on December 25, 2026 with a Linux build of `01f339c`, as was the list below.
+
+## Everyday work that is out of reach
+
+Added December 25, 2026 at the owner's request. ANVL should be able to take part in every
+kind of everyday programming, but today a program takes one text or a few typed
+values and returns one result. An agent benchmark that covers features, backends,
+systems, frameworks and frontends would have to leave ANVL out of most tasks.
+
+Almost every gap has a row in the [feature table](../../../PROGRESS.md#feature-families),
+usually deferred or unassessed. This list adds the work each one blocks and a first
+program that would show it works. The order is a proposal: first what helps every
+program and needs no new access to the computer, then the access, then what builds on
+it. It does not change the [plan](../../../PLAN.md), which puts self-hosting first.
+
+| | Missing today | Work it blocks | First program to aim for | Feature row |
+|---|---|---|---|---|
+| A | Split, slice and search text. Turn a decimal number into text. | Nearly every script | Read a log and print the average time per page to one decimal | F05 |
+| B | Larger input. `run` takes at most 64 KiB, and one pass over 62 KB [hits a default limit](reports/count_lines.anvl). | Logs, exports, data work | Count the lines of a 100 MB file in constant memory | F08, F30 |
+| C | JSON, dates, random numbers and hashing | Services, settings, web pages | Read a JSON list, change one field, print it, and give the position of a mistake | F05, F30 |
+| D | Programs of several files in `build`, `serve` and `test`. Only `check` and `run` take `--module`. | Any project beyond one file | Build and test [the shapes example](../modules/01_shapes.anvl) | F18, F32 |
+| E | `for`, closures, methods, traits and tuples in `let` | Short, familiar code | Rewrite the [word counter](../../word_frequency.anvl) with them and compare | F02, F03, F07, F11, F12 |
+| F | Read and write files and folders chosen while running | Command-line tools, build scripts | Copy a folder, skip one pattern, name each file that failed | F30 |
+| G | A web service and a web client. `serve` answers only `POST /`, takes up to 4 KiB and returns 200 or 422. | Backends | `GET /items/3`, `POST /items`, a 404 and a 400 | F30 |
+| H | Data that outlives a request | Backends | Kill the service during a write, restart it and find every confirmed item | F30 |
+| I | Several things at once, with time limits and cancelling | Services, fast file tools | Hash 1,000 files with 8 workers and stop them all when one fails | F25, F26 |
+| J | Packages with versions | Frameworks, shared code | An app with two packages and a lock file that builds offline | F31 |
+| K | Browser events, requests and page updates without hand-written JavaScript | Frontends | An editable list, tested in a browser | F33 |
+
+What each kind of benchmark task needs first:
+
+- **A feature in an existing project:** A and D. ANVL can try one now, but only with `run`.
+- **A web service that saves data:** A, C, G and H.
+- **A systems job, such as processing many files:** A, B, F and I.
+- **The same service on a framework:** all of those, plus J and a framework to use.
+- **An interactive page:** A, C and K.
+
+The [proof programs](../../../PROGRESS.md#proof-program-portfolio) already plan a native backend service,
+a database and a web platform for later milestones. Use those as the larger targets.
 
 ## Function size
 
@@ -59,6 +103,12 @@ A call that returns `Result` can stand alone as a statement and its error is
 dropped with no warning. [ignored_result](reports/ignored_result.anvl) prints `7`.
 Rust warns here, and this page's safety checklist marks ANVL down for it. A
 warning, an error or `let _ =` are all possible. Nothing here assumes one.
+
+Reading files, using the network and keeping data (F, G and H) widen what an ANVL
+program can do on the computer. Each needs the owner's decision on which files or
+addresses a program gets, how that is granted and what the default is. New syntax (E)
+needs one too wherever the specification does not settle it. The larger question is
+timing: whether any of A to K comes before self-hosting is complete.
 
 ## Workarounds to retire
 

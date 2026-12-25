@@ -1,0 +1,16 @@
+module main;
+
+// Counts the line breaks. Needs --std. An input of 31 KB works. At 62 KB one pass
+// hits ValueBytes, because each call of text::scalar_at costs the length of the text.
+fn main(input: text) -> text !{alloc, panic} {
+  var i = 0_usize;
+  var lines = 0_i64;
+  loop {
+    match text::scalar_at(input, i) {
+      Option::Some(c) => { if c == '\n' { lines = lines + 1; }; },
+      Option::None => { break; },
+    };
+    i = i + 1;
+  };
+  builder_finish(builder_append_i64(builder_new(), lines))
+}
