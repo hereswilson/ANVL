@@ -7,7 +7,12 @@ fn main(src: text) -> text !{alloc, panic} { parse(src) }
 // in postorder. On first failure, discard the partial tree and return the
 // exclusive byte end of the offending token. EOF is at the input length.
 // Both insertions follow a keyword, so zero means no repair.
-struct Parser { cur: Cursor, kind: text, start: usize, recoverable: bool, insertion: usize, }
+// `before` ends the previous token and `cur` ends the current one. `holes`
+// accepts typed holes such as ?todo, which a build refuses.
+pub struct Parser {
+    pub before: Cursor, pub cur: Cursor, pub kind: text,
+    start: usize, recoverable: bool, holes: bool, insertion: usize,
+}
 
 pub fn recover(src: text) -> text !{alloc, panic} {
     parse_source(src, true)
@@ -21,11 +26,7 @@ fn parse_source(src: text, recoverable: bool) -> text !{alloc, panic} {
     if text::byte_len(src) > 65536_usize {
         return text::concat("error ", builder_decimal(u64(text::byte_len(src))));
     };
-    var cur = Cursor { pos: 0_usize, offset: 0_usize };
-    var start = 0_usize;
-    let first = next_token_span(src, inout cur, inout start);
-    var p = Parser { cur: cur, kind: take first, start: start,
-                     recoverable: recoverable, insertion: 0_usize };
+    var p = parser(src, recoverable, true);
     var out = builder_new();
     if consume(src, inout p, "token kw_module") {
         out = parse_path_prefix(src, inout p, take out, false);
@@ -58,26 +59,36 @@ fn parse_source(src: text, recoverable: bool) -> text !{alloc, panic} {
     text::concat(text::concat(insertion, text::concat(found, "\n")), nodes)
 }
 
+// Start at the first token.
+pub fn parser(src: text, recoverable: bool, holes: bool) -> Parser !{alloc, panic} {
+    let before = Cursor { pos: 0_usize, offset: 0_usize };
+    var cur = before;
+    var start = 0_usize;
+    let first = next_token_span(src, inout cur, inout start);
+    Parser { before: before, cur: cur, kind: take first, start: start,
+             recoverable: recoverable, holes: holes, insertion: 0_usize }
+}
+
 fn reject(inout p: Parser) {
-    p = Parser { cur: p.cur, kind: "token error", start: p.start,
-                 recoverable: p.recoverable, insertion: p.insertion };
+    p = Parser { before: p.before, cur: p.cur, kind: "token error", start: p.start,
+                 recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
 }
 
 fn bump(src: text, inout p: Parser) !{alloc, panic} {
     var cur = p.cur;
     var start = cur.offset;
     let next = next_token_span(src, inout cur, inout start);
-    p = Parser { cur: cur, kind: take next, start: start,
-                 recoverable: p.recoverable, insertion: p.insertion };
+    p = Parser { before: p.cur, cur: cur, kind: take next, start: start,
+                 recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
 }
 
-fn consume(src: text, inout p: Parser, kind: text) -> bool !{alloc, panic} {
+pub fn consume(src: text, inout p: Parser, kind: text) -> bool !{alloc, panic} {
     if p.kind != kind { return false; };
     bump(src, inout p);
     true
 }
 
-fn expect(src: text, inout p: Parser, kind: text) !{alloc, panic} {
+pub fn expect(src: text, inout p: Parser, kind: text) !{alloc, panic} {
     if !consume(src, inout p, kind) { reject(inout p); };
 }
 
@@ -88,7 +99,7 @@ fn parse_name(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBu
 
 // Consume a whole path. The caller emits its final identifier and path
 // together with the enclosing node when there are no more children.
-fn parse_path_prefix(src: text, inout p: Parser, take nodes: StringBuilder, group: bool) -> StringBuilder !{alloc, panic} {
+pub fn parse_path_prefix(src: text, inout p: Parser, take nodes: StringBuilder, group: bool) -> StringBuilder !{alloc, panic} {
     expect(src, inout p, "token identifier");
     var out = take nodes;
     while p.kind == "token path_separator" {
@@ -103,7 +114,7 @@ fn parse_path_prefix(src: text, inout p: Parser, take nodes: StringBuilder, grou
     take out
 }
 
-fn parse_use(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
+pub fn parse_use(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
     var out = parse_path_prefix(src, inout p, take nodes, true);
     out = builder_append_owned(take out, "identifier\npath\n");
     if consume(src, inout p, "token kw_as") {
@@ -137,8 +148,8 @@ fn parse_angles(src: text, inout p: Parser, take nodes: StringBuilder, depth: us
         if p.kind == "token greater" || p.kind == "token shift_right" { break; };
     };
     if p.kind == "token shift_right" {
-        p = Parser { cur: p.cur, kind: "token greater", start: p.start + 1_usize,
-                     recoverable: p.recoverable, insertion: p.insertion };
+        p = Parser { before: p.before, cur: p.cur, kind: "token greater", start: p.start + 1_usize,
+                     recoverable: p.recoverable, holes: p.holes, insertion: p.insertion };
     } else { expect(src, inout p, "token greater"); };
     builder_append_owned(take out, if names { "generic_params\n" } else { "type_arguments\n" })
 }
@@ -267,7 +278,7 @@ fn parse_variants(src: text, inout p: Parser, take nodes: StringBuilder) -> Stri
     builder_append_owned(take out, "enum_decl\n")
 }
 
-fn parse_item(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
+pub fn parse_item(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBuilder !{alloc, panic} {
     let constant = p.kind == "token kw_const";
     let structure = p.kind == "token kw_struct";
     let variants = p.kind == "token kw_enum";
@@ -284,8 +295,8 @@ fn parse_item(src: text, inout p: Parser, take nodes: StringBuilder) -> StringBu
         expect(src, inout p, "token assign");
         out = parse_expression(src, inout p, take out, 0_usize, true);
         if p.recoverable && p.kind == "token eof" {
-            p = Parser { cur: p.cur, kind: "token eof", start: p.start,
-                         recoverable: false, insertion: p.start };
+            p = Parser { before: p.before, cur: p.cur, kind: "token eof", start: p.start,
+                         recoverable: false, holes: p.holes, insertion: p.start };
         } else {
             expect(src, inout p, "token semicolon");
         };
@@ -432,8 +443,8 @@ fn parse_block(src: text, inout p: Parser, take nodes: StringBuilder, depth: usi
             bump(src, inout p);
             // Insert one missing underscore. Leave '=' for the binding below.
             if p.recoverable && p.kind == "token assign" && !too_deep(inout p, next) {
-                p = Parser { cur: p.cur, kind: "token assign", start: p.start,
-                             recoverable: false, insertion: p.start };
+                p = Parser { before: p.before, cur: p.cur, kind: "token assign", start: p.start,
+                             recoverable: false, holes: p.holes, insertion: p.start };
                 out = builder_append_owned(take out, "pattern\n");
             } else {
                 out = parse_pattern(src, inout p, take out, next);
@@ -513,7 +524,7 @@ fn parse_primary(src: text, inout p: Parser, take nodes: StringBuilder, depth: u
         out = builder_append_owned(take out, if repeated { "integer_literal\narray_repeat_expression\n" } else { "array_expression\n" });
     } else if p.kind == "token left_brace" {
         out = parse_block(src, inout p, take out, depth);
-    } else if consume(src, inout p, "token question") {
+    } else if p.holes && consume(src, inout p, "token question") {
         if p.kind == "token identifier" { out = parse_name(src, inout p, take out); };
         out = builder_append_owned(take out, "typed_hole\n");
     } else if p.kind == "token kw_assert" || p.kind == "token kw_panic" {

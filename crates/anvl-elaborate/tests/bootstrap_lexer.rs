@@ -4,6 +4,8 @@
 
 #[path = "../examples/support/bootstrap.rs"]
 mod bootstrap;
+#[path = "support/bootstrap_resolve.rs"]
+mod bootstrap_resolve;
 
 use anvl_elaborate::{
     Compilation, CompilationLimits, ModuleSource, compile_modules_for_process_exit_with_workers,

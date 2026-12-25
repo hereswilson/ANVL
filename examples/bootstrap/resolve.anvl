@@ -1,0 +1,365 @@
+use lexer::at;
+use map::{Map, map_copy_text, map_first, map_get, map_new, map_put, map_remove, map_text_order, map_usize_order};
+use string_builder::{StringBuilder, builder_append_char, builder_append_owned, builder_decimal, builder_finish, builder_new};
+use vec::{Vec, vec_new, vec_pop, vec_push};
+
+// Connect the imports of several files to the declarations they name. For
+// each file, in any order, the input has the line `file PACKAGE PATH`, then
+// the facts that declare.anvl printed for it. The result lists diagnostics,
+// then every name that each module can use and the declaration behind it:
+//
+//   CODE PACKAGE PATH START END
+//   name PACKAGE PATH NAME pub|priv PACKAGE PATH NAME
+//
+// Otherwise the result is one line about the first unusable file: `rejected
+// PACKAGE PATH` if declare.anvl refused it, or `duplicate PACKAGE PATH` if its
+// module was already supplied. The caller checks package names, which cannot
+// contain spaces here, and module paths.
+fn main(facts: text) -> text !{alloc, panic} {
+    var homes: Map<text, text> = map_new();
+    var names: Map<text, Name> = map_new();
+    var imports: Map<Import, ()> = map_new();
+    var reports: Map<Report, ()> = map_new();
+    var variants: Map<text, ()> = map_new();
+    var package = "";
+    var path = "";
+    var kept = false;
+    var pos = 0_usize;
+    while at(facts, pos) != '\u{0}' {
+        // The command line prints a blank line after each file's facts.
+        if at(facts, pos) == '\n' { pos = pos + 1_usize; continue; };
+        let kind = word(facts, inout pos, ' ');
+        if kind == "file" {
+            package = word(facts, inout pos, ' ');
+            path = word(facts, inout pos, '\n');
+            let home = join(package, path);
+            match map_get(take homes, home, map_text_order, map_copy_text) {
+                (rest, Option::None) => { homes = take rest; },
+                (_, Option::Some(_)) => { return text::concat("duplicate ", home); },
+            };
+            homes = map_put(take homes, text::clone(home), text::clone(home), map_text_order);
+            // A path alone selects its module only if one package has it.
+            homes = match map_get(take homes, path, map_text_order, map_copy_text) {
+                (rest, Option::None) => map_put(take rest, text::clone(path), take home, map_text_order),
+                (rest, Option::Some(_)) => map_put(take rest, text::clone(path), "", map_text_order),
+            };
+        } else if kind == "error" {
+            return text::concat("rejected ", join(package, path));
+        } else if kind == "module" {
+            let declared = word(facts, inout pos, ' ');
+            let place = span(facts, inout pos);
+            if declared != path { reports = report(take reports, "N2004", package, path, place); };
+        } else if kind == "use" {
+            let source = word(facts, inout pos, ' ');
+            let name = word(facts, inout pos, ' ');
+            let local = word(facts, inout pos, ' ');
+            let public = word(facts, inout pos, ' ') == "pub";
+            let found = Import {
+                package: text::clone(package), path: text::clone(path), local: take local,
+                source: take source, name: take name, public: public, place: span(facts, inout pos),
+            };
+            imports = map_put(take imports, take found, (), import_order);
+        } else if kind == "variant" {
+            let name = word(facts, inout pos, ' ');
+            let place = span(facts, inout pos);
+            if kept {
+                match map_get(take variants, name, map_text_order, copy_unit) {
+                    (rest, Option::None) => { variants = map_put(take rest, take name, (), map_text_order); },
+                    (rest, Option::Some(_)) => {
+                        variants = take rest;
+                        reports = report(take reports, "N2002", package, path, place);
+                    },
+                };
+            };
+        } else {
+            let key = join(join(package, path), word(facts, inout pos, ' '));
+            let public = word(facts, inout pos, ' ') == "pub";
+            word(facts, inout pos, ' ');
+            let place = span(facts, inout pos);
+            variants = map_new();
+            // The first declaration keeps the name. Variants of a dropped enum are not checked.
+            match map_get(take names, key, map_text_order, copy_name) {
+                (rest, Option::None) => {
+                    let name = Name { target: text::clone(key), own: true, public: public, open: public, place: place };
+                    names = map_put(take rest, take key, take name, map_text_order);
+                    kept = true;
+                },
+                (rest, Option::Some(_)) => {
+                    names = take rest;
+                    reports = report(take reports, "N2002", package, path, place);
+                    kept = false;
+                },
+            };
+        };
+    };
+    match unique(take imports, take homes, take names, take reports) {
+        (waiting, declared, conflicts) => match settle(take waiting, take declared, take conflicts) {
+            (settled, found) => print(take settled, take found),
+        },
+    }
+}
+
+struct Span { start: usize, end: usize, }
+
+// `own` marks a declaration and `public` lets other modules see the name.
+// `open` says the declaration behind it is public, which a re-export needs.
+struct Name { target: text, own: bool, public: bool, open: bool, place: Span, }
+
+struct Import { package: text, path: text, local: text, source: text, name: text, public: bool, place: Span, }
+
+struct Report { path: text, place: Span, code: text, package: text, }
+
+// An import to bind at `key` once `target` is known. No name starts with a
+// space, so a target whose module was not found never matches.
+struct Waiting { package: text, path: text, key: text, target: text, inside: bool, public: bool, place: Span, }
+
+fn copy_unit(x: ()) -> () !{alloc, panic} { x }
+
+fn copy_name(n: Name) -> Name !{alloc, panic} {
+    Name { target: text::clone(n.target), own: n.own, public: n.public, open: n.open, place: n.place }
+}
+
+fn join(a: text, b: text) -> text !{alloc} { text::concat(text::concat(a, " "), b) }
+
+fn word(src: text, inout pos: usize, stop: char) -> text !{alloc, panic} {
+    var out = builder_new();
+    loop {
+        let c = at(src, pos);
+        pos = pos + 1_usize;
+        if c == stop { return builder_finish(take out); };
+        if c == ' ' || c == '\n' || c == '\u{0}' { panic("malformed fact"); };
+        out = builder_append_char(take out, c);
+    }
+}
+
+fn number(src: text, inout pos: usize, stop: char) -> usize !{panic} {
+    var value = 0_usize;
+    loop {
+        let c = at(src, pos);
+        pos = pos + 1_usize;
+        if c == stop { return value; };
+        if c < '0' || c > '9' { panic("malformed fact"); };
+        value = value * 10_usize + usize(u32(c) - u32('0'));
+    }
+}
+
+fn span(src: text, inout pos: usize) -> Span !{panic} {
+    let start = number(src, inout pos, ' ');
+    Span { start: start, end: number(src, inout pos, '\n') }
+}
+
+fn import_order(a: Import, b: Import) -> i64 !{panic} {
+    let package = map_text_order(a.package, b.package);
+    if package != 0_i64 { return package; };
+    let path = map_text_order(a.path, b.path);
+    if path != 0_i64 { return path; };
+    let local = map_text_order(a.local, b.local);
+    if local != 0_i64 { return local; };
+    let source = map_text_order(a.source, b.source);
+    if source != 0_i64 { return source; };
+    let name = map_text_order(a.name, b.name);
+    if name != 0_i64 { return name; };
+    map_usize_order(a.place.start, b.place.start)
+}
+
+fn report_order(a: Report, b: Report) -> i64 !{panic} {
+    let path = map_text_order(a.path, b.path);
+    if path != 0_i64 { return path; };
+    let start = map_usize_order(a.place.start, b.place.start);
+    if start != 0_i64 { return start; };
+    let code = map_text_order(a.code, b.code);
+    if code != 0_i64 { return code; };
+    let end = map_usize_order(a.place.end, b.place.end);
+    if end != 0_i64 { return end; };
+    map_text_order(a.package, b.package)
+}
+
+fn report(take all: Map<Report, ()>, code: text, package: text, path: text, place: Span) -> Map<Report, ()> !{alloc, panic} {
+    let one = Report { path: text::clone(path), place: place, code: text::clone(code), package: text::clone(package) };
+    map_put(take all, take one, (), report_order)
+}
+
+// Drop imports whose local name another import or a declaration also uses.
+// Sorted order puts imports of one local name next to each other.
+fn unique(
+    take sorted: Map<Import, ()>, take homes: Map<text, text>,
+    take declared: Map<text, Name>, take found: Map<Report, ()>
+) -> (Vec<Waiting>, Map<text, Name>, Map<Report, ()>) !{alloc, panic} {
+    var imports = take sorted;
+    var modules = take homes;
+    var names = take declared;
+    var reports = take found;
+    var waiting: Vec<Waiting> = vec_new();
+    var last = "";
+    var count = 0_usize;
+    var queued = false;
+    loop {
+        match map_first(take imports) {
+            (_, Option::None) => { return (take waiting, take names, take reports); },
+            (rest, Option::Some((one, _))) => {
+                imports = take rest;
+                let home = join(one.package, one.path);
+                let key = join(home, one.local);
+                if key == last {
+                    count = count + 1_usize;
+                    if count == 2_usize {
+                        reports = report(take reports, "N2003", one.package, one.path, one.place);
+                        if queued { waiting = match vec_pop(take waiting) { (others, _) => take others, }; };
+                    };
+                } else {
+                    count = 1_usize;
+                    match map_get(take names, key, map_text_order, copy_name) {
+                        (others, Option::Some(name)) => {
+                            names = take others;
+                            queued = false;
+                            reports = report(take reports, "N2002", one.package, one.path, name.place);
+                        },
+                        (others, Option::None) => {
+                            names = take others;
+                            queued = true;
+                            match module_of(take modules, one.package, one.source) {
+                                (all, target) => {
+                                    modules = take all;
+                                    waiting = vec_push(take waiting, Waiting {
+                                        package: text::clone(one.package), path: text::clone(one.path),
+                                        key: text::clone(key), target: join(target, one.name),
+                                        inside: target == home, public: one.public, place: one.place,
+                                    });
+                                },
+                            };
+                        },
+                    };
+                    last = take key;
+                };
+            },
+        };
+    }
+}
+
+// The importing package's own module comes first. Another package's module
+// is used only when no other package has one with that path.
+fn module_of(take homes: Map<text, text>, package: text, path: text) -> (Map<text, text>, text) !{alloc, panic} {
+    match map_get(take homes, join(package, path), map_text_order, map_copy_text) {
+        (rest, Option::Some(home)) => (take rest, take home),
+        (rest, Option::None) => match map_get(take rest, path, map_text_order, map_copy_text) {
+            (all, Option::Some(home)) => (take all, take home),
+            (all, Option::None) => (take all, ""),
+        },
+    }
+}
+
+// Bind each import to the declaration behind its target. An import whose
+// target is not known yet waits under that name until it is bound, so no
+// import is visited more than twice. Whatever still waits at the end leads to
+// a missing name or a cycle.
+fn settle(
+    take first: Vec<Waiting>, take declared: Map<text, Name>, take found: Map<Report, ()>
+) -> (Map<text, Name>, Map<Report, ()>) !{alloc, panic} {
+    var ready = take first;
+    var names = take declared;
+    var reports = take found;
+    var blocked: Map<text, Vec<Waiting>> = map_new();
+    loop {
+        match vec_pop(take ready) {
+            (rest, Option::Some(one)) => {
+                ready = take rest;
+                match map_get(take names, one.target, map_text_order, copy_name) {
+                    (others, Option::None) => {
+                        names = take others;
+                        let target = text::clone(one.target);
+                        blocked = match map_remove(take blocked, target, map_text_order) {
+                            (all, Option::Some(queue)) => map_put(take all, take target, vec_push(take queue, take one), map_text_order),
+                            (all, Option::None) => map_put(take all, take target, vec_push(vec_new(), take one), map_text_order),
+                        };
+                    },
+                    (others, Option::Some(name)) => {
+                        names = take others;
+                        if (one.inside || name.public) && (!one.public || name.open) {
+                            let bound = Name {
+                                target: text::clone(name.target), own: false,
+                                public: one.public, open: name.open, place: one.place,
+                            };
+                            names = map_put(take names, text::clone(one.key), take bound, map_text_order);
+                            match map_remove(take blocked, one.key, map_text_order) {
+                                (all, queue) => {
+                                    blocked = take all;
+                                    ready = match take queue {
+                                        Option::Some(freed) => vec_append(take ready, take freed),
+                                        Option::None => take ready,
+                                    };
+                                },
+                            };
+                        } else {
+                            let private = name.own || one.public && !name.open;
+                            let code = if private { "N2005" } else { "N2001" };
+                            reports = report(take reports, code, one.package, one.path, one.place);
+                        };
+                    },
+                };
+            },
+            (rest, Option::None) => match map_first(take blocked) {
+                (_, Option::None) => { return (take names, take reports); },
+                (all, Option::Some((_, queue))) => {
+                    blocked = take all;
+                    ready = take rest;
+                    reports = missing(take queue, take reports);
+                },
+            },
+        };
+    }
+}
+
+fn vec_append(take v: Vec<Waiting>, take more: Vec<Waiting>) -> Vec<Waiting> !{alloc, panic} {
+    var out = take v;
+    var left = take more;
+    loop {
+        match vec_pop(take left) {
+            (_, Option::None) => { return take out; },
+            (rest, Option::Some(one)) => { left = take rest; out = vec_push(take out, take one); },
+        };
+    }
+}
+
+fn missing(take queue: Vec<Waiting>, take found: Map<Report, ()>) -> Map<Report, ()> !{alloc, panic} {
+    var reports = take found;
+    var left = take queue;
+    loop {
+        match vec_pop(take left) {
+            (_, Option::None) => { return take reports; },
+            (rest, Option::Some(one)) => {
+                left = take rest;
+                reports = report(take reports, "N2001", one.package, one.path, one.place);
+            },
+        };
+    }
+}
+
+fn print(take settled: Map<text, Name>, take found: Map<Report, ()>) -> text !{alloc, panic} {
+    var names = take settled;
+    var reports = take found;
+    var out = builder_new();
+    loop {
+        match map_first(take reports) {
+            (rest, Option::None) => { reports = take rest; break; },
+            (rest, Option::Some((one, _))) => {
+                reports = take rest;
+                let place = join(builder_decimal(u64(one.place.start)), builder_decimal(u64(one.place.end)));
+                out = line(take out, join(one.code, one.package), join(one.path, place));
+            },
+        };
+    };
+    loop {
+        match map_first(take names) {
+            (_, Option::None) => { return builder_finish(take out); },
+            (rest, Option::Some((key, name))) => {
+                names = take rest;
+                let access = if name.public { "pub" } else { "priv" };
+                out = line(take out, join("name", key), join(access, name.target));
+            },
+        };
+    }
+}
+
+fn line(take out: StringBuilder, left: text, right: text) -> StringBuilder !{alloc, panic} {
+    builder_append_owned(builder_append_owned(take out, join(left, right)), "\n")
+}

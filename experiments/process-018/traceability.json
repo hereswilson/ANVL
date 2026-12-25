@@ -5,9 +5,9 @@
     "capabilities": 34,
     "prospects": 9,
     "batch_routes": 10,
-    "code_files": 1117,
+    "code_files": 1137,
     "exact_change_mentions": 207,
-    "declared_scope_only": 910,
+    "declared_scope_only": 930,
     "pending_quality_tasks": 9,
     "evidence_watchpoints": 8,
     "stale_watchpoints": 8,
@@ -15,7 +15,7 @@
   },
   "scope": "Structural links and recorded delivery scopes, not function-level semantic coverage. Research is all research/ files; implementation is selected source suffixes under crates/tools/scripts/examples/semantics. Markdown traversal follows inline local file links; JSON and source are endpoints. Fragments, websites and scientific adequacy are not validated. Explicit freshness watchpoints do not supersede slice_receipt.py, task_closure.py or experiment validators. Historical mismatches are not corrupt evidence; requalify before reuse.",
   "markdown_pages": 439,
-  "linked_files": 1408,
+  "linked_files": 1413,
   "research": [
     "research/ai-native-positioning-2025-2026.json",
     "research/AnvlProofs.antt",
@@ -2404,6 +2404,18 @@
     },
     {
       "path": "crates/anvl-elaborate/tests/support/application_widths.rs",
+      "exact_evidence": [],
+      "declared_outputs": [
+        "M1F-004"
+      ],
+      "declared_changes": [
+        "M1-CLOSE-001",
+        "M1F-004",
+        "M2-004"
+      ]
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/support/bootstrap_resolve.rs",
       "exact_evidence": [],
       "declared_outputs": [
         "M1F-004"
@@ -6938,6 +6950,38 @@
       ]
     },
     {
+      "path": "examples/basics/56_unused_owned_result.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/57_take_on_the_right.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/58_hex_digits_like_a_suffix.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/59_borrowed_field.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/basics/aliases/01_basic_alias.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -7259,6 +7303,110 @@
     },
     {
       "path": "examples/basics/aliases/twins/15_unused_alias_parameter.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/01_match_usize_literal.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/02_match_usize_literal_nested.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/03_match_text_length.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/browser_array.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/browser_deep_wide.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/browser_diagnostic.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/browser_usize_to_i64.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/ignored_result.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/many_checks.py",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/reports/std_name_clash.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/twins/01_match_usize_literal.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/twins/02_match_usize_literal_nested.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/basics/app_feedback/twins/03_match_text_length.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -11394,6 +11542,14 @@
       ]
     },
     {
+      "path": "examples/bootstrap/declare.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
       "path": "examples/bootstrap/lexer.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
@@ -11435,6 +11591,14 @@
     },
     {
       "path": "examples/bootstrap/recover.anvl",
+      "exact_evidence": [],
+      "declared_outputs": [],
+      "declared_changes": [
+        "M1-CLOSE-001"
+      ]
+    },
+    {
+      "path": "examples/bootstrap/resolve.anvl",
       "exact_evidence": [],
       "declared_outputs": [],
       "declared_changes": [
@@ -12581,6 +12745,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-syntax/tests/lexer.rs",
+          "expected": "33cefbaffcd5c2fca1510245303aa0000af4de4f89331c72a39cb8d1d6650535",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-syntax/tests/parser.rs",
           "expected": "331059bed9da1ea2c2f101bdac080aefb540147b3ac314e92527f3db425e3b0a",
           "missing": false
@@ -13242,6 +13411,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-syntax/tests/lexer.rs",
+          "expected": "33cefbaffcd5c2fca1510245303aa0000af4de4f89331c72a39cb8d1d6650535",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-syntax/tests/parser.rs",
           "expected": "331059bed9da1ea2c2f101bdac080aefb540147b3ac314e92527f3db425e3b0a",
           "missing": false
@@ -13868,6 +14042,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-syntax/tests/lexer.rs",
+          "expected": "33cefbaffcd5c2fca1510245303aa0000af4de4f89331c72a39cb8d1d6650535",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-syntax/tests/parser.rs",
           "expected": "331059bed9da1ea2c2f101bdac080aefb540147b3ac314e92527f3db425e3b0a",
           "missing": false
@@ -14491,6 +14670,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-syntax/tests/lexer.rs",
+          "expected": "33cefbaffcd5c2fca1510245303aa0000af4de4f89331c72a39cb8d1d6650535",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-syntax/tests/parser.rs",
           "expected": "331059bed9da1ea2c2f101bdac080aefb540147b3ac314e92527f3db425e3b0a",
           "missing": false
@@ -14959,6 +15143,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-syntax/tests/lexer.rs",
+          "expected": "33cefbaffcd5c2fca1510245303aa0000af4de4f89331c72a39cb8d1d6650535",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-syntax/tests/parser.rs",
           "expected": "331059bed9da1ea2c2f101bdac080aefb540147b3ac314e92527f3db425e3b0a",
           "missing": false
@@ -15357,6 +15546,11 @@
           "missing": false
         },
         {
+          "path": "crates/anvl-syntax/tests/lexer.rs",
+          "expected": "33cefbaffcd5c2fca1510245303aa0000af4de4f89331c72a39cb8d1d6650535",
+          "missing": false
+        },
+        {
           "path": "crates/anvl-syntax/tests/parser.rs",
           "expected": "331059bed9da1ea2c2f101bdac080aefb540147b3ac314e92527f3db425e3b0a",
           "missing": false
@@ -15587,6 +15781,16 @@
         {
           "path": "crates/anvl-ssa/src/lib.rs",
           "expected": "3b7d2d35957d809c1c7ce0092fdcabe07e750d1add60364bb83f0a027cd3a9f2",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-syntax/src/lexer.rs",
+          "expected": "ac3ad6b0c814fbf2a9f826ca84506dba0a2635dbe457ccd30ee4e41e9386e1be",
+          "missing": false
+        },
+        {
+          "path": "crates/anvl-syntax/src/parser.rs",
+          "expected": "e31bd77d35309b25bc4c1c4b7a37505bc6967281ed960eb78d4d3d817a443930",
           "missing": false
         },
         {

@@ -1,11 +1,13 @@
-# Scanning and parsing ANVL in ANVL
+# Scanning, parsing and resolving ANVL in ANVL
 
 The compiler still uses its Rust front end. These standalone ANVL programs
 share a scanner and can run alongside it. Each file is a
 [module](../../README.md#split-a-program-across-files) that imports what it
-needs. The Rust example provides independent expected outputs. It also joins
-the files into one source for `anvl build`, which takes a single file. No Rust
-parser or normalizer is called by the ANVL programs.
+needs. No Rust parser, normalizer or resolver is called by the ANVL programs.
+For scanning, values, parsing and recovery, the Rust example provides
+independent expected outputs. It also joins their files into one source for
+`anvl build`, which takes a single file. The resolver is compared with Rust in
+its tests.
 
 ## Run a program
 
@@ -82,6 +84,53 @@ builder included. Both interpreters must agree with Rust's complete postorder
 node sequence. The byte limit applies to each file, so the program can grow
 past it. As one joined source the parser had reached 64,368 bytes, 1,168 under
 the limit. This is self-parsing, not a self-hosted compiler.
+
+## Resolve imports across files
+
+Two programs connect a program's files. [declare.anvl](declare.anvl) lists what
+one file declares and imports. That list depends on no other file, so editing
+a file means redoing only its own list. [resolve.anvl](resolve.anvl) takes
+every list and finds the declaration behind each imported name.
+
+```sh
+run="target/release/anvl run"
+shared="--module lexer=examples/bootstrap/lexer.anvl --module string_builder=library/string_builder.anvl"
+declare="$run examples/bootstrap/declare.anvl $shared --module parser=examples/bootstrap/parser.anvl --module nfc=examples/bootstrap/nfc.anvl --input"
+resolve="$run examples/bootstrap/resolve.anvl $shared --module map=library/map.anvl --module vec=library/vec.anvl --input"
+{
+  echo "file app main"; $declare examples/basics/modules/01_shapes.anvl
+  echo "file app shapes"; $declare examples/basics/modules/shapes.anvl
+} > target/facts.txt
+$resolve target/facts.txt
+```
+
+`file app main` names the package and the module path. For the import
+`Area as Size`, the first program prints `use shapes Area Size priv 46 59`. The
+numbers are the byte range a diagnostic about it covers, which starts where the
+previous token ended. The second prints `name app main Size priv app shapes Area`:
+in module `main`, `Size` is private and means `Area` from `shapes`. The comments
+at the top of each program describe every line.
+
+Diagnostics come first and use the compiler's codes. Importing the private
+`secret` in [05_private_rejected.anvl](../basics/modules/05_private_rejected.anvl)
+gives `N2005 app main 33 40`. The programs follow
+[NAM-001 to NAM-004 and NAM-006 to NAM-008](../../anvl_unified_development_guide_v0_4.md),
+with these limits:
+
+- Names used inside types and function bodies are not resolved yet.
+- Names that only look alike get no warning (N2006). That needs the Unicode
+  confusables table.
+- The parser's depth budget applies, so a valid file with deeper nesting is
+  rejected.
+- The caller checks package names and module paths, and sets any limit on the
+  size of the graph. A package name cannot contain spaces here.
+
+Results must equal hand-worked answers, five frozen resolver cases such as
+[imports.json](../../conformance/cases/resolver/imports.json), and the Rust
+resolver on generated graphs with conflicts, private names, cycles and chains
+of re-exports. The programs also resolve all eleven files of the bootstrap itself.
+Larger files need higher interpreter limits, which
+[the tests](../../crates/anvl-elaborate/tests/support/bootstrap_resolve.rs) set.
 
 ## Verify correctness and measure performance
 

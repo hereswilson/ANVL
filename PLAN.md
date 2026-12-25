@@ -12,13 +12,22 @@ incremental edits remain open before adopting the ANVL front end.
 
 The scanner, parser and library are now [modules](README.md#split-a-program-across-files).
 The 65,536-byte input limit applies to each file, so the parser has room to
-grow. Next prototype name resolution on those modules with `Map` and `Vec`,
-and compare its bindings and errors with the Rust resolver.
+grow. [Two more programs](examples/bootstrap/README.md#resolve-imports-across-files)
+connect imports across files with `Map` and `Vec`. Their bindings and errors
+match the Rust resolver on generated graphs and on the bootstrap's own files,
+except for the look-alike name warning. Next resolve the names used inside types
+and function bodies. Compare unresolved names and shadowing with the Rust
+checker on the same files.
 
-Two valid programs still fail with internal errors. One is a statement that
-discards an owned result, such as `f();` where `f` returns `text`. The other
-is `take` on the right of `&&`. Until they are fixed, bind the result with
-`let`, or compute it before the condition.
+Writing the resolver showed two gaps to weigh before more of the compiler
+moves. `text` has no slice operation, so each word is copied one character at a
+time. An owned value cannot be moved out of an `inout` parameter, even to put an
+updated one back, so every function takes its maps and hands them back.
+
+Reading an owned value through a branch still fails with an internal error when
+something uses the result, as in `text::byte_len(if c { a } else { b })`. The
+compiler has no way to carry a borrowed value out of a branch. Until that is
+designed, put the read inside each branch.
 
 The [first cost pilot](examples/bootstrap/README.md#parser-cost-pilot) detected
 redundant prefix parses and exposed a duplicate copy in recovery. It is not
@@ -31,7 +40,7 @@ a test-only prefix rescan at each token and require the warning to locate the
 extra work without changing tokens, node order, error locations or existing
 limits. Then reduce repeated decoding in the Unicode identifier table.
 
-Then move name resolution and dependencies, followed by types, ownership
+Then move dependencies, followed by types, ownership
 and effects, lowering and verification, and native backend integration and
 tooling. Check each replacement against independent results and failure
 cases. Self-hosting means the resulting compiler can compile its own sources.
