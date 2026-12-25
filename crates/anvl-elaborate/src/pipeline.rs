@@ -1645,11 +1645,11 @@ fn compile_pipeline_inner<'a, S>(
         )
     }
     .map_err(|error| {
-        if let crate::ElaborationError::TypeTooLarge { expression } = &error {
+        if let crate::ElaborationError::Rejected { expression, code, message } = &error {
             let (path, offset) = source_label(expression).unwrap_or(("main", 0));
-            let mut issue = source_diagnostic("T3007", offset);
+            let mut issue = source_diagnostic(code, offset);
             issue.file = file_of(path);
-            issue.message = TYPE_TOO_LARGE.into();
+            issue.message = (*message).into();
             *diagnostic = Some(issue);
         }
         if let crate::ElaborationError::GenericLimit { definition, expression, count, total } = &error {
@@ -2126,7 +2126,7 @@ fn source_label(label: &str) -> Option<(&str, usize)> {
     Some((parts.next()?, start))
 }
 
-const TYPE_TOO_LARGE: &str = "A type here has more than 65,536 parts. A type that holds another one twice, as in `(T, T)`, doubles in size at every step.";
+pub(crate) const TYPE_TOO_LARGE: &str = "A type here has more than 65,536 parts. A type that holds another one twice, as in `(T, T)`, doubles in size at every step.";
 const _: () = assert!(anvl_type::MAX_TYPE_PARTS == 65_536);
 
 fn source_diagnostic(code: &'static str, offset: usize) -> CompilationDiagnostic {

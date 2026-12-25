@@ -709,10 +709,7 @@ fn types_that_double_on_every_step_are_rejected_before_they_are_built() {
         assert_eq!(check(small), Ok(()));
         // 60 steps ask for more parts than any memory holds.
         let error = check(large).unwrap_err();
-        assert!(
-            error.contains("T3007") || error.contains("TypeTooLarge"),
-            "{error}"
-        );
+        assert!(error.contains("T3007"), "{error}");
     }
 }
 
@@ -818,4 +815,37 @@ fn a_function_that_outgrows_a_limit_is_named_where_it_is_declared() {
     let nested =
         format!("module main; fn main()->u8 {{ deep(1_u8) }} fn deep(n:u8)->u8 {{ {deep} }}");
     assert!(compile(&nested, 65_536).is_none());
+}
+
+#[test]
+fn break_and_continue_without_a_loop_are_reported_where_they_stand() {
+    use anvl_elaborate::{CompilationLimits, ResidentCompiler};
+    for (body, statement) in [
+        ("break; 3_u8", "break;"),
+        ("if true { continue; }; 3_u8", "continue;"),
+        ("let x = { break 4_u8; }; 3_u8", "break 4_u8;"),
+        // A condition is outside its own loop.
+        ("while { break; true } {}; 3_u8", "break;"),
+        ("loop { break; }; continue; 3_u8", "continue;"),
+    ] {
+        let source = format!("module main; fn main()->u8 {{ {body} }}");
+        let mut diagnostic = None;
+        let compiled = ResidentCompiler::new(false).compile(
+            source.as_bytes(),
+            TargetPointerWidth::W64,
+            CompilationLimits::ordinary_programs(),
+            &mut diagnostic,
+        );
+        assert!(compiled.is_err(), "{body}");
+        let issue = diagnostic.unwrap();
+        assert_eq!(issue.code, "CLI0001");
+        assert!(issue.message.contains("need a loop around them"));
+        // An offset can lie in the blank before the statement.
+        let found = source[issue.offset..].trim_start();
+        assert!(found.starts_with(statement), "{body}: {found}");
+    }
+    // A condition can leave the loop that surrounds it.
+    let source = "module main; fn main()->u8 !{panic} { var n=0_u8; loop { n=n+1_u8; \
+                  while { if n==3_u8 { break; }; false } {}; if n>5_u8 { break; }; }; n }";
+    compile_source(source.as_bytes(), TargetPointerWidth::W64).unwrap();
 }

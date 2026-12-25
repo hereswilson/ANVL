@@ -91,8 +91,12 @@ pub enum ElaborationError {
     MissingFact(&'static str),
     LimitExceeded(&'static str),
     InvalidGraph(GraphError),
-    TypeTooLarge {
+    /// The program cannot be built, for a reason that no earlier check reports.
+    /// `expression` is a module path with the start and end of the source text.
+    Rejected {
         expression: Box<str>,
+        code: &'static str,
+        message: &'static str,
     },
     GenericLimit {
         definition: Box<str>,
@@ -519,6 +523,7 @@ fn elaborate_modules(
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
                 cache_constants: false,
+                loops: 0,
             },
             node,
         )
@@ -579,6 +584,7 @@ fn elaborate_modules(
                 max_depth: limits.max_depth,
                 constants: BTreeMap::new(),
                 cache_constants: false,
+                loops: 0,
             };
             let requires = lowerer.lower_contracts(node, CheckedContractPhase::Requires, 1)?;
             let body = lowerer.lower_body(
@@ -668,6 +674,7 @@ fn elaborate_modules(
             max_depth: limits.max_depth,
             constants: BTreeMap::new(),
             cache_constants: false,
+            loops: 0,
         };
         let mut runtime_parameters = Vec::new();
         let mut reads = Vec::new();
@@ -819,9 +826,23 @@ struct Lowerer<'a> {
     max_depth: usize,
     constants: BTreeMap<Box<str>, (BinderId, Lowered)>,
     cache_constants: bool,
+    // How many loop bodies surround the current statement.
+    loops: usize,
 }
 
 impl Lowerer<'_> {
+    fn lower_loop_body(
+        &mut self,
+        node: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let body = child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?;
+        self.loops += 1;
+        let body = self.lower_block(&body, depth + 1);
+        self.loops -= 1;
+        body
+    }
+
     fn lower_body(
         &mut self,
         block: &SyntaxNode,
@@ -1367,6 +1388,14 @@ impl Lowerer<'_> {
         depth: usize,
     ) -> Result<Lowered, ElaborationError> {
         let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
+        if self.loops == 0 && kind != SyntaxKind::ReturnStatement {
+            let (path, range) = (self.module.module_path(), node.text_range());
+            return Err(ElaborationError::Rejected {
+                expression: format!("{path}:{}:{}", range.start, range.end).into(),
+                code: "CLI0001",
+                message: "`break` and `continue` need a loop around them.",
+            });
+        }
         let value = child(node, SyntaxKind::Expression)
             .map(|value| self.lower_expression(&value, depth + 1))
             .transpose()?;
@@ -1961,10 +1990,7 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::LoopExpression => {
-                let body = self.lower_block(
-                    &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
-                    depth + 1,
-                )?;
+                let body = self.lower_loop_body(node, depth)?;
                 self.emit_checked(
                     node,
                     AccessTransition::None,
@@ -1976,10 +2002,9 @@ impl Lowerer<'_> {
                     &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
                     depth + 1,
                 )?;
-                let body = self.lower_block(
-                    &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
-                    depth + 1,
-                )?;
+                // The condition is not part of the loop, so a `break` there
+                // leaves the loop outside this one.
+                let body = self.lower_loop_body(node, depth)?;
                 self.emit_checked(
                     node,
                     AccessTransition::None,

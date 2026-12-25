@@ -78,8 +78,10 @@ pub(super) fn plan<'a>(
                         )
                         .map_err(|error| match error {
                             AdmissionError::Limit(AdmissionLimit::TypeParts) => {
-                                ElaborationError::TypeTooLarge {
+                                ElaborationError::Rejected {
                                     expression: usage.expression().into(),
+                                    code: "T3007",
+                                    message: pipeline::TYPE_TOO_LARGE,
                                 }
                             }
                             _ => ElaborationError::LimitExceeded("instantiation_types"),
